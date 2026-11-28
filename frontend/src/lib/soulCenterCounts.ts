@@ -200,13 +200,19 @@ export function bothOpenDefinedTogether(
   return direction === "both_open" && definedCenters.includes(center);
 }
 
-/** Guidance item id `center-{Center}` when that center is composite-defined. */
+/**
+ * Guidance item id `center-{Center}` only when that center is natal both_open
+ * and the composite defines it. Missing composite or strip stays null.
+ */
 export function definedTogetherCenterKey(
   itemId: string,
   definedCenters: readonly string[] | null | undefined,
+  strip: readonly Pick<ConditioningRow, "center" | "direction">[] | null | undefined,
 ): string | null {
-  if (!definedCenters || !itemId.startsWith("center-")) return null;
+  if (!definedCenters || !strip || !itemId.startsWith("center-")) return null;
   const center = itemId.slice("center-".length);
-  if (!center || !definedCenters.includes(center)) return null;
+  if (!center) return null;
+  const row = strip.find((entry) => entry.center === center);
+  if (!row || !bothOpenDefinedTogether(row.direction, center, definedCenters)) return null;
   return center;
 }

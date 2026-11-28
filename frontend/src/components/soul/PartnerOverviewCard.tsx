@@ -7,6 +7,7 @@ import { useSoulCopy } from "@/lib/soulCopy";
 import {
   definedTogetherCenterKey,
   shouldSkipTheCurrent,
+  type ConditioningRow,
 } from "@/lib/soulCenterCounts";
 import type {
   SoulLoveGuidanceItem,
@@ -30,6 +31,8 @@ type Props = {
   togetherCountText: string | null;
   /** Composite defined center keys. Null leaves bank copy unchanged. */
   compositeDefinedCenters?: readonly string[] | null;
+  /** Natal conditioning strip. Null leaves bank copy unchanged. */
+  conditioningStrip?: readonly ConditioningRow[] | null;
 };
 
 function hasText(value?: string | null): boolean {
@@ -62,12 +65,14 @@ function GuidanceBlock({
   heading,
   items,
   definedCenters,
+  conditioningStrip,
 }: {
   testId: string;
   itemTestIdPrefix: string;
   heading: string;
   items: SoulLoveGuidanceItem[];
   definedCenters: readonly string[] | null;
+  conditioningStrip: readonly ConditioningRow[] | null;
 }) {
   const { t } = useI18n();
   const sc = useSoulCopy();
@@ -77,7 +82,7 @@ function GuidanceBlock({
       <h3 className="text-sm font-semibold text-fg">{heading}</h3>
       <ul className="mt-3 space-y-3">
         {items.map((item) => {
-          const centerKey = definedTogetherCenterKey(item.id, definedCenters);
+          const centerKey = definedTogetherCenterKey(item.id, definedCenters, conditioningStrip);
           const centerName = centerKey ? displayCenter(centerKey) : "";
           return (
             <li
@@ -121,6 +126,7 @@ export default function PartnerOverviewCard({
   reasonLine,
   togetherCountText,
   compositeDefinedCenters = null,
+  conditioningStrip = null,
 }: Props) {
   const { t } = useI18n();
   const sc = useSoulCopy();
@@ -288,6 +294,7 @@ export default function PartnerOverviewCard({
                   heading={t("soul.partner.whereYouClick")}
                   items={harmonies}
                   definedCenters={definedCenters}
+                  conditioningStrip={conditioningStrip}
                 />
                 <GuidanceBlock
                   testId="soul-love-frictions"
@@ -295,6 +302,7 @@ export default function PartnerOverviewCard({
                   heading={t("soul.partner.whereItScrapes")}
                   items={frictions}
                   definedCenters={definedCenters}
+                  conditioningStrip={conditioningStrip}
                 />
               </div>
             ) : null}

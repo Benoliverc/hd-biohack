@@ -21,6 +21,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel) => readFileSync(resolve(root, rel), "utf8");
 const page = read("src/app/soul/page.tsx");
 const overview = read("src/components/soul/PartnerOverviewCard.tsx");
+const countsSrc = read("src/lib/soulCenterCounts.ts");
 const together = read("src/components/soul/TogetherCountLine.tsx");
 const nlSoul = read("src/lib/i18n/soulReadings/nl.ts");
 const pkg = read("package.json");
@@ -211,8 +212,22 @@ for (const id of ["soul-love-decide", "soul-love-communicate", "soul-love-hard"]
 }
 assert.doesNotMatch(overview, /LoveSubChapter|AccordionPanel|<details|aria-expanded/);
 
-assert.equal(definedTogetherCenterKey("center-Solar_Plexus", workedDefined), "Solar_Plexus");
-assert.equal(definedTogetherCenterKey("center-Head", workedDefined), null);
+assert.equal(definedTogetherCenterKey("center-Solar_Plexus", workedDefined, workedStrip), "Solar_Plexus");
+assert.equal(definedTogetherCenterKey("center-Head", workedDefined, workedStrip), null);
+assert.equal(definedTogetherCenterKey("center-Ajna", workedDefined, workedStrip), null);
+const oneSidedStrip = [
+  { center: "Sacral", self: "open", friend: "defined", direction: "friend_to_self" },
+  { center: "Heart", self: "defined", friend: "open", direction: "self_to_friend" },
+  { center: "Root", self: "defined", friend: "defined", direction: "both_defined" },
+];
+const oneSidedDefined = ["Sacral", "Heart", "Root"];
+assert.equal(definedTogetherCenterKey("center-Sacral", oneSidedDefined, oneSidedStrip), null);
+assert.equal(definedTogetherCenterKey("center-Heart", oneSidedDefined, oneSidedStrip), null);
+assert.equal(definedTogetherCenterKey("center-Root", oneSidedDefined, oneSidedStrip), null);
+assert.equal(definedTogetherCenterKey("center-Solar_Plexus", workedDefined, null), null);
+assert.equal(definedTogetherCenterKey("center-Solar_Plexus", null, workedStrip), null);
+assert.match(page, /conditioningStrip=\{result\.conditioning_strip\}/);
+assert.match(countsSrc, /bothOpenDefinedTogether\(row\.direction, center, definedCenters\)/);
 assert.equal(
   fill(en["soul.partner.definedTogether.title"], { center: "Solar Plexus" }),
   "Solar Plexus defines when you are together",

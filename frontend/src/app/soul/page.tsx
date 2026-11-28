@@ -1103,6 +1103,7 @@ function SoulUnlockedContent() {
                           chapterActive={openChapter === "love"}
                           togetherCountText={togetherCountText}
                           compositeDefinedCenters={result.composite?.defined_centers ?? null}
+                          conditioningStrip={result.conditioning_strip}
                         />
                         {openChapter === "love" ? (
                           <button
