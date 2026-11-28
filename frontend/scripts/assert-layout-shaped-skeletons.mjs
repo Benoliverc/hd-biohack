@@ -206,8 +206,8 @@ assert.doesNotMatch(
 // were updated on main (ccdb757). biohack/page.tsx and globals.css are
 // re-pinned to the disclosure-pattern bytes on the merged tree. ---
 const FROZEN = {
-  "src/lib/i18n/messages/en.ts": "31441bfd37dfee0c4eb385ebb35d654297463dbe2fa4eeb87c6e2193f41a4d5e",
-  "src/lib/i18n/messages/nl.ts": "4abcb0e2841443842246c48fafc3f8961b95f6e2ab67a18c5397f5faef095d3a",
+  "src/lib/i18n/messages/en.ts": "f12a4f7807cbf3f7b648e80b587f593c1d2a80203fc3e851b631d62539447a8a",
+  "src/lib/i18n/messages/nl.ts": "df7f46b370ca927b73707fc3bd98561496b226d886088f787fe0d83fcf65eca3",
   "src/lib/i18n/messages/todaySoul.en.ts": "eb10ac106e0b23523eda32c4863d63736daceb3f6b7ec932a1ebd1727c125f90",
   "src/lib/i18n/messages/todaySoul.nl.ts": "db971648e2e335c999f19989e00dda633319bb21318368a277ae4a5e0b9c5119",
   "src/app/page.tsx": "2da3236bb90898826a75b9101dc59759c3f87fc400f05fba5715dd1ac9fd9a2a",

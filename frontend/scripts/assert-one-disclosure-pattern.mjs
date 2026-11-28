@@ -3,7 +3,7 @@
  * Run: npx tsx scripts/assert-one-disclosure-pattern.mjs
  *
  * Lockfile and the unchanged Chart/Today files are the 6085a38 bytes.
- * ChartDeepDive is the core-order bytes (Type, Profile, Strategy, Inner Authority, Definition).
+ * ChartDeepDive is #170 Core order plus this PR’s joining-gate block.
  * globals.css and biohack/page.tsx are the disclosure merge's resolved bytes; main abd12a94 did not edit them.
  * Motion stays in globals.css; no new dependency.
  */
@@ -75,9 +75,9 @@ const FROZEN_6085A38 = {
     "6cc9cb4ad12ca2debd8b30b2b65a6c23fb637cda8f90c1878ca74ba679afd187",
 };
 
-// Core row order is Type, Profile, Strategy, Inner Authority, Definition, plus this PR's third-person Strategy/Authority copy.
+// Core row order is Type, Profile, Strategy, Inner Authority, Definition, plus joining-gate inside Definition and this PR’s third-person Strategy/Authority copy.
 const CHART_DEEP_DIVE_SHA =
-  "227cb6e0e4bf35194f3cb86ae2cfcc6fc53061e07094bad4f4a1b12d8af59383";
+  "e67cff9cf2215393be7dea8557e9b5c338ea37dd7a658bcbfbd101d339fd1934";
 
 // --- 1. Locked CSS after the byte-identical chevron rule ---
 const css = read("src/app/globals.css");
@@ -209,7 +209,7 @@ for (const [rel, hash] of Object.entries(FROZEN_6085A38)) {
 assert.equal(
   sha(read("src/components/ChartDeepDive.tsx")),
   CHART_DEEP_DIVE_SHA,
-  "check 6: ChartDeepDive.tsx equals the pinned bytes",
+  "check 6: ChartDeepDive.tsx equals the combined joining-gate + third-person bytes",
 );
 
 assert.match(
