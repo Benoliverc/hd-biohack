@@ -108,13 +108,98 @@ html.dark .chart-v9::before,
   z-index: 1;
 }
 
+.chart-v9-head {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.chart-v9-head-action {
+  flex: 0 0 auto;
+}
+
 .chart-v9-eyebrow {
   margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 11px;
   font-weight: 650;
   letter-spacing: 0.16em;
+  line-height: 1;
   text-transform: uppercase;
   color: var(--fg-muted);
+}
+
+/* Chart-only Share: same line as the eyebrow. Hit area is 44px; the line stays 11px. */
+.chart-v9-share {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: nowrap;
+  gap: 0.35em;
+  white-space: nowrap;
+}
+
+.chart-v9-share-primary,
+.chart-v9-share-menu {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+  cursor: pointer;
+}
+
+.chart-v9-share-menu {
+  letter-spacing: 0;
+}
+
+.chart-v9-share-primary::before,
+.chart-v9-share-menu::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  height: 44px;
+  transform: translateY(-50%);
+}
+
+.chart-v9-share-primary::before {
+  left: 0;
+  right: 0;
+  min-width: 44px;
+}
+
+.chart-v9-share-menu::before {
+  left: 0;
+  width: 44px;
+}
+
+.chart-v9-share-primary:hover:not(:disabled),
+.chart-v9-share-menu:hover:not(:disabled) {
+  color: var(--fg);
+}
+
+.chart-v9-share-primary:focus-visible,
+.chart-v9-share-menu:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.chart-v9-share-primary:disabled,
+.chart-v9-share-menu:disabled {
+  cursor: wait;
+  opacity: 0.6;
 }
 
 .chart-v9-title {
