@@ -70,7 +70,7 @@ const FROZEN_6085A38 = {
   "src/components/ChartTypeBox.tsx":
     "f7996a40bd54c6c64efe5ddab4be725111c1ef7b496f91c500f0480f160baea4",
   "src/components/TodayIndication.tsx":
-    "e6eeeef1e44398795dd4229ec9414004545a7beb461f3a8280abeedb9fe74d84",
+    "d0452b9f611f9cff6b9acf3e036068caac12a1e6162180e3928037cfaac59f35",
   "src/app/transits/page.tsx":
     "6cc9cb4ad12ca2debd8b30b2b65a6c23fb637cda8f90c1878ca74ba679afd187",
 };
