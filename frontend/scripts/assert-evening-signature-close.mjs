@@ -174,7 +174,7 @@ assert.ok(eveningIdx > moveIdx, "evening close under Move hero");
 assert.ok(kitLineIdx > 0 && eveningIdx > kitLineIdx, "evening close after filled kit line");
 assert.ok(emptyKitIdx > eveningIdx, "empty starter kit is not between the log and Evening close");
 assert.ok(kitIdx > eveningIdx, "empty kit placeholder after Evening close");
-assert.ok(skyIdx > eveningIdx, "evening close before sky block");
+assert.ok(skyIdx > moveIdx && skyIdx < eveningIdx, "sky sits under the Move and before Evening close");
 
 // Never above Move — evening block must sit after move-done
 const moveDoneIdx = todayInd.indexOf('data-testid="today-move-done"');

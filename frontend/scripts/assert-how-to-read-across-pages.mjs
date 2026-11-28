@@ -223,7 +223,12 @@ const eveningIdx = todayInd.indexOf("Evening Close");
 const pulseIdx = todayInd.indexOf('data-testid="hd-fact-how-to-read"');
 assert.ok(heroStatus > 0 && slotIdx > heroStatus, "chip is under the Move + Energy/Space hero");
 assert.ok(eveningIdx > slotIdx, "chip is before Evening Close");
-assert.ok(todayInd.includes('id="today-new-signal"') ? todayInd.indexOf('id="today-new-signal"') > slotIdx : transits.includes('id="today-new-signal"'), "new signal stays after the hero chip");
+const newSignalIdx = todayInd.indexOf('id="today-new-signal"');
+const moveIdx = todayInd.indexOf('data-testid="main-action"');
+assert.ok(
+  newSignalIdx > moveIdx && newSignalIdx < slotIdx,
+  "cue sits under the Move and before the literacy coach",
+);
 assert.ok(pulseIdx > slotIdx, "chip is before the literacy pulse");
 assert.ok(transits.includes("literacyCoach="), "transits passes the coach into the hero slot");
 assert.ok(!/<\/TodayIndication>[\s\S]{0,120}<LiteracyCoach/.test(transits), "Today chip is not after the whole TodayIndication card");

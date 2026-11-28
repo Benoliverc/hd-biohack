@@ -367,7 +367,7 @@ assert.equal(sha(read("src/lib/i18n/messages/todaySoul.de.ts")), "89569bea7884f3
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.es.ts")), "68a5139452c9de2e223276ff3e3ca13064ab21eef74479ab49518d52b8ba94cf");
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.fr.ts")), "1a8ed7d110c7453e707b700a05f98e3196c54bf60073802cd0219bffc4dd1ede");
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.nl.ts")), "db971648e2e335c999f19989e00dda633319bb21318368a277ae4a5e0b9c5119");
-assert.equal(sha(read("src/components/TodayIndication.tsx")), "d0452b9f611f9cff6b9acf3e036068caac12a1e6162180e3928037cfaac59f35");
+assert.equal(sha(read("src/components/TodayIndication.tsx")), "da7a9eec065826af4d6895471c819f8d315256b2f4affd7688fc3c70b37827bb");
 assert.equal(sha(read("src/lib/bridgedChannels.ts")), "fa07365a9dfca177e7069666a9cd2c362c178da6a9ceb311a3cd2d83844f45fd");
 assert.equal(sha(read("src/lib/todayYourWay.ts")), "26977fb88989466a0496a1c59f55f1f20764721de134c40f16e666bc0e9c4c34");
 // assert-today-calm-pass.mjs differs from febe34f only by the globals.css pin lift above.

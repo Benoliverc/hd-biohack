@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Zap, BatteryMedium, MapPin, Check } from "lucide-react";
+import { BatteryMedium, MapPin, Check } from "lucide-react";
 import {
   api,
   type BridgedChannel,
@@ -534,7 +534,7 @@ export default function TodayIndication({
       className="space-y-0"
       data-testid="today-indication"
     >
-      {/* 1. Move hero first */}
+      {/* Move content. The achieved wash ends before the sky and Show-up. */}
       <div
         className={`-mx-3 mb-4 rounded-xl px-3 py-3 transition-[background-color,background-image] duration-300 ease-out ${
           moveDone ? "today-move-achieved" : ""
@@ -542,8 +542,6 @@ export default function TodayIndication({
         data-testid="main-action"
         data-achieved={moveDone ? "true" : "false"}
       >
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0 flex-1">
             <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-growth">
               {t("today.move")}
             </h3>
@@ -648,7 +646,233 @@ export default function TodayIndication({
                 </div>
               );
             })()}
+      </div>
 
+      {/* Sky briefing sits under the Move and before Show-up. */}
+      {daily || indication.sky_story || skyPick ? (
+        <div
+          className="mb-3"
+          data-testid="today-sky-block"
+        >
+          {cueBody ? (
+            <div
+              id="today-new-signal"
+              className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)]"
+              data-testid="daily-signal"
+            >
+              <p className="text-sm text-fg" data-testid="daily-signal-body">
+                {cueBody}
+              </p>
+            </div>
+          ) : null}
+
+          {skyPick ? (
+            <div
+              className="mt-3"
+              data-testid="today-sky-completes"
+              data-gates={bridgeChannelSlug(skyPick.lead.gates)}
+            >
+              <p
+                id="today-in-your-chart"
+                className="mb-1 text-xs font-semibold tracking-wide text-fg-muted"
+                data-testid="today-in-your-chart"
+              >
+                {t("today.inYourChart")}
+              </p>
+              <p className="text-sm text-fg">{skyCompletesText(skyPick.lead, t)}</p>
+              {onOpenSkyDetails ? (
+                <button
+                  type="button"
+                  data-testid="today-sky-completes-open"
+                  onClick={() => onOpenSkyDetails("today-bridged-channels")}
+                  className="inline-flex min-h-11 items-center type-caption text-fg underline underline-offset-2 hover:underline"
+                >
+                  {skyPick.more > 0
+                    ? t("today.skyCompletes.more", { k: skyPick.more })
+                    : t("today.skyCompletes.open")}
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+
+          {alsoLines.length ? (
+            <div
+              className="mt-3"
+              data-testid="sky-story"
+              aria-labelledby="today-also-today"
+            >
+              <p
+                id="today-also-today"
+                className="mb-1 text-xs font-semibold tracking-wide text-fg-muted"
+                data-testid="today-also-today"
+              >
+                {t("today.alsoToday")}
+              </p>
+              <div className="space-y-1.5">
+                {alsoLines.map((line, i) => (
+                  <p
+                    key={`${i}-${line.slice(0, 24)}`}
+                    className="text-sm text-fg"
+                    data-testid="sky-story-line"
+                  >
+                    {line}
+                  </p>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {tomorrowText && !upcomingOpen ? (
+            <div className="mt-3">
+              <p
+                className="mb-1 text-xs font-semibold tracking-wide text-fg-muted"
+                data-testid="today-coming-up"
+              >
+                {t("today.comingUp")}
+              </p>
+              <p
+                className="type-caption text-fg"
+                data-testid="sky-story-tomorrow"
+              >
+                {tomorrowText}
+              </p>
+            </div>
+          ) : null}
+
+          <div className={tomorrowText && !upcomingOpen ? "mt-1" : "mt-3"}>
+            <button
+              type="button"
+              aria-expanded={upcomingOpen}
+              onClick={toggleUpcoming}
+              className="inline-flex min-h-9 items-center gap-2 rounded-lg px-0 py-1 text-xs font-semibold tracking-wide text-fg-muted transition hover:text-fg"
+              data-testid="today-upcoming-toggle"
+            >
+              <span
+                aria-hidden
+                className={`inline-block text-fg-muted transition-transform ${upcomingOpen ? "rotate-90" : ""}`}
+              >
+                ▸
+              </span>
+              <span>{t("today.upcoming.toggle")}</span>
+            </button>
+            {upcomingOpen ? (
+              <div className="mt-2 space-y-1.5" data-testid="today-upcoming">
+                {upcomingStatus === "loading" || upcomingStatus === "idle" ? (
+                  <p className="text-xs text-fg-muted" data-testid="today-upcoming-loading">
+                    {t("today.upcoming.loading")}
+                  </p>
+                ) : upcomingStatus === "error" ? (
+                  <div data-testid="today-upcoming-error">
+                    <p className="text-xs text-fg-muted">{t("today.upcoming.error")}</p>
+                    <button
+                      type="button"
+                      onClick={() => void loadUpcoming()}
+                      className="mt-1 inline-flex min-h-9 items-center text-xs text-fg underline-offset-2 hover:underline"
+                      data-testid="today-upcoming-retry"
+                    >
+                      {t("today.upcoming.retry")}
+                    </button>
+                  </div>
+                ) : upcomingRows.length === 0 ? (
+                  <p className="text-xs text-fg-muted">{t("today.upcoming.empty")}</p>
+                ) : (
+                  upcomingRows.map((row) =>
+                    row.type === "hold" ? (
+                      <p
+                        key={`hold-${row.throughDay}`}
+                        className="text-sm leading-relaxed text-fg-secondary"
+                        data-testid="today-upcoming-row"
+                      >
+                        {t("today.upcoming.sunThemeHoldsThrough", { weekday: row.weekday })}
+                      </p>
+                    ) : (
+                      <div
+                        key={row.day}
+                        className="space-y-0.5"
+                        data-testid="today-upcoming-row"
+                      >
+                        {row.leads.map((lead, i) => (
+                          <div key={`${row.day}-${lead.kind}-${i}`}>
+                            <p className="text-sm leading-relaxed text-fg-secondary">
+                              {upcomingLeadSentence(lead.kind, lead.weekday, t)}
+                            </p>
+                            {lead.label ? (
+                              <p className="text-xs text-fg-muted">{lead.label}</p>
+                            ) : null}
+                          </div>
+                        ))}
+                      </div>
+                    )
+                  )
+                )}
+              </div>
+            ) : null}
+          </div>
+
+          {vs.length > 0 ? (
+            <details className="disclosure mt-3 group" data-testid="vs-yesterday">
+              <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-2 rounded-lg px-0 py-1 text-xs font-semibold tracking-wide text-fg-muted transition hover:text-fg marker:content-none [&::-webkit-details-marker]:hidden">
+                <span
+                  aria-hidden
+                  data-disclosure-chevron
+                  className="inline-block text-fg-muted transition-transform group-open:rotate-90"
+                >
+                  ▸
+                </span>
+                <span>{t("today.vsYesterday")}</span>
+              </summary>
+              <div
+                className="mt-2 flex flex-wrap gap-2"
+                role="list"
+                aria-label={t("today.vsYesterday")}
+              >
+                {vs.map((d) => (
+                  <span
+                    key={`${d.field}-${d.from}-${d.to}`}
+                    role="listitem"
+                    className="inline-flex min-h-9 items-center rounded-full border border-border bg-sunken px-3 py-1.5 text-xs text-fg-secondary"
+                    data-testid={`vs-${d.field}`}
+                  >
+                    {vsPillLabel(d, t)}
+                  </span>
+                ))}
+              </div>
+            </details>
+          ) : null}
+        </div>
+      ) : vs.length > 0 ? (
+        <details className="disclosure mb-3 group" data-testid="vs-yesterday">
+          <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-2 rounded-lg px-0 py-1 text-xs font-semibold tracking-wide text-fg-muted transition hover:text-fg marker:content-none [&::-webkit-details-marker]:hidden">
+            <span
+              aria-hidden
+              className="inline-block text-fg-muted transition-transform group-open:rotate-90"
+            >
+              ▸
+            </span>
+            <span>{t("today.vsYesterday")}</span>
+          </summary>
+          <div
+            className="mt-2 flex flex-wrap gap-2"
+            role="list"
+            aria-label={t("today.vsYesterday")}
+          >
+            {vs.map((d) => (
+              <span
+                key={`${d.field}-${d.from}-${d.to}`}
+                role="listitem"
+                className="inline-flex min-h-9 items-center rounded-full border border-border bg-sunken px-3 py-1.5 text-xs text-fg-secondary"
+                data-testid={`vs-${d.field}`}
+              >
+                {vsPillLabel(d, t)}
+              </span>
+            ))}
+          </div>
+        </details>
+      ) : null}
+
+
+      <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0 flex-1">
             {(() => {
               void showUpRevision; // recompute when completions / week hydrate
               if (!userId || !chartId) return null;
@@ -1107,7 +1331,6 @@ export default function TodayIndication({
           </aside>
           ) : null}
         </div>
-      </div>
 
       {literacyCoach}
 
@@ -1123,7 +1346,7 @@ export default function TodayIndication({
         </p>
       ) : null}
 
-      {/* Evening Close — own block under Move hero, above sky */}
+      {/* Evening Close — own block after the practice tools */}
       {(() => {
         const typeKey = normalizeHdType(natalType);
         if (!typeKey || !userId || !chartId) return null;
@@ -1346,246 +1569,6 @@ export default function TodayIndication({
             )
         }
         </div>
-      ) : null}
-
-      {/* 2. Sky under the Move: new signal + Sky Story chapter + collapsed vs yesterday */}
-      {daily || indication.sky_story || skyPick ? (
-        <div
-          className="mb-3 border-t border-border pt-4"
-          data-testid="today-sky-block"
-        >
-          {daily ? (
-            <div
-              id="today-new-signal"
-              className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)]"
-              data-testid="daily-signal"
-            >
-              <p className="mb-1 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-energy-ink">
-                <Zap className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                {t("today.newSignal")}
-              </p>
-              {changeTerms ? (
-                <p
-                  className="type-caption text-fg"
-                  data-testid="daily-signal-headline"
-                >
-                  {changeTerms}
-                </p>
-              ) : (
-                <p className="sr-only" data-testid="daily-signal-headline">
-                  {t("today.newSignal")}
-                </p>
-              )}
-              {cueBody ? (
-                <p className="mt-1 text-sm text-fg" data-testid="daily-signal-body">
-                  {cueBody}
-                </p>
-              ) : null}
-            </div>
-          ) : null}
-
-          {skyPick ? (
-            <div
-              className="mt-3"
-              data-testid="today-sky-completes"
-              data-gates={bridgeChannelSlug(skyPick.lead.gates)}
-            >
-              <p
-                id="today-in-your-chart"
-                className="mb-1 text-xs font-semibold tracking-wide text-fg-muted"
-                data-testid="today-in-your-chart"
-              >
-                {t("today.inYourChart")}
-              </p>
-              <p className="text-sm text-fg">{skyCompletesText(skyPick.lead, t)}</p>
-              {onOpenSkyDetails ? (
-                <button
-                  type="button"
-                  data-testid="today-sky-completes-open"
-                  onClick={() => onOpenSkyDetails("today-bridged-channels")}
-                  className="inline-flex min-h-11 items-center type-caption text-fg underline underline-offset-2 hover:underline"
-                >
-                  {skyPick.more > 0
-                    ? t("today.skyCompletes.more", { k: skyPick.more })
-                    : t("today.skyCompletes.open")}
-                </button>
-              ) : null}
-            </div>
-          ) : null}
-
-          {alsoLines.length ? (
-            <div
-              className="mt-3"
-              data-testid="sky-story"
-              aria-labelledby="today-also-today"
-            >
-              <p
-                id="today-also-today"
-                className="mb-1 text-xs font-semibold tracking-wide text-fg-muted"
-                data-testid="today-also-today"
-              >
-                {t("today.alsoToday")}
-              </p>
-              <div className="space-y-1.5">
-                {alsoLines.map((line, i) => (
-                  <p
-                    key={`${i}-${line.slice(0, 24)}`}
-                    className="text-sm text-fg"
-                    data-testid="sky-story-line"
-                  >
-                    {line}
-                  </p>
-                ))}
-              </div>
-            </div>
-          ) : null}
-
-          {vs.length > 0 ? (
-            <details className="disclosure mt-3 group" data-testid="vs-yesterday">
-              <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-2 rounded-lg px-0 py-1 text-xs font-semibold tracking-wide text-fg-muted transition hover:text-fg marker:content-none [&::-webkit-details-marker]:hidden">
-                <span
-                  aria-hidden
-                  data-disclosure-chevron
-                  className="inline-block text-fg-muted transition-transform group-open:rotate-90"
-                >
-                  ▸
-                </span>
-                <span>{t("today.vsYesterday")}</span>
-              </summary>
-              <div
-                className="mt-2 flex flex-wrap gap-2"
-                role="list"
-                aria-label={t("today.vsYesterday")}
-              >
-                {vs.map((d) => (
-                  <span
-                    key={`${d.field}-${d.from}-${d.to}`}
-                    role="listitem"
-                    className="inline-flex min-h-9 items-center rounded-full border border-border bg-sunken px-3 py-1.5 text-xs text-fg-secondary"
-                    data-testid={`vs-${d.field}`}
-                  >
-                    {vsPillLabel(d, t)}
-                  </span>
-                ))}
-              </div>
-            </details>
-          ) : null}
-
-          {tomorrowText && !upcomingOpen ? (
-            <div className="mt-3">
-              <p
-                className="mb-1 text-xs font-semibold tracking-wide text-fg-muted"
-                data-testid="today-coming-up"
-              >
-                {t("today.comingUp")}
-              </p>
-              <p
-                className="type-caption text-fg"
-                data-testid="sky-story-tomorrow"
-              >
-                {tomorrowText}
-              </p>
-            </div>
-          ) : null}
-
-          <div className={tomorrowText && !upcomingOpen ? "mt-1" : "mt-3"}>
-            <button
-              type="button"
-              aria-expanded={upcomingOpen}
-              onClick={toggleUpcoming}
-              className="inline-flex min-h-9 items-center gap-2 rounded-lg px-0 py-1 text-xs font-semibold tracking-wide text-fg-muted transition hover:text-fg"
-              data-testid="today-upcoming-toggle"
-            >
-              <span
-                aria-hidden
-                className={`inline-block text-fg-muted transition-transform ${upcomingOpen ? "rotate-90" : ""}`}
-              >
-                ▸
-              </span>
-              <span>{t("today.upcoming.toggle")}</span>
-            </button>
-            {upcomingOpen ? (
-              <div className="mt-2 space-y-1.5" data-testid="today-upcoming">
-                {upcomingStatus === "loading" || upcomingStatus === "idle" ? (
-                  <p className="text-xs text-fg-muted" data-testid="today-upcoming-loading">
-                    {t("today.upcoming.loading")}
-                  </p>
-                ) : upcomingStatus === "error" ? (
-                  <div data-testid="today-upcoming-error">
-                    <p className="text-xs text-fg-muted">{t("today.upcoming.error")}</p>
-                    <button
-                      type="button"
-                      onClick={() => void loadUpcoming()}
-                      className="mt-1 inline-flex min-h-9 items-center text-xs text-fg underline-offset-2 hover:underline"
-                      data-testid="today-upcoming-retry"
-                    >
-                      {t("today.upcoming.retry")}
-                    </button>
-                  </div>
-                ) : upcomingRows.length === 0 ? (
-                  <p className="text-xs text-fg-muted">{t("today.upcoming.empty")}</p>
-                ) : (
-                  upcomingRows.map((row) =>
-                    row.type === "hold" ? (
-                      <p
-                        key={`hold-${row.throughDay}`}
-                        className="text-sm leading-relaxed text-fg-secondary"
-                        data-testid="today-upcoming-row"
-                      >
-                        {t("today.upcoming.sunThemeHoldsThrough", { weekday: row.weekday })}
-                      </p>
-                    ) : (
-                      <div
-                        key={row.day}
-                        className="space-y-0.5"
-                        data-testid="today-upcoming-row"
-                      >
-                        {row.leads.map((lead, i) => (
-                          <div key={`${row.day}-${lead.kind}-${i}`}>
-                            <p className="text-sm leading-relaxed text-fg-secondary">
-                              {upcomingLeadSentence(lead.kind, lead.weekday, t)}
-                            </p>
-                            {lead.label ? (
-                              <p className="text-xs text-fg-muted">{lead.label}</p>
-                            ) : null}
-                          </div>
-                        ))}
-                      </div>
-                    )
-                  )
-                )}
-              </div>
-            ) : null}
-          </div>
-        </div>
-      ) : vs.length > 0 ? (
-        <details className="disclosure mb-3 group" data-testid="vs-yesterday">
-          <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-2 rounded-lg px-0 py-1 text-xs font-semibold tracking-wide text-fg-muted transition hover:text-fg marker:content-none [&::-webkit-details-marker]:hidden">
-            <span
-              aria-hidden
-              className="inline-block text-fg-muted transition-transform group-open:rotate-90"
-            >
-              ▸
-            </span>
-            <span>{t("today.vsYesterday")}</span>
-          </summary>
-          <div
-            className="mt-2 flex flex-wrap gap-2"
-            role="list"
-            aria-label={t("today.vsYesterday")}
-          >
-            {vs.map((d) => (
-              <span
-                key={`${d.field}-${d.from}-${d.to}`}
-                role="listitem"
-                className="inline-flex min-h-9 items-center rounded-full border border-border bg-sunken px-3 py-1.5 text-xs text-fg-secondary"
-                data-testid={`vs-${d.field}`}
-              >
-                {vsPillLabel(d, t)}
-              </span>
-            ))}
-          </div>
-        </details>
       ) : null}
 
       {/* 3. Contextual literacy pulse — below Move + sky, above disclaimer */}

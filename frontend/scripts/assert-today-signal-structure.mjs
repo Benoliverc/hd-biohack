@@ -549,10 +549,14 @@ const order = [
   'data-testid="daily-signal"',
   'data-testid="today-sky-completes"',
   'data-testid="sky-story"',
-  'data-testid="vs-yesterday"',
   'data-testid="today-coming-up"',
   'data-testid="sky-story-tomorrow"',
   'data-testid="today-upcoming-toggle"',
+  'data-testid="vs-yesterday"',
+  'data-testid="today-show-up"',
+  'data-testid="today-evening-close"',
+  'data-testid="hd-fact-how-to-read"',
+  'data-testid="indication-disclaimer"',
 ];
 let cursor = -1;
 for (const id of order) {
@@ -633,9 +637,18 @@ assert.ok(factTokens.includes("text-fg-secondary"));
 const moveCall = todayInd.indexOf('{t("today.move")}');
 const moveOpen = todayInd.lastIndexOf("<h3", moveCall);
 assert.match(todayInd.slice(moveOpen, todayInd.indexOf(">", moveCall) + 1), /\buppercase\b/);
-const signalCall = todayInd.indexOf('{t("today.newSignal")}');
-const signalOpen = todayInd.lastIndexOf("<p", signalCall);
-assert.match(todayInd.slice(signalOpen, todayInd.indexOf(">", signalCall) + 1), /\buppercase\b/);
+assert.equal(todayInd.includes('{t("today.newSignal")}'), false, "today.newSignal is not rendered");
+assert.equal(todayInd.includes('data-testid="daily-signal-headline"'), false, "no repeated change-terms headline");
+assert.equal(todayInd.includes("<Zap"), false, "no Zap beside a mid-page new-signal heading");
+const signalAt = todayInd.indexOf('id="today-new-signal"');
+assert.ok(signalAt > 0, "cue wrapper keeps id=today-new-signal");
+const signalTag = todayInd.slice(todayInd.lastIndexOf("<div", signalAt), todayInd.indexOf(">", signalAt) + 1);
+assert.match(signalTag, /data-testid="daily-signal"/, "cue wrapper keeps data-testid=daily-signal");
+const bodyTag = openingTag(todayInd, 'data-testid="daily-signal-body"');
+assert.match(bodyTag, /\btext-sm\b/, "cue stays text-sm");
+assert.match(bodyTag, /\btext-fg\b/, "cue stays text-fg");
+assert.doesNotMatch(bodyTag, /type-statement|type-title|type-display/, "cue is not a Move-sentence style");
+assert.match(todayInd, /data-testid="daily-signal-body"[\s\S]{0,40}\{cueBody\}/, "daily-signal-body carries the cue");
 assert.match(todayInd, /alsoTodayLines\(/);
 assert.match(todayInd, /aria-labelledby="today-also-today"/);
 assert.match(todayInd, /data-testid="today-also-today"/);

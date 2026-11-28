@@ -143,7 +143,7 @@ const skyAt = todayInd.indexOf("today-sky-block");
 const emptyAt = todayInd.indexOf("today-indication-needs-natal");
 const loadAt = todayInd.indexOf("today-indication-loading");
 const errAt = todayInd.indexOf("today-indication-error");
-assert.ok(handoffAt > 0 && skyAt > handoffAt, "handoff sits under the indication and above the sky sections");
+assert.ok(handoffAt > 0 && skyAt > 0 && skyAt < handoffAt, "sky briefing is above the Protocols handoff");
 assert.ok(emptyAt >= 0 && handoffAt > emptyAt, "empty-state branch returns before the handoff");
 assert.ok(loadAt >= 0 && handoffAt > loadAt, "loading branch returns before the handoff");
 assert.ok(errAt >= 0 && handoffAt > errAt, "error branch returns before the handoff");
