@@ -90,6 +90,7 @@
     "assert:today-tomorrow-gate": "npx tsx scripts/assert-today-tomorrow-gate.mjs",
     "assert:joining-gate-deep-dive": "npx tsx scripts/assert-joining-gate-deep-dive.mjs",
     "assert:today-signal-structure": "npx tsx scripts/assert-today-signal-structure.mjs",
+    "assert:other-person-chart-third-person": "npx tsx scripts/assert-other-person-chart-third-person.mjs",
     "assert:today-move-vs-yesterday": "npx tsx scripts/assert-today-move-vs-yesterday.mjs"
   },
   "dependencies": {
