@@ -8,6 +8,7 @@ import { useI18n, type MessageKey } from "@/lib/i18n";
 import { useApp } from "@/lib/store";
 import { CityPicker } from "@/components/CityPicker";
 import { FirstRunChartForm, type FirstRunBirth } from "@/components/FirstRunChartForm";
+import { FirstChartDrawing } from "@/components/FirstChartDrawing";
 import { SnapshotProfileBody } from "@/components/SnapshotProfileBody";
 import { profilePresentation } from "@/lib/profilePresentation";
 import { ChartDeepDive, type DeepDiveDomain } from "@/components/ChartDeepDive";
@@ -387,6 +388,9 @@ function ProfilePage() {
   const [personEditorOpen, setPersonEditorOpen] = useState(true);
   /** True after a You natal is first saved in this session — drives the first-run reveal. */
   const [firstRunYouReveal, setFirstRunYouReveal] = useState(false);
+  /** First-chart ink ritual for this session's You save. Not persisted. */
+  const [firstChartDrawing, setFirstChartDrawing] = useState(false);
+  const drawingRevealFocusRef = useRef(false);
   /** True while DEMO_BIRTH is loaded into the form (never implied as "your" chart). */
   const [demoBirthActive, setDemoBirthActive] = useState(false);
   const [deepDiveDomain, setDeepDiveDomain] = useState<DeepDiveDomain>("core");
@@ -1169,8 +1173,11 @@ function ProfilePage() {
       if (!birthDate || (!timeUnknown && !birthTime) || lat == null || lon == null) {
         return;
       }
+      // Valid first-run You save: ink the chart, then reveal. Session state only.
+      setFirstChartDrawing(true);
       const activeUser = user ?? (await ensureUser());
       if (!activeUser?.id) {
+        setFirstChartDrawing(false);
         setError(t("chart.firstRun.saveFailed"));
         return;
       }
@@ -1190,6 +1197,7 @@ function ProfilePage() {
         time_unknown: timeUnknown,
       });
       if (!res.natal_chart_id) {
+        setFirstChartDrawing(false);
         setError(t("chart.firstRun.saveFailed"));
         return;
       }
@@ -1224,6 +1232,7 @@ function ProfilePage() {
       applyRow(created, { bindStore: true });
       setFirstRunYouReveal(true);
     } catch {
+      setFirstChartDrawing(false);
       setError(t("chart.firstRun.saveFailed"));
     } finally {
       setBusyMode(null);
@@ -1984,6 +1993,19 @@ function ProfilePage() {
   // Natal poster is for You only — never present a friend's chart as "my Baseline".
   const canShareNatal = Boolean(chart) && Boolean(shareGraph) && frozenSlot === "self";
 
+  const finishFirstChartDrawing = () => {
+    drawingRevealFocusRef.current = true;
+    setFirstChartDrawing(false);
+  };
+
+  useEffect(() => {
+    if (firstChartDrawing || !drawingRevealFocusRef.current || !firstRunYouReveal) return;
+    drawingRevealFocusRef.current = false;
+    document
+      .querySelector<HTMLElement>('[data-testid="first-run-natal-line"]')
+      ?.focus();
+  }, [firstChartDrawing, firstRunYouReveal]);
+
   if (showFirstRunWait) {
     return (
       <div
@@ -2007,6 +2029,16 @@ function ProfilePage() {
           {t("chart.firstRun.retry")}
         </button>
       </div>
+    );
+  }
+
+  if (firstChartDrawing) {
+    return (
+      <FirstChartDrawing
+        definedCenters={firstRunYouReveal ? defined : null}
+        natalReady={firstRunYouReveal}
+        onComplete={finishFirstChartDrawing}
+      />
     );
   }
 
@@ -2225,7 +2257,11 @@ function ProfilePage() {
             <div id="snapshot" className="space-y-4">
               {firstRunYouReveal && (
                 <div className="space-y-2" data-testid="first-run-natal-reveal">
-                  <p className="type-body text-fg" data-testid="first-run-natal-line">
+                  <p
+                    className="type-body text-fg"
+                    data-testid="first-run-natal-line"
+                    tabIndex={-1}
+                  >
                     {t("chart.firstRun.natalLine")}
                   </p>
                 </div>

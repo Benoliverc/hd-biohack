@@ -475,6 +475,7 @@ export const messages = {
   'chart.firstRun.cityNetwork': 'We couldn’t reach the city list. Try again.',
   'chart.firstRun.save': 'Save my chart',
   'chart.firstRun.saving': 'Saving your chart…',
+  'chart.firstRun.writing': 'Your chart is being written.',
   'chart.firstRun.errorDate': 'Enter a birth date.',
   'chart.firstRun.errorTime': 'Enter a birth time.',
   'chart.firstRun.errorCity': 'Pick your city from the list.',
