@@ -359,8 +359,8 @@ assert.match(deepDive, /id="deep-dive-profile"/);
 // Rebase onto febe34f (#158 merge): these pins are the post-#158 bytes. This branch does not edit them.
 assert.equal(sha(read("src/components/BodyGraph.tsx")), "8f9380005b90a2b6e34190650a599c248d79e84e13c99e15ea9086d5b3dd2da8");
 assert.equal(sha(read("src/lib/bodygraphGeometry.ts")), "cc8c5433776ee2e8758f95f868597a5821f8077eec8a92ec7bcb6cad15f1b743");
-assert.equal(sha(read("src/components/ChartBodygraph.tsx")), "4d097a0f5e94ca18fedf8ae09bf10e3add369578e237cdd293215829c9d92284");
-assert.equal(sha(read("src/app/profile/chart-field-notes.css")), "8a88f5082c72aeda7bdd6f0c26adb9e870b210a5b98507d29b232d3c93ae16d0");
+assert.equal(sha(read("src/components/ChartBodygraph.tsx")), "debc7c17f69a3ba153f6366def2ae8de43f258ddc9596b57a9b6c078dc94a5e5");
+assert.equal(sha(read("src/app/profile/chart-field-notes.css")), "b3defe408054b9545f193efc0259271c9f303f7960f7c9aacc77592885585eed");
 assert.equal(sha(read("src/app/transits/page.tsx")), "6cc9cb4ad12ca2debd8b30b2b65a6c23fb637cda8f90c1878ca74ba679afd187");
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.en.ts")), "eb10ac106e0b23523eda32c4863d63736daceb3f6b7ec932a1ebd1727c125f90");
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.de.ts")), "89569bea7884f3fdeef818a8331b2dd2d8ab0a1614901cfe1608bd0a7a6aa5fd");
