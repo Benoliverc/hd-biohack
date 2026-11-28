@@ -649,7 +649,7 @@ assert.match(todayInd, /localizeTomorrow\(/);
 assert.equal(todayInd.split('className="type-statement text-fg"').length - 1, 1);
 assert.equal(todayInd.split("uppercase").length > 1, true);
 
-// --- 7. Untouched chart files, displayCenter, and novelty ---
+// --- 7. displayCenter, frozen graph files, and novelty. ChartBodygraph is the joining-gate bytes. ---
 assert.equal(displayCenter("G"), "G / Identity");
 assert.equal(displayCenter("Heart"), "Ego / Heart");
 assert.equal(
@@ -662,7 +662,7 @@ assert.equal(
 );
 assert.equal(
   sha(read("src/components/ChartBodygraph.tsx")),
-  "fa4fa464dfacc7eba4cc7f078e3553d837cca3ffa5fe0547cd680c76d4961429"
+  "835f6a25c80daf69eebb7cae869d94e20085f768d0148f7a9cd76916a5a08d27"
 );
 assert.equal(
   sha(read("../backend/app/checkin/novelty.py")),
