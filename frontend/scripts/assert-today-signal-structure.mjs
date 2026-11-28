@@ -649,7 +649,7 @@ assert.match(todayInd, /localizeTomorrow\(/);
 assert.equal(todayInd.split('className="type-statement text-fg"').length - 1, 1);
 assert.equal(todayInd.split("uppercase").length > 1, true);
 
-// --- 7. displayCenter, frozen graph files, and novelty. ChartBodygraph is re-pinned for the Share header slot. ---
+// --- 7. displayCenter, frozen graph files, and novelty. ChartBodygraph is re-pinned for the bridge glow plus the Share header slot. ---
 assert.equal(displayCenter("G"), "G / Identity");
 assert.equal(displayCenter("Heart"), "Ego / Heart");
 assert.equal(
@@ -662,7 +662,7 @@ assert.equal(
 );
 assert.equal(
   sha(read("src/components/ChartBodygraph.tsx")),
-  "67ec714f28119c86dce35e5b4d6e9fa5f9a4049b1f01dc4d592e946edff60828"
+  "4335e5ebadec15bc26350cef01af2bf727ac88b12ab40e925bc1b991cfbc7475"
 );
 assert.equal(
   sha(read("../backend/app/checkin/novelty.py")),

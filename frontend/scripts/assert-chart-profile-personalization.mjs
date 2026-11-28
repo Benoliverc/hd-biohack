@@ -357,11 +357,11 @@ assert.match(deepDive, /id="deep-dive-profile"/);
 
 // --- 7. Untouched v9, classic graph, and #158 files ---
 // Rebase onto febe34f (#158 merge): these pins are the post-#158 bytes. This branch does not edit them.
-// ChartBodygraph and chart-field-notes.css are re-pinned for the Share eyebrow row.
+// ChartBodygraph and chart-field-notes.css are re-pinned for the #176 bridge glow plus the Share eyebrow row.
 assert.equal(sha(read("src/components/BodyGraph.tsx")), "8f9380005b90a2b6e34190650a599c248d79e84e13c99e15ea9086d5b3dd2da8");
 assert.equal(sha(read("src/lib/bodygraphGeometry.ts")), "cc8c5433776ee2e8758f95f868597a5821f8077eec8a92ec7bcb6cad15f1b743");
-assert.equal(sha(read("src/components/ChartBodygraph.tsx")), "67ec714f28119c86dce35e5b4d6e9fa5f9a4049b1f01dc4d592e946edff60828");
-assert.equal(sha(read("src/app/profile/chart-field-notes.css")), "0617f01ed6eef45d49852b2123ccd7782ed8d21d9575b9d3c2f166f5f850f4b0");
+assert.equal(sha(read("src/components/ChartBodygraph.tsx")), "4335e5ebadec15bc26350cef01af2bf727ac88b12ab40e925bc1b991cfbc7475");
+assert.equal(sha(read("src/app/profile/chart-field-notes.css")), "f0b11079ff6cb566cafa6f77ed90e31fc310e45f9904208d274e78fff0d5d23c");
 assert.equal(sha(read("src/app/transits/page.tsx")), "6cc9cb4ad12ca2debd8b30b2b65a6c23fb637cda8f90c1878ca74ba679afd187");
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.en.ts")), "eb10ac106e0b23523eda32c4863d63736daceb3f6b7ec932a1ebd1727c125f90");
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.de.ts")), "89569bea7884f3fdeef818a8331b2dd2d8ab0a1614901cfe1608bd0a7a6aa5fd");
