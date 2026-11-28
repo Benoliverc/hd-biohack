@@ -89,6 +89,11 @@ const coreRowAt = coreRowIds.map(id => {
 for (let i = 1; i < coreRowAt.length; i++) {
  assert.ok(coreRowAt[i - 1] < coreRowAt[i], `Core row order ${coreRowIds[i - 1]} before ${coreRowIds[i]}`);
 }
+const definitionAt = coreRowAt[coreRowAt.length - 1];
+const joiningUse = dd.indexOf('<JoiningGateBlock', definitionAt);
+const definitionEssayAt = dd.indexOf('DEFINITION_COPY[definition]', definitionAt);
+assert.match(dd, /data-testid="deep-dive-joining-gate"/);
+assert.ok(joiningUse > definitionAt && definitionEssayAt > joiningUse, 'Joining gate block is inside Definition, the last Core row, above the essay');
 assert.match(dd,/deepDiveTypeSections\(hdType, locale, personName\)/);
 assert.match(dd,/title="Profile" subtitle=\{profilePresentation\(profile\)\.value\}/);
 assert.match(dd,/\{profileLearnMore\(profile\)\}/,'existing combo resolver remains');
@@ -115,11 +120,11 @@ const frozen = {
   "src/components/BodyGraph.tsx": "8f9380005b90a2b6e34190650a599c248d79e84e13c99e15ea9086d5b3dd2da8",
   "src/lib/essays/snapshotOtherPersonCopy.ts": "a146f37cdd159d430de72e8c9d925654d5c17a5db70aa17e74b35a1795b75864",
   "src/lib/essays/resolveHdCopy.ts": "32466a4cc54502412783bfb36398f263d4af93734f4080b0d4df60aa006967b1",
-  "src/lib/i18n/messages/en.ts": "1e2e422b1abf71a43975f9e777523c4c22469669d8fb9240cac75f3d30a20085",
+  "src/lib/i18n/messages/en.ts": "ef620d68cf0b974ddd9665fe8aa446a8ed8bed109176422b792f7d07eb4285d8",
   "src/lib/i18n/messages/de.ts": "dada3ac0614ba4d01a580c7d7d579316ae4d99372f0fdfa44eec3fd111f67f9f",
   "src/lib/i18n/messages/es.ts": "8fc6e78052efad2b30201021ebf4265c5d59f6bea1855d47e0e91810c523732e",
   "src/lib/i18n/messages/fr.ts": "9c2b4166fe4d19bc78ab0562f7050fff75b01e9203944fac5543a730b418edff",
-  "src/lib/i18n/messages/nl.ts": "cca922cbd557cba3c2605da7e15e134f288d401857dad0ceabccf36783e117ab"
+  "src/lib/i18n/messages/nl.ts": "d6c833135e1b3d6d0f23e6bb178853ba1e5d6f72213beaf489b53476af03dd38"
 };
 for(const [path,hash] of Object.entries(frozen)) assert.equal(sha(read(path)),hash,`${path} frozen`);
 const essayHashes = {
