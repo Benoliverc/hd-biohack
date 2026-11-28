@@ -662,7 +662,7 @@ assert.equal(
 );
 assert.equal(
   sha(read("src/components/ChartBodygraph.tsx")),
-  "debc7c17f69a3ba153f6366def2ae8de43f258ddc9596b57a9b6c078dc94a5e5"
+  "835f6a25c80daf69eebb7cae869d94e20085f768d0148f7a9cd76916a5a08d27"
 );
 assert.equal(
   sha(read("../backend/app/checkin/novelty.py")),
