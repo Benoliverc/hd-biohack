@@ -9,6 +9,9 @@ import {
 import type { ShareAspect } from "@/lib/share/palette";
 import type { ShareGraphProps } from "@/components/share/ShareBaselineCard";
 
+/** Pill is the Today control. Eyebrow is the Chart bodygraph header only. */
+type ShareAppearance = "pill" | "eyebrow";
+
 type NatalBtn = {
   variant: "natal";
   typeLabel: string;
@@ -18,6 +21,7 @@ type NatalBtn = {
   graph: ShareGraphProps;
   disabled?: boolean;
   className?: string;
+  appearance?: ShareAppearance;
 };
 
 type TodayBtn = {
@@ -27,6 +31,7 @@ type TodayBtn = {
   graph: ShareGraphProps;
   disabled?: boolean;
   className?: string;
+  appearance?: ShareAppearance;
 };
 
 export type ShareBaselineButtonProps = NatalBtn | TodayBtn;
@@ -40,6 +45,9 @@ export function ShareBaselineButton(props: ShareBaselineButtonProps) {
   const [busy, setBusy] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const eyebrow = props.appearance === "eyebrow";
+  const label = busy ? t("share.sharing") : t("share.myBaseline");
 
   const run = useCallback(
     async (aspect: ShareAspect) => {
@@ -91,17 +99,27 @@ export function ShareBaselineButton(props: ShareBaselineButtonProps) {
 
   return (
     <div className={`relative inline-flex flex-col items-end ${props.className || ""}`}>
-      <div className="inline-flex items-stretch overflow-hidden rounded-full border border-border bg-elevated shadow-soft">
+      <div
+        className={
+          eyebrow
+            ? "chart-v9-share"
+            : "inline-flex items-stretch overflow-hidden rounded-full border border-border bg-elevated shadow-soft"
+        }
+      >
         <button
           type="button"
           data-testid="share-baseline-primary"
           disabled={props.disabled || busy}
           onClick={() => void run("story")}
-          className="inline-flex min-h-10 items-center gap-2 px-3.5 text-sm font-semibold text-fg transition hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-growth/40 disabled:cursor-wait disabled:opacity-60"
+          className={
+            eyebrow
+              ? "chart-v9-share-primary"
+              : "inline-flex min-h-10 items-center gap-2 px-3.5 text-sm font-semibold text-fg transition hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-growth/40 disabled:cursor-wait disabled:opacity-60"
+          }
           title={t("share.stories")}
         >
-          <Share2 className="h-4 w-4 shrink-0 text-growth" aria-hidden />
-          <span>{busy ? t("share.sharing") : t("share.myBaseline")}</span>
+          {eyebrow ? null : <Share2 className="h-4 w-4 shrink-0 text-growth" aria-hidden />}
+          <span>{label}</span>
         </button>
         <button
           type="button"
@@ -111,9 +129,13 @@ export function ShareBaselineButton(props: ShareBaselineButtonProps) {
           aria-haspopup="menu"
           aria-label={t("share.moreSizes")}
           onClick={() => setMenuOpen((o) => !o)}
-          className="inline-flex min-h-10 items-center border-l border-border px-2.5 text-fg-muted transition hover:bg-sunken hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-growth/40 disabled:opacity-60"
+          className={
+            eyebrow
+              ? "chart-v9-share-menu"
+              : "inline-flex min-h-10 items-center border-l border-border px-2.5 text-fg-muted transition hover:bg-sunken hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-growth/40 disabled:opacity-60"
+          }
         >
-          <span aria-hidden className="text-xs">
+          <span aria-hidden className={eyebrow ? undefined : "text-xs"}>
             ▾
           </span>
         </button>

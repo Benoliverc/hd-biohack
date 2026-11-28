@@ -2062,28 +2062,15 @@ function ProfilePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="type-title">
-            {chartPersonName
-              ? t("page.chart.h1.other", { name: chartPersonName })
-              : t("page.chart.h1")}
-          </h1>
-          <p className="mt-1 type-meta">
-            {t("chart.people.pageLead", { max: MAX_PEOPLE })}
-          </p>
-        </div>
-        {canShareNatal && shareGraph ? (
-          <ShareBaselineButton
-            variant="natal"
-            typeLabel={typeKey}
-            profileLabel={profileStr}
-            strategyLabel={strategyStr}
-            firstName={shareFirstName}
-            graph={shareGraph}
-            className="shrink-0"
-          />
-        ) : null}
+      <div>
+        <h1 className="type-title">
+          {chartPersonName
+            ? t("page.chart.h1.other", { name: chartPersonName })
+            : t("page.chart.h1")}
+        </h1>
+        <p className="mt-1 type-meta">
+          {t("chart.people.pageLead", { max: MAX_PEOPLE })}
+        </p>
       </div>
 
       {usersLoading && !usersError ? <ChartAccountSkeleton /> : null}
@@ -2209,6 +2196,19 @@ function ProfilePage() {
                 authority={authorityStr}
                 definition={definitionStr}
                 ownerName={chartPersonName}
+                headerAction={
+                  canShareNatal && shareGraph ? (
+                    <ShareBaselineButton
+                      appearance="eyebrow"
+                      variant="natal"
+                      typeLabel={typeKey}
+                      profileLabel={profileStr}
+                      strategyLabel={strategyStr}
+                      firstName={shareFirstName}
+                      graph={shareGraph}
+                    />
+                  ) : null
+                }
                 selectedCenter={selectedCenter}
                 onSelectCenter={onSelectCenter}
                 onInspectDeepDive={onInspectCenter}

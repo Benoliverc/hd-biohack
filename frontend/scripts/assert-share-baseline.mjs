@@ -103,6 +103,99 @@ if (!/ShareBaselineButton/.test(today)) fail("Today page missing ShareBaselineBu
 if (!/main_action_text/.test(today)) fail("Today share must read main_action_text");
 if (!/compact/.test(body)) fail("BodyGraph compact export mode missing");
 
+// Chart Share sits on the bodygraph eyebrow row, not the page h1. Today keeps the pill.
+const h1At = profile.indexOf('<h1 className="type-title">');
+const bodyAt = profile.indexOf('id="bodygraph"');
+const snapAt = profile.indexOf('id="snapshot"');
+if (h1At < 0 || bodyAt < 0 || snapAt < 0 || !(h1At < bodyAt && bodyAt < snapAt)) {
+  fail("Chart h1 / bodygraph markers missing");
+}
+const pageHeader = profile.slice(h1At, bodyAt);
+const bodygraphCard = profile.slice(bodyAt, snapAt);
+if (/ShareBaselineButton/.test(pageHeader)) {
+  fail("Chart h1 row must not mount ShareBaselineButton");
+}
+if (!/ShareBaselineButton/.test(bodygraphCard)) {
+  fail("Chart bodygraph header missing ShareBaselineButton");
+}
+if (
+  !/headerAction=\{\s*canShareNatal && shareGraph \? \(\s*<ShareBaselineButton\s+appearance="eyebrow"/.test(
+    bodygraphCard,
+  )
+) {
+  fail("Chart Share must be the eyebrow headerAction, still gated by canShareNatal");
+}
+if (!/const canShareNatal = Boolean\(chart\) && Boolean\(shareGraph\) && frozenSlot === "self"/.test(profile)) {
+  fail("natal Share eligibility changed");
+}
+if (!/<ChartBodygraph\s+afterSvg=\{\s*<ChartTypeBox/.test(bodygraphCard)) {
+  fail("Type box must stay the first ChartBodygraph prop");
+}
+if (/appearance=/.test(today)) fail("Today ShareBaselineButton must keep the default pill");
+if (
+  !/data\?\.indication\?\.main_action_text && youChartPayload \? \(\s*<ShareBaselineButton\s+variant="today"/.test(
+    today,
+  )
+) {
+  fail("Today Share placement or eligibility changed");
+}
+if (!/rounded-full border border-border bg-elevated shadow-soft/.test(btn)) {
+  fail("default pill chrome missing");
+}
+if (!/min-h-10 items-center gap-2 px-3\.5 text-sm font-semibold/.test(btn)) {
+  fail("default pill label missing");
+}
+if (!/appearance === "eyebrow"/.test(btn)) fail("eyebrow appearance missing");
+if (!/chart-v9-share-primary/.test(btn)) fail("eyebrow primary class missing");
+if (!/chart-v9-share-menu/.test(btn)) fail("eyebrow overflow class missing");
+if (!/Share2/.test(btn)) fail("pill must keep the Share icon");
+
+const bodygraphSrc = read("src/components/ChartBodygraph.tsx");
+const chartCss = read("src/app/profile/chart-field-notes.css");
+if (!/headerAction\?: ReactNode/.test(bodygraphSrc)) fail("ChartBodygraph headerAction slot missing");
+const headRender = bodygraphSrc.indexOf("styles.head");
+const titleRender = bodygraphSrc.indexOf("styles.title", headRender);
+if (!(headRender > 0 && titleRender > headRender)) {
+  fail("eyebrow row must render before the Type title");
+}
+if (!/styles\.eyebrow/.test(bodygraphSrc.slice(headRender, titleRender))) {
+  fail("eyebrow must sit on the header row");
+}
+if (!/styles\.headAction/.test(bodygraphSrc.slice(headRender, titleRender))) {
+  fail("header action must sit on the eyebrow row");
+}
+const headRule = chartCss.slice(chartCss.indexOf(".chart-v9-head {"), chartCss.indexOf("}", chartCss.indexOf(".chart-v9-head {")));
+if (!/display:\s*flex/.test(headRule)) fail("header row must be flex");
+if (!/flex-wrap:\s*nowrap/.test(headRule)) fail("header row must not wrap");
+if (!/align-items:\s*baseline/.test(headRule)) fail("header row must be baseline-aligned");
+if (!/justify-content:\s*space-between/.test(headRule)) fail("header row must be space-between");
+const eyebrowRule = chartCss.slice(
+  chartCss.indexOf(".chart-v9-eyebrow {"),
+  chartCss.indexOf("}", chartCss.indexOf(".chart-v9-eyebrow {")),
+);
+if (!/font-size:\s*11px/.test(eyebrowRule)) fail("eyebrow must stay 11px");
+if (!/font-weight:\s*650/.test(eyebrowRule)) fail("eyebrow weight must stay 650");
+if (!/letter-spacing:\s*0\.16em/.test(eyebrowRule)) fail("eyebrow tracking must stay 0.16em");
+if (!/text-transform:\s*uppercase/.test(eyebrowRule)) fail("eyebrow must stay uppercase");
+if (!/text-overflow:\s*ellipsis/.test(eyebrowRule)) fail("eyebrow must truncate");
+if (!/white-space:\s*nowrap/.test(eyebrowRule)) fail("eyebrow must stay one line");
+const shareRule = chartCss.slice(
+  chartCss.indexOf(".chart-v9-share-primary,"),
+  chartCss.indexOf("}", chartCss.indexOf(".chart-v9-share-primary,")),
+);
+if (!/font-size:\s*11px/.test(shareRule)) fail("Chart Share must match the 11px eyebrow");
+if (!/font-weight:\s*650/.test(shareRule)) fail("Chart Share weight must match the eyebrow");
+if (!/letter-spacing:\s*0\.16em/.test(shareRule)) fail("Chart Share tracking must match the eyebrow");
+if (!/text-transform:\s*uppercase/.test(shareRule)) fail("Chart Share must be uppercased in CSS");
+if (!/border:\s*0/.test(shareRule)) fail("Chart Share must drop the pill border");
+if (!/box-shadow:\s*none/.test(shareRule)) fail("Chart Share must drop the pill shadow");
+if (!/height:\s*44px/.test(chartCss)) fail("Chart Share tap target must stay at least 44px");
+if (
+  !/@media \(prefers-reduced-motion: reduce\) \{\s*\.chart-v9-inspector \{\s*animation:\s*none;/.test(chartCss)
+) {
+  fail("center-tap reduced-motion rule must stay");
+}
+
 const shareKeys = [
   "share.myBaseline",
   "share.sharing",

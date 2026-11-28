@@ -36,6 +36,8 @@ import {
 const styles = {
   card: "chart-v9",
   inner: "chart-v9-inner",
+  head: "chart-v9-head",
+  headAction: "chart-v9-head-action",
   eyebrow: "chart-v9-eyebrow",
   title: "chart-v9-title",
   titleType: "chart-v9-title-type",
@@ -95,6 +97,8 @@ export type ChartBodygraphProps = {
   definition?: string;
   /** A real first name or friend label. Empty means the self chart. */
   ownerName?: string;
+  /** Optional control on the eyebrow row, top right. Chart passes natal Share here. */
+  headerAction?: ReactNode;
   /** Sits under the figure and above the legend. Chart keeps one Type box here. */
   afterSvg?: ReactNode;
   /** Controlled center for the inspector. Omit to keep selection inside this card. */
@@ -147,6 +151,7 @@ export function ChartBodygraph({
   authority = "",
   definition = "",
   ownerName,
+  headerAction,
   afterSvg,
   selectedCenter,
   onSelectCenter,
@@ -423,9 +428,12 @@ export function ChartBodygraph({
   return (
     <section className={`${styles.card} ${className}`.trim()} data-testid="chart-bodygraph-v9">
       <div className={styles.inner}>
-        <p className={styles.eyebrow}>
-          {name ? t("chart.v9.eyebrowNamed", { name }) : t("chart.v9.eyebrowYours")}
-        </p>
+        <div className={styles.head}>
+          <p className={styles.eyebrow}>
+            {name ? t("chart.v9.eyebrowNamed", { name }) : t("chart.v9.eyebrowYours")}
+          </p>
+          {headerAction ? <div className={styles.headAction}>{headerAction}</div> : null}
+        </div>
         <h2 className={styles.title}>
           <span className={styles.titleType}>{typeName}</span>
           {profile ? <span className={styles.titleProfile}>{profile}</span> : null}
