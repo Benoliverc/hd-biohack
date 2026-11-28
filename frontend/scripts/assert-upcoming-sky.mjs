@@ -121,7 +121,7 @@ assert.ok(toggleIdx > teaseIdx, "toggle is under the tomorrow tease");
 assert.ok(panelIdx > toggleIdx, "list sits with the toggle under the tease");
 assert.ok(moveIdx >= 0 && moveIdx < skyIdx, "fold is not in the Move hero");
 assert.ok(signalIdx > moveIdx && toggleIdx > signalIdx, "fold is after the signal");
-assert.ok(vsIdx > 0 && toggleIdx > vsIdx, "fold is after vs-yesterday");
+assert.ok(vsIdx > toggleIdx, "Vs yesterday follows Next 7 days");
 assert.ok(factIdx > panelIdx, "fold is before the lower literacy / tables stack");
 
 // Tease remains when closed; list is not always visible; tomorrow is not duplicated when open

@@ -237,7 +237,7 @@ assert.ok(setupIdx > linkIdx, "link stays in Show-up, before kit/setup");
 assert.ok(whenIdx > linkIdx && whyIdx > linkIdx, "link is not in When / Why");
 assert.ok(historyIdx > linkIdx, "today-history expands under the Show-up control");
 assert.ok(setupIdx < 0 || historyIdx < setupIdx, "today-history is not below the kit-pick / setup card");
-assert.ok(skyIdx > historyIdx, "today-history before the sky block");
+assert.ok(skyIdx > 0 && skyIdx < historyIdx, "sky briefing is before Show-up history");
 const heroStart = todayInd.indexOf('data-testid="main-action"');
 const heroEnd = whenIdx > 0 ? whenIdx : eveningIdx;
 const hero = todayInd.slice(heroStart, heroEnd);
