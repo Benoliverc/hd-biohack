@@ -1,243 +1,242 @@
-/** Dedicated Deep Dive profile combo essays (en-GB, educational HD). */
+/** Dedicated Deep Dive profile combo essays (en-GB). Locked chart-move-share brief. */
 export const PROFILE_COMBO_ESSAYS: Record<string, string> = {
-  "1/3": `You dig for solid ground, then learn by trying — foundations built through contact with reality. Martyr here means a trial-and-error learner, not a victim.
+  "1/3": `You research first, then you learn by trying things out. A bump in the road is information, not a verdict.
 
-Conscious line 1 — Investigator
-Line 1 needs a base: facts, frameworks, skills, and proof that the ground will hold. Anxiety often shows when the foundation feels thin — more study, more prep, more “not yet.” Authority grows when you have investigated enough to stand without pretending. You are here to know the base so thoroughly that others can lean on what you have checked.
+Outward — Investigator
+You feel better when you have a solid base: facts, a plan, and proof it will hold. When that base feels thin, you prepare more and delay. When it feels solid, you can share what you know with quiet confidence. Other people often lean on the work you have already checked.
 
-Unconscious line 3 — Martyr
-Design line 3 learns by bonds made and broken, trials run, and honest revision after impact. Mistakes are data. Resilience is bouncing and telling the truth about what failed. Underneath your careful investigating, experience keeps stress-testing the foundation — sometimes before you feel ready.
+Underneath — Martyr
+Underneath that care, you also learn by doing. You try, you see what actually happens, and you revise the plan. Mistakes are data. The skill is to get back up and tell the truth about what failed, without turning it into a story that you are the failure.
 
-How they work together
-1/3 is investigate, then live-test, then rebuild the notes. The investigator wants certainty; the martyr delivers reality checks. Together they produce hard-won expertise: not borrowed slogans, but bases that survived contact. The friction is impatience — either over-preparing forever or leaping into chaos without any base. The sweet spot is enough research to start, then enough courage to let life edit the manual.
+How the two work together
+The investigator in you wants certainty before you start. The trial-and-error side will not let a plan stay theoretical — life will test it. Together you build knowledge that has been through contact with the real world, not just good notes. The friction is impatience: staying in research forever, or jumping in with no base at all. The sweet spot is enough research to begin, then enough honesty to let the results edit the plan.
 
-Watch-outs / healthy pattern
-Watch analysis paralysis dressed as “more research,” and watch reckless trial that skips any foundation. Shame after a failed experiment is the main toxin; curiosity after failure is the medicine. Healthy 1/3 treats each bump as a footnote in a living textbook, then updates the foundation out loud when something proves false.
+Daily life, work, and decisions
+In daily life, give yourself a short research window and a start date. In work, treat the first version as a test, not a final exam — then write down what you would change. In decisions, do the digging that makes you feel steady, pick a time to try the choice in real life, and review after contact instead of relitigating in your head. People who need a perfect first draft will frustrate you, and you them; say early that you learn by trying.
+
+Watch for
+Watch analysis paralysis dressed up as “I just need a little more research,” and watch reckless trials with no foundation. Shame after a failed experiment is the main trap; curiosity after a failed experiment is the way through. You do not have to announce every test, but you do need a private record of what worked.
 
 In practice
-Before big commitments, do your digging — then set a date to test in the real world. Keep a private log of what worked and what did not; your future authority is that archive. In relationships, admit you learn by trying: partners who need perfect first drafts will frustrate you, and you them. Share findings once they are battle-tested; that is when line 1’s foundation becomes a gift rather than a bunker.
-
-Going deeper
-Think of 1/3 as a laboratory with a library attached. The library (line 1) wants shelves that do not wobble; the laboratory (line 3) keeps running experiments that rearrange those shelves. Maturity is learning to label both rooms. When you feel ashamed after a failed trial, walk yourself back to the lab notebook instead of the courtroom. When you feel frozen before starting, give the investigator a minimum viable base and a calendar date for contact with reality. Friends help most when they ask what you are testing and what you already trust. Over years, your voice becomes calm because it is sourced from foundations embarrassed into honesty — dig, try, revise, dig again.`,
+Before a big commitment, do your digging — then set a date to test it in the real world. Keep a simple log of what worked and what did not; that archive becomes something you can trust later. Share findings once they have been tested, so your careful base is a gift rather than a bunker. When you feel frozen, give yourself a minimum viable base and a calendar date. When you feel ashamed after a trial, go back to the notes, not to a courtroom in your head.`,
 
   "1/4": `You dig for a sturdy base, then opportunities travel through people you already know.
 
-Conscious line 1 — Investigator
-You need to feel the base under your feet: study, skill, and evidence. Until the foundation feels real, promoting yourself or changing worlds feels shaky. Once it is solid, you can offer what you know with quiet confidence.
+Outward — Investigator
+You need to feel the ground under your feet: study, skill, and evidence. Until the foundation feels real, putting yourself forward or changing direction feels shaky. Once it is solid, you can offer what you know with quiet confidence.
 
-Unconscious line 4 — Opportunist
-Design line 4 digests life through network. Doors open via people who already trust you. Quality of bond matters more than size of audience. Familiar circles are not a limitation; they are the correct distribution channel for your foundations.
+Underneath — Opportunist
+Underneath, doors open through people who already trust you. The quality of those bonds matters more than the size of the audience. Familiar circles are not a limitation; they are the right path for what you have built.
 
-How they work together
-1/4 builds something sturdy, then lets known people carry it further. The investigator supplies depth; the opportunist supplies pathways. Forcing stranger-to-stranger scaling before the base is ready (or before the network is warmed) creates stuck doors. Nurturing friendships while you deepen mastery creates openings that feel almost coincidental — and are not.
+How the two work together
+You build something sturdy, then let known people carry it further. Depth without a network stays in a drawer. A network without a base leads to offers you cannot stand behind. Forcing a cold launch before the work is ready, or before the relationship is warm, makes doors stick. Nurturing friendships while you deepen the work is how openings appear — they can feel coincidental, and they are not.
 
-Watch-outs / healthy pattern
-Watch hiding in research so long that no one knows what you offer, and watch networking empty-handed with nothing solid to stand on. Healthy 1/4 invests in both craft and community: the foundation earns trust; the network spreads it.
+Daily life, work, and decisions
+In daily life, keep up with the people who already know your work, even when you would rather stay in the research. In work, finish a version you can stand behind, then tell two or three trusted people, not “everyone.” In decisions, ask both “is the base solid enough?” and “who already trusts me enough to help this move?” A stranger-to-stranger push is usually the wrong first move; a conversation with someone who already knows you is usually the right one.
 
-In practice
-Master one clear base others can rely on, then tell friends what you are exploring — not as a sales pitch, but as honest sharing. Say yes to opportunities that arrive through people who know your integrity. Be cautious of shiny cold outreach that bypasses your natural path. Keep a small circle warm; for you, that circle is infrastructure.
-
-Going deeper
-1/4 often underestimates invisible prep before a “lucky” introduction. The luck is usually a friend who watched you be solid for a long time. Treat your network like a garden that needs water even while you research underground. A short honest update to key people keeps opportunity aligned with readiness. If stuck, check both sides: thin foundation or cold circle? Fix the thin side first. Braid study and network rather than choosing one. When success comes through people, thank the bridge publicly. When you change a foundation, narrate the update so loyalty has somewhere true to stand. Warm handoffs are your native distribution system — honour them with delivery that makes introducers look wise.`,
-
-  "2/4": `Natural gift meets network — others call out what you do without trying, and life often advances through friends once you step out of retreat.
-
-Conscious line 2 — Hermit
-You carry talent that can feel effortless from outside and oddly unclaimed inside. Alone-time keeps the gift clear. Being pushed to perform on demand drains you; being sincerely called invites the hermit out with less friction.
-
-Unconscious line 4 — Opportunist
-Underneath, opportunities digest through known people. Even your hermit seasons are woven into a social fabric: the right friends notice you, remember you, and open doors when you reappear.
-
-How they work together
-2/4 is call-and-circle. Solitude charges the gift; the network distributes it. If you never emerge, friends cannot open doors. If you never retreat, the gift becomes people-pleasing performance. The rhythm is hermit → sincere call from known people → share → retreat again.
-
-Watch-outs / healthy pattern
-Watch guilt about needing alone-time, and watch clinging to networks that only want your performance, not your wellbeing. Healthy 2/4 treats retreat as part of reliability: you show up better for the people who matter when you have had space.
+Watch for
+Watch hiding in research so you never have to ask anyone, and watch saying yes to a network opportunity before you have something real to offer. Neither panic-promoting nor endless preparing is the path. The healthy pattern is: deepen the work, then walk it through existing relationships.
 
 In practice
-Schedule solitude like a meeting. Prefer invitations from people who already know your gift over anonymous pressure. Tell close friends how to call you well — clear asks help more than vague “we should hang.” Let opportunities ripen in familiar soil before you transplant them to strangers.
+Set a standard for “solid enough,” then share with people you already know. Invest in a few relationships as carefully as you invest in the work. When a door opens through a friend, check the foundation before you walk through it — and when the foundation is ready, do not wait for a perfect stranger to notice.`,
 
-Going deeper
-The 2/4 nervous system often confuses popularity with correctness. A full inbox is not a true call. Use a two-step filter: Did this invitation come through someone who knows my gift? Does my body feel quiet yes rather than flattered panic? Teach close friends invitation language so they can call you without guessing. Protect one weekly solitude block especially when opportunities spike. Your network distributes; your solitude quality-controls. When those roles reverse, you become busy and empty. Returning to order restores generosity and ease. Over a career, people remember you were hard to drag out and worth it when you came. Send a brief recharge note when you go quiet so line-4 bridges do not invent rejection stories.`,
+  "2/4": `Natural gift meets network — people notice what you do without trying, and life often moves through friends once you come out of your quiet time.
 
-  "2/5": `A natural gift wrapped in projection — people cast you as the practical fixer while you privately need retreat to keep the gift real. Heretic here means a projected problem-solver.
+Outward — Hermit
+You carry talent that can look effortless from the outside and feel mysterious to you. People point at what you do naturally. Alone time recharges that gift; performing on demand drains it. You do better when you are invited out, not pushed into every room.
 
-Conscious line 2 — Hermit
-Talent others spot; solitude you need. You are not designed to be endlessly available. The call matters: forced exposure muddies what is natural; right invitation lets the gift flow.
+Underneath — Opportunist
+Underneath, your opportunities travel through people who already know you. You do not have to become a broadcaster. The right friends, colleagues, and communities are the bridge.
 
-Unconscious line 5 — Heretic
-Design line 5 attracts projections — others see solutions, rescue, and practical answers in you whether or not you offered them. That can be powerful when you truly have a universal fix, and heavy when you absorb every hope and blame.
+How the two work together
+The gift wants quiet; the network wants you available. If you never come out, the people who would open doors cannot reach you. If you never go back in, the gift gets thin and you start performing. The healthy rhythm is hermit time, then a sincere yes to people you already trust.
 
-How they work together
-2/5 is called hermit meets projected fixer. The world may demand a heretic on stage while your hermit needs the cabin. Clarity about which problems are yours — and which are projections — protects both lines. Share the gift when called and when you actually have the practical solution; decline the saviour costume when you do not.
+Daily life, work, and decisions
+In daily life, protect time alone the way you would protect a work meeting — it is part of how you function. In work, let colleagues and friends call out what you are good at, and take those invitations seriously. In decisions, prefer opportunities that come through known people over cold outreach, and say no to rooms that only want a performance. When you do come out, one real conversation beats a week of forced visibility.
 
-Watch-outs / healthy pattern
-Watch becoming the eternal helper who never rests, and watch disappearing so hard that even true calls cannot reach you. Healthy 2/5 answers specific, practical invitations aligned with the real gift, then returns to hermit time without apology. Reputation management is part of the design: projections will happen; you choose which ones to feed.
-
-In practice
-Before saying yes to a fix-it role, ask: do I actually have this solution, or are they casting me? Keep a retreat practice after public or high-projection days. Offer clear scope (“I can help with X, not Y”). Friends who call the hermit kindly and do not dump every crisis on the heretic are gold — invest in them.
-
-Going deeper
-Projection is sticky because it is often half-true: you have a gift; people inflate it into omniscience. Resize the story to the actual gift. Reuse a private sentence: “I can help with X; I am not the person for Y.” Then leave. Hermit recovery is how the medicine stays non-toxic; skip it and even correct help carries resentment. Normalise retreat with silent mornings, device-light evenings, and friends who do not punish disappearance after you have given. Schedule stage and cabin with equal respect. Clean exits teach the field how to treat you. Package tools so practical help can travel without your permanent presence. Measure weeks by whether the gift still feels like yours.`,
-
-  "3/5": `You learn by bumping into life, then others project that you have the practical fix. Martyr here means a trial-and-error learner; Heretic means a projected problem-solver.
-
-Conscious line 3 — Martyr
-You are built to bump into life, test, break, and revise. Resilience is the curriculum. Perfect first attempts are not the point; honest data from contact is.
-
-Unconscious line 5 — Heretic
-Underneath, people project problem-solver onto you. Your trials become material others hope will yield a universal fix. That can turn lived scars into useful medicine — or into unfair blame when the experiment is still in progress.
-
-How they work together
-3/5 learns out loud under a spotlight that is not always kind. The martyr gathers experience; the heretic field asks that experience to become practical guidance for others. Timing matters: sharing too early invites projection onto unfinished work; sharing after digestion can make you remarkably useful.
-
-Watch-outs / healthy pattern
-Watch shame about messy experiments, and watch grabbing every projected problem to prove your worth. Healthy 3/5 owns the trial narrative (“I am learning in contact”) and only accepts heretic roles where you truly have a practical, transferable solution.
+Watch for
+Watch disappearing so completely that no one can invite you, and watch saying yes to every request because you feel guilty for needing space. You are not antisocial for needing alone time, and you are not selling out when you accept a genuine invitation from someone who knows you.
 
 In practice
-Keep a short list of what your experiments have proven — that list is your heretic toolkit. Decline crises that are pure projection. In relationships, warn people you learn by trying; ask them not to cast you as finished expert mid-experiment. Celebrate revised maps; they are your product.
+Schedule quiet, then leave a way for trusted people to reach you. When someone you know makes a sincere ask, treat it as information — this is often how your work wants to move. After you have been out, go back to your own space before you take the next yes.`,
 
-Going deeper
-Public learning needs emotional hygiene. After a visible experiment, separate facts (what happened), projections (what people decided it meant), and next tests (what you will try now). Mixing piles creates grandiosity or collapse. Share facts and next tests once steady; let unfair projections age unless a real repair is owed. Publish constraints — works when, fails when — because practical people trust bounded tools. Keep some trials private so not every experiment is a referendum on identity. Alternate public proofs with private play. Keep a simple narrative: you test in real life and share what proves useful. Your long game is a library of findings, not a perfect approval rating.`,
+  "2/5": `You have a natural gift, and people often cast you as the practical fixer. You still need quiet time so the gift stays real.
 
-  "3/6": `You experiment early, then step back to watch, and later embody what you lived.
+Outward — Hermit
+What you do well can look easy to others and feel like “just how I am” to you. You need time alone to keep that gift in good shape. You do better when you are called out, not lined up to perform.
 
-Conscious line 3 — Martyr
-You meet the world through trial. Bonds, jobs, and ideas get stress-tested. Mistakes refine the compass when you stay curious instead of condemned.
+Underneath — Heretic
+Underneath, people often assume you have the practical answer for whatever is going wrong. That can be useful when you actually have a fix that helps, and exhausting when you absorb every hope and every blame. You need a clear sense of which problems are yours.
 
-Unconscious line 6 — Role Model
-Design line 6 holds the three-part arc: trial energy, then rooftop perspective, then embodied example. Even while you consciously experiment, something in you is oriented toward becoming a living reference over time.
+How the two work together
+Visibility and solitude have to negotiate. If you hide whenever someone needs a fix, you never get to use the gift on the right problems. If you take on every role people put on you, you never get the quiet the gift needs, and you start solving things that were never yours. The healthy pattern is: recharge in private, come out when the invitation and the problem both fit, then go back in.
 
-How they work together
-3/6 can feel like double experimentation with a destiny toward example. The conscious martyr keeps bumping; the unconscious role model eventually wants those bumps to mean something for others. Trust that the messy chapters are not a detour from the role model — they are the raw material.
+Daily life, work, and decisions
+In daily life, expect people to over-read what you can do for them — and pause before you agree. In work, take on the practical problem you can actually solve, then protect time afterwards to recover. In decisions, ask “do I really have this fix?” and “do I have enough quiet left to do it well?” A flattering request is not the same as a true fit.
 
-Watch-outs / healthy pattern
-Watch despair that you will “never be the example” because today still looks like trial, and watch performing wisdom you have not lived. Healthy 3/6 lets experiments be experiments, takes rooftop pauses without calling them failure, and steps forward as example only where life has actually graduated you.
-
-In practice
-After hard trials, schedule integration days — rooftop time. Share stories once the emotional charge has settled enough to teach without dumping. Mentoring works best when rooted in what you survived, not in theories you wish were true. Patience with your own arc is part of the profile’s maturity.
-
-Going deeper
-Role-model pressure can make line 3 feel illegitimate. Reverse it: bumping is how your example gets evidence. Monthly, name your chapter without marketing spin. In trial, say so to people who matter. On the roof, protect observation from being misread as indifference. When embodying, keep one channel where new experiments are still allowed. Mentorship lands best as companionship through process, not commandments from a pedestal. When someone needs you finished evolving, that is their hunger, not your job description. Mark transitions with small rituals — offline days, witness talks, lists of what you no longer prove. Experiment honestly, integrate fully, embody selectively.`,
-
-  "4/6": `Opportunities arrive through known people, while a longer arc turns you into a living example.
-
-Conscious line 4 — Opportunist
-Opportunities travel through friendship and familiar circles. Warmth, loyalty, and reputation in the tribe open doors that cold ambition cannot. Your people are your path.
-
-Unconscious line 6 — Role Model
-Underneath runs the three-part role-model process. Your friendships and opportunities are quietly feeding a longer embodiment. Who you know and how you show up among them becomes the stage for the example you grow into.
-
-How they work together
-4/6 grows influence in community while maturing toward role model. The opportunist fills the calendar with people; the role model asks whether those bonds support a life you are proud to embody. Curate the circle as carefully as you nurture it.
-
-Watch-outs / healthy pattern
-Watch staying loyal to networks that keep you small or stuck in an early-chapter story, and watch abandoning community to “become wise” alone. Healthy 4/6 invests in friendships that can witness your evolution — people who knew the trial chapter and still respect the rooftop and the later example.
+Watch for
+Watch becoming the unofficial fixer for every crisis, and watch refusing every request because you are afraid of what people will expect. Resentment is a sign you said yes to the wrong problem. Burnout is a sign you skipped the quiet.
 
 In practice
-Choose depth over endless weak ties. Let opportunities from trusted people lead, especially when they match the person you are becoming. Be visible enough in your circles that the role-model arc has witnesses; be honest enough that the example stays real. Periodic retreats with close friends beat constant broadcasting to acquaintances.
+When someone asks you to fix it, take a beat. If it is yours and you have the energy, do that one thing well. If it is not, say so plainly. Keep a regular block of time that is not available for rescue work, so the gift has somewhere to live.`,
 
-Going deeper
-Because life is relational, friendship boundaries are practice, not bureaucracy. Decide what asks your circle may make in each chapter. Early may mean many rooms; rooftop fewer rooms with more presence; later example may host rather than chase. Tell people when seasons change so loyalty is not confused by a quieter calendar. Invest in relationships that hold ambivalence — friends who celebrate opportunity and your need to mature past old roles. Those friends are infrastructure. Networking without emotional truth feeds you weakly; shared history with integrity feeds you for decades. Ask yearly which bonds help you become more true and which only reward a past persona.`,
+  "3/5": `You learn by bumping into life, and then people assume you have the practical fix.
 
-  "4/1": `Network opens doors, and underneath you still need a foundation solid enough to stand on.
+Outward — Martyr
+You are built to try, to see what happens, and to revise. Bonds form and break. Experience is how you find out what is true. Resilience is getting back up and being honest about the result, not having a clean record.
 
-Conscious line 4 — Opportunist
-You thrive where you are known. Influence and opportunity move along friendship lines. Investing in community is strategic, not merely social.
+Underneath — Heretic
+Underneath, others often assume you have the practical answer. Your lived experiments can become useful to more than just you — when you really do have a fix, and when you do not take on every crisis as a personal exam.
 
-Unconscious line 1 — Investigator
-Design line 1 needs a solid base. Under the networked exterior is a demand for security, research, and foundations that do not wobble. Change for its own sake feels threatening; earned certainty feels like home.
+How the two work together
+Trial-and-error gives you material; other people’s expectations give you a stage. That is powerful when the fix you offer has been tested in your own life. It is messy when you are still in the middle of an experiment and people already want a finished answer. The art is to share what you have actually learned, and to refuse the problems you have not earned a say in yet.
 
-How they work together
-4/1 is often described as a sturdy bridge: foundational knowing carried into the world by relationships. You may commit to a path and a people and then deepen rather than reinvent. Flexibility comes slower; reliability is the gift.
+Daily life, work, and decisions
+In daily life, let yourself try things without turning every outcome into a verdict on your character. In work, your most useful contributions are often “I tried this, here is what happened,” not a perfect theory. In decisions, do not accept a fixer role in the same week you are still collecting data — wait until you can stand behind the advice. When you do have a tested answer, offer it practically and then step back out of that fixer role.
 
-Watch-outs / healthy pattern
-Watch rigidity that refuses any update when facts change, and watch networking without ever building the foundation people trust you for. Healthy 4/1 updates the base when evidence demands it, then re-stabilises — and lets the network know what still holds.
-
-In practice
-Pick a craft or principle worth investigating deeply, then let friends be the doorway for that work. Be cautious of trendy pivots that abandon a good foundation. When you do change, research thoroughly and communicate clearly to your circle so trust survives the update. Your steadiness is valuable in chaotic times — offer it where it is wanted.
-
-Going deeper
-Steadiness needs maintenance. Quarterly, review your foundation with evidence: what still works, what is tradition without teeth? Invite one loyal challenger so familiarity is not confused with truth. Review your circle: who exchanges clean opportunity and care, who only consumes stability? Prune kindly. When you update a core craft or belief, write a bridge note explaining what changed and what did not — predictable ground can include transparent change. Translate security needs so they are not mistaken for control; you are keeping the floor trustworthy. Your gift in chaos is a floor people can stand on — inspect it, do not merely defend it.`,
-
-  "5/1": `People project practical solutions onto you, and you need a researched base before you carry that projection. Heretic here means a projected problem-solver.
-
-Conscious line 5 — Heretic
-Others cast you in the fixer role. Universal, practical solutions are your best offerings; vague rescuing is a trap. Managing projection is daily hygiene.
-
-Unconscious line 1 — Investigator
-Design line 1 digs. You cannot comfortably sell or save from a hollow base. Research, skill, and security must underpin the heretic’s reputation or the whole structure feels fraudulent to you.
-
-How they work together
-5/1 works when projection meets preparedness. Investigate until the foundation is real, then allow the practical solution to be seen. If you accept heretic roles without line-1 depth, anxiety and exposure follow. If you only dig and never engage the projection field, the gift stays buried.
-
-Watch-outs / healthy pattern
-Watch saviour binges without sleep or study, and watch endless prep that never ships the practical fix. Healthy 5/1 scopes problems narrowly, builds a base, delivers what actually works, and refuses projections outside that scope.
+Watch for
+Watch shame after a trial, and watch grabbing the hero role to cover that shame. Also watch giving advice from an experiment you have not finished. A clean story is not more valuable than a true one.
 
 In practice
-Keep a clear “I help with this” domain rooted in study you trust. When strangers or colleagues dump crises, pause: foundation ready? If not, say not yet. After public fixing, return to investigation — that cycle keeps the heretic honest. Document what works; your notes become the universal tool others already believe you have.
+Keep a simple record of trials and results. When someone asks you to fix it, check whether you have lived this enough to be useful. If yes, give the practical version and let them do their part. If no, say you are still finding out. Recover between experiments so you do not turn your whole life into an emergency.`,
 
-Going deeper
-The projection field will try to set your deadlines. Reclaim pacing by naming stages: assessing, researching, testing, ready. Informal stages train people to stop demanding magic by Tuesday. Define “done enough to help” so perfectionism cannot hostage delivery. Define “not my circus” so heretic fame cannot hostage your calendar. Keep artefacts — checklists, guides, principles — that carry solutions when you are unavailable. If anxiety spikes after praise, check whether praise was for a real foundation or a fantasy; let only the first land in identity. Domain clarity is kindness. Let reputation lag slightly behind research.`,
+  "3/6": `You experiment early, then you step back to watch, and later you live what you have learned.
 
-  "5/2": `You are cast as the fixer while your gift wants hermit time — visibility and solitude must negotiate.
+Outward — Martyr
+The first chapter often feels like trying and missing and trying again. That is not a detour; it is how you gather the material. Honesty about what happened matters more than looking experienced before you are.
 
-Conscious line 5 — Heretic
-Projections arrive: fix this, save us, make it practical. You can be extraordinarily effective with universal solutions — and exhausted when you wear every story people throw.
+Underneath — Role Model
+Underneath, a longer arc is at work: after enough experiments, you need a quieter stretch to make sense of them, and then you become someone whose life is the example, not just their advice. You do not have to rush the “example” chapter.
 
-Unconscious line 2 — Hermit
-Underneath, natural talent wants quiet. The hermit does not owe the world constant access. Calls that honour the gift work; demands that ignore retreat break the mechanism.
+How the two work together
+The trying and the becoming happen in the same life, sometimes in the same week. That can feel contradictory: you want to be steady, and experience keeps rearranging the furniture. Integrated well, you are an example who can still admit “I am learning.” Split badly, you fake certainty or decide you will always be in chaos.
 
-How they work together
-5/2 must metabolise projection without abandoning solitude. The heretic field pulls you out; the hermit field pulls you in. Strategy is selective visibility: appear where the practical solution is real and the call is clean, then disappear long enough to recover the gift.
+Daily life, work, and decisions
+In daily life, allow both: a trial this week, and a quieter evening to integrate it. In work, do not appoint yourself the finished expert in a domain you are still testing; do share what the last trial taught you. In decisions, ask which chapter you are in — if you are still experimenting, keep the commitment smaller; if you have lived it and stepped back, you can stand behind a clearer yes or no. People trust you more when the story includes the scars.
 
-Watch-outs / healthy pattern
-Watch fame-or-helper addiction that never lets the hermit breathe, and watch cynicism that treats every request as toxic projection. Healthy 5/2 discerns: real call + real solution + recovery time.
-
-In practice
-Build recovery rituals after high-projection days. Practise short, clear no’s. Let a few trusted people know how to invite the hermit without triggering the saviour reflex. Offer practical tools that do not require your permanent presence — that is heretic kindness that still protects line 2.
-
-Going deeper
-Design an on/off architecture you can defend on your worst week. On-mode: specific calls, clear scope, time-boxed help, hard stop. Off-mode: solitude, sensory quiet, no long explanation beyond a boundary sentence. Ambiguous half-modes — resentful half-available messaging — poison both poles. Study what lifestyle keeps a natural gift natural: sleep, fewer inbound channels, body time. Teach collaborators that disappearing is how the next good answer appears. Right people stop taking it personally; wrong people leave; both protect you. Put recovery on the calendar with delivery. The heretic world wants more; the hermit teaches enough.`,
-
-  "6/2": `You grow through a three-part life process toward living example, with a hermit gift others call out.
-
-Conscious line 6 — Role Model
-Line 6 is a three-part process across a lifetime. The early chapter often feels like trial and error: bonds form and break, experiments pile up, and you may wonder why life will not stay tidy. A middle chapter tends toward the rooftop — watching, integrating, less eager to dive into every fight. Later, the invitation is to step down as a living example: not lecturing theory, but showing what you have actually lived. You do not need to force the timeline; noticing which chapter you are in already softens shame about “not being there yet.”
-
-Unconscious line 2 — Hermit
-Design line 2 is the Hermit process: talent that others spot before you fully claim it, and a nervous system that recharges in retreat. You may feel mysteriously competent at things you did not formally train for — and oddly resistant when pushed to perform on demand. Solitude is not antisocial; it is how the gift stays clean. The healthy call is recognition plus invitation, not pressure. When people demand the hermit onto every stage, the light dims; when they call you for the right reason, sharing feels almost effortless.
-
-How they work together
-Conscious 6 and unconscious 2 create a paradox people feel around you: you are becoming someone others look to, yet you are not designed to live as a permanent public utility. The role-model arc needs hermit fuel. If you skip retreat, the example becomes brittle performance. If you hide forever, the gift never becomes the living reference your chart is oriented toward. The art is alternating: visible enough that your process can teach, private enough that the process stays true.
-
-Watch-outs / healthy pattern
-Watch forcing yourself to be “on” as the wise one before the body has integrated the lesson — that is early-chapter exhaustion wearing a late-chapter costume. Watch also rejecting every call because solitude feels safer than projection. Healthy 6/2 answers sincere invitations that match the gift, keeps clear alone-time as non-negotiable maintenance, and lets the three-part life unfold without comparing your chapter to someone else’s highlight reel. Bitterness and burnout usually mean the hermit was drafted into a role the role-model was not ready to embody yet.
+Watch for
+Watch punishing yourself for still having trials in a later season of life, and watch using “I should be an example by now” to hide a botched experiment. Also watch giving up on ever being steady. The healthy pattern is honest version numbers: this is what I have learned so far.
 
 In practice
-Protect daily or weekly hermit windows before you schedule teaching, leading, or “being available.” When someone asks for your example, check whether it is a real call to your natural gift or a vague hope that you will fix their life. Prefer demonstrating over explaining when you can — line 6 lands as embodiment. In relationships and work, name your need for retreat early so it is not read as rejection. Over years, trust that the scars of the early experiments become the credibility of the later example; the hermit underneath is what keeps that credibility honest rather than performed.
+After a significant trial, ask what it is teaching you, not how it disqualifies you. Keep one person who has seen the messy middle, so the public example does not become a double life. Teach or lead only what you can live today, and leave the rest in the lab a little longer.`,
 
-Going deeper
-Track your chapter without weaponising it. Early needs permission to experiment without performing wisdom. Rooftop needs permission to watch without being accused of apathy. Later needs permission to embody without entertaining perfection fantasies. In all chapters, hermit time keeps the example human. Answer sincere calls to the real gift, then go dark long enough that the next answer is still yours.`,
+  "4/6": `Opportunities arrive through people you know, while a longer arc turns you into a living example.
 
-  "6/3": `You grow toward living example while still learning by trial — the roof and the experiment share one house.
+Outward — Opportunist
+Your life moves through familiar people. Doors open because someone already knows and trusts you. Investing in those relationships is not networking theatre; it is how your path actually works.
 
-Conscious line 6 — Role Model
-The three-part process shapes how you meet the world: early experiments, rooftop observation, later living example. People may cast you as “the one who should have it figured out” even while you are mid-chapter.
+Underneath — Role Model
+Underneath, you are also growing through chapters: trying, stepping back, and later living what you have learned so others can see a credible path. You do not have to be the finished example for every person who likes you.
 
-Unconscious line 3 — Martyr
-Design line 3 never fully retires from discovery through contact. Even on the roof or in the example phase, life keeps offering trials. The martyr underneath keeps the role model honest — less pedestal, more lived truth.
+How the two work together
+The network brings invitations; the longer arc decides which invitations you can embody. If you say yes to every door, you never get the quiet chapter that turns experience into something solid. If you withdraw from everyone while you “get ready to be an example,” the doors have no one to open for. The healthy pattern is to let known people in, and to be honest about which chapter you are in.
 
-How they work together
-6/3 pairs aspiration to embody with a nervous system that still learns by bumping. That can feel contradictory: you want to be the steady example while experience keeps rearranging the furniture. Integrated well, you become a role model who admits ongoing experimentation — deeply trustworthy. Split badly, you either fake certainty or resign yourself to permanent chaos.
+Daily life, work, and decisions
+In daily life, keep a few relationships warm even during a quieter stretch. In work, prefer roles and projects that come through people who have seen you over time, not a brand-new audience every month. In decisions, when a friend opens a door, ask both “do I trust this person?” and “can I live this yes, or am I still in a trial?” A flattering opportunity from a stranger is usually weaker than a quiet offer from someone who already knows you.
 
-Watch-outs / healthy pattern
-Watch punishing yourself for still having trials in a later chapter, and watch using “I’m a role model” to avoid admitting a botched experiment. Healthy 6/3 narrates honestly: here is what I tried, here is what I learned, here is what I now embody — and I am still in contact with life.
+Watch for
+Watch becoming available to the whole network at the expense of the life you are trying to live, and watch disappearing so thoroughly that the people who would support the next chapter cannot find you. Also watch performing “being a good example” instead of actually living it.
 
 In practice
-After each significant trial, ask what example it is forging — not how it disqualifies you. Share process as well as conclusions. Keep one trusted witness for the messy middle so the public example does not become a lie. Your credibility is resilience plus reflection, not a spotless record.
+Say yes to the doors that fit the chapter you are in, and keep one or two people close enough to see the unpolished parts. After a busy stretch of opportunities, take a real step back and ask what you are now willing to stand behind. Let that answer, not the next invitation, set the pace.`,
 
-Going deeper
-Leadership from 6/3 should include version numbers: what you embody today, what you are still testing. That sentence prevents pedestals and keeps line 3 welcome. After a trial, before teaching, ask: enough time to speak without dumping? Does the lesson hold outside private drama? If no, wait on the roof. If yes, teach with scars visible and self-pity absent. Keep a witness who knows unpolished chapters so you avoid a double life. People need scratch marks as much as polish. Offer what you can embody today; leave the rest in the lab. Credibility is resilience plus reflection, not a spotless record.`,
+  "4/1": `Your network opens doors, and underneath you still need a foundation solid enough to stand on.
 
+Outward — Opportunist
+People you already know are how opportunities arrive. Influence travels along those relationships. Warmth and follow-through with your circle matter more than reaching strangers.
+
+Underneath — Investigator
+Underneath, you still need a base: facts, skill, and a feeling that the ground will hold. A door can open before you feel ready. The work is to keep building the foundation so that when a trusted person invites you, you can actually walk through.
+
+How the two work together
+The network is fast; the foundation is careful. If you only chase invitations, you walk through doors you cannot support. If you only study, you miss the openings that were meant to carry the work. Together, you let relationships bring the chance, and you let a solid base decide which chance you take.
+
+Daily life, work, and decisions
+In daily life, keep both habits: stay in touch with people who know you, and keep studying or practicing the thing you want to be trusted for. In work, when a colleague opens a door, check your base before you say a hard yes — and if the base is nearly there, finish that part quickly rather than stalling forever. In decisions, “someone I trust asked” is a strong signal, not a complete one. Add “is my foundation ready?”
+
+Watch for
+Watch saying yes to keep a relationship warm when you know the ground is thin, and watch using “I am not ready yet” to avoid every opening. Also watch trying to impress new rooms instead of deepening the base the people who already know you can stand on.
+
+In practice
+Make a simple checklist for “ready enough.” When a known person opens a door, run that checklist, then answer honestly. If you need a little more base, say when you will be ready, and use that time. Keep investing in the relationships that have already proven they can carry your work.`,
+
+  "5/1": `People often see you as the practical fixer, and you need a researched base before you carry that.
+
+Outward — Heretic
+Others often assume you have the answer for the problem in front of them. That can be a real gift when you do have a practical solution that holds for more than one person. It becomes heavy when you take on every hope and every blame. You need to know which problems are yours.
+
+Underneath — Investigator
+Underneath, you do not actually like standing on thin ground. You want facts, a framework, and proof. The healthier yes is the one you have investigated enough to stand behind, even when someone wants an instant fix.
+
+How the two work together
+The picture people have of you arrives first; the foundation has to catch up. If you accept the fixer role without the research, you will be blamed when the untested answer fails. If you only research and never accept a fitting request, the practical gift never gets used. The healthy sequence is: hear the ask, check your base, then either offer a grounded fix or decline.
+
+Daily life, work, and decisions
+In daily life, expect to be asked — and build in a pause so you can check the facts. In work, you are most useful when you solve a problem you have actually studied, then hand back responsibility instead of becoming the permanent rescue. In decisions, “they think I can fix this” is not enough. Add “have I done the work to know this will hold?” Big calls should wait until the base is there, even if someone is in a hurry.
+
+Watch for
+Watch instant yeses to flattering problems, and watch hiding in research so you never have to risk being seen. Also watch making yourself responsible for outcomes other people have to live. A practical solution is not the same as taking over someone’s life.
+
+In practice
+When the ask comes, buy a little time: “I will look at this properly and come back.” Do the digging. If the base is there, give a clear, practical answer and a boundary around what you will not carry. If it is not there, say no or not yet. Protect the research time that makes your yes valuable.`,
+
+  "5/2": `You are often cast as the fixer, while your gift wants quiet time. Visibility and solitude have to take turns.
+
+Outward — Heretic
+People see practical solutions in you and often want you in the middle of the problem. That works when the problem is yours to solve and you have the energy. It fails when you become the default rescue for every room you enter.
+
+Underneath — Hermit
+Underneath, the gift that makes you useful needs time alone. It looks natural from the outside. It stays healthy when you are invited, not scheduled without a gap, and when you can disappear long enough to recharge.
+
+How the two work together
+The world pulls you out; the gift pulls you in. If the fixer always wins, you get visible and depleted. If the hermit always wins, people stop bringing you the problems you could actually help with. The rhythm is: enough quiet to keep the gift real, then a yes only when the invitation and the problem both fit.
+
+Daily life, work, and decisions
+In daily life, plan recovery after any stretch of being needed. In work, be excellent on the problem you accept, and unavailable as a general-purpose fixer. In decisions, ask “is this a real invitation and a problem I can actually solve?” and “will I still have quiet left afterwards?” If either answer is no, the honest response is not now.
+
+Watch for
+Watch resentment after a yes you did not mean, and watch guilt after a no that protected your energy. Also watch hiding so well that even the right invitations cannot find you. You do not have to earn solitude by first saving everyone.
+
+In practice
+Keep a visible way for the right people to ask, and a protected block of time they cannot book. When a request comes, check the fit, do that one thing if it is yours, and go back to your own space before you pick up the next one. Tell close colleagues that this rhythm is how you stay useful, not a lack of care.`,
+
+  "6/2": `You grow through chapters toward becoming a living example, with a natural gift that other people call out — and you still need time alone.
+
+Outward — Role Model
+Your life has a longer shape: a time of trying, a quieter stretch where you watch and integrate, and a later stretch where you live what you have learned. You become an example over time, not by announcing it. You do not have to skip to the last chapter.
+
+Underneath — Hermit
+Underneath, you have a gift that others notice, and it needs solitude. You do better when you are invited into view, not pushed onto a stage. Alone time is not a retreat from the example — it is part of how the example stays true.
+
+How the two work together
+The longer arc wants you to live something worth following; the hermit wants enough privacy to keep it real. If you perform “being an example” without quiet, the gift goes thin and the example becomes a pose. If you stay hidden through every chapter, the people who would sincerely call you out cannot find you. The healthy pattern is a private life that is actually being lived, and a selective yes when someone calls you out for the right reason.
+
+Daily life, work, and decisions
+In daily life, protect quiet as a regular practice, not only as a collapse after being seen. In work, let roles grow with the chapter you are in — smaller and more experimental early, more representative later, always with room to step back. In decisions, “would I be willing to live this in the open?” is a useful test, and so is “do I have enough solitude left to keep this honest?” Prefer invitations from people who know you over a general call to be inspiring.
+
+Watch for
+Watch rushing to look like the finished example, and watch using “I need to be alone” to avoid every sincere invitation. Also watch a double life: a polished public story and a private one no one is allowed to see. The example works when both sides match closely enough.
+
+In practice
+Live the chapter you are actually in, and say so if someone tries to freeze you as finished. Keep time alone on the calendar. When a genuine invitation comes, accept the ones that fit what you can already live, and let the rest wait. One trusted person who knows the unpolished version will keep the public example honest.`,
+
+  "6/3": `You grow toward being a living example, and you also keep learning by trying. The quieter chapter and the experiment share one life.
+
+Outward — Role Model
+There is a longer process in you: try, step back, then live what you have learned so others can see a credible path. You can become that example without pretending the path was clean.
+
+Underneath — Martyr
+Underneath, you never fully retire from discovery through contact. Even when you want to be the steady one, life still offers trials. That does not disqualify the example — it keeps it honest, as long as you tell the truth about what you are still testing.
+
+How the two work together
+Aspiration and experimentation live under the same roof. That can feel like a contradiction: you want to be reliable, and experience keeps rearranging the furniture. Integrated well, you are an example who can say “this is what I live now, and this is what I am still finding out.” Split badly, you fake certainty or decide you will always be in chaos.
+
+Daily life, work, and decisions
+In daily life, leave room for a trial and for a quieter evening to make sense of it. In work, share process as well as conclusions — people need to see how you learned it, not only the polished ending. In decisions, use a simple test: if the lesson is still running, keep the commitment smaller; if you have lived it and stepped back, you can stand behind a clearer yes. After a hard trial, wait until you can speak without dumping before you teach or lead from it.
+
+Watch for
+Watch punishing yourself for still having experiments in a later chapter, and watch using “I am supposed to be an example” to hide a result you did not like. Also watch a public story that leaves out the messy middle. Your credibility is resilience plus reflection, not a spotless record.
+
+In practice
+After a significant trial, ask what example it is forging, not how it rules you out. Keep one trusted witness for the unpolished chapters. When you offer guidance, include a version number: what you can stand behind today, and what you are still testing. Leave the rest in the lab until it is lived enough to share.`,
 };

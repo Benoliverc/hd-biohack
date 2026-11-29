@@ -49,6 +49,17 @@ const nlKeys = keysOf(nl);
 
 if (enKeys.length < 150) fail(`EN catalog too thin (${enKeys.length}); expected P0 expansion`);
 
+for (const key of [
+  "chart.people.editBirth",
+  "chart.people.editBirthAria",
+  "chart.deepDive.noDefinedCenters",
+]) {
+  if (!enKeys.includes(key)) fail(`en missing ${key}`);
+  if (!nlKeys.includes(key)) fail(`nl missing ${key}`);
+}
+if (valueFor(en, "chart.people.editBirth") !== "Edit") fail("en editBirth");
+if (valueFor(nl, "chart.people.editBirth") !== "Bewerken") fail("nl editBirth");
+
 // Scope change 27 Nov 2026 10:06 PM Bangkok (brief 17353706…): these four Read more
 // aria-labels exist in en and nl only. de/es/fr fall back to English at lookup time.
 const EN_NL_ONLY = new Set([

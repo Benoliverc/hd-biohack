@@ -21,33 +21,33 @@ SPACE_MICRO: dict[str, str] = {
 
 # Plain-English Main action (≤20 words). HD jargon lives in Why.
 TYPE_RECOVER_TEXT: dict[str, str] = {
-    "Generator": "Rest first. Only say yes to what clearly lights you up.",
-    "Manifesting Generator": "Slow down. One clear yes at a time, then pause.",
-    "Manifestor": "Guard quiet time. Tell only who must know, then rest.",
-    "Projector": "Rest and wait. Don't chase or give unsolicited advice.",
-    "Reflector": "Change rooms before forcing output today.",
+    "Generator": "Rest first. Only say yes to what you really want to do.",
+    "Manifesting Generator": "Slow down. Do one clear yes at a time, then pause.",
+    "Manifestor": "Protect quiet time. Tell only the people who need to know, then rest.",
+    "Projector": "Rest and wait. Don't chase work, and don't offer advice unless someone asks.",
+    "Reflector": "Change rooms before you try to get a lot done today.",
 }
 
 TYPE_STEADY_TEXT: dict[str, str] = {
-    "Generator": "Respond to what shows up — one focus, then stop.",
-    "Manifesting Generator": "Respond, then inform — one focus, then stop.",
-    "Manifestor": "Inform first, then start one clear move.",
-    "Projector": "Wait for a real invitation before you lean in.",
-    "Reflector": "Sample the right room — don't lock big decisions yet.",
+    "Generator": "Answer what actually shows up — one clear focus, then stop.",
+    "Manifesting Generator": "Wait for a clear yes, tell the people it affects, then do one thing and stop.",
+    "Manifestor": "Tell the people it will affect, then start one clear thing.",
+    "Projector": "Wait until someone truly invites you in before you lean in.",
+    "Reflector": "Spend time in a place that feels right. Don't lock big decisions today.",
 }
 
 TYPE_SURPLUS_TEXT: dict[str, str] = {
-    "Generator": "Use extra energy on one clear yes — not a longer list.",
-    "Manifesting Generator": "Channel the charge into one clear yes, then inform.",
-    "Manifestor": "Spend surplus on one informed start — then leave margin.",
-    "Projector": "Offer guidance only where you're invited — not more volume.",
-    "Reflector": "Use the high day to sample the right room — don't rush.",
+    "Generator": "Use the extra energy on one clear yes — not a longer list.",
+    "Manifesting Generator": "Put the extra energy into one clear yes, then tell the people it affects.",
+    "Manifestor": "Use the extra energy to start one thing you've already mentioned, then leave margin.",
+    "Projector": "Help only where you've been asked. Don't take on more just because you have energy.",
+    "Reflector": "Use a high-energy day to be in the right place — don't rush a big decision.",
 }
 
-GENERIC_RECOVER = "Protect your battery today — fewer inputs, slower pace."
-GENERIC_STEADY = "Run a simple day — one clear focus, then stop."
-GENERIC_SURPLUS = "Use the extra energy on one deliberate move — then rest."
-HYPER_TEXT = "Skip stimulants. Channel the charge into one deliberate move."
+GENERIC_RECOVER = "Go easy today. Fewer inputs, a slower pace, and real rest."
+GENERIC_STEADY = "Keep the day simple — one clear focus, then stop."
+GENERIC_SURPLUS = "Use the extra energy on one deliberate thing — then rest."
+HYPER_TEXT = "Skip the extra coffee or stimulants. Put that energy into one deliberate thing."
 
 TYPE_BATTERY: dict[str, str] = {
     "Generator": "Your battery fills when you respond — not when you push.",
@@ -316,7 +316,7 @@ def compute_main_action(
     HD mechanics and sky clauses live in main_action_why (collapsed Why in the UI).
     Space micro-move is separate for its own UI line.
     Deterministic only — never calls Protocol generate or an LLM.
-    English template wording is unchanged; keys let the frontend localize.
+    English template wording matches the frontend Move fallbacks; keys let the frontend localize.
     """
     if energy_level < ENERGY_MIN or energy_level > ENERGY_MAX:
         raise ValueError(f"energy_level must be {ENERGY_MIN}–{ENERGY_MAX}")
@@ -377,7 +377,7 @@ def compute_main_action(
     elif energy_level == 3:
         sky = sky_bullet_one(transit, overlay)
         if sky:
-            primary = "Follow today's sky cue — one clear focus, then stop."
+            primary = "Follow today's one cue. Give it one clear focus, then stop."
             action_key = "today.move.steady.skyCue"
             _front("Follow today's sky cue as your OS guide.", "today.why.followSkyCue")
         elif cached_top_action:

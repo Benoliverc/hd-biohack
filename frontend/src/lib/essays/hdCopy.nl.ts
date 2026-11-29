@@ -290,6 +290,19 @@ export const CENTER_COPY: Record<CenterKey, { defined: string; open: string; bod
   },
 };
 
+/** Deep Dive Centers only. Defined centers in the active chart. Not used by the Body inspector. */
+export const DEEP_DIVE_DEFINED_CENTER_COPY: Record<CenterKey, string> = {
+  Head: "Je geest zet betrouwbaar vragen en ideeën in gang over thema’s die blijven terugkomen. Die mentale druk is van jou — je hoeft niet te wachten tot iemand anders een idee of gesprek begint. Gebruik het om één goede vraag te richten, en stap dan weg voordat elk nieuw idee een nieuwe taak wordt.",
+  Ajna: "Je hebt een vaste manier van denken en betekenis geven. Je kunt op je eigen proces vertrouwen, ook als anderen van mening veranderen. De gave is een geest die je kunt vertrouwen; let op dat je niet te vroeg elke conclusie als definitief behandelt.",
+  Throat: "Expressie is een vast onderdeel van hoe je energie werkt — je bent gemaakt om het te zeggen of te doen. Als iets klaar is, wil het een stem of een actie. Wacht op je eigen timing, en spreek of handel dan één keer, duidelijk, in plaats van output te forceren om een stilte te vullen.",
+  G: "Je draagt een vaster gevoel van wie je bent en welke kant je op gaat. Plek en richting blijven ertoe doen, maar je raakt jezelf minder kwijt als de ruimte verandert. Gebruik die vaste identiteit om werk en gezelschap te kiezen die passen, in plaats van jezelf voor elke context opnieuw uit te vinden.",
+  Heart: "Wil is bij jou een betrouwbare bron: je kunt een belofte doen en die menen. Dat is krachtig op het werk en in relaties als je je verbindt aan wat je écht kunt afmaken. Besteed deze wil aan een paar echte beloftes, en gebruik hem niet om je waarde te bewijzen met overwerk.",
+  Solar_Plexus: "Gevoelens bewegen in een golf die van jou is, en die is consistent — helderheid komt nadat de golf is geland, niet bij de eerste piek. Geef belangrijke keuzes tijd. Benoem in het dagelijks leven de stemming, wacht, en kies als je je steviger voelt.",
+  Sacral: "Je hebt een vaste werk-en-levenmotor die in het lichaam antwoordt: een duidelijk ja of een nog-niet. Die energie houdt stand als je die ja’s volgt, en loopt leeg als je duwt zonder ja. Laat het ja van je lichaam de volgende taak kiezen; behandel een nee of een misschien als een stop.",
+  Spleen: "Je krijgt stille, in-het-moment signalen over veiligheid, timing, en wat nu gezond voelt om te doen. Dat instinct is een betrouwbare gids als je het opmerkt en één keer handelt — niet als je jezelf eruit praat, en niet als je het verwart met oude onrust.",
+  Root: "Je draagt een vaste druk om dingen in beweging te krijgen op thema’s die van jou zijn. Goed gebruikt helpt die druk je te beginnen en af te ronden. Slecht gebruikt wordt elke taak een noodsituatie. Kies één ding waar de druk écht over gaat, doe dat, en laat de rest wachten.",
+};
+
 export const TYPE_BATTERY: Record<string, string> =
 {
   Generator: "Je bouwt wanneer iets buiten je een ja vanuit je buik aansteekt — en je raakt leeg wanneer je starts vanuit je hoofd forceert. Voldoening is het groene licht; frustratie betekent dat je de verkeerde steen duwt. (Type: Generator)",

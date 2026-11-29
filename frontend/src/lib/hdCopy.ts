@@ -288,6 +288,19 @@ export const CENTER_COPY: Record<
   },
 };
 
+/** Deep Dive Centers only. Defined centers in the active chart. Not used by the Body inspector. */
+export const DEEP_DIVE_DEFINED_CENTER_COPY: Record<CenterKey, string> = {
+  Head: "Your mind reliably starts questions and ideas on themes that keep coming back. That mental pressure is yours — you do not have to wait for the room to begin a train of thought. Use it to aim one good question, then step away before every new idea becomes a new task.",
+  Ajna: "You have a steady way of thinking and making sense of things. You can rely on your own process even when other people change their minds. The gift is a mind you can trust; the watch-out is treating every conclusion as final too early.",
+  Throat: "Expression is a consistent part of how your energy works — you are built to say it or do it. When something is ready, it wants a voice or an action. Wait for your own timing, then speak or act once, clearly, instead of forcing output to fill a silence.",
+  G: "You carry a steadier sense of who you are and which way you are going. Place and direction still matter, but you are less likely to lose yourself when the room changes. Use that steady identity to choose work and company that fit, rather than reinventing yourself for every context.",
+  Heart: "Will is a reliable resource in you: you can make a promise and mean it. That is powerful at work and in relationships when you commit to what you can actually finish. Spend this will on a few real promises, and do not use it to prove your worth through overwork.",
+  Solar_Plexus: "Feelings move in a wave that is yours, and it is consistent — clarity comes after the wave has settled, not at the first spike. In decisions, give important calls time. In daily life, name the mood, wait, and choose when you feel steadier.",
+  Sacral: "You have a consistent work-and-life engine that answers in the body: a clear yes or a not-now. That energy lasts when you follow those yeses, and it drains when you push without one. Let the body’s yes pick the next task; treat a no or a maybe as a stop.",
+  Spleen: "You get quiet, in-the-moment hits about safety, timing, and what feels healthy to do now. That instinct is a reliable guide when you notice it and act once — not when you talk yourself out of it, and not when you confuse it with leftover worry.",
+  Root: "You carry a consistent pressure to get things moving on themes that are yours. Used well, it helps you start and finish. Used badly, it turns every task into an emergency. Pick one thing the pressure is actually about, do that, and let the rest wait.",
+};
+
 /** Spell gate.line as "Gate N · line L" (accepts "32.6", gate+line, or partial). */
 type GateLineTranslate = (key: MessageKey, vars?: Record<string, string | number>) => string;
 

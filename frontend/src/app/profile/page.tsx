@@ -319,6 +319,20 @@ function slugFromCenterKey(key: CenterKey): string {
   return pair?.[0] ?? "head";
 }
 
+/** Name on Share My Baseline: first name, else a non-email given name. Never an email. */
+function shareCardGivenName(
+  user: { first_name?: string | null; display_name?: string | null } | null | undefined,
+): string | null {
+  const emailish = (value: string) => value.includes("@");
+  const first = (user?.first_name || "").trim();
+  if (first && !emailish(first)) return first;
+  const display = (user?.display_name || "").trim();
+  if (!display || emailish(display)) return null;
+  const given = display.split(/\s+/)[0] || "";
+  if (!given || emailish(given)) return null;
+  return given;
+}
+
 function replaceCenterParam(slug: string | null) {
   if (typeof window === "undefined") return;
   const url = new URL(window.location.href);
@@ -400,7 +414,7 @@ function ProfilePage() {
   const [selectedCenter, setSelectedCenter] = useState<CenterKey | null>(() =>
     centerKeyFromSlug(searchParams.get("center")),
   );
-  /** Centers matrix row opened from the inspector. Filter stays "all" while this is set. */
+  /** Deep Dive center row opened from the inspector. Only a defined center expands. */
   const [openCenter, setOpenCenter] = useState<CenterKey | null>(null);
   const centerQuery = searchParams.get("center");
   const centerSearchKey = searchParams.toString();
@@ -418,6 +432,14 @@ function ProfilePage() {
   const editYouIntentRef = useRef(false);
   const appliedEditYouQueryRef = useRef(false);
   const timeUnknownInputRef = useRef<HTMLInputElement>(null);
+  const birthDateInputRef = useRef<HTMLInputElement>(null);
+  const birthDateFocusPendingRef = useRef(false);
+
+  useEffect(() => {
+    if (!personEditorOpen || !birthDateFocusPendingRef.current) return;
+    birthDateFocusPendingRef.current = false;
+    birthDateInputRef.current?.focus();
+  }, [personEditorOpen]);
 
   const formReady = Boolean(user && hydratedUserId === user.id && !natalBindingLoading);
 
@@ -1254,6 +1276,7 @@ function ProfilePage() {
     const bindStore = row.slot_kind !== "friend" || natalChartId == null;
     applyRow(row, { bindStore });
     setError(null);
+    setPersonEditorOpen(false);
   };
 
   const deletePerson = async (row: SavedChartRow) => {
@@ -1326,7 +1349,9 @@ function ProfilePage() {
 
   const onInspectCenter = (center: string) => {
     if (!isCenterKey(center)) return;
-    setOpenCenter(center);
+    // Defined centers expand in Deep Dive. Open centers stay in the Body inspector.
+    const definedCenters = (chart?.defined_centers as string[]) || [];
+    setOpenCenter(definedCenters.includes(center) ? center : null);
     setSelectedCenter(null);
     replaceCenterParam(null);
     jumpToSection("deep-dive", "centers");
@@ -1703,7 +1728,9 @@ function ProfilePage() {
         <label className="text-sm">
           <span className="mb-1 block text-fg-muted">{t("chart.firstRun.dateLabel")}</span>
           <input
+            ref={birthDateInputRef}
             type="date"
+            data-testid="chart-birth-date"
             className="w-full rounded-lg border border-border bg-sunken px-3 py-2 disabled:cursor-wait disabled:opacity-60"
             value={birthDate}
             onChange={(e) => setBirthDate(e.target.value)}
@@ -1989,7 +2016,7 @@ function ProfilePage() {
   );
 
   const shareGraph = chart ? graphFromChart(chart as Record<string, unknown>) : null;
-  const shareFirstName = (user?.first_name || "").trim() || null;
+  const shareFirstName = shareCardGivenName(user);
   // Natal poster is for You only — never present a friend's chart as "my Baseline".
   const canShareNatal = Boolean(chart) && Boolean(shareGraph) && frozenSlot === "self";
 
@@ -2153,11 +2180,31 @@ function ProfilePage() {
                     ? t("chart.firstRun.editDetails")
                     : t("chart.people.editSwitchPerson")}
                 </div>
-                <div className="mt-0.5 truncate text-xs text-fg-muted">
-                  {activePersonLabel}
-                  {typeKey ? ` · ${typeKey}` : ""}
-                  {profileStr ? ` · ${profileStr}` : ""}
-                  {viewMode === "preview" ? ` · ${t("chart.people.preview")}` : ""}
+                <div className="mt-0.5 flex min-w-0 items-center gap-2 text-xs text-fg-muted">
+                  <span className="min-w-0 truncate">
+                    {activePersonLabel}
+                    {typeKey ? ` · ${typeKey}` : ""}
+                    {profileStr ? ` · ${profileStr}` : ""}
+                    {viewMode === "preview" ? ` · ${t("chart.people.preview")}` : ""}
+                  </span>
+                  <button
+                    type="button"
+                    data-testid="chart-edit-birth-details"
+                    className="inline-flex min-h-11 shrink-0 items-center rounded-full px-2 text-xs font-medium text-fg underline-offset-2 hover:underline"
+                    aria-label={t("chart.people.editBirthAria", { name: activePersonLabel })}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      birthDateFocusPendingRef.current = true;
+                      setPersonEditorOpen(true);
+                      if (personEditorOpen) {
+                        birthDateFocusPendingRef.current = false;
+                        birthDateInputRef.current?.focus();
+                      }
+                    }}
+                  >
+                    {t("chart.people.editBirth")}
+                  </button>
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-2">

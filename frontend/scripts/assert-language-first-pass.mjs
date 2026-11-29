@@ -299,7 +299,6 @@ assert.match(todayInd, /t\("today\.hdFactLabel"\)/);
 for (const key of [
   "chart.deepDive.learnMore",
   "chart.deepDive.definedConsistent",
-  "chart.deepDive.openAmplifies",
   "chart.deepDive.activatedGates",
   "chart.deepDive.hangingGates",
   "chart.deepDive.personalityBlack",
@@ -308,6 +307,13 @@ for (const key of [
   mustHave("en", key);
   assert.match(deepDive, new RegExp(`t\\("${key.replace(/\./g, "\\.")}"\\)`), `ChartDeepDive uses ${key}`);
 }
+mustHave("en", "chart.deepDive.openAmplifies");
+assert.match(
+  read("src/components/ChartBodygraph.tsx"),
+  /t\("chart\.deepDive\.openAmplifies"\)/,
+  "Body inspector still uses the open-center caption",
+);
+assert.doesNotMatch(deepDive, /t\("chart\.deepDive\.openAmplifies"\)/, "Deep Dive no longer captions open centers");
 assert.doesNotMatch(deepDive, />Learn more</);
 assert.doesNotMatch(deepDive, />Defined — consistent</);
 

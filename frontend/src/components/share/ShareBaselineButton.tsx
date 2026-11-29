@@ -52,6 +52,11 @@ export function ShareBaselineButton(props: ShareBaselineButtonProps) {
   const run = useCallback(
     async (aspect: ShareAspect) => {
       if (props.disabled || busy) return;
+      if (props.variant === "natal") {
+        if (!props.typeLabel.trim() || !props.profileLabel.trim() || !props.strategyLabel.trim()) return;
+      } else if (!props.moveText.trim() || !props.typeLabel.trim()) {
+        return;
+      }
       setBusy(true);
       setError(null);
       setMenuOpen(false);

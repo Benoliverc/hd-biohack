@@ -1,7 +1,7 @@
 /**
- * Snapshot Profile line briefs open with "You…" / "Je…" or the person's name.
- * English and Dutch only. Retired de/fr/es resolve to the English leads.
- * Brief 17353706…. Names are inserted with a function replacer so "$&" stays literal.
+ * Snapshot Profile line briefs are one short takeaway per line.
+ * English and Dutch only. Retired de/fr/es resolve to the English briefs.
+ * Names are inserted with a function replacer so "$&" stays literal.
  */
 import type { Locale } from "@/lib/i18n";
 import { resolveHdCopy } from "@/lib/essays/resolveHdCopy";
@@ -10,41 +10,43 @@ import { snapshotProfileOtherLine } from "@/lib/essays/snapshotOtherPersonCopy";
 type LineNo = 1 | 2 | 3 | 4 | 5 | 6;
 type LeadLocale = "en" | "nl";
 
+/** Complete Snap brief for that line (self). Not spliced onto PROFILE_LINES.brief. */
 export const PROFILE_LEAD_SELF: Record<LeadLocale, Record<LineNo, string>> = {
   en: {
-    1: "You need a solid foundation — you research, study, and feel secure before you trust the ground.",
-    2: "You carry natural gifts that others call out; you need alone time and to be called (not forced) into sharing.",
-    3: "You learn by trial and error — bonds made and broken, discovery through lived experience.",
-    4: "Your network and friendships open doors; your influence travels through people you already know.",
-    5: "You are a projected problem-solver — others see practical solutions in you, so manage those projections consciously.",
-    6: "You live a three-part process (trial → withdrawal → embodiment) and become a living example over time.",
+    1: "You like a solid base: you research, study, and feel sure before you trust the ground.",
+    2: "You have natural gifts people notice. You need time alone, and you do better when you are invited, not pushed.",
+    3: "You learn by trying, including when something does not work, and you update the plan from what actually happened.",
+    4: "Doors open through people you already know. Your influence travels through friends and colleagues, not cold outreach.",
+    5: "People often come to you for a practical fix. Be clear about which problems are actually yours to take on.",
+    6: "You grow in chapters: try, step back, then live what you have learned — and become an example over time.",
   },
   nl: {
-    1: "Je hebt een stevige basis nodig — onderzoeken, studeren en je veilig voelen voordat je de grond vertrouwt.",
-    2: "Je hebt natuurlijke gaven die anderen aanwijzen; je hebt tijd alleen nodig en wilt geroepen (niet gedwongen) worden om te delen.",
-    3: "Je leert door vallen en opstaan — banden die ontstaan en breken, ontdekking via geleefde ervaring.",
-    4: "Je netwerk en je vriendschappen openen deuren; je invloed reist via mensen die je al kent.",
-    5: "Je bent een geprojecteerde probleemoplosser — anderen zien praktische oplossingen in jou, dus beheer die projecties bewust.",
-    6: "Je doorloopt een levensproces in drie delen (proef → terugtrekking → belichaming) en wordt met de tijd een levend voorbeeld.",
+    1: "Je houdt van een stevige basis: je onderzoekt, studeert, en voelt je zeker voordat je de grond vertrouwt.",
+    2: "Je hebt natuurlijke gaven die mensen opmerken. Je hebt tijd alleen nodig, en het gaat beter als je wordt uitgenodigd, niet geduwd.",
+    3: "Je leert door te proberen, ook als iets niet lukt, en je past het plan aan op wat er echt gebeurde.",
+    4: "Deuren gaan open via mensen die je al kent. Je invloed reist via vrienden en collega’s, niet via koud benaderen.",
+    5: "Mensen komen vaak naar je toe voor een praktische oplossing. Wees helder over welke problemen echt van jou zijn om op te pakken.",
+    6: "Je groeit in hoofdstukken: proberen, een stap terug, en dan leven wat je hebt geleerd — en met de tijd een voorbeeld worden.",
   },
 };
 
+/** Complete Snap brief for that line (other). `{name}` is inserted by the caller. */
 export const PROFILE_LEAD_OTHER: Record<LeadLocale, Record<LineNo, string>> = {
   en: {
-    1: "{name} needs a solid foundation — research, study, and feeling secure before trusting the ground.",
-    2: "{name} carries natural gifts that others call out, and needs alone time and to be called (not forced) into sharing.",
-    3: "{name} learns by trial and error — bonds made and broken, discovery through lived experience.",
-    4: "{name} opens doors through network and friendships; influence travels through people they already know.",
-    5: "{name} is a projected problem-solver — others see practical solutions in {name}, and those projections need to be managed consciously.",
-    6: "{name} lives a three-part process (trial → withdrawal → embodiment) and becomes a living example over time.",
+    1: "{name} likes a solid base: research, study, and feeling sure before trusting the ground.",
+    2: "{name} has natural gifts people notice, needs time alone, and does better when invited, not pushed.",
+    3: "{name} learns by trying, including when something does not work, and updates the plan from what actually happened.",
+    4: "Doors open for {name} through people they already know. Influence travels through friends and colleagues, not cold outreach.",
+    5: "People often come to {name} for a practical fix. It helps to be clear about which problems are actually theirs to take on.",
+    6: "{name} grows in chapters: try, step back, then live what has been learned — and becomes an example over time.",
   },
   nl: {
-    1: "{name} heeft een stevige basis nodig — onderzoeken, studeren en zich veilig voelen voordat de grond vertrouwd wordt.",
-    2: "{name} heeft natuurlijke gaven die anderen aanwijzen; {name} heeft tijd alleen nodig en wil geroepen (niet gedwongen) worden om te delen.",
-    3: "{name} leert door vallen en opstaan — banden die ontstaan en breken, ontdekking via geleefde ervaring.",
-    4: "{name} opent deuren via netwerk en vriendschappen; invloed reist via mensen die {name} al kennen.",
-    5: "{name} is een geprojecteerde probleemoplosser — anderen zien praktische oplossingen in {name}; projecties vragen bewust beheer.",
-    6: "{name} doorloopt een levensproces in drie delen (proef → terugtrekking → belichaming) en wordt met de tijd een levend voorbeeld.",
+    1: "{name} houdt van een stevige basis: onderzoeken, studeren, en zich zeker voelen voordat de grond wordt vertrouwd.",
+    2: "{name} heeft natuurlijke gaven die mensen opmerken, heeft tijd alleen nodig, en het gaat beter als {name} wordt uitgenodigd, niet geduwd.",
+    3: "{name} leert door te proberen, ook als iets niet lukt, en past het plan aan op wat er echt gebeurde.",
+    4: "Voor {name} gaan deuren open via mensen die {name} al kent. Invloed reist via vrienden en collega’s, niet via koud benaderen.",
+    5: "Mensen komen vaak naar {name} voor een praktische oplossing. Het helpt om helder te zijn over welke problemen echt van {name} zijn om op te pakken.",
+    6: "{name} groeit in hoofdstukken: proberen, een stap terug, en dan leven wat is geleerd — en wordt met de tijd een voorbeeld.",
   },
 };
 
@@ -56,15 +58,11 @@ function insertName(template: string, name: string): string {
   return template.replaceAll("{name}", () => name);
 }
 
-/** Replace the brief's first sentence (through the first ". ") and keep the rest. */
-function withLead(paragraph: string, lead: string): string {
-  const colon = paragraph.indexOf(": ");
-  if (colon < 0) return paragraph;
-  const label = paragraph.slice(0, colon + 2);
-  const brief = paragraph.slice(colon + 2);
-  const cut = brief.indexOf(". ");
-  if (cut < 0) return paragraph;
-  return `${label}${lead} ${brief.slice(cut + 2)}`;
+/** Keep the section label and replace the brief with the short takeaway. */
+function withBrief(sectionLine: string, brief: string): string {
+  const colon = sectionLine.indexOf(": ");
+  if (colon < 0) return sectionLine;
+  return `${sectionLine.slice(0, colon + 2)}${brief}`;
 }
 
 export function snapshotProfileLine(profile: string, locale: Locale, name?: string): string {
@@ -75,17 +73,17 @@ export function snapshotProfileLine(profile: string, locale: Locale, name?: stri
     return insertName(snapshotProfileOtherLine(profile, active, "{name}"), name);
   }
 
+  if (name) {
+    return insertName(snapshotProfileOtherLine(profile, active, "{name}"), name);
+  }
+
   const outward = Number(match[1]) as LineNo;
   const underneath = Number(match[2]) as LineNo;
-  const leads = name ? PROFILE_LEAD_OTHER[active] : PROFILE_LEAD_SELF[active];
-  const base = name
-    ? snapshotProfileOtherLine(profile, active, "{name}")
-    : resolveHdCopy(active).profilePlainLine(profile);
-  const parts = base.split("\n\n");
-  if (parts.length >= 3 && leads[outward] && leads[underneath]) {
-    parts[1] = withLead(parts[1], leads[outward]);
-    parts[2] = withLead(parts[2], leads[underneath]);
+  const briefs = PROFILE_LEAD_SELF[active];
+  const parts = resolveHdCopy(active).profilePlainLine(profile).split("\n\n");
+  if (parts.length >= 3 && briefs[outward] && briefs[underneath]) {
+    parts[1] = withBrief(parts[1], briefs[outward]);
+    parts[2] = withBrief(parts[2], briefs[underneath]);
   }
-  const joined = parts.join("\n\n");
-  return name ? insertName(joined, name) : joined;
+  return parts.join("\n\n");
 }

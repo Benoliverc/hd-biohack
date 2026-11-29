@@ -39,7 +39,7 @@ function exactRule(css, selector) {
   return css.slice(start, end);
 }
 
-// --- 1. Profile mounts ChartBodygraph in #bodygraph and not BodyGraph. Share still uses BodyGraph. ---
+// --- 1. Profile mounts ChartBodygraph in #bodygraph and not BodyGraph. Share uses the V2 figure. ---
 const profile = read("src/app/profile/page.tsx");
 const card = profile.slice(profile.indexOf('id="bodygraph"'), profile.indexOf('id="snapshot"'));
 assert.match(card, /<ChartBodygraph\s+afterSvg=\{\s*<ChartTypeBox/, "check 1: Type box stays the first ChartBodygraph prop");
@@ -54,7 +54,8 @@ assert.match(profile, /openCenter=\{openCenter\}/);
 assert.match(profile, /onOpenCenter=\{setOpenCenter\}/);
 assert.match(profile, /jumpToSection\("deep-dive", "centers"\)/);
 const share = read("src/components/share/ShareBaselineCard.tsx");
-assert.match(share, /BodyGraph,\s*\n\s*type BodyGraphChannel,\s*\n\} from "@\/components\/BodyGraph"/, "check 1: ShareBaselineCard still imports BodyGraph");
+assert.doesNotMatch(share, /from ["']@\/components\/BodyGraph["']/, "check 1: share card does not import BodyGraph");
+assert.match(share, /ShareBodygraphV2/, "check 1: share card paints the V2 figure");
 
 // --- 2. Centers are buttons with a shape-matched focus path. Gates are not inspectors. ---
 const bodygraph = read("src/components/ChartBodygraph.tsx");
@@ -151,33 +152,57 @@ assert.ok(
 const deepDive = read("src/components/ChartDeepDive.tsx");
 assert.match(deepDive, /openCenter\?: CenterKey \| null/);
 assert.match(deepDive, /onOpenCenter\?: \(center: CenterKey \| null\) => void/);
-assert.match(deepDive, /const expanded = controlled \? openCenter \?\? null : internalExpanded/);
-assert.match(deepDive, /const activeFilter: CenterFilter = openCenter \? "all" : filter/);
+assert.match(deepDive, /const requested = openCenter && defined\.has\(openCenter\) \? openCenter : null/);
+assert.match(deepDive, /const expanded = controlled \? requested : internalExpanded/);
+assert.doesNotMatch(deepDive, /CenterFilter|filterAll|filterCenters/, "check 5: no All/Defined/Open filters");
 for (const id of ["deep-dive-type", "deep-dive-strategy", "deep-dive-profile", "deep-dive-definition"]) {
   assert.match(deepDive, new RegExp(`id="${id}"`), `check 5: ${id} remains`);
 }
-const dive = render(
+const diveChart = {
+  defined_centers: ["Head"],
+  channels: [],
+  hanging_gates: [],
+  activated_gates: [],
+  type: "Generator",
+  strategy: "To Respond",
+  authority: "Sacral",
+  profile: "1/3",
+  definition: "Single",
+};
+const openIgnored = render(
   React.createElement(ChartDeepDive, {
-    chart: {
-      defined_centers: ["Head"],
-      channels: [],
-      hanging_gates: [],
-      activated_gates: [],
-      type: "Generator",
-      strategy: "To Respond",
-      authority: "Sacral",
-      profile: "1/3",
-      definition: "Single",
-    },
+    chart: diveChart,
     personality: [],
     design: [],
     domain: "centers",
     openCenter: "Ajna",
   }),
 );
-assert.match(dive, /You pick up many perspectives/, "check 5: openCenter expands that center");
-assert.match(dive, /aria-label="Ajna detail"/);
-assert.match(dive, />All</);
+assert.doesNotMatch(openIgnored, /You pick up many perspectives/, "check 5: an open center is not expanded in Deep Dive");
+assert.doesNotMatch(openIgnored, /Your mind reliably starts questions/, "check 5: an undefined openCenter does not expand Head");
+assert.match(openIgnored, />Head</, "check 5: the defined center is still listed");
+const definedOpen = render(
+  React.createElement(ChartDeepDive, {
+    chart: diveChart,
+    personality: [],
+    design: [],
+    domain: "centers",
+    openCenter: "Head",
+  }),
+);
+assert.match(definedOpen, /Your mind reliably starts questions/, "check 5: a defined openCenter expands");
+const emptyDive = render(
+  React.createElement(ChartDeepDive, {
+    chart: { ...diveChart, defined_centers: [] },
+    personality: [],
+    design: [],
+    domain: "centers",
+    openCenter: null,
+  }),
+);
+assert.match(emptyDive, /This chart has no centers that stay consistent on their own/, "check 5: empty defined list");
+assert.doesNotMatch(openIgnored, />All</, "check 5: no All filter chip");
+assert.doesNotMatch(definedOpen, /CENTER_COPY|Always-on mental pressure/, "check 5: Deep Dive does not use CENTER_COPY");
 
 // --- 6. Classic graph and the lockfile stay pinned. One new script line. ---
 assert.equal(sha(read("src/components/BodyGraph.tsx")), BODYGRAPH_SHA, "check 6: BodyGraph.tsx sha");

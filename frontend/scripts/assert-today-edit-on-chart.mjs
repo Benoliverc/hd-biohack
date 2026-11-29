@@ -184,4 +184,17 @@ assert.equal(
 
 assert.match(pkg, /"assert:today-edit-on-chart"/);
 
+// Edit next to the selected name opens this same disclosure and focuses the date.
+assert.match(profile, /data-testid="chart-edit-birth-details"/);
+assert.match(profile, /t\("chart\.people\.editBirth"\)/);
+assert.match(profile, /t\("chart\.people\.editBirthAria", \{ name: activePersonLabel \}\)/);
+assert.match(profile, /birthDateInputRef/);
+assert.match(profile, /birthDateInputRef\.current\?\.focus\(\)/);
+assert.match(profile, /ref=\{birthDateInputRef\}/);
+const selectStart = profile.indexOf("const selectPerson = ");
+const selectFn = profile.slice(selectStart, profile.indexOf("const deletePerson", selectStart));
+assert.match(selectFn, /setPersonEditorOpen\(false\)/, "selectPerson closes the disclosure");
+assert.doesNotMatch(selectFn, /birthDateInputRef/, "switching a person does not focus the form");
+assert.match(profile, /setPersonEditorOpen\(true\)/);
+
 console.log("PASS: assert-today-edit-on-chart");

@@ -29,8 +29,8 @@ const render = (node, locale = "en") =>
 // ShareBaselineButton is re-pinned for the Chart eyebrow appearance. The pill path stays.
 const FROZEN = {
   "src/lib/bodygraphGeometry.ts": "cc8c5433776ee2e8758f95f868597a5821f8077eec8a92ec7bcb6cad15f1b743",
-  "src/components/share/ShareBaselineCard.tsx": "fdf24bb638d4c1b8930be2cbbe52387a7dcab790448ce6ccd3780595f260a298",
-  "src/components/share/ShareBaselineButton.tsx": "1a89bf143be67879d03b220b6104892e5b74332d10919ca2c388f0f8079a42e6",
+  "src/components/share/ShareBaselineCard.tsx": "4f67fe000e9a0749e8b7197296d8426c399ea8cf98185e76526f0cbf8206ee55",
+  "src/components/share/ShareBaselineButton.tsx": "d6063a452df53449a8fcfabf80a84c51e933fbe9e610f619fa631db090ec31bb",
   "src/components/Header.tsx": "daf1194b633f7343857073129ebea7717b1d3b8a64ffd0e4d8db0936401103b2",
   "src/components/AppShell.tsx": "7afd199dfefa8a0250585390505d61a40cc19012bcf6775ca96d263d4d1431cc",
 };

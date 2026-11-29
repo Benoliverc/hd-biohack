@@ -57,9 +57,17 @@ def test_ac3_root_without_sacral_drained():
     ind = derive_today_indication(natal, {}, overlay)
     assert ind["energy_level"] == 1
     assert ind["energy_label"] == "Drained"
-    text = ind["main_action_text"].lower()
-    assert "protect" in text or "rest" in text or "downshift" in text or "quiet" in text
-    print("PASS AC3: Root newly, Sacral open Projector → Drained + protect")
+    # Moment selection is date-hashed. Every recover line is an unchanged practical headline.
+    recover_lines = {
+        "Slow down today. Do less, take breaks, and keep the day easy.",
+        "Rest first. Only say yes to what you really want to do.",
+        "If work feels stuck, change rooms. Keep the day short.",
+        "Take a real break before you push again. Keep plans light today.",
+        "Sit quietly for a few minutes. Come back only when you feel ready.",
+    }
+    assert ind["main_action_key"].startswith("today.move.moment.recover.")
+    assert ind["main_action_text"] in recover_lines
+    print("PASS AC3: Root newly, Sacral open Projector → Drained + recover moment")
 
 
 def test_ac4_mind_only_low_focus():
@@ -1078,6 +1086,91 @@ def test_missing_authority_keeps_type_only_why():
     print("PASS: missing authority keeps type-only Why keys")
 
 
+def test_type_fallback_move_headlines():
+    """Type-based / sky-cue / hyper Move English matches the locked fallbacks."""
+    from app.checkin.rules import (
+        GENERIC_RECOVER,
+        GENERIC_STEADY,
+        GENERIC_SURPLUS,
+        HYPER_TEXT,
+        TYPE_RECOVER_TEXT,
+        TYPE_STEADY_TEXT,
+        TYPE_SURPLUS_TEXT,
+    )
+
+    locked = {
+        "today.move.recover.Generator": "Rest first. Only say yes to what you really want to do.",
+        "today.move.recover.ManifestingGenerator": "Slow down. Do one clear yes at a time, then pause.",
+        "today.move.recover.Manifestor": "Protect quiet time. Tell only the people who need to know, then rest.",
+        "today.move.recover.Projector": "Rest and wait. Don't chase work, and don't offer advice unless someone asks.",
+        "today.move.recover.Reflector": "Change rooms before you try to get a lot done today.",
+        "today.move.recover.generic": "Go easy today. Fewer inputs, a slower pace, and real rest.",
+        "today.move.steady.Generator": "Answer what actually shows up — one clear focus, then stop.",
+        "today.move.steady.ManifestingGenerator": "Wait for a clear yes, tell the people it affects, then do one thing and stop.",
+        "today.move.steady.Manifestor": "Tell the people it will affect, then start one clear thing.",
+        "today.move.steady.Projector": "Wait until someone truly invites you in before you lean in.",
+        "today.move.steady.Reflector": "Spend time in a place that feels right. Don't lock big decisions today.",
+        "today.move.steady.generic": "Keep the day simple — one clear focus, then stop.",
+        "today.move.steady.skyCue": "Follow today's one cue. Give it one clear focus, then stop.",
+        "today.move.surplus.Generator": "Use the extra energy on one clear yes — not a longer list.",
+        "today.move.surplus.ManifestingGenerator": "Put the extra energy into one clear yes, then tell the people it affects.",
+        "today.move.surplus.Manifestor": "Use the extra energy to start one thing you've already mentioned, then leave margin.",
+        "today.move.surplus.Projector": "Help only where you've been asked. Don't take on more just because you have energy.",
+        "today.move.surplus.Reflector": "Use a high-energy day to be in the right place — don't rush a big decision.",
+        "today.move.surplus.generic": "Use the extra energy on one deliberate thing — then rest.",
+        "today.move.hyper": "Skip the extra coffee or stimulants. Put that energy into one deliberate thing.",
+    }
+    tables = {
+        "recover": TYPE_RECOVER_TEXT,
+        "steady": TYPE_STEADY_TEXT,
+        "surplus": TYPE_SURPLUS_TEXT,
+    }
+    generics = {
+        "recover": GENERIC_RECOVER,
+        "steady": GENERIC_STEADY,
+        "surplus": GENERIC_SURPLUS,
+    }
+    for key, text in locked.items():
+        parts = key.split(".")
+        if parts[2] == "hyper":
+            assert HYPER_TEXT == text
+            continue
+        if parts[3] == "generic":
+            assert generics[parts[2]] == text
+            continue
+        if parts[3] == "skyCue":
+            continue
+        slug = {
+            "ManifestingGenerator": "Manifesting Generator",
+        }.get(parts[3], parts[3])
+        assert tables[parts[2]][slug] == text, key
+
+    natal = {"type": "Generator", "strategy": "To Respond"}
+    recover = compute_main_action(1, "focus", natal=natal)
+    assert recover.text == locked["today.move.recover.Generator"]
+    assert recover.action_key == "today.move.recover.Generator"
+    steady = compute_main_action(3, "focus", natal=natal)
+    assert steady.text == locked["today.move.steady.Generator"]
+    assert steady.action_key == "today.move.steady.Generator"
+    sky = compute_main_action(
+        3,
+        "focus",
+        natal=natal,
+        transit=_transit(sun_g=12, sun_l=3, moon_g=44, moon_l=2),
+        overlay={"newly_defined_centers": [], "bridged_channels": []},
+    )
+    assert sky.text == locked["today.move.steady.skyCue"]
+    assert sky.action_key == "today.move.steady.skyCue"
+    surplus = compute_main_action(4, "focus", natal=natal)
+    assert surplus.text == locked["today.move.surplus.Generator"]
+    hyper = compute_main_action(5, "focus", natal=natal)
+    assert hyper.text == locked["today.move.hyper"]
+    assert hyper.action_key == "today.move.hyper"
+    generic = compute_main_action(1, "focus", natal={"type": "", "strategy": ""})
+    assert generic.text == locked["today.move.recover.generic"]
+    print("PASS: type-based / skyCue / hyper Move headlines")
+
+
 if __name__ == "__main__":
     test_ac2_sacral_bridge_charged_temporary_language()
     test_ac3_root_without_sacral_drained()
@@ -1126,4 +1219,5 @@ if __name__ == "__main__":
     test_emotional_mg_why_this_no_sacral_yes()
     test_emotional_mg_why_grammar_and_single_period()
     test_missing_authority_keeps_type_only_why()
+    test_type_fallback_move_headlines()
     print("ALL indication unit tests passed")

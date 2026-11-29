@@ -111,21 +111,21 @@ assert.match(page,/<SnapshotProfileBody\s+profile=\{profileStr\}/);
 // Scope change 27 Nov 2026 10:06 PM Bangkok: de/es/fr catalogs stay at main 87bd4665.
 // First-chart drawing re-pins en/nl for the one key chart.firstRun.writing.
 const frozen = {
-  "src/lib/hdCopy.ts": "b8c89bc238dcc631717cdf098d92756f63df6e22d73ac67465851aa58d972ec6",
+  "src/lib/hdCopy.ts": "1847e2fa09fba1cb93667ff34dbaed6cc7ace272da009dd2124509f6d5ead605",
   "src/lib/essays/hdCopy.es.ts": "895abfa6bb5270c546b8a96778e80eebb60c9215b8961a9a40eebfd3709451b6",
-  "src/lib/essays/hdCopy.nl.ts": "8528a2f8e2ec67fd886cb5fb75a6784243dd492cbdaf7cb4693b3e827ef4f941",
-  "src/lib/hdProfileCombos.ts": "77c6ea4524a7cd80bcb2dea0b082c7ada4699cb53270e046ededb09b4e2257b4",
+  "src/lib/essays/hdCopy.nl.ts": "8945ca1f3b043cbce4214e9ef0c4dae7be801f2b1a14450171ee3500b5ed0413",
+  "src/lib/hdProfileCombos.ts": "42a3e9ceb72520e26e67da3220fb7054b9a37a4f446c527fbd8da4f256fa3241",
   "src/lib/essays/hdProfileCombos.es.ts": "d82120dccc295a2e42ee35e5a06e3926fd5d4574fd4e002c396dc5103b4e752f",
-  "src/lib/essays/hdProfileCombos.nl.ts": "49ca815a9109e0ca7117b8b1f7952f9525d01b9e6fcd2702d990fa8361b79da8",
+  "src/lib/essays/hdProfileCombos.nl.ts": "54d7c89b7bd3b3b6597fbb6f410d2273eb7f2116276538a1a49612453f070c89",
   "src/components/ChartTypeBox.tsx": "f7996a40bd54c6c64efe5ddab4be725111c1ef7b496f91c500f0480f160baea4",
   "src/components/BodyGraph.tsx": "8f9380005b90a2b6e34190650a599c248d79e84e13c99e15ea9086d5b3dd2da8",
-  "src/lib/essays/snapshotOtherPersonCopy.ts": "a146f37cdd159d430de72e8c9d925654d5c17a5db70aa17e74b35a1795b75864",
-  "src/lib/essays/resolveHdCopy.ts": "32466a4cc54502412783bfb36398f263d4af93734f4080b0d4df60aa006967b1",
-  "src/lib/i18n/messages/en.ts": "881d7c68984e83e7943988e57a317b69820b3149941e6b21113498b881fe1727",
+  "src/lib/essays/snapshotOtherPersonCopy.ts": "7624982a217142d25df8329f3a11751848a0e491621ae0ea33dcad0590db2cc4",
+  "src/lib/essays/resolveHdCopy.ts": "4570dee7e789fc7d0b26435eee19b95ae9985153e7cda64e9e3d5d3a53adac05",
+  "src/lib/i18n/messages/en.ts": "00549601c7407f2833b6bdaa2b08f5f26c8f4dca8ff9cf62c6b4d676809b6479",
   "src/lib/i18n/messages/de.ts": "dada3ac0614ba4d01a580c7d7d579316ae4d99372f0fdfa44eec3fd111f67f9f",
   "src/lib/i18n/messages/es.ts": "8fc6e78052efad2b30201021ebf4265c5d59f6bea1855d47e0e91810c523732e",
   "src/lib/i18n/messages/fr.ts": "9c2b4166fe4d19bc78ab0562f7050fff75b01e9203944fac5543a730b418edff",
-  "src/lib/i18n/messages/nl.ts": "72e4a6fe0c05f157062ea3bbba60bc43969d6e11f324e5db596a98eeedb96612"
+  "src/lib/i18n/messages/nl.ts": "3827e88bde7b207111b4ebac8cffbc928848c4c6f000173e75fb95fe2d7c5be4"
 };
 for(const [path,hash] of Object.entries(frozen)) assert.equal(sha(read(path)),hash,`${path} frozen`);
 const essayHashes = {

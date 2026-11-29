@@ -6,7 +6,6 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type CSSProperties,
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
@@ -266,19 +265,17 @@ function ActivationTable({
   );
 }
 
-type CenterFilter = "all" | "defined" | "open";
-
-/** CSS grid slots mapped to bodygraph spatial layout (spine + side motors). */
-const CENTER_SLOTS: { key: CenterKey; style: CSSProperties }[] = [
-  { key: "Head", style: { gridColumn: 2, gridRow: 1 } },
-  { key: "Ajna", style: { gridColumn: 2, gridRow: 2 } },
-  { key: "Throat", style: { gridColumn: 2, gridRow: 3 } },
-  { key: "G", style: { gridColumn: 2, gridRow: 4 } },
-  { key: "Heart", style: { gridColumn: 3, gridRow: 4 } },
-  { key: "Spleen", style: { gridColumn: 1, gridRow: 5 } },
-  { key: "Sacral", style: { gridColumn: 2, gridRow: 5 } },
-  { key: "Solar_Plexus", style: { gridColumn: 3, gridRow: 5 } },
-  { key: "Root", style: { gridColumn: 2, gridRow: 6 } },
+/** Defined-only Deep Dive list. Same reading order as the body, filtered to defined centers. */
+const DEFINED_CENTER_ORDER: CenterKey[] = [
+  "Head",
+  "Ajna",
+  "Throat",
+  "G",
+  "Heart",
+  "Spleen",
+  "Sacral",
+  "Solar_Plexus",
+  "Root",
 ];
 
 function CentersMatrix({
@@ -291,32 +288,20 @@ function CentersMatrix({
   onOpenCenter?: (center: CenterKey | null) => void;
 }) {
   const { t } = useI18n();
-  const { CENTER_COPY } = useHdCopy();
+  const { DEEP_DIVE_DEFINED_CENTER_COPY } = useHdCopy();
   const controlled = openCenter !== undefined;
-  const [filter, setFilter] = useState<CenterFilter>("all");
   const [internalExpanded, setInternalExpanded] = useState<CenterKey | null>(null);
-  const expanded = controlled ? openCenter ?? null : internalExpanded;
-  const activeFilter: CenterFilter = openCenter ? "all" : filter;
-
-  useEffect(() => {
-    if (openCenter) setFilter("all");
-  }, [openCenter]);
+  const rows = DEFINED_CENTER_ORDER.filter((key) => defined.has(key));
+  // An open/undefined center from Body is ignored here. The Centers tab still opens.
+  const requested = openCenter && defined.has(openCenter) ? openCenter : null;
+  const expanded = controlled ? requested : internalExpanded;
 
   const setExpanded = (next: CenterKey | null) => {
     if (!controlled) setInternalExpanded(next);
     onOpenCenter?.(next);
   };
 
-  const matchesFilter = (key: CenterKey) => {
-    const isDefined = defined.has(key);
-    if (activeFilter === "defined") return isDefined;
-    if (activeFilter === "open") return !isDefined;
-    return true;
-  };
-
-  const visibleCount = CENTER_SLOTS.filter((s) => matchesFilter(s.key)).length;
-  const expandedCopy = expanded ? CENTER_COPY[expanded] : null;
-  const expandedDefined = expanded ? defined.has(expanded) : false;
+  const expandedCopy = expanded ? DEEP_DIVE_DEFINED_CENTER_COPY[expanded] : null;
 
   return (
     <div className="space-y-3">
@@ -324,102 +309,43 @@ function CentersMatrix({
         {t("chart.deepDive.definedOpenHelp")}
       </p>
 
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("chart.deepDive.filterCenters")}>
-        {(
-          [
-            ["all", t("chart.deepDive.filterAll")],
-            ["defined", t("chart.deepDive.defined")],
-            ["open", t("chart.deepDive.open")],
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => {
-              setFilter(id);
-              setExpanded(null);
-            }}
-            className={`min-h-9 rounded-full border px-3 py-1.5 text-xs transition ${
-              activeFilter === id
-                ? "border-growth bg-growth-soft text-growth-ink ring-2 ring-growth/30"
-                : "border-border bg-sunken text-fg-muted hover:border-growth/50 hover:text-fg"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
-      <div
-        className="mx-auto grid max-w-md grid-cols-3 gap-2"
-        style={{ gridTemplateRows: "repeat(6, minmax(0, auto))" }}
-        role="list"
-        aria-label={t("chart.deepDive.centersMatrix")}
-      >
-        {CENTER_SLOTS.map(({ key, style }) => {
-          const isDefined = defined.has(key);
-          const isOpen = expanded === key;
-          const match = matchesFilter(key);
-          return (
-            <div
-              key={key}
-              role="listitem"
-              style={style}
-              className={`min-h-[4.5rem] transition ${
-                match ? "opacity-100" : "pointer-events-none opacity-0"
-              }`}
-              aria-hidden={!match}
-            >
-              {match ? (
+      {rows.length === 0 ? (
+        <p className="text-sm text-fg-muted">{t("chart.deepDive.noDefinedCenters")}</p>
+      ) : (
+        <ul className="grid grid-cols-1 gap-2 lg:grid-cols-2" role="list" aria-label={t("chart.deepDive.centersMatrix")}>
+          {rows.map((key) => {
+            const isOpen = expanded === key;
+            return (
+              <li key={key}>
                 <button
                   type="button"
                   aria-pressed={isOpen}
                   onClick={() => setExpanded(isOpen ? null : key)}
-                  className={`h-full w-full min-h-[4.5rem] rounded-xl border px-2 py-2.5 text-left transition ${
+                  className={`min-h-11 w-full rounded-xl border px-3 py-2.5 text-left text-sm font-semibold transition ${
                     isOpen
-                      ? "border-growth bg-growth-soft ring-2 ring-growth/30"
-                      : isDefined
-                        ? "border-growth/40 bg-elevated hover:border-growth/70"
-                        : "border-border bg-sunken/80 hover:border-border"
+                      ? "border-growth bg-growth-soft text-fg ring-2 ring-growth/30"
+                      : "border-growth/40 bg-elevated text-fg hover:border-growth/70"
                   }`}
                 >
-                  <div className="text-xs font-semibold leading-snug text-fg sm:text-sm">
-                    {displayCenter(key)}
-                  </div>
-                  <div
-                    className={`mt-1 type-caption uppercase tracking-wide ${
-                      isDefined ? "text-growth" : "text-fg-muted"
-                    }`}
-                  >
-                    {isDefined ? t("chart.deepDive.defined") : t("chart.deepDive.open")}
-                  </div>
+                  {displayCenter(key)}
                 </button>
-              ) : (
-                <div className="h-full min-h-[4.5rem]" aria-hidden />
-              )}
-            </div>
-          );
-        })}
-      </div>
-
-      {visibleCount === 0 && (
-        <p className="text-sm text-fg-muted">{t("chart.deepDive.noCentersMatch")}</p>
+              </li>
+            );
+          })}
+        </ul>
       )}
 
-      {expanded && expandedCopy && matchesFilter(expanded) && (
+      {expanded && expandedCopy ? (
         <div
-          className="rounded-xl border border-border bg-elevated px-4 py-3 type-body text-fg-secondary max-w-prose"
+          className="rounded-xl border border-border bg-elevated px-4 py-3 type-body text-fg-secondary"
           role="region"
           aria-label={t("chart.deepDive.centerDetail", { center: displayCenter(expanded) })}
         >
           <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
             <h3 className="font-semibold text-fg">{displayCenter(expanded)}</h3>
-            <span className={`text-xs ${expandedDefined ? "text-growth" : "text-fg-muted"}`}>
-              {expandedDefined ? t("chart.deepDive.definedConsistent") : t("chart.deepDive.openAmplifies")}
-            </span>
+            <span className="text-xs text-growth">{t("chart.deepDive.definedConsistent")}</span>
           </div>
-          <p className="mb-2">{expandedDefined ? expandedCopy.defined : expandedCopy.open}</p>
-          <p className="text-xs text-fg-muted">{t("chart.deepDive.bodyHint", { hint: expandedCopy.bodyHint })}</p>
+          <p>{expandedCopy}</p>
           <button
             type="button"
             className="mt-3 text-xs text-fg-muted underline-offset-2 hover:text-fg hover:underline"
@@ -428,7 +354,7 @@ function CentersMatrix({
             {t("chart.deepDive.collapse")}
           </button>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }
