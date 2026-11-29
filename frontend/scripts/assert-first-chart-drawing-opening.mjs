@@ -140,15 +140,42 @@ assert.match(
   /drawingRevealFocusRef\.current = true;\s*setFirstChartDrawing\(false\)/,
   "ending the ritual returns to the chart only from the hold callback",
 );
+const landStart = profile.indexOf("drawingRevealFocusRef.current = false");
+const landEnd = profile.indexOf("if (showFirstRunWait)");
+assert.ok(landStart >= 0 && landEnd > landStart, "post-ritual landing effect exists");
+const land = profile.slice(landStart, landEnd);
+assert.match(land, /#bodygraph/, "post-ritual hash is #bodygraph");
+assert.match(
+  land,
+  /history\.replaceState\(null, "", url\)/,
+  "Body landing sets the hash the same way the section jump does",
+);
+assert.match(
+  land,
+  /scrollChartSectionIntoView\(\s*"bodygraph",\s*"auto"/,
+  "post-ritual landing uses the section-scroll helper with auto, not a smooth sweep",
+);
+assert.match(land, /correctAfterSettle:\s*true/, "landing waits for the sticky stack the way a hash jump does");
+assert.match(
+  land,
+  /getElementById\("bodygraph"\)\?\.focus\(\{ preventScroll: true \}\)/,
+  "after the ritual, focus moves to the Body section without undoing the scroll",
+);
+assert.doesNotMatch(land, /first-run-natal-line/, "post-ritual focus does not target the natal line");
 assert.match(
   profile,
-  /data-testid="first-run-natal-line"[\s\S]{0,80}\?\s*\.focus\(\)|querySelector<HTMLElement>\('\[data-testid="first-run-natal-line"\]'\)[\s\S]{0,40}\?\.focus\(\)/,
-  "when the ritual ends, focus moves to the natal line",
+  /id="bodygraph"[\s\S]{0,180}tabIndex=\{-1\}/,
+  "Body section can take focus",
+);
+assert.doesNotMatch(
+  firstRunFn.slice(catchAt),
+  /scrollChartSectionIntoView|#bodygraph/,
+  "a failed save does not jump to Body",
 );
 assert.match(
   profile,
   /data-testid="first-run-natal-line"[\s\S]{0,120}tabIndex=\{-1\}|tabIndex=\{-1\}[\s\S]{0,120}data-testid="first-run-natal-line"/,
-  "natal line can take focus",
+  "natal line remains in the snapshot reveal",
 );
 
 // --- 2. 4000ms minimum hold; reveal only when the natal is also in hand ---

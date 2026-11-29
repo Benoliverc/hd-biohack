@@ -2001,9 +2001,22 @@ function ProfilePage() {
   useEffect(() => {
     if (firstChartDrawing || !drawingRevealFocusRef.current || !firstRunYouReveal) return;
     drawingRevealFocusRef.current = false;
-    document
-      .querySelector<HTMLElement>('[data-testid="first-run-natal-line"]')
-      ?.focus();
+    // Same hash write as tapping Body in the Chart section nav. Instant scroll,
+    // then focus the section without pulling Snapshot back into view.
+    const url = `${window.location.pathname}${window.location.search}#bodygraph`;
+    window.history.replaceState(null, "", url);
+    const signal = { cancelled: false };
+    void (async () => {
+      await scrollChartSectionIntoView("bodygraph", "auto", {
+        correctAfterSettle: true,
+        signal,
+      });
+      if (signal.cancelled) return;
+      document.getElementById("bodygraph")?.focus({ preventScroll: true });
+    })();
+    return () => {
+      signal.cancelled = true;
+    };
   }, [firstChartDrawing, firstRunYouReveal]);
 
   if (showFirstRunWait) {
@@ -2194,6 +2207,7 @@ function ProfilePage() {
           <div className="order-1 sm:order-2 grid gap-6 lg:grid-cols-[minmax(0,640px)_minmax(0,1fr)]">
             <div
               id="bodygraph"
+              tabIndex={-1}
               className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)]"
             >
               <ChartBodygraph
