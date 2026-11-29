@@ -57,9 +57,17 @@ def test_ac3_root_without_sacral_drained():
     ind = derive_today_indication(natal, {}, overlay)
     assert ind["energy_level"] == 1
     assert ind["energy_label"] == "Drained"
-    text = ind["main_action_text"].lower()
-    assert "protect" in text or "rest" in text or "downshift" in text or "quiet" in text
-    print("PASS AC3: Root newly, Sacral open Projector → Drained + protect")
+    # Moment selection is date-hashed. Every recover line is an unchanged practical headline.
+    recover_lines = {
+        "Slow down today. Do less, take breaks, and keep the day easy.",
+        "Rest first. Only say yes to what you really want to do.",
+        "If work feels stuck, change rooms. Keep the day short.",
+        "Take a real break before you push again. Keep plans light today.",
+        "Sit quietly for a few minutes. Come back only when you feel ready.",
+    }
+    assert ind["main_action_key"].startswith("today.move.moment.recover.")
+    assert ind["main_action_text"] in recover_lines
+    print("PASS AC3: Root newly, Sacral open Projector → Drained + recover moment")
 
 
 def test_ac4_mind_only_low_focus():
