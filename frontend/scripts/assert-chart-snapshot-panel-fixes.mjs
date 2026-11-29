@@ -86,16 +86,19 @@ for (const [l, s] of allOther) {
   if (l === "es") assert.doesNotMatch(s, /\b(usted|ustedes)\b/i, `es tú: ${s}`);
   if (l === "nl") assert.doesNotMatch(s, /\b(u|uw)\b/i, `nl je: ${s}`);
 }
-// Profile other-person keeps the you-voice shape and length (not shortened).
+// Profile other-person keeps the two-section shape. Briefs are the short takeaways, not PROFILE_LINES.brief.
 const p13 = other.snapshotProfileOtherLine("1/3", "en", "Juno");
-assert.ok(p13.startsWith("1/3 — Investigator / Martyr.\n\nOutward (line 1): Juno needs a solid foundation"), p13.slice(0, 80));
-assert.match(p13, /\n\nUnderneath \(line 3\): Learns by trial and error/);
+assert.ok(p13.startsWith("1/3 — Investigator / Martyr.\n\nOutward (line 1): Juno likes a solid base"), p13.slice(0, 120));
+assert.match(p13, /\n\nUnderneath \(line 3\): Juno learns by trying/);
 assert.doesNotMatch(p13, /\{name\}|\byou\b/i);
-for (const n of [1, 2, 3, 4, 5, 6])
-  assert.ok(Math.abs(words(other.SNAPSHOT_PROFILE_LINES_OTHER.en[n]) - words(EN.PROFILE_LINES[n].brief)) <= 6, `line ${n} same length as you-voice`);
+assert.doesNotMatch(p13, /Line 1 digs/);
+for (const n of [1, 2, 3, 4, 5, 6]) {
+  assert.ok(words(other.SNAPSHOT_PROFILE_LINES_OTHER.en[n]) <= 30, `line ${n} is a short takeaway`);
+  assert.ok(words(EN.PROFILE_LINES[n].brief) > 40, `PROFILE_LINES.brief ${n} stays the long fallback`);
+}
 assert.equal(other.snapshotProfileOtherLine("x", "en", "Juno"), "Juno's profile is how they meet the world and how they digest experience.");
 assert.equal(other.snapshotProfileOtherLine("1/3", "es", "Juno"), p13);
-assert.ok(other.snapshotProfileOtherLine("1/3", "nl", "Juno").includes("Naar buiten (lijn 1): Juno heeft"));
+assert.ok(other.snapshotProfileOtherLine("1/3", "nl", "Juno").includes("Naar buiten (lijn 1): Juno houdt van een stevige basis"));
 // DE/FR follow today's English Profile / Authority / Centers bundles.
 assert.equal(other.snapshotProfileOtherLine("1/3", "de", "Juno"), p13);
 assert.equal(other.snapshotAuthorityOtherPlain("Emotional (Solar Plexus)", "fr", "Juno"), "Juno's clear answers arrive after feelings move — big calls need a night's sleep.");
@@ -111,7 +114,7 @@ assert.equal(
 );
 assert.equal(
   sha(JSON.stringify([other.SNAPSHOT_AUTHORITY_PLAIN_OTHER, other.SNAPSHOT_OPEN_CENTER_WATCH_OTHER, other.SNAPSHOT_PROFILE_LINES_OTHER, other.SNAPSHOT_PROFILE_FALLBACK_OTHER])),
-  "a4ad2d13415a74fda61aa50609136e3dff8b165eeacb08d5a62b01dc962de0fd",
+  "c1a3bf8a3cb752a8f2447c29a16a4f53fb4f3b0794d18be3a229f1afbea5b943",
   "other-person Profile / Authority / Centers overlay unchanged",
 );
 // Page wiring: Type box gate, every Snapshot body switches, titles untouched.

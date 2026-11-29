@@ -68,18 +68,41 @@ for (const key of PROFILES) {
   const enText = PROFILE_COMBO_ESSAYS[key];
   const nlText = NL.profileLearnMore(key);
   assert.equal(EN.profileLearnMore(key), enText, `${key} EN profileLearnMore`);
-  for (const banned of ["(Profile ", "One more anchor", "Nog één anker"]) {
+  for (const banned of [
+    "(Profile ",
+    "One more anchor",
+    "Nog één anker",
+    "Martyr here means",
+    "Heretic here means",
+    "Martyr betekent hier",
+    "Heretic betekent hier",
+    "projection",
+    "projectie",
+    "projecteren",
+  ]) {
     assert.equal(enText.includes(banned), false, `EN ${key} still has ${banned}`);
     assert.equal(nlText.includes(banned), false, `NL ${key} still has ${banned}`);
   }
+  assert.match(enText, /Outward — /);
+  assert.match(enText, /Underneath — /);
+  assert.match(enText, /How the two work together/);
+  assert.match(enText, /Daily life, work, and decisions/);
+  assert.match(nlText, /Naar buiten — /);
+  assert.match(nlText, /Hoe de twee samenwerken/);
+  assert.match(nlText, /Dagelijks leven, werk en beslissingen/);
   for (const [label, text] of [["EN", enText], ["NL", nlText]]) {
     const html = renderToStaticMarkup(React.createElement(DeepDiveEssayBody, { text }));
     assert.equal(h3Count(html), 6, `${label} profile ${key} has 6 section headings`);
   }
 }
-assert.ok(
-  PROFILE_COMBO_ESSAYS["1/3"].includes("Martyr here means a trial-and-error learner, not a victim."),
-  "1/3 keeps the Martyr definition",
+assert.equal(
+  PROFILE_COMBO_ESSAYS["1/3"].includes("Martyr here means"),
+  false,
+  "1/3 no longer defines Martyr with HD jargon",
+);
+assert.match(
+  PROFILE_COMBO_ESSAYS["1/3"],
+  /^You research first, then you learn by trying things out\./,
 );
 
 const TAG = /\((Strategy|Authority|Definition|Defined|Open)[ :][^)]*\)$/;
@@ -156,8 +179,12 @@ const CATALOG = {
     nl: "Open een rij om meer te lezen.",
   },
   "chart.deepDive.definedOpenHelp": {
-    en: "Defined centers work the same way every day. Open centers take in energy from the people around you. Tap a center to read more.",
-    nl: "Gedefinieerde centra werken elke dag hetzelfde. Open centra nemen energie op van de mensen om je heen. Tik op een centrum om meer te lezen.",
+    en: "These are the centers that stay consistent in this chart — what they reliably power in your energy, thinking, or behavior. Tap a center to read more.",
+    nl: "Dit zijn de centra die in deze chart consistent aanwezig zijn — wat ze betrouwbaar voeden in je energie, denken of gedrag. Tik op een centrum om meer te lezen.",
+  },
+  "chart.deepDive.noDefinedCenters": {
+    en: "This chart has no centers that stay consistent on their own. Energy and mood shift with the people and places around you, so this breakdown stays empty on purpose.",
+    nl: "Deze chart heeft geen centra die uit zichzelf consistent blijven. Energie en stemming schuiven mee met de mensen en plekken om je heen, daarom blijft dit overzicht expres leeg.",
   },
   "chart.deepDive.bodyHint": {
     en: "Body themes in Human Design: {hint}",
@@ -210,4 +237,24 @@ for (const file of walk(staticDir)) {
   }
 }
 
-console.log("PASS assert-deep-dive-text-first-pass: 36 channels × 2 locales, 12 profiles × 2 locales, tagless summaries, Type meta sentence, footer, other-person note, help text.");
+assert.doesNotMatch(dd, /filterAll|filterCenters|CENTER_SLOTS|chart\.deepDive\.bodyHint/, "CentersMatrix has no filters or bodyHint");
+assert.match(dd, /DEEP_DIVE_DEFINED_CENTER_COPY/);
+assert.match(dd, /DEFINED_CENTER_ORDER/);
+assert.match(dd, /defined\.has\(key\)/);
+assert.match(dd, /chart\.deepDive\.noDefinedCenters/);
+assert.doesNotMatch(dd, /\bCENTER_COPY\b/, "Deep Dive centers do not read CENTER_COPY");
+const bodygraph = read("src/components/ChartBodygraph.tsx");
+assert.match(bodygraph, /CENTER_COPY/);
+assert.doesNotMatch(bodygraph, /DEEP_DIVE_DEFINED_CENTER_COPY/, "Body inspector stays on CENTER_COPY");
+assert.equal(
+  EN.DEEP_DIVE_DEFINED_CENTER_COPY.Head.startsWith("Your mind reliably starts questions"),
+  true,
+);
+assert.equal(
+  NL.DEEP_DIVE_DEFINED_CENTER_COPY.Root.includes("Kies één ding waar de druk écht over gaat"),
+  true,
+);
+assert.equal(EN.CENTER_COPY.Head.defined.startsWith("Always-on mental pressure"), true);
+assert.equal(EN.CENTER_COPY.Head.open.startsWith("You pick up the room's questions"), true);
+
+console.log("PASS assert-deep-dive-text-first-pass: 36 channels × 2 locales, 12 profiles × 2 locales, tagless summaries, Type meta sentence, footer, other-person note, defined-only centers.");

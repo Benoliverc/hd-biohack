@@ -1,10 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import {
-  BodyGraph,
-  type BodyGraphChannel,
-} from "@/components/BodyGraph";
+import { ShareBodygraphV2 } from "@/components/share/ShareBodygraphV2";
 import {
   SHARE_GRAPH_ASPECT,
   SHARE_PALETTE,
@@ -15,13 +12,21 @@ import {
   type ShareAspect,
 } from "@/lib/share/palette";
 
+export type ShareChannel = {
+  gates: number[];
+  name?: string;
+  centers?: string[];
+};
+
 export type ShareGraphProps = {
   definedCenters: string[];
-  channels: BodyGraphChannel[];
+  channels: ShareChannel[];
   activatedGates?: number[];
   hangingGates?: Array<{ held?: number; missing?: number; channel?: string }>;
   personalityGates?: number[];
   designGates?: number[];
+  personality?: Array<{ planet?: unknown; gate?: unknown; line?: unknown; label?: unknown }>;
+  design?: Array<{ planet?: unknown; gate?: unknown; line?: unknown; label?: unknown }>;
 };
 
 export type NatalShareProps = {
@@ -272,16 +277,15 @@ function NatalBody({
       >
         <GraphSpotlight size={Math.max(graphW, graphH)} />
         <div style={{ position: "relative", zIndex: 1, width: "100%", height: "100%" }}>
-          <BodyGraph
-            compact
+          <ShareBodygraphV2
             definedCenters={graph.definedCenters}
             channels={graph.channels}
             activatedGates={graph.activatedGates}
             hangingGates={graph.hangingGates}
             personalityGates={graph.personalityGates}
             designGates={graph.designGates}
-            svgWidth="100%"
-            svgHeight="100%"
+            personality={graph.personality}
+            design={graph.design}
           />
         </div>
       </div>
@@ -450,7 +454,7 @@ function TodayBody({
         </div>
       </div>
 
-      {/* Centered BodyGraph — not a side postage stamp */}
+      {/* Centered V2 figure — not a side postage stamp */}
       <div
         style={{
           marginTop: isFeed ? 24 : 32,
@@ -465,16 +469,15 @@ function TodayBody({
       >
         <GraphSpotlight size={Math.max(graphW, graphH)} />
         <div style={{ position: "relative", zIndex: 1, width: "100%", height: "100%" }}>
-          <BodyGraph
-            compact
+          <ShareBodygraphV2
             definedCenters={graph.definedCenters}
             channels={graph.channels}
             activatedGates={graph.activatedGates}
             hangingGates={graph.hangingGates}
             personalityGates={graph.personalityGates}
             designGates={graph.designGates}
-            svgWidth="100%"
-            svgHeight="100%"
+            personality={graph.personality}
+            design={graph.design}
           />
         </div>
       </div>

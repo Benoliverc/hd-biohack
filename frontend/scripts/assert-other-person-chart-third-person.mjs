@@ -217,12 +217,12 @@ assert.doesNotMatch(dd, /AUTHORITY_COPY\[authority\]/);
 
 assert.equal(
   sha(read("src/lib/hdCopy.ts")),
-  "b8c89bc238dcc631717cdf098d92756f63df6e22d73ac67465851aa58d972ec6",
+  "1847e2fa09fba1cb93667ff34dbaed6cc7ace272da009dd2124509f6d5ead605",
   "self EN hdCopy bundle untouched",
 );
 assert.equal(
   sha(read("src/lib/essays/hdCopy.nl.ts")),
-  "8528a2f8e2ec67fd886cb5fb75a6784243dd492cbdaf7cb4693b3e827ef4f941",
+  "8945ca1f3b043cbce4214e9ef0c4dae7be801f2b1a14450171ee3500b5ed0413",
   "self NL hdCopy bundle untouched",
 );
 assert.ok(

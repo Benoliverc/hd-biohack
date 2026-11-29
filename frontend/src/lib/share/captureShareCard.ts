@@ -8,6 +8,12 @@ import { SHARE_SIZES, type ShareAspect } from "./palette";
 import { rasterizeOffscreenCard } from "./rasterizeCard";
 import { shareCardImage } from "./shareCardImage";
 
+/** Local yyyyMMddHHmmss so each export filename is unique. */
+export function exportStamp(now = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}${p(now.getMonth() + 1)}${p(now.getDate())}${p(now.getHours())}${p(now.getMinutes())}${p(now.getSeconds())}`;
+}
+
 export function buildShareCardElement(
   props: ShareBaselineCardProps,
   locale: Locale = readDocumentLocale(),
@@ -31,7 +37,7 @@ export async function captureAndShareBaseline(
   const stem =
     opts?.filenameStem ||
     (props.variant === "natal" ? "baseline-natal" : "baseline-today");
-  const filename = `${stem}-${aspect}-${size.w}x${size.h}.png`;
+  const filename = `${stem}-${aspect}-${size.w}x${size.h}-${exportStamp()}.png`;
   const title =
     opts?.title ||
     props.kicker ||

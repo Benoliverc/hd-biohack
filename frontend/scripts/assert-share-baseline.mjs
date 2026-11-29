@@ -342,8 +342,39 @@ if (!enHtml.includes("data-share-card")) {
 }
 
 const nlHtml = renderToStaticMarkup(buildShareCardElement(natalFixture, "nl"));
-if (!nlHtml.includes("Human Design-lichaamsgrafiek")) {
-  fail("nl card missing Dutch aria Human Design-lichaamsgrafiek");
+if (!nlHtml.includes("Human Design-grafiek")) {
+  fail("nl card missing Dutch V2 aria Human Design-grafiek");
 }
+if (nlHtml.includes("Human Design-lichaamsgrafiek")) {
+  fail("nl card still uses the legacy BodyGraph aria");
+}
+if (/from ["']@\/components\/BodyGraph["']/.test(card)) {
+  fail("share card must not import BodyGraph");
+}
+if (!/ShareBodygraphV2/.test(card)) fail("share card must paint ShareBodygraphV2");
+if (!/data-share-figure="v2"/.test(read("src/components/share/ShareBodygraphV2.tsx"))) {
+  fail("share figure must mark the V2 graph");
+}
+if (!/from "@\/lib\/bodygraphGeometryV2"/.test(read("src/components/share/ShareBodygraphV2.tsx"))) {
+  fail("share figure must read bodygraphGeometryV2");
+}
+if (!/exportStamp\(/.test(capture)) fail("export filename must be cache-busted");
+if (!/\$\{stem\}-\$\{aspect\}-\$\{size\.w\}x\$\{size\.h\}-\$\{exportStamp\(\)\}/.test(capture)) {
+  fail("filename must be stem-aspect-size-yyyyMMddHHmmss");
+}
+if (!/typeLabel/.test(card) || !/Profile \{profileLabel/.test(card) || !/strategyLabel/.test(card)) {
+  fail("natal card must paint Type, Profile, and Strategy");
+}
+if (!/firstName/.test(card)) fail("natal card must accept a name");
+if (!/moveText/.test(card) || !card.includes("typeLabel")) fail("today card must paint Move and Type");
+const button = read("src/components/share/ShareBaselineButton.tsx");
+if (!/!props\.typeLabel\.trim\(\) \|\| !props\.profileLabel\.trim\(\) \|\| !props\.strategyLabel\.trim\(\)/.test(button)) {
+  fail("natal share must refuse an empty Type, Profile, or Strategy before the sheet");
+}
+if (!/!props\.moveText\.trim\(\) \|\| !props\.typeLabel\.trim\(\)/.test(button)) {
+  fail("today share must refuse an empty Move or Type before the sheet");
+}
+if (!/shareCardGivenName/.test(profile)) fail("Chart share name must use the non-email fallback");
+if (!/includes\("@"\)/.test(profile)) fail("share name must reject an email");
 
 console.log("OK: share-baseline assertions passed");

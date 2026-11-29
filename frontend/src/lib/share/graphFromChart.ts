@@ -1,4 +1,3 @@
-import type { BodyGraphChannel } from "@/components/BodyGraph";
 import type { ShareGraphProps } from "@/components/share/ShareBaselineCard";
 
 /** Build share-graph props from a natal chart_json payload (no PII). */
@@ -6,8 +5,10 @@ export function graphFromChart(
   chart: Record<string, unknown> | null | undefined
 ): ShareGraphProps {
   const c = chart || {};
-  const channels = ((c.channels as BodyGraphChannel[]) || []).map((ch) => ({
-    gates: ch.gates,
+  const channels = (
+    (c.channels as Array<{ gates?: number[]; name?: string; centers?: string[] }>) || []
+  ).map((ch) => ({
+    gates: (ch.gates || []).map(Number).filter((n) => Number.isFinite(n)),
     name: ch.name,
     centers: ch.centers,
   }));
@@ -29,6 +30,8 @@ export function graphFromChart(
     designGates: design
       .map((a) => Number(a.gate))
       .filter((g) => Number.isFinite(g) && g > 0),
+    personality,
+    design,
   };
 }
 

@@ -1,241 +1,242 @@
+/** Dutch Deep Dive profile combo essays. Je/jij. Locked chart-move-share brief. */
 export const PROFILE_COMBO_ESSAYS: Record<string, string> = {
-  "1/3": `Je graaft naar stevige grond, en leert daarna door te proberen — fundamenten gebouwd door contact met de werkelijkheid. Martyr betekent hier iemand die leert door vallen en opstaan, geen slachtoffer.
+  "1/3": `Je onderzoekt eerst, en leert daarna door dingen uit te proberen. Een hobbel op de weg is informatie, geen vonnis.
 
-Bewuste lijn 1 — Investigator
-Lijn 1 heeft een basis nodig: feiten, kaders, vaardigheden, en bewijs dat de grond houdt. Angst verschijnt vaak wanneer de fundering dun voelt — meer studie, meer voorbereiding, meer “nog niet.” Autoriteit groeit wanneer je genoeg hebt onderzocht om te staan zonder te pretenderen. Je bent hier om de basis zó grondig te kennen dat anderen kunnen leunen op wat jij hebt nagegaan.
+Naar buiten — Investigator
+Je voelt je beter met een stevige basis: feiten, een plan, en bewijs dat het houdt. Als die basis dun voelt, bereid je meer voor en stel je uit. Als hij stevig voelt, kun je met stille zekerheid delen wat je weet. Anderen leunen vaak op het werk dat jij al hebt nagegaan.
 
-Onbewuste lijn 3 — Martyr
-Design lijn 3 leert door banden die ontstaan en breken, proeven die worden gedraaid, en eerlijke herziening na de impact. Fouten zijn data. Veerkracht is opnieuw opstaan en de waarheid vertellen over wat faalde. Onder je zorgvuldige onderzoek blijft ervaring de fundering stresstesten — soms voordat je je klaar voelt.
+Daaronder — Martyr
+Onder die zorgvuldigheid leer je ook door te doen. Je probeert, je ziet wat er écht gebeurt, en je past het plan aan. Fouten zijn data. De kunst is weer opstaan en de waarheid vertellen over wat faalde, zonder van jezelf het mislukte resultaat te maken.
 
-Hoe ze samenwerken
-1/3 is onderzoeken, dan live testen, dan de aantekeningen opnieuw opbouwen. De investigator wil zekerheid; de martyr levert reality checks. Samen leveren ze bevochten expertise: geen geleende slogans, maar bases die contact hebben overleefd. De wrijving is ongeduld — ofwel eeuwig overvoorbereiden, ofwel het chaos in springen zonder enige basis. De juiste midden is genoeg onderzoek om te beginnen, en daarna genoeg moed om het leven de handleiding te laten redigeren.
+Hoe de twee samenwerken
+De onderzoeker in je wilt zekerheid voordat je begint. De kant van vallen en opstaan laat een plan niet theoretisch blijven — het leven test het. Samen bouw je kennis die contact met de echte wereld heeft gehad, niet alleen goede aantekeningen. De wrijving is ongeduld: eeuwig in onderzoek blijven, of erin springen zonder enige basis. Het juiste midden is genoeg onderzoek om te beginnen, en daarna genoeg eerlijkheid om de uitkomst het plan te laten bijstellen.
 
-Let op / het gezonde patroon
-Let op analyseverlamming verkleed als “meer onderzoek,” en let op roekeloze proeven die elke fundering overslaan. Schaamte na een mislukt experiment is het belangrijkste gif; nieuwsgierigheid na falen is het medicijn. Een gezonde 1/3 behandelt elke hobbel als een voetnoot in een levend tekstboek, en werkt de fundering hardop bij wanneer iets onwaar blijkt.
+Dagelijks leven, werk en beslissingen
+Geef jezelf in het dagelijks leven een kort onderzoeksvenster en een startdatum. Behandel op het werk de eerste versie als een test, geen eindexamen — en schrijf op wat je zou veranderen. Doe bij beslissingen het graafwerk dat je stevig maakt, kies een moment om de keuze in het écht te proberen, en kijk daarna terug in plaats van het in je hoofd over te doen. Mensen die een perfecte eerste versie nodig hebben, zullen jou frustreren, en jij hen; zeg op tijd dat je leert door te proberen.
+
+Let op
+Let op analyseverlamming verkleed als “ik heb nog een beetje meer onderzoek nodig,” en let op roekeloze proeven zonder fundering. Schaamte na een mislukt experiment is de belangrijkste val; nieuwsgierigheid daarna is de weg erdoorheen. Je hoeft niet elke test hardop te doen, maar je hebt wel een privérecord nodig van wat werkte.
 
 In de praktijk
-Doe je graafwerk vóór grote toezeggingen — en zet dan een datum om in de echte wereld te testen. Houd een privélog bij van wat werkte en wat niet; je toekomstige autoriteit is dat archief. Geef in relaties toe dat je leert door te proberen: partners die perfecte eerste versies nodig hebben, zullen jou frustreren, en jij hen. Deel bevindingen pas wanneer ze de proef hebben doorstaan; dan wordt de fundering van lijn 1 een gave in plaats van een bunker.
-
-Dieper
-Zie 1/3 als een laboratorium met een bibliotheek ernaast. De bibliotheek (lijn 1) wil planken die niet wiebelen; het laboratorium (lijn 3) blijft experimenten draaien die die planken herschikken. Rijpheid is leren beide kamers te benoemen. Wanneer je je schaamt na een mislukte proef, loop jezelf terug naar het labschrift in plaats van naar de rechtszaal. Wanneer je bevroren voelt voordat je begint, geef de investigator een minimaal werkbare basis en een kalenderdatum voor contact met de werkelijkheid. Vrienden helpen het meest wanneer ze vragen wat je aan het testen bent en wat je al vertrouwt. Over jaren wordt je stem kalm omdat hij komt uit fundamenten die tot eerlijkheid zijn gebracht — graven, proberen, herzien, opnieuw graven.`,
+Doe je graafwerk vóór een grote toezegging — en zet dan een datum om het in de echte wereld te testen. Houd een eenvoudig logboek bij van wat werkte en wat niet; dat archief wordt iets waarop je later kunt vertrouwen. Deel bevindingen als ze getest zijn, zodat je zorgvuldige basis een gave is en geen bunker. Als je bevroren voelt, geef jezelf een minimaal werkbare basis en een kalenderdatum. Als je je schaamt na een proef, ga terug naar de aantekeningen, niet naar een rechtszaal in je hoofd.`,
 
   "1/4": `Je graaft naar een stevige basis, en daarna reizen kansen via mensen die je al kent.
 
-Bewuste lijn 1 — Investigator
-Je moet de basis onder je voeten voelen: studie, vaardigheid, en bewijs. Tot de fundering echt voelt, voelt jezelf neerzetten of van wereld veranderen wankel. Zodra hij stevig is, kun je wat je weet met stille zekerheid aanbieden.
+Naar buiten — Investigator
+Je wilt de grond onder je voeten voelen: studie, vaardigheid, en bewijs. Tot de fundering écht voelt, voelt jezelf naar voren zetten of van richting veranderen wankel. Zodra hij stevig is, kun je wat je weet met stille zekerheid aanbieden.
 
-Onbewuste lijn 4 — Opportunist
-Design lijn 4 verteert het leven via het netwerk. Deuren gaan open via mensen die je al vertrouwen. De kwaliteit van de band telt meer dan de omvang van het publiek. Vertrouwde kringen zijn geen beperking; ze zijn het juiste distributiekanaal voor je fundamenten.
+Daaronder — Opportunist
+Daaronder gaan deuren open via mensen die je al vertrouwen. De kwaliteit van die banden telt meer dan de omvang van het publiek. Vertrouwde kringen zijn geen beperking; ze zijn het juiste pad voor wat jij hebt gebouwd.
 
-Hoe ze samenwerken
-1/4 bouwt iets stevigs, en laat bekende mensen het verder dragen. De investigator levert diepte; de opportunist levert paden. Opschalen van onbekende naar onbekende forceren voordat de basis klaar is (of voordat het netwerk is opgewarmd) schept deuren die blijven hangen. Vriendschappen verzorgen terwijl je meesterschap verdiept, schept openingen die bijna toevallig voelen — en dat niet zijn.
+Hoe de twee samenwerken
+Je bouwt iets stevigs, en laat bekende mensen het verder dragen. Diepte zonder netwerk blijft in een la liggen. Een netwerk zonder basis leidt tot aanbiedingen waar je niet achter kunt staan. Een koude lancering forceren voordat het werk klaar is, of voordat de relatie warm is, laat deuren hangen. Vriendschappen onderhouden terwijl je het werk verdiept, is hoe openingen ontstaan — ze kunnen toevallig voelen, en dat zijn ze niet.
 
-Let op / het gezonde patroon
-Let op zo lang in onderzoek schuilen dat niemand weet wat je te bieden hebt, en let op netwerken met lege handen, zonder iets stevigs om op te staan. Een gezonde 1/4 investeert in zowel vakmanschap als gemeenschap: de fundering verdient vertrouwen; het netwerk verspreidt het.
+Dagelijks leven, werk en beslissingen
+Blijf in het dagelijks leven in contact met de mensen die je werk al kennen, ook als je liever in het onderzoek blijft. Rond op het werk een versie af waar je achter kunt staan, en vertel het dan aan twee of drie vertrouwde mensen, niet aan “iedereen.” Vraag bij beslissingen zowel “is de basis stevig genoeg?” als “wie vertrouwt me al genoeg om dit verder te helpen?” Een sprong van onbekende naar onbekende is meestal de verkeerde eerste zet; een gesprek met iemand die je al kent is meestal de juiste.
 
-In de praktijk
-Beheers één heldere basis waar anderen op kunnen leunen, en vertel vrienden daarna wat je aan het verkennen bent — niet als een verkooppraatje, maar als eerlijk delen. Zeg ja tegen kansen die binnenkomen via mensen die je integriteit kennen. Wees voorzichtig met glimmende koude benadering die je natuurlijke pad omzeilt. Houd een kleine kring warm; voor jou is die kring infrastructuur.
-
-Dieper
-1/4 onderschat vaak de onzichtbare voorbereiding vóór een “gelukkige” kennismaking. Het geluk is meestal een vriend die lang heeft gezien dat je stevig was. Behandel je netwerk als een tuin die water nodig heeft, ook terwijl je ondergronds onderzoekt. Een korte, eerlijke update aan sleutelmensen houdt kans in lijn met paraatheid. Als je vastzit, check beide kanten: dunne fundering of koude kring? Herstel eerst de dunne kant. Vlecht studie en netwerk in plaats van er één te kiezen. Wanneer succes via mensen komt, dank de brug in het openbaar. Wanneer je een fundering verandert, vertel de update zodat loyaliteit ergens waars kan staan. Warme overdrachten zijn je eigen distributiesysteem — eer ze met levering die introducerende mensen wijs laat lijken.`,
-
-  "2/4": `Natuurlijke gave ontmoet netwerk — anderen wijzen aan wat je doet zonder te proberen, en het leven schuift vaak via vrienden verder zodra je uit je terugtrekking stapt.
-
-Bewuste lijn 2 — Hermit
-Je draagt talent dat vanbuiten moeiteloos kan voelen en vanbinnen vreemd onopgeëist. Tijd alleen houdt de gave helder. Gedwongen worden om op verzoek te presteren put je uit; oprecht geroepen worden nodigt de kluizenaar met minder wrijving naar buiten.
-
-Onbewuste lijn 4 — Opportunist
-Daaronder worden kansen verteerd via bekende mensen. Zelfs je kluizenaarsseizoenen zijn in een sociaal weefsel gevlochten: de juiste vrienden merken je op, herinneren zich je, en openen deuren wanneer je weer verschijnt.
-
-Hoe ze samenwerken
-2/4 is roeping-en-kring. Eenzaamheid laadt de gave op; het netwerk verdeelt haar. Als je nooit tevoorschijn komt, kunnen vrienden geen deuren openen. Als je je nooit terugtrekt, wordt de gave optreden om anderen te behagen. Het ritme is kluizenaar → oprechte roeping van bekende mensen → delen → opnieuw terugtrekken.
-
-Let op / het gezonde patroon
-Let op schuld over tijd alleen nodig hebben, en let op vastklampen aan netwerken die alleen je optreden willen, niet je welzijn. Een gezonde 2/4 behandelt terugtrekking als onderdeel van betrouwbaarheid: je verschijnt beter voor de mensen die ertoe doen wanneer je ruimte hebt gehad.
+Let op
+Let op jezelf verbergen in onderzoek zodat je niemand hoeft te vragen, en let op ja zeggen tegen een netwerkkans voordat je iets échts te bieden hebt. Noch paniek-promoten, noch eindeloos voorbereiden is het pad. Het gezonde patroon is: verdiep het werk, en loop het dan via bestaande relaties.
 
 In de praktijk
-Plan eenzaamheid in als een afspraak. Verkies uitnodigingen van mensen die je gave al kennen boven anonieme druk. Vertel hechte vrienden hoe ze je goed kunnen roepen — heldere verzoeken helpen meer dan een vaag “we moeten eens afspreken.” Laat kansen rijpen in vertrouwde grond voordat je ze naar onbekenden verplant.
+Zet een standaard voor “stevig genoeg,” en deel het dan met mensen die je al kent. Investeer in een paar relaties net zo zorgvuldig als in het werk. Als een deur opengaat via een vriend, check de fundering voordat je erdoor loopt — en als de fundering klaar is, wacht dan niet tot een perfecte onbekende het opmerkt.`,
 
-Dieper
-Het 2/4-zenuwstelsel verwart populariteit vaak met juistheid. Een volle inbox is geen echte roeping. Gebruik een filter in twee stappen: Kwam deze uitnodiging via iemand die mijn gave kent? Voelt mijn lichaam een stil ja, eerder dan gevleid paniek? Leer hechte vrienden een taal van uitnodigen, zodat ze je kunnen roepen zonder te gokken. Bescherm wekelijks één blok eenzaamheid, vooral wanneer kansen pieken. Je netwerk verdeelt; je eenzaamheid bewaakt de kwaliteit. Wanneer die rollen omkeren, word je druk en leeg. Terugkeren naar de orde herstelt gulheid en lichtheid. Over een carrière herinneren mensen zich dat je moeilijk naar buiten te trekken was, en de moeite waard wanneer je kwam. Stuur een korte oplaadnota wanneer je stil valt, zodat bruggen van lijn 4 geen afwijzingsverhalen verzinnen.`,
+  "2/4": `Natuurlijke gave ontmoet netwerk — mensen merken wat je doet zonder dat je het probeert, en het leven schuift vaak verder via vrienden zodra je uit je stille tijd komt.
 
-  "2/5": `Een natuurlijke gave in projectie gewikkeld — mensen zetten je neer als de praktische fixer, terwijl jij privé terugtrekking nodig hebt om de gave echt te houden. Heretic betekent hier een geprojecteerde probleemoplosser.
+Naar buiten — Hermit
+Je draagt talent dat vanbuiten moeiteloos kan lijken en voor jou mysterieus voelt. Mensen wijzen aan wat je van nature doet. Tijd alleen laadt die gave op; presteren op verzoek put haar uit. Het gaat beter als je wordt uitgenodigd, niet elke ruimte in geduwd.
 
-Bewuste lijn 2 — Hermit
-Talent dat anderen zien; eenzaamheid die jij nodig hebt. Je bent niet ontworpen om eindeloos beschikbaar te zijn. De roeping telt: gedwongen zichtbaarheid vertroebelt wat natuurlijk is; de juiste uitnodiging laat de gave stromen.
+Daaronder — Opportunist
+Daaronder reizen je kansen via mensen die je al kennen. Je hoeft geen omroeper te worden. De juiste vrienden, collega’s en gemeenschappen zijn de brug.
 
-Onbewuste lijn 5 — Heretic
-Design lijn 5 trekt projecties aan — anderen zien oplossingen, redding en praktische antwoorden in je, of je ze nu hebt aangeboden of niet. Dat kan krachtig zijn wanneer je écht een universele fix hebt, en zwaar wanneer je elke hoop en elke blaam opneemt.
+Hoe de twee samenwerken
+De gave wil stilte; het netwerk wil je beschikbaar. Als je nooit naar buiten komt, kunnen de mensen die deuren zouden openen je niet bereiken. Als je nooit teruggaat, wordt de gave dun en ga je presteren. Het gezonde ritme is tijd alleen, en dan een oprecht ja tegen mensen die je al vertrouwt.
 
-Hoe ze samenwerken
-2/5 is de geroepen kluizenaar die de geprojecteerde fixer ontmoet. De wereld kan een heretic op het podium eisen terwijl jouw kluizenaar de hut nodig heeft. Helderheid over welke problemen van jou zijn — en welke projecties zijn — beschermt beide lijnen. Deel de gave wanneer je geroepen wordt en wanneer je de praktische oplossing écht hebt; wijs het rederskostuum af wanneer je die niet hebt.
+Dagelijks leven, werk en beslissingen
+Bescherm in het dagelijks leven tijd alleen zoals je een werkafspraak zou beschermen — het hoort bij hoe je functioneert. Laat op het werk collega’s en vrienden aanwijzen waar je goed in bent, en neem die uitnodigingen serieus. Kies bij beslissingen kansen die via bekende mensen komen boven koud benaderen, en zeg nee tegen ruimtes die alleen een optreden willen. Als je naar buiten komt, wint één écht gesprek het van een week gedwongen zichtbaarheid.
 
-Let op / het gezonde patroon
-Let op de eeuwige helper worden die nooit rust, en let op zó hard verdwijnen dat zelfs echte roepingen je niet kunnen bereiken. Een gezonde 2/5 beantwoordt specifieke, praktische uitnodigingen die bij de echte gave passen, en keert daarna zonder excuses terug naar kluizenaarstijd. Reputatiebeheer hoort bij het design: projecties gebeuren; jij kiest welke je voedt.
-
-In de praktijk
-Vraag, voordat je ja zegt tegen een fix-it-rol: heb ik deze oplossing écht, of zetten ze me zo neer? Houd een terugtrekpraktijk aan na publieke of hoog-projectie dagen. Bied heldere reikwijdte (“Ik kan helpen met X, niet met Y”). Vrienden die de kluizenaar vriendelijk roepen en niet elke crisis op de heretic dumpen, zijn goud — investeer in hen.
-
-Dieper
-Projectie plakt omdat ze vaak half waar is: je hebt een gave; mensen blazen die op tot alwetendheid. Breng het verhaal terug tot de echte gave. Hergebruik een privézin: “Ik kan helpen met X; ik ben niet de persoon voor Y.” En ga dan weg. Kluizenaarsherstel is hoe de medicijn niet-giftig blijft; sla het over en zelfs juiste hulp draagt wrok. Normaliseer terugtrekking met stille ochtenden, avonden met weinig scherm, en vrienden die verdwijnen niet straffen nadat je hebt gegeven. Plan podium en hut met evenveel respect. Schone exits leren het veld hoe ze je moeten behandelen. Verpak gereedschap zodat praktische hulp kan reizen zonder je permanente aanwezigheid. Meet weken af aan of de gave nog steeds van jou voelt.`,
-
-  "3/5": `Je leert door tegen het leven aan te botsen, en daarna projecteren anderen dat jij de praktische fix hebt. Martyr betekent hier iemand die leert door vallen en opstaan; Heretic een geprojecteerde probleemoplosser.
-
-Bewuste lijn 3 — Martyr
-Je bent gebouwd om tegen het leven aan te botsen, te testen, te breken, en te herzien. Veerkracht is het curriculum. Perfecte eerste pogingen zijn niet het punt; eerlijke data uit contact wel.
-
-Onbewuste lijn 5 — Heretic
-Daaronder projecteren mensen de probleemoplosser op je. Je proeven worden materiaal waarvan anderen hopen dat het een universele fix oplevert. Dat kan geleefde littekens in nuttige medicijn veranderen — of in oneerlijke blaam wanneer het experiment nog loopt.
-
-Hoe ze samenwerken
-3/5 leert hardop onder een spotlight die niet altijd vriendelijk is. De martyr verzamelt ervaring; het heretic-veld vraagt dat die ervaring praktische begeleiding voor anderen wordt. Timing telt: te vroeg delen nodigt projectie uit op onaf werk; delen ná vertering kan je opvallend nuttig maken.
-
-Let op / het gezonde patroon
-Let op schaamte over rommelige experimenten, en let op elke geprojecteerde probleem grijpen om je waarde te bewijzen. Een gezonde 3/5 staat achter het proefverhaal (“Ik leer in contact”) en neemt alleen heretic-rollen aan waar je écht een praktische, overdraagbare oplossing hebt.
+Let op
+Let op zo compleet verdwijnen dat niemand je kan uitnodigen, en let op overal ja tegen zeggen omdat je je schuldig voelt dat je ruimte nodig hebt. Je bent niet asociaal omdat je tijd alleen nodig hebt, en je verkoopt jezelf niet als je een echte uitnodiging van iemand die je kent aanneemt.
 
 In de praktijk
-Houd een korte lijst bij van wat je experimenten hebben bewezen — die lijst is je heretic-gereedschap. Wijs crises af die pure projectie zijn. Waarschuw in relaties dat je leert door te proberen; vraag hen je niet als afgerond expert te zetten midden in een experiment. Vier herziene kaarten; zij zijn je product.
+Plan stilte, en laat vertrouwde mensen je toch kunnen bereiken. Als iemand die je kent een oprecht verzoek doet, behandel dat als informatie — zo wil je werk vaak bewegen. Ga na een periode naar buiten weer terug naar je eigen ruimte voordat je het volgende ja neemt.`,
 
-Dieper
-Publiek leren heeft emotionele hygiëne nodig. Scheid na een zichtbaar experiment de feiten (wat er gebeurde), de projecties (wat mensen besloten dat het betekende), en de volgende tests (wat je nu gaat proberen). Hopen door elkaar halen schept grootheidswaan of instorting. Deel feiten en volgende tests zodra het gestaag is; laat oneerlijke projecties ouder worden tenzij er écht iets te herstellen is. Publiceer beperkingen — werkt wanneer, faalt wanneer — omdat praktische mensen begrensd gereedschap vertrouwen. Houd sommige proeven privé, zodat niet elk experiment een referendum over identiteit is. Wissel publieke bewijzen af met privé spel. Houd een eenvoudig verhaal aan: je test in het echte leven en deelt wat nuttig blijkt. Je lange spel is een bibliotheek van bevindingen, geen perfecte goedkeuringsscore.`,
+  "2/5": `Je hebt een natuurlijke gave, en mensen zetten je vaak neer als de praktische fixer. Je hebt nog steeds stille tijd nodig om de gave écht te houden.
 
-  "3/6": `Je experimenteert vroeg, doet dan een stap terug om toe te kijken, en belichaamt later wat je hebt geleefd.
+Naar buiten — Hermit
+Wat jij goed doet, kan voor anderen makkelijk lijken en voor jou voelen als “zo ben ik gewoon.” Je hebt tijd alleen nodig om die gave in vorm te houden. Het gaat beter als je naar buiten wordt geroepen, niet in een rij gezet om te presteren.
 
-Bewuste lijn 3 — Martyr
-Je ontmoet de wereld via de proef. Banden, banen en ideeën worden gestresst. Fouten verfijnen het kompas wanneer je nieuwsgierig blijft in plaats van veroordeeld.
+Daaronder — Heretic
+Daaronder nemen mensen vaak aan dat jij het praktische antwoord hebt op wat er misgaat. Dat kan nuttig zijn als je écht een oplossing hebt die helpt, en uitputtend als je elke hoop en elke blaam opneemt. Je hebt een helder gevoel nodig welke problemen van jou zijn.
 
-Onbewuste lijn 6 — Role Model
-Design lijn 6 draagt de boog in drie delen: proefenergie, dan perspectief vanaf het dak, dan belichaamd voorbeeld. Zelfs terwijl je bewust experimenteert, is iets in je gericht op het in de tijd een levend naslagpunt worden.
+Hoe de twee samenwerken
+Zichtbaarheid en eenzaamheid moeten onderhandelen. Als je je verbergt zodra iemand een oplossing nodig heeft, gebruik je de gave nooit op de juiste problemen. Als je elke rol aanneemt die anderen je toeschrijven, krijg je nooit de stilte die de gave nodig heeft, en ga je dingen oplossen die nooit van jou waren. Het gezonde patroon is: opladen in privé, naar buiten komen als de uitnodiging én het probleem passen, en dan weer naar binnen.
 
-Hoe ze samenwerken
-3/6 kan voelen als dubbel experimenteren met een bestemming richting voorbeeld. De bewuste martyr blijft botsen; de onbewuste role model wil uiteindelijk dat die hobbels voor anderen iets betekenen. Vertrouw erop dat de rommelige hoofdstukken geen omweg zijn van de role model — ze zijn het ruwe materiaal.
+Dagelijks leven, werk en beslissingen
+Verwacht in het dagelijks leven dat mensen te veel in je lezen wat jij voor hen kunt doen — en pauzeer voordat je instemt. Pak op het werk het praktische probleem dat je écht kunt oplossen, en bescherm daarna tijd om te herstellen. Vraag bij beslissingen “heb ik deze oplossing écht?” en “heb ik nog genoeg stilte over om het goed te doen?” Een flatterend verzoek is niet hetzelfde als een echte match.
 
-Let op / het gezonde patroon
-Let op wanhoop dat je “nooit het voorbeeld zult zijn” omdat vandaag er nog als een proef uitziet, en let op wijsheid opvoeren die je niet hebt geleefd. Een gezonde 3/6 laat experimenten experimenten zijn, neemt dakpauzes zonder ze falen te noemen, en stapt alleen als voorbeeld naar voren waar het leven je écht heeft laten afstuderen.
-
-In de praktijk
-Plan na zware proeven integratiedagen in — tijd op het dak. Deel verhalen zodra de emotionele lading genoeg is gezakt om te onderwijzen zonder te dumpen. Mentorschap werkt het best wanneer het is geworteld in wat je hebt overleefd, niet in theorieën waarvan je zou willen dat ze waar waren. Geduld met je eigen boog hoort bij de rijpheid van dit profile.
-
-Dieper
-De druk van de role model kan lijn 3 onwettig laten voelen. Keer het om: botsen is hoe je voorbeeld bewijs krijgt. Benoem maandelijks je hoofdstuk zonder marketingdraai. Zeg het in een proef tegen mensen die ertoe doen. Op het dak, bescherm waarneming tegen het misverstaan als onverschilligheid. Wanneer je belichaamt, houd één kanaal open waar nieuwe experimenten nog mogen. Mentorschap landt het best als gezelschap door het proces, niet als geboden vanaf een voetstuk. Wanneer iemand nodig heeft dat jij klaar bent met groeien, is dat hun honger, niet je functieomschrijving. Markeer overgangen met kleine rituelen — offline dagen, gesprekken met een getuige, lijsten van wat je niet meer bewijst. Experimenteer eerlijk, integreer volledig, belichaam selectief.`,
-
-  "4/6": `Kansen komen binnen via bekende mensen, terwijl een langere boog je tot een levend voorbeeld maakt.
-
-Bewuste lijn 4 — Opportunist
-Kansen reizen via vriendschap en vertrouwde kringen. Warmte, loyaliteit en reputatie in de stam openen deuren die koude ambitie niet kan. Jouw mensen zijn jouw pad.
-
-Onbewuste lijn 6 — Role Model
-Daaronder loopt het role-model-proces in drie delen. Je vriendschappen en kansen voeden in stilte een langere belichaming. Wie je kent en hoe je onder hen verschijnt, wordt het podium voor het voorbeeld waarin je groeit.
-
-Hoe ze samenwerken
-4/6 groeit invloed in de gemeenschap terwijl het rijpt richting role model. De opportunist vult de agenda met mensen; de role model vraagt of die banden een leven steunen waar je trots op bent om te belichamen. Stel de kring even zorgvuldig samen als je haar verzorgt.
-
-Let op / het gezonde patroon
-Let op loyaal blijven aan netwerken die je klein houden of vastzetten in een verhaal uit een vroeg hoofdstuk, en let op de gemeenschap verlaten om “in je eentje wijs te worden.” Een gezonde 4/6 investeert in vriendschappen die je evolutie kunnen getuigen — mensen die het proefhoofdstuk kenden en het dak en het latere voorbeeld nog steeds respecteren.
+Let op
+Let op de inofficiële fixer van elke crisis worden, en let op elk verzoek weigeren omdat je bang bent voor wat mensen van je zullen verwachten. Wrok is een teken dat je ja zei tegen het verkeerde probleem. Uitputting is een teken dat je de stilte overgeslagen hebt.
 
 In de praktijk
-Kies diepte boven eindeloos zwakke banden. Laat kansen van vertrouwde mensen leiden, vooral wanneer ze passen bij de persoon die je aan het worden bent. Wees zichtbaar genoeg in je kringen dat de role-model-boog getuigen heeft; wees eerlijk genoeg dat het voorbeeld echt blijft. Periodieke retraites met hechte vrienden winnen het van constant uitzenden naar kennissen.
+Als iemand je vraagt het te fiksen, neem een moment. Als het van jou is en je de energie hebt, doe dat ene ding goed. Als het dat niet is, zeg dat gewoon. Houd een vast blok tijd aan dat niet beschikbaar is voor reddingswerk, zodat de gave ergens kan wonen.`,
 
-Dieper
-Omdat het leven relationeel is, zijn grenzen in vriendschap oefening, geen bureaucratie. Besluit welke vragen je kring in elk hoofdstuk mag stellen. Vroeg kan veel ruimtes betekenen; op het dak minder ruimtes met meer aanwezigheid; later voorbeeld mag ontvangen eerder dan najagen. Vertel mensen wanneer seizoenen veranderen, zodat loyaliteit niet in de war raakt van een stillere agenda. Investeer in relaties die ambivalentie kunnen houden — vrienden die kansen vieren én je behoefte om voorbij oude rollen te rijpen. Die vrienden zijn infrastructuur. Netwerken zonder emotionele waarheid voedt je zwak; gedeelde geschiedenis met integriteit voedt je decennia lang. Vraag jaarlijks welke banden je helpen ware te worden, en welke alleen een oude persona belonen.`,
+  "3/5": `Je leert door tegen het leven aan te botsen, en daarna nemen mensen aan dat jij de praktische oplossing hebt.
 
-  "4/1": `Het netwerk opent deuren, en daaronder heb je nog steeds een fundering nodig die stevig genoeg is om op te staan.
+Naar buiten — Martyr
+Je bent gebouwd om te proberen, te zien wat er gebeurt, en bij te stellen. Banden ontstaan en breken. Ervaring is hoe je te weten komt wat waar is. Veerkracht is weer opstaan en eerlijk zijn over het resultaat, geen schoon dossier hebben.
 
-Bewuste lijn 4 — Opportunist
-Je floreert waar je bekend bent. Invloed en kans bewegen langs vriendschapslijnen. Investeren in gemeenschap is strategisch, niet slechts sociaal.
+Daaronder — Heretic
+Daaronder nemen anderen vaak aan dat jij het praktische antwoord hebt. Jouw geleefde experimenten kunnen nuttig worden voor meer mensen dan jij alleen — als je écht een oplossing hebt, en als je niet elke crisis als een persoonlijk examen oppakt.
 
-Onbewuste lijn 1 — Investigator
-Design lijn 1 heeft een stevige basis nodig. Onder het vernette uiterlijk zit een vraag om zekerheid, onderzoek, en fundamenten die niet wiebelen. Verandering om de verandering voelt bedreigend; verdiende zekerheid voelt als thuis.
+Hoe de twee samenwerken
+Vallen en opstaan geeft je materiaal; de verwachtingen van anderen geven je een podium. Dat is krachtig als de oplossing die je biedt in je eigen leven is getest. Het wordt rommelig als je midden in een experiment zit en mensen al een af antwoord willen. De kunst is te delen wat je écht hebt geleerd, en de problemen te weigeren waar je nog geen stem in hebt verdiend.
 
-Hoe ze samenwerken
-4/1 wordt vaak beschreven als een stevige brug: fundamenteel weten dat via relaties de wereld in wordt gedragen. Je kunt je aan een pad en een mensen verbinden en dan verdiepen eerder dan opnieuw uitvinden. Flexibiliteit komt trager; betrouwbaarheid is de gave.
+Dagelijks leven, werk en beslissingen
+Sta jezelf in het dagelijks leven toe dingen te proberen zonder van elke uitkomst een oordeel over je karakter te maken. Op het werk zijn je nuttigste bijdragen vaak “ik heb dit geprobeerd, dit gebeurde er,” niet een perfecte theorie. Accepteer bij beslissingen geen fixer-rol in dezelfde week waarin je nog gegevens aan het verzamelen bent — wacht tot je achter het advies kunt staan. Als je wél een getest antwoord hebt, bied het praktisch aan en stap dan weer uit die fixer-rol.
 
-Let op / het gezonde patroon
-Let op starheid die elke update weigert wanneer feiten veranderen, en let op netwerken zonder ooit de fundering te bouwen waar mensen je om vertrouwen. Een gezonde 4/1 werkt de basis bij wanneer bewijs het vraagt, stabiliseert daarna opnieuw — en laat het netwerk weten wat nog houdt.
-
-In de praktijk
-Kies een vak of principe dat diep onderzoek waard is, en laat vrienden daarna de deur voor dat werk zijn. Wees voorzichtig met trendy wendingen die een goede fundering opgeven. Wanneer je wél verandert, onderzoek grondig en communiceer helder naar je kring, zodat vertrouwen de update overleeft. Je vastheid is waardevol in chaotische tijden — bied haar aan waar zij gewenst is.
-
-Dieper
-Vastheid heeft onderhoud nodig. Bekijk elk kwartaal je fundering met bewijs: wat werkt nog, wat is traditie zonder tanden? Nodig één loyale tegenspreker uit, zodat vertrouwdheid niet met waarheid wordt verward. Bekijk je kring: wie wisselt schone kans en zorg, wie consumeert alleen stabiliteit? Snoei vriendelijk. Wanneer je een kernvak of overtuiging bijwerkt, schrijf een brugnota die uitlegt wat veranderde en wat niet — voorspelbare grond kan transparante verandering bevatten. Vertaal veiligheidsbehoeften zodat ze niet voor controle worden aangezien; jij houdt de vloer betrouwbaar. Je gave in chaos is een vloer waar mensen op kunnen staan — inspecteer haar, verdedig haar niet slechts.`,
-
-  "5/1": `Mensen projecteren praktische oplossingen op je, en jij hebt een onderzochte basis nodig voordat je die projectie draagt. Heretic betekent hier een geprojecteerde probleemoplosser.
-
-Bewuste lijn 5 — Heretic
-Anderen zetten je in de rol van fixer. Universele, praktische oplossingen zijn je beste aanbod; vaag redden is een val. Projectie beheren is dagelijkse hygiëne.
-
-Onbewuste lijn 1 — Investigator
-Design lijn 1 graaft. Je kunt niet prettig verkopen of redden vanuit een holle basis. Onderzoek, vaardigheid en zekerheid moeten onder de reputatie van de heretic liggen, anders voelt de hele structuur voor jou frauduleus.
-
-Hoe ze samenwerken
-5/1 werkt wanneer projectie paraatheid ontmoet. Onderzoek tot de fundering echt is, en laat dan de praktische oplossing gezien worden. Als je heretic-rollen aanvaardt zonder de diepte van lijn 1, volgen angst en ontmaskering. Als je alleen graaft en het projectieveld nooit aangaat, blijft de gave begraven.
-
-Let op / het gezonde patroon
-Let op redder-buien zonder slaap of studie, en let op eindeloze voorbereiding die de praktische fix nooit aflevert. Een gezonde 5/1 bakent problemen smal af, bouwt een basis, levert wat écht werkt, en weigert projecties buiten die reikwijdte.
+Let op
+Let op schaamte na een proef, en let op de heldenrol grijpen om die schaamte te bedekken. Let ook op advies geven vanuit een experiment dat je nog niet hebt afgemaakt. Een schoon verhaal is niet waardevoller dan een waar verhaal.
 
 In de praktijk
-Houd een helder domein “hier help ik mee” dat is geworteld in studie die je vertrouwt. Wanneer vreemden of collega’s crises dumpen, pauzeer: is de fundering klaar? Zo niet, zeg nog niet. Keer na publiek fiksen terug naar onderzoek — die cyclus houdt de heretic eerlijk. Documenteer wat werkt; je aantekeningen worden het universele gereedschap waarvan anderen al geloven dat je het hebt.
+Houd een eenvoudig overzicht bij van proeven en resultaten. Als iemand je vraagt het te fiksen, check of je dit genoeg hebt geleefd om nuttig te zijn. Zo ja, geef de praktische versie en laat hen hun deel doen. Zo nee, zeg dat je het nog aan het uitzoeken bent. Herstel tussen experimenten, zodat je je hele leven niet in een noodsituatie verandert.`,
 
-Dieper
-Het projectieveld zal proberen je deadlines te zetten. Eis je tempo terug door fases te benoemen: inschatten, onderzoeken, testen, klaar. Informele fases trainen mensen om geen toverij tegen dinsdag te eisen. Definieer “klaar genoeg om te helpen” zodat perfectionisme de levering niet gijzelt. Definieer “niet mijn circus” zodat heretic-faam je agenda niet gijzelt. Houd artefacten bij — checklists, gidsen, principes — die oplossingen dragen wanneer je niet beschikbaar bent. Als angst piekt na lof, check of de lof voor een echte fundering was of voor een fantasie; laat alleen de eerste in identiteit landen. Helderheid over je domein is vriendelijkheid. Laat reputatie iets achter onderzoek aanlopen.`,
+  "3/6": `Je experimenteert vroeg, doet dan een stap terug om toe te kijken, en belichaamt later wat je hebt geleerd.
 
-  "5/2": `Je wordt neergezet als de fixer terwijl je gave kluizenaarstijd wil — zichtbaarheid en eenzaamheid moeten onderhandelen.
+Naar buiten — Martyr
+Het eerste hoofdstuk voelt vaak als proberen, missen, en opnieuw proberen. Dat is geen omweg; zo verzamel je het materiaal. Eerlijkheid over wat er gebeurde telt meer dan er ervaren uitzien voordat je het bent.
 
-Bewuste lijn 5 — Heretic
-Projecties komen binnen: fix dit, red ons, maak het praktisch. Je kunt buitengewoon effectief zijn met universele oplossingen — en uitgeput wanneer je elk verhaal draagt dat mensen naar je toewerpen.
+Daaronder — Role Model
+Daaronder werkt een langere boog: na genoeg experimenten heb je een stillere periode nodig om ze te begrijpen, en daarna word je iemand wiens leven het voorbeeld is, niet alleen het advies. Je hoeft het hoofdstuk “voorbeeld” niet te forceren.
 
-Onbewuste lijn 2 — Hermit
-Daaronder wil natuurlijk talent stilte. De kluizenaar is de wereld geen constante toegang verschuldigd. Roepingen die de gave eren werken; eisen die terugtrekking negeren breken het mechanisme.
+Hoe de twee samenwerken
+Het proberen en het worden gebeuren in hetzelfde leven, soms in dezelfde week. Dat kan tegenstrijdig voelen: je wilt stevig zijn, en de ervaring blijft het meubilair herschikken. Goed geïntegreerd ben je een voorbeeld dat nog kan zeggen “ik leer nog.” Slecht gesplitst vein je zekerheid, of je besluit dat je altijd in chaos zult blijven.
 
-Hoe ze samenwerken
-5/2 moet projectie verteren zonder de eenzaamheid op te geven. Het heretic-veld trekt je naar buiten; het hermit-veld trekt je naar binnen. De strategy is selectieve zichtbaarheid: verschijn waar de praktische oplossing echt is en de roeping schoon, en verdwijn dan lang genoeg om de gave te herstellen.
+Dagelijks leven, werk en beslissingen
+Sta in het dagelijks leven allebei toe: een proef deze week, en een stillere avond om die te laten landen. Benoem jezelf op het werk niet tot het afgeronde expert in een domein dat je nog aan het testen bent; deel wél wat de laatste proef je leerde. Vraag bij beslissingen in welk hoofdstuk je zit — als je nog experimenteert, houd de toezegging kleiner; als je het hebt geleefd en een stap terug hebt gedaan, kun je achter een duidelijker ja of nee staan. Mensen vertrouwen je meer als het verhaal de schrammen bevat.
 
-Let op / het gezonde patroon
-Let op verslaving aan roem of helpen die de kluizenaar nooit laat ademen, en let op cynisme dat elk verzoek als giftige projectie behandelt. Een gezonde 5/2 onderscheidt: echte roeping + echte oplossing + hersteltijd.
-
-In de praktijk
-Bouw herstelrituelen na dagen met hoge projectie. Oefen korte, heldere nee’s. Laat een paar vertrouwde mensen weten hoe ze de kluizenaar kunnen uitnodigen zonder de redderreflex te triggeren. Bied praktische tools die je permanente aanwezigheid niet vereisen — dat is heretic-vriendelijkheid die lijn 2 nog steeds beschermt.
-
-Dieper
-Ontwerp een aan/uit-architectuur die je in je slechtste week kunt verdedigen. Aan-modus: specifieke roepingen, heldere reikwijdte, tijdgebonden hulp, hard stop. Uit-modus: eenzaamheid, zintuiglijke stilte, geen lange uitleg voorbij een grenszin. Vage half-modi — wrokvolle half-beschikbare berichten — vergiftigen beide polen. Bestudeer welke levensstijl een natuurlijke gave natuurlijk houdt: slaap, minder inbound kanalen, tijd voor het lichaam. Leer samenwerkers dat verdwijnen is hoe het volgende goede antwoord verschijnt. De juiste mensen nemen het niet persoonlijk; de verkeerde vertrekken; beide beschermen je. Zet herstel op de agenda naast levering. De heretic-wereld wil meer; de kluizenaar leert genoeg.`,
-
-  "6/2": `Je groeit via een levensproces in drie delen richting een levend voorbeeld, met een kluizenaarsgave die anderen aanwijzen.
-
-Bewuste lijn 6 — Role Model
-Lijn 6 is een proces in drie delen over een leven. Het vroege hoofdstuk voelt vaak als vallen en opstaan: banden ontstaan en breken, experimenten stapelen zich op, en je vraagt je misschien af waarom het leven niet netjes blijft. Een middenhoofdstuk neigt naar het dak — toekijken, integreren, minder gretig om in elk gevecht te duiken. Later is de uitnodiging om als levend voorbeeld naar beneden te stappen: niet theorie preken, maar laten zien wat je écht hebt geleefd. Je hoeft de tijdlijn niet te forceren; merken in welk hoofdstuk je zit, verzacht al de schaamte over “er nog niet zijn.”
-
-Onbewuste lijn 2 — Hermit
-Design lijn 2 is het Hermit-proces: talent dat anderen zien voordat jij het volledig opeist, en een zenuwstelsel dat oplaadt in terugtrekking. Je kunt je mysterieus bekwaam voelen in dingen waar je niet formeel voor bent getraind — en vreemd weerstandig wanneer je wordt geduwd om op verzoek te presteren. Eenzaamheid is niet asociaal; het is hoe de gave schoon blijft. De gezonde roeping is herkenning plus uitnodiging, geen druk. Wanneer mensen de kluizenaar op elk podium eisen, dimt het licht; wanneer ze je om de juiste reden roepen, voelt delen bijna moeiteloos.
-
-Hoe ze samenwerken
-Bewuste 6 en onbewuste 2 scheppen een paradox die mensen om je heen voelen: je wordt iemand naar wie anderen kijken, en toch ben je niet ontworpen om als permanente openbare voorziening te leven. De role-model-boog heeft kluizenaarsbrandstof nodig. Als je terugtrekking overslaat, wordt het voorbeeld bros optreden. Als je voor altijd schuilt, wordt de gave nooit het levende naslagpunt waarop je chart is gericht. De kunst is afwisselen: zichtbaar genoeg dat je proces kan onderwijzen, privé genoeg dat het proces waar blijft.
-
-Let op / het gezonde patroon
-Let op jezelf forceren om “aan” te staan als de wijze voordat het lichaam de les heeft geïntegreerd — dat is uitputting van een vroeg hoofdstuk in het kostuum van een laat hoofdstuk. Let ook op elke roeping afwijzen omdat eenzaamheid veiliger voelt dan projectie. Een gezonde 6/2 beantwoordt oprechte uitnodigingen die bij de gave passen, houdt heldere tijd alleen als ononderhandelbaar onderhoud, en laat het leven in drie delen zich ontvouwen zonder je hoofdstuk te vergelijken met andermans highlight-reel. Bitterheid en burnout betekenen meestal dat de kluizenaar werd opgeroepen voor een rol die de role model nog niet klaar was om te belichamen.
+Let op
+Let op jezelf straffen omdat je in een later seizoen van je leven nog proeven hebt, en let op “ik zou nu een voorbeeld moeten zijn” gebruiken om een mislukte proef te verbergen. Let ook op het opgeven van ooit stevig worden. Het gezonde patroon is eerlijke versienummers: dit is wat ik tot nu toe heb geleerd.
 
 In de praktijk
-Bescherm dagelijkse of wekelijkse kluizenaarsvensters voordat je lesgeven, leiden of “beschikbaar zijn” plant. Wanneer iemand om je voorbeeld vraagt, check of het een echte roeping is naar je natuurlijke gave, of een vage hoop dat jij hun leven zult fiksen. Verkies tonen boven uitleggen wanneer het kan — lijn 6 landt als belichaming. Benoem in relaties en werk vroeg je behoefte aan terugtrekking, zodat die niet als afwijzing wordt gelezen. Vertrouw er over jaren op dat de littekens van de vroege experimenten de geloofwaardigheid van het latere voorbeeld worden; de kluizenaar daaronder is wat die geloofwaardigheid eerlijk houdt, eerder dan opgevoerd.
+Vraag na een belangrijke proef wat ze je leert, niet hoe ze je diskwalificeert. Houd één iemand dichtbij die het rommelige midden heeft gezien, zodat het publieke voorbeeld geen dubbelleven wordt. Onderwijs of leid alleen wat je vandaag kunt leven, en laat de rest nog even in het lab.`,
 
-Dieper
-Volg je hoofdstuk zonder het tot wapen te maken. Vroeg heeft toestemming nodig om te experimenteren zonder wijsheid op te voeren. Het dak heeft toestemming nodig om toe te kijken zonder van apathie te worden beschuldigd. Later heeft toestemming nodig om te belichamen zonder perfectiefantasieën te entertainen. In alle hoofdstukken houdt kluizenaarstijd het voorbeeld menselijk. Beantwoord oprechte roepingen naar de echte gave, en ga daarna lang genoeg donker zodat het volgende antwoord nog van jou is.`,
+  "4/6": `Kansen komen binnen via mensen die je kent, terwijl een langere boog je tot een levend voorbeeld maakt.
 
-  "6/3": `Je groeit richting een levend voorbeeld terwijl je nog leert door te proberen — het dak en het experiment delen één huis.
+Naar buiten — Opportunist
+Je leven beweegt via vertrouwde mensen. Deuren gaan open omdat iemand je al kent en vertrouwt. Investeren in die relaties is geen netwerktheater; zo werkt je pad écht.
 
-Bewuste lijn 6 — Role Model
-Het proces in drie delen vormt hoe je de wereld ontmoet: vroege experimenten, observatie vanaf het dak, later een levend voorbeeld. Mensen kunnen je neerzetten als “degene die het al uitgezocht zou moeten hebben”, zelfs terwijl je midden in een hoofdstuk zit.
+Daaronder — Role Model
+Daaronder groei je ook in hoofdstukken: proberen, een stap terug, en later leven wat je hebt geleerd zodat anderen een geloofwaardig pad kunnen zien. Je hoeft niet het afgeronde voorbeeld te zijn voor iedereen die je aardig vindt.
 
-Onbewuste lijn 3 — Martyr
-Design lijn 3 gaat nooit helemaal met pensioen van ontdekking via contact. Zelfs op het dak of in de voorbeeldfase blijft het leven proeven aanbieden. De martyr daaronder houdt de role model eerlijk — minder voetstuk, meer geleefde waarheid.
+Hoe de twee samenwerken
+Het netwerk brengt uitnodigingen; de langere boog bepaalt welke uitnodigingen je kunt belichamen. Als je overal ja op zegt, krijg je nooit het stille hoofdstuk dat ervaring in iets stevigs verandert. Als je je van iedereen terugtrekt terwijl je je “klaarmaakt om een voorbeeld te zijn,” is er niemand voor wie de deuren opengaan. Het gezonde patroon is bekende mensen binnenlaten, en eerlijk zijn over in welk hoofdstuk je zit.
 
-Hoe ze samenwerken
-6/3 paart de wens om te belichamen met een zenuwstelsel dat nog steeds leert door te botsen. Dat kan tegenstrijdig voelen: je wilt het gestage voorbeeld zijn terwijl ervaring het meubilair blijft herschikken. Goed geïntegreerd word je een role model die voortdurend experimenteren toegeeft — diep betrouwbaar. Slecht gesplitst veins je ofwel zekerheid, of je legt je neer bij permanente chaos.
+Dagelijks leven, werk en beslissingen
+Houd in het dagelijks leven een paar relaties warm, ook in een stillere periode. Kies op het werk rollen en projecten die binnenkomen via mensen die je over tijd hebben gezien, niet elke maand een gloednieuw publiek. Vraag bij beslissingen, als een vriend een deur opent, zowel “vertrouw ik deze persoon?” als “kan ik dit ja leven, of zit ik nog in een proef?” Een flatterende kans van een onbekende is meestal zwakker dan een stil aanbod van iemand die je al kent.
 
-Let op / het gezonde patroon
-Let op jezelf straffen omdat je in een later hoofdstuk nog proeven hebt, en let op “ik ben een role model” gebruiken om een mislukt experiment niet te hoeven toegeven. Een gezonde 6/3 vertelt het eerlijk: dit heb ik geprobeerd, dit heb ik geleerd, dit belichaam ik nu — en ik sta nog in contact met het leven.
+Let op
+Let op beschikbaar worden voor het hele netwerk ten koste van het leven dat je probeert te leven, en let op zo grondig verdwijnen dat de mensen die het volgende hoofdstuk zouden steunen je niet kunnen vinden. Let ook op “een goed voorbeeld zijn” opvoeren in plaats van het écht te leven.
 
 In de praktijk
-Vraag na elke belangrijke proef welk voorbeeld zij smeedt — niet hoe zij je diskwalificeert. Deel het proces evengoed als de conclusies. Houd één vertrouwde getuige voor het rommelige midden, zodat het publieke voorbeeld geen leugen wordt. Je geloofwaardigheid is veerkracht plus reflectie, geen vlekkeloos dossier.
+Zeg ja tegen de deuren die passen bij het hoofdstuk waarin je zit, en houd één of twee mensen dichtbij genoeg om de onopgesmukte kanten te zien. Neem na een drukke periode met kansen een echte stap terug en vraag waar je nu achter wilt staan. Laat dat antwoord, niet de volgende uitnodiging, het tempo zetten.`,
 
-Dieper
-Leiderschap vanuit 6/3 zou versienummers moeten bevatten: wat je vandaag belichaamt, wat je nog aan het testen bent. Die zin voorkomt voetstukken en houdt lijn 3 welkom. Vraag na een proef, vóór je onderwijst: genoeg tijd om te spreken zonder te dumpen? Houdt de les stand buiten privé drama? Zo nee, wacht op het dak. Zo ja, onderwijs met zichtbare littekens en zonder zelfmedelijden. Houd een getuige die onopgesmukte hoofdstukken kent, zodat je een dubbelleven vermijdt. Mensen hebben krasjes evenzeer nodig als glans. Bied aan wat je vandaag kunt belichamen; laat de rest in het lab. Geloofwaardigheid is veerkracht plus reflectie, geen vlekkeloos dossier.`,
+  "4/1": `Je netwerk opent deuren, en daaronder heb je nog steeds een fundering nodig die stevig genoeg is om op te staan.
+
+Naar buiten — Opportunist
+Mensen die je al kent, zijn hoe kansen binnenkomen. Invloed reist langs die relaties. Warmte en opvolging in je kring tellen meer dan het bereiken van onbekenden.
+
+Daaronder — Investigator
+Daaronder heb je nog steeds een basis nodig: feiten, vaardigheid, en het gevoel dat de grond houdt. Een deur kan opengaan voordat je je klaar voelt. Het werk is de fundering te blijven bouwen, zodat je, als een vertrouwd iemand je uitnodigt, er ook écht doorheen kunt lopen.
+
+Hoe de twee samenwerken
+Het netwerk is snel; de fundering is zorgvuldig. Als je alleen uitnodigingen najagen, loop je door deuren die je niet kunt steunen. Als je alleen studeert, mis je de openingen die het werk verder zouden dragen. Samen laat je relaties de kans brengen, en laat je een stevige basis beslissen welke kans je neemt.
+
+Dagelijks leven, werk en beslissingen
+Houd in het dagelijks leven beide gewoontes: blijf in contact met mensen die je kennen, en blijf studeren of oefenen in het ding waar je voor vertrouwd wilt worden. Check op het werk, als een collega een deur opent, je basis voordat je een hard ja geeft — en als de basis er bijna is, maak dat deel snel af in plaats van eeuwig te treuzelen. “Iemand die ik vertrouw vroeg het” is bij beslissingen een sterk signaal, geen volledig signaal. Voeg toe: “is mijn fundering klaar?”
+
+Let op
+Let op ja zeggen om een relatie warm te houden terwijl je weet dat de grond dun is, en let op “ik ben er nog niet klaar voor” gebruiken om elke opening te ontwijken. Let ook op nieuwe ruimtes willen imponeren in plaats van de basis te verdiepen waar de mensen die je al kennen op kunnen staan.
+
+In de praktijk
+Maak een eenvoudige checklist voor “klaar genoeg.” Als een bekend persoon een deur opent, loop die checklist na, en antwoord eerlijk. Als je nog een beetje meer basis nodig hebt, zeg wanneer je klaar bent, en gebruik die tijd. Blijf investeren in de relaties die al hebben bewezen je werk te kunnen dragen.`,
+
+  "5/1": `Mensen zien je vaak als de praktische fixer, en jij hebt een onderzochte basis nodig voordat je dat draagt.
+
+Naar buiten — Heretic
+Anderen nemen vaak aan dat jij het antwoord hebt op het probleem voor hen. Dat kan een echte gave zijn als je een praktische oplossing hebt die voor meer dan één persoon houdt. Het wordt zwaar als je elke hoop en elke blaam op je neemt. Je moet weten welke problemen van jou zijn.
+
+Daaronder — Investigator
+Daaronder sta je eigenlijk niet graag op dunne grond. Je wilt feiten, een kader, en bewijs. Het gezondere ja is het ja dat je genoeg hebt onderzocht om achter te staan, ook als iemand een directe oplossing wil.
+
+Hoe de twee samenwerken
+Het beeld dat mensen van je hebben komt eerst; de fundering moet bijtrekken. Als je de fixer-rol accepteert zonder het onderzoek, krijg je de blaam als het ongeteste antwoord faalt. Als je alleen onderzoekt en nooit een passend verzoek aanneemt, wordt de praktische gave niet gebruikt. De gezonde volgorde is: hoor het verzoek, check je basis, en bied dan een gedegen oplossing aan of sla af.
+
+Dagelijks leven, werk en beslissingen
+Verwacht in het dagelijks leven dat je gevraagd wordt — en bouw een pauze in zodat je de feiten kunt checken. Op het werk ben je het nuttigst als je een probleem oplost dat je écht hebt bestudeerd, en daarna de verantwoordelijkheid teruggeeft in plaats van de permanente redding te worden. “Zij denken dat ik dit kan fiksen” is bij beslissingen niet genoeg. Voeg toe: “heb ik het werk gedaan om te weten dat dit houdt?” Grote keuzes wachten tot de basis er is, ook als iemand haast heeft.
+
+Let op
+Let op directe ja’s tegen flatterende problemen, en let op je verbergen in onderzoek zodat je nooit het risico hoeft te nemen gezien te worden. Let ook op jezelf verantwoordelijk maken voor uitkomsten die anderen moeten leven. Een praktische oplossing is niet hetzelfde als iemands leven overnemen.
+
+In de praktijk
+Als het verzoek komt, koop een beetje tijd: “Ik kijk hier goed naar en kom terug.” Doe het graafwerk. Als de basis er is, geef een helder, praktisch antwoord en een grens om wat je niet draagt. Als hij er niet is, zeg nee of nog niet. Bescherm de onderzoekstijd die je ja waardevol maakt.`,
+
+  "5/2": `Je wordt vaak neergezet als de fixer, terwijl je gave stille tijd wil. Zichtbaarheid en eenzaamheid moeten elkaar afwisselen.
+
+Naar buiten — Heretic
+Mensen zien praktische oplossingen in je en willen je vaak midden in het probleem. Dat werkt als het probleem van jou is om op te lossen en je de energie hebt. Het faalt als je de standaardredding wordt van elke ruimte waarin je binnenkomt.
+
+Daaronder — Hermit
+Daaronder heeft de gave die je nuttig maakt tijd alleen nodig. Vanbuiten lijkt het natuurlijk. Ze blijft gezond als je wordt uitgenodigd, niet zonder pauze ingepland, en als je lang genoeg kunt verdwijnen om op te laden.
+
+Hoe de twee samenwerken
+De wereld trekt je naar buiten; de gave trekt je naar binnen. Als de fixer altijd wint, word je zichtbaar en leeg. Als de kluizenaar altijd wint, brengen mensen je de problemen niet meer waar je écht bij zou kunnen helpen. Het ritme is: genoeg stilte om de gave écht te houden, en dan alleen ja als de uitnodiging én het probleem passen.
+
+Dagelijks leven, werk en beslissingen
+Plan in het dagelijks leven herstel na een periode waarin je nodig was. Wees op het werk uitstekend in het probleem dat je aanneemt, en niet beschikbaar als algemene fixer. Vraag bij beslissingen “is dit een echte uitnodiging en een probleem dat ik écht kan oplossen?” en “houd ik daarna nog stilte over?” Als een van beide antwoorden nee is, is het eerlijke antwoord nu niet.
+
+Let op
+Let op wrok na een ja dat je niet meende, en let op schuld na een nee dat je energie beschermde. Let ook op je zo goed verbergen dat zelfs de juiste uitnodigingen je niet kunnen vinden. Je hoeft eenzaamheid niet te verdienen door eerst iedereen te redden.
+
+In de praktijk
+Houd een zichtbare weg open waarop de juiste mensen kunnen vragen, en een beschermd blok tijd dat ze niet kunnen boeken. Als een verzoek komt, check of het past, doe dat ene ding als het van jou is, en ga terug naar je eigen ruimte voordat je het volgende oppakt. Zeg tegen nabije collega’s dat dit ritme is hoe je nuttig blijft, geen gebrek aan zorg.`,
+
+  "6/2": `Je groeit via hoofdstukken richting een levend voorbeeld, met een natuurlijke gave die anderen aanwijzen — en je hebt nog steeds tijd alleen nodig.
+
+Naar buiten — Role Model
+Je leven heeft een langere vorm: een tijd van proberen, een stillere periode waarin je toekijkt en integreert, en een latere periode waarin je leeft wat je hebt geleerd. Je wordt met de tijd een voorbeeld, niet door het aan te kondigen. Je hoeft niet naar het laatste hoofdstuk te springen.
+
+Daaronder — Hermit
+Daaronder heb je een gave die anderen opmerken, en die heeft eenzaamheid nodig. Het gaat beter als je in beeld wordt gevraagd, niet op een podium wordt geduwd. Tijd alleen is geen terugtrekking van het voorbeeld — het is een deel van hoe het voorbeeld waar blijft.
+
+Hoe de twee samenwerken
+De langere boog wil dat je iets leeft dat volgen waard is; de kluizenaar wil genoeg privacy om het écht te houden. Als je “een voorbeeld zijn” opvoert zonder stilte, wordt de gave dun en het voorbeeld een houding. Als je in elk hoofdstuk verborgen blijft, kunnen de mensen die je oprecht naar buiten zouden roepen je niet vinden. Het gezonde patroon is een privéleven dat écht geleefd wordt, en een selectief ja als iemand je om de juiste reden naar buiten roept.
+
+Dagelijks leven, werk en beslissingen
+Bescherm in het dagelijks leven stilte als een vaste praktijk, niet alleen als een instorting nadat je gezien bent. Laat rollen op het werk meegroeien met het hoofdstuk waarin je zit — kleiner en experimenteler vroeg, meer representatief later, altijd met ruimte om een stap terug te doen. “Zou ik dit in de openbaarheid willen leven?” is bij beslissingen een nuttige test, en net zozeer “heb ik nog genoeg eenzaamheid over om dit eerlijk te houden?” Kies uitnodigingen van mensen die je kennen boven een algemene oproep om inspirerend te zijn.
+
+Let op
+Let op haasten om eruit te zien als het afgeronde voorbeeld, en let op “ik moet alleen zijn” gebruiken om elke oprechte uitnodiging te ontwijken. Let ook op een dubbelleven: een opgepoetst openbaar verhaal en een privéverhaal dat niemand mag zien. Het voorbeeld werkt als beide kanten genoeg overeenkomen.
+
+In de praktijk
+Leef het hoofdstuk waarin je écht zit, en zeg dat als iemand je als afgerond wil vastzetten. Zet tijd alleen in de agenda. Als een echte uitnodiging komt, neem die aan die past bij wat je al kunt leven, en laat de rest wachten. Eén vertrouwd persoon die de onopgesmukte versie kent, houdt het publieke voorbeeld eerlijk.`,
+
+  "6/3": `Je groeit richting een levend voorbeeld, en je blijft ook leren door te proberen. Het stillere hoofdstuk en het experiment delen één leven.
+
+Naar buiten — Role Model
+Er zit een langer proces in je: proberen, een stap terug, en dan leven wat je hebt geleerd zodat anderen een geloofwaardig pad kunnen zien. Je kunt dat voorbeeld worden zonder te doen alsof het pad schoon was.
+
+Daaronder — Martyr
+Daaronder stop je nooit helemaal met ontdekken door contact. Zelfs als je de stevige wilt zijn, blijft het leven proeven aanbieden. Dat diskwalificeert het voorbeeld niet — het houdt het eerlijk, zolang je de waarheid vertelt over wat je nog aan het testen bent.
+
+Hoe de twee samenwerken
+Ambitie en experimenteren wonen onder hetzelfde dak. Dat kan als een tegenstelling voelen: je wilt betrouwbaar zijn, en de ervaring blijft het meubilair herschikken. Goed geïntegreerd ben je een voorbeeld dat kan zeggen “dit leef ik nu, en dit zoek ik nog uit.” Slecht gesplitst vein je zekerheid, of je besluit dat je altijd in chaos zult blijven.
+
+Dagelijks leven, werk en beslissingen
+Laat in het dagelijks leven ruimte voor een proef en voor een stillere avond om die te begrijpen. Deel op het werk het proces evengoed als de conclusies — mensen moeten zien hoe je het leerde, niet alleen het opgepoetste einde. Gebruik bij beslissingen een eenvoudige test: als de les nog loopt, houd de toezegging kleiner; als je het hebt geleefd en een stap terug hebt gedaan, kun je achter een duidelijker ja staan. Wacht na een zware proef tot je kunt spreken zonder te dumpen, voordat je eruit onderwijst of leidt.
+
+Let op
+Let op jezelf straffen omdat je in een later hoofdstuk nog experimenten hebt, en let op “ik zou een voorbeeld moeten zijn” gebruiken om een resultaat te verbergen dat je niet leuk vond. Let ook op een openbaar verhaal dat het rommelige midden weglaat. Je geloofwaardigheid is veerkracht plus reflectie, geen vlekkeloos dossier.
+
+In de praktijk
+Vraag na een belangrijke proef welk voorbeeld zij smeedt, niet hoe zij je uitsluit. Houd één vertrouwde getuige voor de onopgesmukte hoofdstukken. Als je begeleiding biedt, voeg een versienummer toe: waar je vandaag achter kunt staan, en wat je nog aan het testen bent. Laat de rest in het lab tot het genoeg is geleefd om te delen.`,
 };

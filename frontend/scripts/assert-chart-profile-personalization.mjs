@@ -160,14 +160,12 @@ for (const locale of LEAD_LOCALES) {
   for (const line of LINES) {
     const selfLead = PROFILE_LEAD_SELF[locale][line];
     const otherLead = PROFILE_LEAD_OTHER[locale][line];
+    assert.equal(SNAPSHOT_PROFILE_LINES_OTHER[locale][line], otherLead, `${locale} line ${line} other brief`);
     assert.ok(words(selfLead) <= 30 && words(otherLead) <= 30, `${locale} line ${line} ≤ 30 words`);
     assert.ok(Math.abs(words(selfLead) - words(otherLead)) <= 6, `${locale} line ${line} length`);
-    assert.match(otherLead, /^\{name\}/, `${locale} other lead ${line} starts with the name`);
     if (locale === "en") {
-      assert.match(selfLead, /^(You|Your)\b/);
       assert.doesNotMatch(otherLead, /\b(you|your|yours|yourself)\b/i);
     }
-    if (locale === "nl") assert.match(selfLead, /^(Je)\b/);
     assert.doesNotMatch(selfLead + otherLead, /\b(Sie|Ihr|Ihnen|Ihre)\b/);
     assert.doesNotMatch(selfLead + otherLead, /\b(vous|votre|vos)\b/);
     assert.doesNotMatch(selfLead + otherLead, /\b(usted|ustedes)\b/);
@@ -175,6 +173,36 @@ for (const locale of LEAD_LOCALES) {
     assert.doesNotMatch(otherLead, /\{name\}s|\{name\}'|\{name\}’/);
   }
 }
+const LOCKED_SELF = {
+  en: {
+    1: "You like a solid base: you research, study, and feel sure before you trust the ground.",
+    4: "Doors open through people you already know. Your influence travels through friends and colleagues, not cold outreach.",
+    6: "You grow in chapters: try, step back, then live what you have learned — and become an example over time.",
+  },
+  nl: {
+    1: "Je houdt van een stevige basis: je onderzoekt, studeert, en voelt je zeker voordat je de grond vertrouwt.",
+    4: "Deuren gaan open via mensen die je al kent. Je invloed reist via vrienden en collega’s, niet via koud benaderen.",
+  },
+};
+for (const [locale, lines] of Object.entries(LOCKED_SELF)) {
+  for (const [line, text] of Object.entries(lines)) {
+    assert.equal(PROFILE_LEAD_SELF[locale][Number(line)], text, `${locale} locked self ${line}`);
+  }
+}
+assert.equal(
+  PROFILE_LEAD_OTHER.en[4],
+  "Doors open for {name} through people they already know. Influence travels through friends and colleagues, not cold outreach.",
+);
+assert.equal(
+  PROFILE_LEAD_OTHER.nl[6],
+  "{name} groeit in hoofdstukken: proberen, een stap terug, en dan leven wat is geleerd — en wordt met de tijd een voorbeeld.",
+);
+assert.match(resolveHdCopy("en").PROFILE_LINES[1].brief, /Line 1 digs for the base/, "PROFILE_LINES.brief stays the long Deep Dive fallback");
+assert.equal(
+  resolveHdCopy("en").CENTER_COPY.Head.defined,
+  "Always-on mental pressure and inspiration — questions arise from within on a reliable theme.",
+  "CENTER_COPY stays the Body inspector copy",
+);
 
 for (const profile of PROFILES) {
   const [a, b] = profile.split("/").map(Number);
@@ -182,12 +210,9 @@ for (const profile of PROFILES) {
     const selfCopy = snapshotProfileLine(profile, locale);
     const selfSections = profilePresentation(profile, selfCopy).sections;
     assert.equal(selfSections.length, 2, `${locale} ${profile} self sections`);
-    const selfBriefs = [resolveHdCopy(locale).PROFILE_LINES[a].brief, resolveHdCopy(locale).PROFILE_LINES[b].brief];
     const selfLeads = [PROFILE_LEAD_SELF[locale][a], PROFILE_LEAD_SELF[locale][b]];
     selfSections.forEach((section, i) => {
-      assert.ok(section.brief.startsWith(selfLeads[i]), `${locale} ${profile} self lead ${i}`);
-      const cut = selfBriefs[i].indexOf(". ");
-      assert.equal(section.brief.slice(selfLeads[i].length + 1), selfBriefs[i].slice(cut + 2));
+      assert.equal(section.brief, selfLeads[i], `${locale} ${profile} self brief ${i} is the short takeaway`);
     });
     assert.deepEqual(
       selfSections.map((s) => s.name),
@@ -198,12 +223,9 @@ for (const profile of PROFILES) {
     assert.ok(otherCopy.includes(NAME), `${locale} ${profile} renders $& literally`);
     assert.doesNotMatch(otherCopy, /\{name\}/);
     const otherSections = profilePresentation(profile, otherCopy).sections;
-    const otherBriefs = [SNAPSHOT_PROFILE_LINES_OTHER[locale][a], SNAPSHOT_PROFILE_LINES_OTHER[locale][b]];
     const otherLeads = [insert(PROFILE_LEAD_OTHER[locale][a]), insert(PROFILE_LEAD_OTHER[locale][b])];
     otherSections.forEach((section, i) => {
-      assert.ok(section.brief.startsWith(otherLeads[i]), `${locale} ${profile} other lead ${i}`);
-      const cut = otherBriefs[i].indexOf(". ");
-      assert.equal(section.brief.slice(otherLeads[i].length + 1), insert(otherBriefs[i].slice(cut + 2)));
+      assert.equal(section.brief, otherLeads[i], `${locale} ${profile} other brief ${i} is the short takeaway`);
     });
 
     const html = renderToStaticMarkup(
@@ -230,11 +252,7 @@ for (const profile of PROFILES) {
 
 // --- 4. Frozen copy, pinned to main 87bd4665 ---
 const FROZEN = {
-  "src/lib/hdCopy.ts": "b8c89bc238dcc631717cdf098d92756f63df6e22d73ac67465851aa58d972ec6",
   "src/lib/essays/hdCopy.es.ts": "895abfa6bb5270c546b8a96778e80eebb60c9215b8961a9a40eebfd3709451b6",
-  "src/lib/essays/hdCopy.nl.ts": "8528a2f8e2ec67fd886cb5fb75a6784243dd492cbdaf7cb4693b3e827ef4f941",
-  "src/lib/essays/snapshotOtherPersonCopy.ts": "a146f37cdd159d430de72e8c9d925654d5c17a5db70aa17e74b35a1795b75864",
-  "src/lib/essays/resolveHdCopy.ts": "32466a4cc54502412783bfb36398f263d4af93734f4080b0d4df60aa006967b1",
   "src/lib/essays/snapshotShortCopy.ts": "98bb7a4974cae8c533d6fe57fdcb72ec35dc1e5276dfbece891aacd5db4e5679",
   "src/lib/i18n/messages/de.ts": "dada3ac0614ba4d01a580c7d7d579316ae4d99372f0fdfa44eec3fd111f67f9f",
   "src/lib/i18n/messages/es.ts": "8fc6e78052efad2b30201021ebf4265c5d59f6bea1855d47e0e91810c523732e",
@@ -363,11 +381,11 @@ assert.equal(sha(read("src/lib/bodygraphGeometry.ts")), "cc8c5433776ee2e8758f95f
 assert.equal(sha(read("src/components/ChartBodygraph.tsx")), "4335e5ebadec15bc26350cef01af2bf727ac88b12ab40e925bc1b991cfbc7475");
 assert.equal(sha(read("src/app/profile/chart-field-notes.css")), "f0b11079ff6cb566cafa6f77ed90e31fc310e45f9904208d274e78fff0d5d23c");
 assert.equal(sha(read("src/app/transits/page.tsx")), "6cc9cb4ad12ca2debd8b30b2b65a6c23fb637cda8f90c1878ca74ba679afd187");
-assert.equal(sha(read("src/lib/i18n/messages/todaySoul.en.ts")), "eb10ac106e0b23523eda32c4863d63736daceb3f6b7ec932a1ebd1727c125f90");
+assert.equal(sha(read("src/lib/i18n/messages/todaySoul.en.ts")), "a83201c270d8238dc741d004af51e6d2d2d14f431240cfd77b5407c8ce51297a");
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.de.ts")), "89569bea7884f3fdeef818a8331b2dd2d8ab0a1614901cfe1608bd0a7a6aa5fd");
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.es.ts")), "68a5139452c9de2e223276ff3e3ca13064ab21eef74479ab49518d52b8ba94cf");
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.fr.ts")), "1a8ed7d110c7453e707b700a05f98e3196c54bf60073802cd0219bffc4dd1ede");
-assert.equal(sha(read("src/lib/i18n/messages/todaySoul.nl.ts")), "db971648e2e335c999f19989e00dda633319bb21318368a277ae4a5e0b9c5119");
+assert.equal(sha(read("src/lib/i18n/messages/todaySoul.nl.ts")), "2c0cf0f41dc9c17568d5e9956632ce43452dbc10474c6ceb6b110d5dd053620c");
 assert.equal(sha(read("src/components/TodayIndication.tsx")), "da7a9eec065826af4d6895471c819f8d315256b2f4affd7688fc3c70b37827bb");
 assert.equal(sha(read("src/lib/bridgedChannels.ts")), "fa07365a9dfca177e7069666a9cd2c362c178da6a9ceb311a3cd2d83844f45fd");
 assert.equal(sha(read("src/lib/todayYourWay.ts")), "26977fb88989466a0496a1c59f55f1f20764721de134c40f16e666bc0e9c4c34");

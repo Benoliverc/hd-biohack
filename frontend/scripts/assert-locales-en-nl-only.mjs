@@ -141,6 +141,8 @@ const base = execSync("git merge-base HEAD origin/main", { cwd: repo, encoding: 
 const allowedBackend = new Set([
   "backend/app/checkin/prescription.py",
   "backend/tests/test_day7_five_fixes.py",
+  "backend/app/checkin/rules.py",
+  "backend/tests/test_checkin.py",
 ]);
 const backendPaths = execSync(`git diff --name-only ${base} -- backend`, {
   cwd: repo,
