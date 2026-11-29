@@ -109,6 +109,7 @@ assert.match(page,/<SnapshotProfileBody\s+profile=\{profileStr\}/);
 // Frozen copy and geometry hashes stay on main. Brief 17353706… lifts en/nl catalog pins
 // and ChartTypeBox to its final bytes (Read more link, then Type-open memory).
 // Scope change 27 Nov 2026 10:06 PM Bangkok: de/es/fr catalogs stay at main 87bd4665.
+// First-chart drawing re-pins en/nl for the one key chart.firstRun.writing.
 const frozen = {
   "src/lib/hdCopy.ts": "b8c89bc238dcc631717cdf098d92756f63df6e22d73ac67465851aa58d972ec6",
   "src/lib/essays/hdCopy.es.ts": "895abfa6bb5270c546b8a96778e80eebb60c9215b8961a9a40eebfd3709451b6",
@@ -120,11 +121,11 @@ const frozen = {
   "src/components/BodyGraph.tsx": "8f9380005b90a2b6e34190650a599c248d79e84e13c99e15ea9086d5b3dd2da8",
   "src/lib/essays/snapshotOtherPersonCopy.ts": "a146f37cdd159d430de72e8c9d925654d5c17a5db70aa17e74b35a1795b75864",
   "src/lib/essays/resolveHdCopy.ts": "32466a4cc54502412783bfb36398f263d4af93734f4080b0d4df60aa006967b1",
-  "src/lib/i18n/messages/en.ts": "293efc5c39ddfd2eafdf009826c7f4d78d5bdd223b7f1b1a75b562bebcfcb814",
+  "src/lib/i18n/messages/en.ts": "881d7c68984e83e7943988e57a317b69820b3149941e6b21113498b881fe1727",
   "src/lib/i18n/messages/de.ts": "dada3ac0614ba4d01a580c7d7d579316ae4d99372f0fdfa44eec3fd111f67f9f",
   "src/lib/i18n/messages/es.ts": "8fc6e78052efad2b30201021ebf4265c5d59f6bea1855d47e0e91810c523732e",
   "src/lib/i18n/messages/fr.ts": "9c2b4166fe4d19bc78ab0562f7050fff75b01e9203944fac5543a730b418edff",
-  "src/lib/i18n/messages/nl.ts": "c74fb5adde0192b1b228cf6dc111d892ce9f82dfad93db66e41a588ca04c0aec"
+  "src/lib/i18n/messages/nl.ts": "72e4a6fe0c05f157062ea3bbba60bc43969d6e11f324e5db596a98eeedb96612"
 };
 for(const [path,hash] of Object.entries(frozen)) assert.equal(sha(read(path)),hash,`${path} frozen`);
 const essayHashes = {

@@ -475,6 +475,7 @@ export const messages = {
   'chart.firstRun.cityNetwork': 'We konden de stedenlijst niet bereiken. Probeer opnieuw.',
   'chart.firstRun.save': 'Mijn chart opslaan',
   'chart.firstRun.saving': 'Je chart wordt opgeslagen…',
+  'chart.firstRun.writing': 'Je chart wordt geschreven.',
   'chart.firstRun.errorDate': 'Vul een geboortedatum in.',
   'chart.firstRun.errorTime': 'Vul een geboortetijd in.',
   'chart.firstRun.errorCity': 'Kies je stad uit de lijst.',

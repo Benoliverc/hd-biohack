@@ -1,0 +1,145 @@
+/* First-chart opening. Motion lives here, not in globals.css or chart-field-notes.css.
+   While the ritual is mounted it marks the document, hides the app header
+   (wordmark, settings, sign out, primary tabs), and drops the Chart column padding. */
+
+html[data-first-chart-drawing] .app-header {
+  display: none !important;
+}
+
+html[data-first-chart-drawing] main {
+  max-width: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.first-chart-drawing {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  background: var(--canvas);
+  color: var(--fg);
+  padding: 1.5rem 1.25rem;
+}
+
+.first-chart-drawing-panel {
+  width: min(100%, 24rem);
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+.first-chart-drawing-figure {
+  display: block;
+  width: min(78vw, 22rem, 44vh);
+  height: auto;
+  margin: 0 auto;
+}
+
+.first-chart-drawing-stroke {
+  stroke: var(--fg);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: first-chart-ink var(--first-chart-stroke-ms, 3200ms) linear forwards;
+}
+
+.first-chart-drawing-center {
+  fill: var(--fg);
+  stroke: var(--fg);
+  stroke-width: 1.15;
+  stroke-linejoin: round;
+  opacity: 0;
+  animation-name: first-chart-fill;
+  animation-duration: calc(var(--first-chart-stroke-ms, 3200ms) / 8);
+  animation-timing-function: ease;
+  animation-fill-mode: forwards;
+  animation-delay: calc(var(--i) * var(--first-chart-stroke-ms, 3200ms) / 10);
+}
+
+.first-chart-drawing-center.is-uniform {
+  fill-opacity: 0.16;
+  stroke-opacity: 0.4;
+}
+
+.first-chart-drawing-center.is-defined {
+  fill-opacity: 0.4;
+  stroke-opacity: 0.72;
+}
+
+.first-chart-drawing-center.is-open {
+  fill-opacity: 0.05;
+  stroke-opacity: 0.42;
+}
+
+.first-chart-drawing-dot {
+  fill: var(--fg);
+  opacity: 0;
+  transform: translate(var(--dx, 0px), var(--dy, 0px));
+  animation-name: first-chart-dot;
+  animation-duration: 480ms;
+  animation-timing-function: ease-out;
+  animation-fill-mode: forwards;
+  animation-delay: calc(var(--i) * var(--first-chart-stroke-ms, 3200ms) / 26);
+}
+
+.first-chart-drawing-rule {
+  height: 1px;
+  width: 4.5rem;
+  margin: 1rem auto 0.85rem;
+  background: var(--border);
+}
+
+.first-chart-drawing-line {
+  margin: 0;
+  text-align: center;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.first-chart-drawing-line:focus {
+  outline: 1px solid var(--border);
+  outline-offset: 6px;
+}
+
+@keyframes first-chart-ink {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes first-chart-fill {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes first-chart-dot {
+  to {
+    opacity: var(--ink, 0.55);
+    transform: translate(0px, 0px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .first-chart-drawing-stroke {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .first-chart-drawing-center {
+    animation: none;
+    opacity: 1;
+  }
+
+  .first-chart-drawing-dot {
+    animation: none;
+    opacity: var(--ink, 0.55);
+    transform: none;
+  }
+}
