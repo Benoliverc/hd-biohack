@@ -248,6 +248,49 @@ for (const [rel, digest] of Object.entries(frozen)) {
 assert.doesNotMatch(read("src/app/globals.css"), /first-chart-drawing/);
 assert.doesNotMatch(read("src/app/profile/chart-field-notes.css"), /first-chart-drawing/);
 
+// --- 9. Full screen and star-ink (addendum). Existing checks above stay. ---
+assert.match(
+  css,
+  /html\[data-first-chart-drawing\]\s+\.app-header\s*\{[^}]*display:\s*none/,
+  "ritual hides the app header, so wordmark, sign-out, and primary tabs are not presented",
+);
+assert.match(
+  css,
+  /html\[data-first-chart-drawing\]\s+main\s*\{[^}]*max-width:\s*none[^}]*padding:\s*0/,
+  "ritual drops the padded max-w-6xl Chart column",
+);
+assert.match(css, /min-height:\s*100dvh/, "ritual root fills the viewport");
+assert.match(css, /background:\s*var\(--canvas\)/, "ritual ground is the paper canvas");
+assert.doesNotMatch(css, /width:\s*min\(100%,\s*22rem\)/, "the 22rem card frame is gone");
+assert.doesNotMatch(css, /15\.5rem/, "the figure is no longer the small card size");
+assert.match(drawing, /setAttribute\(\s*"data-first-chart-drawing"/, "ritual marks the document while mounted");
+assert.match(drawing, /removeAttribute\(\s*"data-first-chart-drawing"/, "unmount restores chrome");
+assert.match(drawing, /useLayoutEffect\(/, "chrome hides before paint");
+assert.doesNotMatch(profile, /data-first-chart-drawing/, "the page does not hide chrome except by mounting the ritual");
+assert.doesNotMatch(ordinary, /data-first-chart-drawing|first-chart-drawing-dot/, "add-person path does not hide chrome or draw ritual dots");
+
+const header = read("src/components/Header.tsx");
+for (const id of ["nav-wordmark", "nav-settings", "sign-out", "nav-today", "nav-protocols", "nav-chart", "nav-soul"]) {
+  assert.match(header, new RegExp(`data-testid="${id}"|testId: "${id}"`), `${id} stays in Header for non-ritual states`);
+}
+assert.doesNotMatch(header, /data-first-chart-drawing/, "Header is not restyled for the ritual");
+assert.doesNotMatch(read("src/components/AppShell.tsx"), /data-first-chart-drawing/, "login full-bleed and other Chart padding stay in AppShell");
+assert.doesNotMatch(read("src/app/layout.tsx"), /data-first-chart-drawing/, "layout chrome is unchanged except while the ritual attribute is set");
+
+assert.match(drawing, /data-testid="first-chart-drawing-dots"/);
+assert.match(drawing, /className="first-chart-drawing-dot"/);
+assert.match(drawing, /const STAR_INK/);
+assert.doesNotMatch(drawing, /Math\.random/);
+assert.doesNotMatch(drawing + css, /<canvas|particle|twinkle/i);
+const dotCount = [...drawing.matchAll(/\bcx:\s*-?\d/g)].length;
+assert.ok(dotCount >= 16 && dotCount <= 32, `modest dot count, got ${dotCount}`);
+assert.match(css, /\.first-chart-drawing-dot \{[^}]*animation-fill-mode:\s*forwards/);
+assert.match(css, /@keyframes first-chart-dot \{[^}]*opacity:\s*var\(--ink/);
+assert.doesNotMatch(css, /infinite/);
+assert.match(reduceBlock, /\.first-chart-drawing-dot \{[^}]*animation:\s*none/);
+assert.match(reduceBlock, /\.first-chart-drawing-dot \{[^}]*opacity:\s*var\(--ink/);
+assert.match(reduceBlock, /\.first-chart-drawing-dot \{[^}]*transform:\s*none/);
+
 // --- scripts: 92 total, 88 assert keys, each once ---
 const scriptKeys = Object.keys(pkg.scripts);
 const assertKeys = scriptKeys.filter((key) => key.startsWith("assert:"));
