@@ -118,20 +118,28 @@ function read(rel) {
   return readFileSync(resolve(root, rel), "utf8");
 }
 const todayInd = read("src/components/TodayIndication.tsx");
+const header = read("src/components/Header.tsx");
 assert.match(todayInd, /contextualHdFact/);
 assert.match(todayInd, /data-testid="hd-fact-of-the-day"/);
-assert.match(todayInd, /data-testid="hd-fact-how-to-read"/);
+assert.match(todayInd, /data-testid="hd-fact-text"/);
+assert.doesNotMatch(todayInd, /data-testid="hd-fact-how-to-read"/);
+assert.doesNotMatch(todayInd, /today\.howToReadJump/);
+assert.match(todayInd, /data-testid="today-first-filled-invite"/);
+assert.match(header, /data-testid="nav-how-to-read"/);
 assert.match(todayInd, /data-testid="main-action"/);
 const moveIdx = todayInd.indexOf('data-testid="main-action"');
 const factIdx = todayInd.indexOf('data-testid="hd-fact-of-the-day"');
+const textIdx = todayInd.indexOf('data-testid="hd-fact-text"');
+const disclaimerIdx = todayInd.indexOf('data-testid="indication-disclaimer"');
 assert.ok(moveIdx >= 0 && factIdx > moveIdx, "fact aside must stay below Move");
+assert.ok(textIdx > factIdx && disclaimerIdx > textIdx, "disclaimer stays after the fact");
 assert.ok(
   !/data-testid="hd-fact-of-the-day"[\s\S]*data-testid="main-action"/.test(todayInd) ||
     factIdx > moveIdx,
   "fact must not appear above Move"
 );
 
-// Jump targets match How to read Today steps
+// Jump targets match How to read Today steps. The helper may still compute a target id.
 for (const [field, target] of Object.entries(LITERACY_JUMP_BY_FIELD)) {
   assert.ok(
     ["today-move", "today-energy-space", "today-sky-details"].includes(
@@ -141,18 +149,16 @@ for (const [field, target] of Object.entries(LITERACY_JUMP_BY_FIELD)) {
   );
 }
 
-// Pulse opens the Today reader at the matching step — it is a button, not an in-page hash.
-const pulseCtrl = todayInd.slice(
-  todayInd.lastIndexOf("<", todayInd.indexOf('data-testid="hd-fact-how-to-read"')),
-  todayInd.indexOf(">", todayInd.indexOf('data-testid="hd-fact-how-to-read"')) + 1,
-);
-assert.ok(pulseCtrl.includes("<button"), "pulse How to read is a button");
-assert.ok(todayInd.includes("onHowToRead"), "pulse calls up onHowToRead(stepId)");
+// The fact stands in primary ink. Today does not paint a How to read link under it.
+const factTextOpen = todayInd.lastIndexOf("<p", textIdx);
+const factTextTag = todayInd.slice(factTextOpen, todayInd.indexOf(">", textIdx) + 1);
 assert.ok(
-  !/data-testid="hd-fact-how-to-read"[\s\S]{0,200}href=\{`#/.test(todayInd) &&
-    !pulseCtrl.includes("href="),
-  "pulse does not hash-scroll the page in place of opening the reader",
+  factTextTag.includes('className="type-body text-fg display-serif"'),
+  "fact sentence is type-body text-fg display-serif",
 );
+assert.ok(todayInd.includes("onHowToRead"), "first-filled invite still calls onHowToRead");
+const factBlock = todayInd.slice(factIdx, disclaimerIdx);
+assert.doesNotMatch(factBlock, /<button|href=/, "fact block does not paint a How to read link");
 
 // Sky facts stay shorter than a typical Sky Story chapter (soft length guard)
 for (const fact of Object.values(SKY_LITERACY_FACTS)) {

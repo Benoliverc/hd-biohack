@@ -555,7 +555,8 @@ const order = [
   'data-testid="vs-yesterday"',
   'data-testid="today-show-up"',
   'data-testid="today-evening-close"',
-  'data-testid="hd-fact-how-to-read"',
+  'data-testid="hd-fact-of-the-day"',
+  'data-testid="hd-fact-text"',
   'data-testid="indication-disclaimer"',
 ];
 let cursor = -1;
@@ -634,6 +635,31 @@ const factTokens = classTokens(todayInd.slice(factOpen, todayInd.indexOf(">", fa
 assert.equal(factTokens.includes("uppercase"), false, "fact label has no uppercase");
 assert.ok(factTokens.includes("type-chip"));
 assert.ok(factTokens.includes("text-fg-secondary"));
+const factTextAt = todayInd.indexOf('data-testid="hd-fact-text"');
+const factTextOpen = todayInd.lastIndexOf("<p", factTextAt);
+const factTextTag = todayInd.slice(factTextOpen, todayInd.indexOf(">", factTextAt) + 1);
+assert.ok(
+  factTextTag.includes('className="type-body text-fg display-serif"'),
+  "fact sentence is type-body text-fg display-serif",
+);
+assert.equal(todayInd.includes('data-testid="hd-fact-how-to-read"'), false, "bottom How to read is gone");
+assert.equal(todayInd.includes("today.howToReadJump"), false, "today.howToReadJump is not rendered");
+assert.match(todayInd, /data-testid="today-first-filled-invite"/);
+assert.match(read("src/components/Header.tsx"), /data-testid="nav-how-to-read"/);
+const disclaimerAt = todayInd.indexOf('data-testid="indication-disclaimer"');
+assert.ok(disclaimerAt > factTextAt, "disclaimer stays after the fact");
+assert.equal(
+  todayInd.lastIndexOf("data-testid="),
+  disclaimerAt,
+  "disclaimer is the last test id in TodayIndication",
+);
+const disclaimerOpen = todayInd.lastIndexOf("<p", disclaimerAt);
+const disclaimerTokens = classTokens(
+  todayInd.slice(disclaimerOpen, todayInd.indexOf(">", disclaimerAt) + 1),
+);
+for (const token of ["mt-6", "border-t", "border-border/40", "pt-4", "type-caption", "leading-relaxed", "text-fg-secondary"]) {
+  assert.ok(disclaimerTokens.includes(token), `disclaimer keeps ${token}`);
+}
 const moveCall = todayInd.indexOf('{t("today.move")}');
 const moveOpen = todayInd.lastIndexOf("<h3", moveCall);
 assert.match(todayInd.slice(moveOpen, todayInd.indexOf(">", moveCall) + 1), /\buppercase\b/);

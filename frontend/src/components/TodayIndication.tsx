@@ -1589,28 +1589,16 @@ export default function TodayIndication({
             <p className="mb-1 type-chip tracking-wide text-fg-secondary">
               {t("today.hdFactLabel")}
             </p>
-            <p className="text-sm text-fg-secondary" data-testid="hd-fact-text">
+            <p className="type-body text-fg display-serif" data-testid="hd-fact-text">
               {t(pulse.factKey)}
             </p>
-            {pulse.howToReadTargetId ? (
-              <button
-                type="button"
-                onClick={(e) =>
-                  onHowToRead?.(pulse.howToReadTargetId as string, e.currentTarget)
-                }
-                className="mt-2 inline-flex text-xs font-medium text-growth-ink underline-offset-2 hover:underline"
-                data-testid="hd-fact-how-to-read"
-              >
-                {t("today.howToReadJump")}
-              </button>
-            ) : null}
           </aside>
         );
       })()}
 
-      {/* 4. Quiet disclaimer footer */}
+      {/* 4. Quiet disclaimer footer — last, separated from the fact */}
       <p
-        className="type-caption leading-relaxed text-fg-secondary"
+        className="mt-6 border-t border-border/40 pt-4 type-caption leading-relaxed text-fg-secondary"
         data-testid="indication-disclaimer"
       >
         {localizeDisclaimer(indication, t)}

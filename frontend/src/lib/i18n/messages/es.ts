@@ -277,7 +277,6 @@ export const messages = {
   'page.soul.markPartnerReasonNamed': 'Partner es para un vínculo romántico con {name}. Abre Love guidance y no puntúa el vínculo.',
   'page.soul.markPartnerReason': 'Partner es para un vínculo romántico. Abre Love guidance y no puntúa el vínculo.',
   'today.hdFactLabel': 'Dato de Human Design del día',
-  'today.howToReadJump': 'Cómo leerlo',
   'today.firstFilledInvite': 'Este es tu Move de hoy. Cómo leerlo explica el resto, cuando quieras.',
   'today.skyStory': 'Historia del cielo',
 

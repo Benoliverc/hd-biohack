@@ -246,7 +246,8 @@ assert.ok(soul.includes('testId="soul-chapter-love"'), "Love chapter test id rem
 const heroStatus = todayInd.indexOf('data-testid="main-action-status"');
 const slotIdx = todayInd.indexOf("{literacyCoach}");
 const eveningIdx = todayInd.indexOf("Evening Close");
-const pulseIdx = todayInd.indexOf('data-testid="hd-fact-how-to-read"');
+const factIdx = todayInd.indexOf('data-testid="hd-fact-of-the-day"');
+const factTextIdx = todayInd.indexOf('data-testid="hd-fact-text"');
 assert.ok(heroStatus > 0 && slotIdx > heroStatus, "chip is under the Move + Energy/Space hero");
 assert.ok(eveningIdx > slotIdx, "chip is before Evening Close");
 const newSignalIdx = todayInd.indexOf('id="today-new-signal"');
@@ -255,7 +256,10 @@ assert.ok(
   newSignalIdx > moveIdx && newSignalIdx < slotIdx,
   "cue sits under the Move and before the literacy coach",
 );
-assert.ok(pulseIdx > slotIdx, "chip is before the literacy pulse");
+assert.ok(factIdx > slotIdx && factTextIdx > factIdx, "chip is before the fact block");
+assert.equal(todayInd.includes('data-testid="hd-fact-how-to-read"'), false, "bottom How to read is gone");
+assert.ok(todayInd.includes('data-testid="today-first-filled-invite"'), "first-filled invite stays");
+assert.ok(header.includes('data-testid="nav-how-to-read"'), "tab-bar How to read stays");
 assert.ok(transits.includes("literacyCoach="), "transits passes the coach into the hero slot");
 assert.ok(!/<\/TodayIndication>[\s\S]{0,120}<LiteracyCoach/.test(transits), "Today chip is not after the whole TodayIndication card");
 

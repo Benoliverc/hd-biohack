@@ -20,9 +20,9 @@ const LOCKED_NL =
   "UI-taal dekt navigatie, Instellingen, login, shell-labels, Today, en Chart/Soul/Protocols-chrome. In het Nederlands zijn ook de Chart Deep Dive-essays, Chart-snapshotteksten en Soul-readings vertaald. HD-namen voor Type, Authority en Centers, en featurenamen zoals Today, Protocols, Chart, Soul, Move, Today\u2019s Move, How to read en Shelf, blijven in het Engels.";
 
 const RETIRED_FILES = {
-  "src/lib/i18n/messages/de.ts": "dada3ac0614ba4d01a580c7d7d579316ae4d99372f0fdfa44eec3fd111f67f9f",
-  "src/lib/i18n/messages/fr.ts": "9c2b4166fe4d19bc78ab0562f7050fff75b01e9203944fac5543a730b418edff",
-  "src/lib/i18n/messages/es.ts": "8fc6e78052efad2b30201021ebf4265c5d59f6bea1855d47e0e91810c523732e",
+  "src/lib/i18n/messages/de.ts": "f53be3e4f6095aa3d2ad3f2a5df0ce1615df24255e3e48141bcb3cc894cdda6a",
+  "src/lib/i18n/messages/fr.ts": "0a445327a1c0e17fba3c4ca12aeaf79533a33fc02e5bd172463d3fbf931fb23f",
+  "src/lib/i18n/messages/es.ts": "ce12a846eff7c279e190dc14c21c9e190c30a7a29d95d3c922b6594b46badfee",
   "src/lib/i18n/messages/todaySoul.de.ts": "89569bea7884f3fdeef818a8331b2dd2d8ab0a1614901cfe1608bd0a7a6aa5fd",
   "src/lib/i18n/messages/todaySoul.fr.ts": "1a8ed7d110c7453e707b700a05f98e3196c54bf60073802cd0219bffc4dd1ede",
   "src/lib/i18n/messages/todaySoul.es.ts": "68a5139452c9de2e223276ff3e3ca13064ab21eef74479ab49518d52b8ba94cf",

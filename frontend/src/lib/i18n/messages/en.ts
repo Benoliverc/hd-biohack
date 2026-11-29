@@ -278,7 +278,6 @@ export const messages = {
   'page.soul.markPartnerReasonNamed': 'Partner is for a romantic bond with {name}. It opens Love guidance, and it doesn’t score the bond.',
   'page.soul.markPartnerReason': 'Partner is for a romantic bond. It opens Love guidance, and it doesn’t score the bond.',
   'today.hdFactLabel': 'Human Design fact of the day',
-  'today.howToReadJump': 'How to read',
   'today.firstFilledInvite': 'This is your Move for today. How to read explains the rest, when you want it.',
   'today.skyStory': 'Sky story',
 

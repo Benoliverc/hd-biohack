@@ -278,7 +278,6 @@ export const messages = {
   'page.soul.markPartnerReasonNamed': 'Partner is voor een romantische band met {name}. Het opent Love guidance, en het scoort de band niet.',
   'page.soul.markPartnerReason': 'Partner is voor een romantische band. Het opent Love guidance, en het scoort de band niet.',
   'today.hdFactLabel': 'Human Design-feit van de dag',
-  'today.howToReadJump': 'Hoe te lezen',
   'today.firstFilledInvite': 'Dit is je Move voor vandaag. Hoe te lezen legt de rest uit, wanneer je wilt.',
   'today.skyStory': 'Hemelverhaal',
 
