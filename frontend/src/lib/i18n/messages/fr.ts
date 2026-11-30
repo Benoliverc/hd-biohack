@@ -277,7 +277,6 @@ export const messages = {
   'page.soul.markPartnerReasonNamed': 'Partner est pour un lien romantique avec {name}. Cela ouvre Love guidance, et cela ne note pas le lien.',
   'page.soul.markPartnerReason': 'Partner est pour un lien romantique. Cela ouvre Love guidance, et cela ne note pas le lien.',
   'today.hdFactLabel': 'Fait Human Design du jour',
-  'today.howToReadJump': 'Comment lire',
   'today.firstFilledInvite': "Voici ton Move pour aujourd'hui. Comment lire explique le reste, quand tu le souhaites.",
   'today.skyStory': 'Histoire du ciel',
 

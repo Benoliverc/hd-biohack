@@ -117,19 +117,33 @@ assert.ok(!/text-fg-muted/.test(chipBlock), "chip does not use text-fg-muted");
 assert.ok(/text-growth-ink|text-fg/.test(chipBlock), "chip hover/ink stays AA");
 assert.ok(/border-growth\/40/.test(chipBlock), "first-visit quiet growth border");
 
-const pulseBtnIdx = todayInd.indexOf('data-testid="hd-fact-how-to-read"');
-assert.ok(pulseBtnIdx > 0, "pulse how-to-read control");
-const pulseBtnStart = todayInd.lastIndexOf("<button", pulseBtnIdx);
-const pulseBtn = todayInd.slice(pulseBtnStart, todayInd.indexOf(">", pulseBtnIdx) + 1);
-assert.ok(pulseBtn.startsWith("<button"), "pulse is a button, not a hash link");
-assert.ok(/text-growth-ink|text-fg/.test(pulseBtn), "pulse uses AA ink");
-assert.ok(!/text-growth[^-]/.test(pulseBtn), "pulse does not use raw text-growth");
-assert.ok(!/href=\{`#\$\{/.test(todayInd.slice(pulseBtnStart, pulseBtnStart + 800)), "pulse does not hash-scroll");
-assert.ok(todayInd.includes("onHowToRead"), "TodayIndication calls up onHowToRead");
-assert.ok(transits.includes("onHowToRead="), "transits page opens the Today reader from the pulse");
+assert.equal(
+  todayInd.includes('data-testid="hd-fact-how-to-read"'),
+  false,
+  "bottom How to read is not painted under the fact",
+);
+assert.ok(todayInd.includes('data-testid="hd-fact-of-the-day"'), "fact block stays");
+assert.ok(todayInd.includes('data-testid="hd-fact-text"'), "fact sentence stays");
+assert.ok(todayInd.includes('data-testid="today-first-filled-invite"'), "first-filled invite stays");
+assert.ok(header.includes('data-testid="nav-how-to-read"'), "tab-bar How to read stays");
+const factTextIdx = todayInd.indexOf('data-testid="hd-fact-text"');
+const factTextOpen = todayInd.lastIndexOf("<p", factTextIdx);
+const factTextTag = todayInd.slice(factTextOpen, todayInd.indexOf(">", factTextIdx) + 1);
+assert.ok(
+  factTextTag.includes('className="type-body text-fg display-serif"'),
+  "fact sentence is type-body text-fg display-serif",
+);
+assert.doesNotMatch(factTextTag, /text-sm|text-fg-secondary/, "fact sentence is not muted caption ink");
+const factBlock = todayInd.slice(
+  todayInd.indexOf('data-testid="hd-fact-of-the-day"'),
+  todayInd.indexOf('data-testid="indication-disclaimer"'),
+);
+assert.doesNotMatch(factBlock, /<button|href=/, "fact block does not paint a How to read link");
+assert.ok(todayInd.includes("onHowToRead"), "TodayIndication still calls onHowToRead from the first-filled invite");
+assert.ok(transits.includes("onHowToRead="), "transits page opens the Today reader from the remaining entry points");
 assert.ok(
   /howToRead\?\.open\(\{ stepId/.test(transits),
-  "transits page opens the reader at the pulse step id",
+  "transits page opens the reader, passing a step id when one is given",
 );
 assert.ok(
   fact.includes("LITERACY_JUMP_BY_FIELD") &&

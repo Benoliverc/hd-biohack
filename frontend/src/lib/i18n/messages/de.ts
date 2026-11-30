@@ -277,7 +277,6 @@ export const messages = {
   'page.soul.markPartnerReasonNamed': 'Partner ist für eine romantische Bindung mit {name}. Es öffnet Love guidance und bewertet die Bindung nicht.',
   'page.soul.markPartnerReason': 'Partner ist für eine romantische Bindung. Es öffnet Love guidance und bewertet die Bindung nicht.',
   'today.hdFactLabel': 'Human-Design-Fakt des Tages',
-  'today.howToReadJump': 'So liest du das',
   'today.firstFilledInvite': 'Das ist dein Move für heute. So liest du das erklärt den Rest, wenn du soweit bist.',
   'today.skyStory': 'Himmelgeschichte',
 
