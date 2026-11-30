@@ -829,6 +829,7 @@ def compute_activation_funnel(db: Session, *, period_days: int = 7) -> dict[str,
                 ProtocolCompletion.user_id.in_(signed_up_ids),
                 ProtocolCompletion.kind == "move",
                 ProtocolCompletion.done.is_(True),
+                ProtocolCompletion.item_id.notlike("today-fact:%"),
             )
             .all()
         )
@@ -1248,6 +1249,7 @@ def get_admin_user_detail(db: Session, user_id: int) -> dict[str, Any] | None:
             ProtocolCompletion.user_id == u.id,
             ProtocolCompletion.done.is_(True),
             ProtocolCompletion.kind == "move",
+            ProtocolCompletion.item_id.notlike("today-fact:%"),
         )
         .count()
     )

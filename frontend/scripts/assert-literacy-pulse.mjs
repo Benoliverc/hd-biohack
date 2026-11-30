@@ -13,8 +13,11 @@ const {
   contextualHdFact,
   pickLiteracyField,
   hdFactForDay,
+  hdFactByKey,
   SKY_LITERACY_FACTS,
   HD_FACTS_OF_THE_DAY,
+  HD_FACT_KEYS,
+  SKY_FACT_KEYS,
   LITERACY_JUMP_BY_FIELD,
 } = mod;
 
@@ -166,6 +169,82 @@ for (const fact of Object.values(SKY_LITERACY_FACTS)) {
   assert.ok(!/type change|change your Type/i.test(fact) || /not a .*Type change/i.test(fact));
   assert.ok(!/universe wants|destiny|soulmate|aligned score/i.test(fact));
 }
+
+// A first-seen truthful Moon (or other) field is still sky-keyed.
+assert.equal(moonPulse.factKey, "today.skyFact.moon");
+const firstSun = contextualHdFact({
+  vsYesterday: [{ field: "sun", from: "50.4", to: "50.5" }],
+  now: fixed,
+});
+assert.equal(firstSun.skyKeyed, true);
+assert.equal(firstSun.factKey, "today.skyFact.sun");
+
+// A fact key already served in the window is not reused. The next truthful field wins.
+const moonServed = contextualHdFact({
+  vsYesterday: [
+    { field: "moon", from: "17.1", to: "51.4" },
+    { field: "sun", from: "50.4", to: "50.5" },
+  ],
+  servedFactKeys: ["today.skyFact.moon"],
+  now: fixed,
+});
+assert.equal(moonServed.field, "sun");
+assert.notEqual(moonServed.factKey, "today.skyFact.moon");
+
+// Only the Moon is true, and that key was already served: fall through to the bank.
+const moonOnlyServed = contextualHdFact({
+  vsYesterday: [{ field: "moon", from: "17.1", to: "51.4" }],
+  dailySignal: { key: "moon:51.4", headline: "Moon", body: "Notice", source: "moon_gate" },
+  servedFactKeys: ["today.skyFact.moon"],
+  now: fixed,
+});
+assert.equal(moonOnlyServed.skyKeyed, false);
+assert.notEqual(moonOnlyServed.factKey, "today.skyFact.moon");
+assert.ok(HD_FACT_KEYS.includes(moonOnlyServed.factKey));
+
+// Today's seeded key stays, even when the sky would prefer something else.
+const seeded = contextualHdFact({
+  vsYesterday: [{ field: "moon", from: "17.1", to: "51.4" }],
+  seededFactKey: "today.fact.3",
+  servedFactKeys: ["today.skyFact.moon"],
+  now: fixed,
+});
+assert.equal(seeded.factKey, "today.fact.3");
+assert.equal(hdFactByKey("today.fact.3", seeded.dayKey).factKey, "today.fact.3");
+
+// Monotonic bank: twelve consecutive novelty days do not reuse a bank fact.
+const bankKeys = [];
+for (let i = 0; i < 12; i += 1) {
+  const now = new Date(Date.UTC(2026, 10, 6 + i, 4, 0, 0));
+  bankKeys.push(hdFactForDay(now, "Asia/Hong_Kong").factKey);
+}
+assert.equal(new Set(bankKeys).size, 12, "bank fact does not repeat inside 12 novelty days");
+assert.equal(
+  hdFactForDay(new Date(Date.UTC(2026, 10, 18, 4, 0, 0)), "Asia/Hong_Kong").factKey,
+  bankKeys[0],
+  "the bank wraps after 12 novelty days"
+);
+
+// Seven novelty days of logged-out-style history still skip a served bank key.
+let servedBank = [];
+for (let i = 0; i < 7; i += 1) {
+  const now = new Date(Date.UTC(2026, 10, 6 + i, 4, 0, 0));
+  const picked = contextualHdFact({
+    vsYesterday: [],
+    dailySignal: null,
+    servedFactKeys: servedBank,
+    now,
+    timeZone: "Asia/Hong_Kong",
+  });
+  assert.equal(picked.skyKeyed, false);
+  assert.ok(!servedBank.includes(picked.factKey), picked.factKey);
+  servedBank = servedBank.concat(picked.factKey);
+}
+assert.equal(new Set(servedBank).size, 7);
+
+// Server key renders; unknown key falls back inside hdFactByKey.
+assert.equal(hdFactByKey(SKY_FACT_KEYS.moon, "2026-11-06").skyKeyed, true);
+assert.equal(hdFactByKey("today.fact.not-a-key", "2026-11-06"), null);
 
 // Account-TZ novelty day: same UTC instant is still 5 Nov in America/New_York
 const nyLate = contextualHdFact({ now: fixed, timeZone: "America/New_York" });

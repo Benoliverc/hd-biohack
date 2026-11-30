@@ -157,6 +157,9 @@ export function parseDayCompletions(raw: string | null): DayCompletions {
         : (parsed as Record<string, unknown>);
     const out: DayCompletions = {};
     for (const [id, val] of Object.entries(source)) {
+      if (isFactUniquenessRow(id, val && typeof val === "object" ? (val as { kind?: string }).kind : null)) {
+        continue;
+      }
       if (typeof val === "boolean") {
         out[id] = {
           done: val,
@@ -229,6 +232,7 @@ export function mergeServerCompletions(
 ): DayCompletions {
   const next: DayCompletions = { ...local };
   for (const row of serverItems) {
+    if (isFactUniquenessRow(row.item_id, row.kind)) continue;
     next[row.item_id] = {
       done: Boolean(row.done),
       label: String(row.label || row.item_id),
@@ -294,6 +298,7 @@ export function loadWeekCompleted(
     const map = loadDayCompletions(userId, chartId, day);
     for (const [id, item] of Object.entries(map)) {
       if (!item.done) continue;
+      if (isFactUniquenessRow(id, item.kind)) continue;
       rows.push({
         id,
         label: item.label || id,
@@ -335,6 +340,15 @@ export type ShowUpDay = {
   status: ShowUpStatus;
 };
 
+/** Literacy-aside seeds. Not a tappable practice item. */
+export function isFactUniquenessItemId(id: string): boolean {
+  return id.startsWith("today-fact:");
+}
+
+export function isFactUniquenessRow(id: string, kind?: string | null): boolean {
+  return kind === "fact" || isFactUniquenessItemId(id);
+}
+
 /** Lifestyle Move ids: exact `today-move` or any `today-move:*` moment. */
 export function isLifestyleMoveItemId(id: string): boolean {
   return id === "today-move" || id.startsWith("today-move:");
@@ -343,6 +357,7 @@ export function isLifestyleMoveItemId(id: string): boolean {
 /** True when the day map has any done lifestyle Move (not kit / evening / baseline / seeds). */
 export function dayHasDoneLifestyleMove(map: DayCompletions): boolean {
   for (const [id, item] of Object.entries(map)) {
+    if (isFactUniquenessRow(id, item?.kind)) continue;
     if (item?.done && isLifestyleMoveItemId(id)) return true;
   }
   return false;

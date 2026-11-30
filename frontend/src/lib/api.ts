@@ -345,6 +345,8 @@ export type TodayIndicationPayload = {
   move_item_id?: string | null;
   kit_placeholder?: boolean;
   kit_item?: TodayKitItem | null;
+  /** Server-picked fact key (`today.fact.*` or `today.skyFact.*`). */
+  hd_fact_key?: string | null;
   /** True when a usual list exists and no ad-hoc kit pick matched. */
   kit_usual_applies?: boolean;
   usual_delta?: UsualDelta | null;
@@ -1014,7 +1016,7 @@ export const api = {
       chart_id: number;
       day: string;
       item_id: string;
-      kind: "move" | "baseline" | "evening" | "kit";
+      kind: "move" | "baseline" | "evening" | "kit" | "fact";
       label: string;
       done: boolean;
       note?: string | null;

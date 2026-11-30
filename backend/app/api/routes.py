@@ -4,12 +4,18 @@ from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response
-from sqlalchemy import func
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from ..biohack import build_protocol, maybe_synthesize
 from ..checkin import derive_today_indication
-from ..checkin.novelty import compute_upcoming_horizon, hkt_bucket_instant, hkt_today
+from ..checkin.hd_fact import FACT_ITEM_PREFIX, fact_label_for_key
+from ..checkin.novelty import (
+    completion_counts_for_novelty,
+    compute_upcoming_horizon,
+    hkt_bucket_instant,
+    hkt_today,
+)
 from ..checkin.prescription import RECENT_MOVE_WINDOW_DAYS
 from ..database import get_db
 from ..geocode import geocode_city, suggest_cities, list_seed_cities
@@ -436,26 +442,35 @@ def _move_selection_context(
     user_id: int | None,
     natal_chart_id: int | None,
     completion_day: date,
+    novelty_day: date,
+    tz_name: str,
 ) -> tuple[list[dict], list[str], list[str]]:
-    """This person's earlier offered Moves, plus other accounts' recent and today's Move labels.
+    """This person's served Moves, facts, and kit, plus other accounts' recent Move labels.
 
-    Other accounts' labels cover the same recent window the reprint check uses, so a
-    person is not handed a generic line someone else was served in the last few days.
+    Personal rows are read on the 07:00 novelty day so a midnight calendar flip
+    does not look like a new Today. Other accounts' labels cover the same recent
+    window the reprint check uses, so a person is not handed a generic line
+    someone else was served in the last few days. Ignored Moves stay in history
+    for Pro down-ranking.
     """
     history: list[dict] = []
     avoid_move_texts: list[str] = []
     avoid: list[str] = []
     avoid_today: list[str] = []
     if user_id is not None and natal_chart_id is not None:
-        hist_from = completion_day - timedelta(days=21)
+        hist_from = novelty_day - timedelta(days=21)
         hist_rows = (
             db.query(ProtocolCompletion)
             .filter(
                 ProtocolCompletion.user_id == user_id,
                 ProtocolCompletion.chart_id == natal_chart_id,
                 ProtocolCompletion.day >= hist_from,
-                ProtocolCompletion.day <= completion_day,
-                ProtocolCompletion.item_id.like("today-move:%"),
+                ProtocolCompletion.day <= novelty_day,
+                or_(
+                    ProtocolCompletion.item_id.like("today-move:%"),
+                    ProtocolCompletion.item_id.like("today-fact:%"),
+                    ProtocolCompletion.item_id.like("today-kit:%"),
+                ),
             )
             .all()
         )
@@ -465,8 +480,10 @@ def _move_selection_context(
                 "done": bool(r.done),
                 "day": r.day.isoformat(),
                 "label": (r.label or "").strip(),
+                "kind": r.kind,
             }
             for r in hist_rows
+            if completion_counts_for_novelty(r.day, r.updated_at, novelty_day, tz_name)
         ]
     if user_id is not None:
         others = (
@@ -480,11 +497,16 @@ def _move_selection_context(
             .order_by(ProtocolCompletion.day, ProtocolCompletion.id)
             .all()
         )
-        avoid = [str(r.label or "").strip() for r in others if (r.label or "").strip()]
+        counted = [
+            r
+            for r in others
+            if completion_counts_for_novelty(r.day, r.updated_at, novelty_day, tz_name)
+        ]
+        avoid = [str(r.label or "").strip() for r in counted if (r.label or "").strip()]
         avoid_today = [
             str(r.label or "").strip()
-            for r in others
-            if r.day == completion_day and (r.label or "").strip()
+            for r in counted
+            if r.day == novelty_day and (r.label or "").strip()
         ]
     return history, avoid, avoid_today
 
@@ -494,23 +516,87 @@ def _done_kit_pick_ids(
     *,
     user_id: int | None,
     natal_chart_id: int | None,
-    completion_day: date,
+    novelty_day: date,
+    tz_name: str,
 ) -> set[str]:
-    """Today's kit picks this person already ticked (kept as today's pick)."""
+    """Kit item ids already served on this novelty day (ticked or offered).
+
+    A ticked row still pins today. An offered row keeps the same-day reload.
+    A row written before 07:00 belongs to the previous novelty day and is not a pin.
+    """
     if user_id is None or natal_chart_id is None:
         return set()
     rows = (
-        db.query(ProtocolCompletion.item_id)
+        db.query(ProtocolCompletion)
         .filter(
             ProtocolCompletion.user_id == user_id,
             ProtocolCompletion.chart_id == natal_chart_id,
-            ProtocolCompletion.day == completion_day,
+            ProtocolCompletion.day == novelty_day,
             ProtocolCompletion.item_id.like("today-kit:%"),
-            ProtocolCompletion.done.is_(True),
         )
         .all()
     )
-    return {str(r[0]) for r in rows}
+    return {
+        str(r.item_id)
+        for r in rows
+        if completion_counts_for_novelty(r.day, r.updated_at, novelty_day, tz_name)
+    }
+
+
+def _avoid_supplement_ids(history: list[dict], novelty_day: date) -> set[str]:
+    """Supplement ids served on the previous seven novelty days."""
+    day_key = novelty_day.isoformat()
+    floor = (novelty_day - timedelta(days=RECENT_MOVE_WINDOW_DAYS)).isoformat()
+    out: set[str] = set()
+    for row in history:
+        item = str(row.get("item_id") or "")
+        if not item.startswith("today-kit:"):
+            continue
+        day = str(row.get("day") or "")
+        if not day or day >= day_key or day < floor:
+            continue
+        sid = item.split(":", 1)[1].strip()
+        if sid:
+            out.add(sid)
+    return out
+
+
+def _seed_offered_row(
+    db: Session,
+    *,
+    user_id: int,
+    chart_id: int,
+    day: date,
+    item_id: str,
+    kind: str,
+    label: str,
+) -> bool:
+    """Insert an offered row. Never overwrite an existing row, including done=True."""
+    existing = (
+        db.query(ProtocolCompletion)
+        .filter(
+            ProtocolCompletion.user_id == user_id,
+            ProtocolCompletion.chart_id == chart_id,
+            ProtocolCompletion.day == day,
+            ProtocolCompletion.item_id == item_id,
+        )
+        .first()
+    )
+    if existing is not None:
+        return False
+    db.add(
+        ProtocolCompletion(
+            user_id=user_id,
+            chart_id=chart_id,
+            day=day,
+            item_id=item_id,
+            kind=kind,
+            label=(label or item_id)[:255],
+            done=False,
+            note=None,
+        )
+    )
+    return True
 
 
 def _validate_first_name(name: str | None) -> str | None:
@@ -659,7 +745,10 @@ def upsert_protocol_completion(
     chart = db.get(NatalChart, body.chart_id)
     if not chart or chart.user_id != user_id:
         raise HTTPException(404, "Chart not found")
-    kind = body.kind if body.kind in ("move", "baseline", "evening", "kit") else "move"
+    # ("move", "baseline", "evening", "kit") stay the practice kinds. fact is offered
+    # history for the literacy aside, not a tappable checklist item.
+    _completion_kinds = ("move", "baseline", "evening", "kit") + ("fact",)
+    kind = body.kind if body.kind in _completion_kinds else "move"
     label = (body.label or "").strip()[:255] or body.item_id
     note = None
     if body.note is not None:
@@ -983,7 +1072,9 @@ def transits_today(
     avoid_move_texts: list[str] = []
     avoid_move_texts_today: list[str] = []
     pinned_kit_item_ids: set[str] = set()
-    # Completions stay on the account-TZ calendar day (midnight). Novelty `day` is the 07:00 bucket.
+    avoid_supplement_ids: set[str] = set()
+    # User taps stay on the account-TZ calendar day (midnight). Offered uniqueness
+    # rows use the 07:00 novelty `day` so Today does not flip at midnight.
     completion_day = day
     if user is not None:
         bio_unlocked = _user_has_biohacking(user) and not preview_as_free
@@ -1014,13 +1105,17 @@ def transits_today(
             user_id=user_id,
             natal_chart_id=natal_chart_id,
             completion_day=completion_day,
+            novelty_day=day,
+            tz_name=tz_name,
         )
         pinned_kit_item_ids = _done_kit_pick_ids(
             db,
             user_id=user_id,
             natal_chart_id=natal_chart_id,
-            completion_day=completion_day,
+            novelty_day=day,
+            tz_name=tz_name,
         )
+        avoid_supplement_ids = _avoid_supplement_ids(history, day)
 
     prev_indication = None
     if natal is not None:
@@ -1044,6 +1139,7 @@ def transits_today(
         inventory_notes=inventory_notes,
         biohacking_unlocked=bio_unlocked,
         history=history,
+        avoid_supplement_ids=avoid_supplement_ids,
         usual_names=usual_names if user is not None else None,
         usual_when_by_name=usual_when_by_name if user is not None else None,
         user_key=str(user_id) if user_id is not None else None,
@@ -1052,38 +1148,50 @@ def transits_today(
         pinned_kit_item_ids=pinned_kit_item_ids,
     )
 
-    # Seed "offered" Move for the account day (done=False) so Pro down-ranking sees ignored history.
-    # Never overwrite an existing tap (especially done=True). Same day key as Protocols completions.
-    if (
-        user_id is not None
-        and natal_chart_id is not None
-        and isinstance(indication, dict)
-        and indication.get("move_item_id")
-    ):
-        move_id = str(indication["move_item_id"])
-        existing = (
-            db.query(ProtocolCompletion)
-            .filter(
-                ProtocolCompletion.user_id == user_id,
-                ProtocolCompletion.chart_id == natal_chart_id,
-                ProtocolCompletion.day == completion_day,
-                ProtocolCompletion.item_id == move_id,
-            )
-            .first()
-        )
-        if existing is None:
-            db.add(
-                ProtocolCompletion(
+    # Seed offered Move, fact, and kit on the novelty day (done=False). Never
+    # overwrite an existing row. Show-up and Protocols I-did-it stay on the
+    # midnight calendar; these rows are not tappable practice items except the Move.
+    if user_id is not None and natal_chart_id is not None and isinstance(indication, dict):
+        seeded = False
+        if indication.get("move_item_id"):
+            move_id = str(indication["move_item_id"])
+            seeded = _seed_offered_row(
+                db,
+                user_id=user_id,
+                chart_id=natal_chart_id,
+                day=day,
+                item_id=move_id,
+                kind="move",
+                label=str(indication.get("main_action_text") or move_id),
+            ) or seeded
+        fact_key = str(indication.get("hd_fact_key") or "").strip()
+        if fact_key:
+            seeded = _seed_offered_row(
+                db,
+                user_id=user_id,
+                chart_id=natal_chart_id,
+                day=day,
+                item_id=f"{FACT_ITEM_PREFIX}{fact_key}",
+                kind="fact",
+                label=fact_label_for_key(fact_key),
+            ) or seeded
+        kit = indication.get("kit_item") if not indication.get("kit_placeholder") else None
+        if isinstance(kit, dict):
+            kit_id = str(kit.get("item_id") or "").strip()
+            if not kit_id:
+                token = str(kit.get("kit_supplement_id") or kit.get("name") or "").strip()
+                kit_id = f"today-kit:{token}" if token else ""
+            if kit_id:
+                seeded = _seed_offered_row(
+                    db,
                     user_id=user_id,
                     chart_id=natal_chart_id,
-                    day=completion_day,
-                    item_id=move_id,
-                    kind="move",
-                    label=str(indication.get("main_action_text") or move_id)[:255],
-                    done=False,
-                    note=None,
-                )
-            )
+                    day=day,
+                    item_id=kit_id,
+                    kind="kit",
+                    label=str(kit.get("name") or kit_id),
+                ) or seeded
+        if seeded:
             db.commit()
 
     return TransitResponse(transit=transit, overlay=overlay, indication=indication)
@@ -1338,13 +1446,17 @@ def protocol(
         user_id=owner_id,
         natal_chart_id=natal_row.id,
         completion_day=completion_day,
+        novelty_day=day,
+        tz_name=tz_name,
     )
     pinned_kit_item_ids = _done_kit_pick_ids(
         db,
         user_id=owner_id,
         natal_chart_id=natal_row.id,
-        completion_day=completion_day,
+        novelty_day=day,
+        tz_name=tz_name,
     )
+    avoid_supplement_ids = _avoid_supplement_ids(history, day)
     prev_indication = derive_today_indication(
         natal,
         prev_transit,
@@ -1367,6 +1479,7 @@ def protocol(
         inventory_notes=inv_notes,
         biohacking_unlocked=bio_unlocked,
         history=history,
+        avoid_supplement_ids=avoid_supplement_ids,
         usual_names=usual_names,
         usual_when_by_name=usual_when_by_name,
         user_key=str(owner_id),
