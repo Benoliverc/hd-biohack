@@ -134,6 +134,7 @@ export function filterHistoryRows(
     if (opts.to && day > opts.to) continue;
     const id = row.item_id;
     if (!id) continue;
+    if (row.kind === "fact" || id.startsWith("today-fact:")) continue;
     if (opts.scope === "today") {
       const isMove = isLifestyleMoveItemId(id);
       const isEvening = isEveningCloseItemId(id) || row.kind === "evening";

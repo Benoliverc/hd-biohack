@@ -365,19 +365,19 @@ def select_move_text(
 
     Account path (user_key set):
     - Same novelty day: keep the headline already served for this moment.
-    - On a new day_key the English headline is never _norm_move_text-equal to this
-      person's most recently served earlier-day headline, whether sky_changed is
-      true or false.
+    - On a new day_key the English headline is never _norm_move_text-equal to a
+      headline this person was served on any of the previous seven novelty days,
+      on both the sky-changed and sky-unchanged paths, while another same-moment
+      catalog line is still free.
     - Sky changed: lead with this person's already-generated concrete action (the
-      Space line) unless it was their last headline, even when another account has
-      the same accurate action. Otherwise a moment line they have not had lately,
-      preferring one no other account was served in the window; if all were, the one
-      others saw longest ago, but never a generic line another account already has
-      today. With nothing fresh left, the line this person saw longest ago (never
-      yesterday's). Do not use the last-resort candidate pool if it would return
-      yesterday's line while any other catalog candidate exists.
-    - Sky unchanged: pick an existing moment-catalog line that is not yesterday's
-      served headline. Never invent a new sentence.
+      Space line) only when that text is not in the seven-day window, even when
+      another account has the same accurate action. Otherwise a same-moment line
+      they have not had in the window, preferring one no other account was served
+      lately. Personal seven-day exclusion wins if it conflicts with that
+      cross-account avoid. With nothing fresh left, the least-recent same-moment
+      catalog line (never yesterday's while any other catalog line exists).
+    - Sky unchanged: an existing same-moment catalog line not served in the window.
+      Never invent a sentence and never borrow another moment's catalog.
     Without a concrete action the moment lines rotate on this person's history.
     Free / no-salt legacy path is unchanged.
     """
@@ -431,50 +431,64 @@ def select_move_text(
             served.setdefault(_norm_move_text(text), "0000-00-00")
 
     latest_day = max(served.values()) if served else ""
-    # Most recently served earlier-day headline. A new day must not repeat it.
+    # Most recently served earlier-day headline. A new day must not repeat it,
+    # and must not repeat any other headline served inside the seven-day window
+    # while another same-moment catalog line is free.
     yesterday_norms = {n for n, d in served.items() if latest_day and d == latest_day}
     catalog = [c for c in cands if not c[2]]
 
     def not_yesterday(c: tuple[str, str, bool]) -> bool:
         return _norm_move_text(c[0]) not in yesterday_norms
 
-    if not sky_changed:
-        # Unchanged sky: an existing moment-catalog line, never yesterday's served
-        # headline, never an invented sentence. Same-day reloads returned above.
-        open_catalog = [c for c in catalog if not_yesterday(c)]
-        pool = open_catalog or catalog or cands
-        text, key, _ = pool[0]
-        return text, key
-
-    def fresh(c: tuple[str, str, bool]) -> bool:
-        return _norm_move_text(c[0]) not in served
+    def in_window(c: tuple[str, str, bool]) -> bool:
+        return _norm_move_text(c[0]) in served
 
     concrete_c = cands[0] if cands and cands[0][2] else None
-    # The sky moved: this person's own concrete action leads unless it was their last
-    # headline. Another account having the same accurate action is not a reason to drop it.
-    if concrete_c and not_yesterday(concrete_c):
+    # The sky moved: this person's own concrete action leads only when that text
+    # is outside the seven-day window.
+    # Another account having the same accurate action is not a reason to drop it.
+    if sky_changed and concrete_c and not in_window(concrete_c):
         return concrete_c[0], concrete_c[1]
-    # Generic moment lines only below here. Another account already has this line today.
+
+    fresh_catalog = [c for c in catalog if not in_window(c)]
     today_blocked = {_norm_move_text(t) for t in (avoid_today_texts or []) if t}
-    eligible = [c for c in cands if not c[2] and fresh(c)]
-    # Prefer a generic line no other account was served lately.
-    for c in eligible:
-        if _norm_move_text(c[0]) not in other_blocked:
-            return c[0], c[1]
-    open_today = [c for c in eligible if _norm_move_text(c[0]) not in today_blocked]
-    if open_today:
-        # Every eligible line was served to someone else lately: take the one seen longest ago.
-        text, key, _ = min(open_today, key=lambda c: other_rank.get(_norm_move_text(c[0]), -1))
+
+    if sky_changed and fresh_catalog:
+        # Prefer a same-moment line no other account was served lately.
+        for c in fresh_catalog:
+            if _norm_move_text(c[0]) not in other_blocked:
+                return c[0], c[1]
+        open_today = [c for c in fresh_catalog if _norm_move_text(c[0]) not in today_blocked]
+        if open_today:
+            # Every fresh line was served to someone else lately: the one seen longest ago.
+            text, key, _ = min(open_today, key=lambda c: other_rank.get(_norm_move_text(c[0]), -1))
+            return text, key
+        # Personal seven-day exclusion wins over a cross-account block.
+        return fresh_catalog[0][0], fresh_catalog[0][1]
+
+    if not sky_changed:
+        # Unchanged sky: an existing moment-catalog line, never yesterday's served
+        # headline and not a line served anywhere in the window, never an invented
+        # sentence. Same-day reloads returned above.
+        open_catalog = [c for c in catalog if not_yesterday(c)]
+        if fresh_catalog:
+            text, key, _ = fresh_catalog[0]
+            return text, key
+        # Exhausted five-line catalog: least-recent same-moment line, still never
+        # yesterday's while another catalog line exists.
+        pool = open_catalog or catalog or cands
+        text, key, _ = min(pool, key=lambda c: served.get(_norm_move_text(c[0]), ""))
         return text, key
-    # Nothing fresh is free today: the line this person saw longest ago (never yesterday's),
-    # skipping lines another account already has today when possible.
+
+    # Sky changed and every same-moment catalog line was already served in the window.
     # Do not use the full candidate pool while another catalog line is not yesterday's.
-    non_yesterday = [c for c in cands if not_yesterday(c)]
-    catalog_open = [c for c in catalog if not_yesterday(c)]
+    open_catalog = [c for c in catalog if not_yesterday(c)]
+    catalog_open = open_catalog
+    non_yesterday = [c for c in catalog if not_yesterday(c)]
     pool = (
-        [c for c in non_yesterday if _norm_move_text(c[0]) not in today_blocked]
-        or non_yesterday
+        [c for c in catalog_open if _norm_move_text(c[0]) not in today_blocked]
         or catalog_open
+        or non_yesterday
         or catalog
         or cands
     )
@@ -693,6 +707,74 @@ def _kit_item_id(kit_item: dict[str, Any]) -> str:
     return f"today-kit:{kit_item.get('kit_supplement_id') or kit_item['name']}"
 
 
+def _kit_avoid_token(kit_item: dict[str, Any]) -> str:
+    return str(kit_item.get("kit_supplement_id") or kit_item.get("name") or "")
+
+
+def _served_kit_days(
+    history: list[dict[str, Any]] | None,
+    day_key: str,
+    *,
+    window_days: int = RECENT_MOVE_WINDOW_DAYS,
+) -> dict[str, str]:
+    """Supplement id (or name) -> most recent earlier novelty day it was served."""
+    try:
+        floor = (date.fromisoformat(day_key) - timedelta(days=window_days)).isoformat()
+    except ValueError:
+        floor = ""
+    out: dict[str, str] = {}
+    for row in history or []:
+        item = str(row.get("item_id") or "")
+        if not item.startswith("today-kit:"):
+            continue
+        day = str(row.get("day") or "")
+        if not day or day >= day_key or (floor and day < floor):
+            continue
+        sid = item.split(":", 1)[1].strip()
+        if sid and day > out.get(sid, ""):
+            out[sid] = day
+    return out
+
+
+def _least_recent_legal_kit(
+    *,
+    moment: Moment,
+    when: WhenSlot,
+    owned_names: list[str],
+    inventory_notes: dict[str, str] | None,
+    energy_label: str,
+    preferred_space: str,
+    focus_centers: list[str] | None,
+    day_key: str,
+    history: list[dict[str, Any]] | None,
+) -> dict[str, Any] | None:
+    """Legal owned item served longest ago. One-item kits may repeat. Never invents a dose."""
+    served = _served_kit_days(history, day_key)
+    hits: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for name in owned_names:
+        hit = pick_kit_for_moment(
+            moment=moment,
+            when=when,
+            owned_names=[name],
+            inventory_notes=inventory_notes,
+            energy_label=energy_label,
+            preferred_space=preferred_space,
+            focus_centers=focus_centers,
+            day_key=day_key,
+        )
+        if not hit:
+            continue
+        token = _kit_avoid_token(hit)
+        if not token or token in seen:
+            continue
+        seen.add(token)
+        hits.append(hit)
+    if not hits:
+        return None
+    return min(hits, key=lambda hit: (served.get(_kit_avoid_token(hit), ""), _kit_avoid_token(hit)))
+
+
 def build_prescription(
     *,
     natal: dict[str, Any] | None,
@@ -798,6 +880,20 @@ def build_prescription(
                 day_key=day_key,
                 avoid_supplement_ids=avoid_supplement_ids,
             )
+        # The legal pool is smaller than the window, or every legal item was already
+        # served: the least-recent legal item. One-item kits may legally repeat.
+        if kit_item is None and pick_pool and avoid_supplement_ids:
+            kit_item = _least_recent_legal_kit(
+                moment=moment,
+                when=when,
+                owned_names=pick_pool,
+                inventory_notes=inventory_notes,
+                energy_label=energy_label,
+                preferred_space=preferred_space,
+                focus_centers=focus,
+                day_key=day_key,
+                history=history,
+            )
         if kit_item is None and has_usual:
             # Do not re-pitch a usual-only cupboard as today's pick.
             kit_usual_applies = True
@@ -894,6 +990,16 @@ def attach_prescription(
         ),
         pinned_kit_item_ids=pinned_kit_item_ids,
     )
+    from .hd_fact import select_hd_fact
+
+    fact = select_hd_fact(
+        day_key=day_key,
+        vs_yesterday=out.get("vs_yesterday"),
+        daily_signal=out.get("daily_signal"),
+        history=history,
+        user_key=user_key,
+    )
+    out["hd_fact_key"] = fact["key"]
     if replace_main_action and rx.get("move_text"):
         out["main_action_text"] = rx["move_text"]
         if rx.get("move_key"):

@@ -764,9 +764,10 @@ assert.equal(
   sha(read("src/components/ChartBodygraph.tsx")),
   "4335e5ebadec15bc26350cef01af2bf727ac88b12ab40e925bc1b991cfbc7475"
 );
+// Pin lifted for completion_counts_for_novelty (midnight–07:00 uniqueness). Sky copy is unchanged.
 assert.equal(
   sha(read("../backend/app/checkin/novelty.py")),
-  "3feaf43e78d43ae2160fb750358f22c9e8cdb5c9c0e1e91ccc9288be5fb79d35"
+  "58dd120278c3349a5a67c6f034c4da166d316a9037d11f738f40852ff98eee90"
 );
 
 const pkg = read("package.json");

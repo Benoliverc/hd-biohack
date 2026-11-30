@@ -22,7 +22,7 @@ const {
   isTodayKitItemId,
 } = await import("../src/lib/earlierWeeksHistory.ts");
 const { parseEveningCloseLabel } = await import("../src/lib/eveningSignatureClose.ts");
-const { DEFAULT_PROTOCOLS_TZ, weekDayKeysInZone } = await import(
+const { DEFAULT_PROTOCOLS_TZ, weekDayKeysInZone, dayHasDoneLifestyleMove, mergeServerCompletions } = await import(
   "../src/lib/protocolCompletions.ts"
 );
 
@@ -154,6 +154,40 @@ assert.ok(
 );
 assert.equal(isLifestyleMoveItemId("today-kit:mag"), false);
 assert.equal(isLifestyleMoveItemId("today-kit:theanine"), false);
+assert.equal(isLifestyleMoveItemId("today-fact:today.fact.0"), false);
+
+const withFact = [
+  ...sample,
+  { item_id: "today-fact:today.skyFact.moon", day: "2026-11-03", kind: "fact", label: "today.skyFact.moon", done: true },
+  { item_id: "today-fact:today.fact.1", day: "2026-11-04", kind: "fact", label: "today.fact.1", done: false },
+  { item_id: "today-kit:offered", day: "2026-11-03", kind: "kit", label: "Offered kit", done: false },
+];
+for (const scope of ["today", "protocols"]) {
+  const rows = filterHistoryRows(withFact, {
+    scope,
+    from: "2026-10-19",
+    to: "2026-11-08",
+  });
+  assert.ok(!rows.some((r) => r.id.startsWith("today-fact:") || r.kind === "fact"), `${scope} ignores fact seeds`);
+  assert.ok(!rows.some((r) => r.id === "today-kit:offered"), `${scope} ignores offered kit seeds`);
+}
+assert.equal(
+  dayHasDoneLifestyleMove({
+    "today-fact:today.fact.0": { done: true, label: "fact", kind: "move" },
+    "today-kit:mag": { done: true, label: "Mag", kind: "kit" },
+  }),
+  false,
+  "Show-up ignores fact and kit seeds",
+);
+const merged = mergeServerCompletions(
+  {},
+  [
+    { item_id: "today-fact:today.fact.0", kind: "fact", label: "fact", done: false },
+    { item_id: "today-move:calm", kind: "move", label: "Walk", done: true },
+  ],
+);
+assert.equal(merged["today-fact:today.fact.0"], undefined, "fact seeds do not enter the checklist map");
+assert.equal(merged["today-move:calm"].done, true);
 
 // Past Moves must accept any today-move:* — not only today's moment id
 assert.ok(todayRows.some((r) => r.id === "today-move:calm"));

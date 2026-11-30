@@ -10,7 +10,7 @@ import {
   type UpcomingSkyPayload,
   type VsYesterdayDelta,
 } from "@/lib/api";
-import { contextualHdFact } from "@/lib/hdFactOfTheDay";
+import { contextualHdFact, hdFactByKey } from "@/lib/hdFactOfTheDay";
 import { STARTER_SUPPLEMENTS, starterSlug } from "@/components/protocols/constants";
 import {
   readKitSetupDismissed,
@@ -1574,11 +1574,15 @@ export default function TodayIndication({
 
       {/* 3. Contextual literacy pulse — below Move + sky, above disclaimer */}
       {(() => {
-        const pulse = contextualHdFact({
+        const fallback = contextualHdFact({
           vsYesterday: vs,
           dailySignal: daily,
           timeZone: preferredTimezone,
         });
+        const fromServer = indication.hd_fact_key
+          ? hdFactByKey(indication.hd_fact_key, fallback.dayKey)
+          : null;
+        const pulse = fromServer ?? fallback;
         return (
           <aside
             className="mb-4 border-t border-border pt-4"

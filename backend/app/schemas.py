@@ -152,6 +152,9 @@ class TodayIndication(BaseModel):
     move_item_id: str | None = None
     kit_placeholder: bool = True
     kit_item: TodayKitItem | None = None
+    # Fact key picked on the server (today.fact.* or today.skyFact.*). Anonymous
+    # clients without this field fall back to the same deterministic picker.
+    hd_fact_key: str | None = None
 
 
 class TransitResponse(BaseModel):
@@ -298,7 +301,7 @@ class ProtocolCompletionIn(BaseModel):
     chart_id: int
     day: date
     item_id: str = Field(..., min_length=1, max_length=128)
-    kind: Literal["move", "baseline", "evening", "kit"] = "move"
+    kind: Literal["move", "baseline", "evening", "kit", "fact"] = "move"
     label: str = Field("", max_length=255)
     done: bool = False
     note: str | None = Field(None, max_length=120)

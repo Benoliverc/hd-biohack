@@ -130,6 +130,34 @@ def hkt_today(tz_name: str | None = None) -> date:
     return novelty_today(tz_name)
 
 
+def completion_counts_for_novelty(
+    day: date,
+    updated_at: datetime | None,
+    novelty_day: date,
+    tz_name: str | None = None,
+) -> bool:
+    """Whether a completion row feeds Today uniqueness for novelty day ``novelty_day``.
+
+    Protocols stamps user taps on the account-timezone calendar (midnight).
+    Uniqueness uses the 07:00 novelty bucket. A row dated after ``novelty_day``
+    is a calendar-ahead tap from the midnight–07:00 gap and does not count.
+    A row dated on ``novelty_day`` but written before 07:00 in the account
+    timezone was tapped during the previous novelty day and must not lock this
+    novelty day's Move, fact, or kit. Earlier days count: those headlines were
+    actually served, including a gap tap that landed on a past calendar date.
+    A missing ``updated_at`` still counts by its stored day (tests and legacy rows).
+    """
+    if day > novelty_day:
+        return False
+    if day < novelty_day:
+        return True
+    if updated_at is None:
+        return True
+    bucket = novelty_bucket_instant(day, tz_name)
+    stamp = updated_at if updated_at.tzinfo is not None else updated_at.replace(tzinfo=timezone.utc)
+    return stamp >= bucket
+
+
 def _act(transit: dict[str, Any] | None, planet: str) -> dict[str, Any] | None:
     transit = transit or {}
     for a in transit.get("activations") or []:

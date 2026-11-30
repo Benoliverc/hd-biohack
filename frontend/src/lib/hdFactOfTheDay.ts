@@ -78,12 +78,14 @@ export const LITERACY_JUMP_BY_FIELD: Record<SkyLiteracyField, string> = {
   newly_defined: "today-sky-details",
 };
 
-function hashDayKey(dayKey: string): number {
-  let h = 0;
-  for (let i = 0; i < dayKey.length; i++) {
-    h = (h * 31 + dayKey.charCodeAt(i)) >>> 0;
-  }
-  return h;
+/** Python date(1970, 1, 1).toordinal(). Added to Unix day counts so both pickers match. */
+const UNIX_EPOCH_ORDINAL = 719163;
+
+/** Days since 0001-01-01, matching Python datetime.date.toordinal(). */
+export function monotonicNoveltyIndex(dayKey: string): number {
+  const [year, month, day] = dayKey.split("-").map(Number);
+  const unixDays = Math.floor(Date.UTC(year, month - 1, day) / 86_400_000);
+  return unixDays + UNIX_EPOCH_ORDINAL;
 }
 
 export function hdFactForDay(now: Date = new Date(), timeZone?: string | null): {
@@ -93,7 +95,7 @@ export function hdFactForDay(now: Date = new Date(), timeZone?: string | null): 
   factKey: MessageKey;
 } {
   const dayKey = noveltyDayKey(timeZone, now);
-  const index = hashDayKey(dayKey) % HD_FACTS_OF_THE_DAY.length;
+  const index = monotonicNoveltyIndex(dayKey) % HD_FACTS_OF_THE_DAY.length;
   return {
     dayKey,
     index,
@@ -116,25 +118,62 @@ export function pickLiteracyField(args: {
   vsYesterday?: readonly VsYesterdayDelta[] | null;
   dailySignal?: DailySignal | null;
 }): SkyLiteracyField | null {
+  const fields = truthfulSkyFields(args);
+  return fields[0] ?? null;
+}
+
+/** Every sky-literacy field that is actually true today, in priority order. */
+export function truthfulSkyFields(args: {
+  vsYesterday?: readonly VsYesterdayDelta[] | null;
+  dailySignal?: DailySignal | null;
+}): SkyLiteracyField[] {
   const vs = args.vsYesterday || [];
+  const found: SkyLiteracyField[] = [];
   for (const field of VS_LITERACY_PRIORITY) {
     if (vs.some((d) => d.field === field && isRealSkyDelta(d))) {
-      return field;
+      found.push(field);
     }
   }
 
   const source = args.dailySignal?.source;
   const key = args.dailySignal?.key || "";
-  if (source === "moon_gate" || source === "moon_line") return "moon";
-  if (source === "sun_gate" || source === "sun_line") return "sun";
-  if (source === "hanging_pressure") return "hanging_pressure";
-  if (source === "conditioning") {
-    if (key.startsWith("newly:")) return "newly_defined";
-    return "bridge";
-  }
-  if (source === "continuity") return "sun";
+  let mapped: SkyLiteracyField | null = null;
+  if (source === "moon_gate" || source === "moon_line") mapped = "moon";
+  else if (source === "sun_gate" || source === "sun_line") mapped = "sun";
+  else if (source === "hanging_pressure") mapped = "hanging_pressure";
+  else if (source === "conditioning") mapped = key.startsWith("newly:") ? "newly_defined" : "bridge";
+  else if (source === "continuity") mapped = "sun";
+  if (mapped && !found.includes(mapped)) found.push(mapped);
+  found.sort(
+    (a, b) => VS_LITERACY_PRIORITY.indexOf(a) - VS_LITERACY_PRIORITY.indexOf(b)
+  );
+  return found;
+}
 
-  return null;
+export function hdFactByKey(factKey: string, dayKey: string): ContextualHdFact | null {
+  const skyField = (Object.keys(SKY_FACT_KEYS) as SkyLiteracyField[]).find(
+    (field) => SKY_FACT_KEYS[field] === factKey
+  );
+  if (skyField) {
+    return {
+      dayKey,
+      fact: SKY_LITERACY_FACTS[skyField],
+      factKey: SKY_FACT_KEYS[skyField],
+      skyKeyed: true,
+      field: skyField,
+      howToReadTargetId: LITERACY_JUMP_BY_FIELD[skyField],
+    };
+  }
+  const index = (HD_FACT_KEYS as readonly string[]).indexOf(factKey);
+  if (index < 0) return null;
+  return {
+    dayKey,
+    fact: HD_FACTS_OF_THE_DAY[index]!,
+    factKey: HD_FACT_KEYS[index]!,
+    skyKeyed: false,
+    field: null,
+    howToReadTargetId: null,
+  };
 }
 
 export type ContextualHdFact = {
@@ -148,38 +187,76 @@ export type ContextualHdFact = {
   howToReadTargetId: string | null;
 };
 
+function skyFact(dayKey: string, field: SkyLiteracyField): ContextualHdFact {
+  return {
+    dayKey,
+    fact: SKY_LITERACY_FACTS[field],
+    factKey: SKY_FACT_KEYS[field],
+    skyKeyed: true,
+    field,
+    howToReadTargetId: LITERACY_JUMP_BY_FIELD[field],
+  };
+}
+
+function bankFact(dayKey: string, offset: number): ContextualHdFact {
+  const index = (monotonicNoveltyIndex(dayKey) + offset) % HD_FACTS_OF_THE_DAY.length;
+  return {
+    dayKey,
+    fact: HD_FACTS_OF_THE_DAY[index]!,
+    factKey: HD_FACT_KEYS[index]!,
+    skyKeyed: false,
+    field: null,
+    howToReadTargetId: null,
+  };
+}
+
 /**
  * Contextual Literacy Pulse: one short educational sentence keyed to today's sky,
- * with fallback to the existing rotating bank so the aside is never empty.
+ * with fallback to the rotating bank so the aside is never empty.
+ *
+ * `servedFactKeys` is oldest-first keys already shown on earlier novelty days.
+ * A key in that window is not reused while another truthful or bank key is free.
+ * `seededFactKey` is today's already-served key and wins on reload.
+ * Anonymous callers omit both and may repeat a truthful sky sentence.
  */
 export function contextualHdFact(args: {
   vsYesterday?: readonly VsYesterdayDelta[] | null;
   dailySignal?: DailySignal | null;
   now?: Date;
   timeZone?: string | null;
+  servedFactKeys?: readonly string[] | null;
+  seededFactKey?: string | null;
 }): ContextualHdFact {
   const dayKey = noveltyDayKey(args.timeZone, args.now ?? new Date());
-  const field = pickLiteracyField({
+  if (args.seededFactKey) {
+    const seeded = hdFactByKey(args.seededFactKey, dayKey);
+    if (seeded) return seeded;
+  }
+  const served = new Set(args.servedFactKeys || []);
+  const truthful = truthfulSkyFields({
     vsYesterday: args.vsYesterday,
     dailySignal: args.dailySignal,
   });
-  if (field) {
-    return {
-      dayKey,
-      fact: SKY_LITERACY_FACTS[field],
-      factKey: SKY_FACT_KEYS[field],
-      skyKeyed: true,
-      field,
-      howToReadTargetId: LITERACY_JUMP_BY_FIELD[field],
-    };
+  for (const field of truthful) {
+    if (!served.has(SKY_FACT_KEYS[field])) return skyFact(dayKey, field);
   }
-  const bank = hdFactForDay(args.now ?? new Date(), args.timeZone);
-  return {
-    dayKey: bank.dayKey,
-    fact: bank.fact,
-    factKey: bank.factKey,
-    skyKeyed: false,
-    field: null,
-    howToReadTargetId: null,
-  };
+  for (let offset = 0; offset < HD_FACT_KEYS.length; offset += 1) {
+    const candidate = bankFact(dayKey, offset);
+    if (!served.has(candidate.factKey)) return candidate;
+  }
+  const valid = [
+    ...truthful.map((field) => SKY_FACT_KEYS[field]),
+    ...HD_FACT_KEYS,
+  ];
+  const oldestFirst = args.servedFactKeys || [];
+  const rank = new Map<string, number>();
+  oldestFirst.forEach((key, index) => {
+    if (!rank.has(key)) rank.set(key, index);
+  });
+  const key = valid.slice().sort((a, b) => {
+    const left = rank.has(a) ? rank.get(a)! : -1;
+    const right = rank.has(b) ? rank.get(b)! : -1;
+    return left - right || a.localeCompare(b);
+  })[0]!;
+  return hdFactByKey(key, dayKey)!;
 }
