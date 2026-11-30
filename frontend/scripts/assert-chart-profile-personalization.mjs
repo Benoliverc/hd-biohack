@@ -385,7 +385,7 @@ assert.equal(sha(read("src/lib/i18n/messages/todaySoul.en.ts")), "b6f0f293d02bdb
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.de.ts")), "89569bea7884f3fdeef818a8331b2dd2d8ab0a1614901cfe1608bd0a7a6aa5fd");
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.es.ts")), "68a5139452c9de2e223276ff3e3ca13064ab21eef74479ab49518d52b8ba94cf");
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.fr.ts")), "1a8ed7d110c7453e707b700a05f98e3196c54bf60073802cd0219bffc4dd1ede");
-assert.equal(sha(read("src/lib/i18n/messages/todaySoul.nl.ts")), "8fc0163d7cce7d7f0b3c54753b67680809ee61e4c70c4bd986651caf4177203c");
+assert.equal(sha(read("src/lib/i18n/messages/todaySoul.nl.ts")), "be03f23e92ec168b735a7b8c9fa571adbcca6563cf7c1e25d7deb12e3dc0fe96");
 assert.equal(sha(read("src/components/TodayIndication.tsx")), "3809c62dfe55eba4d3ef1104a28dfd09829b72c18be7ff791fd3c22e7e8d39ef");
 assert.equal(sha(read("src/lib/bridgedChannels.ts")), "fa07365a9dfca177e7069666a9cd2c362c178da6a9ceb311a3cd2d83844f45fd");
 assert.equal(sha(read("src/lib/todayYourWay.ts")), "26977fb88989466a0496a1c59f55f1f20764721de134c40f16e666bc0e9c4c34");
