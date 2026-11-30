@@ -248,7 +248,11 @@ for (const [key, expected] of Object.entries(EN_LOCKED)) {
 }
 
 // "Planet" is also the German word; every other new string must differ from EN.
-const IDENTICAL_COGNATES = new Set(["de:page.today.gatesPlanet"]);
+const IDENTICAL_COGNATES = new Set([
+  "de:page.today.gatesPlanet",
+  // Sky details stays the English feature name in Dutch.
+  "nl:page.today.skyDetails",
+]);
 
 for (const loc of ["de", "es", "fr", "nl"]) {
   for (const key of NEW_KEYS) {

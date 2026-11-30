@@ -54,7 +54,7 @@ Wanneer je correct antwoordt, hebben werk en relaties meestal meer flow en minde
   },
   "To Respond (then inform)": {
     summary: "Wacht op een ja vanuit je buik, en vertel het daarna de mensen die het raakt voordat je beweegt.",
-    learnMore: `Je wacht nog steeds om te antwoorden voordat je beweegt. Er verschijnt een persoon, een vraag of een kans, en je Sacral antwoordt met een ja, een nee, of een nog-niet. Die check vanuit je buik is dezelfde als die van een Generator — snelheid is geen vrijbrief om vanuit je hoofd te lanceren. Na een echt ja, vertel de mensen die het raakt wat je op het punt staat te doen, of dat je van koers verandert. Informeren is geen toestemming vragen. Het is wrijving verminderen, zodat je snelle, stappen-overslaande energie anderen niet laat rennen.
+    learnMore: `Je wacht nog steeds om te antwoorden voordat je beweegt. Er verschijnt een persoon, een vraag of een kans, en je Sacral antwoordt met een ja, een nee, of een nog-niet. Dat antwoord vanuit je buik is hetzelfde als bij een Generator — snelheid is geen vrijbrief om vanuit je hoofd te lanceren. Na een echt ja, vertel de mensen die het raakt wat je op het punt staat te doen, of dat je van koers verandert. Informeren is geen toestemming vragen. Het is wrijving verminderen, zodat je snelle, stappen-overslaande energie anderen niet laat rennen.
 
 Van dag tot dag is de volgorde: wacht op iets echts, voel het lichaam antwoorden, en zeg de volgende stap voordat je erin verdwijnt. Een korte "Ik ga dit doen en dat laten vallen" voorkomt vaak de weerstand die voelt alsof de wereld op de rem trapt. Als de Sacral stil is, vul de stilte dan niet met een plan alleen omdat je het snel kunt uitvoeren.
 
@@ -124,7 +124,7 @@ Wanneer deze authority wordt geëerd, betekent je woord iets voor jou en voor an
     summary: "Praat het uit — je hoort je richting in je eigen stem.",
     learnMore: `Je authority is self-projected: je hoort je richting door haar uit te spreken. Helderheid leeft in je stem en je identiteit — in jezelf horen praten over de keuze — niet in stille analyse van elke hoek. De juiste luisteraars en de juiste omgeving doen ertoe. Je zoekt er niet naar dat zij voor je beslissen; je zoekt een ruimte waarin je eigen woorden je kunnen laten zien wie je bent in relatie tot de optie.
 
-In de praktijk praat je het uit met mensen die kunnen luisteren zonder meteen te fiksen of je te ronselen. Let op wat je jezelf hoort zeggen, en hoe je toon verandert wanneer je het ene pad beschrijft versus het andere. Een echte richting klinkt vaak alsof je jezelf herkent: de woorden hebben leven. Als je stilvalt, overstemd wordt, of het antwoord gaat opvoeren waarvan je denkt dat zij het willen, verander dan van ruimte en spreek opnieuw.
+In de praktijk praat je het uit met mensen die kunnen luisteren zonder meteen te willen oplossen of je te ronselen. Let op wat je jezelf hoort zeggen, en hoe je toon verandert wanneer je het ene pad beschrijft versus het andere. Een echte richting klinkt vaak alsof je jezelf herkent: de woorden hebben leven. Als je stilvalt, overstemd wordt, of het antwoord gaat opvoeren waarvan je denkt dat zij het willen, verander dan van ruimte en spreek opnieuw.
 
 Wanneer dit werkt, verlaat je het gesprek met meer weten dan toen je binnenkwam, zelfs als de ander je amper adviseerde. Wanneer je alleen in je hoofd besluit, of in een ruimte die vervormt wie je bent, kun je je verdwaald voelen of alsof je met andermans identiteit hebt ingestemd. Geef jezelf stemmen en plekken die je jou laten horen, en volg dan wat je jezelf hoorde zeggen.`,
   },
@@ -210,7 +210,7 @@ export const PROFILE_LINES: Record<number, { name: string; brief: string }> =
   },
   5: {
     name: "Heretic",
-    brief: "Geprojecteerde probleemoplosser — anderen zien praktische oplossingen in je; beheer projecties bewust. Lijn 5 wordt in de rol van fixer gezet: mensen projecteren dat jij het antwoord hebt op de crisis van het moment. Dat kan krachtig zijn wanneer je écht een universele, praktische oplossing hebt — en uitputtend wanneer je elke hoop en elke blaam opneemt. Helderheid over welke problemen van jou zijn om op te lossen (en welke projecties zijn) houdt de Heretic eerlijk en effectief.",
+    brief: "Geprojecteerde probleemoplosser — anderen zien praktische oplossingen in je; beheer projecties bewust. Lijn 5 wordt in de rol van oplosser gezet: mensen projecteren dat jij het antwoord hebt op de crisis van het moment. Dat kan krachtig zijn wanneer je écht een universele, praktische oplossing hebt — en uitputtend wanneer je elke hoop en elke blaam opneemt. Helderheid over welke problemen van jou zijn om op te lossen (en welke projecties zijn) houdt de Heretic eerlijk en effectief.",
   },
   6: {
     name: "Role Model",
@@ -286,7 +286,7 @@ export const CENTER_COPY: Record<CenterKey, { defined: string; open: string; bod
   Root: {
     defined: "Altijd-aan druk om te bewegen op vaste thema’s.",
     open: "Je neemt haast en stress van anderen over — laat die bewust weer los.",
-    bodyHint: "Bijnierdruk, stresschemie, start/stop-drive.",
+    bodyHint: "Bijnierdruk, stresschemie, start/stop-drang.",
   },
 };
 
@@ -306,7 +306,7 @@ export const DEEP_DIVE_DEFINED_CENTER_COPY: Record<CenterKey, string> = {
 export const TYPE_BATTERY: Record<string, string> =
 {
   Generator: "Je bouwt wanneer iets buiten je een ja vanuit je buik aansteekt — en je raakt leeg wanneer je starts vanuit je hoofd forceert. Voldoening is het groene licht; frustratie betekent dat je de verkeerde steen duwt. (Type: Generator)",
-  "Manifesting Generator": "Antwoord, vertel het de mensen, en beweeg dan. Je kunt meerdere sporen tegelijk volgen zodra je buik ja zegt, maar die check overslaan (of vergeten te informeren) schept weerstand. Snelheid ná helderheid, niet ervoor. (Type: Manifesting Generator)",
+  "Manifesting Generator": "Antwoord, vertel het de mensen, en beweeg dan. Je kunt meerdere sporen tegelijk volgen zodra je buik ja zegt, maar dat buikantwoord overslaan (of vergeten te informeren) schept weerstand. Snelheid ná helderheid, niet ervoor. (Type: Manifesting Generator)",
   Manifestor: "Je krijgt aandrang om te beginnen — de vaardigheid is de mensen te vertellen die het raakt, zodat de wereld niet op de rem trapt. Bescherm startvensters; je bent niet gebouwd voor constante beschikbaarheid. Vrede is het groene licht; woede is het waarschuwingslampje. (Type: Manifestor)",
   Projector: "Je bent er om te begeleiden, niet om de hele dag te ploeteren. Herkenning en echte uitnodigingen vullen je; achtervolgen put je uit. Succes is het groene licht; bitterheid betekent dat je te veel hebt gegeven. (Type: Projector)",
   Reflector: "Je proeft de ruimte — mensen en plekken kleuren hoe je je voelt. Grote beslissingen willen ongeveer een maanmaand van proeven. Verrassing en vreugde op de juiste plek; teleurstelling op de verkeerde. (Type: Reflector)",
@@ -330,7 +330,7 @@ export const OPEN_CENTER_WATCH: Record<string, string> =
   Throat: "Je kunt druk voelen om te spreken of op te treden — wacht op de juiste timing.",
   G: "Richting kan meebewegen met de ruimte — verander van plek voordat je een doel forceert.",
   Heart: "Wilskracht kan wisselend voelen — bewijs je waarde niet door te veel toe te zeggen.",
-  Solar_Plexus: "Je versterkt de emoties om je heen — check wat van jou is voordat je besluit.",
+  Solar_Plexus: "Je versterkt de emoties om je heen — voel na wat van jou is voordat je besluit.",
   Sacral: "Je hebt geen gestage werk-motor — rust is strategy, geen falen.",
   Spleen: "Je kunt angstvibes oppikken — pauzeer voordat je gezondheidsschrik-konijnenholen in duikt.",
   Root: "Je versterkt haast — de deadlines van andere mensen zijn niet automatisch de jouwe.",

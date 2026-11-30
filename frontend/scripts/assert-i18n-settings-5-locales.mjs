@@ -130,10 +130,21 @@ const smoke = [
   "page.protocols.h1",
   "protocols.yourKit",
 ];
+// Feature names stay English in Dutch chrome. The smoke still requires a real
+// translation on protocols.yourKit, and pins the English name on the others.
+const englishFeatureSmoke = new Set([
+  "home.outcome.chart.title",
+  "page.today.h1",
+  "page.protocols.h1",
+]);
 for (const key of smoke) {
   const e = valueFor(en, key);
   const n = valueFor(nl, key);
   if (!e || !n) fail(`smoke missing value for ${key}`);
+  if (englishFeatureSmoke.has(key)) {
+    if (e !== n) fail(`nl smoke: ${key} must keep the English feature name (${e})`);
+    continue;
+  }
   if (e === n) fail(`nl smoke: ${key} still equals EN (${e})`);
 }
 

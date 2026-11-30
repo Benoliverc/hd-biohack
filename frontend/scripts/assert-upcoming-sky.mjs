@@ -67,7 +67,7 @@ const UPCOMING_PINS = {
     sunThemeHoldsThrough: "Le th\u00e8me du Soleil tient jusqu\u2019\u00e0 {weekday}.",
   },
   nl: {
-    toggle: "Komende 7 dagen",
+    toggle: "Next 7 days",
     empty: "Geen hemelveranderingen in de komende 7 dagen.",
     error: "Kon de komende 7 dagen niet laden.",
     sunThemeTurns: "{weekday}: het Zon-thema keert.",

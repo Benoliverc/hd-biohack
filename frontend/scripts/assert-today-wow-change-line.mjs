@@ -235,7 +235,16 @@ const STRUCTURAL_TEMPLATES = new Set([
   "today.termCaption.gate",
 ]);
 // Feature name stays English in NL. Do not fail the English-copy check on this key only.
-const ENGLISH_FEATURE_NAME = new Set(["today.term.gate"]);
+const ENGLISH_FEATURE_NAME = new Set([
+  "today.term.gate",
+  // Native Dutch pass: these chrome labels stay the English feature name.
+  "today.alsoToday",
+  "today.comingUp",
+  "today.literacy.howToReadTitle",
+  "today.literacy.skyDetails.title",
+  "today.literacy.skyDetails.jump",
+  "today.skyStory",
+]);
 
 for (const loc of ["de", "es", "fr", "nl"]) {
   for (const key of NEW_KEYS) {

@@ -127,7 +127,7 @@ assert.doesNotMatch(read("src/components/ChartTypeBox.tsx"), /animate\(|prefers-
 const FROZEN = {
   "src/lib/hdCopy.ts": "1847e2fa09fba1cb93667ff34dbaed6cc7ace272da009dd2124509f6d5ead605",
   "src/lib/essays/hdCopy.es.ts": "895abfa6bb5270c546b8a96778e80eebb60c9215b8961a9a40eebfd3709451b6",
-  "src/lib/essays/hdCopy.nl.ts": "8945ca1f3b043cbce4214e9ef0c4dae7be801f2b1a14450171ee3500b5ed0413",
+  "src/lib/essays/hdCopy.nl.ts": "c0138885da6a987f3388e885fdf7e96b4526bcafcf0d62e5fff858e792b323fa",
   "src/lib/essays/strategySummaryOverlay.ts": "9e00df4d78a5c5db6ea972e8a312ada9da5a70c35cdd936c9a802317180ab7ca",
   "src/components/ChartSummaryLearnMore.tsx": "c959f936cc72e5528e56d5fb70c1cf983da1ecb9d53f21e85de4e416c90533af",
   "src/components/BodyGraph.tsx": "8f9380005b90a2b6e34190650a599c248d79e84e13c99e15ea9086d5b3dd2da8",

@@ -192,7 +192,7 @@ const CATALOG = {
   },
   "chart.deepDive.gateLine": {
     en: "Gate \u00b7 line",
-    nl: "Poort \u00b7 lijn",
+    nl: "Gate \u00b7 Line",
   },
   "chart.deepDive.lon": {
     en: "Degree",

@@ -26,13 +26,13 @@ const DATA = {
     },
     "nl": {
       "page.chart.h1.other": "Chart — de energiekaart van {name}",
-      "chart.literacy.howToReadTitle.other": "Hoe de Chart van {name} te lezen",
-      "chart.literacy.definedOpen.body.other": "Gekleurde vormen zijn Gedefinieerd — bij {name} altijd aan. Bleke vormen zijn Open — daar neemt {name} de ruimte op en kan moe worden als deze persoon te lang ingeplugd blijft.",
-      "chart.literacy.channelsHanging.body.other": "Een kanaal is een volle draad: beide einden van een pad tussen twee centra branden, dus dat thema loopt betrouwbaar in {name}. Een hangende poort betekent dat {name} één eind van een draad vasthoudt. Bepaalde mensen (of bepaalde dagen) kunnen magnetisch aanvoelen omdat zij het andere eind meebrengen.",
+      "chart.literacy.howToReadTitle.other": "How to read {name}’s Chart",
+      "chart.literacy.definedOpen.body.other": "Gekleurde vormen zijn Defined — bij {name} altijd aan. Bleke vormen zijn Open — daar neemt {name} de ruimte op en kan moe worden als deze persoon te lang in andermans veld blijft.",
+      "chart.literacy.channelsHanging.body.other": "Een kanaal is een volle draad: beide einden van een pad tussen twee centra branden, dus dat thema loopt betrouwbaar in {name}. Een hanging gate betekent dat {name} één eind van een draad vasthoudt. Bepaalde mensen (of bepaalde dagen) kunnen magnetisch aanvoelen omdat zij het andere eind meebrengen.",
       "chart.literacy.legend.body.other": "De legenda onder de Bodygraph van {name} splitst hoe elke activatie verschijnt. Donkerder chips zijn Conscious — wat de geest opmerkt en kan benoemen (Personality). Warmere chips zijn Somatic — wat het lichaam weet vóór woorden (Design). Een omringd of dubbel merkteken betekent Integrated: beide verhalen verlichten dezelfde plek. Je hoeft geen jargon te stampen; match gewoon de kleuren met de legenda.",
       "chart.literacy.typeStrategy.body.other": "Deze drie zijn de operationele lus van {name}. Type is het soort energiomotor dat {name} draait (hoe {name} door een dag beweegt). Strategy is de lage-wrijvingmanier waarop het leven {name} meestal uitnodigt — die volgen betekent meestal minder duwen en weerstand. Authority is het ja van het lichaam van {name}: het stille signaal dat een keuze klopt voor {name}, voordat de geest voor- en nadelen stapelt. Snapshot zet alle drie op één plek.",
       "chart.literacy.centersWatch.body.other": "Open centra zijn waar andere mensen en plekken de baseline van {name} het eerst uit het midden kunnen trekken. Snapshot somt de belangrijkste voor {name} op, zodat de trek vroeg zichtbaar is in plaats van later tegen symptomen te vechten. Behandel ze als vroegtijdige waarschuwingsmeters, niet als gebreken.",
-      "chart.literacy.deepDive.body.other": "Als de samenvatting niet volstaat, opent Deep dive dezelfde kaart fijner: Core, Centers, Channels en Planets. Dezelfde taal als hierboven — alleen de exacte poorten en lijnen onder de Snapshot van {name}. Open het als je nieuwsgierig bent; sla het over als je alleen de kop nodig hebt."
+      "chart.literacy.deepDive.body.other": "Als de samenvatting niet volstaat, opent Deep dive dezelfde kaart fijner: Core, Centers, Channels en Planets. Dezelfde taal als hierboven — alleen de exacte gates en lines onder de Snapshot van {name}. Open het als je nieuwsgierig bent; sla het over als je alleen de kop nodig hebt."
     }
   },
   "OPENINGS": {
@@ -73,13 +73,13 @@ const DATA = {
     },
     "nl": {
       "page.chart.h1": "Chart — jouw energiekaart",
-      "chart.literacy.howToReadTitle": "Hoe je Chart te lezen",
-      "chart.literacy.definedOpen.body": "Gekleurde vormen zijn Gedefinieerd — bij jou altijd aan. Bleke vormen zijn Open — daar neem je de ruimte op en je kunt moe worden als je te lang ingeplugd blijft.",
-      "chart.literacy.channelsHanging.body": "Een kanaal is een volle draad: beide einden van een pad tussen twee centra branden, dus dat thema loopt betrouwbaar in jou. Een hangende poort betekent dat jij één eind van een draad vasthoudt. Bepaalde mensen (of bepaalde dagen) kunnen magnetisch aanvoelen omdat zij het andere eind meebrengen.",
+      "chart.literacy.howToReadTitle": "How to read your Chart",
+      "chart.literacy.definedOpen.body": "Gekleurde vormen zijn Defined — bij jou altijd aan. Bleke vormen zijn Open — daar neem je de ruimte op en je kunt moe worden als je te lang in andermans veld blijft.",
+      "chart.literacy.channelsHanging.body": "Een kanaal is een volle draad: beide einden van een pad tussen twee centra branden, dus dat thema loopt betrouwbaar in jou. Een hanging gate betekent dat jij één eind van een draad vasthoudt. Bepaalde mensen (of bepaalde dagen) kunnen magnetisch aanvoelen omdat zij het andere eind meebrengen.",
       "chart.literacy.legend.body": "De legenda onder je Bodygraph splitst hoe elke activatie verschijnt. Donkerder chips zijn Conscious — wat je geest opmerkt en kan benoemen (Personality). Warmere chips zijn Somatic — wat je lichaam weet vóór woorden (Design). Een omringd of dubbel merkteken betekent Integrated: beide verhalen verlichten dezelfde plek. Je hoeft geen jargon te stampen; match gewoon de kleuren met de legenda.",
       "chart.literacy.typeStrategy.body": "Deze drie zijn je operationele lus. Type is het soort energiomotor dat je draait (hoe je door een dag beweegt). Strategy is de lage-wrijvingmanier waarop het leven je meestal uitnodigt — die volgen betekent meestal minder duwen en weerstand. Authority is het ja van je lichaam: het stille signaal dat een keuze klopt voor jou, voordat de geest voor- en nadelen stapelt. Snapshot zet alle drie op één plek.",
       "chart.literacy.centersWatch.body": "Open centra zijn waar andere mensen en plekken je baseline het eerst uit het midden kunnen trekken. Snapshot somt de belangrijkste voor jou op, zodat je de trek vroeg merkt in plaats van later tegen symptomen te vechten. Behandel ze als vroegtijdige waarschuwingsmeters, niet als gebreken.",
-      "chart.literacy.deepDive.body": "Als de samenvatting niet volstaat, opent Deep dive dezelfde kaart fijner: Core, Centers, Channels en Planets. Dezelfde taal als hierboven — alleen de exacte poorten en lijnen onder je Snapshot. Open het als je nieuwsgierig bent; sla het over als je alleen de kop nodig hebt.",
+      "chart.literacy.deepDive.body": "Als de samenvatting niet volstaat, opent Deep dive dezelfde kaart fijner: Core, Centers, Channels en Planets. Dezelfde taal als hierboven — alleen de exacte gates en lines onder je Snapshot. Open het als je nieuwsgierig bent; sla het over als je alleen de kop nodig hebt.",
       "chart.deepDive.otherPersonNote": "Je leest de chart van {name}. Waar hier “je” staat, wordt {name} bedoeld."
     }
   }
@@ -222,7 +222,7 @@ assert.equal(
 );
 assert.equal(
   sha(read("src/lib/essays/hdCopy.nl.ts")),
-  "8945ca1f3b043cbce4214e9ef0c4dae7be801f2b1a14450171ee3500b5ed0413",
+  "c0138885da6a987f3388e885fdf7e96b4526bcafcf0d62e5fff858e792b323fa",
   "self NL hdCopy bundle untouched",
 );
 assert.ok(

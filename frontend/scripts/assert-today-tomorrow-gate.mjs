@@ -27,8 +27,8 @@ const OLD = {
     sun_theme_holds: "Tomorrow: Sun theme holds",
   },
   nl: {
-    moon_leaves: "Morgen: de Maan verlaat deze poort",
-    moon_holds: "Morgen: de Maan blijft in deze poort",
+    moon_leaves: "Morgen: de Maan verlaat deze Gate",
+    moon_holds: "Morgen: de Maan blijft in deze Gate",
     sun_theme_leaves: "Morgen: het Zon-thema draait",
     sun_theme_holds: "Morgen: het Zon-thema blijft",
   },
@@ -42,10 +42,10 @@ const NAMED = {
     sun_theme_holds: "Tomorrow the Sun theme stays in Gate 11",
   },
   nl: {
-    moon_leaves: "Morgen trekt de Maan naar poort 9",
-    moon_holds: "Morgen blijft de Maan in poort 41",
-    sun_theme_leaves: "Morgen draait het Zon-thema naar poort 11",
-    sun_theme_holds: "Morgen blijft het Zon-thema in poort 11",
+    moon_leaves: "Morgen trekt de Maan naar Gate 9",
+    moon_holds: "Morgen blijft de Maan in Gate 41",
+    sun_theme_leaves: "Morgen draait het Zon-thema naar Gate 11",
+    sun_theme_holds: "Morgen blijft het Zon-thema in Gate 11",
   },
 };
 
@@ -158,10 +158,10 @@ assert.equal(
 );
 
 const NEW_KEYS = [
-  ["today.tomorrow.moonMovesTo", "Tomorrow the Moon moves into Gate {gate}", "Morgen trekt de Maan naar poort {gate}"],
-  ["today.tomorrow.moonStaysIn", "Tomorrow the Moon stays in Gate {gate}", "Morgen blijft de Maan in poort {gate}"],
-  ["today.tomorrow.sunMovesTo", "Tomorrow the Sun theme turns to Gate {gate}", "Morgen draait het Zon-thema naar poort {gate}"],
-  ["today.tomorrow.sunStaysIn", "Tomorrow the Sun theme stays in Gate {gate}", "Morgen blijft het Zon-thema in poort {gate}"],
+  ["today.tomorrow.moonMovesTo", "Tomorrow the Moon moves into Gate {gate}", "Morgen trekt de Maan naar Gate {gate}"],
+  ["today.tomorrow.moonStaysIn", "Tomorrow the Moon stays in Gate {gate}", "Morgen blijft de Maan in Gate {gate}"],
+  ["today.tomorrow.sunMovesTo", "Tomorrow the Sun theme turns to Gate {gate}", "Morgen draait het Zon-thema naar Gate {gate}"],
+  ["today.tomorrow.sunStaysIn", "Tomorrow the Sun theme stays in Gate {gate}", "Morgen blijft het Zon-thema in Gate {gate}"],
 ];
 
 const enSoul = read("src/lib/i18n/messages/todaySoul.en.ts");
@@ -174,7 +174,8 @@ for (const [key, en, nl] of NEW_KEYS) {
   assert.ok(enSoul.includes(`"${key}": "${en}"`), `en catalog has ${key}`);
   assert.equal(nl.includes(" u "), false, `${key} has no formal u`);
   assert.equal(nl.includes(" uw "), false, `${key} has no formal uw`);
-  assert.equal(nl.includes("Gate"), false, `${key} does not say Gate`);
+  assert.equal(nl.includes("Gate"), true, `${key} says Gate`);
+  assert.equal(/poort/i.test(nl), false, `${key} does not say poort`);
   assert.notEqual(nl, en, `${key} NL is not the EN string`);
   assert.equal(en.endsWith("."), false, `${key} EN has no trailing stop`);
   assert.equal(nl.endsWith("."), false, `${key} NL has no trailing stop`);

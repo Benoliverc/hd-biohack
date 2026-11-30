@@ -215,6 +215,7 @@ const FEATURE_NAME_KEYS = new Set([
   "protocols.literacy.todaysMove.title",
   "protocols.literacy.todaysMove.jump",
   "home.cta.protocolsPro",
+  "page.protocols.natalBaseline",
 ]);
 
 for (const loc of ["de", "es", "fr", "nl"]) {

@@ -100,7 +100,7 @@ Let op waar De Alpha al werkt zonder kracht, en waar je het duwt voor goedkeurin
   "9-52": `Concentratie is het vermogen om onder druk stil te zitten en te focussen tot het werk klaar is.
 
 Wat het is
-Concentratie is gerichte aandacht onder druk — het vermogen om stil te zitten en in detail te graven. Wanneer het gedefinieerd is, kun je sacrale energie op één ding zetten met root-drive erachter: diep werk, fijn detail, tot de bodem gaan. Verspreid multitasken vecht tegen dit kanaal; beschermde focusvensters laten het schijnen.
+Concentratie is gerichte aandacht onder druk — het vermogen om stil te zitten en in detail te graven. Wanneer het gedefinieerd is, kun je sacrale energie op één ding zetten met drang vanuit de Root erachter: diep werk, fijn detail, tot de bodem gaan. Alles tegelijk doen vecht tegen dit kanaal; beschermde werkblokken laten het schijnen.
 
 Hoe het zich kan laten zien
 Met Concentratie gedefinieerd loopt dit thema als een gestage basislijn, niet als een stemming die komt en gaat. Jij en de mensen om je heen blijven dit thema tegenkomen — soms als een gave waarvan je vergeet dat je die geeft, soms als een druk waarvan je vergeet dat je die draagt.
@@ -223,10 +223,10 @@ Gezonde expressie behandelt Acceptatie als een betrouwbaar vermogen om te richte
 In de praktijk
 Let op waar Acceptatie al werkt zonder kracht, en waar je het duwt voor goedkeuring of controle. Benoem het thema in gewone taal tegenover samenwerkers, zodat ze je consistentie niet meer persoonlijk opnemen. Keer terug naar het ja van het lichaam voordat je het volume van het kanaal opvoert.`,
 
-  "18-58": `Oordeel is de drive om te corrigeren en te verbeteren — vreugde door dingen beter te maken, niet door ze af te breken.
+  "18-58": `Oordeel is de drang om te corrigeren en te verbeteren — vreugde door dingen beter te maken, niet door ze af te breken.
 
 Wat het is
-Oordeel is de drive om te corrigeren en te verbeteren — vreugde door dingen beter te maken. Wanneer het gedefinieerd is, voel je gestage druk om te herstellen wat onvolmaakt is, van systemen tot standaarden. Gericht op dienst en vitale vreugde, tilt het op; gericht als chronisch foutzoeken naar jezelf of anderen, wordt het hard oordeel zonder liefde.
+Oordeel is de drang om te corrigeren en te verbeteren — vreugde door dingen beter te maken. Wanneer het gedefinieerd is, voel je gestage druk om te herstellen wat onvolmaakt is, van systemen tot standaarden. Gericht op dienst en vitale vreugde, tilt het op; gericht als chronisch foutzoeken naar jezelf of anderen, wordt het hard oordeel zonder liefde.
 
 Hoe het zich kan laten zien
 Met Oordeel gedefinieerd loopt dit thema als een gestage basislijn, niet als een stemming die komt en gaat. Jij en de mensen om je heen blijven dit thema tegenkomen — soms als een gave waarvan je vergeet dat je die geeft, soms als een druk waarvan je vergeet dat je die draagt.
@@ -352,7 +352,7 @@ Let op waar Overgave al werkt zonder kracht, en waar je het duwt voor goedkeurin
   "27-50": `Behoud is zorgenergie — voeding en waarden die beschermen wat ertoe doet.
 
 Wat het is
-Behoud is zorgenergie — voeding en waarden die beschermen wat ertoe doet. Wanneer het gedefinieerd is, heb je een gestage drive om te voeden, te bewaken en standaarden hoog te houden voor wie onder jouw hoede is (mensen, projecten, principes). Martelaarschap is de schaduw; duurzame zorg met heldere waarden is het design.
+Behoud is zorgenergie — voeding en waarden die beschermen wat ertoe doet. Wanneer het gedefinieerd is, heb je een gestage drang om te voeden, te bewaken en standaarden hoog te houden voor wie onder jouw hoede is (mensen, projecten, principes). Martelaarschap is de schaduw; duurzame zorg met heldere waarden is het design.
 
 Hoe het zich kan laten zien
 Met Behoud gedefinieerd loopt dit thema als een gestage basislijn, niet als een stemming die komt en gaat. Jij en de mensen om je heen blijven dit thema tegenkomen — soms als een gave waarvan je vergeet dat je die geeft, soms als een druk waarvan je vergeet dat je die draagt.
@@ -405,10 +405,10 @@ Gezonde expressie behandelt Herkenning als een betrouwbaar vermogen om te richte
 In de praktijk
 Let op waar Herkenning al werkt zonder kracht, en waar je het duwt voor goedkeuring of controle. Benoem het thema in gewone taal tegenover samenwerkers, zodat ze je consistentie niet meer persoonlijk opnemen. Keer terug naar het ja van het lichaam voordat je het volume van het kanaal opvoert.`,
 
-  "32-54": `Transformatie is ambitie geleid door instinct — de drive om te stijgen zonder de timing van je lichaam los te laten.
+  "32-54": `Transformatie is ambitie geleid door instinct — de drang om te stijgen zonder de timing van je lichaam los te laten.
 
 Wat het is
-Transformatie is ambitie geleid door instinct — de drive om te stijgen zonder los te laten wat blijft. Wanneer het gedefinieerd is, voel je druk om je materiële of sociale positie te transformeren, getemperd door splenic weten over wat standhoudt. Klimmen zonder instinct wordt bros streven; instinct zonder drive laat potentieel stilvallen.
+Transformatie is ambitie geleid door instinct — de drang om te stijgen zonder los te laten wat blijft. Wanneer het gedefinieerd is, voel je druk om je materiële of sociale positie te transformeren, getemperd door splenic weten over wat standhoudt. Klimmen zonder instinct wordt bros streven; instinct zonder drang laat potentieel stilvallen.
 
 Hoe het zich kan laten zien
 Met Transformatie gedefinieerd loopt dit thema als een gestage basislijn, niet als een stemming die komt en gaat. Jij en de mensen om je heen blijven dit thema tegenkomen — soms als een gave waarvan je vergeet dat je die geeft, soms als een druk waarvan je vergeet dat je die draagt.

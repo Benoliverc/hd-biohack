@@ -167,35 +167,35 @@ for (const loc of ["de", "es", "fr", "nl"]) {
 }
 
 const ITEM1 = {
-  "chart.people.youLabel": { en: "You", de: "Du", es: "Tú", fr: "Toi", nl: "Jij" },
-  "soul.chrome.youLabel": { en: "You", de: "Du", es: "Tú", fr: "Toi", nl: "Jij" },
+  "chart.people.youLabel": { en: "You", de: "Du", es: "Tú", fr: "Toi", nl: "You" },
+  "soul.chrome.youLabel": { en: "You", de: "Du", es: "Tú", fr: "Toi", nl: "You" },
   "soul.partner.youAnd": {
     en: "You & {name}",
     de: "Du & {name}",
     es: "Tú y {name}",
     fr: "Toi & {name}",
-    nl: "Jij & {name}",
+    nl: "You & {name}",
   },
   "soul.chrome.youToPerson": {
     en: "You → Person",
     de: "Du → Person",
     es: "Tú → Persona",
     fr: "Toi → Personne",
-    nl: "Jij → Persoon",
+    nl: "You → Persoon",
   },
   "soul.chrome.personToYou": {
     en: "Person → You",
     de: "Person → Du",
     es: "Persona → Tú",
     fr: "Personne → Toi",
-    nl: "Persoon → Jij",
+    nl: "Persoon → You",
   },
   "soul.chrome.youPersonStatus": {
     en: "You: {self} · Person: {friend}",
     de: "Du: {self} · Person: {friend}",
     es: "Tú: {self} · Persona: {friend}",
     fr: "Toi : {self} · Personne : {friend}",
-    nl: "Jij: {self} · Persoon: {friend}",
+    nl: "You: {self} · Persoon: {friend}",
   },
   "chart.people.peopleLabel": {
     en: "People",
@@ -204,34 +204,34 @@ const ITEM1 = {
     fr: "Personnes",
     nl: "Mensen",
   },
-  "chart.people.meLabel": { en: "Me", de: "Ich", es: "Yo", fr: "Moi", nl: "Ik" },
+  "chart.people.meLabel": { en: "Me", de: "Ich", es: "Yo", fr: "Moi", nl: "Me" },
   "chart.deepDive.title": {
     en: "Deep dive",
     de: "Vertiefung",
     es: "A fondo",
     fr: "Plongée",
-    nl: "Verdieping",
+    nl: "Deep dive",
   },
   "chart.people.deepDive": {
     en: "Deep dive",
     de: "Vertiefung",
     es: "A fondo",
     fr: "Plongée",
-    nl: "Verdieping",
+    nl: "Deep dive",
   },
   "chart.literacy.deepDive.title": {
     en: "Deep dive",
     de: "Vertiefung",
     es: "A fondo",
     fr: "Plongée",
-    nl: "Verdieping",
+    nl: "Deep dive",
   },
   "chart.literacy.deepDive.jump": {
     en: "Deep dive",
     de: "Vertiefung",
     es: "A fondo",
     fr: "Plongée",
-    nl: "Verdieping",
+    nl: "Deep dive",
   },
   "chart.people.bodygraph": {
     en: "Bodygraph",
@@ -259,21 +259,21 @@ const ITEM1 = {
     de: "Leitfaden",
     es: "Guía",
     fr: "Guide",
-    nl: "Draaiboek",
+    nl: "Playbook",
   },
   "soul.chrome.channelsTitle": {
     en: "Channels",
     de: "Kanäle",
     es: "Canales",
     fr: "Canaux",
-    nl: "Kanalen",
+    nl: "Channels",
   },
   "chart.deepDive.defined": {
     en: "Defined",
     de: "Definiert",
     es: "Definido",
     fr: "Défini",
-    nl: "Gedefinieerd",
+    nl: "Defined",
   },
   "chart.deepDive.open": {
     en: "Open",
@@ -287,21 +287,21 @@ const ITEM1 = {
     de: "Hängetore",
     es: "Puertas colgantes",
     fr: "Portes en suspens",
-    nl: "Hangende poorten",
+    nl: "Hangende Gates",
   },
   "chart.deepDive.gateHeld": {
     en: "Gate {gate}",
     de: "Tor {gate}",
     es: "Puerta {gate}",
     fr: "Porte {gate}",
-    nl: "Poort {gate}",
+    nl: "Gate {gate}",
   },
   "chart.deepDive.gateLine": {
     en: "Gate · line",
     de: "Tor.Linie",
     es: "Puerta.Línea",
     fr: "Porte.Ligne",
-    nl: "Poort · lijn",
+    nl: "Gate · Line",
   },
   "chart.deepDive.lon": {
     en: "Degree",
@@ -315,14 +315,14 @@ const ITEM1 = {
     de: "{n} Tore",
     es: "{n} puertas",
     fr: "{n} portes",
-    nl: "{n} poorten",
+    nl: "{n} gates",
   },
   "chart.literacy.typeStrategy.jump": {
     en: "Snapshot",
     de: "Überblick",
     es: "Instantánea",
     fr: "Aperçu",
-    nl: "Overzicht",
+    nl: "Snapshot",
   },
   "soul.literacy.signature.jump": {
     en: "Signature",
@@ -357,14 +357,14 @@ const ITEM1 = {
     de: "Zentren {from} → {to}",
     es: "Centros {from} → {to}",
     fr: "Centres {from} → {to}",
-    nl: "Centra {from} → {to}",
+    nl: "Centers {from} → {to}",
   },
   "chart.people.snapShort": {
     en: "Snap",
     de: "Blick",
     es: "Vista",
     fr: "Aperçu",
-    nl: "Blik",
+    nl: "Snap",
   },
   "nav.home": { en: "Home", de: "Start", es: "Inicio", fr: "Accueil", nl: "Start" },
   "home.cta.protocolsPro": {
@@ -372,7 +372,7 @@ const ITEM1 = {
     de: "Protokolle (Pro)",
     es: "Protocolos (Pro)",
     fr: "Protocoles (Pro)",
-    nl: "Protocollen (Pro)",
+    nl: "Protocols (Pro)",
   },
   "chart.deepDive.tabCore": {
     en: "Core",
@@ -425,15 +425,15 @@ for (const loc of ["de", "es", "fr", "nl"]) {
 mustEqual("de", "nav.today", "Heute");
 mustEqual("es", "nav.today", "Hoy");
 mustEqual("fr", "nav.today", "Aujourd'hui");
-mustEqual("nl", "nav.today", "Vandaag");
+mustEqual("nl", "nav.today", "Today");
 mustEqual("de", "nav.protocols", "Protokolle");
 mustEqual("es", "nav.protocols", "Protocolos");
 mustEqual("fr", "nav.protocols", "Protocoles");
-mustEqual("nl", "nav.protocols", "Protocollen");
+mustEqual("nl", "nav.protocols", "Protocols");
 mustEqual("de", "nav.howToRead", "So liest du das");
 mustEqual("es", "nav.howToRead", "Cómo leerlo");
 mustEqual("fr", "nav.howToRead", "Comment lire");
-mustEqual("nl", "nav.howToRead", "Hoe te lezen");
+mustEqual("nl", "nav.howToRead", "How to read");
 
 // Channels title matches Deep Dive tab
 for (const loc of locales) {
@@ -510,6 +510,10 @@ const CHROME_COGNATES = new Set([
   "nl:chart.deepDive.open",
   "nl:chart.status.open",
   "nl:chart.bodygraph.openCenter",
+  // Defined and Gate stay English in Dutch chrome.
+  "nl:chart.bodygraph.definedCenter",
+  "nl:chart.bodygraph.gateTitle",
+  "nl:chart.bodygraph.gateTitleNoCenter",
 ]);
 
 for (const key of NEW_CHROME) {
