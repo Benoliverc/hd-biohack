@@ -39,6 +39,7 @@ export function formatVsHangingKey(raw: string): string {
 export type VsField =
   | "moon"
   | "sun"
+  | "earth"
   | "hanging_pressure"
   | "bridge"
   | "newly_defined"
@@ -58,6 +59,7 @@ export function formatVsYesterdayValue(field: VsField, raw: string): string {
 export const VS_SKY_FIELDS = new Set([
   "moon",
   "sun",
+  "earth",
   "hanging_pressure",
   "bridge",
   "newly_defined",

@@ -104,7 +104,28 @@ export type ChangeLineLead = {
   text: string;
   quiet: boolean;
   source: string;
+  /** True when the sentence already names today's gate and line. */
+  namesGateAndLine?: boolean;
 };
+
+function planetChangeLine(
+  t: TFn,
+  daily: DailySignal,
+  key: MessageKey,
+  source: string
+): ChangeLineLead {
+  const gate = typeof daily.gate === "number" ? daily.gate : null;
+  const line = typeof daily.line === "number" ? daily.line : null;
+  return {
+    text: t(key, {
+      gate: gate != null ? gate : "?",
+      line: line != null ? line : "?",
+    }),
+    quiet: false,
+    source,
+    namesGateAndLine: gate != null && line != null,
+  };
+}
 
 export function changeLineLead(
   indication: TodayIndicationPayload,
@@ -122,10 +143,10 @@ export function changeLineLead(
     const n = daily.continuity_day ?? 1;
     return { text: t("today.changeLine.continuity", { n }), quiet: true, source };
   }
-  if (source === "moon_gate") return { text: t("today.changeLine.moonGate"), quiet: false, source };
-  if (source === "moon_line") return { text: t("today.changeLine.moonLine"), quiet: false, source };
-  if (source === "sun_line") return { text: t("today.changeLine.sunLine"), quiet: false, source };
-  if (source === "sun_gate") return { text: t("today.changeLine.sunGate"), quiet: false, source };
+  if (source === "moon_gate") return planetChangeLine(t, daily, "today.changeLine.moonGate", source);
+  if (source === "moon_line") return planetChangeLine(t, daily, "today.changeLine.moonLine", source);
+  if (source === "sun_line") return planetChangeLine(t, daily, "today.changeLine.sunLine", source);
+  if (source === "sun_gate") return planetChangeLine(t, daily, "today.changeLine.sunGate", source);
   if (source === "hanging_pressure") {
     const on = daily.phase !== "clear";
     return {

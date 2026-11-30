@@ -144,6 +144,7 @@ const EN_NL_ONLY = new Set([
   "today.comingUp",
   "today.skyStory.bridgeNamed",
   "today.skyStory.tempCentersOne",
+  "today.skyStory.sunNewLine",
 ]);
 assert.ok(NEW_KEYS.length >= 64 + 10, `expected a full soul key set, got ${NEW_KEYS.length}`);
 for (let g = 1; g <= 64; g++) {
@@ -163,10 +164,10 @@ for (const key of [
 const EN_LOCKED = {
   "today.changeLine.firstFilled": "Day 1 of this chapter.",
   "today.changeLine.continuity": "Same Sun chapter, day {n}.",
-  "today.changeLine.moonGate": "The Moon moved on.",
-  "today.changeLine.moonLine": "The Moon is still in this theme, with a new shade.",
-  "today.changeLine.sunLine": "The week's theme shifts a little.",
-  "today.changeLine.sunGate": "A new weekly theme starts.",
+  "today.changeLine.moonGate": "The Moon moved to Gate {gate} · line {line}.",
+  "today.changeLine.moonLine": "The Moon is still Gate {gate}, now line {line}.",
+  "today.changeLine.sunLine": "The Sun is still Gate {gate}, now line {line}.",
+  "today.changeLine.sunGate": "The Sun turned to Gate {gate} · line {line}.",
   "today.changeLine.hangingOn": "Pressure on an open place — notice it, don't force a close.",
   "today.changeLine.hangingClear": "Yesterday's pressure has lifted.",
   "today.changeLine.conditioningOn": "A borrowed current is on today.",
@@ -183,6 +184,49 @@ for (const [name, src] of Object.entries(catalogs)) {
 for (const [key, expected] of Object.entries(EN_LOCKED)) {
   assert.equal(valueOf(catalogs.en, key), expected, `EN locked lead for ${key}`);
 }
+assert.notEqual(valueOf(catalogs.en, "today.changeLine.moonGate"), "The Moon moved on.");
+assert.equal(
+  valueOf(catalogs.nl, "today.changeLine.moonGate"),
+  "De Maan is naar Gate {gate} · lijn {line} getrokken."
+);
+assert.match(todayInd, /namesGateAndLine \? "" : termSecondCaption/);
+
+const { changeLineLead } = await import("../src/lib/todayCopy.ts");
+const { translate } = await import("../src/lib/i18n/I18nProvider.tsx");
+
+function changeLead(locale, source, gate, line) {
+  return changeLineLead(
+    {
+      main_action_text: "Rest first.",
+      has_previous_indication: true,
+      daily_signal: {
+        key: `${source}:${gate}.${line}`,
+        headline: "",
+        body: "",
+        source,
+        gate,
+        line,
+        planet: source.startsWith("sun") ? "Sun" : "Moon",
+      },
+    },
+    (key, vars) => translate(locale, key, vars)
+  );
+}
+
+const moonToday = changeLead("en", "moon_gate", 4, 3);
+const moonOther = changeLead("en", "moon_gate", 59, 1);
+assert.ok(moonToday, "moon gate change line renders");
+assert.equal(moonToday.text, "The Moon moved to Gate 4 · line 3.");
+assert.equal(moonOther.text, "The Moon moved to Gate 59 · line 1.");
+assert.notEqual(moonToday.text, moonOther.text, "moon-gate sentence changes with the gate and line");
+assert.equal(moonToday.text.includes("The Moon moved on."), false);
+assert.equal(moonToday.namesGateAndLine, true);
+assert.equal(changeLead("nl", "moon_gate", 4, 3).text, "De Maan is naar Gate 4 · lijn 3 getrokken.");
+const sunYesterday = changeLead("en", "sun_line", 9, 2);
+const sunToday = changeLead("en", "sun_line", 9, 3);
+assert.notEqual(sunYesterday.text, sunToday.text, "sun-line sentence changes when the line changes");
+assert.match(sunToday.text, /Gate 9/);
+assert.match(sunToday.text, /line 3/);
 
 const STRUCTURAL_TEMPLATES = new Set([
   "today.termCaption.full",

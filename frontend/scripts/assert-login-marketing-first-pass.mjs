@@ -319,6 +319,10 @@ const EN_NL_ONLY_CHART_UPDATES = [
   "chart.people.editBirthAria",
   "chart.deepDive.noDefinedCenters",
 ];
+// Vs yesterday Earth pill. EN/NL only. de/es/fr catalogs stay frozen.
+const EN_NL_ONLY_VS_EARTH = [
+  "vs.earth",
+];
 // First-chart opening: The drawing. EN/NL only. de/es/fr catalogs stay frozen.
 const EN_NL_ONLY_FIRST_CHART_DRAWING = [
   "chart.firstRun.writing",
@@ -329,7 +333,7 @@ for (const id of ["de", "es", "fr", "nl"]) {
   for (const need of ["login.productStillCaption", "login.productStillAlt"]) {
     assert.ok(keys.has(need), `${id} has ${need}`);
   }
-  const allowed = id === "nl" ? [] : [...EN_NL_ONLY_ARIA, ...EN_NL_ONLY_DEEP_DIVE, ...EN_NL_ONLY_CHART_OTHER, ...EN_NL_ONLY_CHART_UPDATES, ...EN_NL_ONLY_LOVE_GUIDANCE, ...EN_NL_ONLY_FIRST_CHART_DRAWING];
+  const allowed = id === "nl" ? [] : [...EN_NL_ONLY_ARIA, ...EN_NL_ONLY_DEEP_DIVE, ...EN_NL_ONLY_CHART_OTHER, ...EN_NL_ONLY_CHART_UPDATES, ...EN_NL_ONLY_VS_EARTH, ...EN_NL_ONLY_LOVE_GUIDANCE, ...EN_NL_ONLY_FIRST_CHART_DRAWING];
   const missing = [...enKeys].filter((k) => !keys.has(k) && !allowed.includes(k));
   const extra = [...keys].filter((k) => !enKeys.has(k));
   const notOmitted = allowed.filter((k) => keys.has(k));

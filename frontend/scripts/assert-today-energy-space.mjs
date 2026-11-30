@@ -62,7 +62,7 @@ const EN_LOCKED = {
   "today.weatherStance.low": "Lower fuel today — go gentle",
   "today.weatherStance.drained": "Run light today — recover first",
   "today.weatherSpace.nature": "and get some air.",
-  "today.weatherSpace.people": "and have the important conversation earlier.",
+  "today.weatherSpace.people": "and be with people.",
   "today.weatherSpace.alone": "and protect a quiet window.",
   "today.weatherSpace.focus": "and work in a quiet corner.",
   "today.weatherSpace.out": "and batch the out-and-about errands.",
@@ -217,6 +217,9 @@ for (const [locale, src] of Object.entries(catalogs)) {
 for (const [key, expected] of Object.entries(EN_LOCKED)) {
   assert.equal(valueOf(en, key), expected, `en ${key} must match locked brief copy`);
 }
+assert.equal(valueOf(nl, "today.weatherSpace.people"), "en wees bij mensen.");
+assert.doesNotMatch(valueOf(en, "today.weatherSpace.people"), /conversation|earlier/i);
+assert.doesNotMatch(valueOf(nl, "today.weatherSpace.people"), /gesprek|eerder/i);
 
 for (const locale of ["de", "es", "fr", "nl"]) {
   const src = catalogs[locale];

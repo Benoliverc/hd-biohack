@@ -273,10 +273,10 @@ def test_page_load_shape_has_main():
 
 
 
-def _transit(*, sun_g, sun_l, moon_g, moon_l, gates=None):
+def _transit(*, sun_g, sun_l, moon_g, moon_l, gates=None, earth_g=1, earth_l=1):
     sun = {"planet": "Sun", "gate": sun_g, "line": sun_l, "label": f"{sun_g}.{sun_l}"}
     moon = {"planet": "Moon", "gate": moon_g, "line": moon_l, "label": f"{moon_g}.{moon_l}"}
-    earth = {"planet": "Earth", "gate": 1, "line": 1, "label": "1.1"}
+    earth = {"planet": "Earth", "gate": earth_g, "line": earth_l, "label": f"{earth_g}.{earth_l}"}
     acts = [sun, earth, moon]
     activated = gates if gates is not None else [sun_g, moon_g, 1]
     return {
@@ -1171,6 +1171,156 @@ def test_type_fallback_move_headlines():
     print("PASS: type-based / skyCue / hyper Move headlines")
 
 
+def test_line_only_sun_does_not_emit_sun_turned_and_earth_pill():
+    """A Sun/Earth line change is not a gate turn, and Earth still gets a pill."""
+    from datetime import date
+    from app.checkin.novelty import compute_sky_story, compute_vs_yesterday
+
+    natal = _natal()
+    overlay = {"bridged_channels": [], "newly_defined_centers": []}
+    today = _transit(sun_g=9, sun_l=3, moon_g=4, moon_l=3, earth_g=16, earth_l=3)
+    yest = _transit(sun_g=9, sun_l=2, moon_g=4, moon_l=3, earth_g=16, earth_l=2)
+    story = compute_sky_story(
+        natal=natal,
+        transit=today,
+        overlay=overlay,
+        prev_transit=yest,
+        prev_overlay=overlay,
+        day=date(2026, 11, 30),
+    )
+    keys = [part["key"] for part in story["line_parts"]]
+    assert "today.skyStory.sunTurned" not in keys
+    sun_line = next(part for part in story["line_parts"] if part["key"] == "today.skyStory.sunNewLine")
+    assert sun_line["params"]["gate"] == 9
+    assert sun_line["params"]["line"] == 3
+    spoken = next(line for line in story["lines"] if line.startswith("Sun still Gate"))
+    assert "turned" not in spoken.lower()
+    assert "Gate 9" in spoken and "line 3" in spoken
+
+    vs = compute_vs_yesterday(
+        natal=natal,
+        transit=today,
+        overlay=overlay,
+        prev_transit=yest,
+        prev_overlay=overlay,
+    )
+    assert {"field": "sun", "from": "9.2", "to": "9.3"} in vs
+    assert {"field": "earth", "from": "16.2", "to": "16.3"} in vs
+    assert all(row["field"] != "moon" for row in vs)
+    print("PASS: line-only Sun/Earth change omits sunTurned and lists Earth")
+
+
+def test_sun_gate_change_still_emits_sun_turned():
+    from datetime import date
+    from app.checkin.novelty import compute_sky_story, compute_vs_yesterday
+
+    natal = _natal()
+    overlay = {"bridged_channels": [], "newly_defined_centers": []}
+    today = _transit(sun_g=10, sun_l=1, moon_g=4, moon_l=3, earth_g=15, earth_l=1)
+    yest = _transit(sun_g=9, sun_l=3, moon_g=4, moon_l=3, earth_g=16, earth_l=3)
+    story = compute_sky_story(
+        natal=natal,
+        transit=today,
+        overlay=overlay,
+        prev_transit=yest,
+        prev_overlay=overlay,
+        day=date(2026, 11, 30),
+    )
+    keys = [part["key"] for part in story["line_parts"]]
+    assert "today.skyStory.sunTurned" in keys
+    assert "today.skyStory.sunNewLine" not in keys
+    turned = next(part for part in story["line_parts"] if part["key"] == "today.skyStory.sunTurned")
+    assert turned["params"]["gate"] == 10
+
+    vs = compute_vs_yesterday(
+        natal=natal,
+        transit=today,
+        overlay=overlay,
+        prev_transit=yest,
+        prev_overlay=overlay,
+    )
+    assert {"field": "sun", "from": "9.3", "to": "10.1"} in vs
+    assert {"field": "earth", "from": "16.3", "to": "15.1"} in vs
+    print("PASS: real Sun gate change still emits sunTurned")
+
+
+def test_earth_pill_omitted_when_earth_unchanged():
+    from app.checkin.novelty import compute_vs_yesterday
+
+    natal = _natal()
+    overlay = {"bridged_channels": [], "newly_defined_centers": []}
+    today = _transit(sun_g=9, sun_l=3, moon_g=4, moon_l=3, earth_g=16, earth_l=3)
+    yest = _transit(sun_g=9, sun_l=3, moon_g=31, moon_l=6, earth_g=16, earth_l=3)
+    vs = compute_vs_yesterday(
+        natal=natal,
+        transit=today,
+        overlay=overlay,
+        prev_transit=yest,
+        prev_overlay=overlay,
+    )
+    assert {"field": "moon", "from": "31.6", "to": "4.3"} in vs
+    assert all(row["field"] not in {"earth", "sun"} for row in vs)
+    print("PASS: unchanged Earth is omitted from vs-yesterday")
+
+
+def test_earth_only_change_is_a_pill_without_sun_turned():
+    from datetime import date
+    from app.checkin.novelty import compute_sky_story, compute_vs_yesterday
+
+    natal = _natal()
+    overlay = {"bridged_channels": [], "newly_defined_centers": []}
+    today = _transit(sun_g=9, sun_l=3, moon_g=4, moon_l=3, earth_g=15, earth_l=1)
+    yest = _transit(sun_g=9, sun_l=3, moon_g=4, moon_l=3, earth_g=16, earth_l=3)
+    story = compute_sky_story(
+        natal=natal,
+        transit=today,
+        overlay=overlay,
+        prev_transit=yest,
+        prev_overlay=overlay,
+        day=date(2026, 11, 30),
+    )
+    keys = [part["key"] for part in story["line_parts"]]
+    assert "today.skyStory.sunTurned" not in keys
+    assert "today.skyStory.sunNewLine" not in keys
+    vs = compute_vs_yesterday(
+        natal=natal,
+        transit=today,
+        overlay=overlay,
+        prev_transit=yest,
+        prev_overlay=overlay,
+    )
+    assert {"field": "earth", "from": "16.3", "to": "15.1"} in vs
+    assert all(row["field"] != "sun" for row in vs)
+    print("PASS: Earth-only change is a pill and not a Sun gate turn")
+
+
+def test_earth_pill_reads_sun_earth_without_activation():
+    from app.checkin.novelty import compute_vs_yesterday
+
+    natal = _natal()
+    overlay = {"bridged_channels": [], "newly_defined_centers": []}
+
+    def bare(sun_g, sun_l, earth_g, earth_l, moon_g, moon_l):
+        sun = {"planet": "Sun", "gate": sun_g, "line": sun_l}
+        moon = {"planet": "Moon", "gate": moon_g, "line": moon_l}
+        return {
+            "activations": [sun, moon],
+            "activated_gates": [sun_g, moon_g],
+            "sun_earth": {"sun": sun, "earth": {"gate": earth_g, "line": earth_l}},
+        }
+
+    vs = compute_vs_yesterday(
+        natal=natal,
+        transit=bare(9, 3, 16, 3, 4, 3),
+        overlay=overlay,
+        prev_transit=bare(9, 3, 16, 2, 4, 3),
+        prev_overlay=overlay,
+    )
+    assert {"field": "earth", "from": "16.2", "to": "16.3"} in vs
+    assert all(row["field"] not in {"sun", "moon"} for row in vs)
+    print("PASS: Earth pill reads transit.sun_earth.earth")
+
+
 if __name__ == "__main__":
     test_ac2_sacral_bridge_charged_temporary_language()
     test_ac3_root_without_sacral_drained()
@@ -1220,4 +1370,9 @@ if __name__ == "__main__":
     test_emotional_mg_why_grammar_and_single_period()
     test_missing_authority_keeps_type_only_why()
     test_type_fallback_move_headlines()
+    test_line_only_sun_does_not_emit_sun_turned_and_earth_pill()
+    test_sun_gate_change_still_emits_sun_turned()
+    test_earth_pill_omitted_when_earth_unchanged()
+    test_earth_only_change_is_a_pill_without_sun_turned()
+    test_earth_pill_reads_sun_earth_without_activation()
     print("ALL indication unit tests passed")

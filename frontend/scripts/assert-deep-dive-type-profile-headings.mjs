@@ -121,11 +121,11 @@ const frozen = {
   "src/components/BodyGraph.tsx": "8f9380005b90a2b6e34190650a599c248d79e84e13c99e15ea9086d5b3dd2da8",
   "src/lib/essays/snapshotOtherPersonCopy.ts": "7624982a217142d25df8329f3a11751848a0e491621ae0ea33dcad0590db2cc4",
   "src/lib/essays/resolveHdCopy.ts": "4570dee7e789fc7d0b26435eee19b95ae9985153e7cda64e9e3d5d3a53adac05",
-  "src/lib/i18n/messages/en.ts": "e34a2fcd8e1a5cfcc31d144d7b80e3917d6151b211e39a8ad60dfa7e4fe8673b",
+  "src/lib/i18n/messages/en.ts": "541ae7d22478bc769c5641fc244bd5a04810eb88c589608dd54c4210d69ee7d0",
   "src/lib/i18n/messages/de.ts": "f53be3e4f6095aa3d2ad3f2a5df0ce1615df24255e3e48141bcb3cc894cdda6a",
   "src/lib/i18n/messages/es.ts": "ce12a846eff7c279e190dc14c21c9e190c30a7a29d95d3c922b6594b46badfee",
   "src/lib/i18n/messages/fr.ts": "0a445327a1c0e17fba3c4ca12aeaf79533a33fc02e5bd172463d3fbf931fb23f",
-  "src/lib/i18n/messages/nl.ts": "0763f6534db17a11a53127a6e817b717ef1a4882dfae80ebec38a1741360f525"
+  "src/lib/i18n/messages/nl.ts": "36209af5f64cc09ae7822cf19cc9c2309f27b0628dc351d315bfe8beb3051061"
 };
 for(const [path,hash] of Object.entries(frozen)) assert.equal(sha(read(path)),hash,`${path} frozen`);
 const essayHashes = {

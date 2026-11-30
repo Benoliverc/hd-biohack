@@ -139,6 +139,10 @@ def _act(transit: dict[str, Any] | None, planet: str) -> dict[str, Any] | None:
         se = transit.get("sun_earth") or {}
         sun = se.get("sun") if isinstance(se, dict) else None
         return sun if isinstance(sun, dict) else None
+    if planet == "Earth":
+        se = transit.get("sun_earth") or {}
+        earth = se.get("earth") if isinstance(se, dict) else None
+        return earth if isinstance(earth, dict) else None
     return None
 
 
@@ -228,12 +232,15 @@ def sky_signature(
 ) -> dict[str, Any]:
     mg, ml = gate_line(transit, "Moon")
     sg, sl = gate_line(transit, "Sun")
+    eg, el = gate_line(transit, "Earth")
     hp = hanging_pressure_rows(natal, transit)
     return {
         "moon_gate": mg,
         "moon_line": ml,
         "sun_gate": sg,
         "sun_line": sl,
+        "earth_gate": eg,
+        "earth_line": el,
         "hanging": hanging_pressure_key(hp),
         "hanging_rows": hp,
         "bridges": bridge_key(overlay),
@@ -514,6 +521,11 @@ def compute_vs_yesterday(
     if t_sun != y_sun and today["sun_gate"] is not None:
         out.append({"field": "sun", "from": y_sun, "to": t_sun})
 
+    t_earth = _gl_label(today["earth_gate"], today["earth_line"])
+    y_earth = _gl_label(yest["earth_gate"], yest["earth_line"])
+    if t_earth != y_earth and today["earth_gate"] is not None:
+        out.append({"field": "earth", "from": y_earth, "to": t_earth})
+
     if today["hanging"] != yest["hanging"]:
         out.append(
             {
@@ -729,10 +741,8 @@ def compute_sky_story(
             today["moon_gate"] != yest["moon_gate"]
             or today["moon_line"] != yest["moon_line"]
         )
-        sun_flipped = (
-            today["sun_gate"] != yest["sun_gate"]
-            or today["sun_line"] != yest["sun_line"]
-        )
+        sun_gate_changed = today["sun_gate"] != yest["sun_gate"]
+        sun_line_changed = today["sun_line"] != yest["sun_line"]
         bridge_flipped = today["bridges"] != yest["bridges"]
         newly_flipped = today["newly"] != yest["newly"]
         hanging_flipped = today["hanging"] != yest["hanging"]
@@ -758,11 +768,19 @@ def compute_sky_story(
                 label=_gl_label(mg, ml),
             )
 
-        if sun_flipped and sg is not None:
+        if sun_gate_changed and sg is not None:
             _add_line(
-                f"Sun/Earth theme turned to Gate {sg}.",
+                f"Sun and Earth turned to Gate {sg}.",
                 "today.skyStory.sunTurned",
                 gate=sg,
+            )
+        elif sun_line_changed and sg is not None:
+            line_label = sl if sl is not None else "?"
+            _add_line(
+                f"Sun still Gate {sg}, now line {line_label}.",
+                "today.skyStory.sunNewLine",
+                gate=sg,
+                line=line_label,
             )
         elif sg is not None:
             if sun_day <= 1:

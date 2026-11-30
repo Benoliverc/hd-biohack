@@ -13,6 +13,7 @@ const read = (rel) => readFileSync(join(root, rel), "utf8");
 const sha = (text) => createHash("sha256").update(text).digest("hex");
 
 const { alsoTodayLines, termSecondCaption } = await import("../src/lib/todayCopy.ts");
+const { vsYesterdayHasSkyChange } = await import("../src/lib/vsYesterdayDisplay.ts");
 const { skyCompletesText } = await import("../src/lib/bridgedChannels.ts");
 const { displayCenter } = await import("../src/lib/hdCopy.ts");
 const { translate } = await import("../src/lib/i18n/I18nProvider.tsx");
@@ -688,6 +689,66 @@ assert.match(todayInd, /localizeTomorrow\(/);
 assert.equal(todayInd.split('className="type-statement text-fg"').length - 1, 1);
 assert.equal(todayInd.split("uppercase").length > 1, true);
 
+// --- 6b. Gate-turn only when the Sun gate number changes; Earth is a sky pill ---
+const novelty = read("../backend/app/checkin/novelty.py");
+const storyStart = novelty.indexOf("def compute_sky_story");
+const storyEnd = novelty.indexOf("def sky_notice_sun_moon");
+const storyFn = novelty.slice(storyStart, storyEnd);
+assert.match(storyFn, /sun_gate_changed = today\["sun_gate"\] != yest\["sun_gate"\]/);
+assert.match(storyFn, /sun_line_changed = today\["sun_line"\] != yest\["sun_line"\]/);
+const gateAt = storyFn.indexOf("if sun_gate_changed and sg is not None:");
+const lineAt = storyFn.indexOf("elif sun_line_changed and sg is not None:");
+const stillAt = storyFn.indexOf("elif sg is not None:");
+assert.ok(gateAt > 0 && lineAt > gateAt && stillAt > lineAt, "Sun gate turn, line change, then still-theme");
+const gateBranch = storyFn.slice(gateAt, lineAt);
+const lineBranch = storyFn.slice(lineAt, stillAt);
+assert.match(gateBranch, /"today\.skyStory\.sunTurned"/);
+assert.doesNotMatch(gateBranch, /sunNewLine/);
+assert.match(lineBranch, /"today\.skyStory\.sunNewLine"/);
+assert.doesNotMatch(lineBranch, /sunTurned/);
+assert.doesNotMatch(lineBranch, /turned/);
+assert.equal(storyFn.split("today.skyStory.sunTurned").length - 1, 1);
+assert.equal(
+  translate("en", "today.skyStory.sunNewLine", { gate: 9, line: 3 }),
+  "Sun still Gate 9, now line 3."
+);
+assert.equal(
+  translate("nl", "today.skyStory.sunNewLine", { gate: 9, line: 3 }),
+  "Zon blijft Gate 9, nu lijn 3."
+);
+assert.equal(
+  translate("en", "today.skyStory.sunNewLine", { gate: 9, line: 3 }).toLowerCase().includes("turned"),
+  false
+);
+assert.deepEqual(
+  alsoTodayLines(
+    indication({
+      signal: null,
+      parts: [{ key: "today.skyStory.sunNewLine", params: { gate: 9, line: 3 } }],
+    }),
+    tEn,
+    { hasCompletes: false, bridgedChannels: [], noveltyDay: null }
+  ),
+  ["Sun still Gate 9, now line 3."],
+  "a Sun line-only part does not render sunTurned"
+);
+assert.deepEqual(
+  alsoTodayLines(
+    indication({ signal: null, parts: [sun9] }),
+    tEn,
+    { hasCompletes: false, bridgedChannels: [], noveltyDay: null }
+  ),
+  ["Sun and Earth turned to Gate 9."],
+  "a true Sun gate turn still renders sunTurned"
+);
+assert.match(novelty, /"field": "earth"/);
+assert.match(todayInd, /d\.field === "earth"/);
+assert.match(read("src/lib/vsYesterdayDisplay.ts"), /"earth"/);
+assert.equal(translate("en", "vs.earth", { from: "16.2", to: "16.3" }), "Earth 16.2 → 16.3");
+assert.equal(translate("nl", "vs.earth", { from: "16.2", to: "16.3" }), "Aarde 16.2 → 16.3");
+assert.equal(vsYesterdayHasSkyChange([{ field: "earth", from: "16.2", to: "16.3" }]), true);
+assert.equal(vsYesterdayHasSkyChange([{ field: "energy", from: "3", to: "4" }]), false);
+
 // --- 7. displayCenter, frozen graph files, and novelty. ChartBodygraph is re-pinned for the bridge glow plus the Share header slot. ---
 assert.equal(displayCenter("G"), "G / Identity");
 assert.equal(displayCenter("Heart"), "Ego / Heart");
@@ -705,7 +766,7 @@ assert.equal(
 );
 assert.equal(
   sha(read("../backend/app/checkin/novelty.py")),
-  "125ebab496b497e3d4292a1d2c44794d489280199c486f409dc5f7a4bfd7e48e"
+  "3feaf43e78d43ae2160fb750358f22c9e8cdb5c9c0e1e91ccc9288be5fb79d35"
 );
 
 const pkg = read("package.json");

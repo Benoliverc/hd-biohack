@@ -82,6 +82,7 @@ function vsPillLabel(d: VsYesterdayDelta, t: TFn): string {
   const vars = { from, to };
   if (d.field === "moon") return t("vs.moon", vars);
   if (d.field === "sun") return t("vs.sun", vars);
+  if (d.field === "earth") return t("vs.earth", vars);
   if (d.field === "hanging_pressure") return t("vs.hanging", vars);
   if (d.field === "bridge") return t("vs.bridge", vars);
   if (d.field === "newly_defined") return t("vs.centers", vars);
@@ -503,7 +504,7 @@ export default function TodayIndication({
   const hasEnergySpaceValues = energy != null && Boolean(space);
   const showEnergySpace =
     hasEnergySpaceValues && (energySpaceHighlight || skyWeatherChanged);
-  const changeTerms = termSecondCaption(daily, t);
+  const changeTerms = changeLine?.namesGateAndLine ? "" : termSecondCaption(daily, t);
   const cueBody = localizeCueBody(daily, t);
   const tomorrowText = localizeTomorrow(indication, t);
   const moveId = indication.move_item_id || "today-move";
