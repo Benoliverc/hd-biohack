@@ -178,6 +178,7 @@ export type VsYesterdayDelta = {
   field:
     | "moon"
     | "sun"
+    | "earth"
     | "hanging_pressure"
     | "bridge"
     | "newly_defined"

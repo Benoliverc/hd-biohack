@@ -381,12 +381,12 @@ assert.equal(sha(read("src/lib/bodygraphGeometry.ts")), "cc8c5433776ee2e8758f95f
 assert.equal(sha(read("src/components/ChartBodygraph.tsx")), "4335e5ebadec15bc26350cef01af2bf727ac88b12ab40e925bc1b991cfbc7475");
 assert.equal(sha(read("src/app/profile/chart-field-notes.css")), "f0b11079ff6cb566cafa6f77ed90e31fc310e45f9904208d274e78fff0d5d23c");
 assert.equal(sha(read("src/app/transits/page.tsx")), "6cc9cb4ad12ca2debd8b30b2b65a6c23fb637cda8f90c1878ca74ba679afd187");
-assert.equal(sha(read("src/lib/i18n/messages/todaySoul.en.ts")), "a83201c270d8238dc741d004af51e6d2d2d14f431240cfd77b5407c8ce51297a");
+assert.equal(sha(read("src/lib/i18n/messages/todaySoul.en.ts")), "b6f0f293d02bdbce0140e7dc52cba7a6214cc5e260dbd798f079ecfd9c03ec06");
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.de.ts")), "89569bea7884f3fdeef818a8331b2dd2d8ab0a1614901cfe1608bd0a7a6aa5fd");
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.es.ts")), "68a5139452c9de2e223276ff3e3ca13064ab21eef74479ab49518d52b8ba94cf");
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.fr.ts")), "1a8ed7d110c7453e707b700a05f98e3196c54bf60073802cd0219bffc4dd1ede");
-assert.equal(sha(read("src/lib/i18n/messages/todaySoul.nl.ts")), "2c0cf0f41dc9c17568d5e9956632ce43452dbc10474c6ceb6b110d5dd053620c");
-assert.equal(sha(read("src/components/TodayIndication.tsx")), "cf7b562e095b1bf4ca5f1ec2fc3a67d1741066ca1286d1805688fe62737619bd");
+assert.equal(sha(read("src/lib/i18n/messages/todaySoul.nl.ts")), "984f263d5134a38fe783f9d2e5d713006c6955c3fb0e7a38b57c8f3618718b33");
+assert.equal(sha(read("src/components/TodayIndication.tsx")), "c0341bbb23d4827510794a49fd2d65a753dcd5ab0cc078d730a085d1871144e4");
 assert.equal(sha(read("src/lib/bridgedChannels.ts")), "fa07365a9dfca177e7069666a9cd2c362c178da6a9ceb311a3cd2d83844f45fd");
 assert.equal(sha(read("src/lib/todayYourWay.ts")), "26977fb88989466a0496a1c59f55f1f20764721de134c40f16e666bc0e9c4c34");
 // assert-today-calm-pass.mjs differs from febe34f only by the globals.css pin lift above.

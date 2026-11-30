@@ -77,6 +77,7 @@ class VsYesterdayDelta(BaseModel):
     field: Literal[
         "moon",
         "sun",
+        "earth",
         "hanging_pressure",
         "bridge",
         "newly_defined",
