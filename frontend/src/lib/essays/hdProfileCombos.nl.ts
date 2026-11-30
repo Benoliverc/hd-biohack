@@ -38,7 +38,7 @@ Let op
 Let op jezelf verbergen in onderzoek zodat je niemand hoeft te vragen, en let op ja zeggen tegen een netwerkkans voordat je iets échts te bieden hebt. Noch paniek-promoten, noch eindeloos voorbereiden is het pad. Het gezonde patroon is: verdiep het werk, en loop het dan via bestaande relaties.
 
 In de praktijk
-Zet een standaard voor “stevig genoeg,” en deel het dan met mensen die je al kent. Investeer in een paar relaties net zo zorgvuldig als in het werk. Als een deur opengaat via een vriend, check de fundering voordat je erdoor loopt — en als de fundering klaar is, wacht dan niet tot een perfecte onbekende het opmerkt.`,
+Zet een standaard voor “stevig genoeg,” en deel het dan met mensen die je al kent. Investeer in een paar relaties net zo zorgvuldig als in het werk. Als een deur opengaat via een vriend, kijk naar de fundering voordat je erdoor loopt — en als de fundering klaar is, wacht dan niet tot een perfecte onbekende het opmerkt.`,
 
   "2/4": `Natuurlijke gave ontmoet netwerk — mensen merken wat je doet zonder dat je het probeert, en het leven schuift vaak verder via vrienden zodra je uit je stille tijd komt.
 
@@ -60,7 +60,7 @@ Let op zo compleet verdwijnen dat niemand je kan uitnodigen, en let op overal ja
 In de praktijk
 Plan stilte, en laat vertrouwde mensen je toch kunnen bereiken. Als iemand die je kent een oprecht verzoek doet, behandel dat als informatie — zo wil je werk vaak bewegen. Ga na een periode naar buiten weer terug naar je eigen ruimte voordat je het volgende ja neemt.`,
 
-  "2/5": `Je hebt een natuurlijke gave, en mensen zetten je vaak neer als de praktische fixer. Je hebt nog steeds stille tijd nodig om de gave écht te houden.
+  "2/5": `Je hebt een natuurlijke gave, en mensen zetten je vaak neer als de praktische oplosser. Je hebt nog steeds stille tijd nodig om de gave écht te houden.
 
 Naar buiten — Hermit
 Wat jij goed doet, kan voor anderen makkelijk lijken en voor jou voelen als “zo ben ik gewoon.” Je hebt tijd alleen nodig om die gave in vorm te houden. Het gaat beter als je naar buiten wordt geroepen, niet in een rij gezet om te presteren.
@@ -75,10 +75,10 @@ Dagelijks leven, werk en beslissingen
 Verwacht in het dagelijks leven dat mensen te veel in je lezen wat jij voor hen kunt doen — en pauzeer voordat je instemt. Pak op het werk het praktische probleem dat je écht kunt oplossen, en bescherm daarna tijd om te herstellen. Vraag bij beslissingen “heb ik deze oplossing écht?” en “heb ik nog genoeg stilte over om het goed te doen?” Een flatterend verzoek is niet hetzelfde als een echte match.
 
 Let op
-Let op de inofficiële fixer van elke crisis worden, en let op elk verzoek weigeren omdat je bang bent voor wat mensen van je zullen verwachten. Wrok is een teken dat je ja zei tegen het verkeerde probleem. Uitputting is een teken dat je de stilte overgeslagen hebt.
+Let op de inofficiële oplosser van elke crisis worden, en let op elk verzoek weigeren omdat je bang bent voor wat mensen van je zullen verwachten. Wrok is een teken dat je ja zei tegen het verkeerde probleem. Uitputting is een teken dat je de stilte overgeslagen hebt.
 
 In de praktijk
-Als iemand je vraagt het te fiksen, neem een moment. Als het van jou is en je de energie hebt, doe dat ene ding goed. Als het dat niet is, zeg dat gewoon. Houd een vast blok tijd aan dat niet beschikbaar is voor reddingswerk, zodat de gave ergens kan wonen.`,
+Als iemand je vraagt het op te lossen, neem een moment. Als het van jou is en je de energie hebt, doe dat ene ding goed. Als het dat niet is, zeg dat gewoon. Houd een vast blok tijd aan dat niet beschikbaar is voor reddingswerk, zodat de gave ergens kan wonen.`,
 
   "3/5": `Je leert door tegen het leven aan te botsen, en daarna nemen mensen aan dat jij de praktische oplossing hebt.
 
@@ -92,13 +92,13 @@ Hoe de twee samenwerken
 Vallen en opstaan geeft je materiaal; de verwachtingen van anderen geven je een podium. Dat is krachtig als de oplossing die je biedt in je eigen leven is getest. Het wordt rommelig als je midden in een experiment zit en mensen al een af antwoord willen. De kunst is te delen wat je écht hebt geleerd, en de problemen te weigeren waar je nog geen stem in hebt verdiend.
 
 Dagelijks leven, werk en beslissingen
-Sta jezelf in het dagelijks leven toe dingen te proberen zonder van elke uitkomst een oordeel over je karakter te maken. Op het werk zijn je nuttigste bijdragen vaak “ik heb dit geprobeerd, dit gebeurde er,” niet een perfecte theorie. Accepteer bij beslissingen geen fixer-rol in dezelfde week waarin je nog gegevens aan het verzamelen bent — wacht tot je achter het advies kunt staan. Als je wél een getest antwoord hebt, bied het praktisch aan en stap dan weer uit die fixer-rol.
+Sta jezelf in het dagelijks leven toe dingen te proberen zonder van elke uitkomst een oordeel over je karakter te maken. Op het werk zijn je nuttigste bijdragen vaak “ik heb dit geprobeerd, dit gebeurde er,” niet een perfecte theorie. Accepteer bij beslissingen geen oplossersrol in dezelfde week waarin je nog gegevens aan het verzamelen bent — wacht tot je achter het advies kunt staan. Als je wél een getest antwoord hebt, bied het praktisch aan en stap dan weer uit die oplossersrol.
 
 Let op
 Let op schaamte na een proef, en let op de heldenrol grijpen om die schaamte te bedekken. Let ook op advies geven vanuit een experiment dat je nog niet hebt afgemaakt. Een schoon verhaal is niet waardevoller dan een waar verhaal.
 
 In de praktijk
-Houd een eenvoudig overzicht bij van proeven en resultaten. Als iemand je vraagt het te fiksen, check of je dit genoeg hebt geleefd om nuttig te zijn. Zo ja, geef de praktische versie en laat hen hun deel doen. Zo nee, zeg dat je het nog aan het uitzoeken bent. Herstel tussen experimenten, zodat je je hele leven niet in een noodsituatie verandert.`,
+Houd een eenvoudig overzicht bij van proeven en resultaten. Als iemand je vraagt het op te lossen, kijk of je dit genoeg hebt geleefd om nuttig te zijn. Zo ja, geef de praktische versie en laat hen hun deel doen. Zo nee, zeg dat je het nog aan het uitzoeken bent. Herstel tussen experimenten, zodat je je hele leven niet in een noodsituatie verandert.`,
 
   "3/6": `Je experimenteert vroeg, doet dan een stap terug om toe te kijken, en belichaamt later wat je hebt geleerd.
 
@@ -152,15 +152,15 @@ Hoe de twee samenwerken
 Het netwerk is snel; de fundering is zorgvuldig. Als je alleen uitnodigingen najagen, loop je door deuren die je niet kunt steunen. Als je alleen studeert, mis je de openingen die het werk verder zouden dragen. Samen laat je relaties de kans brengen, en laat je een stevige basis beslissen welke kans je neemt.
 
 Dagelijks leven, werk en beslissingen
-Houd in het dagelijks leven beide gewoontes: blijf in contact met mensen die je kennen, en blijf studeren of oefenen in het ding waar je voor vertrouwd wilt worden. Check op het werk, als een collega een deur opent, je basis voordat je een hard ja geeft — en als de basis er bijna is, maak dat deel snel af in plaats van eeuwig te treuzelen. “Iemand die ik vertrouw vroeg het” is bij beslissingen een sterk signaal, geen volledig signaal. Voeg toe: “is mijn fundering klaar?”
+Houd in het dagelijks leven beide gewoontes: blijf in contact met mensen die je kennen, en blijf studeren of oefenen in het ding waar je voor vertrouwd wilt worden. Kijk op het werk, als een collega een deur opent, naar je basis voordat je een hard ja geeft — en als de basis er bijna is, maak dat deel snel af in plaats van eeuwig te treuzelen. “Iemand die ik vertrouw vroeg het” is bij beslissingen een sterk signaal, geen volledig signaal. Voeg toe: “is mijn fundering klaar?”
 
 Let op
 Let op ja zeggen om een relatie warm te houden terwijl je weet dat de grond dun is, en let op “ik ben er nog niet klaar voor” gebruiken om elke opening te ontwijken. Let ook op nieuwe ruimtes willen imponeren in plaats van de basis te verdiepen waar de mensen die je al kennen op kunnen staan.
 
 In de praktijk
-Maak een eenvoudige checklist voor “klaar genoeg.” Als een bekend persoon een deur opent, loop die checklist na, en antwoord eerlijk. Als je nog een beetje meer basis nodig hebt, zeg wanneer je klaar bent, en gebruik die tijd. Blijf investeren in de relaties die al hebben bewezen je werk te kunnen dragen.`,
+Maak een eenvoudige afvinklijst voor “klaar genoeg.” Als een bekend persoon een deur opent, loop die afvinklijst na, en antwoord eerlijk. Als je nog een beetje meer basis nodig hebt, zeg wanneer je klaar bent, en gebruik die tijd. Blijf investeren in de relaties die al hebben bewezen je werk te kunnen dragen.`,
 
-  "5/1": `Mensen zien je vaak als de praktische fixer, en jij hebt een onderzochte basis nodig voordat je dat draagt.
+  "5/1": `Mensen zien je vaak als de praktische oplosser, en jij hebt een onderzochte basis nodig voordat je dat draagt.
 
 Naar buiten — Heretic
 Anderen nemen vaak aan dat jij het antwoord hebt op het probleem voor hen. Dat kan een echte gave zijn als je een praktische oplossing hebt die voor meer dan één persoon houdt. Het wordt zwaar als je elke hoop en elke blaam op je neemt. Je moet weten welke problemen van jou zijn.
@@ -169,10 +169,10 @@ Daaronder — Investigator
 Daaronder sta je eigenlijk niet graag op dunne grond. Je wilt feiten, een kader, en bewijs. Het gezondere ja is het ja dat je genoeg hebt onderzocht om achter te staan, ook als iemand een directe oplossing wil.
 
 Hoe de twee samenwerken
-Het beeld dat mensen van je hebben komt eerst; de fundering moet bijtrekken. Als je de fixer-rol accepteert zonder het onderzoek, krijg je de blaam als het ongeteste antwoord faalt. Als je alleen onderzoekt en nooit een passend verzoek aanneemt, wordt de praktische gave niet gebruikt. De gezonde volgorde is: hoor het verzoek, check je basis, en bied dan een gedegen oplossing aan of sla af.
+Het beeld dat mensen van je hebben komt eerst; de fundering moet bijtrekken. Als je de oplossersrol accepteert zonder het onderzoek, krijg je de blaam als het ongeteste antwoord faalt. Als je alleen onderzoekt en nooit een passend verzoek aanneemt, wordt de praktische gave niet gebruikt. De gezonde volgorde is: hoor het verzoek, kijk naar je basis, en bied dan een gedegen oplossing aan of sla af.
 
 Dagelijks leven, werk en beslissingen
-Verwacht in het dagelijks leven dat je gevraagd wordt — en bouw een pauze in zodat je de feiten kunt checken. Op het werk ben je het nuttigst als je een probleem oplost dat je écht hebt bestudeerd, en daarna de verantwoordelijkheid teruggeeft in plaats van de permanente redding te worden. “Zij denken dat ik dit kan fiksen” is bij beslissingen niet genoeg. Voeg toe: “heb ik het werk gedaan om te weten dat dit houdt?” Grote keuzes wachten tot de basis er is, ook als iemand haast heeft.
+Verwacht in het dagelijks leven dat je gevraagd wordt — en bouw een pauze in zodat je de feiten kunt nagaan. Op het werk ben je het nuttigst als je een probleem oplost dat je écht hebt bestudeerd, en daarna de verantwoordelijkheid teruggeeft in plaats van de permanente redding te worden. “Zij denken dat ik dit kan oplossen” is bij beslissingen niet genoeg. Voeg toe: “heb ik het werk gedaan om te weten dat dit houdt?” Grote keuzes wachten tot de basis er is, ook als iemand haast heeft.
 
 Let op
 Let op directe ja’s tegen flatterende problemen, en let op je verbergen in onderzoek zodat je nooit het risico hoeft te nemen gezien te worden. Let ook op jezelf verantwoordelijk maken voor uitkomsten die anderen moeten leven. Een praktische oplossing is niet hetzelfde als iemands leven overnemen.
@@ -180,7 +180,7 @@ Let op directe ja’s tegen flatterende problemen, en let op je verbergen in ond
 In de praktijk
 Als het verzoek komt, koop een beetje tijd: “Ik kijk hier goed naar en kom terug.” Doe het graafwerk. Als de basis er is, geef een helder, praktisch antwoord en een grens om wat je niet draagt. Als hij er niet is, zeg nee of nog niet. Bescherm de onderzoekstijd die je ja waardevol maakt.`,
 
-  "5/2": `Je wordt vaak neergezet als de fixer, terwijl je gave stille tijd wil. Zichtbaarheid en eenzaamheid moeten elkaar afwisselen.
+  "5/2": `Je wordt vaak neergezet als de oplosser, terwijl je gave stille tijd wil. Zichtbaarheid en eenzaamheid moeten elkaar afwisselen.
 
 Naar buiten — Heretic
 Mensen zien praktische oplossingen in je en willen je vaak midden in het probleem. Dat werkt als het probleem van jou is om op te lossen en je de energie hebt. Het faalt als je de standaardredding wordt van elke ruimte waarin je binnenkomt.
@@ -189,16 +189,16 @@ Daaronder — Hermit
 Daaronder heeft de gave die je nuttig maakt tijd alleen nodig. Vanbuiten lijkt het natuurlijk. Ze blijft gezond als je wordt uitgenodigd, niet zonder pauze ingepland, en als je lang genoeg kunt verdwijnen om op te laden.
 
 Hoe de twee samenwerken
-De wereld trekt je naar buiten; de gave trekt je naar binnen. Als de fixer altijd wint, word je zichtbaar en leeg. Als de kluizenaar altijd wint, brengen mensen je de problemen niet meer waar je écht bij zou kunnen helpen. Het ritme is: genoeg stilte om de gave écht te houden, en dan alleen ja als de uitnodiging én het probleem passen.
+De wereld trekt je naar buiten; de gave trekt je naar binnen. Als de oplosser altijd wint, word je zichtbaar en leeg. Als de kluizenaar altijd wint, brengen mensen je de problemen niet meer waar je écht bij zou kunnen helpen. Het ritme is: genoeg stilte om de gave écht te houden, en dan alleen ja als de uitnodiging én het probleem passen.
 
 Dagelijks leven, werk en beslissingen
-Plan in het dagelijks leven herstel na een periode waarin je nodig was. Wees op het werk uitstekend in het probleem dat je aanneemt, en niet beschikbaar als algemene fixer. Vraag bij beslissingen “is dit een echte uitnodiging en een probleem dat ik écht kan oplossen?” en “houd ik daarna nog stilte over?” Als een van beide antwoorden nee is, is het eerlijke antwoord nu niet.
+Plan in het dagelijks leven herstel na een periode waarin je nodig was. Wees op het werk uitstekend in het probleem dat je aanneemt, en niet beschikbaar als algemene oplosser. Vraag bij beslissingen “is dit een echte uitnodiging en een probleem dat ik écht kan oplossen?” en “houd ik daarna nog stilte over?” Als een van beide antwoorden nee is, is het eerlijke antwoord nu niet.
 
 Let op
 Let op wrok na een ja dat je niet meende, en let op schuld na een nee dat je energie beschermde. Let ook op je zo goed verbergen dat zelfs de juiste uitnodigingen je niet kunnen vinden. Je hoeft eenzaamheid niet te verdienen door eerst iedereen te redden.
 
 In de praktijk
-Houd een zichtbare weg open waarop de juiste mensen kunnen vragen, en een beschermd blok tijd dat ze niet kunnen boeken. Als een verzoek komt, check of het past, doe dat ene ding als het van jou is, en ga terug naar je eigen ruimte voordat je het volgende oppakt. Zeg tegen nabije collega’s dat dit ritme is hoe je nuttig blijft, geen gebrek aan zorg.`,
+Houd een zichtbare weg open waarop de juiste mensen kunnen vragen, en een beschermd blok tijd dat ze niet kunnen boeken. Als een verzoek komt, kijk of het past, doe dat ene ding als het van jou is, en ga terug naar je eigen ruimte voordat je het volgende oppakt. Zeg tegen nabije collega’s dat dit ritme is hoe je nuttig blijft, geen gebrek aan zorg.`,
 
   "6/2": `Je groeit via hoofdstukken richting een levend voorbeeld, met een natuurlijke gave die anderen aanwijzen — en je hebt nog steeds tijd alleen nodig.
 

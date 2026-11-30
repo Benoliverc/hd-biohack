@@ -74,7 +74,7 @@ const expected = {
   de: "Auf Heute erledigt. Die Timed leads unten sind ein Extra.",
   es: "Registrado en Hoy. Los Timed leads de abajo son un extra.",
   fr: "Noté sur Aujourd'hui. Les Timed leads ci-dessous sont en plus.",
-  nl: "Gelogd op Vandaag. De Timed leads hieronder zijn extra.",
+  nl: "Afgevinkt op Today. De Timed leads hieronder zijn extra.",
 };
 
 for (const [locale, want] of Object.entries(expected)) {

@@ -380,9 +380,9 @@ assert.equal(translate("nl", "today.skyStory.tempCentersOne", { center: "G" }), 
 assert.equal(translate("en", "today.inYourChart"), "In your chart today");
 assert.equal(translate("nl", "today.inYourChart"), "In jouw chart vandaag");
 assert.equal(translate("en", "today.alsoToday"), "Also today");
-assert.equal(translate("nl", "today.alsoToday"), "Ook vandaag");
+assert.equal(translate("nl", "today.alsoToday"), "Also today");
 assert.equal(translate("en", "today.comingUp"), "Coming up");
-assert.equal(translate("nl", "today.comingUp"), "Komt eraan");
+assert.equal(translate("nl", "today.comingUp"), "Coming up");
 assert.equal(
   translate("nl", "today.skyCompletes.line", { m: 1, a: 1, b: 8, name: "Inspiration", centerA: "Identity", centerB: "Throat" }),
   `De Gate 1 van vandaag maakt je Channel 1${EN_DASH}8, Inspiration, compleet en verbindt Identity en Throat.`

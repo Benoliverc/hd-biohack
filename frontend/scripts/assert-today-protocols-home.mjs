@@ -306,8 +306,8 @@ for (const loc of locales) {
     if (loc === "en.ts") {
       assert.equal(value, en, `en.ts ${key} must match locked EN`);
     } else if (loc === "nl.ts" && key === "home.outcome.chart.title") {
-      // Pre-existing i18n smoke requires NL ≠ EN on this key. Surface name, not the old "blueprint" funnel title.
-      assert.notEqual(value, en, "nl home.outcome.chart.title must differ from EN for i18n smoke");
+      // Native Dutch pass: the Chart surface name stays English. Still not the old funnel title.
+      assert.equal(value, "Chart", "nl home.outcome.chart.title keeps the English feature name");
       assert.notEqual(value, "Your blueprint", "nl chart card title must not keep the old funnel title");
     } else if (key === "login.pillar.protocols.body") {
       // Login page first pass: this body is now translated in all five catalogs.
