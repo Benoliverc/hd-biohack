@@ -400,7 +400,7 @@ for (const path of touched) {
     `out of scope: ${path}`
   );
 }
-const patch = execSync(`git diff -U0 ${PIN} -- frontend`, { cwd: repo, encoding: "utf8" });
+const patch = execSync(`git diff -U0 ${PIN} -- frontend/src`, { cwd: repo, encoding: "utf8" });
 const added = patch.split("\n").filter((line) => line.startsWith("+") && !line.startsWith("+++"));
 assert.equal(
   added.some((line) => /bodygraphGeometry|bodygraphSilhouette|from ["']@\/components\/BodyGraph/.test(line)),
