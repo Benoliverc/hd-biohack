@@ -386,7 +386,11 @@ assert.equal(sha(read("src/lib/i18n/messages/todaySoul.de.ts")), "89569bea7884f3
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.es.ts")), "68a5139452c9de2e223276ff3e3ca13064ab21eef74479ab49518d52b8ba94cf");
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.fr.ts")), "1a8ed7d110c7453e707b700a05f98e3196c54bf60073802cd0219bffc4dd1ede");
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.nl.ts")), "e71b5edab8549ba358ebc60de2751ebdf951106df6ca689fe852938a75a7b268");
-assert.equal(sha(read("src/components/TodayIndication.tsx")), "6798680a40afc723cb8d2199f7356fd9a7c0be2dde5b9c5d6e3a902f3522ae7a");
+assert.equal(
+  sha(read("src/components/TodayIndication.tsx")),
+  "40e347b51f70a45c21f310b63de05beaf567785c104f454a79666ce3406a7684",
+  "TodayIndication pin lifted: no in-page Today How to read chip",
+);
 assert.equal(sha(read("src/lib/bridgedChannels.ts")), "258609a5997cb1a153f2783a51e85005cb7ef98c6f2364e3fefe089e84ecf06c");
 assert.equal(sha(read("src/lib/todayYourWay.ts")), "26977fb88989466a0496a1c59f55f1f20764721de134c40f16e666bc0e9c4c34");
 // assert-today-calm-pass.mjs differs from febe34f only by the globals.css pin lift above.

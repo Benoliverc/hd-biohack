@@ -128,7 +128,7 @@ type Props = {
   onRetryInventory?: () => void;
   /** Open How to read Today, optionally at this literacy step id (pulse). */
   onHowToRead?: (stepId?: string, returnFocus?: HTMLElement | null) => void;
-  /** In-page How to read chip, mounted under the Move + Energy/Space hero. */
+  /** Today literacy coach mount under the Move + Energy/Space hero. No in-page chip. */
   literacyCoach?: ReactNode;
   /** Personal + sky channels already on GET /transits/today. */
   bridgedChannels?: BridgedChannel[];
@@ -1269,13 +1269,7 @@ export default function TodayIndication({
                 data-testid="today-first-filled-invite"
                 className="mt-3 block text-left text-sm text-fg underline-offset-2 hover:underline"
                 onClick={(e) => {
-                  if (onHowToRead) {
-                    onHowToRead(undefined, e.currentTarget);
-                    return;
-                  }
-                  document
-                    .querySelector('[data-testid="today-literacy-coach"]')
-                    ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  onHowToRead?.(undefined, e.currentTarget);
                 }}
               >
                 {t("today.firstFilledInvite")}

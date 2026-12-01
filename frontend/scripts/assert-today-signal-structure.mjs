@@ -733,6 +733,7 @@ assert.ok(
 );
 assert.equal(todayInd.includes('data-testid="hd-fact-how-to-read"'), false, "bottom How to read is gone");
 assert.equal(todayInd.includes("today.howToReadJump"), false, "today.howToReadJump is not rendered");
+assert.equal(todayInd.includes("today-literacy-coach"), false, "Today in-page literacy chip is not painted");
 assert.match(todayInd, /data-testid="today-first-filled-invite"/);
 assert.match(read("src/components/Header.tsx"), /data-testid="nav-how-to-read"/);
 const disclaimerAt = todayInd.indexOf('data-testid="indication-disclaimer"');
