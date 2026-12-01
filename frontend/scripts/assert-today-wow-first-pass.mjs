@@ -221,7 +221,7 @@ const EN_LOCKED = {
   "page.today.sunEarthLead":
     "The week's broader theme, and the ground under it. It moves slowly — a chapter, not an hourly report.",
   "page.today.bridgesLead":
-    "A temporary wire the sky is completing today. It can feel vivid; it is not a change of Type.",
+    "Temporary wires the sky is completing for a window — not the always-on channels in your chart. They can feel vivid; they are not a change of Type.",
   "page.today.newlyDefinedLead":
     "An open center the sky is lighting for now. Weather, not a new personality.",
   "page.today.gatesLead": "Where today's planets sit. For study, not a second Move.",

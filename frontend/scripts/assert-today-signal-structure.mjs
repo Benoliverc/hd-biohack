@@ -14,7 +14,7 @@ const sha = (text) => createHash("sha256").update(text).digest("hex");
 
 const { alsoTodayLines, termSecondCaption } = await import("../src/lib/todayCopy.ts");
 const { vsYesterdayHasSkyChange } = await import("../src/lib/vsYesterdayDisplay.ts");
-const { skyCompletesText } = await import("../src/lib/bridgedChannels.ts");
+const { skyCompletesParts, skyCompletesText } = await import("../src/lib/bridgedChannels.ts");
 const { displayCenter } = await import("../src/lib/hdCopy.ts");
 const { translate } = await import("../src/lib/i18n/I18nProvider.tsx");
 
@@ -138,14 +138,21 @@ assert.equal(nlSoul.includes(OLD_FULL), false, "NL dropped the old full caption"
 assert.equal(read("src/lib/i18n/messages/todaySoul.de.ts").includes(OLD_FULL), true);
 
 // --- 2. Completes block and everyday centers ---
-const pickAt = todayInd.indexOf("{skyPick ? (");
+const pickAt = todayInd.indexOf("{skyPick && skyParts ? (");
 const storyAt = todayInd.indexOf('data-testid="sky-story"');
 assert.ok(pickAt > 0 && storyAt > pickAt, "completes block is gated on skyPick before sky-story");
 const completesBlock = todayInd.slice(pickAt, storyAt);
 assert.match(completesBlock, /data-testid="today-sky-completes"/);
 assert.match(completesBlock, /data-testid="today-in-your-chart"/);
-assert.match(completesBlock, /t\("today\.inYourChart"\)/);
-assert.match(completesBlock, /skyCompletesText\(skyPick\.lead, t\)/);
+assert.match(completesBlock, /skyParts\.heading/);
+assert.match(completesBlock, /data-testid="today-sky-completes-caption"/);
+assert.match(completesBlock, /skyParts\.caption/);
+assert.doesNotMatch(completesBlock, /t\("today\.inYourChart"\)/);
+assert.doesNotMatch(completesBlock, /In your chart today/);
+assert.match(
+  todayInd,
+  /skyCompletesParts\(skyPick\.lead, t, noveltyDay, locale, noveltyYear\)/
+);
 assert.match(completesBlock, /data-testid="today-sky-completes-open"/);
 assert.match(completesBlock, /: null\}/);
 assert.match(
@@ -156,16 +163,26 @@ assert.doesNotMatch(completesBlock, /uppercase/);
 const completesFn = bridged.slice(bridged.indexOf("export function skyCompletesText"));
 assert.doesNotMatch(completesFn, /displayCenter/);
 assert.doesNotMatch(bridged, /from "@\/lib\/hdCopy"/);
-const gThroat = skyCompletesText(channel({ centers: ["G", "Throat"], transit_gates: [1] }), tEn);
+const gThroat = skyCompletesText(
+  channel({ centers: ["G", "Throat"], transit_gates: [1] }),
+  tEn,
+  "2026-12-01",
+  "en",
+  2026
+);
 assert.match(gThroat, /joining Identity and Throat/);
 assert.equal(gThroat.includes("G / Identity"), false);
 assert.equal(
   gThroat,
-  `Today\u2019s Gate 1 completes your Channel 1${EN_DASH}8, Inspiration, joining Identity and Throat.`
+  `Sky Gate 1 has been completing your hanging Gate 8: Channel 1${EN_DASH}8, Inspiration, joining Identity and Throat.`
 );
+assert.doesNotMatch(gThroat, /your Channel|Today/);
 const heart = skyCompletesText(
   channel({ centers: ["Heart", "Throat"], gates: [21, 45], name: "Money", transit_gates: [21] }),
-  tEn
+  tEn,
+  "2026-12-01",
+  "en",
+  2026
 );
 assert.match(heart, /joining Heart and Throat/);
 assert.equal(heart.includes("Ego / Heart"), false);
@@ -176,21 +193,92 @@ const plexus = skyCompletesText(
     name: "Emoting",
     transit_gates: [39],
   }),
-  tEn
+  tEn,
+  "2026-12-01",
+  "en",
+  2026
 );
 assert.match(plexus, /joining Solar Plexus and Root/);
+const startedWave = channel({
+  gates: [48, 16],
+  name: "The Wavelength",
+  centers: ["Spleen", "Throat"],
+  natal_gates: [16],
+  transit_gates: [48],
+  window_start: "2026-11-28",
+  window_end: "2026-12-12",
+});
 assert.equal(
-  skyCompletesText(
-    channel({
-      gates: [48, 16],
-      name: "The Wavelength",
-      centers: ["Spleen", "Throat"],
-      natal_gates: [16],
-      transit_gates: [48],
-    }),
-    tEn
-  ),
-  `Today\u2019s Gate 48 completes your Channel 16${EN_DASH}48, The Wavelength, joining Spleen and Throat.`
+  skyCompletesText(startedWave, tEn, "2026-11-28", "en", 2026),
+  `Today, sky Gate 48 completes your hanging Gate 16: Channel 16${EN_DASH}48, The Wavelength, joining Spleen and Throat.`
+);
+assert.equal(
+  skyCompletesParts(startedWave, tEn, "2026-11-28", "en", 2026).windowLine,
+  "On through 12 Dec 2026."
+);
+const oneDay = channel({
+  gates: [47, 64],
+  name: "Abstraction",
+  centers: ["Ajna", "Head"],
+  natal_gates: [64],
+  transit_gates: [47],
+  transit_planets: [{ name: "Moon", gate: 47, line: 2 }],
+  window_start: "2026-12-02",
+  window_end: "2026-12-02",
+});
+const oneDayParts = skyCompletesParts(oneDay, tEn, "2026-12-02", "en", 2026);
+assert.equal(oneDayParts.windowLine, "Just for today.");
+assert.equal(oneDayParts.lastDay, null);
+assert.doesNotMatch(`${oneDayParts.line} ${oneDayParts.windowLine}`, /On since|Last day/);
+const ongoing1020 = channel({
+  gates: [10, 20],
+  name: "Awakening",
+  centers: ["G", "Throat"],
+  natal_gates: [10],
+  transit_gates: [20],
+  transit_planets: [{ name: "Uranus", gate: 20, line: 4 }],
+  window_start: "2026-04-25",
+  window_end: "2027-05-27",
+});
+const ongoingEn = skyCompletesParts(ongoing1020, tEn, "2026-12-01", "en", 2026);
+assert.equal(
+  ongoingEn.line,
+  `Sky Gate 20 (Uranus) has been completing your hanging Gate 10: Channel 10${EN_DASH}20, Awakening, joining Identity and Throat.`
+);
+assert.equal(ongoingEn.windowLine, "On since 25 Apr 2026 \u00b7 through 27 May 2027.");
+assert.doesNotMatch(ongoingEn.line, /Today|your Channel/);
+const ongoingNl = skyCompletesParts(ongoing1020, tNl, "2026-12-01", "nl", 2026);
+assert.equal(
+  ongoingNl.line,
+  `De Gate 20 (Uranus) van de hemel maakt je hangende Gate 10 al compleet: Channel 10${EN_DASH}20, Awakening, en verbindt Identity en Throat.`
+);
+assert.equal(ongoingNl.windowLine, "Aan sinds 25 apr 2026 \u00b7 tot en met 27 mei 2027.");
+assert.doesNotMatch(ongoingNl.line, /je Channel|Vandaag/);
+const nlOne = skyCompletesParts(oneDay, tNl, "2026-12-02", "nl", 2026);
+assert.equal(nlOne.windowLine, "Alleen voor vandaag.");
+assert.match(nlOne.line, /Vandaag maakt de Gate 47 \(Moon\)/);
+for (const [label, partial, day] of [
+  ["both-null", { window_start: null, window_end: null }, "2026-12-01"],
+  ["start-only", { window_start: "2026-11-01", window_end: null }, "2026-12-01"],
+  ["end-only", { window_start: null, window_end: "2027-05-27" }, "2026-12-01"],
+  ["missing-day", { window_start: "2026-12-01", window_end: "2026-12-12" }, null],
+]) {
+  const parts = skyCompletesParts(channel(partial), tEn, day, "en", 2026);
+  assert.doesNotMatch(parts.line, /Today|your Channel/, `${label} EN does not say today`);
+  const nlParts = skyCompletesParts(channel(partial), tNl, day, "nl", 2026);
+  assert.doesNotMatch(nlParts.line, /Vandaag|je Channel/, `${label} NL does not say today`);
+}
+assert.equal(
+  skyCompletesParts(channel({ window_start: null, window_end: null }), tEn, "2026-12-01", "en", 2026).windowLine,
+  "On for a long stretch"
+);
+assert.equal(
+  skyCompletesParts(channel({ window_start: "2026-11-01", window_end: null }), tEn, "2026-12-01", "en", 2026).windowLine,
+  "On since 1 Nov \u00b7 no clear end in sight"
+);
+assert.equal(
+  skyCompletesParts(channel({ window_start: null, window_end: "2027-05-27" }), tEn, "2026-12-01", "en", 2026).windowLine,
+  "On for a long stretch \u00b7 through 27 May 2027."
 );
 
 // --- 3. CTA ---

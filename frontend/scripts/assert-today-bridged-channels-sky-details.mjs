@@ -138,7 +138,19 @@ assert.doesNotMatch(
 // --- Locked English lead + empty state unchanged ---
 assert.equal(
   valueOf(en, "page.today.bridgesLead"),
-  "A temporary wire the sky is completing today. It can feel vivid; it is not a change of Type."
+  "Temporary wires the sky is completing for a window — not the always-on channels in your chart. They can feel vivid; they are not a change of Type."
+);
+assert.equal(
+  valueOf(nl, "page.today.bridgesLead"),
+  "Tijdelijke draden die de hemel voor een tijd sluit — niet de kanalen die altijd aanstaan in je chart. Het kan levendig aanvoelen; het is geen verandering van Type."
+);
+assert.equal(
+  valueOf(en, "page.today.bridgeMeaningFallback"),
+  "A temporary wire the sky is completing for a window."
+);
+assert.equal(
+  valueOf(nl, "page.today.bridgeMeaningFallback"),
+  "Een tijdelijke draad die de hemel voor een tijd sluit."
 );
 assert.equal(valueOf(en, "page.today.bridgesNone"), "None right now.");
 assert.match(listBlock, /t\("page\.today\.bridgesLead"\)/);
@@ -298,7 +310,7 @@ for (const [slug, expected] of Object.entries(LOCKED_MEANINGS)) {
 
 assert.equal(
   bridgeMeaningText({ gates: [99, 100], name: "Unknown Channel" }, t),
-  "Unknown Channel. A temporary wire the sky is completing today."
+  "Unknown Channel. A temporary wire the sky is completing for a window."
 );
 
 // Translations exist and are not English copies

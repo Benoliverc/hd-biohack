@@ -68,7 +68,7 @@ import {
   formatVsYesterdayValue,
   vsYesterdayHasSkyChange,
 } from "@/lib/vsYesterdayDisplay";
-import { bridgeChannelSlug, skyCompletesPick, skyCompletesText } from "@/lib/bridgedChannels";
+import { bridgeChannelSlug, skyCompletesParts, skyCompletesPick } from "@/lib/bridgedChannels";
 import { yourWayKeys } from "@/lib/todayYourWay";
 
 type TFn = (key: MessageKey, vars?: Record<string, string | number>) => string;
@@ -521,7 +521,14 @@ export default function TodayIndication({
       !hasFilledKitTease &&
       inventoryStatus === "ready" &&
       inventoryCount > 0);
+  const noveltyYear =
+    noveltyDay && /^\d{4}-/.test(noveltyDay)
+      ? Number(noveltyDay.slice(0, 4))
+      : new Date().getFullYear();
   const skyPick = skyCompletesPick(bridgedChannels, noveltyDay);
+  const skyParts = skyPick
+    ? skyCompletesParts(skyPick.lead, t, noveltyDay, locale, noveltyYear)
+    : null;
   const alsoLines = alsoTodayLines(indication, t, {
     hasCompletes: skyPick != null,
     bridgedChannels,
@@ -667,7 +674,7 @@ export default function TodayIndication({
             </div>
           ) : null}
 
-          {skyPick ? (
+          {skyPick && skyParts ? (
             <div
               className="mt-3"
               data-testid="today-sky-completes"
@@ -678,9 +685,24 @@ export default function TodayIndication({
                 className="mb-1 text-xs font-semibold tracking-wide text-fg-muted"
                 data-testid="today-in-your-chart"
               >
-                {t("today.inYourChart")}
+                {skyParts.heading}
               </p>
-              <p className="text-sm text-fg">{skyCompletesText(skyPick.lead, t)}</p>
+              <p className="type-caption text-fg-muted" data-testid="today-sky-completes-caption">
+                {skyParts.caption}
+              </p>
+              <p className="mt-1 text-sm text-fg" data-testid="today-sky-completes-line">
+                {skyParts.line}
+              </p>
+              {skyParts.windowLine ? (
+                <p className="mt-1 text-sm text-fg" data-testid="today-sky-completes-window">
+                  {skyParts.windowLine}
+                </p>
+              ) : null}
+              {skyParts.lastDay ? (
+                <p className="mt-1 type-caption text-fg-secondary" data-testid="today-sky-completes-last-day">
+                  {skyParts.lastDay}
+                </p>
+              ) : null}
               {onOpenSkyDetails ? (
                 <button
                   type="button"

@@ -12,7 +12,8 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { messages as enMessages } from "../src/lib/i18n/messages/en.ts";
-import { skyCompletesPick, skyCompletesText } from "../src/lib/bridgedChannels.ts";
+import { messages as nlMessages } from "../src/lib/i18n/messages/nl.ts";
+import { skyCompletesParts, skyCompletesPick, skyCompletesText } from "../src/lib/bridgedChannels.ts";
 import { yourWayKeys } from "../src/lib/todayYourWay.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -301,9 +302,86 @@ const firstEligible = skyCompletesPick([older, later], "2026-11-27");
 assert.equal(firstEligible.lead.name, "Inspiration");
 assert.equal(firstEligible.more, 1);
 
+function tNl(key, vars) {
+  const raw = nlMessages[key];
+  assert.equal(typeof raw, "string", `missing nl message ${key}`);
+  if (!vars) return raw;
+  return raw.replace(/\{(\w+)\}/g, (_, name) =>
+    vars[name] != null ? String(vars[name]) : `{${name}}`
+  );
+}
+
+const startedLater = {
+  ...today,
+  window_end: "2026-12-12",
+  transit_planets: [{ name: "Mars", gate: 48, line: 1 }],
+};
 assert.equal(
-  skyCompletesText(today, t),
-  "Today\u2019s Gate 48 completes your Channel 16\u201348, The Wavelength, joining Spleen and Throat."
+  skyCompletesText(startedLater, t, "2026-11-27", "en", 2026),
+  "Today, sky Gate 48 (Mars) completes your hanging Gate 16: Channel 16\u201348, The Wavelength, joining Spleen and Throat."
+);
+assert.equal(
+  skyCompletesParts(startedLater, t, "2026-11-27", "en", 2026).windowLine,
+  "On through 12 Dec 2026."
+);
+assert.equal(skyCompletesParts(startedLater, t, "2026-11-27", "en", 2026).lastDay, null);
+const oneDay = {
+  gates: [47, 64],
+  name: "Abstraction",
+  centers: ["Ajna", "Head"],
+  natal_gates: [64],
+  transit_gates: [47],
+  transit_planets: [{ name: "Moon", gate: 47, line: 2 }],
+  kind: "hanging",
+  window_start: "2026-12-02",
+  window_end: "2026-12-02",
+};
+const oneParts = skyCompletesParts(oneDay, t, "2026-12-02", "en", 2026);
+assert.equal(oneParts.windowLine, "Just for today.");
+assert.equal(oneParts.lastDay, null);
+assert.doesNotMatch(`${oneParts.line}\n${oneParts.windowLine}`, /On since|Last day/);
+const ongoing = {
+  gates: [10, 20],
+  name: "Awakening",
+  centers: ["G", "Throat"],
+  natal_gates: [10],
+  transit_gates: [20],
+  transit_planets: [{ name: "Uranus", gate: 20, line: 4 }],
+  kind: "hanging",
+  window_start: "2026-04-25",
+  window_end: "2027-05-27",
+};
+assert.equal(
+  skyCompletesText(ongoing, t, "2026-12-01", "en", 2026),
+  "Sky Gate 20 (Uranus) has been completing your hanging Gate 10: Channel 10\u201320, Awakening, joining Identity and Throat."
+);
+assert.equal(
+  skyCompletesParts(ongoing, t, "2026-12-01", "en", 2026).windowLine,
+  "On since 25 Apr 2026 \u00b7 through 27 May 2027."
+);
+assert.equal(
+  skyCompletesText(ongoing, tNl, "2026-12-01", "nl", 2026),
+  "De Gate 20 (Uranus) van de hemel maakt je hangende Gate 10 al compleet: Channel 10\u201320, Awakening, en verbindt Identity en Throat."
+);
+assert.equal(
+  skyCompletesParts(oneDay, tNl, "2026-12-02", "nl", 2026).windowLine,
+  "Alleen voor vandaag."
+);
+assert.equal(
+  skyCompletesParts({ ...ongoing, window_start: null, window_end: null }, t, null, "en", 2026).windowLine,
+  "On for a long stretch"
+);
+assert.equal(
+  skyCompletesParts({ ...ongoing, window_start: "2026-04-25", window_end: null }, t, "2026-12-01", "en", 2026).windowLine,
+  "On since 25 Apr \u00b7 no clear end in sight"
+);
+assert.equal(
+  skyCompletesParts({ ...ongoing, window_start: null, window_end: "2027-05-27" }, t, "2026-12-01", "en", 2026).windowLine,
+  "On for a long stretch \u00b7 through 27 May 2027."
+);
+assert.doesNotMatch(
+  skyCompletesText({ ...ongoing, window_start: null }, t, "2026-12-01", "en", 2026),
+  /Today|your Channel/
 );
 
 const blockAt = todayInd.indexOf('data-testid="today-sky-block"');
