@@ -159,6 +159,23 @@ assert.ok(
   factTextTag.includes('className="type-body text-fg display-serif"'),
   "fact sentence is type-body text-fg display-serif",
 );
+const factAsideAt = todayInd.indexOf('data-testid="hd-fact-of-the-day"');
+const factAsideOpen = todayInd.lastIndexOf("<aside", factAsideAt);
+const factAsideTag = todayInd.slice(factAsideOpen, todayInd.indexOf(">", factAsideAt) + 1);
+const factAsideClass = factAsideTag.match(/className="([^"]*)"/);
+assert.ok(factAsideClass, "fact aside has a className");
+const factAsideTokens = factAsideClass[1].split(/\s+/);
+for (const token of ["today-hd-fact", "rounded-lg", "border"]) {
+  assert.ok(factAsideTokens.includes(token), `fact aside includes ${token}`);
+}
+assert.equal(
+  factAsideClass[1].includes("border-t border-border"),
+  false,
+  "fact aside is not a hairline section",
+);
+for (const banned of ["bg-elevated", "bg-sunken", "bg-growth", "today-move-achieved", "danger"]) {
+  assert.equal(factAsideClass[1].includes(banned), false, `fact aside has no ${banned}`);
+}
 assert.doesNotMatch(factTextTag, /text-sm|text-fg-secondary/, "fact sentence is not muted caption ink");
 const factBlock = todayInd.slice(
   todayInd.indexOf('data-testid="hd-fact-of-the-day"'),

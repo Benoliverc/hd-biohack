@@ -28,6 +28,8 @@
   --energy: #c59659;
   --energy-ink: #6d4f2c;
   --energy-soft: #f2ece3;
+  --fact-soft: #ede2d2;
+  --fact-border: #d2ba99;
 
   --recovery: #cbad80;
   --danger: #8f4a3a;
@@ -56,6 +58,8 @@ html.dark,
   --energy: #c59659;
   --energy-ink: #e0c49a;
   --energy-soft: #2c241c;
+  --fact-soft: #1f1811;
+  --fact-border: #715f41;
 
   --recovery: #cbad80;
   --danger: #c47a6a;
@@ -212,6 +216,12 @@ body > * {
     transparent 60%
   );
   transition: background-color 250ms ease, background-image 250ms ease;
+}
+
+/* Today fact box — parchment fill and border only. */
+.today-hd-fact {
+  background-color: var(--fact-soft);
+  border-color: var(--fact-border);
 }
 
 /* -------------------------------------------------------------------------- */

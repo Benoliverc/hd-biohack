@@ -1601,7 +1601,7 @@ export default function TodayIndication({
         const pulse = fromServer ?? fallback;
         return (
           <aside
-            className="mb-4 border-t border-border pt-4"
+            className="today-hd-fact mt-4 mb-4 rounded-lg border px-3 py-3"
             data-testid="hd-fact-of-the-day"
             data-day-key={pulse.dayKey}
             data-sky-keyed={pulse.skyKeyed ? "true" : "false"}
