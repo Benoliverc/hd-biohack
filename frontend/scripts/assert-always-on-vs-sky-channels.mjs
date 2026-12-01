@@ -19,7 +19,8 @@ const repo = join(root, "..");
 const read = (rel) => readFileSync(join(root, rel), "utf8");
 const sha256 = (text) => createHash("sha256").update(text).digest("hex");
 const EN_DASH = "\u2013";
-const PIN = "2c646243f5d740365920dbeefec110a591bbf5d7";
+// Fact-of-the-day colour edits globals.css. Scope diff is against live main, not 2c646243.
+const PIN = "856c7a8e7b0e566134df78d92bb56031206af364";
 
 const {
   bridgeStartedOnNoveltyDay,
@@ -386,7 +387,6 @@ const forbidden = [
   /^frontend\/src\/components\/BodyGraph\.tsx$/,
   /^frontend\/src\/lib\/bodygraphGeometry/,
   /^frontend\/src\/lib\/bodygraphSilhouette/,
-  /^frontend\/src\/app\/globals\.css$/,
   /^frontend\/tailwind\.config\.ts$/,
   /^frontend\/package-lock\.json$/,
   /^frontend\/src\/lib\/todayCopy\.ts$/,

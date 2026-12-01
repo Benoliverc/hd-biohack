@@ -731,6 +731,21 @@ assert.ok(
   factTextTag.includes('className="type-body text-fg display-serif"'),
   "fact sentence is type-body text-fg display-serif",
 );
+const factAsideTag = openingTag(todayInd, 'data-testid="hd-fact-of-the-day"');
+const factAsideClass = factAsideTag.match(/className="([^"]*)"/);
+assert.ok(factAsideClass, "fact aside has a className");
+const factAsideTokens = factAsideClass[1].split(/\s+/);
+for (const token of ["today-hd-fact", "rounded-lg", "border"]) {
+  assert.ok(factAsideTokens.includes(token), `fact aside includes ${token}`);
+}
+assert.equal(
+  factAsideClass[1].includes("border-t border-border"),
+  false,
+  "fact aside is not a hairline section",
+);
+for (const banned of ["bg-elevated", "bg-sunken", "bg-growth", "today-move-achieved", "danger"]) {
+  assert.equal(factAsideClass[1].includes(banned), false, `fact aside has no ${banned}`);
+}
 assert.equal(todayInd.includes('data-testid="hd-fact-how-to-read"'), false, "bottom How to read is gone");
 assert.equal(todayInd.includes("today.howToReadJump"), false, "today.howToReadJump is not rendered");
 assert.equal(todayInd.includes("today-literacy-coach"), false, "Today in-page literacy chip is not painted");

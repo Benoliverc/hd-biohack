@@ -59,7 +59,7 @@ const LOCKFILE_SHA_6085A38 =
 // Resolved tree after the merge onto abd12a94. Main did not edit these two.
 const RESOLVED_SHA = {
   "src/app/globals.css":
-    "2c9cc2fdd9650f26f517cf3265e18b6f366976be4c20ceb94cc27f74a8082195",
+    "f1a26d08d0fe9969d89a482b983b24e28e5c20fb6f377fc5c6534d9e59b101a5",
   "src/app/biohack/page.tsx":
     "56bf53d2ee929dbf244c33b4d26328b6d7b07e37772131a60bc848ad7de4dfd2",
 };
@@ -206,7 +206,7 @@ for (const [rel, hash] of Object.entries(FROZEN_6085A38)) {
 }
 assert.equal(
   sha(read("src/components/TodayIndication.tsx")),
-  "40e347b51f70a45c21f310b63de05beaf567785c104f454a79666ce3406a7684",
+  "bfd4d12a0cf95c7427c0a86ac262ce6a68a91abe1bcc32d061f0991dd56fb3a8",
   "check 6: TodayIndication pin lifted: no in-page Today How to read chip",
 );
 assert.equal(

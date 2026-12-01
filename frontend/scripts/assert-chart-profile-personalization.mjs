@@ -388,12 +388,12 @@ assert.equal(sha(read("src/lib/i18n/messages/todaySoul.fr.ts")), "1a8ed7d110c745
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.nl.ts")), "e71b5edab8549ba358ebc60de2751ebdf951106df6ca689fe852938a75a7b268");
 assert.equal(
   sha(read("src/components/TodayIndication.tsx")),
-  "40e347b51f70a45c21f310b63de05beaf567785c104f454a79666ce3406a7684",
+  "bfd4d12a0cf95c7427c0a86ac262ce6a68a91abe1bcc32d061f0991dd56fb3a8",
   "TodayIndication pin lifted: no in-page Today How to read chip",
 );
 assert.equal(sha(read("src/lib/bridgedChannels.ts")), "258609a5997cb1a153f2783a51e85005cb7ef98c6f2364e3fefe089e84ecf06c");
 assert.equal(sha(read("src/lib/todayYourWay.ts")), "26977fb88989466a0496a1c59f55f1f20764721de134c40f16e666bc0e9c4c34");
-// assert-today-calm-pass.mjs differs from febe34f only by the globals.css pin lift above.
-assert.equal(sha(read("scripts/assert-today-calm-pass.mjs")), "f14521ccbc30eae8a1cee8b9d0d9b53ac1f0a726a1f5b6d8b7b4549e160e31b9");
+// Fact-of-the-day colour lifts TodayIndication.tsx and assert-today-calm-pass.mjs.
+assert.equal(sha(read("scripts/assert-today-calm-pass.mjs")), "9fb7f7493a520d66fb4409d768ac1e95ef29586ed0a31fc92a868d8ee89966c3");
 
 console.log("PASS assert-chart-profile-personalization");

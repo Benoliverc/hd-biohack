@@ -137,9 +137,25 @@ for (const id of ["today-move-closure", "today-evening-close", "hd-fact-of-the-d
   assert.ok(!tag.includes("rounded-xl"), `${id} tag has rounded-xl`);
   assert.ok(!tag.includes("bg-sunken"), `${id} tag has bg-sunken`);
 }
-for (const id of ["today-evening-close", "hd-fact-of-the-day"]) {
+for (const id of ["today-evening-close"]) {
   const tag = openingTag(todayInd, `data-testid="${id}"`);
   assert.match(tag, /border-t border-border/, `${id} is a hairline section`);
+}
+const factTag = openingTag(todayInd, 'data-testid="hd-fact-of-the-day"');
+const factClass = factTag.match(/className="([^"]*)"/);
+assert.ok(factClass, "hd-fact-of-the-day has className");
+const factTokens = factClass[1].split(/\s+/);
+for (const token of ["today-hd-fact", "rounded-lg", "border"]) {
+  assert.ok(factTokens.includes(token), `hd-fact-of-the-day includes ${token}`);
+}
+for (const forbidden of [
+  "border-t border-border",
+  "bg-elevated",
+  "bg-growth",
+  "today-move-achieved",
+  "danger",
+]) {
+  assert.ok(!factClass[1].includes(forbidden), `hd-fact-of-the-day tag has ${forbidden}`);
 }
 
 const skyDetailsTag = openingTag(transits, 'data-testid="today-sky-details"');
@@ -460,11 +476,42 @@ assert.equal(
   sha(read("src/lib/bodygraphGeometry.ts")),
   "cc8c5433776ee2e8758f95f868597a5821f8077eec8a92ec7bcb6cad15f1b743"
 );
-// Brief 17353706… carries #152's Deep dive scroll-margin into globals.css.
-// Rebase onto febe34f: lift this pin to those bytes. No other calm-pass edit.
+// Fact of the day colour: parchment tokens and .today-hd-fact only.
+const globals = read("src/app/globals.css");
+function cssBlock(src, marker) {
+  const at = src.indexOf(marker);
+  assert.ok(at >= 0, `globals.css has ${marker}`);
+  const open = src.indexOf("{", at);
+  const close = src.indexOf("}", open);
+  assert.ok(open > at && close > open, `${marker} block`);
+  return src.slice(open + 1, close);
+}
+function factHex(block, name) {
+  const match = block.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`));
+  assert.ok(match, `missing --${name}`);
+  return match[1].toLowerCase();
+}
+const linenFact = cssBlock(globals, ":root {");
+assert.equal(factHex(linenFact, "fact-soft"), "#ede2d2");
+assert.equal(factHex(linenFact, "fact-border"), "#d2ba99");
+const basaltFact = cssBlock(globals, "html.dark,");
+assert.equal(factHex(basaltFact, "fact-soft"), "#1f1811");
+assert.equal(factHex(basaltFact, "fact-border"), "#715f41");
+const factRules = globals.match(/\.today-hd-fact\s*\{([^}]*)\}/g) || [];
+assert.equal(factRules.length, 1, ".today-hd-fact is one rule");
+const factDecls = factRules[0]
+  .replace(/^[^{]*\{/, "")
+  .replace(/}\s*$/, "")
+  .split(";")
+  .map((part) => part.trim())
+  .filter(Boolean);
+assert.deepEqual(factDecls, [
+  "background-color: var(--fact-soft)",
+  "border-color: var(--fact-border)",
+]);
 assert.equal(
-  sha(read("src/app/globals.css")),
-  "2c9cc2fdd9650f26f517cf3265e18b6f366976be4c20ceb94cc27f74a8082195"
+  sha(globals),
+  "f1a26d08d0fe9969d89a482b983b24e28e5c20fb6f377fc5c6534d9e59b101a5"
 );
 assert.equal(
   sha(read("src/app/biohack/page.tsx")),
