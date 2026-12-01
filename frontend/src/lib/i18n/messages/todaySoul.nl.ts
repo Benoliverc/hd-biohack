@@ -329,4 +329,12 @@ export const todaySoulMessages = {
   "today.skyCompletes.line": "De Gate {m} van vandaag maakt je Channel {a}–{b}, {name}, compleet en verbindt {centerA} en {centerB}.",
   "today.skyCompletes.open": "Zie het in Sky details",
   "today.skyCompletes.more": "Zie {k} meer in Sky details",
+  "today.skyCompletes.heading": "De hemel maakt dit compleet",
+  "today.skyCompletes.notAlwaysOn": "Dit is geen kanaal dat altijd aanstaat in je chart.",
+  "today.skyCompletes.startedToday": "Vandaag maakt de Gate {m}{planetPhrase} van de hemel je hangende Gate {n} compleet: Channel {a}–{b}, {name}, en verbindt {centerA} en {centerB}.",
+  "today.skyCompletes.ongoing": "De Gate {m}{planetPhrase} van de hemel maakt je hangende Gate {n} al compleet: Channel {a}–{b}, {name}, en verbindt {centerA} en {centerB}.",
+  "today.skyCompletes.justForToday": "Alleen voor vandaag.",
+  "today.skyCompletes.onThrough": "Tot en met {end}.",
+  "chart.deepDive.alwaysOnHelp": "Dit zijn volle kanalen in je design. Ze komen en gaan niet met de hemel. Als de hemel een hangende Gate een tijdje compleet maakt, staat dat op Today en in Sky details — niet in deze lijst.",
+  "chart.deepDive.hangingRow": "Je houdt Gate {held} vast, en wacht op Gate {missing} — Channel {a}–{b}, {name}. Dit is geen vol kanaal in je chart.",
 } as const;

@@ -330,4 +330,12 @@ export const todaySoulMessages = {
   "today.skyCompletes.line": "Today’s Gate {m} completes your Channel {a}–{b}, {name}, joining {centerA} and {centerB}.",
   "today.skyCompletes.open": "See it in Sky details",
   "today.skyCompletes.more": "See {k} more in Sky details",
+  "today.skyCompletes.heading": "Completed by the sky",
+  "today.skyCompletes.notAlwaysOn": "This is not a channel that is always on in your chart.",
+  "today.skyCompletes.startedToday": "Today, sky Gate {m}{planetPhrase} completes your hanging Gate {n}: Channel {a}–{b}, {name}, joining {centerA} and {centerB}.",
+  "today.skyCompletes.ongoing": "Sky Gate {m}{planetPhrase} has been completing your hanging Gate {n}: Channel {a}–{b}, {name}, joining {centerA} and {centerB}.",
+  "today.skyCompletes.justForToday": "Just for today.",
+  "today.skyCompletes.onThrough": "On through {end}.",
+  "chart.deepDive.alwaysOnHelp": "These are full channels in your design. They do not come and go with the sky. If the sky is completing a hanging gate for a while, that is on Today and in Sky details — not in this list.",
+  "chart.deepDive.hangingRow": "You hold Gate {held}, waiting for Gate {missing} — Channel {a}–{b}, {name}. This is not a full channel in your chart.",
 } as const;

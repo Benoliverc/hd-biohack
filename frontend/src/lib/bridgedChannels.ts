@@ -236,15 +236,108 @@ function everydayCenter(key: string): string {
   return key.replace(/_/g, " ");
 }
 
-/** One personal sentence: the sky's gate completes a channel you already hold. */
-export function skyCompletesText(channel: BridgedChannel, t: TFn): string {
+/**
+ * Today may say the bridge started today only when both dates are real
+ * YYYY-MM-DD values and the window opened on this novelty day.
+ */
+export function bridgeStartedOnNoveltyDay(
+  channel: Pick<BridgedChannel, "window_start">,
+  noveltyDay: string | null | undefined
+): boolean {
+  if (!noveltyDay || !parseIsoDate(noveltyDay)) return false;
+  const start = channel.window_start;
+  if (!start || !parseIsoDate(start)) return false;
+  return start === noveltyDay;
+}
+
+function planetPhrase(channel: BridgedChannel): string {
+  const planet = formatTransitPlanets(channel.transit_planets);
+  return planet ? ` (${planet})` : "";
+}
+
+function skySentenceVars(channel: BridgedChannel): Record<string, string | number> {
   const [a, b] = sortedGatePair(channel.gates);
-  return t("today.skyCompletes.line", {
+  return {
     m: channel.transit_gates?.[0] ?? "",
+    n: channel.natal_gates?.[0] ?? "",
+    planetPhrase: planetPhrase(channel),
     a: a ?? "",
     b: b ?? "",
     name: channel.name,
     centerA: everydayCenter(channel.centers?.[0] ?? ""),
     centerB: everydayCenter(channel.centers?.[1] ?? ""),
-  });
+  };
+}
+
+export type SkyCompletesParts = {
+  heading: string;
+  caption: string;
+  line: string;
+  windowLine: string | null;
+  /** Ongoing bridge whose window closes on the novelty day. Never set for a start-today block. */
+  lastDay: string | null;
+};
+
+/**
+ * Heading, not-always-on caption, body, and the truthful window line for Today.
+ * Started-today wording is impossible unless `noveltyDay` is a known ISO date
+ * equal to a known `window_start`.
+ */
+export function skyCompletesParts(
+  channel: BridgedChannel,
+  t: TFn,
+  noveltyDay: string | null | undefined,
+  locale: Locale,
+  noveltyYear: number
+): SkyCompletesParts {
+  const startedToday = bridgeStartedOnNoveltyDay(channel, noveltyDay);
+  const vars = skySentenceVars(channel);
+  const heading = t("today.skyCompletes.heading");
+  const caption = t("today.skyCompletes.notAlwaysOn");
+  const line = t(
+    startedToday ? "today.skyCompletes.startedToday" : "today.skyCompletes.ongoing",
+    vars
+  );
+  if (startedToday) {
+    const end = channel.window_end ?? null;
+    const endKnown = Boolean(end && parseIsoDate(end));
+    if (endKnown && end === noveltyDay) {
+      return { heading, caption, line, windowLine: t("today.skyCompletes.justForToday"), lastDay: null };
+    }
+    if (endKnown && end !== noveltyDay) {
+      const flags = bridgeDateYearFlags(channel.window_start, end, noveltyYear);
+      return {
+        heading,
+        caption,
+        line,
+        windowLine: t("today.skyCompletes.onThrough", {
+          end: formatBridgeDate(end as string, locale, flags.endYear),
+        }),
+        lastDay: null,
+      };
+    }
+    return { heading, caption, line, windowLine: null, lastDay: null };
+  }
+  const lastDay =
+    noveltyDay && parseIsoDate(noveltyDay) && channel.window_end === noveltyDay
+      ? t("page.today.bridgeLastDay")
+      : null;
+  return {
+    heading,
+    caption,
+    line,
+    windowLine: bridgeWindowText(channel, t, locale, noveltyYear),
+    lastDay,
+  };
+}
+
+/** Body line only. Callers must pass novelty day, locale, and novelty year. */
+export function skyCompletesText(
+  channel: BridgedChannel,
+  t: TFn,
+  noveltyDay: string | null | undefined,
+  locale: Locale,
+  noveltyYear: number
+): string {
+  return skyCompletesParts(channel, t, noveltyDay, locale, noveltyYear).line;
 }

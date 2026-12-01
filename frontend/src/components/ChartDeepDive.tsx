@@ -601,14 +601,18 @@ export function ChartDeepDive({
         {active === "channels" && (
           <div className="space-y-2">
             {channels.length === 0 ? (
-              <div className="rounded-xl border border-border bg-elevated px-4 py-3 text-sm text-fg-secondary">
-                {t("chart.deepDive.noFullChannels")}
-              </div>
+              <>
+                <div className="rounded-xl border border-border bg-elevated px-4 py-3 text-sm text-fg-secondary">
+                  {t("chart.deepDive.noFullChannels")}
+                </div>
+                <p className="text-xs text-fg-muted">{t("chart.deepDive.alwaysOnHelp")}</p>
+              </>
             ) : (
               <>
                 <p className="text-xs text-fg-muted">
                   {t("chart.deepDive.activeChannels", { n: channels.length })}
                 </p>
+                <p className="text-xs text-fg-muted">{t("chart.deepDive.alwaysOnHelp")}</p>
                 {channels.map((ch) => {
                   const g = (ch.gates as number[]) || [];
                   const centers = ((ch.centers as string[]) || []).map(displayCenter).join(" ↔ ");
@@ -666,17 +670,27 @@ export function ChartDeepDive({
                     {t("chart.deepDive.hangingHelp")}
                   </p>
                   <ul className="space-y-2">
-                    {hanging.map((h) => (
-                      <li
-                        key={`${h.held}-${h.missing}-${String(h.channel)}`}
-                        className="rounded-lg bg-sunken/80 px-3 py-2 text-sm"
-                      >
-                        <span className="text-growth">{t("chart.deepDive.gateHeld", { gate: String(h.held) })}</span>
-                        <span className="text-fg-muted"> {t("chart.deepDive.waitingFor")} </span>
-                        <span className="text-energy-ink/90">{String(h.missing)}</span>
-                        <span className="text-fg-muted"> — {String(h.channel)}</span>
-                      </li>
-                    ))}
+                    {hanging.map((h) => {
+                      const heldN = Number(h.held);
+                      const missingN = Number(h.missing);
+                      const pair = [heldN, missingN]
+                        .filter((n) => Number.isFinite(n))
+                        .sort((x, y) => x - y);
+                      return (
+                        <li
+                          key={`${h.held}-${h.missing}-${String(h.channel)}`}
+                          className="rounded-lg bg-sunken/80 px-3 py-2 text-sm"
+                        >
+                          {t("chart.deepDive.hangingRow", {
+                            held: h.held == null ? "" : String(h.held),
+                            missing: h.missing == null ? "" : String(h.missing),
+                            a: pair[0] ?? "",
+                            b: pair[1] ?? "",
+                            name: String(h.channel ?? ""),
+                          })}
+                        </li>
+                      );
+                    })}
                   </ul>
                 </>
               )}

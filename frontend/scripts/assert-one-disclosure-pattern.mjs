@@ -70,14 +70,14 @@ const FROZEN_6085A38 = {
   "src/components/ChartTypeBox.tsx":
     "f7996a40bd54c6c64efe5ddab4be725111c1ef7b496f91c500f0480f160baea4",
   "src/components/TodayIndication.tsx":
-    "3809c62dfe55eba4d3ef1104a28dfd09829b72c18be7ff791fd3c22e7e8d39ef",
+    "6798680a40afc723cb8d2199f7356fd9a7c0be2dde5b9c5d6e3a902f3522ae7a",
   "src/app/transits/page.tsx":
     "6cc9cb4ad12ca2debd8b30b2b65a6c23fb637cda8f90c1878ca74ba679afd187",
 };
 
 // Core row order is Type, Profile, Strategy, Inner Authority, Definition, plus joining-gate inside Definition and this PR’s third-person Strategy/Authority copy.
 const CHART_DEEP_DIVE_SHA =
-  "3c9e631e31b443ede6df3b7e3963ac44f7f1335364681807c090a5547155b4b9";
+  "4ca47a1efd72fe354ff09553388f760610889e0b0fd3793881c15886154e135d";
 
 // --- 1. Locked CSS after the byte-identical chevron rule ---
 const css = read("src/app/globals.css");
