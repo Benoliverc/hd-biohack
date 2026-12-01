@@ -388,12 +388,12 @@ assert.equal(sha(read("src/lib/i18n/messages/todaySoul.fr.ts")), "1a8ed7d110c745
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.nl.ts")), "e71b5edab8549ba358ebc60de2751ebdf951106df6ca689fe852938a75a7b268");
 assert.equal(
   sha(read("src/components/TodayIndication.tsx")),
-  "bfd4d12a0cf95c7427c0a86ac262ce6a68a91abe1bcc32d061f0991dd56fb3a8",
-  "TodayIndication pin lifted: no in-page Today How to read chip",
+  "6237aff1dcdcb4ac7a2959849e370c3cb72388ed76a554a41a73fb5b460e31a8",
+  "TodayIndication pin lifted: fact aside !mt-4 !mb-4",
 );
 assert.equal(sha(read("src/lib/bridgedChannels.ts")), "258609a5997cb1a153f2783a51e85005cb7ef98c6f2364e3fefe089e84ecf06c");
 assert.equal(sha(read("src/lib/todayYourWay.ts")), "26977fb88989466a0496a1c59f55f1f20764721de134c40f16e666bc0e9c4c34");
-// Fact-of-the-day colour lifts TodayIndication.tsx and assert-today-calm-pass.mjs.
-assert.equal(sha(read("scripts/assert-today-calm-pass.mjs")), "9fb7f7493a520d66fb4409d768ac1e95ef29586ed0a31fc92a868d8ee89966c3");
+// Fact spacing lifts TodayIndication.tsx and assert-today-calm-pass.mjs.
+assert.equal(sha(read("scripts/assert-today-calm-pass.mjs")), "ba3e4faa9489df7e5328a992ad60d9f5263f8af16bfef1f0a35e46d907ac7529");
 
 console.log("PASS assert-chart-profile-personalization");

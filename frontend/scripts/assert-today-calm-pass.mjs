@@ -145,9 +145,11 @@ const factTag = openingTag(todayInd, 'data-testid="hd-fact-of-the-day"');
 const factClass = factTag.match(/className="([^"]*)"/);
 assert.ok(factClass, "hd-fact-of-the-day has className");
 const factTokens = factClass[1].split(/\s+/);
-for (const token of ["today-hd-fact", "rounded-lg", "border"]) {
+for (const token of ["today-hd-fact", "rounded-lg", "border", "!mt-4", "!mb-4"]) {
   assert.ok(factTokens.includes(token), `hd-fact-of-the-day includes ${token}`);
 }
+assert.equal(factTokens.includes("mt-4"), false, "hd-fact-of-the-day has no non-important mt-4");
+assert.equal(factTokens.includes("mb-4"), false, "hd-fact-of-the-day has no non-important mb-4");
 for (const forbidden of [
   "border-t border-border",
   "bg-elevated",

@@ -206,8 +206,8 @@ for (const [rel, hash] of Object.entries(FROZEN_6085A38)) {
 }
 assert.equal(
   sha(read("src/components/TodayIndication.tsx")),
-  "bfd4d12a0cf95c7427c0a86ac262ce6a68a91abe1bcc32d061f0991dd56fb3a8",
-  "check 6: TodayIndication pin lifted: no in-page Today How to read chip",
+  "6237aff1dcdcb4ac7a2959849e370c3cb72388ed76a554a41a73fb5b460e31a8",
+  "check 6: TodayIndication pin lifted: fact aside !mt-4 !mb-4",
 );
 assert.equal(
   sha(read("src/components/ChartDeepDive.tsx")),
