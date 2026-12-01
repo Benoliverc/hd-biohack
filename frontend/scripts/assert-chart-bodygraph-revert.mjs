@@ -164,9 +164,11 @@ for (const locale of ["en", "nl"]) {
 const { catalogs } = await import("../src/lib/i18n/messages/index.ts");
 // Kept/reused chrome is localized (no new de/fr English fallback). Box labels reuse
 // existing keys, so this pass adds no new copy.
-for (const key of ["chart.bodygraphModule.typeDetails", "chart.bodygraphModule.preview", "chart.people.profile", "chart.people.howYouDecide", "chart.people.centersToWatch", "chart.people.bodygraph"])
+for (const key of ["chart.bodygraphModule.typeDetails", "chart.bodygraphModule.preview", "chart.people.profile", "chart.people.howYouDecide", "chart.people.bodygraph"])
   for (const locale of ["nl"])
     assert.notEqual(catalogs[locale][key], catalogs.en[key], `${locale} ${key} translated`);
+assert.equal(catalogs.en["chart.people.centersToWatch"], "Open centers");
+assert.equal(catalogs.nl["chart.people.centersToWatch"], "Open centers");
 
 await import("./assert-chart-bodygraph-navigation.mjs");
 console.log("PASS assert-chart-bodygraph-revert: pre-today BodyGraph (only additive non-compact slot), one collapsed Type box with Preview, five neutral collapsed label-first Snapshot disclosures, #snapshot-centers opener, frozen files, five-locale keys, navigation observer.");

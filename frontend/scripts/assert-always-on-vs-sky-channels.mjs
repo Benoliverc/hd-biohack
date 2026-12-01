@@ -63,8 +63,8 @@ const LOCKED = {
     "today.skyCompletes.open": "See it in Sky details",
     "today.skyCompletes.more": "See {k} more in Sky details",
     "page.today.bridgesLead":
-      "Temporary wires the sky is completing for a window \u2014 not the always-on channels in your chart. They can feel vivid; they are not a change of Type.",
-    "page.today.bridgeMeaningFallback": "A temporary wire the sky is completing for a window.",
+      "Temporary bridges the sky is completing for a window, not the always-on channels in your chart. They can feel vivid. They are not a change of Type.",
+    "page.today.bridgeMeaningFallback": "A temporary bridge the sky is completing for a window.",
     "chart.deepDive.activeChannels": "Always on in your chart \u00b7 {n} defined. Tap each to expand.",
     "chart.deepDive.alwaysOnHelp":
       "These are full channels in your design. They do not come and go with the sky. If the sky is completing a hanging gate for a while, that is on Today and in Sky details \u2014 not in this list.",
@@ -87,8 +87,8 @@ const LOCKED = {
     "today.skyCompletes.open": "Zie het in Sky details",
     "today.skyCompletes.more": "Zie {k} meer in Sky details",
     "page.today.bridgesLead":
-      "Tijdelijke draden die de hemel voor een tijd sluit \u2014 niet de kanalen die altijd aanstaan in je chart. Het kan levendig aanvoelen; het is geen verandering van Type.",
-    "page.today.bridgeMeaningFallback": "Een tijdelijke draad die de hemel voor een tijd sluit.",
+      "Tijdelijke bruggen die de hemel voor een tijd sluit, niet de kanalen die altijd aanstaan in je chart. Het kan levendig aanvoelen. Het is geen verandering van Type.",
+    "page.today.bridgeMeaningFallback": "Een tijdelijke brug die de hemel voor een tijd sluit.",
     "chart.deepDive.activeChannels": "Altijd aan in je chart \u00b7 {n} gedefinieerd. Tik er een open.",
     "chart.deepDive.alwaysOnHelp":
       "Dit zijn volle kanalen in je design. Ze komen en gaan niet met de hemel. Als de hemel een hangende Gate een tijdje compleet maakt, staat dat op Today en in Sky details \u2014 niet in deze lijst.",
@@ -304,13 +304,13 @@ const lastDay = parts(
 );
 assert.doesNotMatch(lastDay.line, /Today/);
 assert.equal(lastDay.windowLine, "On since 1 Nov \u00b7 through 1 Dec 2026.");
-assert.equal(lastDay.lastDay, "Last day of this wire.");
+assert.equal(lastDay.lastDay, "Last day of this bridge.");
 const nlLast = parts(
   { window_start: "2026-11-01", window_end: "2026-12-01" },
   "2026-12-01",
   "nl"
 );
-assert.equal(nlLast.lastDay, "Laatste dag van deze draad.");
+assert.equal(nlLast.lastDay, "Laatste dag van deze brug.");
 assert.equal(parts(moonDay, "2026-12-02", "en").lastDay, null);
 
 assert.equal(

@@ -56,7 +56,7 @@ function mustHave(loc, key) {
 
 // --- 1 / 4 / 5 locked English (catalog + layout description) ---
 const LOCKED_EN = {
-  "page.protocols.subtitle": `Your stack — tick today${AP}s timed leads. · Pro`,
+  "page.protocols.subtitle": `Your stack. Tick today${AP}s stack. · Pro`,
   "home.title.noChart": "Know your chart. Start today with it.",
   "home.outcome.chart.b2": "Deep dive and How to read are here.",
   "login.pillar.soul.body": `How you connect with someone whose chart you${AP}ve saved, in one short reading.`,

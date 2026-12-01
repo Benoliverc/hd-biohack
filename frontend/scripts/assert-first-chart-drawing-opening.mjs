@@ -264,7 +264,7 @@ const frozen = {
   "src/lib/i18n/messages/es.ts": "ce12a846eff7c279e190dc14c21c9e190c30a7a29d95d3c922b6594b46badfee",
   "src/lib/i18n/messages/fr.ts": "0a445327a1c0e17fba3c4ca12aeaf79533a33fc02e5bd172463d3fbf931fb23f",
   "src/components/FirstRunChartForm.tsx": "4720036a24f55d725a37c21da7aa1b7a61ec66000fa040c0e00cd5394729156b",
-  "src/app/soul/page.tsx": "530fbfabf93cba7dffa43609e6e3b236678f4d423628086d2e93897dbfe2ff9a",
+  "src/app/soul/page.tsx": "fcf10a741e08022e57b941a5dd3ef5e24912d9096438d64e665ce77ac1b1178f",
   "scripts/assert-share-baseline.mjs": "c918c510c68699b20e905198b76de7a638f2cfee4022c4d307ccd9cadffe9fd4",
   "scripts/assert-chart-channel-bridge-glow.mjs": "7ed67b6e363f87dd178ae77f4fccdba2718970d7a50e4c7887509a11542f5ad5",
   "scripts/assert-partner-love-guidance-center-counts.mjs": "24e21b30339d13af96e7d82bddcb1c247e4a49c94db1492c72bc343e227ccd1a",

@@ -132,9 +132,9 @@ const lockedEn = {
   "login.missingForgotEmail": "Enter the email on your account.",
   "login.betaNote": "Baseline is in beta.",
   "login.intro":
-    "Calculate your natal chart, see what the sky is doing today, and get grounded protocols \u2014 no mysticism, just next steps.",
+    "Calculate your chart, see what the sky is doing today, and get grounded protocols. No mysticism, just next steps.",
   "login.pillar.chart.body":
-    "Your natal design, in plain language \u2014 how your energy typically works.",
+    "Your chart, in plain language: how your energy typically works.",
   "login.pillar.protocols.body":
     "A checkable morning, midday, and evening list, preferring what you already own.",
   "login.pillar.soul.body":
@@ -173,8 +173,10 @@ for (const { id, src } of locales) {
 
 // typographic apostrophe / em dash where locked
 assert.ok(valueFor(en, "login.pillar.soul.body").includes("\u2019"), "soul body uses U+2019");
-assert.ok(valueFor(en, "login.intro").includes("\u2014"), "intro uses em dash");
-assert.ok(valueFor(en, "login.pillar.chart.body").includes("\u2014"), "chart body uses em dash");
+assert.ok(valueFor(en, "login.intro").includes(". No mysticism"), "intro uses a sentence break");
+assert.ok(!valueFor(en, "login.intro").includes("\u2014") && !valueFor(en, "login.intro").includes("\u2013"), "intro has no em dash or en dash");
+assert.ok(valueFor(en, "login.pillar.chart.body").includes(": how your energy"), "chart body uses a colon");
+assert.ok(!valueFor(en, "login.pillar.chart.body").includes("\u2014") && !valueFor(en, "login.pillar.chart.body").includes("\u2013"), "chart body has no em dash or en dash");
 assert.ok(
   !valueFor(en, "login.betaNote").includes("\u2014"),
   "short beta note has no em dash / temporary-access clause",

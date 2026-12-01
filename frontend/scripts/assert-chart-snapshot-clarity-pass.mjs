@@ -110,7 +110,7 @@ assert.equal(title(catalogs.en["chart.people.profile"], "6/2"), "Profile: 6/2");
 assert.equal(title(catalogs.nl["chart.people.profile"], "6/2"), "Profiel: 6/2");
 assert.equal(title(catalogs.en["chart.people.definition"], "Split"), "Definition: Split");
 assert.equal(title(catalogs.en["chart.people.howYouDecide"], "Emotional (Solar Plexus) · To Respond (then inform)"), "How you decide: Emotional (Solar Plexus) · To Respond (then inform)");
-assert.equal(title(catalogs.en["chart.people.centersToWatch"], "Head · Sacral · Ego / Heart"), "Centers to watch: Head · Sacral · Ego / Heart");
+assert.equal(title(catalogs.en["chart.people.centersToWatch"], "Head · Sacral · Ego / Heart"), "Open centers: Head · Sacral · Ego / Heart");
 assert.match(read("src/components/ChartTypeBox.tsx"), /<span>Type:<\/span>\{" "\}\s*<span className="font-medium text-growth">\{displayedType \?\? actualType\}<\/span>/, "Type: value");
 
 // --- (e) Animation with reduced-motion guard on ChartDisclosure only ---

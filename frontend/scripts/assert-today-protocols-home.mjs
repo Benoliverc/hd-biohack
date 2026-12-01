@@ -248,11 +248,11 @@ const locked = {
     "Today gives you one Move for how the sky meets your chart. Protocols is the checkable stack — morning, midday, and evening — preferring what you already own on your shelf.",
   "home.blurb.free":
     "Today stays open. Protocols and Soul unlock with Pro — the checkable stack plus your shelf, and Soul between people whose charts you’ve saved.",
-  "home.blurb.noChart": "Save your natal first. Today and Protocols both read from it.",
+  "home.blurb.noChart": "Save your chart first. Today and Protocols both read from it.",
   "home.path.today": "Today is the morning read.",
   "home.path.protocols": "Protocols is the checkable stack.",
-  "home.path.chart": "Chart is your natal.",
-  "home.path.soul": "Soul is how you wire with someone.",
+  "home.path.chart": "Chart is your energy blueprint.",
+  "home.path.soul": "Soul is how you connect with someone.",
   "home.cta.seeTodaysMove": "See today’s Move",
   "home.morning.pro": "Start on Today — one Move for the sky. Tick the stack on Protocols.",
   "home.morning.free": "Today is open. Pro unlocks the checkable stack.",
@@ -262,7 +262,7 @@ const locked = {
   "home.outcome.soul.title": "Soul",
   "home.outcome.protocols.body":
     "A checkable morning, midday, and evening stack shaped by your chart and today’s sky — preferring what you already own.",
-  "home.outcome.protocols.b1": "Tick the timed leads here.",
+  "home.outcome.protocols.b1": "Tick today\u2019s stack here.",
   "home.outcome.protocols.b2": "Uses your shelf when something fits.",
   "today.tickStack": "Tick the stack on Protocols",
 };

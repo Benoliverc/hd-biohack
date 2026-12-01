@@ -182,7 +182,7 @@ assert.deepEqual(
     "Channels & hanging gates",
     "The legend",
     "Type → Strategy → Authority",
-    "Centers to watch",
+    "Open centers",
     "Deep dive",
   ],
 );

@@ -204,9 +204,9 @@ assert.ok(profile.includes('id="snapshot"'), "snapshot remains in view after sav
 const locked = {
   "chart.firstRun.title": "Your chart",
   "chart.firstRun.leadNamed":
-    "{name}, enter your birth date, time, and city. This is the natal Today, Protocols, and Soul will use.",
+    "{name}, enter your birth date, time, and city. This is the chart Today, Protocols, and Soul will use.",
   "chart.firstRun.lead":
-    "Enter your birth date, time, and city. This is the natal Today, Protocols, and Soul will use.",
+    "Enter your birth date, time, and city. This is the chart Today, Protocols, and Soul will use.",
   "chart.firstRun.timeCaption":
     "An approximate time is fine if you’re not sure. How you decide may be a little less precise.",
   "chart.firstRun.cityLabel": "Birth city",
@@ -219,7 +219,7 @@ const locked = {
   "chart.firstRun.errorCity": "Pick your city from the list.",
   "chart.firstRun.coordsToggle": "I only have coordinates",
   "chart.firstRun.editDetails": "Edit your birth details",
-  "chart.firstRun.natalLine": "This is your natal. You can edit your birth details anytime.",
+  "chart.firstRun.natalLine": "This is your chart. You can edit your birth details anytime.",
   "chart.firstRun.seeTodaysMove": "See today’s Move",
   "chart.timeUnknown": "I don’t know the time",
   "chart.timeUnknownDisclosure":
