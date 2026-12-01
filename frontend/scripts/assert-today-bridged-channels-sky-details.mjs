@@ -113,8 +113,8 @@ assert.equal(skyDetailsSummaryKey(0), "page.today.skyDetails");
 assert.equal(skyDetailsSummaryKey(1), "page.today.skyDetailsBorrowedOne");
 assert.equal(skyDetailsSummaryKey(2), "page.today.skyDetailsBorrowedMany");
 assert.equal(valueOf(en, "page.today.skyDetails"), "Sky details");
-assert.equal(valueOf(en, "page.today.skyDetailsBorrowedOne"), "Sky details · 1 borrowed wire");
-assert.equal(valueOf(en, "page.today.skyDetailsBorrowedMany"), "Sky details · {n} borrowed wires");
+assert.equal(valueOf(en, "page.today.skyDetailsBorrowedOne"), "Sky details · 1 temporary bridge");
+assert.equal(valueOf(en, "page.today.skyDetailsBorrowedMany"), "Sky details · {n} temporary bridges");
 
 // --- Row stack replaces jargon title ---
 const listIdx = transits.indexOf('id="today-bridged-channels"');
@@ -138,19 +138,19 @@ assert.doesNotMatch(
 // --- Locked English lead + empty state unchanged ---
 assert.equal(
   valueOf(en, "page.today.bridgesLead"),
-  "Temporary wires the sky is completing for a window — not the always-on channels in your chart. They can feel vivid; they are not a change of Type."
+  "Temporary bridges the sky is completing for a window, not the always-on channels in your chart. They can feel vivid. They are not a change of Type."
 );
 assert.equal(
   valueOf(nl, "page.today.bridgesLead"),
-  "Tijdelijke draden die de hemel voor een tijd sluit — niet de kanalen die altijd aanstaan in je chart. Het kan levendig aanvoelen; het is geen verandering van Type."
+  "Tijdelijke bruggen die de hemel voor een tijd sluit, niet de kanalen die altijd aanstaan in je chart. Het kan levendig aanvoelen. Het is geen verandering van Type."
 );
 assert.equal(
   valueOf(en, "page.today.bridgeMeaningFallback"),
-  "A temporary wire the sky is completing for a window."
+  "A temporary bridge the sky is completing for a window."
 );
 assert.equal(
   valueOf(nl, "page.today.bridgeMeaningFallback"),
-  "Een tijdelijke draad die de hemel voor een tijd sluit."
+  "Een tijdelijke brug die de hemel voor een tijd sluit."
 );
 assert.equal(valueOf(en, "page.today.bridgesNone"), "None right now.");
 assert.match(listBlock, /t\("page\.today\.bridgesLead"\)/);
@@ -236,11 +236,11 @@ assert.equal(
 
 assert.equal(
   bridgeWindowCaption({ window_start: "2026-11-14", window_end: "2026-11-27" }, "2026-11-14", t),
-  "This wire completes today."
+  "This bridge completes today."
 );
 assert.equal(
   bridgeWindowCaption({ window_start: "2026-11-01", window_end: "2026-11-14" }, "2026-11-14", t),
-  "Last day of this wire."
+  "Last day of this bridge."
 );
 
 const flags = bridgeDateYearFlags("2026-11-01", "2026-11-27", 2026);
@@ -310,7 +310,7 @@ for (const [slug, expected] of Object.entries(LOCKED_MEANINGS)) {
 
 assert.equal(
   bridgeMeaningText({ gates: [99, 100], name: "Unknown Channel" }, t),
-  "Unknown Channel. A temporary wire the sky is completing for a window."
+  "Unknown Channel. A temporary bridge the sky is completing for a window."
 );
 
 // Translations exist and are not English copies

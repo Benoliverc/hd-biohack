@@ -77,7 +77,7 @@ const locked = {
     "Baseline keeps this short. Here is what we store and how we use it during beta.",
   "privacy.storeTitle": "What we store",
   "privacy.storeBody":
-    "Account email, optional first name, password hash (we never store your plain password), signed-in session tokens, natal chart details you save, and app usage needed to run Today, Protocols, Chart, and Soul.",
+    "Account email, optional first name, password hash (we never store your plain password), signed-in session tokens, chart details you save, and app usage needed to run Today, Protocols, Chart, and Soul.",
   "privacy.useTitle": "How we use it",
   "privacy.useBody":
     "We use this data to run your account and the features you open. We do not sell your personal data.",

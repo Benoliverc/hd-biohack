@@ -338,8 +338,15 @@ function planSoulJump(targetId: string): SoulJumpPlan {
 function truncateTease(text: string | null | undefined, max = 96): string | null {
   const raw = (text || "").trim();
   if (!raw) return null;
+  const sentence = raw.match(/^[^.!?]+[.!?]/);
+  if (sentence && sentence[0].trim().length <= max) {
+    return sentence[0].trim();
+  }
   if (raw.length <= max) return raw;
-  return `${raw.slice(0, max - 1).trimEnd()}…`;
+  const slice = raw.slice(0, max - 1);
+  const sp = slice.lastIndexOf(" ");
+  const cut = (sp >= 16 ? slice.slice(0, sp) : slice).trimEnd();
+  return `${cut}…`;
 }
 
 /** Love closed tease: first sentence if it fits, otherwise a mid-word-safe cut. */

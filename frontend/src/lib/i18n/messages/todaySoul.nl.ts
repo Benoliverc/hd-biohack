@@ -213,7 +213,7 @@ export const todaySoulMessages = {
   "today.signal.body.hangingClear": "De hanging-gate-druk van gisteren is opgetrokken — merk het stillere veld op.",
   "today.signal.body.conditioningNewly": "Tijdelijke centra zijn verschoven — verwacht onbekende druk; identificeer je er niet mee.",
   "today.signal.body.conditioningBridges": "Persoonlijke bruggen zijn verschoven — let op wie of wat vandaag magnetisch voelt.",
-  "today.signal.body.conditioningClear": "De tijdelijke draden van gisteren zijn niet meer in het veld.",
+  "today.signal.body.conditioningClear": "De tijdelijke bruggen van gisteren zijn niet meer in het veld.",
   "today.signal.body.continuity": "Houd hetzelfde thema; kijk naar de versterking van open centra in plaats van een nieuwe zet te forceren.",
   "today.skyStory.day1SunTheme": "Dag 1 van dit Zon-en-Aarde-thema (Gate {gate}).",
   "today.skyStory.day1Chapter": "Dag 1 van dit hemelhoofdstuk.",

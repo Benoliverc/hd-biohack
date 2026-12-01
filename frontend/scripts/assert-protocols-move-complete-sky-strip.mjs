@@ -68,13 +68,13 @@ assert.doesNotMatch(biohack, /WeatherStrip/);
 assert.doesNotMatch(biohack, /protocols-weather/);
 assert.doesNotMatch(biohack, /weather-full-sky-link/);
 
-const EN = "Logged on Today. The timed leads below are extra.";
+const EN = "Logged on Today. Today\u2019s stack below is extra.";
 const expected = {
   en: EN,
   de: "Auf Heute erledigt. Die Timed leads unten sind ein Extra.",
   es: "Registrado en Hoy. Los Timed leads de abajo son un extra.",
   fr: "Noté sur Aujourd'hui. Les Timed leads ci-dessous sont en plus.",
-  nl: "Afgevinkt op Today. De Timed leads hieronder zijn extra.",
+  nl: "Afgevinkt op Today. De stack hieronder is extra.",
 };
 
 for (const [locale, want] of Object.entries(expected)) {

@@ -24,7 +24,7 @@ assert.ok(
 );
 assert.ok(
   en.includes(
-    "'soul.chrome.emptyAddBody': 'Save their natal on Chart \u2014 Soul uses it as the other half of the pair.'",
+    "'soul.chrome.emptyAddBody': 'Save their chart on Chart. Soul uses it as the other half of the pair.'",
   ),
   "empty one-liner remains in English catalog",
 );

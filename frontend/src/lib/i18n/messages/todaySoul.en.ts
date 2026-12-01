@@ -213,7 +213,7 @@ export const todaySoulMessages = {
   "today.signal.body.hangingClear": "Yesterday's hanging pressure has lifted — note the quieter field.",
   "today.signal.body.conditioningNewly": "Temporary centers shifted — expect unfamiliar pressure; don't over-identify.",
   "today.signal.body.conditioningBridges": "Personal bridges shifted — watch who or what feels magnetic today.",
-  "today.signal.body.conditioningClear": "The temporary wires of yesterday are no longer in the field.",
+  "today.signal.body.conditioningClear": "The temporary bridges of yesterday are no longer in the field.",
   "today.signal.body.continuity": "Hold the same theme; watch open-center amplification rather than forcing a new move.",
   "today.skyStory.day1SunTheme": "Day 1 of this Sun and Earth theme (Gate {gate}).",
   "today.skyStory.day1Chapter": "Day 1 of this sky chapter.",
