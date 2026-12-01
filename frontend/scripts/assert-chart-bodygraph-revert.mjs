@@ -39,8 +39,8 @@ for (const [rel, digest] of Object.entries(FROZEN))
 // Other-person Chart How to read switches on personName. This is the only lifted pin.
 assert.equal(
   sha(read("src/components/LiteracyCoach.tsx")),
-  "d2964ac64b37dc88bfeee3c7914e9ccdaa836f1fe3086cf858f2e4a78ccd420f",
-  "LiteracyCoach re-pinned for Chart other-person voice",
+  "aae23dfe06a0a7da5eb40ba780928fbeea828972b1b6f00b51c63457b1d23fe1",
+  "LiteracyCoach pin lifted: Today variant has no in-page chip",
 );
 
 // BodyGraph: f0d542d bytes plus ONLY the optional non-compact slot.

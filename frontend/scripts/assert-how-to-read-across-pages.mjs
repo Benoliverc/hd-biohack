@@ -242,26 +242,47 @@ assert.ok(
 assert.ok(/id=\{id \?\? testId\}/.test(read("src/components/soul/SoulChapterCard.tsx")), "Love chapter root can take a stable id");
 assert.ok(soul.includes('testId="soul-chapter-love"'), "Love chapter test id remains");
 
-// Today in-page chip under the Move hero
+// Today mounts the coach and paints no in-page chip
+const todayGate = coach.indexOf('if (variant === "today")');
+const todayIfEnd = coach.indexOf("}", todayGate);
+const chipState = coach.indexOf('data-literacy-state="chip"');
+const hydratingState = coach.indexOf('data-literacy-state="hydrating"');
+assert.ok(todayGate > 0 && todayIfEnd > todayGate, "today variant has its own return");
+assert.ok(todayIfEnd < hydratingState && hydratingState < chipState, "today returns before the shared chip path");
+const todayBranch = coach.slice(todayGate, todayIfEnd + 1);
+assert.match(todayBranch, /if \(variant === "today"\) \{\s*return reader;\s*\}/, "today closed path returns no node");
+assert.doesNotMatch(
+  todayBranch,
+  /data-literacy-state|className="h-10"|-reopen|chipLabel|min-h-10/,
+  "today variant renders no in-page chip, reopen button, or hydrating placeholder",
+);
+assert.doesNotMatch(todayBranch, /How to read Today/, "How to read Today is not in-page chrome");
+const readerAt = coach.lastIndexOf("const reader = open ? (", todayGate);
+assert.ok(readerAt > 0 && todayGate > readerAt, "today returns the portal reader");
+const readerExpr = coach.slice(readerAt, todayGate);
+assert.match(readerExpr, /<LiteracyReaderOverlay/, "today reader is the fullscreen overlay");
+assert.doesNotMatch(readerExpr, /-reopen|data-literacy-state|chipLabel|className="h-10"/, "today reader is not an in-page chip");
+assert.doesNotMatch(todayInd, /today-literacy-coach-reopen/, "Today page has no reopen chip");
+assert.doesNotMatch(todayInd, /today-literacy-coach/, "Today page does not jump to a missing chip");
 const heroStatus = todayInd.indexOf('data-testid="main-action-status"');
 const slotIdx = todayInd.indexOf("{literacyCoach}");
 const eveningIdx = todayInd.indexOf("Evening Close");
 const factIdx = todayInd.indexOf('data-testid="hd-fact-of-the-day"');
 const factTextIdx = todayInd.indexOf('data-testid="hd-fact-text"');
-assert.ok(heroStatus > 0 && slotIdx > heroStatus, "chip is under the Move + Energy/Space hero");
-assert.ok(eveningIdx > slotIdx, "chip is before Evening Close");
+assert.ok(heroStatus > 0 && slotIdx > heroStatus, "Today coach stays mounted under the Move + Energy/Space hero");
+assert.ok(eveningIdx > slotIdx, "Today coach mount stays before Evening Close");
 const newSignalIdx = todayInd.indexOf('id="today-new-signal"');
 const moveIdx = todayInd.indexOf('data-testid="main-action"');
 assert.ok(
   newSignalIdx > moveIdx && newSignalIdx < slotIdx,
-  "cue sits under the Move and before the literacy coach",
+  "cue sits under the Move and before the literacy coach mount",
 );
-assert.ok(factIdx > slotIdx && factTextIdx > factIdx, "chip is before the fact block");
+assert.ok(factIdx > slotIdx && factTextIdx > factIdx, "Today coach mount stays before the fact block");
 assert.equal(todayInd.includes('data-testid="hd-fact-how-to-read"'), false, "bottom How to read is gone");
 assert.ok(todayInd.includes('data-testid="today-first-filled-invite"'), "first-filled invite stays");
 assert.ok(header.includes('data-testid="nav-how-to-read"'), "tab-bar How to read stays");
 assert.ok(transits.includes("literacyCoach="), "transits passes the coach into the hero slot");
-assert.ok(!/<\/TodayIndication>[\s\S]{0,120}<LiteracyCoach/.test(transits), "Today chip is not after the whole TodayIndication card");
+assert.ok(!/<\/TodayIndication>[\s\S]{0,120}<LiteracyCoach/.test(transits), "Today coach is not mounted after the whole TodayIndication card");
 
 // Protocols How to use
 const protoBank = bankRegion(hdCopy, "export const PROTOCOLS_LITERACY_I18N", "];");

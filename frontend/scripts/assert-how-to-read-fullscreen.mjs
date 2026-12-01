@@ -67,13 +67,36 @@ assert.doesNotMatch(coach, />Prev</);
 assert.doesNotMatch(coach, />Next</);
 assert.doesNotMatch(coach, /setExpanded\(true\)/);
 assert.doesNotMatch(coach, /setExpanded\(!dismissed\)/);
-assert.ok(
-  /data-literacy-state="chip"/.test(coach),
-  "after hydrate the page control is a chip",
+const todayGate = coach.indexOf('if (variant === "today")');
+const todayIfEnd = coach.indexOf("}", todayGate);
+const chipState = coach.indexOf('data-literacy-state="chip"');
+const hydratingState = coach.indexOf('data-literacy-state="hydrating"');
+assert.ok(todayGate > 0 && todayIfEnd > todayGate, "today variant has its own return");
+assert.ok(todayIfEnd < hydratingState && hydratingState < chipState, "today returns before the shared chip path");
+const todayBranch = coach.slice(todayGate, todayIfEnd + 1);
+assert.match(todayBranch, /if \(variant === "today"\) \{\s*return reader;\s*\}/, "today closed path returns no node");
+assert.doesNotMatch(
+  todayBranch,
+  /data-literacy-state|className="h-10"|-reopen|chipLabel|min-h-10/,
+  "today has no in-page chip, reopen button, or hydrating h-10 placeholder",
 );
-assert.ok(coach.includes('data-testid={`${testId}-reopen`}'), "reopen id stays on the chip");
-assert.ok(coach.includes('className="h-10"'), "chip-sized hydrate placeholder");
-assert.ok(coach.includes('data-literacy-state="hydrating"'), "hydrate placeholder state");
+assert.doesNotMatch(todayBranch, /How to read Today/, "How to read Today is not in-page chrome");
+const readerAt = coach.lastIndexOf("const reader = open ? (", todayGate);
+assert.ok(readerAt > 0 && todayGate > readerAt, "today returns the portal reader");
+const readerExpr = coach.slice(readerAt, todayGate);
+assert.match(readerExpr, /<LiteracyReaderOverlay/, "today reader is the fullscreen overlay");
+assert.match(readerExpr, /title=\{title\}/, "today dialog still uses the reader title");
+assert.doesNotMatch(readerExpr, /-reopen|data-literacy-state|chipLabel|className="h-10"|min-h-10/, "today reader is not an in-page chip");
+const sharedChip = coach.slice(chipState);
+assert.ok(
+  /data-literacy-state="chip"/.test(sharedChip),
+  "after hydrate Chart, Soul, and Protocols stay a chip",
+);
+assert.ok(sharedChip.includes('data-testid={`${testId}-reopen`}'), "reopen id stays on Chart, Soul, and Protocols chips");
+assert.ok(
+  coach.indexOf('className="h-10"') > todayGate && coach.indexOf('data-literacy-state="hydrating"') > todayGate,
+  "hydrate placeholder stays on Chart, Soul, and Protocols only",
+);
 assert.ok(
   /setDismissed\(readDismissed\(storageKey\)\)/.test(coach),
   "storage is read only to quiet the chip label, not to auto-open",
@@ -84,10 +107,13 @@ assert.ok(
 );
 
 // First-visit label is the full title; Got it uses reopen labels already in the component
-assert.ok(coach.includes('const chipLabel = dismissed ? reopenLabel : title'), "first-visit vs Got-it chip labels");
+assert.ok(
+  coach.slice(todayGate).includes('const chipLabel = dismissed ? reopenLabel : title'),
+  "Chart, Soul, and Protocols keep first-visit vs Got-it chip labels",
+);
 assert.ok(coach.includes('chart: "nav.howToRead"'), "chart reopen uses translated How to read");
 assert.ok(coach.includes('soul: "nav.howToRead"'), "soul dismissed chip shortens to How to read");
-assert.ok(coach.includes('today: "nav.howToRead"'), "today reopen uses translated How to read");
+assert.ok(coach.includes('today: "nav.howToRead"'), "today reopen key stays nav.howToRead");
 assert.ok(coach.includes('protocols: "nav.howToUse"'), "protocols dismissed chip is How to use");
 assert.ok(!coach.includes('"How to read Soul"'), "soul dismissed chip is not hardcoded How to read Soul");
 assert.doesNotMatch(coach, /New badge|data-literacy-new|"New"/);
@@ -102,10 +128,10 @@ assert.ok(
   "Got it is the only dismiss that writes the storage key",
 );
 assert.ok(coach.includes('data-testid={`${testId}-dismiss`}'), "Got it keeps dismiss test id");
-assert.ok(
-  /handleGotIt[\s\S]{0,250}focus: chipRef/.test(coach) ||
-    /finishClose\(\{ focus: chipRef\.current \}\)/.test(coach),
-  "Got it returns focus to the chip",
+assert.match(
+  coach,
+  /focus: variant === "today" \? \(chipRef\.current \?\? openerRef\.current\) : chipRef\.current/,
+  "Got it on Today returns focus to openerRef; Chart, Soul, and Protocols still return to the chip",
 );
 
 // --- Contrast: chip, pulse, nav use fg or growth-ink, not failing chrome ---
@@ -258,17 +284,21 @@ const protoStart = biohack.indexOf("function ProtocolsHeader");
 assert.ok(protoStart >= 0, "ProtocolsHeader lives on Protocols");
 assert.ok(!/nav-how-to-read/.test(biohack.slice(protoStart, protoStart + 2500)), "not added to ProtocolsHeader");
 
-// Placement: Chart / Soul stay on-page; Today chip sits under the Move hero
+// Placement: Chart / Soul / Protocols keep in-page chips. Today mounts the coach with none.
 assert.ok(profile.includes('<LiteracyCoach'), "chart coach stays on profile");
 assert.ok(soul.includes('<LiteracyCoach'), "soul coach stays on soul");
-assert.ok(todayInd.includes("literacyCoach"), "TodayIndication accepts the in-page chip slot");
+assert.ok(todayInd.includes("literacyCoach"), "TodayIndication still mounts the Today coach");
+assert.ok(todayInd.includes("{literacyCoach}"), "Today coach stays in the mount slot");
+assert.doesNotMatch(todayInd, /today-literacy-coach-reopen/, "Today page has no reopen chip");
+assert.doesNotMatch(todayInd, /today-literacy-coach/, "Today page does not jump to a missing chip");
+assert.doesNotMatch(todayInd, /today\.literacy\.howToReadTitle/, "How to read Today is not painted in TodayIndication");
 const heroEnd = todayInd.indexOf('data-testid="main-action-status"');
 const slotIdx = todayInd.indexOf("{literacyCoach}");
 const eveningIdx = todayInd.indexOf("Evening Close");
-assert.ok(heroEnd > 0 && slotIdx > heroEnd, "Today chip is mounted under the Move + Energy/Space hero");
-assert.ok(eveningIdx > slotIdx && slotIdx > 0, "Today chip sits before Evening Close");
+assert.ok(heroEnd > 0 && slotIdx > heroEnd, "Today coach stays mounted under the Move + Energy/Space hero");
+assert.ok(eveningIdx > slotIdx && slotIdx > 0, "Today coach mount stays before Evening Close");
 assert.ok(transits.includes("literacyCoach="), "transits page passes the Today coach into the hero slot");
-assert.ok(transits.includes("<LiteracyCoach"), "Today LiteracyCoach still lives on the transits page tree");
+assert.ok(transits.includes('<LiteracyCoach variant="today"'), "Today LiteracyCoach still lives on the transits page tree");
 
 // Existing shipped Today slots were not moved
 assert.ok(todayInd.includes('data-testid="today-upcoming-toggle"'), "Next 7 days fold stays");

@@ -496,8 +496,10 @@ export default function LiteracyCoach({ variant, onJump, personName }: Props) {
     writeDismissed(storageKey);
     setDismissed(true);
     fireLiteracyEvent("got_it");
-    finishClose({ focus: chipRef.current });
-  }, [finishClose, fireLiteracyEvent, storageKey]);
+    finishClose({
+      focus: variant === "today" ? (chipRef.current ?? openerRef.current) : chipRef.current,
+    });
+  }, [finishClose, fireLiteracyEvent, storageKey, variant]);
 
   const handleJump = useCallback(
     (step: LiteracyStep) => {
@@ -572,6 +574,25 @@ export default function LiteracyCoach({ variant, onJump, personName }: Props) {
     openReader({ returnFocus: chipRef.current, stepId: undefined });
   }, [openReader]);
 
+  const reader = open ? (
+    <LiteracyReaderOverlay
+      testId={testId}
+      title={title}
+      titleId={titleDomId}
+      steps={steps}
+      initialStepId={openStepId}
+      closeRef={closeRef}
+      onClose={closeWithoutWriting}
+      onJumpStep={handleJump}
+      onGotIt={handleGotIt}
+    />
+  ) : null;
+
+  // Today has no in-page chip or hydrating box. Header and the first-filled invite open the reader.
+  if (variant === "today") {
+    return reader;
+  }
+
   if (!hydrated) {
     return (
       <div
@@ -604,19 +625,7 @@ export default function LiteracyCoach({ variant, onJump, personName }: Props) {
       >
         {chipLabel}
       </button>
-      {open ? (
-        <LiteracyReaderOverlay
-          testId={testId}
-          title={title}
-          titleId={titleDomId}
-          steps={steps}
-          initialStepId={openStepId}
-          closeRef={closeRef}
-          onClose={closeWithoutWriting}
-          onJumpStep={handleJump}
-          onGotIt={handleGotIt}
-        />
-      ) : null}
+      {reader}
     </div>
   );
 }

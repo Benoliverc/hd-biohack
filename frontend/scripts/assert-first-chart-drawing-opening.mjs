@@ -255,7 +255,7 @@ const frozen = {
   "src/components/ChartBodygraph.tsx": "4335e5ebadec15bc26350cef01af2bf727ac88b12ab40e925bc1b991cfbc7475",
   "src/app/profile/chart-field-notes.css": "f0b11079ff6cb566cafa6f77ed90e31fc310e45f9904208d274e78fff0d5d23c",
   "src/components/ChartDeepDive.tsx": "4ca47a1efd72fe354ff09553388f760610889e0b0fd3793881c15886154e135d",
-  "src/components/TodayIndication.tsx": "6798680a40afc723cb8d2199f7356fd9a7c0be2dde5b9c5d6e3a902f3522ae7a",
+  "src/components/TodayIndication.tsx": "40e347b51f70a45c21f310b63de05beaf567785c104f454a79666ce3406a7684",
   "src/components/share/ShareBaselineButton.tsx": "d6063a452df53449a8fcfabf80a84c51e933fbe9e610f619fa631db090ec31bb",
   "package-lock.json": "a6a9733cf7ab81eee53471a02cd27bc06e215ca57c290afd0b9fc94cdf191324",
   "src/app/globals.css": "2c9cc2fdd9650f26f517cf3265e18b6f366976be4c20ceb94cc27f74a8082195",
@@ -318,11 +318,11 @@ assert.match(reduceBlock, /\.first-chart-drawing-dot \{[^}]*animation:\s*none/);
 assert.match(reduceBlock, /\.first-chart-drawing-dot \{[^}]*opacity:\s*var\(--ink/);
 assert.match(reduceBlock, /\.first-chart-drawing-dot \{[^}]*transform:\s*none/);
 
-// --- scripts: 93 total, 89 assert keys, each once ---
+// --- scripts: 94 total, 90 assert keys, each once ---
 const scriptKeys = Object.keys(pkg.scripts);
 const assertKeys = scriptKeys.filter((key) => key.startsWith("assert:"));
-assert.equal(scriptKeys.length, 93, "package.json scripts");
-assert.equal(assertKeys.length, 89, "assert:* keys");
+assert.equal(scriptKeys.length, 94, "package.json scripts");
+assert.equal(assertKeys.length, 90, "assert:* keys");
 assert.equal(new Set(assertKeys).size, assertKeys.length, "each assert:* key once");
 assert.equal(
   pkg.scripts["assert:first-chart-drawing-opening"],

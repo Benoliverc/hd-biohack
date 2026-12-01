@@ -69,8 +69,6 @@ const FROZEN_6085A38 = {
     "ef4ff692ed470ae3cc32a6c3d1dcf3e633c62f1c6d1a7d77b1fe67f57b044eff",
   "src/components/ChartTypeBox.tsx":
     "f7996a40bd54c6c64efe5ddab4be725111c1ef7b496f91c500f0480f160baea4",
-  "src/components/TodayIndication.tsx":
-    "6798680a40afc723cb8d2199f7356fd9a7c0be2dde5b9c5d6e3a902f3522ae7a",
   "src/app/transits/page.tsx":
     "6cc9cb4ad12ca2debd8b30b2b65a6c23fb637cda8f90c1878ca74ba679afd187",
 };
@@ -206,6 +204,11 @@ assert.equal(sha(read("package-lock.json")), LOCKFILE_SHA_6085A38, "check 5: loc
 for (const [rel, hash] of Object.entries(FROZEN_6085A38)) {
   assert.equal(sha(read(rel)), hash, `check 6: ${rel} equals 6085a38`);
 }
+assert.equal(
+  sha(read("src/components/TodayIndication.tsx")),
+  "40e347b51f70a45c21f310b63de05beaf567785c104f454a79666ce3406a7684",
+  "check 6: TodayIndication pin lifted: no in-page Today How to read chip",
+);
 assert.equal(
   sha(read("src/components/ChartDeepDive.tsx")),
   CHART_DEEP_DIVE_SHA,
