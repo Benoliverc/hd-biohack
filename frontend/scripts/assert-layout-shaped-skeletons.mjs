@@ -209,8 +209,8 @@ assert.doesNotMatch(
 const FROZEN = {
   "src/lib/i18n/messages/en.ts": "f26f42aeb6d9ed8dc840e515d411fc589665cf76b9ea0e3de56ed8eed182c95a",
   "src/lib/i18n/messages/nl.ts": "e12f201233cf8642531fb423967304db0be453f799cc8495ff06e1a43043bbed",
-  "src/lib/i18n/messages/todaySoul.en.ts": "e85a34ae5ffb42d2d45aab89d0dba2c57980eb07b5107d824fde53afab1dabdd",
-  "src/lib/i18n/messages/todaySoul.nl.ts": "a8d4ad333ba8c25eaf8b85ec1d40d7aa4bd98b0149f11a614e6ff729df95c70f",
+  "src/lib/i18n/messages/todaySoul.en.ts": "541c55dd0c4626de4e0f0816d427b4922dc2460c298560813a093f98fb3300c0",
+  "src/lib/i18n/messages/todaySoul.nl.ts": "514411e975cf7d667d5862759cf73d9065f4ff5780afaced91e280324835b403",
   "src/app/page.tsx": "2da3236bb90898826a75b9101dc59759c3f87fc400f05fba5715dd1ac9fd9a2a",
   "src/app/biohack/page.tsx": "56bf53d2ee929dbf244c33b4d26328b6d7b07e37772131a60bc848ad7de4dfd2",
   "src/app/globals.css": "f1a26d08d0fe9969d89a482b983b24e28e5c20fb6f377fc5c6534d9e59b101a5",

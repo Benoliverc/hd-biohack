@@ -873,7 +873,7 @@ assert.equal(
 // Pin lifted for completion_counts_for_novelty (midnight–07:00 uniqueness). Sky copy is unchanged.
 assert.equal(
   sha(read("../backend/app/checkin/novelty.py")),
-  "58dd120278c3349a5a67c6f034c4da166d316a9037d11f738f40852ff98eee90"
+  "1ebf92ee09d5dd2f25abcefba305dd625747534dd784876f7dcb2b35fc0835bd"
 );
 
 const pkg = read("package.json");
