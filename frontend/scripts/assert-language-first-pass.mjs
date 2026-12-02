@@ -61,7 +61,7 @@ const LOCKED_EN = {
   "home.outcome.chart.b2": "Deep dive and How to read are here.",
   "login.pillar.soul.body": `How you connect with someone whose chart you${AP}ve saved, in one short reading.`,
   "home.blurb.pro":
-    "Today gives you one Move for how the sky meets your chart. Protocols is the checkable stack — morning, midday, and evening — preferring what you already own on your shelf.",
+    "One clear Move for today's sky, plus a short stack you can check off. Start on Today, or jump straight to your tools below.",
   "home.blurb.free": `Today stays open. Protocols and Soul unlock with Pro — the checkable stack plus your shelf, and Soul between people whose charts you${AP}ve saved.`,
   "gate.kitAware": `Today${AP}s Move uses your shelf — it prefers what you already own`,
   "page.soul.subtitle": `How you connect with someone whose chart you${AP}ve saved. · Pro`,

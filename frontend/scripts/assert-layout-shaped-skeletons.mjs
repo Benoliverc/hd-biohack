@@ -207,11 +207,11 @@ assert.doesNotMatch(
 // re-pinned to the disclosure-pattern bytes on the merged tree.
 // en/nl pins moved again for chart.firstRun.writing only. ---
 const FROZEN = {
-  "src/lib/i18n/messages/en.ts": "f26f42aeb6d9ed8dc840e515d411fc589665cf76b9ea0e3de56ed8eed182c95a",
-  "src/lib/i18n/messages/nl.ts": "e12f201233cf8642531fb423967304db0be453f799cc8495ff06e1a43043bbed",
+  "src/lib/i18n/messages/en.ts": "8e7cbb55932748200e28049ed379e270ebd9d3c103744199f8630b80e1783967",
+  "src/lib/i18n/messages/nl.ts": "429f2668abbe6ceec6ecf8aa797c55c2915f94b81b73b32157012c5a219496ad",
   "src/lib/i18n/messages/todaySoul.en.ts": "541c55dd0c4626de4e0f0816d427b4922dc2460c298560813a093f98fb3300c0",
   "src/lib/i18n/messages/todaySoul.nl.ts": "514411e975cf7d667d5862759cf73d9065f4ff5780afaced91e280324835b403",
-  "src/app/page.tsx": "2da3236bb90898826a75b9101dc59759c3f87fc400f05fba5715dd1ac9fd9a2a",
+  "src/app/page.tsx": "450d61cdb9eed668db056262396d0e22a142ccb503bd35e455e8738a80ff1b58",
   "src/app/biohack/page.tsx": "56bf53d2ee929dbf244c33b4d26328b6d7b07e37772131a60bc848ad7de4dfd2",
   "src/app/globals.css": "f1a26d08d0fe9969d89a482b983b24e28e5c20fb6f377fc5c6534d9e59b101a5",
   "src/app/login/page.tsx": "854d24bc9e2161de26bbc7b667166c46034f3c9fd41e5b2adab2273ba16c0576",

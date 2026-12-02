@@ -158,17 +158,12 @@ assert.ok(home.includes('t("home.title.noChart")'), "no-chart title is keyed");
 assert.ok(home.includes('t("home.blurb.pro")'), "Pro blurb is keyed");
 assert.ok(home.includes('t("home.blurb.free")'), "Free blurb is keyed");
 assert.ok(home.includes('t("home.blurb.noChart")'), "no-chart blurb is keyed");
-assert.ok(home.includes('data-testid="home-path"'), "path map is marked");
-assert.ok(home.includes('t("home.path.today")'), "path line: Today is the morning read.");
-assert.ok(home.includes('t("home.path.protocols")'), "path line: Protocols is the checkable stack.");
-assert.ok(home.includes('t("home.path.chart")'), "path line: Chart is your natal.");
-assert.ok(home.includes('t("home.path.soul")'), "path line: Soul is how you wire with someone.");
+assert.ok(!home.includes('data-testid="home-path"'), "path map recap is removed");
+assert.ok(!home.includes('t("home.path.today")'), "path line Today is removed from Home");
+assert.ok(!home.includes('t("home.path.protocols")'), "path line Protocols is removed from Home");
+assert.ok(!home.includes('t("home.path.chart")'), "path line Chart is removed from Home");
+assert.ok(!home.includes('t("home.path.soul")'), "path line Soul is removed from Home");
 assert.ok(!home.includes('t("home.path")'), "old single arrow path string is gone");
-assert.ok(
-  /type-body text-fg"[\s\S]{0,60}data-testid="home-path"/.test(home) ||
-    /data-testid="home-path"[\s\S]{0,80}type-body text-fg/.test(home),
-  "path map uses body-size primary ink",
-);
 assert.ok(home.includes('t("home.morning.pro")'), "Pro morning strip is keyed");
 assert.ok(home.includes('t("home.morning.free")'), "Free morning strip is keyed");
 
@@ -242,10 +237,10 @@ assert.ok(login.includes('t("login.pillar.protocols.body")'), "login still wires
 const locked = {
   "login.pillar.protocols.body":
     "A checkable morning, midday, and evening list, preferring what you already own.",
-  "home.title.hasChart": "Start the day on Today.",
+  "home.title.hasChart": "Start with Today’s Move.",
   "home.title.noChart": "Know your chart. Start today with it.",
   "home.blurb.pro":
-    "Today gives you one Move for how the sky meets your chart. Protocols is the checkable stack — morning, midday, and evening — preferring what you already own on your shelf.",
+    "One clear Move for today's sky, plus a short stack you can check off. Start on Today, or jump straight to your tools below.",
   "home.blurb.free":
     "Today stays open. Protocols and Soul unlock with Pro — the checkable stack plus your shelf, and Soul between people whose charts you’ve saved.",
   "home.blurb.noChart": "Save your chart first. Today and Protocols both read from it.",
@@ -254,7 +249,7 @@ const locked = {
   "home.path.chart": "Chart is your energy blueprint.",
   "home.path.soul": "Soul is how you connect with someone.",
   "home.cta.seeTodaysMove": "See today’s Move",
-  "home.morning.pro": "Start on Today — one Move for the sky. Tick the stack on Protocols.",
+  "home.morning.pro": "Active chart. All Today and Protocols guidance reads from this profile.",
   "home.morning.free": "Today is open. Pro unlocks the checkable stack.",
   "home.outcome.today.title": "Today",
   "home.outcome.protocols.title": "Protocols",
