@@ -22,6 +22,7 @@ const {
   parseEveningCloseLabel,
   isEveningCloseVisible,
   hourInZone,
+  eveningCloseTickLabel,
   EVENING_CLOSE_ITEM_ID,
   EVENING_CLOSE_START_HOUR,
 } = mod;
@@ -97,6 +98,16 @@ assert.deepEqual(parseEveningCloseLabel(enc), {
   answer: "rest",
 });
 assert.equal(parseEveningCloseLabel("Generator|maybe"), null);
+assert.equal(eveningCloseTickLabel(), "tick");
+assert.equal(parseEveningCloseLabel(eveningCloseTickLabel()), null, "one-tick label is not a Type|answer");
+assert.deepEqual(parseEveningCloseLabel("Projector|recognized"), {
+  typeKey: "Projector",
+  answer: "recognized",
+});
+assert.deepEqual(parseEveningCloseLabel("Generator|yes"), {
+  typeKey: "Generator",
+  answer: "yes",
+});
 
 // Visibility: mid-afternoon onward (14:00 local). Clock only — not kit when_slot.
 assert.equal(EVENING_CLOSE_START_HOUR, 14);
@@ -155,8 +166,20 @@ assert.equal(
 
 const todayInd = read("src/components/TodayIndication.tsx");
 assert.match(todayInd, /data-testid="today-evening-close"/);
-assert.match(todayInd, /data-testid="today-evening-close-question"/);
-assert.match(todayInd, /data-testid="today-evening-close-choices"/);
+assert.match(todayInd, /data-testid="today-evening-close-tick"/);
+assert.match(todayInd, /eveningCloseTickPrompt\(locale\)/);
+assert.match(todayInd, /eveningCloseTickAria\(locale\)/);
+assert.match(read("src/lib/todayMorningBriefCopy.ts"), /Tick when you are ready to close the day\./);
+assert.match(read("src/lib/todayMorningBriefCopy.ts"), /Vink af wanneer je de dag wilt sluiten\./);
+assert.match(read("src/lib/todayMorningBriefCopy.ts"), /Close the day/);
+assert.match(read("src/lib/todayMorningBriefCopy.ts"), /Sluit de dag/);
+assert.doesNotMatch(read("src/lib/todayMorningBriefCopy.ts"), /\u2014|\u2013/);
+assert.match(todayInd, /today\.eveningClose\.label/);
+assert.match(todayInd, /today\.eveningClose\.saved/);
+assert.doesNotMatch(todayInd, /data-testid="today-evening-close-question"/);
+assert.doesNotMatch(todayInd, /data-testid="today-evening-close-choices"/);
+assert.doesNotMatch(todayInd, /data-testid="today-evening-close-yes"/);
+assert.doesNotMatch(todayInd, /data-testid="today-evening-close-recognized"/);
 assert.match(todayInd, /data-testid="today-evening-close-note"/);
 assert.match(todayInd, /isEveningCloseVisible/);
 assert.match(todayInd, /persistEveningClose/);
@@ -191,8 +214,10 @@ assert.doesNotMatch(todayInd, /animate-confetti|loot/i);
 // Save/load via existing completion plumbing
 assert.match(todayInd, /putProtocolCompletion/);
 assert.match(todayInd, /eveningCloseItemId/);
-assert.match(todayInd, /encodeEveningCloseLabel/);
+assert.match(todayInd, /eveningCloseTickLabel\(\)/);
+assert.doesNotMatch(todayInd, /encodeEveningCloseLabel/);
 assert.match(todayInd, /parseEveningCloseLabel/);
+assert.doesNotMatch(todayInd, /Type\|yes|Type\|recognized/);
 assert.equal(EVENING_CLOSE_ITEM_ID, "today-evening-close");
 
 const completions = read("src/lib/protocolCompletions.ts");

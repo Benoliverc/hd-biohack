@@ -16,7 +16,7 @@ const tests = read("../backend/tests/test_day7_five_fixes.py");
 const pkg = read("package.json");
 
 const MOVE_SENTENCE_TAG = `<p
-                      className="type-statement text-fg"
+                      className="text-2xl sm:text-[26px] leading-snug text-fg"
                       data-testid="main-action-text"
                     >`;
 
@@ -50,12 +50,13 @@ assert.doesNotMatch(
 
 // Move hero tag and typography are unchanged.
 assert.equal(todayInd.split(MOVE_SENTENCE_TAG).length - 1, 1, "Move sentence tag once");
-assert.equal(todayInd.split('className="type-statement text-fg"').length - 1, 1);
+assert.equal(todayInd.split('className="type-statement text-fg"').length - 1, 0);
 const actionIdx = todayInd.indexOf('data-testid="main-action-text"');
 const actionOpen = todayInd.lastIndexOf("<p", actionIdx);
 const actionTag = todayInd.slice(actionOpen, todayInd.indexOf(">", actionIdx) + 1);
 assert.equal(actionTag, MOVE_SENTENCE_TAG);
-assert.match(actionTag, /type-statement/);
+assert.match(actionTag, /text-2xl sm:text-\[26px\] leading-snug text-fg/);
+assert.doesNotMatch(actionTag, /\btype-statement\b/);
 assert.doesNotMatch(actionTag, /\btype-title\b/);
 
 // Account selection: a new day never repeats yesterday, sky changed or not.

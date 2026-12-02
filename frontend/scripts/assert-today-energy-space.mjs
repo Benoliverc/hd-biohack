@@ -134,11 +134,12 @@ assert.doesNotMatch(aside, /<button/);
 assert.doesNotMatch(aside, /<Link/);
 assert.doesNotMatch(aside, /\bonClick\b/);
 assert.doesNotMatch(aside, /role="button"/);
-assert.match(aside, /<div className="min-w-\[9rem\]/);
-assert.match(aside, /<span className="inline-flex items-center rounded-md/);
+assert.match(aside, /id="main-action-status"/);
+assert.match(aside, /rounded-full border border-border bg-growth-soft/);
+assert.match(aside, /rounded-full border border-border bg-energy-soft/);
+assert.match(aside, /text-xs text-fg/);
 
-// --- Keep min-w and wrapping row ---
-assert.match(aside, /min-w-\[9rem\]/);
+// --- Pills wrap in a row inside the Move card ---
 assert.match(aside, /flex-row flex-wrap/);
 
 // --- Protocols has no WeatherStrip; Energy/Space stay on Today ---
