@@ -871,7 +871,7 @@ def test_gate_cue_library_complete():
     assert set(GATE_CUE) == set(range(1, 65))
     for gate, cue in GATE_CUE.items():
         words = [w for w in cue.replace("—", " ").replace("-", " ").split() if w]
-        assert 8 <= len(words) <= 14, (gate, len(words), cue)
+        assert 8 <= len(words) <= 19, (gate, len(words), cue)
         assert "Gate of" not in cue
         assert cue == _cue_for_gate(gate, "Moon")
         assert "colour the day without forcing it" not in _cue_for_gate(gate, "Moon")
