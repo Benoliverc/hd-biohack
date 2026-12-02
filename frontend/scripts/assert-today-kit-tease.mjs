@@ -99,10 +99,11 @@ const vsIdx = todayInd.indexOf('data-testid="vs-yesterday"');
 const eveningIdx = todayInd.indexOf('data-testid="today-evening-close"');
 assert.ok(heroStart > 0 && statusIdx > heroStart && whenIdx > statusIdx, "Energy, Space, and When sit in the Move card");
 assert.ok(whenIdx < showIdx, "When is on the Move hero, before Show-up");
-assert.ok(vsIdx > 0 && showIdx > vsIdx && eveningIdx > showIdx, "Show-up stays after Vs yesterday and before Evening close");
-assert.ok(setupIdx > showIdx && kitLineIdx > showIdx, "kit block after Show-up");
-assert.ok(whyIdx > kitLineIdx, "filled kit line before Why this");
-assert.ok(setupIdx > whyIdx, "empty starter setup sits after Why this");
+assert.ok(vsIdx > 0 && showIdx > vsIdx, "Show-up stays after Vs yesterday in Block 4");
+assert.ok(eveningIdx > kitLineIdx, "Evening close stays after the Kit Pick card");
+assert.ok(kitLineIdx > showIdx, "Kit Pick source sits under Earlier weeks; order-2 paints it as Block 2");
+assert.ok(whyIdx > 0 && whyIdx < kitLineIdx, "Why this stays in the Hero footer, before Kit Pick");
+assert.ok(setupIdx > eveningIdx && setupIdx > showIdx, "empty starter setup sits after Evening close");
 
 // --- Protocols hosts today-kit row above the trio, not in checkItems / flash ---
 assert.match(moveCard, /data-testid="protocol-today-kit-pick"/);

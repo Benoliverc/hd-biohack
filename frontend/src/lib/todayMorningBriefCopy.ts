@@ -5,7 +5,12 @@
  */
 
 export function moreSkyLabel(locale: string): string {
-  return locale === "nl" ? "Meer Sky" : "More sky";
+  return locale === "nl" ? "Meer sky" : "More sky";
+}
+
+/** Feature name stays English in both locales. */
+export function typeCompassLabel(): string {
+  return "Type compass";
 }
 
 export function eveningCloseTickPrompt(locale: string): string {

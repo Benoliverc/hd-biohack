@@ -66,6 +66,18 @@ const SKY_DETAILS_JUMP_IDS = new Set([
   "today-newly-defined",
   "today-planetary-gates",
 ]);
+const MORE_SKY_JUMP_IDS = new Set([
+  "today-sky-details",
+  "today-sun-earth",
+  "today-bridged-channels",
+  "today-newly-defined",
+  "today-planetary-gates",
+  "today-sky-completes",
+  "today-in-your-chart",
+  "today-also-today",
+  "hd-fact-of-the-day",
+  "today-sky-block",
+]);
 
 function skyDetailsOpenKey(userId: number): string {
   return `${TODAY_SKY_DETAILS_OPEN_KEY_PREFIX}${userId}`;
@@ -113,6 +125,7 @@ export default function TransitsPage() {
   inventoryStatusRef.current = inventoryStatus;
   const skyDetailsRef = useRef<HTMLDetailsElement>(null);
   const [skyDetailsOpen, setSkyDetailsOpen] = useState(false);
+  const [moreSkyOpen, setMoreSkyOpen] = useState(false);
 
   useEffect(() => {
     if (user?.id == null) {
@@ -132,6 +145,9 @@ export default function TransitsPage() {
 
   const jumpToTodaySection = useCallback(
     (targetId: string) => {
+      if (MORE_SKY_JUMP_IDS.has(targetId)) {
+        setMoreSkyOpen(true);
+      }
       if (SKY_DETAILS_JUMP_IDS.has(targetId)) {
         if (skyDetailsRef.current && !skyDetailsRef.current.open) {
           skyDetailsRef.current.open = true;
@@ -314,7 +330,7 @@ export default function TransitsPage() {
   const resolvingYou = natalBindingLoading || !youReady;
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-2xl space-y-5">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           {/* Modest H1 for a11y; visual weight lives on You + Move */}
@@ -324,44 +340,43 @@ export default function TransitsPage() {
           {resolvingYou ? (
             <p className="mt-1 type-meta">{t("page.today.lookingUp")}</p>
           ) : youChart ? (
-            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span
-                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-elevated px-3 py-1 text-xs font-medium text-fg"
-                title={t("page.today.alwaysUsesChart")}
-                data-testid="today-you-chip"
-              >
-                {youChipLabel(youChart)}
-              </span>
-              {asOfLabel ? (
-                <p className="type-caption text-fg-secondary">{asOfLabel}</p>
-              ) : null}
-              <button
-                type="button"
-                data-testid="today-title-how-to-read"
-                className="text-xs text-fg underline underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg/30"
-                onClick={(e) => howToRead?.open({ returnFocus: e.currentTarget })}
-              >
-                {t("nav.howToRead")}
-              </button>
-            </div>
+            <span
+              className="mt-1.5 inline-flex items-center gap-1.5 rounded-full border border-border bg-elevated px-3 py-1 text-xs font-medium text-fg"
+              title={t("page.today.alwaysUsesChart")}
+              data-testid="today-you-chip"
+            >
+              {youChipLabel(youChart)}
+            </span>
           ) : (
             <p className="mt-1 type-meta">
               {t("page.today.savePrompt")}
             </p>
           )}
-          {!youChart && asOfLabel ? (
-            <p className="mt-1 type-caption text-fg-secondary">{asOfLabel}</p>
+        </div>
+        <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
+          {asOfLabel ? (
+            <p className="type-caption text-fg-secondary">{asOfLabel}</p>
+          ) : null}
+          {youChart ? (
+            <button
+              type="button"
+              data-testid="today-title-how-to-read"
+              className="text-xs text-fg underline underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg/30"
+              onClick={(e) => howToRead?.open({ returnFocus: e.currentTarget })}
+            >
+              {t("nav.howToRead")}
+            </button>
+          ) : null}
+          {data?.indication?.main_action_text && youChartPayload ? (
+            <ShareBaselineButton
+              variant="today"
+              moveText={localizeMove(data.indication, t)}
+              typeLabel={typeFromChart(youChartPayload)}
+              graph={graphFromChart(youChartPayload)}
+              className="shrink-0"
+            />
           ) : null}
         </div>
-        {data?.indication?.main_action_text && youChartPayload ? (
-          <ShareBaselineButton
-            variant="today"
-            moveText={localizeMove(data.indication, t)}
-            typeLabel={typeFromChart(youChartPayload)}
-            graph={graphFromChart(youChartPayload)}
-            className="shrink-0"
-          />
-        ) : null}
       </div>
 
       {!resolvingYou && !youChart && (
@@ -410,6 +425,8 @@ export default function TransitsPage() {
           bridgedChannels={bridgedChannels}
           noveltyDay={noveltyDay}
           onOpenSkyDetails={jumpToTodaySection}
+          skyFoldOpen={moreSkyOpen}
+          onSkyFoldOpenChange={setMoreSkyOpen}
           literacyCoach={
             <LiteracyCoach variant="today" onJump={jumpToTodaySection} />
           }

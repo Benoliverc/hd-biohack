@@ -267,7 +267,7 @@ const historyIdx = todayInd.indexOf('testId="today-history"');
 const skyIdx = todayInd.indexOf('data-testid="today-sky-block"');
 assert.ok(showIdx > 0 && linkIdx > showIdx, "link sits on the Show-up row");
 assert.ok(setupIdx > linkIdx, "link stays in Show-up, before kit/setup");
-assert.ok(whyIdx > linkIdx, "Why is after the link");
+assert.ok(whyIdx > 0 && whyIdx < linkIdx, "Why this is in the Hero footer, before the Show-up link");
 const whenOpen = todayInd.lastIndexOf("<p", whenIdx);
 const whenClose = todayInd.indexOf("</p>", whenIdx);
 const whenMarkup = todayInd.slice(whenOpen, whenClose);
