@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { BatteryMedium, MapPin, Check } from "lucide-react";
 import {
   api,
@@ -195,6 +196,7 @@ export default function TodayIndication({
   const [kitAddError, setKitAddError] = useState(false);
   const [upcomingOpen, setUpcomingOpen] = useState(false);
   const [moreSkyOpenLocal, setMoreSkyOpenLocal] = useState(false);
+  const [factSlot, setFactSlot] = useState<HTMLDivElement | null>(null);
   const moreSkyOpen = skyFoldOpen ?? moreSkyOpenLocal;
   const setMoreSkyOpen = (open: boolean | ((current: boolean) => boolean)) => {
     const next = typeof open === "function" ? open(moreSkyOpen) : open;
@@ -696,7 +698,7 @@ export default function TodayIndication({
                       </span>
                     </p>
                   ) : null}
-                  <div className="col-span-2 row-start-5 mt-2 flex flex-wrap items-start justify-between gap-3 border-t border-border pt-4">
+                  <div className="col-span-2 row-start-5 flex flex-wrap items-start justify-between gap-3 border-t border-border pt-4 mt-5">
                     {moveDone ? (
                       <div
                         className="order-2 min-w-[12rem] max-w-full flex-1"
@@ -820,11 +822,11 @@ export default function TodayIndication({
 
       <div className="order-2">{literacyCoach}</div>
 
-      <div className="contents">
+      <div className="order-4 overflow-hidden rounded-xl border border-border bg-elevated divide-y divide-border">
       {/* Block 4. Sky drawer, fact, then the always-visible Show-up row. */}
       {daily || indication.sky_story || skyPick || vs.length > 0 ? (
         <div
-          className="order-4 divide-y divide-border overflow-hidden rounded-t-xl border border-border bg-elevated"
+          className="min-w-0"
           data-testid="today-sky-block"
         >
           <details
@@ -1040,6 +1042,7 @@ export default function TodayIndication({
               </div>
             </details>
           ) : null}
+          <div ref={setFactSlot} />
             </div>
           </details>
         </div>
@@ -1160,14 +1163,52 @@ export default function TodayIndication({
               return (
                 <div
                   ref={showUpRef}
-                  className="order-6 border-x border-b border-border bg-elevated px-4 py-3"
+                  className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 py-3"
                   data-testid="today-show-up"
                   aria-label={t("today.showUpLabel")}
                 >
+                  <div className="min-w-0 flex-1">
                   <p className="mb-1 type-caption text-fg-secondary">
                     {t("today.showUpLabel")}
                   </p>
-                  <ol className="flex flex-wrap items-center gap-1.5" data-testid="today-show-up-dots">
+                  {hadMiss ? (
+                    <p
+                      className="mt-1 text-xs text-fg-muted"
+                      data-testid="today-show-up-kind"
+                    >
+                      {t("today.showUpStill")}
+                    </p>
+                  ) : null}
+                  <button
+                    ref={historyLinkRef}
+                    type="button"
+                    data-testid="today-history-link"
+                    aria-expanded={historyOpen}
+                    aria-controls="today-earlier-weeks"
+                    className="mt-1 inline-flex min-h-11 scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] items-center gap-1.5 type-caption text-fg-secondary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg/30"
+                    onClick={() => {
+                      setHistoryOpen((v) => !v);
+                      requestAnimationFrame(() => {
+                        const el = historyLinkRef.current;
+                        if (!el) return;
+                        const headerH =
+                          document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+                        if (el.getBoundingClientRect().top < headerH) {
+                          el.scrollIntoView({ behavior: "smooth", block: "start" });
+                        }
+                      });
+                    }}
+                  >
+                    <span
+                      aria-hidden
+                      className={`inline-block text-fg-muted transition-transform ${historyOpen ? "rotate-90" : ""}`}
+                    >
+                      ▸
+                    </span>
+                    {t("history.earlierWeeks")}
+                  </button>
+                  </div>
+                  <ol className="flex flex-wrap items-center justify-end gap-1.5" data-testid="today-show-up-dots">
                     {showUpDays.map((d) => {
                       const past = isPastShowUpDay(d.status, d.day);
                       const expanded = past && openDay === d.day;
@@ -1214,18 +1255,10 @@ export default function TodayIndication({
                       );
                     })}
                   </ol>
-                  {hadMiss ? (
-                    <p
-                      className="mt-2 text-xs text-fg-muted"
-                      data-testid="today-show-up-kind"
-                    >
-                      {t("today.showUpStill")}
-                    </p>
-                  ) : null}
                   {openIsPast && openDay && memory ? (
                     <div
                       id="today-show-up-memory"
-                      className={`mt-2 rounded-lg border border-border bg-elevated/60 px-3 py-2 ${
+                      className={`mt-2 w-full basis-full rounded-lg border border-border bg-elevated/60 px-3 py-2 ${
                         memoryMuted ? "text-fg-muted" : "text-fg"
                       }`}
                       data-testid="today-show-up-memory"
@@ -1260,35 +1293,6 @@ export default function TodayIndication({
                       </button>
                     </div>
                   ) : null}
-                  <button
-                    ref={historyLinkRef}
-                    type="button"
-                    data-testid="today-history-link"
-                    aria-expanded={historyOpen}
-                    aria-controls="today-earlier-weeks"
-                    className="mt-2 inline-flex min-h-11 scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] items-center gap-1.5 type-caption text-fg-secondary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg/30"
-                    onClick={() => {
-                      // One control opens and closes the list; never scroll it under the sticky nav.
-                      setHistoryOpen((v) => !v);
-                      requestAnimationFrame(() => {
-                        const el = historyLinkRef.current;
-                        if (!el) return;
-                        const headerH =
-                          document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
-                        if (el.getBoundingClientRect().top < headerH) {
-                          el.scrollIntoView({ behavior: "smooth", block: "start" });
-                        }
-                      });
-                    }}
-                  >
-                    <span
-                      aria-hidden
-                      className={`inline-block text-fg-muted transition-transform ${historyOpen ? "rotate-90" : ""}`}
-                    >
-                      ▸
-                    </span>
-                    {t("history.earlierWeeks")}
-                  </button>
                 </div>
               );
             })()}
@@ -1308,7 +1312,7 @@ export default function TodayIndication({
                 />
               </div>
             ) : null}
-
+      </div>
 
       <div className="order-2 grid grid-cols-1 items-stretch gap-3.5 sm:grid-cols-2">
         <div className="flex min-w-0 flex-col justify-between rounded-xl border border-border bg-elevated p-4">
@@ -1419,9 +1423,6 @@ export default function TodayIndication({
             ) : null}
         </div>
       </div>
-
-      </div>
-
 
       {protocolsUnlocked && !hasKitStackHandoff ? (
         <p className="order-3">
@@ -1652,36 +1653,39 @@ export default function TodayIndication({
         </div>
       ) : null}
 
-      {moreSkyOpen ? (
-          (() => {
-            const fallback = contextualHdFact({
-              vsYesterday: vs,
-              dailySignal: daily,
-              timeZone: preferredTimezone,
-            });
-            const fromServer = indication.hd_fact_key
-              ? hdFactByKey(indication.hd_fact_key, fallback.dayKey)
-              : null;
-            const pulse = fromServer ?? fallback;
-            return (
-              <aside
-                id="hd-fact-of-the-day"
-                className="order-5 today-hd-fact !mt-4 !mb-4 rounded-lg border px-3 py-3"
-                data-testid="hd-fact-of-the-day"
-                data-day-key={pulse.dayKey}
-                data-sky-keyed={pulse.skyKeyed ? "true" : "false"}
-                data-literacy-field={pulse.field || undefined}
-              >
-                <p className="mb-1 type-chip tracking-wide text-fg-secondary">
-                  {t("today.hdFactLabel")}
-                </p>
-                <p className="type-body text-fg display-serif" data-testid="hd-fact-text">
-                  {t(pulse.factKey)}
-                </p>
-              </aside>
-            );
-          })()
-      ) : null}
+      {factSlot
+        ? createPortal(
+            (() => {
+              const fallback = contextualHdFact({
+                vsYesterday: vs,
+                dailySignal: daily,
+                timeZone: preferredTimezone,
+              });
+              const fromServer = indication.hd_fact_key
+                ? hdFactByKey(indication.hd_fact_key, fallback.dayKey)
+                : null;
+              const pulse = fromServer ?? fallback;
+              return (
+                <aside
+                  id="hd-fact-of-the-day"
+                  className="today-hd-fact !mt-4 !mb-4 rounded-lg border px-3 py-3"
+                  data-testid="hd-fact-of-the-day"
+                  data-day-key={pulse.dayKey}
+                  data-sky-keyed={pulse.skyKeyed ? "true" : "false"}
+                  data-literacy-field={pulse.field || undefined}
+                >
+                  <p className="mb-1 type-chip tracking-wide text-fg-secondary">
+                    {t("today.hdFactLabel")}
+                  </p>
+                  <p className="type-body text-fg display-serif" data-testid="hd-fact-text">
+                    {t(pulse.factKey)}
+                  </p>
+                </aside>
+              );
+            })(),
+            factSlot
+          )
+        : null}
 
       {/* Quiet disclaimer, centered under Block 4. */}
       <p
