@@ -8,6 +8,16 @@ import { resolveProtocolsTz, DEFAULT_PROTOCOLS_TZ } from "@/lib/protocolCompleti
 
 export const EVENING_CLOSE_ITEM_ID = "today-evening-close";
 
+/**
+ * One-tick close. Not a Type|answer pair, so history does not invent Yes or Recognized.
+ * Old Type|answer rows still parse through parseEveningCloseLabel.
+ */
+export const EVENING_CLOSE_TICK_LABEL = "tick";
+
+export function eveningCloseTickLabel(): string {
+  return EVENING_CLOSE_TICK_LABEL;
+}
+
 export type HdTypeKey =
   | "Generator"
   | "Manifesting Generator"

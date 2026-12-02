@@ -335,6 +335,14 @@ export default function TransitsPage() {
               {asOfLabel ? (
                 <p className="type-caption text-fg-secondary">{asOfLabel}</p>
               ) : null}
+              <button
+                type="button"
+                data-testid="today-title-how-to-read"
+                className="text-xs text-fg underline underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg/30"
+                onClick={(e) => howToRead?.open({ returnFocus: e.currentTarget })}
+              >
+                {t("nav.howToRead")}
+              </button>
             </div>
           ) : (
             <p className="mt-1 type-meta">

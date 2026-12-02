@@ -33,14 +33,12 @@ import {
   type ShowUpStatus,
 } from "@/lib/protocolCompletions";
 import {
-  encodeEveningCloseLabel,
-  eveningAnswerOptions,
   eveningCloseItemId,
+  eveningCloseTickLabel,
   eveningQuestionKey,
   isEveningCloseVisible,
   normalizeHdType,
   parseEveningCloseLabel,
-  type EveningAnswerKey,
 } from "@/lib/eveningSignatureClose";
 import { buildUpcomingRows, weekdayOf, type UpcomingChangeKind } from "@/lib/upcomingSky";
 import EarlierWeeksHistory from "@/components/EarlierWeeksHistory";
@@ -70,6 +68,11 @@ import {
 } from "@/lib/vsYesterdayDisplay";
 import { bridgeChannelSlug, skyCompletesParts, skyCompletesPick } from "@/lib/bridgedChannels";
 import { yourWayKeys } from "@/lib/todayYourWay";
+import {
+  eveningCloseTickAria,
+  eveningCloseTickPrompt,
+  moreSkyLabel,
+} from "@/lib/todayMorningBriefCopy";
 
 type TFn = (key: MessageKey, vars?: Record<string, string | number>) => string;
 
@@ -183,6 +186,7 @@ export default function TodayIndication({
   const [kitFeedback, setKitFeedback] = useState<string | null>(null);
   const [kitAddError, setKitAddError] = useState(false);
   const [upcomingOpen, setUpcomingOpen] = useState(false);
+  const [moreSkyOpen, setMoreSkyOpen] = useState(false);
   const [upcomingStatus, setUpcomingStatus] = useState<"idle" | "loading" | "error" | "ready">("idle");
   const [upcomingPayload, setUpcomingPayload] = useState<UpcomingSkyPayload | null>(null);
   const upcomingReq = useRef(0);
@@ -389,10 +393,10 @@ export default function TodayIndication({
   );
 
   const persistEveningClose = useCallback(
-    (answer: EveningAnswerKey, typeKey: NonNullable<ReturnType<typeof normalizeHdType>>) => {
+    () => {
       if (!userId || !chartId) return;
       const itemId = eveningCloseItemId();
-      const label = encodeEveningCloseLabel({ typeKey, answer });
+      const label = eveningCloseTickLabel();
       setCompletions((prev) => {
         const prevRow = prev[itemId];
         const next = {
@@ -544,7 +548,8 @@ export default function TodayIndication({
     >
       {/* Move content. The achieved wash ends before the sky and Show-up. */}
       <div
-        className={`-mx-3 mb-4 rounded-xl px-3 py-3 transition-[background-color,background-image] duration-300 ease-out ${
+        id="main-action"
+        className={`scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] -mx-3 mb-4 rounded-xl px-3 py-3 transition-[background-color,background-image] duration-300 ease-out ${
           moveDone ? "today-move-achieved" : ""
         }`}
         data-testid="main-action"
@@ -574,20 +579,20 @@ export default function TodayIndication({
                     </button>
                     ) : null}
                     <p
-                      className="type-statement text-fg"
+                      className="text-2xl sm:text-[26px] leading-snug text-fg"
                       data-testid="main-action-text"
                     >
                       {moveText}
                     </p>
                   </div>
 
-                  {moveText ? (
+                  {moveText || cueBody ? (
                     <div
-                      className={`mt-2 min-h-[1.625rem] ${moveDone ? "" : "pl-14"}`}
+                      className={`mt-2 min-h-[1.625rem] ${moveText && !moveDone ? "pl-14" : ""}`}
                       data-testid="today-change-line"
                       data-change-source={changeLine?.source || "reserved"}
                     >
-                      {changeLine ? (
+                      {moveText && changeLine ? (
                         <>
                           <p
                             className={
@@ -607,6 +612,17 @@ export default function TodayIndication({
                             </p>
                           ) : null}
                         </>
+                      ) : null}
+                      {cueBody ? (
+                        <div
+                          id="today-new-signal"
+                          className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)]"
+                          data-testid="daily-signal"
+                        >
+                          <p className="text-sm text-fg" data-testid="daily-signal-body">
+                            {cueBody}
+                          </p>
+                        </div>
                       ) : null}
                     </div>
                   ) : null}
@@ -651,6 +667,57 @@ export default function TodayIndication({
                       />
                     </div>
                   ) : null}
+
+                  {(showEnergySpace || showSameWeather) ? (
+                  <aside
+                    id="main-action-status"
+                    className="mt-3 flex w-full flex-row flex-wrap items-center gap-2"
+                    data-testid="main-action-status"
+                    aria-label={
+                      showEnergySpace
+                        ? `${t("today.energy")} · ${t("today.space")}`
+                        : t("today.weatherSame")
+                    }
+                  >
+                    {energySpaceHighlight || (hasEnergySpaceValues && skyWeatherChanged) ? (
+                      <>
+                        <span className="inline-flex items-center gap-1 rounded-full border border-border bg-growth-soft px-2.5 py-1 text-xs text-fg">
+                          <BatteryMedium className="h-3 w-3" aria-hidden />
+                          {t("today.energy")}: {energyLabel}
+                        </span>
+                        <span className="inline-flex items-center gap-1 rounded-full border border-border bg-energy-soft px-2.5 py-1 text-xs text-fg">
+                          <MapPin className="h-3 w-3" aria-hidden />
+                          {t("today.space")}: {spaceLabel}
+                        </span>
+                        <p
+                          className="w-full text-sm font-normal text-fg"
+                          data-testid="main-action-weather-meaning"
+                        >
+                          {weatherMeaning}
+                        </p>
+                      </>
+                    ) : showSameWeather ? (
+                      <p
+                        className="w-full text-sm font-normal text-fg"
+                        data-testid="main-action-weather-same"
+                      >
+                        {t("today.weatherSame")}
+                      </p>
+                    ) : null}
+                  </aside>
+                  ) : null}
+
+                  {indication.when_slot ? (
+                    <p
+                      className="mt-3 text-xs font-medium uppercase tracking-wide text-fg-muted"
+                      data-testid="today-when"
+                    >
+                      {t("today.when")}:{" "}
+                      <span className="text-fg-secondary normal-case tracking-normal">
+                        {whenLabel(indication.when_slot, t)}
+                      </span>
+                    </p>
+                  ) : null}
                 </div>
               );
             })()}
@@ -662,18 +729,6 @@ export default function TodayIndication({
           className="mb-3"
           data-testid="today-sky-block"
         >
-          {cueBody ? (
-            <div
-              id="today-new-signal"
-              className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)]"
-              data-testid="daily-signal"
-            >
-              <p className="text-sm text-fg" data-testid="daily-signal-body">
-                {cueBody}
-              </p>
-            </div>
-          ) : null}
-
           {skyPick && skyParts ? (
             <div
               className="mt-3"
@@ -718,6 +773,24 @@ export default function TodayIndication({
             </div>
           ) : null}
 
+          <div className={skyPick ? "mt-3" : ""}>
+            <button
+              type="button"
+              aria-expanded={moreSkyOpen}
+              onClick={() => setMoreSkyOpen((open) => !open)}
+              className="inline-flex min-h-9 items-center gap-2 rounded-lg px-0 py-1 text-xs font-semibold tracking-wide text-fg-muted transition hover:text-fg"
+              data-testid="today-more-sky"
+            >
+              <span
+                aria-hidden
+                className={`inline-block text-fg-muted transition-transform ${moreSkyOpen ? "rotate-90" : ""}`}
+              >
+                ▸
+              </span>
+              <span>{moreSkyLabel(locale)}</span>
+            </button>
+            {moreSkyOpen ? (
+              <>
           {alsoLines.length ? (
             <div
               className="mt-3"
@@ -862,8 +935,28 @@ export default function TodayIndication({
               </div>
             </details>
           ) : null}
+              </>
+            ) : null}
+          </div>
         </div>
       ) : vs.length > 0 ? (
+        <div className="mb-3">
+          <button
+            type="button"
+            aria-expanded={moreSkyOpen}
+            onClick={() => setMoreSkyOpen((open) => !open)}
+            className="inline-flex min-h-9 items-center gap-2 rounded-lg px-0 py-1 text-xs font-semibold tracking-wide text-fg-muted transition hover:text-fg"
+            data-testid="today-more-sky"
+          >
+            <span
+              aria-hidden
+              className={`inline-block text-fg-muted transition-transform ${moreSkyOpen ? "rotate-90" : ""}`}
+            >
+              ▸
+            </span>
+            <span>{moreSkyLabel(locale)}</span>
+          </button>
+          {moreSkyOpen ? (
         <details className="disclosure mb-3 group" data-testid="vs-yesterday">
           <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-2 rounded-lg px-0 py-1 text-xs font-semibold tracking-wide text-fg-muted transition hover:text-fg marker:content-none [&::-webkit-details-marker]:hidden">
             <span
@@ -891,11 +984,13 @@ export default function TodayIndication({
             ))}
           </div>
         </details>
+          ) : null}
+        </div>
       ) : null}
 
 
-      <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0 flex-1">
+      <div className="mb-4">
+        <div className="min-w-0">
             {(() => {
               void showUpRevision; // recompute when completions / week hydrate
               if (!userId || !chartId) return null;
@@ -1215,18 +1310,6 @@ export default function TodayIndication({
               </p>
             ) : null}
 
-            {indication.when_slot ? (
-              <p
-                className="mt-3 text-xs font-medium uppercase tracking-wide text-fg-muted"
-                data-testid="today-when"
-              >
-                {t("today.when")}:{" "}
-                <span className="text-fg-secondary normal-case tracking-normal">
-                  {whenLabel(indication.when_slot, t)}
-                </span>
-              </p>
-            ) : null}
-
             {whyText || spaceMicroLead || driverLines.length ? (
               <details className="disclosure mt-2 group" data-testid="main-action-why-details">
                 <summary className="mt-1 inline-flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-lg border border-border bg-sunken/70 px-3 py-2 text-xs font-semibold text-fg transition hover:border-growth/40 hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-growth/40 marker:content-none [&::-webkit-details-marker]:hidden">
@@ -1300,53 +1383,6 @@ export default function TodayIndication({
               </Link>
             ) : null}
           </div>
-          {(showEnergySpace || showSameWeather) ? (
-          <aside
-            className="flex w-full shrink-0 flex-row flex-wrap gap-2 sm:w-44 sm:flex-col"
-            data-testid="main-action-status"
-            aria-label={
-              showEnergySpace
-                ? `${t("today.energy")} · ${t("today.space")}`
-                : t("today.weatherSame")
-            }
-          >
-            {energySpaceHighlight || (hasEnergySpaceValues && skyWeatherChanged) ? (
-              <>
-                <div className="min-w-[9rem] flex-1 rounded-lg border border-border bg-elevated px-3 py-2 sm:flex-none">
-                  <p className="mb-1 inline-flex items-center gap-1 type-chip uppercase tracking-wide text-fg-secondary">
-                    <BatteryMedium className="h-3 w-3" aria-hidden />
-                    {t("today.energy")}
-                  </p>
-                  <span className="inline-flex items-center rounded-md border border-growth/40 bg-growth-soft px-2 py-0.5 text-xs font-semibold text-growth-ink">
-                    {energyLabel}
-                  </span>
-                </div>
-                <div className="min-w-[9rem] flex-1 rounded-lg border border-border bg-elevated px-3 py-2 sm:flex-none">
-                  <p className="mb-1 inline-flex items-center gap-1 type-chip uppercase tracking-wide text-fg-secondary">
-                    <MapPin className="h-3 w-3" aria-hidden />
-                    {t("today.space")}
-                  </p>
-                  <span className="inline-flex items-center rounded-md border border-energy/40 bg-energy-soft px-2 py-0.5 text-xs font-semibold text-energy-ink">
-                    {spaceLabel}
-                  </span>
-                </div>
-                <p
-                  className="min-w-[9rem] w-full text-sm font-normal text-fg"
-                  data-testid="main-action-weather-meaning"
-                >
-                  {weatherMeaning}
-                </p>
-              </>
-            ) : showSameWeather ? (
-              <p
-                className="min-w-[9rem] flex-1 text-sm font-normal text-fg sm:flex-none"
-                data-testid="main-action-weather-same"
-              >
-                {t("today.weatherSame")}
-              </p>
-            ) : null}
-          </aside>
-          ) : null}
         </div>
 
       {literacyCoach}
@@ -1377,8 +1413,7 @@ export default function TodayIndication({
         });
         if (!visible) return null;
         const saved = parseEveningCloseLabel(row?.label);
-        const qKey = eveningQuestionKey(typeKey, natalAuthority);
-        const options = eveningAnswerOptions(typeKey);
+        const legacyQuestionKey = saved ? eveningQuestionKey(typeKey, natalAuthority) : null;
         const canTap = Boolean(userId && chartId);
         const note = row?.note || "";
         return (
@@ -1387,40 +1422,28 @@ export default function TodayIndication({
             data-testid="today-evening-close"
             data-type={typeKey}
             data-answer={saved?.answer || undefined}
+            data-legacy-question={legacyQuestionKey || undefined}
           >
             <p className="mb-1 type-chip uppercase tracking-wide text-fg-secondary">
               {t("today.eveningClose.label")}
             </p>
-            <p
-              className="type-body font-medium text-fg"
-              data-testid="today-evening-close-question"
-            >
-              {t(qKey)}
-            </p>
-            <div
-              className="mt-2 flex flex-wrap gap-2"
-              data-testid="today-evening-close-choices"
-            >
-              {options.map((opt) => {
-                const selected = saved?.answer === opt.answer;
-                return (
-                  <button
-                    key={opt.answer}
-                    type="button"
-                    disabled={!canTap}
-                    aria-pressed={selected}
-                    data-testid={`today-evening-close-${opt.answer}`}
-                    onClick={() => persistEveningClose(opt.answer, typeKey)}
-                    className={`inline-flex min-h-9 items-center rounded-full border px-3 py-1.5 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-growth/40 ${
-                      selected
-                        ? "border-growth bg-growth-soft text-growth-ink"
-                        : "border-border bg-elevated text-fg-secondary hover:border-growth/40"
-                    } ${!canTap ? "opacity-50" : ""}`}
-                  >
-                    {t(opt.labelKey)}
-                  </button>
-                );
-              })}
+            <div className="flex items-start gap-3">
+              {!alreadyDone ? (
+                <button
+                  type="button"
+                  disabled={!canTap}
+                  aria-pressed={false}
+                  aria-label={eveningCloseTickAria(locale)}
+                  data-testid="today-evening-close-tick"
+                  onClick={() => persistEveningClose()}
+                  className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-growth/40 border-border bg-elevated text-fg-muted hover:border-growth/50 ${!canTap ? "opacity-50" : ""}`}
+                >
+                  <Check className="h-5 w-5" aria-hidden />
+                </button>
+              ) : null}
+              <p className="text-sm text-fg" data-testid="today-evening-close-prompt">
+                {eveningCloseTickPrompt(locale)}
+              </p>
             </div>
             {alreadyDone ? (
               <div className="mt-2" data-testid="today-evening-close-receipt">

@@ -634,8 +634,8 @@ assert.deepEqual(
 // --- 6. Block order and untouched wiring ---
 const order = [
   'data-testid="main-action"',
-  'data-testid="today-sky-block"',
   'data-testid="daily-signal"',
+  'data-testid="today-sky-block"',
   'data-testid="today-sky-completes"',
   'data-testid="sky-story"',
   'data-testid="today-coming-up"',
@@ -792,7 +792,12 @@ assert.match(todayInd, /onHowToRead/);
 assert.match(todayInd, /energy_space_slot/);
 assert.match(todayInd, /localizeMove\(/);
 assert.match(todayInd, /localizeTomorrow\(/);
-assert.equal(todayInd.split('className="type-statement text-fg"').length - 1, 1);
+assert.equal(
+  todayInd.split('className="text-2xl sm:text-[26px] leading-snug text-fg"').length - 1,
+  1,
+  "Move sentence uses the locked classes once"
+);
+assert.equal(todayInd.split('className="type-statement text-fg"').length - 1, 0);
 assert.equal(todayInd.split("uppercase").length > 1, true);
 
 // --- 6b. Gate-turn only when the Sun gate number changes; Earth is a sky pill ---
