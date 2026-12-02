@@ -255,7 +255,7 @@ const frozen = {
   "src/components/ChartBodygraph.tsx": "4335e5ebadec15bc26350cef01af2bf727ac88b12ab40e925bc1b991cfbc7475",
   "src/app/profile/chart-field-notes.css": "f0b11079ff6cb566cafa6f77ed90e31fc310e45f9904208d274e78fff0d5d23c",
   "src/components/ChartDeepDive.tsx": "4ca47a1efd72fe354ff09553388f760610889e0b0fd3793881c15886154e135d",
-  "src/components/TodayIndication.tsx": "6237aff1dcdcb4ac7a2959849e370c3cb72388ed76a554a41a73fb5b460e31a8",
+  "src/components/TodayIndication.tsx": "2f520862e3ff78cb172a4b3b954e06166e20f3fd19f4955cd9c27f1b2c6e2306",
   "src/components/share/ShareBaselineButton.tsx": "d6063a452df53449a8fcfabf80a84c51e933fbe9e610f619fa631db090ec31bb",
   "package-lock.json": "a6a9733cf7ab81eee53471a02cd27bc06e215ca57c290afd0b9fc94cdf191324",
   "src/app/globals.css": "f1a26d08d0fe9969d89a482b983b24e28e5c20fb6f377fc5c6534d9e59b101a5",

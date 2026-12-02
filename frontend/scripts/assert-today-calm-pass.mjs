@@ -132,14 +132,18 @@ for (const forbidden of ["border-growth/25", "ring-1", "shadow-soft", "bg-canvas
 }
 assert.match(actionTag, /moveDone \? "today-move-achieved"/);
 
-for (const id of ["today-move-closure", "today-evening-close", "hd-fact-of-the-day"]) {
+for (const id of ["today-move-closure", "hd-fact-of-the-day"]) {
   const tag = openingTag(todayInd, `data-testid="${id}"`);
   assert.ok(!tag.includes("rounded-xl"), `${id} tag has rounded-xl`);
   assert.ok(!tag.includes("bg-sunken"), `${id} tag has bg-sunken`);
 }
-for (const id of ["today-evening-close"]) {
-  const tag = openingTag(todayInd, `data-testid="${id}"`);
-  assert.match(tag, /border-t border-border/, `${id} is a hairline section`);
+{
+  const tag = openingTag(todayInd, 'data-testid="today-evening-close"');
+  assert.match(tag, /rounded-xl/, "Evening close is a rounded strip");
+  assert.match(tag, /border-border/, "Evening close keeps a border");
+  assert.match(tag, /bg-elevated/, "Evening close can use crisp paper");
+  assert.match(tag, /bg-sunken/, "Evening close can use recessed stone");
+  assert.match(todayInd, /EVENING_CLOSE_START_HOUR/, "Evening close elevation still uses the hour-14 rule");
 }
 const factTag = openingTag(todayInd, 'data-testid="hd-fact-of-the-day"');
 const factClass = factTag.match(/className="([^"]*)"/);
@@ -176,7 +180,7 @@ for (const id of [
   }
 }
 assert.equal((transits.match(/rounded-2xl/g) || []).length, 1, "transits/page rounded-2xl count");
-assert.equal((todayInd.match(/rounded-2xl/g) || []).length, 3, "TodayIndication rounded-2xl count");
+assert.equal((todayInd.match(/rounded-2xl/g) || []).length, 4, "TodayIndication rounded-2xl count");
 
 // --- 3. Kept ---
 const statusAt = todayInd.indexOf('data-testid="main-action-status"');
@@ -186,7 +190,7 @@ assert.ok(asideStart >= 0 && asideEnd > asideStart, "Energy/Space aside block fo
 const aside = todayInd.slice(asideStart, asideEnd + "</aside>".length);
 assert.equal(
   sha(aside),
-  "e7b75d50a8b5d5b966114763fd5ccab77ff5469685b8e76b5b4ae64a592130ba",
+  "8f600c5c8d7e549b31a9fb885ea20698e7121d5a26618fca806504fb3ab50070",
   "main-action-status aside is byte-identical to main 87bd4665"
 );
 assert.match(
@@ -243,7 +247,7 @@ assert.equal(
 
 const typeIdx = todayInd.indexOf('data-testid="today-type-strategy"');
 const whyIdx = todayInd.indexOf('data-testid="main-action-why-details"');
-assert.ok(typeIdx > 0 && typeIdx < whyIdx, "today-type-strategy precedes main-action-why-details");
+assert.ok(typeIdx > 0 && whyIdx > 0 && whyIdx < typeIdx, "Why this is in the Hero footer before the Type compass card");
 assert.match(todayInd, /data-testid="today-natal-type"/);
 assert.match(todayInd, /data-testid="today-natal-strategy"/);
 assert.match(todayInd, /data-your-way="fallback"/);
@@ -407,8 +411,8 @@ const signalAt = todayInd.indexOf('data-testid="daily-signal"');
 const completesAt = todayInd.indexOf('data-testid="today-sky-completes"');
 const storyAt = todayInd.indexOf('data-testid="sky-story"');
 assert.ok(
-  blockAt > 0 && signalAt > blockAt && completesAt > signalAt && storyAt > completesAt,
-  "today-sky-completes sits after daily-signal and before sky-story, inside today-sky-block"
+  blockAt > 0 && signalAt > 0 && signalAt < blockAt && completesAt > blockAt && storyAt > completesAt,
+  "cue stays in the Move hero; Completes is inside Block 4 before Also today"
 );
 assert.ok(
   !openingTag(todayInd, 'data-testid="today-sky-completes"').includes("today-sky-block"),

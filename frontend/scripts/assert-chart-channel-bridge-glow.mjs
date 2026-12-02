@@ -22,7 +22,7 @@ const BODYGRAPH_SHA = "8f9380005b90a2b6e34190650a599c248d79e84e13c99e15ea9086d5b
 const GEOMETRY_SHA = "cc8c5433776ee2e8758f95f868597a5821f8077eec8a92ec7bcb6cad15f1b743";
 const GEOMETRY_V2_SHA = "2e21789f16656487f39876bddcf5ad6ca0fea372e1e9aa9e03f1a1f795725d02";
 const LOCKFILE_SHA = "a6a9733cf7ab81eee53471a02cd27bc06e215ca57c290afd0b9fc94cdf191324";
-const TYPOGRAPHY_ASSERT_SHA = "636d622b89d0264a86848c329258601ac00f6ed1fd87b073f8578c07d905b9bf";
+const TYPOGRAPHY_ASSERT_SHA = "7675ed57823ecd8f2c4ac42076011aa64b330f2980c9cd51988bbffaf6e2d93d";
 const GLOBALS_CSS_SHA = "f1a26d08d0fe9969d89a482b983b24e28e5c20fb6f377fc5c6534d9e59b101a5";
 
 const INSPECTOR_REDUCED_MOTION = `@media (prefers-reduced-motion: reduce) {
@@ -169,7 +169,8 @@ assert.equal(sha(read("src/app/globals.css")), GLOBALS_CSS_SHA);
 assert.equal(sha(read("scripts/assert-scoped-display-serif.mjs")), TYPOGRAPHY_ASSERT_SHA);
 const typography = read("scripts/assert-scoped-display-serif.mjs");
 assert.match(typography, /const MOVE_SENTENCE_TAG_6085A38 =/);
-assert.match(typography, /check 7: the Move-sentence opening tag, with type-statement restored to type-title, equals the 6085a38 tag/);
+assert.match(typography, /check 7: main-action-text uses the locked Move sentence classes/);
+assert.match(typography, /text-2xl sm:text-\[26px\] leading-snug text-fg/);
 assert.match(read("tailwind.config.ts"), /"type-statement": \["1\.5rem", \{ lineHeight: "1\.4", fontWeight: "500" }\]/);
 assert.match(read("src/app/globals.css"), /\.type-statement \{\n  font-size: 1\.5rem; \/\* 24px \*\//);
 

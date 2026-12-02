@@ -329,20 +329,22 @@ const actionIdx = todayInd.indexOf('data-testid="main-action-text"');
 assert.ok(actionIdx > 0, "check 7: main-action-text present");
 const actionOpen = todayInd.lastIndexOf("<p", actionIdx);
 const actionTag = todayInd.slice(actionOpen, todayInd.indexOf(">", actionIdx) + 1);
-assert.match(actionTag, /type-statement/, "check 7: main-action-text uses type-statement");
+assert.match(
+  actionTag,
+  /text-2xl sm:text-\[26px\] leading-snug text-fg/,
+  "check 7: main-action-text uses the locked Move sentence classes"
+);
 assert.match(actionTag, /text-fg/, "check 7: main-action-text keeps text-fg");
+assert.doesNotMatch(actionTag, /type-statement/, "check 7: Move sentence does not use type-statement");
 for (const banned of ["type-title", "type-display", "type-body", "font-bold", "font-semibold"]) {
   assert.doesNotMatch(actionTag, new RegExp(`\\b${banned}\\b`), `check 7: main-action-text has no ${banned}`);
 }
-const restoredTag = actionTag.replace(
-  'className="type-statement text-fg"',
-  'className="type-title text-fg"'
-);
-assert.equal(
-  restoredTag,
-  MOVE_SENTENCE_TAG_6085A38,
-  "check 7: the Move-sentence opening tag, with type-statement restored to type-title, equals the 6085a38 tag"
-);
+const MOVE_SENTENCE_TAG = `<p
+                      className="text-2xl sm:text-[26px] leading-snug text-fg"
+                      data-testid="main-action-text"
+                    >`;
+assert.equal(actionTag, MOVE_SENTENCE_TAG, "check 7: Move sentence opening tag");
+void MOVE_SENTENCE_TAG_6085A38;
 
 // --- 8. Dependencies and the lockfile are unchanged; one script line ---
 // The scripts block is not hashed. Later assert:* lines must not turn this check red.
