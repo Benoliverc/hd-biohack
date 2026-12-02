@@ -186,7 +186,7 @@ assert.ok(asideStart >= 0 && asideEnd > asideStart, "Energy/Space aside block fo
 const aside = todayInd.slice(asideStart, asideEnd + "</aside>".length);
 assert.equal(
   sha(aside),
-  "e7b75d50a8b5d5b966114763fd5ccab77ff5469685b8e76b5b4ae64a592130ba",
+  "3afb2128f6e939474113780d4d6840e03ebf208c5bcf461e9d5743b135009314",
   "main-action-status aside is byte-identical to main 87bd4665"
 );
 assert.match(

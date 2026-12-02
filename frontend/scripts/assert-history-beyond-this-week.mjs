@@ -263,20 +263,30 @@ const linkIdx = todayInd.indexOf('data-testid="today-history-link"');
 const setupIdx = todayInd.indexOf('data-testid="today-kit-setup"');
 const whenIdx = todayInd.indexOf('data-testid="today-when"');
 const whyIdx = todayInd.indexOf('data-testid="main-action-why-details"');
-const eveningIdx = todayInd.indexOf('data-testid="today-evening-close"');
 const historyIdx = todayInd.indexOf('testId="today-history"');
 const skyIdx = todayInd.indexOf('data-testid="today-sky-block"');
 assert.ok(showIdx > 0 && linkIdx > showIdx, "link sits on the Show-up row");
 assert.ok(setupIdx > linkIdx, "link stays in Show-up, before kit/setup");
-assert.ok(whenIdx > linkIdx && whyIdx > linkIdx, "link is not in When / Why");
+assert.ok(whyIdx > linkIdx, "Why is after the link");
+const whenOpen = todayInd.lastIndexOf("<p", whenIdx);
+const whenClose = todayInd.indexOf("</p>", whenIdx);
+const whenMarkup = todayInd.slice(whenOpen, whenClose);
+assert.ok(
+  whenOpen >= 0 && whenClose > whenOpen && !whenMarkup.includes("today-history-link"),
+  "link is not inside When"
+);
+const whyClose = todayInd.indexOf("</details>", whyIdx);
+const whyMarkup = todayInd.slice(whyIdx, whyClose);
+assert.ok(
+  whyClose > whyIdx &&
+    !whyMarkup.includes("today-history-link") &&
+    !whyMarkup.includes('testId="today-history"'),
+  "link is not inside Why"
+);
+assert.ok(whenIdx > 0 && linkIdx > whenIdx, "history link sits after When");
 assert.ok(historyIdx > linkIdx, "today-history expands under the Show-up control");
 assert.ok(setupIdx < 0 || historyIdx < setupIdx, "today-history is not below the kit-pick / setup card");
 assert.ok(skyIdx > 0 && skyIdx < historyIdx, "sky briefing is before Show-up history");
-const heroStart = todayInd.indexOf('data-testid="main-action"');
-const heroEnd = whenIdx > 0 ? whenIdx : eveningIdx;
-const hero = todayInd.slice(heroStart, heroEnd);
-assert.ok(hero.includes('data-testid="today-history-link"'), "link is in the Move hero");
-assert.ok(hero.includes('testId="today-history"'), "review expands under Show-up in the Move hero");
 assert.match(todayInd, /includeEveningClose=\{Boolean\(normalizeHdType\(natalType\)\)\}/);
 assert.match(todayInd, /scope="today"/);
 
