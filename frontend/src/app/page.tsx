@@ -100,12 +100,6 @@ export default function HomePage() {
                   : t("home.blurb.free")
                 : t("home.blurb.noChart")}
             </p>
-            <div className="mt-3 space-y-1 type-body text-fg" data-testid="home-path">
-              <p>{t("home.path.today")}</p>
-              <p>{t("home.path.protocols")}</p>
-              <p>{t("home.path.chart")}</p>
-              <p>{t("home.path.soul")}</p>
-            </div>
           </>
         )}
 

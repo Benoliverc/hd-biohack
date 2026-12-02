@@ -36,7 +36,7 @@ const PINS_6085A38 = {
   "tailwind.config.ts": "20a202ad9b8457cf998112ba8efdc3e84e6e1b2b686cc1ff06ed4ac9923ad172",
   "package-lock.json": "a6a9733cf7ab81eee53471a02cd27bc06e215ca57c290afd0b9fc94cdf191324",
   "src/components/AuthGate.tsx": "f7c04fb5379b08d0e0e4732792fc5b0ae08b212373a76bea80c5010514af9e50",
-  "src/app/page.tsx": "d3a5dec9bfa3e3fa983316a61e73bc81334f4f653c4a5d6f1bb60c65a24b0bd6",
+  "src/app/page.tsx": "0355ae50495f7608b6422f9afb1256df2010565df97bfcf4c63aa613f2983f78",
   "src/app/globals.css": "606109a23ff22c84e78e69a76fbf9618d8706f84ce450a131d4bc79bc65943bb",
 };
 
