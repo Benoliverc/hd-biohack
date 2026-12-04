@@ -1772,7 +1772,9 @@ function ProfilePage() {
           </label>
           {timeUnknown ? (
             <p className="mt-1 type-caption text-fg-secondary" data-testid="chart-time-unknown-disclosure">
-              {t("chart.timeUnknownDisclosure")}
+              {chartPersonName
+                ? t("chart.timeUnknownDisclosure.other", { name: chartPersonName })
+                : t("chart.timeUnknownDisclosure")}
             </p>
           ) : null}
           <span className="mt-1 block type-caption text-fg-secondary">
@@ -2141,7 +2143,9 @@ function ProfilePage() {
             : t("page.chart.h1")}
         </h1>
         <p className="mt-1 type-meta">
-          {t("chart.people.pageLead", { max: MAX_PEOPLE })}
+          {chartPersonName
+            ? t("chart.people.pageLead.other", { max: MAX_PEOPLE, name: chartPersonName })
+            : t("chart.people.pageLead", { max: MAX_PEOPLE })}
         </p>
       </div>
 
@@ -2349,7 +2353,11 @@ function ProfilePage() {
                 <ChartDisclosure
                   testId="snapshot-how-you-decide"
                   value={`${authorityStr} · ${strategyStr}`}
-                  label={t("chart.people.howYouDecide")}
+                  label={
+                    chartPersonName
+                      ? t("chart.people.howYouDecide.other", { name: chartPersonName })
+                      : t("chart.people.howYouDecide")
+                  }
                 >
                   <div className="type-caption uppercase tracking-wide text-fg-secondary">
                     {t("chart.people.strategy")}
@@ -2380,7 +2388,9 @@ function ProfilePage() {
                       className="mt-3 type-body text-fg-secondary"
                       data-testid="chart-time-unknown-caveat"
                     >
-                      {t("chart.timeUnknownCaveat")}
+                      {chartPersonName
+                        ? t("chart.timeUnknownCaveat.other", { name: chartPersonName })
+                        : t("chart.timeUnknownCaveat")}
                     </p>
                   ) : null}
                   <ReadMoreInDeepDive

@@ -349,6 +349,26 @@ assert.match(
 assert.match(deepDive, /chart\.channels/);
 assert.doesNotMatch(deepDive, /bridged_channels|overlay_transits|transit overlay/);
 assert.equal(deepDive.split('t("chart.deepDive.alwaysOnHelp")').length - 1, 2);
+assert.equal(deepDive.split('t("chart.deepDive.alwaysOnHelp.other"').length - 1, 2);
+assert.match(deepDive, /personName\s*\?\s*t\("chart\.deepDive\.activeChannels\.other"/);
+assert.match(deepDive, /personName\s*\?\s*t\("chart\.deepDive\.hangingHelp\.other"/);
+assert.match(deepDive, /t\("chart\.deepDive\.hangingRow\.other"/);
+assert.equal(
+  translate("en", "chart.deepDive.alwaysOnHelp.other", { name: "Kenji" }),
+  "These are full channels in Kenji\u2019s design. They do not come and go with the sky. If the sky is completing a hanging gate for a while, that is on Today and in Sky details \u2014 not in this list.",
+);
+assert.equal(
+  translate("nl", "chart.deepDive.hangingRow.other", {
+    name: "Ren",
+    held: 10,
+    missing: 20,
+    a: 10,
+    b: 20,
+    channel: "Awakening",
+  }),
+  `Ren houdt Gate 10 vast, en wacht op Gate 20 \u2014 Channel 10${EN_DASH}20, Awakening. Dit is geen vol kanaal in de chart van Ren.`,
+);
+assert.equal(translate("en", "today.skyCompletes.notAlwaysOn"), LOCKED.en["today.skyCompletes.notAlwaysOn"]);
 assert.match(deepDive, /t\("chart\.deepDive\.activeChannels"/);
 assert.match(deepDive, /t\("chart\.deepDive\.noFullChannels"\)/);
 assert.match(deepDive, /t\("chart\.deepDive\.hangingHelp"\)/);
@@ -382,6 +402,15 @@ const untracked = execSync("git ls-files --others --exclude-standard", {
   .map((line) => line.trim())
   .filter(Boolean);
 const touched = new Set([...diffNames, ...untracked]);
+// The scope pin is 856c7a8e. Later landed main (#194 and after) is already in that
+// diff. Out-of-scope checks apply to this branch's own delta versus HEAD.
+const ours = new Set([
+  ...execSync("git diff --name-only HEAD", { cwd: repo, encoding: "utf8" })
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean),
+  ...untracked,
+]);
 const forbidden = [
   /^backend\//,
   /^frontend\/src\/components\/BodyGraph\.tsx$/,
@@ -394,6 +423,7 @@ const forbidden = [
   /^frontend\/src\/lib\/i18n\/messages\/todaySoul\.(?:de|fr|es)\.ts$/,
 ];
 for (const path of touched) {
+  if (!ours.has(path)) continue;
   if (path === "backend/app/checkin/novelty.py") continue;
   if (path === "backend/tests/test_checkin.py") continue;
   assert.equal(
@@ -410,11 +440,12 @@ assert.equal(
   "diff adds no BodyGraph or geometry import"
 );
 assert.equal(
-  execSync(`git diff --name-only ${PIN} -- backend/app/checkin/prescription.py`, {
+  execSync("git diff --name-only HEAD -- backend/app/checkin/prescription.py", {
     cwd: repo,
     encoding: "utf8",
   }).trim(),
-  ""
+  "",
+  "this pass does not edit prescription.py"
 );
 
 assert.equal(nlSoul.includes("today.skyCompletes.heading"), true);

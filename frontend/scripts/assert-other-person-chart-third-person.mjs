@@ -91,6 +91,13 @@ const { resolveHdCopy } = await import("../src/lib/essays/resolveHdCopy.ts");
 const { deepDiveStrategyCopy, deepDiveAuthorityCopy } = await import(
   "../src/lib/essays/deepDiveStrategyAuthorityCopy.ts"
 );
+const {
+  deepDiveProfileLearnMore,
+  deepDiveDefinitionCopy,
+  deepDiveDefinedCenterCopy,
+  centerInspectorCopy,
+  channelEssayForPerson,
+} = await import("../src/lib/essays/chartVoiceCopy.ts");
 const { STRATEGY_OTHER_EN, AUTHORITY_OTHER_EN } = await import(
   "../src/lib/essays/deepDiveStrategyAuthority.en.ts"
 );
@@ -231,6 +238,163 @@ assert.ok(
   ),
   "Maya own-chart Generator line remains",
 );
+
+const LABEL_OTHER = {
+  en: {
+    "chart.people.howYouDecide.other": "How {name} decides",
+    "chart.v9.yourGates.other": "Kenji\u2019s gates",
+    "chart.v9.hangingHint.other": "{name} holds one end; the sky or another person completes it.",
+    "chart.v9.joiningHint.other": "Would join {name}\u2019s split",
+    "chart.people.pageLead.other":
+      "Calculate a chart, see the bodygraph, and save up to {max} people (you + others). Plain language — how {name}\u2019s battery and decisions work.",
+    "chart.deepDive.activeChannels.other": "Always on in {name}\u2019s chart · {n} defined. Tap each to expand.",
+    "chart.deepDive.hangingHelp.other":
+      "{name} holds one end of a channel. That is not a full channel in {name}\u2019s chart. The sky or another person can complete it for a while. If the sky is completing one now, Today and Sky details will say so, including how long it has been on.",
+    "chart.deepDive.definedOpenHelp.other":
+      "These are the centers that stay consistent in this chart — what they reliably power in {name}\u2019s energy, thinking, or behavior. Tap a center to read more.",
+    "chart.deepDive.noDefinedCenters.other":
+      "This chart has no centers that stay consistent on their own. Energy and mood shift with the people and places around {name}, so this breakdown stays empty on purpose.",
+    "chart.deepDive.definitionBlurb.other": "How {name}\u2019s defined centers connect into one or more circuits.",
+    "chart.deepDive.strategyBlurb.other": "How {name} correctly engages opportunities so resistance drops.",
+    "chart.deepDive.authorityBlurb.other": "{name}\u2019s body\u2019s decision-making process — this comes before mental urgency.",
+    "chart.deepDive.footer.other": "Human Design here is for understanding {name}, not medical advice.",
+    "chart.timeUnknownDisclosure.other": "We\u2019ll use noon in {name}\u2019s birth city. How {name} decides may be a little less precise.",
+    "chart.timeUnknownCaveat.other": "Birth time is unknown, so how {name} decides may be a little less precise.",
+  },
+  nl: {
+    "chart.people.howYouDecide.other": "Hoe {name} besluit",
+    "chart.v9.yourGates.other": "Gates van {name}",
+    "chart.v9.hangingHint.other": "{name} houdt één uiteinde vast; de hemel of een ander persoon maakt het af.",
+    "chart.v9.joiningHint.other": "Zou de splitsing van {name} verbinden",
+    "chart.people.pageLead.other":
+      "Bereken een chart, bekijk de bodygraph, en sla tot {max} mensen op (jij + anderen). Heldere taal — hoe de batterij en beslissingen van {name} werken.",
+    "chart.deepDive.activeChannels.other": "Altijd aan in de chart van {name} · {n} gedefinieerd. Tik er een open.",
+    "chart.deepDive.hangingHelp.other":
+      "{name} houdt één uiteinde van een kanaal vast. Dat is geen vol kanaal in de chart van {name}. De hemel of een ander persoon kan het een tijdje compleet maken. Als de hemel er nu een compleet maakt, zeggen Today en Sky details dat, inclusief hoe lang het al aanstaat.",
+    "chart.deepDive.definedOpenHelp.other":
+      "Dit zijn de centra die in deze chart consistent aanwezig zijn — wat ze betrouwbaar voeden in de energie, het denken of het gedrag van {name}. Tik op een centrum om meer te lezen.",
+    "chart.deepDive.noDefinedCenters.other":
+      "Deze chart heeft geen centra die uit zichzelf consistent blijven. Energie en stemming schuiven mee met de mensen en plekken om {name} heen, daarom blijft dit overzicht expres leeg.",
+    "chart.deepDive.definitionBlurb.other": "Hoe de gedefinieerde centra van {name} verbinden tot een of meer circuits.",
+    "chart.deepDive.strategyBlurb.other": "Hoe {name} kansen op de juiste manier aangaat, zodat weerstand afneemt.",
+    "chart.deepDive.authorityBlurb.other": "Het besluitvormingsproces van het lichaam van {name} — dit gaat vóór mentale haast.",
+    "chart.deepDive.footer.other": "Human Design is hier bedoeld om {name} beter te begrijpen, niet als medisch advies.",
+    "chart.timeUnknownDisclosure.other": "We gebruiken 12:00 in de geboortestad van {name}. Hoe {name} besluit kan iets minder precies zijn.",
+    "chart.timeUnknownCaveat.other": "De geboortetijd is onbekend, dus hoe {name} besluit kan iets minder precies zijn.",
+  },
+};
+const SELF_STILL = {
+  en: {
+    "chart.people.howYouDecide": "How you decide",
+    "chart.people.pageLead":
+      "Calculate a chart, see the bodygraph, and save up to {max} people (you + others). Plain language — how your battery and decisions work.",
+    "chart.v9.yourGates": "Your gates",
+    "chart.v9.hangingHint": "You hold one end; the sky or another person completes it.",
+    "chart.v9.joiningHint": "Would join your split",
+    "chart.deepDive.activeChannels": "Always on in your chart · {n} defined. Tap each to expand.",
+    "chart.deepDive.definedOpenHelp":
+      "These are the centers that stay consistent in this chart — what they reliably power in your energy, thinking, or behavior. Tap a center to read more.",
+    "chart.deepDive.noDefinedCenters":
+      "This chart has no centers that stay consistent on their own. Energy and mood shift with the people and places around you, so this breakdown stays empty on purpose.",
+    "chart.deepDive.footer": "Human Design here is for self-understanding, not medical advice.",
+    "chart.timeUnknownDisclosure": "We\u2019ll use noon in your birth city. How you decide may be a little less precise.",
+    "chart.timeUnknownCaveat": "Birth time is unknown, so how you decide may be a little less precise.",
+  },
+  nl: {
+    "chart.people.howYouDecide": "Hoe je besluit",
+    "chart.people.pageLead":
+      "Bereken een chart, bekijk de bodygraph, en sla tot {max} mensen op (jij + anderen). Heldere taal — hoe je batterij en beslissingen werken.",
+    "chart.v9.yourGates": "Je gates",
+    "chart.v9.hangingHint": "Je houdt één uiteinde vast; de hemel of een ander persoon maakt het af.",
+    "chart.v9.joiningHint": "Zou je splitsing verbinden",
+    "chart.deepDive.footer": "Human Design is hier bedoeld om jezelf beter te begrijpen, niet als medisch advies.",
+  },
+};
+for (const locale of ["en", "nl"]) {
+  for (const [key, expected] of Object.entries(LABEL_OTHER[locale])) {
+    const filled = expected.includes("Kenji") ? expected : expected.replaceAll("{name}", () => "Kenji");
+    const raw = catalogs[locale][key];
+    assert.equal(raw.replaceAll("{name}", () => "Kenji"), filled, `${locale} ${key}`);
+    if (!expected.includes("Kenji")) assert.ok(raw.includes("{name}"), `${key} has a name slot`);
+  }
+  for (const [key, expected] of Object.entries(SELF_STILL[locale])) {
+    assert.equal(catalogs[locale][key], expected, `${locale} self ${key} unchanged`);
+  }
+}
+assert.match(catalogs.en["chart.people.pageLead.other"], /\(you \+ others\)/);
+assert.match(catalogs.nl["chart.people.pageLead.other"], /\(jij \+ anderen\)/);
+assert.match(catalogs.en["chart.literacy.legend.body.other"], /You don\u2019t need to memorize jargon/);
+assert.match(catalogs.nl["chart.literacy.legend.body.other"], /Je hoeft geen jargon te stampen/);
+assert.equal(catalogs.en["chart.deepDive.otherPersonNote"], DATA.SELF.en["chart.deepDive.otherPersonNote"]);
+
+assert.match(page, /chart\.people\.pageLead\.other/);
+assert.match(page, /chart\.people\.howYouDecide\.other/);
+assert.match(page, /chart\.timeUnknownDisclosure\.other/);
+assert.match(page, /chart\.timeUnknownCaveat\.other/);
+assert.match(page, /t\("chart\.people\.pageLead", \{ max: MAX_PEOPLE \}\)/);
+assert.match(page, /t\("chart\.people\.howYouDecide"\)/);
+
+const bodygraph = read("src/components/ChartBodygraph.tsx");
+assert.match(bodygraph, /chart\.v9\.yourGates\.other/);
+assert.match(bodygraph, /chart\.v9\.hangingHint\.other/);
+assert.match(bodygraph, /chart\.v9\.joiningHint\.other/);
+assert.match(bodygraph, /t\("chart\.v9\.yourGates"\)/);
+assert.match(bodygraph, /centerInspectorCopy\(centerKey, locale, personName\)/);
+assert.match(bodygraph, /CENTER_COPY/);
+assert.doesNotMatch(bodygraph, /DEEP_DIVE_DEFINED_CENTER_COPY/);
+
+assert.match(dd, /deepDiveProfileLearnMore\(profile, locale, personName\)/);
+assert.match(dd, /profileLearnMore\(profile\)/);
+assert.match(dd, /deepDiveDefinitionCopy\(definition, locale, personName\)/);
+assert.match(dd, /DEFINITION_COPY\[definition\]/);
+assert.match(dd, /deepDiveDefinedCenterCopy\(expanded, locale, personName\)/);
+assert.match(dd, /channelEssayForPerson\(g, name, locale, personName\)/);
+assert.match(dd, /chart\.deepDive\.footer\.other/);
+assert.doesNotMatch(dd, /OTHER_COPY|snapshotPersonName|\bCENTER_COPY\b/);
+
+const profileOpen = {
+  en: {
+    "1/3": "{name} researches first, then learns by trying things out. A bump in the road is information, not a verdict.",
+    "6/2": "{name} grows through chapters toward becoming a living example, with a natural gift that other people call out — and {name} still needs time alone.",
+  },
+  nl: {
+    "1/3": "{name} onderzoekt eerst, en leert daarna door dingen uit te proberen. Een hobbel op de weg is informatie, geen vonnis.",
+    "6/2": "{name} groeit via hoofdstukken richting een levend voorbeeld, met een natuurlijke gave die anderen aanwijzen — en {name} heeft nog steeds tijd alleen nodig.",
+  },
+};
+for (const locale of ["en", "nl"]) {
+  assert.equal(deepDiveProfileLearnMore("1/3", locale), resolveHdCopy(locale).profileLearnMore("1/3"));
+  for (const name of ["Jules", "Ren", "Kenji", "Juno $&"]) {
+    for (const combo of ["1/3", "6/2"]) {
+      const essay = deepDiveProfileLearnMore(combo, locale, name);
+      const opening = profileOpen[locale][combo].replaceAll("{name}", () => name);
+      assert.ok(essay.startsWith(opening), `${locale} ${combo} ${name} opening`);
+      assert.equal(essay.includes("{name}"), false);
+      assert.equal(essay.includes("Juno $&") || name !== "Juno $&", true);
+      if (locale === "en") assert.doesNotMatch(essay, englishYou);
+      if (locale === "nl") assert.doesNotMatch(essay, dutch);
+    }
+    const definition = deepDiveDefinitionCopy("None (Reflector)", locale, name);
+    assert.ok(definition.learnMore.startsWith(name + " has") || definition.learnMore.startsWith(name + " heeft"), name);
+    assert.doesNotMatch(definition.summary + " " + definition.learnMore, locale === "nl" ? dutch : englishYou);
+    const head = deepDiveDefinedCenterCopy("Head", locale, name);
+    assert.ok(head.includes(name));
+    assert.doesNotMatch(head, locale === "nl" ? dutch : englishYou);
+    const inspector = centerInspectorCopy("Head", locale, name);
+    assert.equal(inspector.open.includes(name), true);
+    assert.doesNotMatch(inspector.defined + " " + inspector.open + " " + inspector.bodyHint, locale === "nl" ? dutch : englishYou);
+    const sacral = centerInspectorCopy("Sacral", locale, name);
+    assert.match(sacral.open, /rest and real invitations matter more|rust en echte uitnodigingen doen er meer toe/);
+    const channel = channelEssayForPerson([1, 8], "Inspiration", locale, name);
+    assert.ok(channel.startsWith(locale === "nl" ? "Inspiratie is de gestage creatieve stem van " + name : "Inspiration is " + name));
+    assert.doesNotMatch(channel, locale === "nl" ? dutch : englishYou);
+  }
+  assert.equal(
+    deepDiveProfileLearnMore("1/3", "de", "Jules"),
+    deepDiveProfileLearnMore("1/3", "en", "Jules"),
+  );
+  assert.equal(deepDiveDefinedCenterCopy("Sacral", locale), resolveHdCopy(locale).DEEP_DIVE_DEFINED_CENTER_COPY.Sacral);
+}
 
 const pkg = read("package.json");
 assert.equal(

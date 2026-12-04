@@ -150,10 +150,13 @@ for (const locale of ["en", "nl"]) {
 
 const dd = read("src/components/ChartDeepDive.tsx");
 assert.match(dd, /import \{ DeepDiveEssayBody \} from "@\/components\/DeepDiveEssayBody"/);
-assert.match(dd, /<DeepDiveEssayBody text=\{profileLearnMore\(profile\)\} \/>/);
-assert.match(dd, /<DeepDiveEssayBody text=\{channelMeaning\(g, name\)\} \/>/);
+assert.match(dd, /profileLearnMore\(profile\)/);
+assert.match(dd, /deepDiveProfileLearnMore\(profile, locale, personName\)/);
+assert.match(dd, /channelMeaning\(g, name\)/);
+assert.match(dd, /channelEssayForPerson\(g, name, locale, personName\)/);
 assert.match(dd, /data-testid="deep-dive-footer"/);
 assert.match(dd, /t\("chart\.deepDive\.footer"\)/);
+assert.match(dd, /t\("chart\.deepDive\.footer\.other"/);
 assert.match(
   dd,
   /\{personName \? \([\s\S]*?data-testid="deep-dive-other-person-note"[\s\S]*?\) : null\}/,

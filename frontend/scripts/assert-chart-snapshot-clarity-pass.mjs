@@ -77,7 +77,7 @@ const profile = read("src/app/profile/page.tsx");
 const snapshot = profile.slice(profile.indexOf('id="snapshot"'), profile.indexOf("<ChartDeepDive"));
 assert.ok(!snapshot.includes("snapshot-strategy\""), "no separate Strategy box");
 const decide = snapshot.slice(snapshot.indexOf('testId="snapshot-how-you-decide"'), snapshot.indexOf("</ChartDisclosure>", snapshot.indexOf('testId="snapshot-how-you-decide"')));
-assert.match(decide, /value=\{`\$\{authorityStr\} · \$\{strategyStr\}`\}\s+label=\{t\("chart\.people\.howYouDecide"\)\}/, "collapsed: How you decide: authority · strategy");
+assert.match(decide, /value=\{`\$\{authorityStr\} · \$\{strategyStr\}`\}[\s\S]{0,500}t\("chart\.people\.howYouDecide"\)/, "collapsed: How you decide: authority · strategy");
 const steps = [
   't("chart.people.strategy")',
   "snapshotStrategyCopy(strategyStr, locale)",
