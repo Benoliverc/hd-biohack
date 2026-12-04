@@ -73,6 +73,7 @@
     "assert:day5-top5-fixes": "npx tsx scripts/assert-day5-top5-fixes.mjs",
     "assert:add-person-flow": "npx tsx scripts/assert-add-person-flow.mjs",
     "assert:primary-tab-scroll": "npx tsx scripts/assert-primary-tab-scroll.mjs",
+    "assert:primary-nav-390-labels": "npx tsx scripts/assert-primary-nav-390-labels.mjs",
     "assert:today-edit-on-chart": "npx tsx scripts/assert-today-edit-on-chart.mjs",
     "assert:day7-five-fixes": "npx tsx scripts/assert-day7-five-fixes.mjs",
     "assert:chart-snapshot-strategy-definition": "npx tsx scripts/assert-chart-snapshot-strategy-definition.mjs",
