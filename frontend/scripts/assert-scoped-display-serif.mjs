@@ -169,8 +169,8 @@ for (const rel of [
 }
 assert.equal(
   sha(read("src/components/Header.tsx")),
-  "1d2aed9f4e32406223813121e0fb99ff95204a28d57004a4f61f3706a1788436",
-  "check 3: Header pin lifted for the account-row How to read placement",
+  "cf1f89643c364a685c88bf75dd7d7fa8ed9a618af76b8df83b696b2ffd52bef9",
+  "check 3: Header pin lifted for the shared account-row chip language",
 );
 
 // --- 4. AuthGate is the tip, with both imports and the protected scope ---
