@@ -1167,8 +1167,8 @@ export default function TodayIndication({
                   data-testid="today-show-up"
                   aria-label={t("today.showUpLabel")}
                 >
-                  <div className="min-w-0 flex-1">
-                  <p className="mb-1 type-caption text-fg-secondary">
+                  <div className="w-full min-w-0 basis-full sm:w-auto sm:min-w-[12rem] sm:basis-0 sm:grow">
+                  <p className="mb-1 whitespace-nowrap type-caption text-fg-secondary">
                     {t("today.showUpLabel")}
                   </p>
                   {hadMiss ? (
@@ -1208,7 +1208,7 @@ export default function TodayIndication({
                     {t("history.earlierWeeks")}
                   </button>
                   </div>
-                  <ol className="flex flex-wrap items-center justify-end gap-1.5" data-testid="today-show-up-dots">
+                  <ol className="grid w-full basis-full grid-cols-7 sm:flex sm:w-auto sm:shrink-0 sm:basis-auto sm:flex-nowrap sm:items-center sm:justify-end sm:gap-1.5" data-testid="today-show-up-dots">
                     {showUpDays.map((d) => {
                       const past = isPastShowUpDay(d.status, d.day);
                       const expanded = past && openDay === d.day;
@@ -1218,7 +1218,7 @@ export default function TodayIndication({
                             className={`inline-block h-2.5 w-2.5 rounded-full border ${dotClass(d.status)}`}
                             aria-hidden
                           />
-                          <span className="type-caption text-fg-secondary">
+                          <span className="whitespace-nowrap type-caption text-fg-secondary">
                             {weekdayLabel(d.day)}
                           </span>
                           <span className="sr-only">
@@ -1229,7 +1229,7 @@ export default function TodayIndication({
                       return (
                         <li
                           key={d.day}
-                          className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-1"
+                          className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 sm:min-w-11"
                           data-testid={`today-show-up-day-${d.day}`}
                           data-status={d.status}
                         >
@@ -1237,7 +1237,7 @@ export default function TodayIndication({
                             <button
                               type="button"
                               data-testid={`today-show-up-open-${d.day}`}
-                              className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg/30"
+                              className="flex min-h-11 w-full min-w-0 flex-col items-center justify-center gap-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg/30 sm:min-w-11"
                               aria-expanded={expanded}
                               aria-controls="today-show-up-memory"
                               onClick={() => {

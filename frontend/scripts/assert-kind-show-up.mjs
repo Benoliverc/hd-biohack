@@ -354,7 +354,39 @@ assert.match(todayInd, /data-testid="today-show-up-memory"/);
 assert.match(todayInd, /data-testid="today-show-up-memory-move"/);
 assert.match(todayInd, /data-testid="today-show-up-memory-evening"/);
 assert.match(todayInd, /data-testid="today-show-up-memory-close"/);
-assert.match(todayInd, /min-h-11 min-w-11/);
+// Day cells and openers stay 44px tall at every width.
+// Minimum width stays 44px from sm up. Below sm the week row shares width,
+// so the unconditional min-w-11 pair is no longer the pin.
+function openTagContaining(src, marker) {
+  const idx = src.indexOf(marker);
+  assert.ok(idx > 0, `missing ${marker}`);
+  const start = src.lastIndexOf("<", idx);
+  const end = src.indexOf(">", idx);
+  assert.ok(start >= 0 && end > idx, `tag for ${marker}`);
+  return src.slice(start, end + 1);
+}
+const dayLiTag = openTagContaining(
+  todayInd,
+  "data-testid={`today-show-up-day-${d.day}`}",
+);
+assert.match(dayLiTag, /min-h-11/, "day cell keeps 44px height");
+assert.match(dayLiTag, /sm:min-w-11/, "day cell keeps 44px min width from sm");
+assert.equal(
+  (dayLiTag.match(/min-w-11/g) || []).length,
+  1,
+  "day cell min width is only the sm floor",
+);
+const dayOpenTag = openTagContaining(
+  todayInd,
+  "data-testid={`today-show-up-open-${d.day}`}",
+);
+assert.match(dayOpenTag, /min-h-11/, "day opener keeps 44px height");
+assert.match(dayOpenTag, /sm:min-w-11/, "day opener keeps 44px min width from sm");
+assert.equal(
+  (dayOpenTag.match(/min-w-11/g) || []).length,
+  1,
+  "day opener min width is only the sm floor",
+);
 assert.match(todayInd, /aria-expanded=\{expanded\}/);
 assert.match(todayInd, /aria-controls="today-show-up-memory"/);
 assert.match(todayInd, /literacy\.chrome\.close/);
