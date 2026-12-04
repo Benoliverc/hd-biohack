@@ -280,7 +280,7 @@ assert.ok(
 assert.ok(factIdx > slotIdx && factTextIdx > factIdx, "Today coach mount stays before the fact block");
 assert.equal(todayInd.includes('data-testid="hd-fact-how-to-read"'), false, "bottom How to read is gone");
 assert.ok(todayInd.includes('data-testid="today-first-filled-invite"'), "first-filled invite stays");
-assert.ok(header.includes('data-testid="nav-how-to-read"'), "tab-bar How to read stays");
+assert.ok(header.includes('data-testid="nav-how-to-read"'), "account-row How to read stays");
 assert.ok(transits.includes("literacyCoach="), "transits passes the coach into the hero slot");
 assert.ok(!/<\/TodayIndication>[\s\S]{0,120}<LiteracyCoach/.test(transits), "Today coach is not mounted after the whole TodayIndication card");
 
