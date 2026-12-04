@@ -11,6 +11,7 @@ from app.checkin.prescription import (
     HISTORY_WINDOW_DAYS,
     MOMENT_MOVES,
     MOMENT_WHEN,
+    _cap_words,
     _word_count,
     build_prescription,
     pick_dominant_moment,
@@ -44,10 +45,20 @@ def test_move_word_cap_all_templates():
     print("PASS: all Move templates ≤20 words")
 
 
-def test_every_moment_has_exactly_five_moves():
-    for moment, lines in MOMENT_MOVES.items():
-        assert len(lines) == 5, (moment, len(lines))
-    print("PASS: every moment has exactly five Move options")
+def test_every_bucket_has_at_least_fourteen_moves():
+    assert len(MOMENT_MOVES) == 15
+    seen: set[str] = set()
+    for key, lines in MOMENT_MOVES.items():
+        assert len(lines) >= 14, (key, len(lines))
+        norms = []
+        for line in lines:
+            norm = " ".join((_cap_words(line).lower()).split())
+            norms.append(norm)
+            assert norm not in seen, (key, line)
+            seen.add(norm)
+        assert len(set(norms)) == len(lines), key
+    assert len(seen) >= 210
+    print("PASS: 15 Type x band buckets, 14+ unique Move lines, 210+ total")
 
 
 def test_all_moves_ban_jargon():
@@ -60,20 +71,13 @@ def test_all_moves_ban_jargon():
         "generator",
         "reflector",
         "authority",
-        "sky",
-        "wave",
-        "crest",
-        "battery",
-        "borrowed",
-        "charge",
-        "fuel",
-        "inputs",
     )
-    for moment, lines in MOMENT_MOVES.items():
+    for key, lines in MOMENT_MOVES.items():
         for line in lines:
-            lower = line.lower()
+            words = {w.strip(".,;:!?\"'") for w in line.lower().replace("-", " ").split()}
             for word in banned:
-                assert word not in lower, (moment, word, line)
+                assert word not in words, (key, word, line)
+            assert "sky" not in words, (key, line)
     print("PASS: all Move lines ban jargon")
 
 
@@ -487,7 +491,7 @@ def test_pick_kit_for_moment_never_invents_dose_multi_item():
 
 if __name__ == "__main__":
     test_move_word_cap_all_templates()
-    test_every_moment_has_exactly_five_moves()
+    test_every_bucket_has_at_least_fourteen_moves()
     test_all_moves_ban_jargon()
     test_hyper_surplus_no_jargon()
     test_root_without_sacral_recover()

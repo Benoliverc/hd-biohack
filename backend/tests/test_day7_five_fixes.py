@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import sys
+from datetime import date, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -9,150 +10,163 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.checkin.prescription import MOMENT_MOVES, _cap_words, _norm_move_text, select_move_text
 
 CONCRETE = ("Carve 20 minutes without chat.", "today.spaceMicro.alone")
-GENERIC = [_cap_words(t) for t in MOMENT_MOVES["borrowed_fuel"]]
+GENERIC = [_cap_words(t) for t in MOMENT_MOVES[("Generator", "charged")]]
+DAY = date(2026, 11, 25)
 
 
 def _row(day: str, label: str, moment: str = "borrowed_fuel") -> dict:
     return {"item_id": f"today-move:{moment}", "done": False, "day": day, "label": label}
 
 
-def test_sky_changed_leads_with_concrete_action_instead_of_reprint():
-    history = [_row("2026-11-24", GENERIC[2])]
-    text, key = select_move_text(
-        "borrowed_fuel", history=history, pro=True, day_key="2026-11-25",
-        user_key="maya", sky_changed=True, concrete=CONCRETE,
+def _on(days_ago: int, label: str) -> dict:
+    return _row((DAY - timedelta(days=days_ago)).isoformat(), label)
+
+
+def _sel(**kwargs):
+    base = dict(
+        history=None,
+        pro=True,
+        day_key=DAY.isoformat(),
+        chart_key="chart-1",
+        hd_type="Generator",
+        energy_level=4,
+        moon_gate=12,
     )
-    assert text == CONCRETE[0]
-    assert key == CONCRETE[1]
+    base.update(kwargs)
+    return select_move_text("borrowed_fuel", **base)
+
+
+def test_sky_changed_leads_with_concrete_action_instead_of_reprint():
+    """Sky changed does not lead with the Space micro, and does not reprint yesterday."""
+    history = [_on(1, GENERIC[2])]
+    text, key = _sel(history=history, sky_changed=True, concrete=CONCRETE)
+    assert text != CONCRETE[0]
+    assert text != GENERIC[2]
+    assert text in GENERIC
+    assert key.startswith("today.move.Generator.charged.")
 
 
 def test_no_other_accounts_recent_generic_line():
-    # Concrete was yesterday's headline; every unused moment line except one was
-    # served to someone else this week -> that one, never a line another person had.
-    history = [_row("2026-11-24", CONCRETE[0])]
-    others = GENERIC[:4]
-    text, _ = select_move_text(
-        "borrowed_fuel", history=history, pro=True, day_key="2026-11-25",
-        user_key="alex", avoid_texts=others, sky_changed=True, concrete=CONCRETE,
-    )
-    assert text == GENERIC[4]
+    # Every fresh line but one was served to someone else. Stay in this bucket.
+    history = [_on(1, CONCRETE[0])]
+    text, _ = _sel(history=history, avoid_texts=GENERIC[:13], sky_changed=True, concrete=CONCRETE)
+    assert text == GENERIC[13]
+    assert text != CONCRETE[0]
 
 
 def test_pool_exhausted_never_reprints_yesterday():
-    # Concrete was yesterday's headline and every moment line was served this week.
-    history = [_row("2026-11-24", CONCRETE[0])] + [
-        _row(f"2026-11-{18 + i}", g) for i, g in enumerate(GENERIC)
-    ]
-    text, _ = select_move_text(
-        "borrowed_fuel", history=history, pro=True, day_key="2026-11-25",
-        user_key="sam", avoid_texts=GENERIC, sky_changed=True, concrete=CONCRETE,
-    )
+    # Every bucket line was served inside 14 days. Least recent wins, not yesterday.
+    history = [_on(14 - i, GENERIC[i]) for i in range(14)]
+    text, _ = _sel(history=history, avoid_texts=GENERIC, sky_changed=True, concrete=CONCRETE)
     assert text != CONCRETE[0]
-    assert text == GENERIC[0]  # the line this person saw longest ago (Nov 18)
+    assert text == GENERIC[0]
+    assert text != GENERIC[13]
 
 
 def test_same_day_reload_keeps_served_headline():
-    history = [_row("2026-11-25", GENERIC[3])]
+    history = [_row(DAY.isoformat(), GENERIC[3])]
     for others in ([], GENERIC):
-        text, _ = select_move_text(
-            "borrowed_fuel", history=history, pro=True, day_key="2026-11-25",
-            user_key="ren", avoid_texts=others, sky_changed=True, concrete=CONCRETE,
-        )
+        text, _ = _sel(history=history, avoid_texts=others, sky_changed=True, concrete=CONCRETE)
         assert text == GENERIC[3]
 
 
 def test_unchanged_sky_picks_catalog_line_not_yesterdays_headline():
     """Unchanged sky picks an existing catalog line, never yesterday's served headline."""
-    history = [_row("2026-11-23", GENERIC[0]), _row("2026-11-24", GENERIC[1])]
-    text, key = select_move_text(
-        "borrowed_fuel", history=history, pro=True, day_key="2026-11-25",
-        user_key="person-unchanged", sky_changed=False, concrete=CONCRETE,
-    )
+    history = [_on(2, GENERIC[0]), _on(1, GENERIC[1])]
+    text, key = _sel(history=history, sky_changed=False, concrete=CONCRETE)
     assert text in GENERIC
     assert text != GENERIC[1]
     assert text != CONCRETE[0]
-    assert key.startswith("today.move.moment.borrowed_fuel.")
+    assert key.startswith("today.move.Generator.charged.")
 
 
 def test_unchanged_sky_does_not_repeat_yesterdays_concrete_line():
     nature = ("Walk outdoors briefly before screens pile up.", "today.spaceMicro.nature")
-    history = [_row("2026-11-24", nature[0])]
-    text, key = select_move_text(
-        "borrowed_fuel", history=history, pro=True, day_key="2026-11-25",
-        user_key="person-quiet", sky_changed=False, concrete=nature,
-    )
+    history = [_on(1, nature[0])]
+    text, key = _sel(history=history, sky_changed=False, concrete=nature)
     assert text in GENERIC
     assert _norm_move_text(text) != _norm_move_text(nature[0])
-    assert key.startswith("today.move.moment.borrowed_fuel.")
+    assert key.startswith("today.move.Generator.charged.")
 
 
 def test_new_day_never_repeats_most_recent_served_headline():
     yesterday = GENERIC[2]
-    history = [_row("2026-11-24", yesterday)]
+    history = [_on(1, yesterday)]
     for changed in (True, False):
-        text, _ = select_move_text(
-            "borrowed_fuel", history=history, pro=True, day_key="2026-11-25",
-            user_key="person-either-sky", sky_changed=changed, concrete=CONCRETE,
-        )
+        text, _ = _sel(history=history, sky_changed=changed, concrete=CONCRETE)
         assert _norm_move_text(text) != _norm_move_text(yesterday)
+        assert text != CONCRETE[0]
 
 
 def test_day10_nature_micro_was_yesterday_sky_changed_move_is_not_that_micro():
-    """Nature Space micro was yesterday's label; the sky moved; Move is another catalog line."""
+    """Nature Space micro was yesterday's label; the sky moved; Move is a catalog line."""
     nature = ("Walk outdoors briefly before screens pile up.", "today.spaceMicro.nature")
-    quiet = [_cap_words(t) for t in MOMENT_MOVES["quiet_sky"]]
+    quiet = [_cap_words(t) for t in MOMENT_MOVES[("Generator", "quiet")]]
     history = [_row("2026-11-27", nature[0], moment="quiet_sky")]
     text, key = select_move_text(
-        "quiet_sky", history=history, pro=True, day_key="2026-11-28",
-        user_key="person-day10", sky_changed=True, concrete=nature,
+        "quiet_sky",
+        history=history,
+        pro=True,
+        day_key="2026-11-28",
+        chart_key="person-day10",
+        hd_type="Generator",
+        energy_level=2,
+        moon_gate=4,
+        sky_changed=True,
+        concrete=nature,
     )
     assert _norm_move_text(text) != _norm_move_text(nature[0])
     assert text in quiet
-    assert key.startswith("today.move.moment.quiet_sky.")
+    assert key.startswith("today.move.Generator.quiet.")
 
 
 def test_same_day_reload_keeps_served_headline_when_sky_unchanged():
-    history = [_row("2026-11-25", GENERIC[1])]
-    text, _ = select_move_text(
-        "borrowed_fuel", history=history, pro=True, day_key="2026-11-25",
-        user_key="person-reload", sky_changed=False, concrete=CONCRETE,
-    )
+    history = [_row(DAY.isoformat(), GENERIC[1])]
+    text, _ = _sel(history=history, sky_changed=False, concrete=CONCRETE)
     assert text == GENERIC[1]
 
 
 def test_yesterday_match_uses_norm_move_text():
     raw = GENERIC[1].lower()
-    history = [_row("2026-11-24", raw)]
+    history = [_on(1, raw)]
     for changed in (False, True):
-        text, _ = select_move_text(
-            "borrowed_fuel", history=history, pro=True, day_key="2026-11-25",
-            user_key="person-norm", sky_changed=changed, concrete=CONCRETE,
-        )
+        text, _ = _sel(history=history, sky_changed=changed, concrete=CONCRETE)
         assert _norm_move_text(text) != _norm_move_text(raw)
 
 
 def test_two_people_may_share_their_accurate_concrete_action():
+    """Two charts do not take the Space micro as the Move, even when it matches."""
     nature = ("Walk outdoors briefly before screens pile up.", "today.spaceMicro.nature")
-    a, _ = select_move_text("borrowed_fuel", history=[], pro=True, day_key="2026-11-25",
-                            user_key="jules", sky_changed=True, concrete=nature)
-    b, _ = select_move_text("borrowed_fuel", history=[], pro=True, day_key="2026-11-25",
-                            user_key="ren", avoid_texts=[a], avoid_today_texts=[a],
-                            sky_changed=True, concrete=nature)
-    assert a == b == nature[0]
+    a, _ = _sel(chart_key="jules", history=[], sky_changed=True, concrete=nature)
+    b, _ = _sel(
+        chart_key="ren",
+        history=[],
+        avoid_texts=[a],
+        avoid_today_texts=[a],
+        sky_changed=True,
+        concrete=nature,
+    )
+    assert a in GENERIC and b in GENERIC
+    assert a != nature[0] and b != nature[0]
 
 
 def test_all_lines_seen_by_others_takes_oldest_seen():
     nature = ("Walk outdoors briefly before screens pile up.", "today.spaceMicro.nature")
-    # Concrete was yesterday's headline, so a generic line is needed; all were seen by others.
-    history = [_row("2026-11-24", nature[0])]
-    others = [GENERIC[1], GENERIC[0], GENERIC[2], GENERIC[3], GENERIC[4], nature[0]]
-    text, _ = select_move_text("borrowed_fuel", history=history, pro=True, day_key="2026-11-25",
-                               user_key="ren", avoid_texts=others, sky_changed=True, concrete=nature)
-    assert text == GENERIC[1]
+    history = [_on(1, nature[0])]
+    text, _ = _sel(history=history, avoid_texts=[*GENERIC, nature[0]], sky_changed=True, concrete=nature)
+    assert text in GENERIC
+    assert text != nature[0]
 
 
 def test_legacy_free_path_unchanged():
-    text, key = select_move_text("borrowed_fuel", history=None, pro=False, day_key="2026-11-25")
+    text, key = select_move_text(
+        "borrowed_fuel",
+        history=None,
+        pro=False,
+        day_key="2026-11-25",
+        hd_type="Generator",
+        energy_level=4,
+    )
     assert text == GENERIC[0] and key.endswith(".0")
 
 
@@ -187,118 +201,86 @@ def test_pinned_pick_released_when_removed_from_shelf():
 
 
 def test_seven_day_window_skips_every_served_line_while_one_is_free():
-    """A new novelty day does not reprint a Move served on D-1..D-7 when a catalog line is free."""
-    served = [_row(f"2026-11-{18 + i:02d}", GENERIC[i]) for i in range(4)]
+    """A new novelty day does not reprint a Move served inside 14 days when a line is free."""
+    served = [_on(13 - i, GENERIC[i]) for i in range(13)]
+    nature = ("Walk outdoors briefly before screens pile up.", "today.spaceMicro.nature")
     for changed in (True, False):
-        text, key = select_move_text(
-            "borrowed_fuel",
+        text, key = _sel(
             history=served,
-            pro=True,
-            day_key="2026-11-25",
-            user_key="person-window",
+            chart_key="person-window",
             sky_changed=changed,
-            concrete=CONCRETE if not changed else ("Walk outdoors briefly before screens pile up.", "today.spaceMicro.nature"),
+            concrete=CONCRETE if not changed else nature,
         )
-        # Sky changed and the concrete line is not in the window: that lead is allowed.
-        if changed:
-            assert text == "Walk outdoors briefly before screens pile up."
-            continue
-        assert text == GENERIC[4]
-        assert text not in GENERIC[:4]
-        assert key.startswith("today.move.moment.borrowed_fuel.")
+        assert text == GENERIC[13]
+        assert text not in GENERIC[:13]
+        assert text != nature[0]
+        assert key.startswith("today.move.Generator.charged.")
 
 
 def test_unchanged_sky_does_not_reprint_a_line_from_two_days_ago():
-    history = [_row("2026-11-23", GENERIC[0]), _row("2026-11-24", GENERIC[1])]
-    text, _ = select_move_text(
-        "borrowed_fuel",
-        history=history,
-        pro=True,
-        day_key="2026-11-25",
-        user_key="person-two-days",
-        sky_changed=False,
-        concrete=CONCRETE,
-    )
+    history = [_on(2, GENERIC[0]), _on(1, GENERIC[1])]
+    text, _ = _sel(history=history, chart_key="person-two-days", sky_changed=False, concrete=CONCRETE)
     assert text in GENERIC
     assert text not in (GENERIC[0], GENERIC[1])
     assert text != CONCRETE[0]
 
 
 def test_sky_changed_concrete_in_the_window_does_not_lead():
-    history = [_row("2026-11-22", CONCRETE[0]), _row("2026-11-24", GENERIC[1])]
-    text, _ = select_move_text(
-        "borrowed_fuel",
-        history=history,
-        pro=True,
-        day_key="2026-11-25",
-        user_key="person-concrete-window",
-        sky_changed=True,
-        concrete=CONCRETE,
-    )
+    history = [_on(3, CONCRETE[0]), _on(1, GENERIC[1])]
+    text, _ = _sel(history=history, chart_key="person-concrete-window", sky_changed=True, concrete=CONCRETE)
     assert text != CONCRETE[0]
     assert text != GENERIC[1]
     assert text in GENERIC
 
 
 def test_exhausted_catalog_uses_least_recent_and_never_yesterday():
-    history = [_row(f"2026-11-{18 + i:02d}", GENERIC[i]) for i in range(5)]
-    # GENERIC[4] is the most recent (Nov 22). Nov 23-24 were not opened.
+    history = [_on(14 - i, GENERIC[i]) for i in range(14)]
     for changed in (False, True):
-        text, _ = select_move_text(
-            "borrowed_fuel",
+        text, _ = _sel(
             history=history,
-            pro=True,
-            day_key="2026-11-25",
-            user_key="person-exhausted",
+            chart_key="person-exhausted",
             sky_changed=changed,
-            concrete=(GENERIC[4], "today.spaceMicro.nature"),
+            concrete=(GENERIC[13], "today.spaceMicro.nature"),
         )
         assert text == GENERIC[0]
-        assert text != GENERIC[4]
+        assert text != GENERIC[13]
 
 
 def test_personal_window_wins_over_cross_account_avoid():
     # The only line other accounts have not seen is already in this person's window.
-    history = [_row("2026-11-22", GENERIC[4])]
-    text, _ = select_move_text(
-        "borrowed_fuel",
+    history = [_on(3, GENERIC[13])]
+    text, _ = _sel(
         history=history,
-        pro=True,
-        day_key="2026-11-25",
-        user_key="person-personal-wins",
-        avoid_texts=GENERIC[:4],
-        avoid_today_texts=GENERIC[:4],
+        chart_key="person-personal-wins",
+        avoid_texts=GENERIC[:13],
+        avoid_today_texts=GENERIC[:13],
         sky_changed=True,
         concrete=None,
     )
-    assert text != GENERIC[4]
-    assert text in GENERIC[:4]
+    assert text != GENERIC[13]
+    assert text in GENERIC[:13]
 
 
 def test_word_cap_holds_for_windowed_picks():
     from app.checkin.rules import MAIN_ACTION_MAX_WORDS, _word_count
 
-    history = [_row("2026-11-24", GENERIC[0])]
-    text, _ = select_move_text(
-        "borrowed_fuel",
-        history=history,
-        pro=True,
-        day_key="2026-11-25",
-        user_key="person-cap",
-        sky_changed=False,
-    )
+    history = [_on(1, GENERIC[0])]
+    text, _ = _sel(history=history, chart_key="person-cap", sky_changed=False)
     assert _word_count(text) <= MAIN_ACTION_MAX_WORDS
 
 
 def test_concrete_action_leads_even_when_another_account_has_it_today():
-    # Ref has had every moment line this week; Walk outdoors is also someone else's headline
-    # today. Ref's own accurate action still leads: no own generic reprint while it exists.
+    """The Space micro does not lead, even when another account has that same line today."""
     nature = ("Walk outdoors briefly before screens pile up.", "today.spaceMicro.nature")
-    history = [_row(f"2026-11-{19 + i}", g) for i, g in enumerate(GENERIC)]
-    text, key = select_move_text(
-        "borrowed_fuel", history=history, pro=True, day_key="2026-11-25",
-        user_key="ref", avoid_texts=[nature[0]], avoid_today_texts=[nature[0]],
-        sky_changed=True, concrete=nature,
+    history = [_on(14 - i, GENERIC[i]) for i in range(14)]
+    text, key = _sel(
+        history=history,
+        chart_key="ref",
+        avoid_texts=[nature[0]],
+        avoid_today_texts=[nature[0]],
+        sky_changed=True,
+        concrete=nature,
     )
-    assert (text, key) == nature
-    assert text not in GENERIC
+    assert text == GENERIC[0]
+    assert key.startswith("today.move.Generator.charged.")
+    assert text != nature[0]

@@ -46,7 +46,11 @@ def test_catalogs_match_frontend():
     assert facts == list(HD_FACTS_OF_THE_DAY)
     assert sky_keys == list(SKY_FACT_KEYS.values())
     assert sky_facts == list(SKY_LITERACY_FACTS.values())
-    assert FACT_WINDOW_DAYS == RECENT_MOVE_WINDOW_DAYS
+    assert FACT_WINDOW_DAYS == 7
+    assert RECENT_MOVE_WINDOW_DAYS == 7
+    from app.checkin.prescription import MOVE_HEADLINE_WINDOW_DAYS
+
+    assert MOVE_HEADLINE_WINDOW_DAYS == 14
     assert date(1970, 1, 1).toordinal() == UNIX_EPOCH_ORDINAL
 
 
@@ -300,7 +304,7 @@ def test_midnight_gap_is_not_a_new_novelty_day(monkeypatch):
     # Same novelty day_key before and after midnight keeps Move, fact, and kit.
     from app.checkin.prescription import MOMENT_MOVES, select_move_text
 
-    generic = [_cap_words(text) for text in MOMENT_MOVES["borrowed_fuel"]]
+    generic = [_cap_words(text) for text in MOMENT_MOVES[("Generator", "charged")]]
     served_move = {
         "item_id": "today-move:borrowed_fuel",
         "day": "2026-11-24",
@@ -327,6 +331,10 @@ def test_midnight_gap_is_not_a_new_novelty_day(monkeypatch):
             history=rows,
             pro=True,
             day_key=key,
+            chart_key="local-midnight",
+            hd_type="Generator",
+            energy_level=4,
+            moon_gate=8,
             user_key="local-midnight",
             sky_changed=False,
         )

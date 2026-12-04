@@ -1121,7 +1121,12 @@ def transits_today(
     if natal is not None:
         # Chip baseline for vs_yesterday energy/space deltas (no novelty recurse)
         prev_indication = derive_today_indication(
-            natal, prev_transit, prev_overlay, day=day - timedelta(days=1), tz_name=tz_name
+            natal,
+            prev_transit,
+            prev_overlay,
+            day=day - timedelta(days=1),
+            tz_name=tz_name,
+            chart_key=str(natal_chart_id) if natal_chart_id is not None else None,
         )
 
     indication = derive_today_indication(
@@ -1143,6 +1148,7 @@ def transits_today(
         usual_names=usual_names if user is not None else None,
         usual_when_by_name=usual_when_by_name if user is not None else None,
         user_key=str(user_id) if user_id is not None else None,
+        chart_key=str(natal_chart_id) if natal_chart_id is not None else None,
         avoid_move_texts=avoid_move_texts,
         avoid_move_texts_today=avoid_move_texts_today,
         pinned_kit_item_ids=pinned_kit_item_ids,
@@ -1463,6 +1469,7 @@ def protocol(
         prev_overlay,
         day=day - timedelta(days=1),
         tz_name=tz_name,
+        chart_key=str(natal_row.id),
     )
     indication = derive_today_indication(
         natal,
@@ -1483,6 +1490,7 @@ def protocol(
         usual_names=usual_names,
         usual_when_by_name=usual_when_by_name,
         user_key=str(owner_id),
+        chart_key=str(natal_row.id),
         avoid_move_texts=avoid_move_texts,
         avoid_move_texts_today=avoid_move_texts_today,
         pinned_kit_item_ids=pinned_kit_item_ids,

@@ -10,7 +10,7 @@ from __future__ import annotations
 from datetime import date, timedelta
 from typing import Any, Literal
 
-from .rules import MAIN_ACTION_MAX_WORDS, _word_count
+from .rules import MAIN_ACTION_MAX_WORDS, TYPE_SLUG, _word_count
 
 Moment = Literal[
     "mental_pressure",
@@ -61,53 +61,258 @@ MOMENT_SIBLINGS: dict[Moment, tuple[Moment, ...]] = {
     "emotional_wave": ("emotional_wave", "quiet_sky"),
 }
 
-# Driver-specific Move lines — plain English, ≤20 words, no HD jargon.
-# First entry is the Free / default pick; later entries rotate under Pro history.
-MOMENT_MOVES: dict[Moment, tuple[str, ...]] = {
-    "surplus": (
-        "Skip the extra coffee. Take a 20-minute walk before you add more.",
-        "Put that extra energy into one task. Then leave the rest for later.",
-        "Start only one thing. Don't add coffee or extra tasks on top.",
-        "Go for a walk or stretch. Don't use the extra energy to take on more work.",
-        "Do one useful thing with the extra energy. Then pause before you start another.",
+# Type x energy-band Move pools. English here is the source of truth.
+# quiet = levels 1-2, steady = 3, charged = 4-5. First line is the no-chart pick.
+OFFICIAL_MOVE_TYPES: tuple[str, ...] = (
+    "Generator",
+    "Manifesting Generator",
+    "Manifestor",
+    "Projector",
+    "Reflector",
+)
+
+MOMENT_MOVES: dict[tuple[str, str], tuple[str, ...]] = {
+    ("Generator", "quiet"): (
+        "Only say yes to what you really want to do. Rest first.",
+        "A clear yes can wait. Rest until your body actually wants the next step.",
+        "Stay with rest until a clear yes shows up in your body.",
+        "Let a clear yes arrive before you answer anyone today.",
+        "Move only after a clear yes. Keep the morning for rest.",
+        "A clear yes is the only start. Until then, stay with real rest.",
+        "Wait until a clear yes is in your body before you take on a task.",
+        "Pause the list until a clear yes is easy to feel.",
+        "Give your body quiet time until a clear yes is obvious.",
+        "A clear yes is the only reason to begin. Skip the push until then.",
+        "Sit with the day until a clear yes picks the next step.",
+        "Act only from a clear yes, and leave the extra plans alone.",
+        "A clear yes can come later. Protect the slow hours until it does.",
+        "Hold still until a clear yes feels simple and solid.",
     ),
-    "recover": (
-        "Slow down today. Do less, take breaks, and keep the day easy.",
-        "Rest first. Only say yes to what you really want to do.",
-        "If work feels stuck, change rooms. Keep the day short.",
-        "Take a real break before you push again. Keep plans light today.",
-        "Sit quietly for a few minutes. Come back only when you feel ready.",
+    ("Generator", "steady"): (
+        "Wait for a clear yes, then give that one response your full attention.",
+        "Answer the clear yes in front of you, and leave the rest untouched.",
+        "Let a clear yes choose the task, then stay with it.",
+        "One clear yes is enough for a steady day.",
+        "Respond to a clear yes, then keep the rest of the day simple.",
+        "When a clear yes appears, do that and stop looking for more.",
+        "A clear yes gets one clean response. Nothing extra gets added.",
+        "Meet the clear yes with one action, then return to an easy pace.",
+        "Follow the clear yes that is already here, and do not hunt for a second one.",
+        "Give the clear yes a full effort, and leave the afternoon unplanned.",
+        "A clear yes sets the pace. Match it with one response and nothing piled on.",
+        "Start from a clear yes, and finish that response before you look up.",
+        "Move only with a clear yes, and keep a steady rhythm around it.",
+        "The clear yes in your body picks today. Give it one honest response.",
     ),
-    "borrowed_fuel": (
-        "You may feel extra energy today. Use it once, then take a real break.",
-        "Do one thing with this extra energy. Then stop and rest.",
-        "Use the extra energy for one clear task. Then stop before you pile on more.",
-        "Finish one thing while you feel up. Then rest, even if you want to keep going.",
-        "Do the one thing in front of you. Then stop before you add more.",
+    ("Generator", "charged"): (
+        "Use the extra energy on the clear yes, and let the surplus stay with that.",
+        "A clear yes can take the extra fuel today. Put it there, not on a longer list.",
+        "Spend the extra energy only where a clear yes is loud.",
+        "Let the clear yes use today's extra energy, then leave a margin.",
+        "The extra energy belongs to one clear yes. Give it room and stop there.",
+        "Ride the clear yes while the energy is high, and do not open a second project.",
+        "Put today's extra energy behind a clear yes you can feel right now.",
+        "A strong clear yes gets the surplus. The rest of the list can wait.",
+        "High energy still starts with a clear yes. Use it there and keep the edges open.",
+        "Answer the clear yes with the extra energy, then stop before you add more work.",
+        "Let the surplus serve one clear yes. Do not turn it into extra commitments.",
+        "A clear yes plus extra energy is plenty. Finish that and leave space after it.",
+        "Give the extra push to a clear yes, and keep the evening free.",
+        "When energy runs high, follow the clear yes and leave the other ideas for later.",
     ),
-    "mental_pressure": (
-        "Write down what's on your mind. Focus on one thing, then stop.",
-        "Skip the extra coffee. Take a twenty-minute walk before you add more.",
-        "Pick one hard thing and finish that. Leave the rest of the list.",
-        "Close extra tabs and chats. Work on one question only.",
-        "Step outside for a short walk before you try to solve everything.",
+    ("Manifesting Generator", "quiet"): (
+        "Do one clear yes at a time, then pause. Tell anyone affected before you pivot.",
+        "A clear yes comes first. Inform people before you switch to a second start.",
+        "Slow the pace to one clear yes. Tell others before you accelerate or pivot.",
+        "A clear yes, then inform, before any second start. Rest between bursts.",
+        "One clear yes, then tell people before you pivot, and pause after that.",
+        "Stay with the first clear yes. Inform before a second start replaces it.",
+        "A clear yes sets the only start. Tell the people involved before you pivot.",
+        "Pause after a clear yes. Inform before you accelerate into anything else.",
+        "Begin with one clear yes. Inform before you open a second start.",
+        "Let the body give a clear yes. Tell people before a pivot, then rest a moment.",
+        "One clear yes is the whole quiet day. Inform before you pivot away from it.",
+        "Wait for a clear yes, then tell people before you pivot, and stop there.",
+        "A clear yes can be small today. Inform before you accelerate or pivot.",
+        "A clear yes and a quick tell come before any pivot. Hold the next start.",
     ),
-    "emotional_wave": (
-        "Don't make a big decision while feelings are high. Wait until you feel steadier.",
-        "Take a breath before you reply. Wait until you feel steadier to choose.",
-        "Skip the extra coffee when you feel up and down. Slow down first.",
-        "Give yourself time before you answer or decide. Sleep on anything important.",
-        "Take a short walk or sit still until the strong feeling eases a little.",
+    ("Manifesting Generator", "steady"): (
+        "Wait for a clear yes, tell the people it affects, then do one thing and stop.",
+        "A clear yes leads. Tell people before you pivot to a second start.",
+        "Respond to a clear yes, and inform before you accelerate past that response.",
+        "One clear yes, then a tell, before you switch to a second start.",
+        "Let a clear yes choose the work. Inform anyone a pivot would affect.",
+        "Start only after a clear yes, and inform before you add a second start.",
+        "A clear yes gets your effort. Tell people before you pivot the plan.",
+        "Move with a clear yes. Inform before you accelerate or pivot.",
+        "Give the clear yes your attention, and tell others before a second start.",
+        "A steady day is one clear yes. Inform before you accelerate past it.",
+        "Follow a clear yes, and tell people before the pivot happens.",
+        "The clear yes comes first. Inform before a surprise second start.",
+        "Answer a clear yes and tell the people it touches before you pivot.",
+        "Keep one clear yes in motion. Inform before you jump to a second start.",
     ),
-    "quiet_sky": (
-        "Keep today simple. Do one main thing, then leave some free time.",
-        "Keep today quiet. Don't add extra plans or noise.",
-        "Have a light day. Do one errand or one task, then stop.",
-        "Don't fill the empty space. Enjoy a slower day with one simple plan.",
-        "Do the one thing that matters. Leave the afternoon open.",
+    ("Manifesting Generator", "charged"): (
+        "Put the extra energy into one clear yes, then tell the people it affects.",
+        "Put extra energy into a clear yes, and inform before you accelerate.",
+        "A clear yes can take the surplus. Tell people before you pivot or open a second start.",
+        "Use the extra energy on a clear yes. Inform before any faster second start.",
+        "High energy still waits for a clear yes. Tell others before you accelerate.",
+        "Spend the surplus on a clear yes, then inform before you pivot direction.",
+        "A clear yes gets the extra fuel. Inform before you pivot into a second start.",
+        "Let the extra energy follow a clear yes. Tell people before you accelerate.",
+        "One clear yes absorbs the extra energy. Inform before a second start or a pivot.",
+        "Ride one clear yes with the extra energy. Inform before you accelerate past it.",
+        "The surplus belongs to a clear yes. Tell the people it affects before you pivot.",
+        "Name the clear yes and inform people before you pivot with the extra energy.",
+        "A loud clear yes can use the surplus. Inform before you open a second start.",
+        "Channel the extra energy into a clear yes, and tell people before you accelerate.",
+    ),
+    ("Manifestor", "quiet"): (
+        "Tell only the people who need to know, then rest. Protect quiet time.",
+        "Inform the one person who must know, then protect a quiet stretch of rest.",
+        "Give a short tell before you do anything, and keep the rest of the day quiet.",
+        "Inform first, even on a low day, and then leave space to rest.",
+        "Tell the people it touches before you move, and keep the move very small.",
+        "A quiet day still starts with a tell. Inform, then rest.",
+        "Inform who needs to know, and do not fill the day after that.",
+        "Tell the relevant people, then guard the quiet hours that follow.",
+        "Inform before any small step, and let the rest of the day stay empty.",
+        "Start with a heads-up to the key person, then rest.",
+        "Tell first. A low day is for rest after people know the plan.",
+        "Inform the circle that matters, then step back and recover your quiet.",
+        "Give the heads-up while energy is low, and leave the action for later.",
+        "Tell people the day will be quiet, then actually keep it quiet.",
+    ),
+    ("Manifestor", "steady"): (
+        "Tell the people it will affect, then start one clear thing.",
+        "Inform before you begin, and keep the work to one clear start.",
+        "A heads-up comes first. Then begin the one thing you already named.",
+        "Tell the people involved, and let one clear start be the whole effort.",
+        "Inform the key person, then move on a single clear piece of work.",
+        "Start only after you tell the people it will affect.",
+        "Give a heads-up, then do the one clear thing and leave the rest.",
+        "Inform early so nobody is surprised, then take one clean step.",
+        "Tell first, then use the steady energy on one clear start.",
+        "The heads-up is the start. One clear thing follows, and then you stop.",
+        "Inform the people who live with the result, then begin.",
+        "Tell what you are about to do, and keep the day to that one start.",
+        "A steady day still needs a tell before the first move.",
+        "Inform, then act. One clear thing is enough once people know.",
+    ),
+    ("Manifestor", "charged"): (
+        "Inform the key person first, then use today's extra fuel to push one clear thing across the line.",
+        "Give a quick heads-up before you move. High energy lands cleaner when people aren't surprised.",
+        "Inform first. Use the extra energy to start one thing you've already mentioned, then leave margin.",
+        "Inform before you spend the extra fuel, and push one clear finish.",
+        "Tell the key person, then put the high energy into one clear push.",
+        "A heads-up first. Then use the extra energy on the thing you already named.",
+        "Inform the people it will hit, and leave margin after the strong start.",
+        "Tell them before the surge. One clear push, then space around it.",
+        "Give the heads-up while energy is high, then drive one clear thing to done.",
+        "Inform first so the extra fuel does not land as a surprise.",
+        "Tell the key person what the extra energy is for, then use it there.",
+        "High energy still waits for the tell. Inform, then push one clear line.",
+        "A quick heads-up, then one strong finish, and real margin after it.",
+        "Inform before the big push. Extra fuel works better when people already know.",
+    ),
+    ("Projector", "quiet"): (
+        "Wait for an invitation before you spend a quiet day. Rest, and do not offer advice unless someone asks.",
+        "An invitation can wait. Rest, and do not chase work that nobody asked for.",
+        "Recognition is the start. Until it comes, rest and keep your advice to yourself.",
+        "Wait until you are invited in. A quiet day is for rest, not for chasing.",
+        "Let recognition find you. Do not offer advice while you are this tired.",
+        "The invitation comes before any effort. Rest until someone truly asks you in.",
+        "Hold for an invitation. Rest is the right use of a low day.",
+        "Wait for recognition before you lean in. Do not chase, and do not advise.",
+        "An invitation is the only reason to spend energy today. Rest until it is real.",
+        "Stay with rest until you are invited. Unasked advice can wait.",
+        "Recognition first, then rest. Do not go looking for work.",
+        "A real invitation can arrive later. Rest now, and do not chase it.",
+        "Wait for an invitation, and use the waiting itself as rest.",
+        "You are invited to rest until someone asks. Do not chase a role today.",
+    ),
+    ("Projector", "steady"): (
+        "Wait for the invitation. Wait until someone truly invites you in before you lean in.",
+        "A clear invitation comes before you spend a steady day of effort.",
+        "Wait until you are invited in, then give that one request your attention.",
+        "Recognition is the green light. Until then, keep your effort in reserve.",
+        "Lean in only after a real invitation, and keep the help specific.",
+        "The invitation sets the work. Do the thing you were asked, and then stop.",
+        "Wait for recognition before you offer the sharp read you are holding.",
+        "An invitation is the start, or you wait. A steady day does not need a chase.",
+        "Hold your read until the invitation is clear, then answer only that.",
+        "Wait to be invited before you take on the steady work in front of you.",
+        "Recognition first. Then one piece of help, and a clean stop.",
+        "A true invitation gets a full response. Everything unasked can wait.",
+        "Do not begin until the invitation is real and specific.",
+        "Stay available, and move only when the invitation actually arrives.",
+    ),
+    ("Projector", "charged"): (
+        "Wait for the clear invitation before spending today's extra fuel. Save your sharpest read for who asks.",
+        "Hold your advice until you're invited in. Use the spare energy for one quiet task, then rest.",
+        "Wait for the invitation, and help only where you've been asked. Don't take on more just because you have energy.",
+        "Extra fuel waits for a clear invitation. Then your sharpest read has a place.",
+        "You are invited, so the extra energy can go to that one request, and then you can rest.",
+        "Recognition before surplus. Use the extra energy only for the person who asked.",
+        "A clear invitation can take today's extra fuel. Keep the rest of it unspent.",
+        "Wait until you are invited before you spend the high energy on anyone's problem.",
+        "The invitation decides where the extra energy goes. Do not invent more work.",
+        "Hold the surplus until recognition arrives, then give one precise help.",
+        "Wait for the invitation first. High energy is not a reason to jump in.",
+        "Save the extra fuel for the invitation that is specific and welcome.",
+        "An invitation lets you use the spare energy once, and then you rest.",
+        "Wait for recognition before the extra energy becomes extra work.",
+    ),
+    ("Reflector", "quiet"): (
+        "Sample the day slowly, and let a lunar cycle hold any big decision.",
+        "Do not lock a choice while energy is low. Give it time to decide.",
+        "Notice the room, and give major choices time to turn before you answer.",
+        "Wait with the big calls. A lunar cycle can carry what a tired day cannot.",
+        "Change nothing final today. Leave time to decide, and keep the day light.",
+        "Sample a calmer spot without locking a plan. Big decisions can wait.",
+        "Let the lunar cycle hold the question. Today is for sampling, not a final yes.",
+        "Do not rush a decision. Give it time to turn, and rest where the place feels right.",
+        "A low day is for noticing. Major choices get time to decide, not a fast answer.",
+        "Sample without locking anything in. The lunar cycle can keep the big calls.",
+        "Stay with what you sample today. Do not lock big decisions on a quiet day.",
+        "Give the choice time to turn. A quiet day is the wrong moment to lock it.",
+        "Let time carry the big decisions. Sample the room, and leave the answer open.",
+        "Without locking a plan, rest and sample. Big decisions wait for more time.",
+    ),
+    ("Reflector", "steady"): (
+        "Spend time in a place that feels right. Don't lock big decisions today.",
+        "Sample the steady hours without locking a direction. Let the lunar cycle hold the rest.",
+        "A full lunar cycle can hold the big call. Today, stay where the room feels right.",
+        "Do not lock the plan. Give major choices time, and keep sampling.",
+        "Notice what the place does to you. Big decisions get time to turn.",
+        "Wait before a yes that would be hard to undo. Give big decisions time to turn.",
+        "Sample two rooms if you need to, without rushing a decision.",
+        "The lunar cycle keeps the major choice. You only notice how today feels.",
+        "Don't lock a big decision just because the day feels even. Give it time.",
+        "Stay with sampling. Time to decide can be longer than one steady day.",
+        "A place that feels right is enough. Leave big decisions time to turn.",
+        "Without rushing a yes, spend the day where you feel most like yourself.",
+        "Let the decision sit. A lunar cycle is the right length for a big call.",
+        "Sample, then wait. Do not lock big decisions while the day is only steady.",
+    ),
+    ("Reflector", "charged"): (
+        "Sample today's extra buzz without locking anything in. Let a full lunar cycle hold the big calls.",
+        "Notice the extra charge in the room without rushing a yes. Give major choices time to turn.",
+        "Extra buzz is for sampling, not a final yes. Let the lunar cycle hold the big calls.",
+        "Feel the high energy without locking a plan. Major choices get time to turn.",
+        "The extra charge can be tasted. Do not lock big decisions while it is loud.",
+        "Sample the bright mood, and give major choices time to decide.",
+        "Without rushing a yes, let the extra energy stay in the room you are sampling.",
+        "A lunar cycle still holds the big call, even when today feels full of fuel.",
+        "High energy is a sample, not a signature. Leave time to decide the large things.",
+        "Notice the charge, and do not lock anything the lunar cycle should carry.",
+        "Use the extra buzz to sample more than one place, without locking the choice.",
+        "Give major choices time to turn, even when the day feels ready to sprint.",
+        "The surplus is information. Let a lunar cycle decide, and do not lock it today.",
+        "Sample the extra charge without rushing a decision. Big calls can wait for time to turn.",
     ),
 }
-
 HISTORY_WINDOW_DAYS = 14
 # Prefer a sibling when primary completion rate is below this and sibling is above.
 DOWNRANK_PRIMARY_MAX = 0.30
@@ -301,6 +506,10 @@ def sky_changed_from_payload(payload: dict[str, Any] | None) -> bool:
 
 
 RECENT_MOVE_WINDOW_DAYS = 7
+# Move headlines only. Kit avoidance and the cross-account Move fetch stay on
+# RECENT_MOVE_WINDOW_DAYS. Fact selection stays on its own seven day window.
+# Rule: never yesterday's headline while another line in the bucket is free.
+MOVE_HEADLINE_WINDOW_DAYS = 14
 
 
 def _served_move_days(
@@ -348,6 +557,36 @@ def _served_today(
     return best
 
 
+
+def energy_band_for_level(energy_level: int) -> str:
+    """Map the existing 1-5 level. Do not change how that level is computed."""
+    level = int(energy_level)
+    if level <= 2:
+        return "quiet"
+    if level >= 4:
+        return "charged"
+    return "steady"
+
+
+def move_pool_type(hd_type: str) -> str:
+    """Official Type for the pool. A missing Type still uses one Strategy-first bucket."""
+    if hd_type in OFFICIAL_MOVE_TYPES:
+        return hd_type
+    return "Generator"
+
+
+def move_line_key(hd_type: str, band: str, index: int) -> str:
+    slug = TYPE_SLUG.get(hd_type, "Generator")
+    return f"today.move.{slug}.{band}.{index}"
+
+
+def _moon_gate_token(moon_gate: int | str | None) -> str:
+    """Stable empty token when the Moon gate is missing."""
+    if moon_gate is None or moon_gate == "":
+        return ""
+    return str(moon_gate)
+
+
 def select_move_text(
     moment: Moment,
     *,
@@ -360,141 +599,60 @@ def select_move_text(
     prior_texts: list[str] | None = None,
     sky_changed: bool = False,
     concrete: tuple[str, str] | None = None,
+    chart_key: str | None = None,
+    hd_type: str = "",
+    energy_level: int = 3,
+    moon_gate: int | str | None = None,
 ) -> tuple[str, str]:
-    """Pick the Move headline for this person; returns (english_text, i18n_key).
+    """Pick the Move from this Type and energy band. Returns (english_text, i18n_key).
 
-    Account path (user_key set):
-    - Same novelty day: keep the headline already served for this moment.
-    - On a new day_key the English headline is never _norm_move_text-equal to a
-      headline this person was served on any of the previous seven novelty days,
-      on both the sky-changed and sky-unchanged paths, while another same-moment
-      catalog line is still free.
-    - Sky changed: lead with this person's already-generated concrete action (the
-      Space line) only when that text is not in the seven-day window, even when
-      another account has the same accurate action. Otherwise a same-moment line
-      they have not had in the window, preferring one no other account was served
-      lately. Personal seven-day exclusion wins if it conflicts with that
-      cross-account avoid. With nothing fresh left, the least-recent same-moment
-      catalog line (never yesterday's while any other catalog line exists).
-    - Sky unchanged: an existing same-moment catalog line not served in the window.
-      Never invent a sentence and never borrow another moment's catalog.
-    Without a concrete action the moment lines rotate on this person's history.
-    Free / no-salt legacy path is unchanged.
+    Salt, when a chart is present:
+    f"{chart_key}|{iso_date}|{moon_gate}|{hd_type}|{energy_band}"
+    No chart keeps the no-seed path: the first line of that Type x band bucket.
+    Same-day reload returns the headline already stored for today-move:{moment}.
+    The 14-day window drops any headline this chart was already served.
+    Least-recent in this bucket is only for a bucket that is already exhausted.
+    Cross-account avoid lists are a secondary filter inside this same pool.
+    The Space micro is not a candidate, on a changed sky or an unchanged sky.
+    pro, user_key, sky_changed, and concrete remain for callers and do not pick the pool.
     """
     import hashlib
 
-    options = MOMENT_MOVES[moment]
-    others = [t for t in (avoid_texts or []) if t]
-    other_blocked = {_norm_move_text(t) for t in others} if sky_changed else set()
-    # avoid_texts arrive oldest-first; a higher rank means another account saw it more recently.
-    other_rank = {_norm_move_text(t): i for i, t in enumerate(others)} if sky_changed else {}
+    pool_type = move_pool_type(hd_type)
+    band = energy_band_for_level(energy_level)
+    options = MOMENT_MOVES[(pool_type, band)]
+    if not chart_key:
+        return _cap_words(options[0]), move_line_key(pool_type, band, 0)
 
-    # Legacy path (no account salt, no avoidance): keep Free default and Pro hash.
-    if not user_key and not other_blocked and not (sky_changed and (history or prior_texts)):
-        if not pro or len(options) == 1:
-            return _cap_words(options[0]), f"today.move.moment.{moment}.0"
-        rates = _history_rates(history)
-        digest = int(
-            hashlib.sha256(f"{day_key}|move|{moment}".encode()).hexdigest()[:8], 16
-        )
-        if sum(seen for _, seen in rates.values()) >= HISTORY_WINDOW_DAYS:
-            rate = _completion_rate(*rates.get(moment, (0, 0)))
-            if rate >= 0.5:
-                idx = 0
-            else:
-                idx = digest % len(options)
-                if idx == 0 and rate < DOWNRANK_PRIMARY_MAX and len(options) > 1:
-                    idx = 1 + (digest % (len(options) - 1))
-        else:
-            idx = digest % len(options)
-        return _cap_words(options[idx]), f"today.move.moment.{moment}.{idx}"
-
-    salt = f"{day_key}|move|{moment}|{user_key or ''}"
+    moon = _moon_gate_token(moon_gate)
+    salt = f"{chart_key}|{day_key}|{moon}|{pool_type}|{band}"
     digest = int(hashlib.sha256(salt.encode()).hexdigest()[:8], 16)
-    # Candidates: concrete action first, then moment lines in this person's salted order.
     order = [(digest + i) % len(options) for i in range(len(options))]
-    cands: list[tuple[str, str, bool]] = []
-    if concrete and str(concrete[0] or "").strip():
-        cands.append((_cap_words(concrete[0]), str(concrete[1] or ""), True))
-    cands.extend(
-        (_cap_words(options[i]), f"today.move.moment.{moment}.{i}", False) for i in order
-    )
-    by_norm = {_norm_move_text(text): (text, key) for text, key, _ in cands}
+    cands = [
+        (_cap_words(options[i]), move_line_key(pool_type, band, i)) for i in order
+    ]
+    by_norm = {_norm_move_text(pair[0]): pair for pair in cands}
 
     today = _served_today(history, day_key, moment)
     if today and _norm_move_text(today) in by_norm:
         return by_norm[_norm_move_text(today)]
 
-    served = _served_move_days(history, day_key)
+    served = _served_move_days(history, day_key, window_days=MOVE_HEADLINE_WINDOW_DAYS)
     if prior_texts is not None:
         for text in prior_texts:
             served.setdefault(_norm_move_text(text), "0000-00-00")
 
-    latest_day = max(served.values()) if served else ""
-    # Most recently served earlier-day headline. A new day must not repeat it,
-    # and must not repeat any other headline served inside the seven-day window
-    # while another same-moment catalog line is free.
-    yesterday_norms = {n for n, d in served.items() if latest_day and d == latest_day}
-    catalog = [c for c in cands if not c[2]]
-
-    def not_yesterday(c: tuple[str, str, bool]) -> bool:
-        return _norm_move_text(c[0]) not in yesterday_norms
-
-    def in_window(c: tuple[str, str, bool]) -> bool:
-        return _norm_move_text(c[0]) in served
-
-    concrete_c = cands[0] if cands and cands[0][2] else None
-    # The sky moved: this person's own concrete action leads only when that text
-    # is outside the seven-day window.
-    # Another account having the same accurate action is not a reason to drop it.
-    if sky_changed and concrete_c and not in_window(concrete_c):
-        return concrete_c[0], concrete_c[1]
-
-    fresh_catalog = [c for c in catalog if not in_window(c)]
+    fresh = [pair for pair in cands if _norm_move_text(pair[0]) not in served]
+    other_blocked = {_norm_move_text(t) for t in (avoid_texts or []) if t}
     today_blocked = {_norm_move_text(t) for t in (avoid_today_texts or []) if t}
+    blocked = other_blocked | today_blocked
+    if fresh:
+        open_lines = [pair for pair in fresh if _norm_move_text(pair[0]) not in blocked]
+        # Personal window wins: a line this chart already had stays out while any
+        # other line in this bucket is free, even if another account saw that line.
+        return (open_lines or fresh)[0]
 
-    if sky_changed and fresh_catalog:
-        # Prefer a same-moment line no other account was served lately.
-        for c in fresh_catalog:
-            if _norm_move_text(c[0]) not in other_blocked:
-                return c[0], c[1]
-        open_today = [c for c in fresh_catalog if _norm_move_text(c[0]) not in today_blocked]
-        if open_today:
-            # Every fresh line was served to someone else lately: the one seen longest ago.
-            text, key, _ = min(open_today, key=lambda c: other_rank.get(_norm_move_text(c[0]), -1))
-            return text, key
-        # Personal seven-day exclusion wins over a cross-account block.
-        return fresh_catalog[0][0], fresh_catalog[0][1]
-
-    if not sky_changed:
-        # Unchanged sky: an existing moment-catalog line, never yesterday's served
-        # headline and not a line served anywhere in the window, never an invented
-        # sentence. Same-day reloads returned above.
-        open_catalog = [c for c in catalog if not_yesterday(c)]
-        if fresh_catalog:
-            text, key, _ = fresh_catalog[0]
-            return text, key
-        # Exhausted five-line catalog: least-recent same-moment line, still never
-        # yesterday's while another catalog line exists.
-        pool = open_catalog or catalog or cands
-        text, key, _ = min(pool, key=lambda c: served.get(_norm_move_text(c[0]), ""))
-        return text, key
-
-    # Sky changed and every same-moment catalog line was already served in the window.
-    # Do not use the full candidate pool while another catalog line is not yesterday's.
-    open_catalog = [c for c in catalog if not_yesterday(c)]
-    catalog_open = open_catalog
-    non_yesterday = [c for c in catalog if not_yesterday(c)]
-    pool = (
-        [c for c in catalog_open if _norm_move_text(c[0]) not in today_blocked]
-        or catalog_open
-        or non_yesterday
-        or catalog
-        or cands
-    )
-    text, key, _ = min(pool, key=lambda c: served.get(_norm_move_text(c[0]), ""))
-    return text, key
-
+    return min(cands, key=lambda pair: served.get(_norm_move_text(pair[0]), ""))
 
 def _slot_from_kit_when(when_text: str | None, fallback: WhenSlot) -> WhenSlot:
     raw = (when_text or "").lower()
@@ -792,6 +950,7 @@ def build_prescription(
     usual_names: list[str] | None = None,
     usual_when_by_name: dict[str, str] | None = None,
     user_key: str | None = None,
+    chart_key: str | None = None,
     avoid_move_texts: list[str] | None = None,
     avoid_move_texts_today: list[str] | None = None,
     sky_changed: bool = False,
@@ -826,6 +985,9 @@ def build_prescription(
         pro=bool(biohacking_unlocked),
         day_key=day_key,
     )
+    from .novelty import gate_line
+
+    moon, _moon_line = gate_line(transit, "Moon")
     move_text, move_key = select_move_text(
         moment,
         history=history,
@@ -836,6 +998,10 @@ def build_prescription(
         avoid_today_texts=avoid_move_texts_today,
         sky_changed=sky_changed,
         concrete=concrete_action,
+        chart_key=chart_key,
+        hd_type=hd_type,
+        energy_level=energy_level,
+        moon_gate="" if moon is None else moon,
     )
     when: WhenSlot = MOMENT_WHEN[moment]
     noun = MOMENT_NOUN[moment]
@@ -956,6 +1122,7 @@ def attach_prescription(
     usual_when_by_name: dict[str, str] | None = None,
     replace_main_action: bool = True,
     user_key: str | None = None,
+    chart_key: str | None = None,
     avoid_move_texts: list[str] | None = None,
     avoid_move_texts_today: list[str] | None = None,
     sky_changed: bool | None = None,
@@ -980,6 +1147,7 @@ def attach_prescription(
         usual_names=usual_names,
         usual_when_by_name=usual_when_by_name,
         user_key=user_key,
+        chart_key=chart_key,
         avoid_move_texts=avoid_move_texts,
         avoid_move_texts_today=avoid_move_texts_today,
         sky_changed=changed,

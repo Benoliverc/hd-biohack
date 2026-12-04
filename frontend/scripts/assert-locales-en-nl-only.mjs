@@ -146,9 +146,13 @@ const allowedBackend = new Set([
   "backend/tests/test_checkin.py",
   "backend/app/checkin/novelty.py",
   "backend/app/schemas.py",
-  // Seven-day uniqueness: offered fact/kit rows, fact picker, usage ignore.
-  // Not a language change. MOMENT_MOVES and today.move.moment.* stay untouched.
+  // Strategy-first Move headlines. today.move.moment.* keys stay in place.
+  // This Go replaces the note that MOMENT_MOVES stays untouched.
   "backend/app/api/routes.py",
+  "backend/app/checkin/derive.py",
+  "backend/tests/test_strategy_first_move_headlines.py",
+  "backend/tests/test_today_prescription.py",
+  "backend/tests/test_day5_top5_fixes.py",
   "backend/app/checkin/hd_fact.py",
   "backend/app/usage.py",
   "backend/tests/test_seven_day_uniqueness.py",
