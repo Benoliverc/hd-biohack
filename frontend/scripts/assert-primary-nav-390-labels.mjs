@@ -89,7 +89,7 @@ assert.match(scroller, /snap-mandatory/);
 assert.match(headerFn, /snap-start/);
 
 const howAt = headerFn.indexOf('data-testid="nav-how-to-read"');
-const accountStart = headerFn.indexOf("flex shrink-0 items-center gap-px");
+const accountStart = headerFn.indexOf("flex shrink-0 items-center gap-1");
 const navAt = headerFn.indexOf("<nav");
 const placed = headerFn.indexOf("{howToReadControl}", accountStart);
 assert.ok(howAt >= 0, "How to read control exists");
@@ -110,7 +110,10 @@ assert.match(howBtn, /text-xs font-medium/);
 assert.match(howBtn, /sm:text-sm/);
 assert.match(howBtn, /text-fg hover:bg-sunken hover:text-growth-ink/);
 assert.doesNotMatch(howBtn, /<Icon|lucide/);
-assert.doesNotMatch(howBtn, /border-border/);
+assert.match(howBtn, /border border-border/);
+assert.match(howBtn, /px-2/);
+assert.doesNotMatch(howBtn, /border-transparent/);
+assert.doesNotMatch(howBtn, /px-px/);
 
 assert.match(headerFn, /min-h-11 shrink-0 snap-start/);
 assert.match(headerFn, /max-sm:grow/);

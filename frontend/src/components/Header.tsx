@@ -92,7 +92,7 @@ export function Header() {
       type="button"
       data-testid="nav-how-to-read"
       onClick={(e) => howToRead?.open({ returnFocus: e.currentTarget })}
-      className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg border border-transparent px-px py-2 text-xs font-medium text-fg hover:bg-sunken hover:text-growth-ink sm:px-2 sm:text-sm"
+      className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg border border-border px-2 py-2 text-xs font-medium text-fg hover:bg-sunken hover:text-growth-ink sm:text-sm"
     >
       {t(literacyHeaderKey)}
     </button>
@@ -142,7 +142,7 @@ export function Header() {
       className="app-header sticky top-0 z-40 overflow-x-clip border-b border-border bg-canvas/80 backdrop-blur"
     >
       <div className="app-header-pad-x mx-auto max-w-6xl py-2">
-        <div className="flex items-center justify-between gap-px sm:gap-2">
+        <div className="flex items-center justify-between gap-2">
           <Link
             href="/"
             title={t("nav.home")}
@@ -153,7 +153,7 @@ export function Header() {
           >
             {t("brand.name")}
           </Link>
-          <div className="flex shrink-0 items-center gap-px text-xs text-fg-secondary sm:gap-1">
+          <div className="flex shrink-0 items-center gap-1 text-xs text-fg-secondary">
             {showDevControls && (
               <details className="relative">
                 <summary className="flex min-h-11 cursor-pointer list-none items-center rounded-lg border border-border px-2.5 text-fg-secondary hover:border-growth hover:text-fg [&::-webkit-details-marker]:hidden">
@@ -175,7 +175,7 @@ export function Header() {
                     href="/admin"
                     data-testid="nav-admin"
                     title={t("nav.admin")}
-                    className={`inline-flex min-h-11 items-center gap-px rounded-lg border px-px py-2.5 sm:gap-1 sm:px-2 ${
+                    className={`inline-flex min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-lg border px-2 py-2 ${
                       pathname === "/admin"
                         ? "border-growth/40 bg-growth/15 text-growth-ink"
                         : "border-border text-fg-secondary hover:border-growth hover:text-fg"
@@ -189,7 +189,8 @@ export function Header() {
                   href="/settings"
                   data-testid="nav-settings"
                   title={t("nav.settings")}
-                  className={`inline-flex min-h-11 min-w-11 items-center gap-px rounded-lg border px-px py-2.5 sm:gap-1 sm:px-2 ${
+                  aria-label={t("nav.settings")}
+                  className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-1 whitespace-nowrap rounded-lg border px-2 py-2 ${
                     pathname === "/settings" || pathname.startsWith("/settings/")
                       ? "border-growth/40 bg-growth/15 text-growth-ink"
                       : "border-border text-fg-secondary hover:border-growth hover:text-fg"
@@ -201,7 +202,7 @@ export function Header() {
                 <button
                   type="button"
                   data-testid="sign-out"
-                  className="inline-flex min-h-11 items-center gap-px rounded-lg border border-border px-px py-2.5 text-fg-secondary hover:border-growth hover:text-fg sm:gap-1 sm:px-2"
+                  className="inline-flex min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-border px-2 py-2 text-fg-secondary hover:border-growth hover:text-fg"
                   onClick={() => {
                     signOut();
                     router.replace("/login");
@@ -233,15 +234,17 @@ export function Header() {
               </>
             )}
             {user && (
-              <span
-                data-testid="tier-badge"
-                className={`rounded-full px-2 py-1 ${
-                  tierIsPro
-                    ? "bg-growth-soft text-growth-ink"
-                    : "bg-energy/15 text-energy-ink"
-                }`}
-              >
-                {tierBadge}
+              <span className="inline-flex min-h-11 items-center">
+                <span
+                  data-testid="tier-badge"
+                  className={`rounded-full px-2 py-1 ${
+                    tierIsPro
+                      ? "bg-growth-soft text-growth-ink"
+                      : "bg-energy/15 text-energy-ink"
+                  }`}
+                >
+                  {tierBadge}
+                </span>
               </span>
             )}
           </div>

@@ -74,9 +74,9 @@ assert.match(coach, /role="dialog"/);
 assert.match(coach, /today: "today\.literacy\.howToReadTitle"/);
 assert.match(readerExpr, /title=\{title\}/);
 
-// 3. Header pin lifted for the account-row How to read placement. Context bytes stay.
+// 3. Header pin lifted for the shared account-row chip language. Context bytes stay.
 // The header button still opens Today.
-assert.equal(sha256(header), "1d2aed9f4e32406223813121e0fb99ff95204a28d57004a4f61f3706a1788436");
+assert.equal(sha256(header), "cf1f89643c364a685c88bf75dd7d7fa8ed9a618af76b8df83b696b2ffd52bef9");
 assert.equal(sha256(ctx), "72e674c09cf04464b15c8deedcb5b362bc03adc8a698b8b25f091b6399e40cbb");
 assert.match(header, /data-testid="nav-how-to-read"/);
 assert.match(header, /howToRead\?\.open\(\{ returnFocus: e\.currentTarget \}\)/);

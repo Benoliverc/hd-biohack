@@ -68,9 +68,11 @@ assert.ok(!/sm:text-xl|text-lg font-semibold/.test(wordmark), "wordmark is not e
 
 // --- Cluster / Sign out / Sign in ---
 assert.ok(
-  headerFn.includes('flex shrink-0 items-center gap-px text-xs text-fg-secondary'),
+  headerFn.includes('flex shrink-0 items-center gap-1 text-xs text-fg-secondary'),
   "row-1 cluster uses text-fg-secondary, not text-fg-muted",
 );
+assert.ok(!headerFn.includes("gap-px"), "account row cluster gap is not gap-px");
+assert.ok(!headerFn.includes("px-px"), "account row chips do not use px-px");
 const signOut = blockAfter(headerFn, 'data-testid="sign-out"');
 assert.ok(/text-fg-secondary/.test(signOut), "Sign out has passing ink on the control");
 assert.ok(/min-h-11/.test(signOut), "Sign out is min-h-11");
@@ -134,12 +136,15 @@ assert.deepEqual(
 const howTo = blockAfter(headerFn, 'data-testid="nav-how-to-read"');
 assert.ok(/text-fg hover:bg-sunken hover:text-growth-ink/.test(howTo), "How to read inks are unchanged");
 assert.ok(/min-h-11/.test(howTo), "How to read is min-h-11");
+assert.ok(/border-border/.test(howTo), "How to read uses a visible border-border");
+assert.ok(!/border-transparent/.test(howTo), "How to read is not a ghost button");
+assert.ok(/px-2/.test(howTo) && !/px-px/.test(howTo), "How to read uses px-2 horizontal padding");
 assert.ok(/text-xs font-medium/.test(howTo) && /sm:text-sm/.test(howTo), "How to read type is not enlarged");
 assert.ok(
   !headerFn.includes("pointer-events-none invisible inline-flex min-h-11"),
   "the invisible min-h-11 How to read spacer is gone",
 );
-const accountStart = headerFn.indexOf("flex shrink-0 items-center gap-px");
+const accountStart = headerFn.indexOf("flex shrink-0 items-center gap-1");
 const navAt = headerFn.indexOf("<nav");
 const placed = headerFn.indexOf("{howToReadControl}", accountStart);
 assert.ok(
