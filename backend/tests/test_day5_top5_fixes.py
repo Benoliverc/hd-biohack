@@ -24,34 +24,28 @@ def test_sky_changed_from_payload():
     assert not sky_changed_from_payload({"daily_signal": {"source": "continuity", "quiet": True}})
 
 
+def _bucket_lines(hd_type: str = "Generator", band: str = "charged") -> list[str]:
+    return [_cap_words(line) for line in MOMENT_MOVES[(hd_type, band)]]
+
+
 def test_user_salt_avoids_systematic_cross_account_collision():
-    """Without a user salt, every Pro account on the same day+moment collides."""
-    unsalted_a, _ = select_move_text(
-        "borrowed_fuel", history=None, pro=True, day_key="2026-11-23"
-    )
-    unsalted_b, _ = select_move_text(
-        "borrowed_fuel", history=None, pro=True, day_key="2026-11-23"
-    )
+    """No chart keeps one line. Distinct chart keys do not all collapse onto it."""
+    common = dict(history=None, pro=True, day_key="2026-11-23", hd_type="Generator", energy_level=4, moon_gate=12)
+    unsalted_a, _ = select_move_text("borrowed_fuel", **common)
+    unsalted_b, _ = select_move_text("borrowed_fuel", **common)
     assert unsalted_a == unsalted_b
 
     salted = [
-        select_move_text(
-            "borrowed_fuel",
-            history=None,
-            pro=True,
-            day_key="2026-11-23",
-            user_key=key,
-            sky_changed=True,
-        )[0]
-        for key in ("11", "22", "33", "44")
+        select_move_text("borrowed_fuel", chart_key=key, sky_changed=True, **common)[0]
+        for key in ("11", "22", "33", "44", "55", "66", "77", "88")
     ]
-    # Salt must not collapse every account onto the unsalted line.
     assert len(set(salted)) > 1, salted
     assert set(salted) != {unsalted_a}
 
 
 def test_no_reprint_of_earlier_day_when_sky_changed():
-    earlier = _cap_words(MOMENT_MOVES["borrowed_fuel"][0])
+    lines = _bucket_lines()
+    earlier = lines[0]
     text, key = select_move_text(
         "borrowed_fuel",
         history=[
@@ -64,36 +58,46 @@ def test_no_reprint_of_earlier_day_when_sky_changed():
         ],
         pro=True,
         day_key="2026-11-23",
-        user_key="maya",
+        chart_key="maya",
+        hd_type="Generator",
+        energy_level=4,
         sky_changed=True,
+        concrete=("Carve 20 minutes without chat.", "today.spaceMicro.alone"),
     )
     assert text != earlier
-    assert "borrowed_fuel" in key
+    assert text != "Carve 20 minutes without chat."
+    assert key.startswith("today.move.Generator.charged.")
 
 
 def test_avoids_other_account_sentence_today_when_sky_changed():
-    used = [_cap_words(line) for line in MOMENT_MOVES["surplus"][:4]]
+    lines = _bucket_lines()
+    used = lines[:13]
     text, _ = select_move_text(
         "surplus",
         history=None,
         pro=True,
         day_key="2026-11-23",
-        user_key="ren",
+        chart_key="ren",
+        hd_type="Generator",
+        energy_level=4,
         avoid_texts=used,
         sky_changed=True,
     )
     assert text not in used
-    assert text == _cap_words(MOMENT_MOVES["surplus"][4])
+    assert text == lines[13]
 
 
 def test_legacy_path_without_user_key_unchanged_for_free():
+    lines = _bucket_lines()
     text, key = select_move_text(
         "borrowed_fuel",
         history=None,
         pro=False,
         day_key="2026-11-23",
+        hd_type="Generator",
+        energy_level=4,
     )
-    assert text == _cap_words(MOMENT_MOVES["borrowed_fuel"][0])
+    assert text == lines[0]
     assert key.endswith(".0")
 
 
@@ -124,17 +128,21 @@ def test_possess_channel_drops_the():
 
 
 def test_word_cap_still_applies_to_selected_moves():
-    for moment, options in MOMENT_MOVES.items():
+    level = {"quiet": 1, "steady": 3, "charged": 4}
+    for (hd_type, band), options in MOMENT_MOVES.items():
         for i, _opt in enumerate(options):
             text, _ = select_move_text(
-                moment,
+                "quiet_sky",
                 history=None,
                 pro=True,
                 day_key="2026-11-23",
-                user_key=str(i + 1),
+                chart_key=str(i + 1),
+                hd_type=hd_type,
+                energy_level=level[band],
+                moon_gate=i + 1,
                 sky_changed=True,
             )
-            assert _word_count(text) <= MAIN_ACTION_MAX_WORDS, (moment, text)
+            assert _word_count(text) <= MAIN_ACTION_MAX_WORDS, (hd_type, band, text)
 
 
 if __name__ == "__main__":
