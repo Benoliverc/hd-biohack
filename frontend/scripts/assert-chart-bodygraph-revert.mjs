@@ -37,8 +37,8 @@ for (const [rel, digest] of Object.entries(FROZEN))
   assert.equal(sha(read(rel)), digest, `${rel} stays byte-identical to f0d542d`);
 assert.equal(
   sha(read("src/components/Header.tsx")),
-  "1b77c5fc94e625f4a9dd91815b42913a4e0ad3e1131c10d11266636b760a9c9b",
-  "Header pin lifted for the 390 px primary nav stack",
+  "1d2aed9f4e32406223813121e0fb99ff95204a28d57004a4f61f3706a1788436",
+  "Header pin lifted for the account-row How to read placement",
 );
 // Other-person Chart How to read switches on personName. This is the only lifted pin.
 assert.equal(

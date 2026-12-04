@@ -68,7 +68,7 @@ assert.ok(!/sm:text-xl|text-lg font-semibold/.test(wordmark), "wordmark is not e
 
 // --- Cluster / Sign out / Sign in ---
 assert.ok(
-  headerFn.includes('flex shrink-0 items-center gap-1.5 text-xs text-fg-secondary'),
+  headerFn.includes('flex shrink-0 items-center gap-px text-xs text-fg-secondary'),
   "row-1 cluster uses text-fg-secondary, not text-fg-muted",
 );
 const signOut = blockAfter(headerFn, 'data-testid="sign-out"');
@@ -135,7 +135,17 @@ const howTo = blockAfter(headerFn, 'data-testid="nav-how-to-read"');
 assert.ok(/text-fg hover:bg-sunken hover:text-growth-ink/.test(howTo), "How to read inks are unchanged");
 assert.ok(/min-h-11/.test(howTo), "How to read is min-h-11");
 assert.ok(/text-xs font-medium/.test(howTo) && /sm:text-sm/.test(howTo), "How to read type is not enlarged");
-assert.ok(headerFn.includes("pointer-events-none invisible inline-flex min-h-11"), "How to read spacer is min-h-11");
+assert.ok(
+  !headerFn.includes("pointer-events-none invisible inline-flex min-h-11"),
+  "the invisible min-h-11 How to read spacer is gone",
+);
+const accountStart = headerFn.indexOf("flex shrink-0 items-center gap-px");
+const navAt = headerFn.indexOf("<nav");
+const placed = headerFn.indexOf("{howToReadControl}", accountStart);
+assert.ok(
+  accountStart >= 0 && placed > accountStart && placed < navAt,
+  "How to read sits in the account row above the tab nav",
+);
 
 // --- Display name and beta strip inks left alone ---
 assert.ok(
@@ -164,18 +174,23 @@ assert.ok(/max-w-6xl py-2"/.test(inner), "Header inner wrapper is py-2 with hori
 assert.ok(!/py-2\.5/.test(inner), "Header inner wrapper dropped py-2.5");
 assert.ok(!/sm:py-3/.test(headerFn), "Header dropped sm:py-3 so sm does not grow the bar");
 assert.ok(
-  headerFn.includes(
+  !headerFn.includes(
     'className="mt-2 flex flex-col gap-1 sm:flex-row sm:flex-nowrap sm:items-center"',
   ),
-  "below sm the nav stacks; from sm it is one nowrap row",
+  "below sm the nav does not stack a third How to read row",
+);
+assert.ok(
+  headerFn.includes('className="mt-2 min-w-0"'),
+  "the tab nav is a single band under the account row",
 );
 assert.ok(
   !headerFn.includes('className="mt-2 flex flex-nowrap items-center gap-1"'),
   "narrow nav is not a nowrap row that reserves How to read beside the tabs",
 );
 assert.ok(headerFn.includes("border-b border-border"), "Header keeps the 1px bottom border");
-// sm+ is still 44 + 44 + py-2 (8+8) + mt-2 (8) + 1px border = 113px.
-// Below sm, How to read stacks under the tabs and ResizeObserver publishes the taller bar.
+// Two bands at every width: account row plus the tab row.
+// 44 + 44 + py-2 (8+8) + mt-2 (8) + 1px border = 113px when the safe-area inset is 0 and there is no beta strip.
+// Below sm the third How to read row is gone, so ResizeObserver publishes the shorter measured height.
 // Fallback stays 7rem (112px).
 assert.ok(
   /--app-header-h:\s*7rem/.test(css),
