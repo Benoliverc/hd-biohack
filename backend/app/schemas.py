@@ -373,6 +373,8 @@ class InventoryItemIn(BaseModel):
     active: bool = True
     is_usual: bool = False
     usual_when: str | None = None
+    # mon..sun. Null or empty means every day. Ignored unless the item is usual.
+    usual_days: list[str] | None = None
 
 
 class InventoryItemPatch(BaseModel):
@@ -381,6 +383,8 @@ class InventoryItemPatch(BaseModel):
     is_usual: bool | None = None
     # morning | midday | evening; empty string clears. Null = leave unchanged.
     usual_when: str | None = None
+    # mon..sun. Null or empty means every day. Omit to leave unchanged.
+    usual_days: list[str] | None = None
 
 
 class ProtocolRequest(BaseModel):

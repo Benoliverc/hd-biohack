@@ -120,7 +120,7 @@ def _ensure_user_last_login_column() -> None:
 
 
 def _ensure_inventory_usual_columns() -> None:
-    """SQLite/Postgres-friendly ALTER for is_usual / usual_when on existing DBs."""
+    """SQLite/Postgres-friendly ALTER for is_usual / usual_when / usual_days on existing DBs."""
     from sqlalchemy import inspect, text
 
     insp = inspect(engine)
@@ -140,6 +140,13 @@ def _ensure_inventory_usual_columns() -> None:
                 text(
                     "ALTER TABLE user_supplement_inventory "
                     "ADD COLUMN usual_when VARCHAR(16)"
+                )
+            )
+        if "usual_days" not in cols:
+            conn.execute(
+                text(
+                    "ALTER TABLE user_supplement_inventory "
+                    "ADD COLUMN usual_days JSON"
                 )
             )
 

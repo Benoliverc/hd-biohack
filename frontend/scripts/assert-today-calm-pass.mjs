@@ -521,7 +521,7 @@ assert.equal(
 );
 assert.equal(
   sha(read("src/app/biohack/page.tsx")),
-  "56bf53d2ee929dbf244c33b4d26328b6d7b07e37772131a60bc848ad7de4dfd2"
+  "626fa0091aee6f6a81073095f9dbbe9e0af39fd7524fc2a18ef5ab730ba9d711"
 );
 
 const PROTOCOL_SHA = {
@@ -530,7 +530,7 @@ const PROTOCOL_SHA = {
   "src/components/protocols/KitStrip.tsx":
     "8568202b69f9e0998fb694b7d4488182f7860ad2bf336958ebc18b09e36b98ac",
   "src/components/protocols/ShelfDayView.tsx":
-    "121c55b07c33433053a5af63a0d9006590f30b2c4acf06329fcefbe94482c4ba",
+    "52f934035726af54dbc8614647c70c6aa7c1fe32f4b4a969d2a7a4fec4b256cd",
   "src/components/protocols/TodaysMoveCard.tsx":
     "81580ad283a1ed06c63d3d89c7854727bf45f9ffac4060ce046e77df75216f6a",
   "src/components/protocols/constants.ts":
@@ -538,7 +538,7 @@ const PROTOCOL_SHA = {
   "src/components/protocols/index.ts":
     "f708f448995a82c6fdcf111f130b2de095681852d259a37bae9a9e0a6553f0e0",
   "src/components/protocols/shelfDay.ts":
-    "6282a89cf802e6a331ec8a87ad56ce0e3e2c9eba8fd1ab04dfef55cbbcf7556b",
+    "b9e68b58a7cc75e4cdc3e18b7be7bdfc0bd06cca3bcd846949dd72c7341e20cb",
   "src/components/protocols/types.ts":
     "c5ee4863414bce2b4639f8d5e906bbe3652f5919a2b646be1caa84c2591571bd",
 };

@@ -293,6 +293,7 @@ export type TodayKitItem = {
 };
 
 export type UsualWhenSlot = "morning" | "midday" | "evening";
+export type UsualDayToken = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
 
 export type UsualDelta = {
   kind: "ease" | "time_shift";
@@ -308,6 +309,8 @@ export type InventoryItem = {
   notes: string;
   is_usual?: boolean;
   usual_when?: UsualWhenSlot | null;
+  /** Null or empty means every day. */
+  usual_days?: UsualDayToken[] | null;
 };
 
 export type TodayMomentNoun = "calm" | "focus" | "recovery";
@@ -874,6 +877,7 @@ export const api = {
       active: boolean;
       is_usual?: boolean;
       usual_when?: UsualWhenSlot | null;
+      usual_days?: UsualDayToken[] | null;
       duplicate?: boolean;
     }>("/inventory", {
       method: "POST",
@@ -881,7 +885,11 @@ export const api = {
     }),
   patchInventory: (
     itemId: number,
-    body: { is_usual?: boolean; usual_when?: UsualWhenSlot | "" | null },
+    body: {
+      is_usual?: boolean;
+      usual_when?: UsualWhenSlot | "" | null;
+      usual_days?: UsualDayToken[] | null;
+    },
   ) =>
     req<InventoryItem>(`/inventory/${itemId}`, {
       method: "PATCH",

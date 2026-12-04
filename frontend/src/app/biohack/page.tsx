@@ -52,7 +52,13 @@ import {
   type WhatsNew,
   type CheckItem,
 } from "@/components/protocols";
-import { ShelfDayView } from "@/components/protocols/ShelfDayView";
+import { ShelfDayView, ShelfWeekView } from "@/components/protocols/ShelfDayView";
+import {
+  WEEKDAY_TOKENS,
+  customUsualDays,
+  toggleUsualDay,
+  type WeekdayToken,
+} from "@/components/protocols/shelfDay";
 
 type InvItem = InventoryItem;
 
@@ -271,7 +277,17 @@ function stackDeepLinkRequested(): boolean {
   return hash === "stack" || qs.get("stack") === "1";
 }
 
-type ShelfView = "day" | "edit";
+type ShelfView = "day" | "week" | "edit";
+
+const SHORT_DAY_KEY: Record<WeekdayToken, MessageKey> = {
+  mon: "usual.day.short.mon",
+  tue: "usual.day.short.tue",
+  wed: "usual.day.short.wed",
+  thu: "usual.day.short.thu",
+  fri: "usual.day.short.fri",
+  sat: "usual.day.short.sat",
+  sun: "usual.day.short.sun",
+};
 
 function shelfSummaryCaption(inventory: InvItem[], inventoryLoading: boolean, t: Translate): string {
   if (inventoryLoading) return "…";
@@ -358,7 +374,14 @@ export default function BiohackPage() {
   }, [user]);
 
   const patchUsual = useCallback(
-    async (item: InvItem, next: { is_usual?: boolean; usual_when?: UsualWhenSlot | "" }) => {
+    async (
+      item: InvItem,
+      next: {
+        is_usual?: boolean;
+        usual_when?: UsualWhenSlot | "";
+        usual_days?: WeekdayToken[] | null;
+      },
+    ) => {
       if (!user) return;
       setPatchingUsualId(item.id);
       setError(null);
@@ -1095,7 +1118,7 @@ export default function BiohackPage() {
               <span className="flex min-h-11 items-center gap-2 pr-36">
                 <ChevronRight data-disclosure-chevron className="h-4 w-4 shrink-0 text-fg-secondary transition-transform" aria-hidden />
                 <Package className="h-4 w-4 shrink-0 text-growth" aria-hidden />
-                <span className="min-w-0 text-sm font-semibold text-fg">{t("page.protocols.shelf")}</span>
+                <span className="min-w-0 text-base font-semibold text-fg">{t("page.protocols.shelf")}</span>
               </span>
               <span className="mt-1 block pl-12 type-caption text-fg-secondary" data-testid="shelf-caption">
                 {shelfSummaryCaption(inventory, inventoryLoading, t)}
@@ -1109,7 +1132,7 @@ export default function BiohackPage() {
                     data-testid="shelf-view-day"
                     aria-pressed={shelfView === "day"}
                     onClick={() => setShelfView("day")}
-                    className={`min-h-11 flex-1 rounded-xl px-2 text-center text-sm leading-tight ${
+                    className={`min-h-11 flex-1 min-w-0 rounded-xl px-2 text-center text-sm leading-tight ${
                       shelfView === "day" ? "bg-elevated font-medium text-fg shadow-soft" : "text-fg-secondary"
                     }`}
                   >
@@ -1117,11 +1140,22 @@ export default function BiohackPage() {
                   </button>
                   <button
                     type="button"
+                    data-testid="shelf-view-week"
+                    aria-pressed={shelfView === "week"}
+                    onClick={() => setShelfView("week")}
+                    className={`min-h-11 flex-1 min-w-0 rounded-xl px-2 text-center text-sm leading-tight ${
+                      shelfView === "week" ? "bg-elevated font-medium text-fg shadow-soft" : "text-fg-secondary"
+                    }`}
+                  >
+                    {t("protocols.shelfViewWeek")}
+                  </button>
+                  <button
+                    type="button"
                     data-testid="shelf-view-edit"
                     aria-pressed={shelfView === "edit"}
                     aria-label={t("protocols.editShelf")}
                     onClick={() => setShelfView("edit")}
-                    className={`min-h-11 flex-1 rounded-xl px-2 text-center text-sm leading-tight ${
+                    className={`min-h-11 flex-1 min-w-0 rounded-xl px-2 text-center text-sm leading-tight ${
                       shelfView === "edit" ? "bg-elevated font-medium text-fg shadow-soft" : "text-fg-secondary"
                     }`}
                   >
@@ -1147,6 +1181,8 @@ export default function BiohackPage() {
                   patchUsual={patchUsual}
                   addInputRef={shelfAddInputRef}
                 />
+              ) : shelfView === "week" ? (
+                <ShelfWeekView inventory={inventory} />
               ) : (
                 <ShelfDayView inventory={inventory} onEdit={() => setShelfView("edit")} />
               )}
@@ -1627,7 +1663,11 @@ function InventoryPanel({
   removeInv: (item: InvItem) => Promise<void>;
   patchUsual: (
     item: InvItem,
-    next: { is_usual?: boolean; usual_when?: UsualWhenSlot | "" },
+    next: {
+      is_usual?: boolean;
+      usual_when?: UsualWhenSlot | "";
+      usual_days?: WeekdayToken[] | null;
+    },
   ) => Promise<void>;
   addInputRef: Ref<HTMLInputElement>;
 }) {
@@ -1714,6 +1754,7 @@ function InventoryPanel({
                           void patchUsual(it, {
                             is_usual: !usual,
                             usual_when: !usual ? undefined : "",
+                            usual_days: !usual ? undefined : [],
                           })
                         }
                         className={`min-h-11 rounded-full border px-2.5 py-1 text-xs ${
@@ -1760,6 +1801,57 @@ function InventoryPanel({
                                 : t("usual.when.evening")}
                           </button>
                         ))}
+                      </div>
+                    ) : null}
+                    {usual ? (
+                      <div className="mt-2" data-testid={`usual-days-${it.id}`}>
+                        <p className="type-caption text-fg-secondary">{t("usual.days.label")}</p>
+                        <div className="mt-1 flex flex-wrap gap-1.5">
+                          <button
+                            type="button"
+                            disabled={busy}
+                            data-testid={`usual-day-every-${it.id}`}
+                            aria-pressed={!customUsualDays(it)}
+                            onClick={() => {
+                              if (customUsualDays(it)) void patchUsual(it, { usual_days: [] });
+                            }}
+                            className={`min-h-11 shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 type-caption ${
+                              !customUsualDays(it)
+                                ? "border-growth bg-growth-soft text-growth-ink"
+                                : "border-border text-fg-secondary"
+                            } disabled:opacity-50`}
+                          >
+                            {t("usual.days.every")}
+                          </button>
+                          {WEEKDAY_TOKENS.map((token) => {
+                            const custom = customUsualDays(it);
+                            const on = Boolean(custom?.includes(token));
+                            return (
+                              <button
+                                key={token}
+                                type="button"
+                                disabled={busy}
+                                data-testid={`usual-day-${token}-${it.id}`}
+                                aria-pressed={on}
+                                onClick={() =>
+                                  void patchUsual(it, {
+                                    usual_days: toggleUsualDay(it.usual_days, token) ?? [],
+                                  })
+                                }
+                                className={`min-h-11 shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 type-caption ${
+                                  on
+                                    ? "border-growth bg-growth-soft text-growth-ink"
+                                    : "border-border text-fg-secondary"
+                                } disabled:opacity-50`}
+                              >
+                                {t(SHORT_DAY_KEY[token])}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <p className="mt-1 type-caption text-fg-muted" data-testid={`usual-days-hint-${it.id}`}>
+                          {t("usual.days.hint")}
+                        </p>
                       </div>
                     ) : null}
                   </li>

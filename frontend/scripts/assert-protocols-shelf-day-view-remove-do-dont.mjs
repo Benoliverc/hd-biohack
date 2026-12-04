@@ -76,11 +76,11 @@ const copy = {
     nl: "Bewerken",
   },
   "protocols.shelfDayCaption": {
-    en: "What you take most days, by time of day.",
+    en: "What you take on your usual days, by time of day.",
     de: "Was du an den meisten Tagen nimmst, nach Tageszeit.",
     es: "Lo que tomas casi todos los días, por momento del día.",
     fr: "Ce que tu prends la plupart des jours, par moment de la journée.",
-    nl: "Wat je de meeste dagen neemt, per moment van de dag.",
+    nl: "Wat je op je usual dagen neemt, per moment van de dag.",
   },
   "protocols.shelfDaySlotEmpty": {
     en: "Nothing set",
@@ -132,7 +132,7 @@ const summaryEnd = biohack.indexOf("</summary>", summaryStart);
 assert.ok(summaryStart > shelfAt && summaryEnd > summaryStart);
 const summary = biohack.slice(summaryStart, summaryEnd);
 assert.match(summary, /t\("page\.protocols\.shelf"\)/);
-assert.match(summary, /text-sm font-semibold text-fg/);
+assert.match(summary, /text-base font-semibold text-fg/);
 assert.match(summary, /data-testid="shelf-caption"/);
 assert.match(summary, /type-caption text-fg-secondary/);
 assert.match(summary, /shelfSummaryCaption/);

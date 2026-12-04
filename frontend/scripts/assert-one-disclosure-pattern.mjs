@@ -61,7 +61,7 @@ const RESOLVED_SHA = {
   "src/app/globals.css":
     "f1a26d08d0fe9969d89a482b983b24e28e5c20fb6f377fc5c6534d9e59b101a5",
   "src/app/biohack/page.tsx":
-    "56bf53d2ee929dbf244c33b4d26328b6d7b07e37772131a60bc848ad7de4dfd2",
+    "626fa0091aee6f6a81073095f9dbbe9e0af39fd7524fc2a18ef5ab730ba9d711",
 };
 
 const FROZEN_6085A38 = {
