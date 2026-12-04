@@ -156,6 +156,11 @@ const allowedBackend = new Set([
   "backend/app/checkin/hd_fact.py",
   "backend/app/usage.py",
   "backend/tests/test_seven_day_uniqueness.py",
+  // Shelf weekday schedule: usual_days column, migration, and kit-day filter.
+  "backend/app/models.py",
+  "backend/app/database.py",
+  "backend/app/biohack/usual_days.py",
+  "backend/tests/test_usual_days.py",
 ]);
 const backendPaths = execSync(`git diff --name-only ${base} -- backend`, {
   cwd: repo,

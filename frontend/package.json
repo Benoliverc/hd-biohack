@@ -97,7 +97,8 @@
     "assert:other-person-chart-third-person": "npx tsx scripts/assert-other-person-chart-third-person.mjs",
     "assert:today-move-vs-yesterday": "npx tsx scripts/assert-today-move-vs-yesterday.mjs",
     "assert:first-chart-drawing-opening": "npx tsx scripts/assert-first-chart-drawing-opening.mjs",
-    "assert:always-on-vs-sky-channels": "npx tsx scripts/assert-always-on-vs-sky-channels.mjs"
+    "assert:always-on-vs-sky-channels": "npx tsx scripts/assert-always-on-vs-sky-channels.mjs",
+    "assert:shelf-weekday-schedule": "npx tsx scripts/assert-shelf-weekday-schedule.mjs"
   },
   "dependencies": {
     "html-to-image": "^1.11.13",

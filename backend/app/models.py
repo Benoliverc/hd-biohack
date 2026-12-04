@@ -101,6 +101,9 @@ class SupplementInventory(Base):
     is_usual: Mapped[bool] = mapped_column(Boolean, default=False)
     # Optional daypart when they set one: morning | midday | evening.
     usual_when: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    # Optional weekdays for Your usual. Null or empty means every day.
+    # Tokens: mon, tue, wed, thu, fri, sat, sun. The week starts Monday.
+    usual_days: Mapped[list | None] = mapped_column(JSON, nullable=True)
 
     user: Mapped[User] = relationship(back_populates="inventory")
 

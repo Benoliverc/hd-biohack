@@ -8,6 +8,13 @@ from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from ..biohack import build_protocol, maybe_synthesize
+from ..biohack.usual_days import (
+    USUAL_DAYS_NOT_USUAL,
+    UsualDaysError,
+    normalize_usual_days,
+    usual_days_out,
+    usual_kit_facts,
+)
 from ..checkin import derive_today_indication
 from ..checkin.hd_fact import FACT_ITEM_PREFIX, fact_label_for_key
 from ..checkin.novelty import (
@@ -1091,15 +1098,8 @@ def transits_today(
         inventory_notes = {
             r.name: (r.notes or "") for r in inv_rows if (r.notes or "").strip()
         }
-        usual_names = [
-            r.name for r in inv_rows if bool(getattr(r, "is_usual", False))
-        ]
-        usual_when_by_name = {
-            r.name: str(r.usual_when)
-            for r in inv_rows
-            if bool(getattr(r, "is_usual", False))
-            and getattr(r, "usual_when", None) in ("morning", "midday", "evening")
-        }
+        # Weekday filter uses this account-timezone novelty day, the kit's today.
+        usual_names, usual_when_by_name = usual_kit_facts(inv_rows, day)
         history, avoid_move_texts, avoid_move_texts_today = _move_selection_context(
             db,
             user_id=user_id,
@@ -1237,6 +1237,21 @@ def transits_upcoming(
     return UpcomingSkyResponse(**payload)
 
 
+def _parse_posted_usual_days(raw: object) -> list[str] | None:
+    try:
+        return normalize_usual_days(raw)
+    except UsualDaysError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+
+def _inventory_cadence(item: SupplementInventory) -> dict:
+    return {
+        "is_usual": bool(getattr(item, "is_usual", False)),
+        "usual_when": getattr(item, "usual_when", None),
+        "usual_days": usual_days_out(getattr(item, "usual_days", None)),
+    }
+
+
 @router.post("/inventory")
 def add_inventory(
     body: InventoryItemIn,
@@ -1249,6 +1264,16 @@ def add_inventory(
     name = body.name.strip()
     if not name:
         raise HTTPException(400, "Name is required")
+    parsed_days = _parse_posted_usual_days(body.usual_days)
+    if parsed_days and not body.is_usual:
+        raise HTTPException(400, USUAL_DAYS_NOT_USUAL)
+    create_when = None
+    if body.is_usual and body.usual_when:
+        raw_when = str(body.usual_when).strip().lower()
+        if raw_when in ("morning", "midday", "evening"):
+            create_when = raw_when
+        elif raw_when != "":
+            raise HTTPException(400, "usual_when must be morning, midday, evening, or empty")
 
     # Case-insensitive dedupe among active items — return existing (no duplicate row).
     existing = (
@@ -1265,8 +1290,7 @@ def add_inventory(
             "id": existing.id,
             "name": existing.name,
             "active": existing.active,
-            "is_usual": bool(getattr(existing, "is_usual", False)),
-            "usual_when": getattr(existing, "usual_when", None),
+            **_inventory_cadence(existing),
             "duplicate": True,
         }
 
@@ -1291,8 +1315,7 @@ def add_inventory(
             "id": inactive.id,
             "name": inactive.name,
             "active": inactive.active,
-            "is_usual": bool(getattr(inactive, "is_usual", False)),
-            "usual_when": getattr(inactive, "usual_when", None),
+            **_inventory_cadence(inactive),
             "duplicate": False,
         }
 
@@ -1301,8 +1324,9 @@ def add_inventory(
         name=name,
         notes=body.notes,
         active=body.active,
-        is_usual=False,
-        usual_when=None,
+        is_usual=bool(body.is_usual),
+        usual_when=create_when if body.is_usual else None,
+        usual_days=parsed_days if body.is_usual else None,
     )
     db.add(item)
     db.commit()
@@ -1311,8 +1335,7 @@ def add_inventory(
         "id": item.id,
         "name": item.name,
         "active": item.active,
-        "is_usual": False,
-        "usual_when": None,
+        **_inventory_cadence(item),
         "duplicate": False,
     }
 
@@ -1342,11 +1365,29 @@ def patch_inventory(
     item = db.get(SupplementInventory, item_id)
     if not item or item.user_id != current.id or not item.active:
         raise HTTPException(404, "Inventory item not found")
-    if body.is_usual is not None:
+    fields = body.model_fields_set
+    parsed_days = None
+    if "usual_days" in fields:
+        parsed_days = _parse_posted_usual_days(body.usual_days)
+
+    will_usual = bool(item.is_usual)
+    if "is_usual" in fields and body.is_usual is not None:
+        will_usual = bool(body.is_usual)
+    if "usual_when" in fields and body.usual_when is not None:
+        raw_when = str(body.usual_when).strip().lower()
+        if raw_when in ("morning", "midday", "evening"):
+            will_usual = True
+        elif raw_when != "":
+            raise HTTPException(400, "usual_when must be morning, midday, evening, or empty")
+    if "usual_days" in fields and parsed_days and not will_usual:
+        raise HTTPException(400, USUAL_DAYS_NOT_USUAL)
+
+    if "is_usual" in fields and body.is_usual is not None:
         item.is_usual = bool(body.is_usual)
         if not item.is_usual:
             item.usual_when = None
-    if body.usual_when is not None:
+            item.usual_days = None
+    if "usual_when" in fields and body.usual_when is not None:
         raw = str(body.usual_when).strip().lower()
         if raw == "":
             item.usual_when = None
@@ -1363,14 +1404,15 @@ def patch_inventory(
         suggested = suggest_usual_when(item.name)
         if suggested:
             item.usual_when = suggested
+    if "usual_days" in fields:
+        item.usual_days = parsed_days if item.is_usual else None
     db.commit()
     db.refresh(item)
     return {
         "id": item.id,
         "name": item.name,
         "notes": item.notes,
-        "is_usual": bool(item.is_usual),
-        "usual_when": item.usual_when,
+        **_inventory_cadence(item),
     }
 
 
@@ -1390,8 +1432,7 @@ def list_inventory(
             "id": r.id,
             "name": r.name,
             "notes": r.notes,
-            "is_usual": bool(getattr(r, "is_usual", False)),
-            "usual_when": getattr(r, "usual_when", None),
+            **_inventory_cadence(r),
         }
         for r in rows
     ]
@@ -1436,15 +1477,8 @@ def protocol(
     inv_notes = {
         r.name: (r.notes or "") for r in inv_rows if (r.notes or "").strip()
     }
-    usual_names = [
-        r.name for r in inv_rows if bool(getattr(r, "is_usual", False))
-    ]
-    usual_when_by_name = {
-        r.name: str(r.usual_when)
-        for r in inv_rows
-        if bool(getattr(r, "is_usual", False))
-        and getattr(r, "usual_when", None) in ("morning", "midday", "evening")
-    }
+    # Weekday filter uses this account-timezone novelty day, the kit's today.
+    usual_names, usual_when_by_name = usual_kit_facts(inv_rows, day)
     bio_unlocked = _user_has_biohacking(user)
     completion_day = _account_today(user)
     history, avoid_move_texts, avoid_move_texts_today = _move_selection_context(

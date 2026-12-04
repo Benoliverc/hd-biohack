@@ -319,11 +319,11 @@ assert.match(reduceBlock, /\.first-chart-drawing-dot \{[^}]*animation:\s*none/);
 assert.match(reduceBlock, /\.first-chart-drawing-dot \{[^}]*opacity:\s*var\(--ink/);
 assert.match(reduceBlock, /\.first-chart-drawing-dot \{[^}]*transform:\s*none/);
 
-// --- scripts: 95 total, 91 assert keys, each once ---
+// --- scripts: 96 total, 92 assert keys, each once ---
 const scriptKeys = Object.keys(pkg.scripts);
 const assertKeys = scriptKeys.filter((key) => key.startsWith("assert:"));
-assert.equal(scriptKeys.length, 95, "package.json scripts");
-assert.equal(assertKeys.length, 91, "assert:* keys");
+assert.equal(scriptKeys.length, 96, "package.json scripts");
+assert.equal(assertKeys.length, 92, "assert:* keys");
 assert.equal(new Set(assertKeys).size, assertKeys.length, "each assert:* key once");
 assert.equal(
   pkg.scripts["assert:first-chart-drawing-opening"],
