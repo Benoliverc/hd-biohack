@@ -32,7 +32,6 @@ const PINS_6085A38 = {
   "src/app/login/login-editorial-paper.css":
     "83f3a5d00d175a56e3a4b63c1de9befef5c00ddebd2d50b6d4cb41b358640c99",
   "src/components/AppShell.tsx": "7afd199dfefa8a0250585390505d61a40cc19012bcf6775ca96d263d4d1431cc",
-  "src/components/Header.tsx": "daf1194b633f7343857073129ebea7717b1d3b8a64ffd0e4d8db0936401103b2",
   "tailwind.config.ts": "20a202ad9b8457cf998112ba8efdc3e84e6e1b2b686cc1ff06ed4ac9923ad172",
   "package-lock.json": "a6a9733cf7ab81eee53471a02cd27bc06e215ca57c290afd0b9fc94cdf191324",
   "src/components/AuthGate.tsx": "f7c04fb5379b08d0e0e4732792fc5b0ae08b212373a76bea80c5010514af9e50",
@@ -165,10 +164,14 @@ for (const rel of [
   "src/app/login/page.tsx",
   "src/app/login/login-editorial-paper.css",
   "src/components/AppShell.tsx",
-  "src/components/Header.tsx",
 ]) {
   assert.equal(sha(read(rel)), PINS_6085A38[rel], `check 3: ${rel} sha256 equals 6085a38`);
 }
+assert.equal(
+  sha(read("src/components/Header.tsx")),
+  "1b77c5fc94e625f4a9dd91815b42913a4e0ad3e1131c10d11266636b760a9c9b",
+  "check 3: Header pin lifted for the 390 px primary nav stack",
+);
 
 // --- 4. AuthGate is the tip, with both imports and the protected scope ---
 const gate = read("src/components/AuthGate.tsx");

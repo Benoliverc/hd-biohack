@@ -31,11 +31,15 @@ const FROZEN = {
   "src/lib/bodygraphGeometry.ts": "cc8c5433776ee2e8758f95f868597a5821f8077eec8a92ec7bcb6cad15f1b743",
   "src/components/share/ShareBaselineCard.tsx": "4f67fe000e9a0749e8b7197296d8426c399ea8cf98185e76526f0cbf8206ee55",
   "src/components/share/ShareBaselineButton.tsx": "d6063a452df53449a8fcfabf80a84c51e933fbe9e610f619fa631db090ec31bb",
-  "src/components/Header.tsx": "daf1194b633f7343857073129ebea7717b1d3b8a64ffd0e4d8db0936401103b2",
   "src/components/AppShell.tsx": "7afd199dfefa8a0250585390505d61a40cc19012bcf6775ca96d263d4d1431cc",
 };
 for (const [rel, digest] of Object.entries(FROZEN))
   assert.equal(sha(read(rel)), digest, `${rel} stays byte-identical to f0d542d`);
+assert.equal(
+  sha(read("src/components/Header.tsx")),
+  "1b77c5fc94e625f4a9dd91815b42913a4e0ad3e1131c10d11266636b760a9c9b",
+  "Header pin lifted for the 390 px primary nav stack",
+);
 // Other-person Chart How to read switches on personName. This is the only lifted pin.
 assert.equal(
   sha(read("src/components/LiteracyCoach.tsx")),

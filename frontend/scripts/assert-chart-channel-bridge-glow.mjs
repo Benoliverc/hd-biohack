@@ -22,7 +22,8 @@ const BODYGRAPH_SHA = "8f9380005b90a2b6e34190650a599c248d79e84e13c99e15ea9086d5b
 const GEOMETRY_SHA = "cc8c5433776ee2e8758f95f868597a5821f8077eec8a92ec7bcb6cad15f1b743";
 const GEOMETRY_V2_SHA = "2e21789f16656487f39876bddcf5ad6ca0fea372e1e9aa9e03f1a1f795725d02";
 const LOCKFILE_SHA = "a6a9733cf7ab81eee53471a02cd27bc06e215ca57c290afd0b9fc94cdf191324";
-const TYPOGRAPHY_ASSERT_SHA = "7675ed57823ecd8f2c4ac42076011aa64b330f2980c9cd51988bbffaf6e2d93d";
+// Re-pinned because assert-scoped-display-serif lifted the Header hash for the 390 px nav stack.
+const TYPOGRAPHY_ASSERT_SHA = "821b07c47693136167a98aea08b15ac11f8bc2c939f5a1610abebe256c920f5c";
 const GLOBALS_CSS_SHA = "f1a26d08d0fe9969d89a482b983b24e28e5c20fb6f377fc5c6534d9e59b101a5";
 
 const INSPECTOR_REDUCED_MOTION = `@media (prefers-reduced-motion: reduce) {

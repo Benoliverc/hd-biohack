@@ -230,11 +230,12 @@ export function Header() {
           </div>
         </div>
 
+        {/* Below sm, How to read sits on its own row so it cannot cover Soul. */}
         <nav
-          className="mt-2 flex flex-nowrap items-center gap-1"
+          className="mt-2 flex flex-col gap-1 sm:flex-row sm:flex-nowrap sm:items-center"
           aria-label={t("nav.primary")}
         >
-          <div className="flex min-w-0 flex-1 flex-nowrap gap-1 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex min-w-0 w-full flex-nowrap gap-1 overflow-x-auto snap-x snap-mandatory [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:w-auto sm:flex-1">
           {nav.map(({ href, labelKey, icon: Icon, testId }) => {
             const active = pathname === href;
             return (
@@ -244,7 +245,7 @@ export function Header() {
                 scroll={false}
                 data-testid={testId}
                 aria-current={active ? "page" : undefined}
-                className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-lg border px-2 py-2 text-xs sm:gap-1.5 sm:px-3 sm:text-sm ${
+                className={`inline-flex min-h-11 shrink-0 snap-start items-center justify-center gap-1 rounded-lg border px-1 py-2 text-xs max-sm:grow sm:gap-1.5 sm:px-3 sm:text-sm ${
                   active
                     ? "border-growth/40 bg-growth-soft font-medium text-growth-ink"
                     : "border-transparent text-fg-secondary hover:bg-sunken hover:text-fg"
@@ -257,7 +258,7 @@ export function Header() {
           })}
           </div>
           {literacyRoute ? (
-            <div className="shrink-0">
+            <div className="flex shrink-0 justify-end">
               {showHowToRead ? (
                 <button
                   type="button"

@@ -247,6 +247,7 @@ assert.match(profile, /data-testid="first-run-see-todays-move"/);
 execSync("node scripts/assert-first-run-chart-path.mjs", { cwd: root, stdio: "pipe" });
 
 // --- 8. Frozen bytes on this live main (TodayIndication is the sky-follows-the-Move file) ---
+// The typography and channel-bridge script pins moved with the Header hash for the 390 px nav stack.
 const frozen = {
   "src/components/BodyGraph.tsx": "8f9380005b90a2b6e34190650a599c248d79e84e13c99e15ea9086d5b3dd2da8",
   "src/lib/bodygraphGeometry.ts": "cc8c5433776ee2e8758f95f868597a5821f8077eec8a92ec7bcb6cad15f1b743",
@@ -259,14 +260,14 @@ const frozen = {
   "src/components/share/ShareBaselineButton.tsx": "d6063a452df53449a8fcfabf80a84c51e933fbe9e610f619fa631db090ec31bb",
   "package-lock.json": "a6a9733cf7ab81eee53471a02cd27bc06e215ca57c290afd0b9fc94cdf191324",
   "src/app/globals.css": "f1a26d08d0fe9969d89a482b983b24e28e5c20fb6f377fc5c6534d9e59b101a5",
-  "scripts/assert-scoped-display-serif.mjs": "636d622b89d0264a86848c329258601ac00f6ed1fd87b073f8578c07d905b9bf",
+  "scripts/assert-scoped-display-serif.mjs": "821b07c47693136167a98aea08b15ac11f8bc2c939f5a1610abebe256c920f5c",
   "src/lib/i18n/messages/de.ts": "f53be3e4f6095aa3d2ad3f2a5df0ce1615df24255e3e48141bcb3cc894cdda6a",
   "src/lib/i18n/messages/es.ts": "ce12a846eff7c279e190dc14c21c9e190c30a7a29d95d3c922b6594b46badfee",
   "src/lib/i18n/messages/fr.ts": "0a445327a1c0e17fba3c4ca12aeaf79533a33fc02e5bd172463d3fbf931fb23f",
   "src/components/FirstRunChartForm.tsx": "4720036a24f55d725a37c21da7aa1b7a61ec66000fa040c0e00cd5394729156b",
   "src/app/soul/page.tsx": "fcf10a741e08022e57b941a5dd3ef5e24912d9096438d64e665ce77ac1b1178f",
   "scripts/assert-share-baseline.mjs": "c918c510c68699b20e905198b76de7a638f2cfee4022c4d307ccd9cadffe9fd4",
-  "scripts/assert-chart-channel-bridge-glow.mjs": "7ed67b6e363f87dd178ae77f4fccdba2718970d7a50e4c7887509a11542f5ad5",
+  "scripts/assert-chart-channel-bridge-glow.mjs": "74fd71b60589aa4ce40c734c531250ba6441978aa4d4c8c82e4cf98352198369",
   "scripts/assert-partner-love-guidance-center-counts.mjs": "24e21b30339d13af96e7d82bddcb1c247e4a49c94db1492c72bc343e227ccd1a",
 };
 for (const [rel, digest] of Object.entries(frozen)) {
@@ -318,11 +319,11 @@ assert.match(reduceBlock, /\.first-chart-drawing-dot \{[^}]*animation:\s*none/);
 assert.match(reduceBlock, /\.first-chart-drawing-dot \{[^}]*opacity:\s*var\(--ink/);
 assert.match(reduceBlock, /\.first-chart-drawing-dot \{[^}]*transform:\s*none/);
 
-// --- scripts: 94 total, 90 assert keys, each once ---
+// --- scripts: 95 total, 91 assert keys, each once ---
 const scriptKeys = Object.keys(pkg.scripts);
 const assertKeys = scriptKeys.filter((key) => key.startsWith("assert:"));
-assert.equal(scriptKeys.length, 94, "package.json scripts");
-assert.equal(assertKeys.length, 90, "assert:* keys");
+assert.equal(scriptKeys.length, 95, "package.json scripts");
+assert.equal(assertKeys.length, 91, "assert:* keys");
 assert.equal(new Set(assertKeys).size, assertKeys.length, "each assert:* key once");
 assert.equal(
   pkg.scripts["assert:first-chart-drawing-opening"],
@@ -340,6 +341,8 @@ for (const key of [
   "assert:scoped-display-serif",
   "assert:today-move-vs-yesterday",
   "assert:today-protocols-ia",
+  "assert:primary-nav-390-labels",
+  "assert:remove-how-to-read-today",
 ]) {
   assert.equal(assertKeys.filter((item) => item === key).length, 1, key);
 }

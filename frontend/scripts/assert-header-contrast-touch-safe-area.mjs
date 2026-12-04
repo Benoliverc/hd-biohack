@@ -163,9 +163,20 @@ const inner = blockAfter(headerFn, "app-header-pad-x mx-auto max-w-6xl", 80);
 assert.ok(/max-w-6xl py-2"/.test(inner), "Header inner wrapper is py-2 with horizontal safe-area padding");
 assert.ok(!/py-2\.5/.test(inner), "Header inner wrapper dropped py-2.5");
 assert.ok(!/sm:py-3/.test(headerFn), "Header dropped sm:py-3 so sm does not grow the bar");
-assert.ok(headerFn.includes('className="mt-2 flex flex-nowrap items-center gap-1"'), "row-2 gap mt-2 is unchanged");
+assert.ok(
+  headerFn.includes(
+    'className="mt-2 flex flex-col gap-1 sm:flex-row sm:flex-nowrap sm:items-center"',
+  ),
+  "below sm the nav stacks; from sm it is one nowrap row",
+);
+assert.ok(
+  !headerFn.includes('className="mt-2 flex flex-nowrap items-center gap-1"'),
+  "narrow nav is not a nowrap row that reserves How to read beside the tabs",
+);
 assert.ok(headerFn.includes("border-b border-border"), "Header keeps the 1px bottom border");
-// 44 + 44 + py-2 (8+8) + mt-2 (8) + 1px border = 113px. Fallback stays 7rem (112px).
+// sm+ is still 44 + 44 + py-2 (8+8) + mt-2 (8) + 1px border = 113px.
+// Below sm, How to read stacks under the tabs and ResizeObserver publishes the taller bar.
+// Fallback stays 7rem (112px).
 assert.ok(
   /--app-header-h:\s*7rem/.test(css),
   " --app-header-h fallback stays 7rem; ResizeObserver publishes the measured height",
