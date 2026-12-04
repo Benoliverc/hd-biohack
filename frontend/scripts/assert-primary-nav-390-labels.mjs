@@ -1,8 +1,8 @@
 /**
  * 390 px primary nav labels.
  * The four destinations stay in the tab scroller. How to read stays a
- * readable header control on the literacy routes, on its own row below sm,
- * so it is not a same-row sibling that covers Soul.
+ * readable header control on the literacy routes, in the account row at
+ * every width, so it is not in the tab scroller and does not cover Soul.
  * Run: npx tsx scripts/assert-primary-nav-390-labels.mjs
  */
 import assert from "node:assert/strict";
@@ -63,14 +63,18 @@ for (const [key, value] of Object.entries(labels)) {
 }
 
 assert.ok(
-  headerFn.includes(
+  !headerFn.includes(
     'className="mt-2 flex flex-col gap-1 sm:flex-row sm:flex-nowrap sm:items-center"',
   ),
-  "below sm the nav stacks How to read under the four tabs",
+  "below sm the nav does not stack a How to read row under the four tabs",
 );
 assert.ok(
   !headerFn.includes('className="mt-2 flex flex-nowrap items-center gap-1"'),
   "the nowrap row that reserved How to read beside the tabs is gone",
+);
+assert.ok(
+  !headerFn.includes("pointer-events-none invisible inline-flex min-h-11"),
+  "no invisible min-h-11 spacer under the tabs",
 );
 
 const scrollStart = headerFn.indexOf("overflow-x-auto");
@@ -85,14 +89,28 @@ assert.match(scroller, /snap-mandatory/);
 assert.match(headerFn, /snap-start/);
 
 const howAt = headerFn.indexOf('data-testid="nav-how-to-read"');
-assert.ok(howAt > scrollEnd, "How to read comes after the tab scroller");
+const accountStart = headerFn.indexOf("flex shrink-0 items-center gap-px");
+const navAt = headerFn.indexOf("<nav");
+const placed = headerFn.indexOf("{howToReadControl}", accountStart);
+assert.ok(howAt >= 0, "How to read control exists");
+assert.ok(
+  accountStart >= 0 && placed > accountStart && placed < navAt,
+  "How to read is rendered in the account row",
+);
+assert.ok(scrollStart > navAt, "the tab scroller is below the account row");
+assert.ok(!scroller.includes("howToReadControl"), "How to read is not inside the tab scroller");
+assert.match(
+  headerFn.slice(placed, placed + 180),
+  /\{howToReadControl\}\s*\{isAdminUser\(user\) && \(/,
+  "How to read sits immediately left of Admin when Admin is shown",
+);
 const howBtn = headerFn.slice(howAt, howAt + 700);
 assert.match(howBtn, /min-h-11/);
 assert.match(howBtn, /text-xs font-medium/);
 assert.match(howBtn, /sm:text-sm/);
 assert.match(howBtn, /text-fg hover:bg-sunken hover:text-growth-ink/);
 assert.doesNotMatch(howBtn, /<Icon|lucide/);
-assert.match(headerFn, /flex shrink-0 justify-end/);
+assert.doesNotMatch(howBtn, /border-border/);
 
 assert.match(headerFn, /min-h-11 shrink-0 snap-start/);
 assert.match(headerFn, /max-sm:grow/);
