@@ -371,6 +371,19 @@ noFormalU("soulReadings/nl.ts", read("src/lib/i18n/soulReadings/nl.ts"));
 noFormalU("hdCopy.nl.ts", read("src/lib/essays/hdCopy.nl.ts"));
 noFormalU("hdChannelCopy.nl.ts", read("src/lib/essays/hdChannelCopy.nl.ts"));
 noFormalU("hdProfileCombos.nl.ts", read("src/lib/essays/hdProfileCombos.nl.ts"));
+const otherVoiceNl = [
+  "src/lib/essays/chartVoiceProfile.nl.ts",
+  "src/lib/essays/chartVoiceChannels.nl.ts",
+  "src/lib/essays/chartVoiceDefinition.nl.ts",
+  "src/lib/essays/chartVoiceCenters.nl.ts",
+  "src/lib/essays/chartVoiceDefinedCenters.nl.ts",
+];
+for (const rel of otherVoiceNl) {
+  const src = read(rel);
+  noFormalU(rel, src);
+  assert.doesNotMatch(src, /\b(je|jij|jouw|jou)\b/, `${rel} other-person Dutch has no je/jij/jouw/jou`);
+  assert.doesNotMatch(src, /hij of zij/, `${rel} does not copy hij of zij`);
+}
 noFormalU("settings.languageHelp nl", catalogs.nl["settings.languageHelp"] || "");
 
 const ownedDutch = [

@@ -12,6 +12,12 @@ import {
 } from "react";
 
 import { DeepDiveEssayBody } from "@/components/DeepDiveEssayBody";
+import {
+  channelEssayForPerson,
+  deepDiveDefinedCenterCopy,
+  deepDiveDefinitionCopy,
+  deepDiveProfileLearnMore,
+} from "@/lib/essays/chartVoiceCopy";
 import { deepDiveAuthorityCopy, deepDiveStrategyCopy } from "@/lib/essays/deepDiveStrategyAuthorityCopy";
 import { deepDiveTypeSections } from "@/lib/essays/deepDiveTypeCopy";
 import {
@@ -282,12 +288,14 @@ function CentersMatrix({
   defined,
   openCenter,
   onOpenCenter,
+  personName,
 }: {
   defined: Set<string>;
   openCenter?: CenterKey | null;
   onOpenCenter?: (center: CenterKey | null) => void;
+  personName?: string;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { DEEP_DIVE_DEFINED_CENTER_COPY } = useHdCopy();
   const controlled = openCenter !== undefined;
   const [internalExpanded, setInternalExpanded] = useState<CenterKey | null>(null);
@@ -301,16 +309,26 @@ function CentersMatrix({
     onOpenCenter?.(next);
   };
 
-  const expandedCopy = expanded ? DEEP_DIVE_DEFINED_CENTER_COPY[expanded] : null;
+  const expandedCopy = expanded
+    ? personName
+      ? deepDiveDefinedCenterCopy(expanded, locale, personName)
+      : DEEP_DIVE_DEFINED_CENTER_COPY[expanded]
+    : null;
 
   return (
     <div className="space-y-3">
       <p className="text-xs text-fg-muted">
-        {t("chart.deepDive.definedOpenHelp")}
+        {personName
+          ? t("chart.deepDive.definedOpenHelp.other", { name: personName })
+          : t("chart.deepDive.definedOpenHelp")}
       </p>
 
       {rows.length === 0 ? (
-        <p className="text-sm text-fg-muted">{t("chart.deepDive.noDefinedCenters")}</p>
+        <p className="text-sm text-fg-muted">
+          {personName
+            ? t("chart.deepDive.noDefinedCenters.other", { name: personName })
+            : t("chart.deepDive.noDefinedCenters")}
+        </p>
       ) : (
         <ul className="grid grid-cols-1 gap-2 lg:grid-cols-2" role="list" aria-label={t("chart.deepDive.centersMatrix")}>
           {rows.map((key) => {
@@ -555,7 +573,13 @@ export function ChartDeepDive({
               open={coreOpen === "deep-dive-profile"}
               onOpenChange={(next) => setCoreOpen(next ? "deep-dive-profile" : null)}
             >
-              <DeepDiveEssayBody text={profileLearnMore(profile)} />
+              <DeepDiveEssayBody
+                text={
+                  personName
+                    ? deepDiveProfileLearnMore(profile, locale, personName)
+                    : profileLearnMore(profile)
+                }
+              />
             </Accordion>
             <Accordion title="Strategy" subtitle={strategy} testId="deep-dive-strategy" id="deep-dive-strategy"
               open={coreOpen === "deep-dive-strategy"}
@@ -563,7 +587,11 @@ export function ChartDeepDive({
             >
               <SummaryLearnMore
                 info={deepDiveStrategyCopy(strategy, locale, personName)}
-                fallback={t("chart.deepDive.strategyBlurb")}
+                fallback={
+                  personName
+                    ? t("chart.deepDive.strategyBlurb.other", { name: personName })
+                    : t("chart.deepDive.strategyBlurb")
+                }
               />
             </Accordion>
             <Accordion
@@ -576,7 +604,11 @@ export function ChartDeepDive({
             >
               <SummaryLearnMore
                 info={deepDiveAuthorityCopy(authority, locale, personName)}
-                fallback={t("chart.deepDive.authorityBlurb")}
+                fallback={
+                  personName
+                    ? t("chart.deepDive.authorityBlurb.other", { name: personName })
+                    : t("chart.deepDive.authorityBlurb")
+                }
               />
             </Accordion>
             <Accordion title="Definition" subtitle={definition} testId="deep-dive-definition" id="deep-dive-definition"
@@ -587,15 +619,28 @@ export function ChartDeepDive({
                 <JoiningGateBlock personName={personName} gates={joiningGateRows} />
               ) : null}
               <SummaryLearnMore
-                info={DEFINITION_COPY[definition]}
-                fallback={t("chart.deepDive.definitionBlurb")}
+                info={
+                  personName
+                    ? deepDiveDefinitionCopy(definition, locale, personName)
+                    : DEFINITION_COPY[definition]
+                }
+                fallback={
+                  personName
+                    ? t("chart.deepDive.definitionBlurb.other", { name: personName })
+                    : t("chart.deepDive.definitionBlurb")
+                }
               />
             </Accordion>
           </div>
         )}
 
         {active === "centers" && (
-          <CentersMatrix defined={defined} openCenter={openCenter} onOpenCenter={onOpenCenter} />
+          <CentersMatrix
+            defined={defined}
+            openCenter={openCenter}
+            onOpenCenter={onOpenCenter}
+            personName={personName}
+          />
         )}
 
         {active === "channels" && (
@@ -605,14 +650,24 @@ export function ChartDeepDive({
                 <div className="rounded-xl border border-border bg-elevated px-4 py-3 text-sm text-fg-secondary">
                   {t("chart.deepDive.noFullChannels")}
                 </div>
-                <p className="text-xs text-fg-muted">{t("chart.deepDive.alwaysOnHelp")}</p>
+                <p className="text-xs text-fg-muted">
+                  {personName
+                    ? t("chart.deepDive.alwaysOnHelp.other", { name: personName })
+                    : t("chart.deepDive.alwaysOnHelp")}
+                </p>
               </>
             ) : (
               <>
                 <p className="text-xs text-fg-muted">
-                  {t("chart.deepDive.activeChannels", { n: channels.length })}
+                  {personName
+                    ? t("chart.deepDive.activeChannels.other", { n: channels.length, name: personName })
+                    : t("chart.deepDive.activeChannels", { n: channels.length })}
                 </p>
-                <p className="text-xs text-fg-muted">{t("chart.deepDive.alwaysOnHelp")}</p>
+                <p className="text-xs text-fg-muted">
+                  {personName
+                    ? t("chart.deepDive.alwaysOnHelp.other", { name: personName })
+                    : t("chart.deepDive.alwaysOnHelp")}
+                </p>
                 {channels.map((ch) => {
                   const g = (ch.gates as number[]) || [];
                   const centers = ((ch.centers as string[]) || []).map(displayCenter).join(" ↔ ");
@@ -626,7 +681,13 @@ export function ChartDeepDive({
                       open={channelOpen === `deep-dive-channel-${g.join("-")}`}
                       onOpenChange={(next) => setChannelOpen(next ? `deep-dive-channel-${g.join("-")}` : null)}
                     >
-                      <DeepDiveEssayBody text={channelMeaning(g, name)} />
+                      <DeepDiveEssayBody
+                        text={
+                          personName
+                            ? channelEssayForPerson(g, name, locale, personName)
+                            : channelMeaning(g, name)
+                        }
+                      />
                     </Accordion>
                   );
                 })}
@@ -667,7 +728,9 @@ export function ChartDeepDive({
               ) : (
                 <>
                   <p className="mb-3 text-xs text-fg-muted">
-                    {t("chart.deepDive.hangingHelp")}
+                    {personName
+                      ? t("chart.deepDive.hangingHelp.other", { name: personName })
+                      : t("chart.deepDive.hangingHelp")}
                   </p>
                   <ul className="space-y-2">
                     {hanging.map((h) => {
@@ -681,13 +744,22 @@ export function ChartDeepDive({
                           key={`${h.held}-${h.missing}-${String(h.channel)}`}
                           className="rounded-lg bg-sunken/80 px-3 py-2 text-sm"
                         >
-                          {t("chart.deepDive.hangingRow", {
-                            held: h.held == null ? "" : String(h.held),
-                            missing: h.missing == null ? "" : String(h.missing),
-                            a: pair[0] ?? "",
-                            b: pair[1] ?? "",
-                            name: String(h.channel ?? ""),
-                          })}
+                          {personName
+                            ? t("chart.deepDive.hangingRow.other", {
+                                name: personName,
+                                held: h.held == null ? "" : String(h.held),
+                                missing: h.missing == null ? "" : String(h.missing),
+                                a: pair[0] ?? "",
+                                b: pair[1] ?? "",
+                                channel: String(h.channel ?? ""),
+                              })
+                            : t("chart.deepDive.hangingRow", {
+                                held: h.held == null ? "" : String(h.held),
+                                missing: h.missing == null ? "" : String(h.missing),
+                                a: pair[0] ?? "",
+                                b: pair[1] ?? "",
+                                name: String(h.channel ?? ""),
+                              })}
                         </li>
                       );
                     })}
@@ -705,7 +777,11 @@ export function ChartDeepDive({
           </div>
         )}
       </div>
-      <p className="type-caption text-fg-muted" data-testid="deep-dive-footer">{t("chart.deepDive.footer")}</p>
+      <p className="type-caption text-fg-muted" data-testid="deep-dive-footer">
+        {personName
+          ? t("chart.deepDive.footer.other", { name: personName })
+          : t("chart.deepDive.footer")}
+      </p>
     </section>
   );
 }

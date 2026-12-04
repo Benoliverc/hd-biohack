@@ -378,14 +378,14 @@ assert.match(deepDive, /id="deep-dive-profile"/);
 // ChartBodygraph and chart-field-notes.css are re-pinned for the #176 bridge glow plus the Share eyebrow row.
 assert.equal(sha(read("src/components/BodyGraph.tsx")), "8f9380005b90a2b6e34190650a599c248d79e84e13c99e15ea9086d5b3dd2da8");
 assert.equal(sha(read("src/lib/bodygraphGeometry.ts")), "cc8c5433776ee2e8758f95f868597a5821f8077eec8a92ec7bcb6cad15f1b743");
-assert.equal(sha(read("src/components/ChartBodygraph.tsx")), "4335e5ebadec15bc26350cef01af2bf727ac88b12ab40e925bc1b991cfbc7475");
+assert.equal(sha(read("src/components/ChartBodygraph.tsx")), "fd9487099fad34571325f8303d54cf47b824fae2200ebe446a5cbf7cb24b9c91");
 assert.equal(sha(read("src/app/profile/chart-field-notes.css")), "f0b11079ff6cb566cafa6f77ed90e31fc310e45f9904208d274e78fff0d5d23c");
 assert.equal(sha(read("src/app/transits/page.tsx")), "f36cca7a04fbfeda94e9a792a2c3e6ffd21c07b01f98fbe60b58b9abe209a0f1");
-assert.equal(sha(read("src/lib/i18n/messages/todaySoul.en.ts")), "db65755e311cba99154d1292560d01d6e17100d09c1f6798a04a8e20d83dd71b");
+assert.equal(sha(read("src/lib/i18n/messages/todaySoul.en.ts")), "29be88ce722b51da317f31d487b85eaae3444cbd1757bad17d3b1aeaa6424eb7");
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.de.ts")), "89569bea7884f3fdeef818a8331b2dd2d8ab0a1614901cfe1608bd0a7a6aa5fd");
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.es.ts")), "68a5139452c9de2e223276ff3e3ca13064ab21eef74479ab49518d52b8ba94cf");
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.fr.ts")), "1a8ed7d110c7453e707b700a05f98e3196c54bf60073802cd0219bffc4dd1ede");
-assert.equal(sha(read("src/lib/i18n/messages/todaySoul.nl.ts")), "fee75ce6ac681c0ccad1ca63d11dda07484d11bc834ef918e1d07e1d5bc4d260");
+assert.equal(sha(read("src/lib/i18n/messages/todaySoul.nl.ts")), "3f8629b9612c331f6677999c046b99ce8fba92ced269f4ac62863a92dce66eab");
 assert.equal(
   sha(read("src/components/TodayIndication.tsx")),
   "6237aff1dcdcb4ac7a2959849e370c3cb72388ed76a554a41a73fb5b460e31a8",

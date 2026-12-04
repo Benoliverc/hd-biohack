@@ -873,7 +873,7 @@ assert.equal(
 );
 assert.equal(
   sha(read("src/components/ChartBodygraph.tsx")),
-  "4335e5ebadec15bc26350cef01af2bf727ac88b12ab40e925bc1b991cfbc7475"
+  "fd9487099fad34571325f8303d54cf47b824fae2200ebe446a5cbf7cb24b9c91"
 );
 // Pin lifted for completion_counts_for_novelty (midnight–07:00 uniqueness). Sky copy is unchanged.
 assert.equal(

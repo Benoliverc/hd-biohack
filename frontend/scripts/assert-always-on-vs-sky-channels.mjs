@@ -349,6 +349,26 @@ assert.match(
 assert.match(deepDive, /chart\.channels/);
 assert.doesNotMatch(deepDive, /bridged_channels|overlay_transits|transit overlay/);
 assert.equal(deepDive.split('t("chart.deepDive.alwaysOnHelp")').length - 1, 2);
+assert.equal(deepDive.split('t("chart.deepDive.alwaysOnHelp.other"').length - 1, 2);
+assert.match(deepDive, /personName\s*\?\s*t\("chart\.deepDive\.activeChannels\.other"/);
+assert.match(deepDive, /personName\s*\?\s*t\("chart\.deepDive\.hangingHelp\.other"/);
+assert.match(deepDive, /t\("chart\.deepDive\.hangingRow\.other"/);
+assert.equal(
+  translate("en", "chart.deepDive.alwaysOnHelp.other", { name: "Kenji" }),
+  "These are full channels in Kenji\u2019s design. They do not come and go with the sky. If the sky is completing a hanging gate for a while, that is on Today and in Sky details \u2014 not in this list.",
+);
+assert.equal(
+  translate("nl", "chart.deepDive.hangingRow.other", {
+    name: "Ren",
+    held: 10,
+    missing: 20,
+    a: 10,
+    b: 20,
+    channel: "Awakening",
+  }),
+  `Ren houdt Gate 10 vast, en wacht op Gate 20 \u2014 Channel 10${EN_DASH}20, Awakening. Dit is geen vol kanaal in de chart van Ren.`,
+);
+assert.equal(translate("en", "today.skyCompletes.notAlwaysOn"), LOCKED.en["today.skyCompletes.notAlwaysOn"]);
 assert.match(deepDive, /t\("chart\.deepDive\.activeChannels"/);
 assert.match(deepDive, /t\("chart\.deepDive\.noFullChannels"\)/);
 assert.match(deepDive, /t\("chart\.deepDive\.hangingHelp"\)/);

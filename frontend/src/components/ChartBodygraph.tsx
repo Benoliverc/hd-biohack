@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { centerInspectorCopy } from "@/lib/essays/chartVoiceCopy";
 import { displayCenter, type CenterKey } from "@/lib/hdCopy";
 import { joiningGateLinkLabel } from "@/lib/essays/joiningGateDeepDive";
 import { useHdCopy } from "@/lib/essays/resolveHdCopy";
@@ -664,7 +665,9 @@ export function ChartBodygraph({
           <LegendItem swatch={<span className={`${styles.swatch} ${styles.open}`} />} name={t("chart.v9.open")} hint={t("chart.v9.openHint")} />
         </div>
 
-        <h3 className={styles.kicker}>{t("chart.v9.yourGates")}</h3>
+        <h3 className={styles.kicker}>
+          {name ? t("chart.v9.yourGates.other", { name }) : t("chart.v9.yourGates")}
+        </h3>
         <div className={styles.grid}>
           <LegendItem swatch={<span className={`${styles.chip} ${styles.chipP}`}>55</span>} name="Personality" hint={t("chart.v9.personalityHint")} />
           <LegendItem swatch={<span className={`${styles.chip} ${styles.chipD}`}>9</span>} name="Design" hint={t("chart.v9.designHint")} />
@@ -684,8 +687,16 @@ export function ChartBodygraph({
             name={t("chart.v9.both")}
             hint={t("chart.v9.bothBridgeHint")}
           />
-          <LegendItem swatch={<span className={`${styles.bar} ${styles.barHang}`} />} name={t("chart.v9.hangingGate")} hint={t("chart.v9.hangingHint")} />
-          <LegendItem swatch={<span className={styles.join} />} name={t("chart.v9.joiningGate")} hint={t("chart.v9.joiningHint")} />
+          <LegendItem
+            swatch={<span className={`${styles.bar} ${styles.barHang}`} />}
+            name={t("chart.v9.hangingGate")}
+            hint={name ? t("chart.v9.hangingHint.other", { name }) : t("chart.v9.hangingHint")}
+          />
+          <LegendItem
+            swatch={<span className={styles.join} />}
+            name={t("chart.v9.joiningGate")}
+            hint={name ? t("chart.v9.joiningHint.other", { name }) : t("chart.v9.joiningHint")}
+          />
         </div>
       </div>
     </section>
@@ -770,10 +781,11 @@ function ChartCenterInspector({
   onClose: () => void;
   onDeepDive: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { CENTER_COPY } = useHdCopy();
   const titleId = useId();
-  const copy = CENTER_COPY[centerKey as CenterKey];
+  const selfCopy = CENTER_COPY[centerKey as CenterKey];
+  const copy = personName ? centerInspectorCopy(centerKey, locale, personName) ?? selfCopy : selfCopy;
   if (!copy) return null;
   return (
     <div

@@ -300,6 +300,21 @@ const EN_NL_ONLY_CHART_OTHER = [
   "chart.literacy.typeStrategy.body.other",
   "chart.literacy.centersWatch.body.other",
   "chart.literacy.deepDive.body.other",
+  "chart.people.howYouDecide.other",
+  "chart.people.pageLead.other",
+  "chart.v9.yourGates.other",
+  "chart.v9.hangingHint.other",
+  "chart.v9.joiningHint.other",
+  "chart.deepDive.activeChannels.other",
+  "chart.deepDive.hangingHelp.other",
+  "chart.deepDive.definedOpenHelp.other",
+  "chart.deepDive.noDefinedCenters.other",
+  "chart.deepDive.definitionBlurb.other",
+  "chart.deepDive.strategyBlurb.other",
+  "chart.deepDive.authorityBlurb.other",
+  "chart.deepDive.footer.other",
+  "chart.timeUnknownDisclosure.other",
+  "chart.timeUnknownCaveat.other",
 ];
 // Love guidance complementary center counts: EN/NL only. de/es/fr catalogs stay frozen.
 const EN_NL_ONLY_LOVE_GUIDANCE = [
