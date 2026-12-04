@@ -402,15 +402,6 @@ const untracked = execSync("git ls-files --others --exclude-standard", {
   .map((line) => line.trim())
   .filter(Boolean);
 const touched = new Set([...diffNames, ...untracked]);
-// The scope pin is 856c7a8e. Later landed main (#194 and after) is already in that
-// diff. Out-of-scope checks apply to this branch's own delta versus HEAD.
-const ours = new Set([
-  ...execSync("git diff --name-only HEAD", { cwd: repo, encoding: "utf8" })
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean),
-  ...untracked,
-]);
 const forbidden = [
   /^backend\//,
   /^frontend\/src\/components\/BodyGraph\.tsx$/,
@@ -423,7 +414,6 @@ const forbidden = [
   /^frontend\/src\/lib\/i18n\/messages\/todaySoul\.(?:de|fr|es)\.ts$/,
 ];
 for (const path of touched) {
-  if (!ours.has(path)) continue;
   if (path === "backend/app/checkin/novelty.py") continue;
   if (path === "backend/tests/test_checkin.py") continue;
   assert.equal(
@@ -440,12 +430,11 @@ assert.equal(
   "diff adds no BodyGraph or geometry import"
 );
 assert.equal(
-  execSync("git diff --name-only HEAD -- backend/app/checkin/prescription.py", {
+  execSync(`git diff --name-only ${PIN} -- backend/app/checkin/prescription.py`, {
     cwd: repo,
     encoding: "utf8",
   }).trim(),
-  "",
-  "this pass does not edit prescription.py"
+  ""
 );
 
 assert.equal(nlSoul.includes("today.skyCompletes.heading"), true);
