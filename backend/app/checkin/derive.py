@@ -293,6 +293,7 @@ def _with_prescription(
     usual_when_by_name: dict[str, str] | None = None,
     tz_name: str | None = None,
     user_key: str | None = None,
+    chart_key: str | None = None,
     avoid_move_texts: list[str] | None = None,
     avoid_move_texts_today: list[str] | None = None,
     pinned_kit_item_ids: set[str] | None = None,
@@ -316,6 +317,7 @@ def _with_prescription(
         usual_when_by_name=usual_when_by_name,
         replace_main_action=True,
         user_key=user_key,
+        chart_key=chart_key,
         avoid_move_texts=avoid_move_texts,
         avoid_move_texts_today=avoid_move_texts_today,
         pinned_kit_item_ids=pinned_kit_item_ids,
@@ -329,6 +331,7 @@ def _no_natal_indication(
     day: date | None = None,
     calc_transit: Callable[..., dict[str, Any]] | None = None,
     tz_name: str | None = None,
+    chart_key: str | None = None,
 ) -> dict[str, Any]:
     """Transit-safe Steady/Charged only — never claim personal bridges."""
     transit = transit or {}
@@ -409,6 +412,7 @@ def _no_natal_indication(
         overlay=None,
         day=day,
         tz_name=tz_name,
+        chart_key=chart_key,
     )
 
 
@@ -432,6 +436,7 @@ def derive_today_indication(
     usual_names: list[str] | None = None,
     usual_when_by_name: dict[str, str] | None = None,
     user_key: str | None = None,
+    chart_key: str | None = None,
     avoid_move_texts: list[str] | None = None,
     avoid_move_texts_today: list[str] | None = None,
     pinned_kit_item_ids: set[str] | None = None,
@@ -449,6 +454,7 @@ def derive_today_indication(
             day=day,
             calc_transit=calc_transit,
             tz_name=tz_name,
+            chart_key=chart_key,
         )
 
     natal_defined = _as_set(natal.get("defined_centers"))
@@ -536,6 +542,7 @@ def derive_today_indication(
         usual_when_by_name=usual_when_by_name,
         tz_name=tz_name,
         user_key=user_key,
+        chart_key=chart_key,
         avoid_move_texts=avoid_move_texts,
         avoid_move_texts_today=avoid_move_texts_today,
         pinned_kit_item_ids=pinned_kit_item_ids,
