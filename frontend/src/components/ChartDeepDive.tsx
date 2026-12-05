@@ -24,7 +24,7 @@ import {
   joiningGateDeepDiveCopy,
   type JoiningGateSpec,
 } from "@/lib/essays/joiningGateDeepDive";
-import { incarnationCrossLiteracy } from "@/lib/chartLiteracyCopy";
+import { incarnationCrossDeepDiveParagraphs } from "@/lib/chartLiteracyCopy";
 import { crossGateLabel, readIncarnationCross } from "@/lib/incarnationCross";
 import { profilePresentation } from "@/lib/profilePresentation";
 import { displayCenter, type CenterKey } from "@/lib/hdCopy";
@@ -644,15 +644,30 @@ export function ChartDeepDive({
                 onOpenChange={(next) => setCoreOpen(next ? "deep-dive-incarnation-cross" : null)}
               >
                 <p data-testid="deep-dive-incarnation-cross-angle">Angle: {incarnationCross.angle}</p>
-                <p className="mt-1" data-testid="deep-dive-incarnation-cross-gates">
-                  Personality Sun {crossGateLabel(incarnationCross.personality_sun)}, Personality Earth{" "}
-                  {crossGateLabel(incarnationCross.personality_earth)}, Design Sun{" "}
-                  {crossGateLabel(incarnationCross.design_sun)}, Design Earth{" "}
-                  {crossGateLabel(incarnationCross.design_earth)}
-                </p>
-                <p className="mt-2" data-testid="deep-dive-incarnation-cross-copy">
-                  {incarnationCrossLiteracy(incarnationCross.angle, locale, personName)}
-                </p>
+                <div className="mt-1" data-testid="deep-dive-incarnation-cross-gates">{(
+                  [
+                    ["Personality Sun", incarnationCross.personality_sun],
+                    ["Personality Earth", incarnationCross.personality_earth],
+                    ["Design Sun", incarnationCross.design_sun],
+                    ["Design Earth", incarnationCross.design_earth],
+                  ] as const
+                ).map(([label, gate], index) => (
+                  <p key={label} className={index === 0 ? undefined : "mt-1"}>{label} {crossGateLabel(gate)}</p>
+                ))}</div>
+                <div className="mt-2" data-testid="deep-dive-incarnation-cross-copy">{incarnationCrossDeepDiveParagraphs(
+                  incarnationCross.name,
+                  incarnationCross.angle,
+                  {
+                    personalitySun: incarnationCross.personality_sun.gate,
+                    personalityEarth: incarnationCross.personality_earth.gate,
+                    designSun: incarnationCross.design_sun.gate,
+                    designEarth: incarnationCross.design_earth.gate,
+                  },
+                  locale,
+                  personName,
+                ).map((paragraph, index) => (
+                  <p key={index} className={index === 0 ? undefined : "mt-3"}>{paragraph}</p>
+                ))}</div>
               </Accordion>
             ) : null}
           </div>
