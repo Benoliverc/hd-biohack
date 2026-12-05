@@ -273,6 +273,12 @@ export type SkyCompletesParts = {
   heading: string;
   caption: string;
   line: string;
+  /** Text before `(Bridge a-b): name`. No markup. */
+  lead: string;
+  /** The span `(Bridge a-b): name` only. No markup. */
+  emphasis: string;
+  /** Comma and the joining clause after the short name. No markup. */
+  trail: string;
   windowLine: string | null;
   /** Ongoing bridge whose window closes on the novelty day. Never set for a start-today block. */
   lastDay: string | null;
@@ -298,34 +304,40 @@ export function skyCompletesParts(
     startedToday ? "today.skyCompletes.startedToday" : "today.skyCompletes.ongoing",
     vars
   );
+  const emphasisSpan = `(Bridge ${vars.a}-${vars.b}): ${vars.name}`;
+  const emphasisAt = line.indexOf(emphasisSpan);
+  const body = {
+    heading,
+    caption,
+    line,
+    lead: emphasisAt >= 0 ? line.slice(0, emphasisAt) : line,
+    emphasis: emphasisAt >= 0 ? emphasisSpan : "",
+    trail: emphasisAt >= 0 ? line.slice(emphasisAt + emphasisSpan.length) : "",
+  };
   if (startedToday) {
     const end = channel.window_end ?? null;
     const endKnown = Boolean(end && parseIsoDate(end));
     if (endKnown && end === noveltyDay) {
-      return { heading, caption, line, windowLine: t("today.skyCompletes.justForToday"), lastDay: null };
+      return { ...body, windowLine: t("today.skyCompletes.justForToday"), lastDay: null };
     }
     if (endKnown && end !== noveltyDay) {
       const flags = bridgeDateYearFlags(channel.window_start, end, noveltyYear);
       return {
-        heading,
-        caption,
-        line,
+        ...body,
         windowLine: t("today.skyCompletes.onThrough", {
           end: formatBridgeDate(end as string, locale, flags.endYear),
         }),
         lastDay: null,
       };
     }
-    return { heading, caption, line, windowLine: null, lastDay: null };
+    return { ...body, windowLine: null, lastDay: null };
   }
   const lastDay =
     noveltyDay && parseIsoDate(noveltyDay) && channel.window_end === noveltyDay
       ? t("page.today.bridgeLastDay")
       : null;
   return {
-    heading,
-    caption,
-    line,
+    ...body,
     windowLine: bridgeWindowText(channel, t, locale, noveltyYear),
     lastDay,
   };

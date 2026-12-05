@@ -7,6 +7,7 @@ import { Hexagon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, type BridgedChannel, type SavedChartRow, type TransitResponse } from "@/lib/api";
 import {
+  bridgeChannelSlug,
   bridgeChannelTestId,
   bridgeMeaningText,
   bridgeOwnershipText,
@@ -507,7 +508,7 @@ export default function TransitsPage() {
                         data-testid={bridgeChannelTestId(c.gates)}
                         className="space-y-1"
                       >
-                        <p className="font-semibold text-fg">{c.name}</p>
+                        <p className="font-semibold text-fg">{c.name} (Bridge {bridgeChannelSlug(c.gates)})</p>
                         <p className="text-sm text-fg">{bridgeMeaningText(c, t)}</p>
                         <p className="text-sm text-fg-secondary">{bridgeOwnershipText(c, t)}</p>
                         <p className="text-sm text-fg-secondary">

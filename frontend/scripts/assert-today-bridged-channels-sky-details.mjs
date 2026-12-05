@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { messages as enMessages } from "../src/lib/i18n/messages/en.ts";
 import {
   BRIDGE_MEANING_KEYS,
+  bridgeChannelSlug,
   bridgeDateYearFlags,
   bridgeMeaningText,
   bridgeOwnershipText,
@@ -121,7 +122,12 @@ const listIdx = transits.indexOf('id="today-bridged-channels"');
 assert.ok(listIdx > 0, "today-bridged-channels present");
 const listBlock = transits.slice(listIdx, transits.indexOf('id="today-newly-defined"', listIdx));
 assert.match(listBlock, /font-semibold text-fg/, "name is font-semibold text-fg");
-assert.match(listBlock, /\{c\.name\}/, "title line is the channel name");
+assert.match(
+  listBlock,
+  /<p className="font-semibold text-fg">\{c\.name\} \(Bridge \{bridgeChannelSlug\(c\.gates\)\}\)<\/p>/,
+  "Sky details title is {name} (Bridge a-b)"
+);
+assert.equal(bridgeChannelSlug([20, 10]), "10-20");
 assert.match(listBlock, /bridgeMeaningText/, "meaning line is wired");
 assert.match(listBlock, /bridgeOwnershipText/, "ownership line is wired");
 assert.match(listBlock, /bridgeWindowText/, "window line is wired");
@@ -179,6 +185,10 @@ const hanging = {
   window_start: "2026-11-01",
   window_end: "2026-11-27",
 };
+assert.equal(
+  `${hanging.name} (Bridge ${bridgeChannelSlug(hanging.gates)})`,
+  "Awakening (Bridge 10-20)"
+);
 assert.equal(
   bridgeMeaningText(hanging, t),
   "A borrowed pull to be yourself out loud, in the moment — presence, not a new personality."
