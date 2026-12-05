@@ -137,14 +137,12 @@ for (const id of ["today-move-closure", "hd-fact-of-the-day"]) {
   assert.ok(!tag.includes("rounded-xl"), `${id} tag has rounded-xl`);
   assert.ok(!tag.includes("bg-sunken"), `${id} tag has bg-sunken`);
 }
-{
-  const tag = openingTag(todayInd, 'data-testid="today-evening-close"');
-  assert.match(tag, /rounded-xl/, "Evening close is a rounded strip");
-  assert.match(tag, /border-border/, "Evening close keeps a border");
-  assert.match(tag, /bg-elevated/, "Evening close can use crisp paper");
-  assert.match(tag, /bg-sunken/, "Evening close can use recessed stone");
-  assert.match(todayInd, /EVENING_CLOSE_START_HOUR/, "Evening close elevation still uses the hour-14 rule");
-}
+assert.equal(
+  todayInd.includes('data-testid="today-evening-close"'),
+  false,
+  "Evening close strip is gone from Today"
+);
+assert.doesNotMatch(todayInd, /EVENING_CLOSE_START_HOUR/);
 const factTag = openingTag(todayInd, 'data-testid="hd-fact-of-the-day"');
 const factClass = factTag.match(/className="([^"]*)"/);
 assert.ok(factClass, "hd-fact-of-the-day has className");
@@ -521,7 +519,7 @@ assert.equal(
 );
 assert.equal(
   sha(read("src/app/biohack/page.tsx")),
-  "626fa0091aee6f6a81073095f9dbbe9e0af39fd7524fc2a18ef5ab730ba9d711"
+  "6df915c0eadfa4c3b089cbc533d8ba7ed075e026415f1d43994bd3337d453d1f"
 );
 
 const PROTOCOL_SHA = {
@@ -530,7 +528,7 @@ const PROTOCOL_SHA = {
   "src/components/protocols/KitStrip.tsx":
     "8568202b69f9e0998fb694b7d4488182f7860ad2bf336958ebc18b09e36b98ac",
   "src/components/protocols/ShelfDayView.tsx":
-    "52f934035726af54dbc8614647c70c6aa7c1fe32f4b4a969d2a7a4fec4b256cd",
+    "14cc2c5e211042c59ebed3ccb99d9bd629528405bee7bd6a006f0f5d86458347",
   "src/components/protocols/TodaysMoveCard.tsx":
     "81580ad283a1ed06c63d3d89c7854727bf45f9ffac4060ce046e77df75216f6a",
   "src/components/protocols/constants.ts":
@@ -538,7 +536,7 @@ const PROTOCOL_SHA = {
   "src/components/protocols/index.ts":
     "f708f448995a82c6fdcf111f130b2de095681852d259a37bae9a9e0a6553f0e0",
   "src/components/protocols/shelfDay.ts":
-    "b9e68b58a7cc75e4cdc3e18b7be7bdfc0bd06cca3bcd846949dd72c7341e20cb",
+    "6961c239e4daac071c741474c2ea5bb4fc48a5c858fee8965fecf22c8d5d20ea",
   "src/components/protocols/types.ts":
     "c5ee4863414bce2b4639f8d5e906bbe3652f5919a2b646be1caa84c2591571bd",
 };

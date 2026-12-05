@@ -287,7 +287,10 @@ assert.ok(whenIdx > 0 && linkIdx > whenIdx, "history link sits after When");
 assert.ok(historyIdx > linkIdx, "today-history expands under the Show-up control");
 assert.ok(setupIdx < 0 || historyIdx < setupIdx, "today-history is not below the kit-pick / setup card");
 assert.ok(skyIdx > 0 && skyIdx < historyIdx, "sky briefing is before Show-up history");
-assert.match(todayInd, /includeEveningClose=\{Boolean\(normalizeHdType\(natalType\)\)\}/);
+assert.match(todayInd, /includeEveningClose=\{false\}/);
+assert.doesNotMatch(todayInd, /today\.showUpMemory\.eveningNoted/);
+assert.match(biohack, /includeEveningClose=\{false\}/);
+assert.match(biohack, /shownRows = weekRows\.filter/);
 assert.match(todayInd, /scope="today"/);
 
 // --- Protocols placement ---

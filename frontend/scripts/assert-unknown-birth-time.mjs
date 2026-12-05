@@ -137,9 +137,10 @@ assert.ok(indication.includes('t("chart.timeUnknownCaveat")'), "Today caveat use
 assert.ok(indication.includes('t("chart.timeUnknownEdit")'), "Today caveat may include Edit on Chart");
 assert.ok(indication.includes('href="/profile"'), "Edit on Chart goes to /profile");
 assert.ok(
-  /main-action-why-details[\s\S]*today-time-unknown-caveat[\s\S]*today-evening-close/.test(indication),
-  "Today caveat sits after Why and before Evening Close",
+  /main-action-why-details[\s\S]*today-time-unknown-caveat[\s\S]*today-sky-block/.test(indication),
+  "Today caveat sits after Why and before the sky block",
 );
+assert.ok(!/today-evening-close/.test(indication), "Evening close is not on Today");
 assert.ok(
   /data-testid="main-action"[\s\S]*today-time-unknown-caveat[\s\S]*open-protocols-secondary/.test(indication),
   "Today caveat is in the Move hero, not the header or the Protocols CTA slot",

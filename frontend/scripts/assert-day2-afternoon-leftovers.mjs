@@ -82,8 +82,9 @@ assert.equal(
   eveningQuestionKey("Projector"),
   "today.eveningClose.q.projector"
 );
-assert.match(todayInd, /eveningQuestionKey\(typeKey, natalAuthority\)/);
-assert.match(todayInd, /isEveningCloseVisible/);
+assert.doesNotMatch(todayInd, /eveningQuestionKey\(/);
+assert.doesNotMatch(todayInd, /isEveningCloseVisible/);
+assert.doesNotMatch(todayInd, /data-testid="today-evening-close"/);
 assert.doesNotMatch(
   read("src/lib/eveningSignatureClose.ts"),
   /whenSlot === ["']evening["']/
@@ -138,7 +139,6 @@ assert.doesNotMatch(enSoul, /\{battery\}\./);
 assert.match(read("src/lib/todayCopy.ts"), /collapseDuplicateSentencePunctuation/);
 
 // --- (e) Returning Today clutter, one Earlier weeks, type/strategy visible ---
-const eveningIdx = todayInd.indexOf('data-testid="today-evening-close"');
 const emptyKitIdx = todayInd.indexOf('data-testid="today-empty-kit-slot"');
 const setupIdx = todayInd.indexOf('data-testid="today-kit-setup"');
 const typeIdx = todayInd.indexOf('data-testid="today-type-strategy"');
@@ -152,8 +152,8 @@ assert.ok(whyEnd > whyIdx && (typeIdx < whyIdx || typeIdx > whyEnd), "type/strat
 assert.match(todayInd, /data-testid="today-natal-type"/);
 assert.match(todayInd, /data-testid="today-natal-strategy"/);
 assert.match(todayInd, /natalStrategy/);
-assert.ok(emptyKitIdx > eveningIdx, "empty starter is not between the log and Evening close");
-assert.ok(setupIdx > eveningIdx, "kit setup after the next action");
+assert.ok(emptyKitIdx > typeIdx, "empty starter stays after the Type compass card");
+assert.ok(setupIdx > typeIdx, "kit setup stays after the Type compass card");
 assert.match(todayInd, /historyOpen \? "mb-4" : "hidden"/);
 assert.ok(linkIdx > 0 && historyIdx > linkIdx, "single visible trigger plus hidden review");
 

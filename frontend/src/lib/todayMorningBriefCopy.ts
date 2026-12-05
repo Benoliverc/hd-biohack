@@ -12,13 +12,3 @@ export function moreSkyLabel(locale: string): string {
 export function typeCompassLabel(): string {
   return "Type compass";
 }
-
-export function eveningCloseTickPrompt(locale: string): string {
-  return locale === "nl"
-    ? "Vink af wanneer je de dag wilt sluiten."
-    : "Tick when you are ready to close the day.";
-}
-
-export function eveningCloseTickAria(locale: string): string {
-  return locale === "nl" ? "Sluit de dag" : "Close the day";
-}

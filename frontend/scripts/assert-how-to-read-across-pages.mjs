@@ -266,11 +266,10 @@ assert.doesNotMatch(todayInd, /today-literacy-coach-reopen/, "Today page has no 
 assert.doesNotMatch(todayInd, /today-literacy-coach/, "Today page does not jump to a missing chip");
 const heroStatus = todayInd.indexOf('data-testid="main-action-status"');
 const slotIdx = todayInd.indexOf("{literacyCoach}");
-const eveningIdx = todayInd.indexOf("Evening Close");
 const factIdx = todayInd.indexOf('data-testid="hd-fact-of-the-day"');
 const factTextIdx = todayInd.indexOf('data-testid="hd-fact-text"');
 assert.ok(heroStatus > 0 && slotIdx > heroStatus, "Today coach stays mounted under the Move + Energy/Space hero");
-assert.ok(eveningIdx > slotIdx, "Today coach mount stays before Evening Close");
+assert.doesNotMatch(todayInd, /Evening Close|today-evening-close/);
 const newSignalIdx = todayInd.indexOf('id="today-new-signal"');
 const moveIdx = todayInd.indexOf('data-testid="main-action"');
 assert.ok(

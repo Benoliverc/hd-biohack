@@ -60,6 +60,27 @@ export function usualDayLabel(
   return days.map((token) => labels[token]).join(", ");
 }
 
+export function usualWhenSlot(item: {
+  usual_when?: ShelfWhenSlot | null | "";
+}): ShelfWhenSlot | null {
+  const when = item.usual_when;
+  if (when === "morning" || when === "midday" || when === "evening") return when;
+  return null;
+}
+
+/** Usual rows stay in inventory order. Not-usual is the muted footer, not a schedule row. */
+export function splitShelfUsual<T extends ShelfDayItem>(
+  inventory: readonly T[],
+): { usual: T[]; notUsual: T[] } {
+  const usual: T[] = [];
+  const notUsual: T[] = [];
+  for (const item of inventory) {
+    if (item.is_usual === true) usual.push(item);
+    else notUsual.push(item);
+  }
+  return { usual, notUsual };
+}
+
 export function appliesOnWeekday(item: ShelfDayItem, token: WeekdayToken): boolean {
   if (item.is_usual !== true) return false;
   const days = customUsualDays(item);

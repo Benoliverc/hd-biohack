@@ -313,9 +313,10 @@ assert.doesNotMatch(todayInd, /today-literacy-coach/, "Today page does not jump 
 assert.doesNotMatch(todayInd, /today\.literacy\.howToReadTitle/, "How to read Today is not painted in TodayIndication");
 const heroEnd = todayInd.indexOf('data-testid="main-action-status"');
 const slotIdx = todayInd.indexOf("{literacyCoach}");
-const eveningIdx = todayInd.indexOf("Evening Close");
+const factIdx = todayInd.indexOf('data-testid="hd-fact-of-the-day"');
 assert.ok(heroEnd > 0 && slotIdx > heroEnd, "Today coach stays mounted under the Move + Energy/Space hero");
-assert.ok(eveningIdx > slotIdx && slotIdx > 0, "Today coach mount stays before Evening Close");
+assert.doesNotMatch(todayInd, /Evening Close|today-evening-close/);
+assert.ok(factIdx > slotIdx && slotIdx > 0, "Today coach mount stays before the fact block");
 assert.ok(transits.includes("literacyCoach="), "transits page passes the Today coach into the hero slot");
 assert.ok(transits.includes('<LiteracyCoach variant="today"'), "Today LiteracyCoach still lives on the transits page tree");
 

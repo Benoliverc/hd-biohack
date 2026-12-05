@@ -19,22 +19,17 @@ const moveIdx = todayInd.indexOf('data-testid="main-action"');
 const moveDoneIdx = todayInd.indexOf('data-testid="today-move-done"');
 const kitPlaceholderIdx = todayInd.indexOf('data-testid="today-kit-placeholder"');
 const kitLineIdx = todayInd.indexOf('data-testid="today-kit-line"');
-const eveningIdx = todayInd.indexOf('data-testid="today-evening-close"');
 const skyIdx = todayInd.indexOf('data-testid="today-sky-block"');
 
 assert.ok(moveIdx > 0, "main-action present");
-assert.ok(eveningIdx > 0, "today-evening-close present");
+assert.doesNotMatch(todayInd, /data-testid="today-evening-close"/);
 assert.ok(skyIdx > 0, "today-sky-block present");
 assert.ok(kitPlaceholderIdx > 0, "kit placeholder present");
 assert.ok(kitLineIdx > 0, "kit line present");
 
-// Placement: sky under the Move; Evening close after the filled kit line.
-// Empty starter/placeholder sits after Evening close (not between the log and the next action).
-assert.ok(eveningIdx > moveIdx, "evening after main-action");
-assert.ok(eveningIdx > moveDoneIdx, "evening after move-done");
-assert.ok(eveningIdx > kitLineIdx, "evening after kit line");
-assert.ok(kitPlaceholderIdx > eveningIdx, "empty kit placeholder after evening close");
-assert.ok(skyIdx > moveIdx && skyIdx < eveningIdx, "sky sits under the Move and before Evening close");
+// Placement: sky under the Move. Empty starter stays after the filled kit line.
+assert.ok(skyIdx > moveIdx && skyIdx > moveDoneIdx, "sky sits under the Move");
+assert.ok(kitPlaceholderIdx > kitLineIdx, "empty kit placeholder stays after the filled kit line");
 
 // Achieved wash on main-action driven by moveDone
 assert.match(todayInd, /data-achieved=\{moveDone \? "true" : "false"\}/);
@@ -53,14 +48,9 @@ assert.doesNotMatch(
 const washBlock = globals.slice(globals.indexOf(".today-move-achieved"));
 assert.doesNotMatch(washBlock, /--energy|soul-love-guidance-wash|sand-amber/i);
 
-// Visibility gate unchanged
-assert.match(todayInd, /isEveningCloseVisible/);
-assert.match(
-  todayInd,
-  /isEveningCloseVisible\(\{\s*timeZone: protocolsTz,\s*whenSlot: indication\.when_slot,\s*alreadyDone,/
-);
+assert.doesNotMatch(todayInd, /isEveningCloseVisible/);
 
-// No gamification in new chrome (hero wash + evening sibling area)
+// No gamification in new chrome (hero wash)
 assert.doesNotMatch(todayInd, /confetti|animate-confetti/i);
 const heroSlice = todayInd.slice(moveIdx, skyIdx + 80);
 assert.doesNotMatch(
@@ -68,7 +58,7 @@ assert.doesNotMatch(
   /\bpoints\b|\bbadge\b|broke your streak|freeze-out|progressbar/i
 );
 
-// Quieter Show-up still inside hero (before kit / evening)
+// Quieter Show-up still inside hero (before kit)
 const showIdx = todayInd.indexOf('data-testid="today-show-up"');
 assert.ok(showIdx > moveIdx && showIdx < kitPlaceholderIdx, "show-up inside hero before kit");
 assert.match(todayInd, /data-testid="today-show-up-dots"/);

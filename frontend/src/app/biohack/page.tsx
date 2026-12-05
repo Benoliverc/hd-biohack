@@ -52,7 +52,7 @@ import {
   type WhatsNew,
   type CheckItem,
 } from "@/components/protocols";
-import { ShelfDayView, ShelfWeekView } from "@/components/protocols/ShelfDayView";
+import { ShelfDayView, ShelfSupplementView, ShelfWeekView } from "@/components/protocols/ShelfDayView";
 import {
   WEEKDAY_TOKENS,
   customUsualDays,
@@ -277,7 +277,7 @@ function stackDeepLinkRequested(): boolean {
   return hash === "stack" || qs.get("stack") === "1";
 }
 
-type ShelfView = "day" | "week" | "edit";
+type ShelfView = "day" | "week" | "supplement" | "edit";
 
 const SHORT_DAY_KEY: Record<WeekdayToken, MessageKey> = {
   mon: "usual.day.short.mon",
@@ -971,6 +971,19 @@ export default function BiohackPage() {
     [user, youChart, dayKey, checkItems, refreshWeek, syncCompletionToServer]
   );
 
+  const editShelfItem = (id: number) => {
+    setShelfView("edit");
+    setShelfOpen(true);
+    setFocusInvId(id);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        document
+          .querySelector(`[data-testid="shelf-item-${id}"]`)
+          ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    });
+  };
+
   const jumpToProtocolsSection = useCallback((targetId: string) => {
     if (targetId === "shelf" || targetId === "shelf-disclosure") {
       setShelfView("edit");
@@ -1126,13 +1139,13 @@ export default function BiohackPage() {
             </summary>
             <div className="mt-3 space-y-3">
               {!inventoryLoading && inventory.length > 0 ? (
-                <div role="group" aria-label={t("page.protocols.shelf")} className="flex rounded-2xl bg-sunken p-1">
+                <div role="group" aria-label={t("page.protocols.shelf")} className="flex flex-wrap gap-1 rounded-2xl bg-sunken p-1">
                   <button
                     type="button"
                     data-testid="shelf-view-day"
                     aria-pressed={shelfView === "day"}
                     onClick={() => setShelfView("day")}
-                    className={`min-h-11 flex-1 min-w-0 rounded-xl px-2 text-center text-sm leading-tight ${
+                    className={`min-h-11 flex-1 basis-[calc(50%-0.25rem)] min-w-0 rounded-xl px-2 text-center text-sm leading-tight sm:basis-0 ${
                       shelfView === "day" ? "bg-elevated font-medium text-fg shadow-soft" : "text-fg-secondary"
                     }`}
                   >
@@ -1143,7 +1156,7 @@ export default function BiohackPage() {
                     data-testid="shelf-view-week"
                     aria-pressed={shelfView === "week"}
                     onClick={() => setShelfView("week")}
-                    className={`min-h-11 flex-1 min-w-0 rounded-xl px-2 text-center text-sm leading-tight ${
+                    className={`min-h-11 flex-1 basis-[calc(50%-0.25rem)] min-w-0 rounded-xl px-2 text-center text-sm leading-tight sm:basis-0 ${
                       shelfView === "week" ? "bg-elevated font-medium text-fg shadow-soft" : "text-fg-secondary"
                     }`}
                   >
@@ -1151,11 +1164,22 @@ export default function BiohackPage() {
                   </button>
                   <button
                     type="button"
+                    data-testid="shelf-view-supplement"
+                    aria-pressed={shelfView === "supplement"}
+                    onClick={() => setShelfView("supplement")}
+                    className={`min-h-11 flex-1 basis-[calc(50%-0.25rem)] min-w-0 rounded-xl px-2 text-center text-sm leading-tight sm:basis-0 ${
+                      shelfView === "supplement" ? "bg-elevated font-medium text-fg shadow-soft" : "text-fg-secondary"
+                    }`}
+                  >
+                    {t("protocols.shelfViewSupplement")}
+                  </button>
+                  <button
+                    type="button"
                     data-testid="shelf-view-edit"
                     aria-pressed={shelfView === "edit"}
                     aria-label={t("protocols.editShelf")}
                     onClick={() => setShelfView("edit")}
-                    className={`min-h-11 flex-1 min-w-0 rounded-xl px-2 text-center text-sm leading-tight ${
+                    className={`min-h-11 flex-1 basis-[calc(50%-0.25rem)] min-w-0 rounded-xl px-2 text-center text-sm leading-tight sm:basis-0 ${
                       shelfView === "edit" ? "bg-elevated font-medium text-fg shadow-soft" : "text-fg-secondary"
                     }`}
                   >
@@ -1183,6 +1207,12 @@ export default function BiohackPage() {
                 />
               ) : shelfView === "week" ? (
                 <ShelfWeekView inventory={inventory} />
+              ) : shelfView === "supplement" ? (
+                <ShelfSupplementView
+                  inventory={inventory}
+                  onEdit={() => setShelfView("edit")}
+                  onEditItem={editShelfItem}
+                />
               ) : (
                 <ShelfDayView inventory={inventory} onEdit={() => setShelfView("edit")} />
               )}
@@ -1379,6 +1409,9 @@ function WeekSkyCard({
 }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
+  const shownRows = weekRows.filter(
+    (r) => !isEveningCloseCompletion({ itemId: r.id, kind: r.kind }),
+  );
   const rowDisplay = (r: WeekCompletedRow) => {
     const evening = isEveningCloseCompletion({ itemId: r.id, kind: r.kind });
     const display = evening ? eveningCloseDisplay(r.label) : null;
@@ -1389,11 +1422,11 @@ function WeekSkyCard({
   };
   const isTodayKitRow = (r: WeekCompletedRow) =>
     r.kind === "kit" || r.id.startsWith("today-kit:");
-  const moveRows = weekRows.filter((r) => r.kind === "move" && !isTodayKitRow(r));
-  const baselineRows = weekRows.filter((r) => r.kind === "baseline");
+  const moveRows = shownRows.filter((r) => r.kind === "move" && !isTodayKitRow(r));
+  const baselineRows = shownRows.filter((r) => r.kind === "baseline");
   const weekKeys = weekDayKeysInZone(resolveProtocolsTz(timeZone));
   const rowsByDay = new Map<string, WeekCompletedRow[]>();
-  for (const row of weekRows) {
+  for (const row of shownRows) {
     const list = rowsByDay.get(row.day) || [];
     list.push(row);
     rowsByDay.set(row.day, list);
@@ -1422,9 +1455,9 @@ function WeekSkyCard({
             <span className="font-normal text-fg-secondary"> · {weekQualifier}</span>
           ) : null}
         </span>
-        {weekRows.length > 0 ? (
+        {shownRows.length > 0 ? (
           <span className="shrink-0 text-xs font-normal text-fg-secondary" data-testid="week-line-count">
-            {t("page.protocols.checkedShort", { n: weekRows.length })}
+            {t("page.protocols.checkedShort", { n: shownRows.length })}
           </span>
         ) : null}
       </summary>
@@ -1455,12 +1488,12 @@ function WeekSkyCard({
               {t("page.protocols.completedThisWeek")}
             </span>
             <span className="type-caption text-fg-secondary" data-testid="week-completed-count">
-              {weekRows.length > 0
-                ? t("page.protocols.completedCount", { n: weekRows.length, weekLabel })
+              {shownRows.length > 0
+                ? t("page.protocols.completedCount", { n: shownRows.length, weekLabel })
                 : t("page.protocols.completedNoneClosed", { weekLabel })}
             </span>
           </div>
-          {weekRows.length === 0 ? (
+          {shownRows.length === 0 ? (
             <p className="mt-2 type-body text-fg-secondary" data-testid="week-completed-empty">
               {t("page.protocols.completedEmpty")}
             </p>
@@ -1521,7 +1554,7 @@ function WeekSkyCard({
               chartId={chartId}
               timeZone={timeZone}
               scope="protocols"
-              includeEveningClose
+              includeEveningClose={false}
             />
           </div>
         ) : null}
