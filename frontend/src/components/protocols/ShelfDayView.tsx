@@ -6,11 +6,19 @@ import {
   WEEKDAY_TOKENS,
   groupShelfByWhen,
   groupShelfForWeekday,
+  splitShelfUsual,
   usualDayLabel,
+  usualWhenSlot,
   type ShelfDayItem,
   type ShelfWhenSlot,
   type WeekdayToken,
 } from "./shelfDay";
+
+const WHEN_KEYS: Record<ShelfWhenSlot, MessageKey> = {
+  morning: "usual.when.morning",
+  midday: "usual.when.midday",
+  evening: "usual.when.evening",
+};
 
 const SLOTS: { id: ShelfWhenSlot; testId: string; labelKey: MessageKey }[] = [
   { id: "morning", testId: "shelf-day-slot-morning", labelKey: "usual.when.morning" },
@@ -126,6 +134,81 @@ export function ShelfDayView({
             <p className="type-caption text-fg-muted" data-testid="shelf-day-not-usual">
               {t("protocols.shelfDayNotUsual", {
                 names: groups.notUsual.map((item) => item.name).join(", "),
+              })}
+            </p>
+          ) : null}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Read-only schedule by item. Time and days are shown, not edited.
+ * A row switches to Edit and focuses that item.
+ */
+export function ShelfSupplementView({
+  inventory,
+  onEdit,
+  onEditItem,
+}: {
+  inventory: ShelfDayItem[];
+  onEdit: () => void;
+  onEditItem: (id: number) => void;
+}) {
+  const { t } = useI18n();
+  const { usual, notUsual } = splitShelfUsual(inventory);
+  const shortLabels = Object.fromEntries(
+    WEEKDAY_TOKENS.map((token) => [token, t(SHORT_DAY_KEYS[token])]),
+  ) as Record<WeekdayToken, string>;
+
+  return (
+    <div data-testid="shelf-supplement-view" className="space-y-3">
+      <p className="type-body text-fg-secondary" data-testid="shelf-supplement-caption">
+        {t("protocols.shelfSupplementCaption")}
+      </p>
+      {usual.length === 0 ? (
+        <div className="space-y-2">
+          <p className="type-body text-fg-secondary">{t("protocols.shelfDayEmpty")}</p>
+          <button
+            type="button"
+            onClick={onEdit}
+            className="inline-flex min-h-11 items-center text-sm font-medium text-growth-ink underline-offset-2 hover:underline"
+          >
+            {t("protocols.shelfViewEdit")}
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          <ul className="space-y-2">
+            {usual.map((item) => {
+              const when = usualWhenSlot(item);
+              const dayLabel = usualDayLabel(item, shortLabels);
+              return (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    data-testid={`shelf-supplement-row-${item.id}`}
+                    onClick={() => onEditItem(item.id)}
+                    className="flex min-h-11 w-full flex-wrap items-baseline gap-x-3 gap-y-1 rounded-xl border border-border bg-canvas px-3 py-2 text-left"
+                  >
+                    <span className="min-w-0 flex-1 text-sm font-medium text-fg">{item.name}</span>
+                    <span className="text-sm text-fg" data-testid={`shelf-supplement-when-${item.id}`}>
+                      {when ? t(WHEN_KEYS[when]) : t("usual.when.clear")}
+                    </span>
+                    <span className="text-sm text-fg" data-testid={`shelf-supplement-days-${item.id}`}>
+                      {dayLabel ?? t("usual.days.every")}
+                    </span>
+                    <span className="type-caption text-fg-secondary">{t("protocols.shelfViewEdit")}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          {notUsual.length > 0 ? (
+            <p className="type-caption text-fg-muted" data-testid="shelf-supplement-not-usual">
+              {t("protocols.shelfDayNotUsual", {
+                names: notUsual.map((item) => item.name).join(", "),
               })}
             </p>
           ) : null}

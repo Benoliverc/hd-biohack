@@ -33,16 +33,6 @@ import {
   type DayCompletions,
   type ShowUpStatus,
 } from "@/lib/protocolCompletions";
-import {
-  EVENING_CLOSE_START_HOUR,
-  eveningCloseItemId,
-  eveningCloseTickLabel,
-  eveningQuestionKey,
-  hourInZone,
-  isEveningCloseVisible,
-  normalizeHdType,
-  parseEveningCloseLabel,
-} from "@/lib/eveningSignatureClose";
 import { buildUpcomingRows, weekdayOf, type UpcomingChangeKind } from "@/lib/upcomingSky";
 import EarlierWeeksHistory from "@/components/EarlierWeeksHistory";
 import {
@@ -71,12 +61,7 @@ import {
 } from "@/lib/vsYesterdayDisplay";
 import { bridgeChannelSlug, skyCompletesParts, skyCompletesPick } from "@/lib/bridgedChannels";
 import { yourWayKeys } from "@/lib/todayYourWay";
-import {
-  eveningCloseTickAria,
-  eveningCloseTickPrompt,
-  moreSkyLabel,
-  typeCompassLabel,
-} from "@/lib/todayMorningBriefCopy";
+import { moreSkyLabel, typeCompassLabel } from "@/lib/todayMorningBriefCopy";
 
 type TFn = (key: MessageKey, vars?: Record<string, string | number>) => string;
 
@@ -118,7 +103,7 @@ type Props = {
   createdAt?: string | null;
   /** Natal Type of Me only (People never drive Today). */
   natalType?: string | null;
-  /** Natal Authority of Me only — Evening close / authority-aware copy. */
+  /** Natal Authority of Me only. Authority-aware copy. */
   natalAuthority?: string | null;
   /** Natal Strategy of Me only — visible on the default Today scan. */
   natalStrategy?: string | null;
@@ -401,42 +386,6 @@ export default function TodayIndication({
           })
           .catch(() => {
             /* offline — local cache keeps the note */
-          });
-        return next;
-      });
-    },
-    [userId, chartId, dayKey]
-  );
-
-  const persistEveningClose = useCallback(
-    () => {
-      if (!userId || !chartId) return;
-      const itemId = eveningCloseItemId();
-      const label = eveningCloseTickLabel();
-      setCompletions((prev) => {
-        const prevRow = prev[itemId];
-        const next = {
-          ...prev,
-          [itemId]: {
-            done: true,
-            label,
-            kind: "evening" as const,
-            note: prevRow?.note,
-          },
-        };
-        saveDayCompletions(userId, chartId, dayKey, next);
-        void api
-          .putProtocolCompletion(userId, {
-            chart_id: chartId,
-            day: dayKey,
-            item_id: itemId,
-            kind: "evening",
-            label,
-            done: true,
-            note: next[itemId]?.note ?? null,
-          })
-          .catch(() => {
-            /* offline — local cache keeps the close */
           });
         return next;
       });
@@ -1275,14 +1224,6 @@ export default function TodayIndication({
                           {memory.moveLabel}
                         </p>
                       ) : null}
-                      {memory.eveningNoted ? (
-                        <p
-                          className="mt-1 type-caption text-fg-secondary"
-                          data-testid="today-show-up-memory-evening"
-                        >
-                          {t("today.showUpMemory.eveningNoted")}
-                        </p>
-                      ) : null}
                       <button
                         type="button"
                         data-testid="today-show-up-memory-close"
@@ -1306,7 +1247,7 @@ export default function TodayIndication({
                   chartId={chartId}
                   timeZone={protocolsTz}
                   scope="today"
-                  includeEveningClose={Boolean(normalizeHdType(natalType))}
+                  includeEveningClose={false}
                   open={historyOpen}
                   regionId="today-earlier-weeks"
                 />
@@ -1435,92 +1376,6 @@ export default function TodayIndication({
           </Link>
         </p>
       ) : null}
-
-      {/* Evening Close — own block after the practice tools */}
-      {(() => {
-        const typeKey = normalizeHdType(natalType);
-        if (!typeKey || !userId || !chartId) return null;
-        const itemId = eveningCloseItemId();
-        const row = completions[itemId];
-        const alreadyDone = Boolean(row?.done);
-        const visible = isEveningCloseVisible({
-          timeZone: protocolsTz,
-          whenSlot: indication.when_slot,
-          alreadyDone,
-        });
-        if (!visible) return null;
-        const saved = parseEveningCloseLabel(row?.label);
-        const legacyQuestionKey = saved ? eveningQuestionKey(typeKey, natalAuthority) : null;
-        const canTap = Boolean(userId && chartId);
-        const note = row?.note || "";
-        const hour = hourInZone(protocolsTz);
-        const eveningPaper =
-          alreadyDone || (hour != null && hour >= EVENING_CLOSE_START_HOUR && moveDone);
-        return (
-          <div
-            className={`order-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-4 ${
-              eveningPaper ? "bg-elevated" : "bg-sunken"
-            }`}
-            data-testid="today-evening-close"
-            data-type={typeKey}
-            data-answer={saved?.answer || undefined}
-            data-legacy-question={legacyQuestionKey || undefined}
-          >
-            <p className="mb-1 type-chip uppercase tracking-wide text-fg-secondary">
-              {t("today.eveningClose.label")}
-            </p>
-            <div className="flex items-start gap-3">
-              {!alreadyDone ? (
-                <button
-                  type="button"
-                  disabled={!canTap}
-                  aria-pressed={false}
-                  aria-label={eveningCloseTickAria(locale)}
-                  data-testid="today-evening-close-tick"
-                  onClick={() => persistEveningClose()}
-                  className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-growth/40 border-border bg-elevated text-fg-muted hover:border-growth/50 ${!canTap ? "opacity-50" : ""}`}
-                >
-                  <Check className="h-5 w-5" aria-hidden />
-                </button>
-              ) : null}
-              <p className="text-sm text-fg" data-testid="today-evening-close-prompt">
-                {eveningCloseTickPrompt(locale)}
-              </p>
-            </div>
-            {alreadyDone ? (
-              <div className="mt-2" data-testid="today-evening-close-receipt">
-                <p className="text-xs text-fg-muted">{t("today.eveningClose.saved")}</p>
-                <label
-                  className="mt-2 block type-caption text-fg-secondary"
-                  htmlFor={`today-evening-note-${itemId}`}
-                >
-                  {t("today.eveningClose.noteLabel")}
-                </label>
-                <input
-                  id={`today-evening-note-${itemId}`}
-                  type="text"
-                  maxLength={120}
-                  defaultValue={note}
-                  placeholder={t("today.eveningClose.notePlaceholder")}
-                  disabled={!canTap}
-                  className="mt-0.5 w-full rounded-lg border border-border bg-elevated px-2.5 py-1.5 text-xs text-fg placeholder:text-fg-muted disabled:opacity-50"
-                  data-testid="today-evening-close-note"
-                  onBlur={(e) => {
-                    if (e.target.value.trim() !== (note || "").trim()) {
-                      persistNote(itemId, e.target.value);
-                    }
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      (e.target as HTMLInputElement).blur();
-                    }
-                  }}
-                />
-              </div>
-            ) : null}
-          </div>
-        );
-      })()}
 
       {!(indication.kit_item && !indication.kit_placeholder) && !indication.kit_usual_applies ? (
         <div className="order-7" data-testid="today-empty-kit-slot">

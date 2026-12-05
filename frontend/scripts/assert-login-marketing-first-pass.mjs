@@ -341,6 +341,8 @@ const EN_NL_ONLY_VS_EARTH = [
 // Shelf weekday schedule. EN/NL only. de/es/fr catalogs stay frozen.
 const EN_NL_ONLY_SHELF_DAYS = [
   "protocols.shelfViewWeek",
+  "protocols.shelfViewSupplement",
+  "protocols.shelfSupplementCaption",
   "protocols.shelfWeekCaption",
   "usual.days.label",
   "usual.days.every",

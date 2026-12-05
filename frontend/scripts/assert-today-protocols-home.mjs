@@ -114,11 +114,12 @@ assert.ok(
 const heroStart = todayInd.indexOf('data-testid="main-action"');
 const statusAt = todayInd.indexOf('data-testid="main-action-status"');
 const handoffAtHero = todayInd.indexOf('data-testid="open-protocols-secondary"');
-const eveningAt = todayInd.indexOf("Evening Close");
+const emptyKitAt = todayInd.indexOf('data-testid="today-empty-kit-slot"');
 assert.ok(heroStart >= 0 && statusAt > heroStart, "Move hero includes the Energy / Space aside");
+assert.doesNotMatch(todayInd, /Evening Close|today-evening-close/);
 assert.ok(
-  handoffAtHero > statusAt && eveningAt > handoffAtHero,
-  "handoff sits after the Energy / Space aside and before Evening Close — not inside the growth-ringed Move hero",
+  handoffAtHero > statusAt && emptyKitAt > handoffAtHero,
+  "handoff sits after the Energy / Space aside and before the empty kit slot, outside the Move hero",
 );
 const hero = todayInd.slice(heroStart, statusAt);
 assert.ok(!hero.includes("open-protocols-secondary"), "handoff is not inside the Move hero before the aside");

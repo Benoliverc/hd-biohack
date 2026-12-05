@@ -352,7 +352,7 @@ assert.doesNotMatch(todayInd, /streakCount|streak-count|numeric streak/i);
 assert.match(todayInd, /data-testid=\{`today-show-up-open-\$\{d\.day\}`\}/);
 assert.match(todayInd, /data-testid="today-show-up-memory"/);
 assert.match(todayInd, /data-testid="today-show-up-memory-move"/);
-assert.match(todayInd, /data-testid="today-show-up-memory-evening"/);
+assert.doesNotMatch(todayInd, /data-testid="today-show-up-memory-evening"/);
 assert.match(todayInd, /data-testid="today-show-up-memory-close"/);
 // Day cells and openers stay 44px tall at every width.
 // Minimum width stays 44px from sm up. Below sm the week row shares width,
@@ -390,7 +390,8 @@ assert.equal(
 assert.match(todayInd, /aria-expanded=\{expanded\}/);
 assert.match(todayInd, /aria-controls="today-show-up-memory"/);
 assert.match(todayInd, /literacy\.chrome\.close/);
-assert.match(todayInd, /today\.showUpMemory\.eveningNoted/);
+assert.doesNotMatch(todayInd, /today\.showUpMemory\.eveningNoted/);
+assert.doesNotMatch(todayInd, /today-show-up-memory-evening/);
 // Today / future are not disclosure openers — open buttons only on past days
 assert.match(todayInd, /isPastShowUpDay/);
 assert.match(todayInd, /day < dayKey/);

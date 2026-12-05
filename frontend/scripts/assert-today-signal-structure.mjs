@@ -643,7 +643,6 @@ const order = [
   'data-testid="today-upcoming-toggle"',
   'data-testid="vs-yesterday"',
   'data-testid="today-show-up"',
-  'data-testid="today-evening-close"',
   'data-testid="hd-fact-of-the-day"',
   'data-testid="hd-fact-text"',
   'data-testid="indication-disclaimer"',
@@ -654,6 +653,7 @@ for (const id of order) {
   assert.ok(at > cursor, `${id} stays in order`);
   cursor = at;
 }
+assert.equal(todayInd.includes('data-testid="today-evening-close"'), false);
 const comingAt = todayInd.indexOf('data-testid="today-coming-up"');
 const tomorrowAt = todayInd.indexOf('data-testid="sky-story-tomorrow"');
 assert.equal(

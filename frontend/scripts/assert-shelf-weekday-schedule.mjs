@@ -12,8 +12,10 @@ import {
   customUsualDays,
   groupShelfByWhen,
   groupShelfForWeekday,
+  splitShelfUsual,
   toggleUsualDay,
   usualDayLabel,
+  usualWhenSlot,
 } from "../src/components/protocols/shelfDay.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -60,6 +62,18 @@ assert.match(dayView, /data-testid=\{`shelf-chip-days-\$\{item\.id\}`\}/);
 assert.match(dayView, /protocols\.shelfDaySlotEmpty/);
 assert.match(dayView, /text-fg-muted/);
 assert.match(dayView, /data-testid="shelf-week-view"/);
+assert.match(dayView, /data-testid="shelf-supplement-view"/);
+assert.match(dayView, /data-testid="shelf-supplement-caption"/);
+assert.match(dayView, /shelf-supplement-row-/);
+assert.match(dayView, /shelf-supplement-when-/);
+assert.match(dayView, /shelf-supplement-days-/);
+assert.match(dayView, /protocols\.shelfSupplementCaption/);
+assert.match(dayView, /usual\.days\.every/);
+assert.match(dayView, /usual\.when\.clear/);
+assert.match(dayView, /splitShelfUsual/);
+assert.match(dayView, /usualWhenSlot/);
+assert.match(dayView, /onEditItem\(item\.id\)/);
+assert.doesNotMatch(dayView, /onClick=\{\(\) => void patchUsual/);
 assert.match(dayView, /protocols\.shelfWeekCaption/);
 for (const token of WEEKDAY_TOKENS) {
   assert.match(dayView, new RegExp(`shelf-week-day-\\$\\{token\\}`));
@@ -84,7 +98,15 @@ assert.match(biohack, /data-testid="shelf-view-week"/);
 assert.match(biohack, /protocols\.shelfViewWeek/);
 assert.match(biohack, /aria-pressed=\{shelfView === "day"\}/);
 assert.match(biohack, /aria-pressed=\{shelfView === "week"\}/);
+assert.match(biohack, /aria-pressed=\{shelfView === "supplement"\}/);
 assert.match(biohack, /aria-pressed=\{shelfView === "edit"\}/);
+assert.match(biohack, /data-testid="shelf-view-supplement"/);
+assert.match(biohack, /protocols\.shelfViewSupplement/);
+assert.match(biohack, /<ShelfSupplementView/);
+assert.match(biohack, /onEditItem=\{editShelfItem\}/);
+assert.match(biohack, /setFocusInvId\(id\)/);
+assert.match(biohack, /setShelfView\(!deep && list\.length > 0 && hasUsual \? "day" : "edit"\)/);
+assert.doesNotMatch(biohack, /hasUsual \? "supplement"/);
 assert.match(biohack, /min-h-11 flex-1/);
 assert.match(biohack, /<ShelfWeekView/);
 assert.match(biohack, /usual-days-\$\{it\.id\}/);
@@ -99,6 +121,10 @@ assert.equal(valueOf(en, "protocols.shelfDayCaption"), "What you take on your us
 assert.equal(valueOf(nl, "protocols.shelfDayCaption"), "Wat je op je usual dagen neemt, per moment van de dag.");
 assert.equal(valueOf(en, "protocols.shelfViewWeek"), "By day of week");
 assert.equal(valueOf(nl, "protocols.shelfViewWeek"), "Per dag van de week");
+assert.equal(valueOf(en, "protocols.shelfViewSupplement"), "By supplement");
+assert.equal(valueOf(nl, "protocols.shelfViewSupplement"), "Per supplement");
+assert.equal(valueOf(en, "protocols.shelfSupplementCaption"), "Each item on Shelf, and when you take it.");
+assert.equal(valueOf(nl, "protocols.shelfSupplementCaption"), "Elk item op Shelf, en wanneer je het neemt.");
 assert.equal(valueOf(en, "protocols.shelfWeekCaption"), "What you take on each day of the week.");
 assert.equal(valueOf(nl, "protocols.shelfWeekCaption"), "Wat je op elke dag van de week neemt.");
 assert.equal(valueOf(en, "usual.days.hint"), "No days picked means every day.");
@@ -121,6 +147,8 @@ WEEKDAY_TOKENS.forEach((token, index) => {
 for (const src of [en, nl]) {
   const fresh = [
     "protocols.shelfViewWeek",
+    "protocols.shelfViewSupplement",
+    "protocols.shelfSupplementCaption",
     "protocols.shelfWeekCaption",
     "protocols.shelfDayCaption",
     "usual.days.hint",
@@ -131,7 +159,13 @@ for (const src of [en, nl]) {
   assert.doesNotMatch(fresh, /\u2014|\u2013/);
 }
 assert.doesNotMatch(valueOf(nl, "protocols.shelfWeekCaption"), /\bu\b|\buw\b/);
+assert.doesNotMatch(valueOf(nl, "protocols.shelfSupplementCaption"), /\bu\b|\buw\b/);
 assert.doesNotMatch(valueOf(nl, "usual.days.hint"), /\bu\b|\buw\b/);
+for (const loc of ["de", "es", "fr"]) {
+  const src = read(`src/lib/i18n/messages/${loc}.ts`);
+  assert.doesNotMatch(src, /protocols\.shelfViewSupplement/);
+  assert.doesNotMatch(src, /protocols\.shelfSupplementCaption/);
+}
 
 const labels = {
   mon: "Mon",
@@ -187,6 +221,17 @@ assert.deepEqual(wednesday.evening.map((item) => item.name), ["Northglass tonic"
 assert.deepEqual(wednesday.unset.map((item) => item.name), ["Quiet moss"]);
 const monday = groupShelfForWeekday([lumen, north, moss, paper], "mon");
 assert.deepEqual(monday.unset.map((item) => item.name), ["Quiet moss"]);
+
+const supplement = splitShelfUsual([lumen, north, moss, paper]);
+assert.deepEqual(supplement.usual.map((item) => item.name), ["Lumen braid", "Northglass tonic", "Quiet moss"]);
+assert.deepEqual(supplement.notUsual.map((item) => item.name), ["Paper mint"]);
+assert.equal(usualWhenSlot(lumen), "morning");
+assert.equal(usualDayLabel(lumen, labels), "Tue, Thu");
+assert.equal(usualWhenSlot(north), "evening");
+assert.equal(usualDayLabel(north, labels), null);
+assert.equal(usualWhenSlot(moss), null);
+assert.equal(usualDayLabel(moss, labels), null);
+assert.equal(usualDayLabel({ usual_days: [...WEEKDAY_TOKENS] }, labels), null);
 
 assert.match(api, /usual_days\?: UsualDayToken\[\] \| null/);
 assert.match(models, /usual_days: Mapped\[list \| None\]/);
