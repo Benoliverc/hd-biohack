@@ -39,9 +39,9 @@ import {
   useI18n,
   localizeEnergyLabel,
   localizeSpaceLabel,
-  weatherMeaningLine,
   type MessageKey,
 } from "@/lib/i18n";
+import { energySpaceAsideLine } from "@/lib/energySpaceRotation";
 import {
   alsoTodayLines,
   changeLineLead,
@@ -126,6 +126,10 @@ type Props = {
   bridgedChannels?: BridgedChannel[];
   /** Account 07:00 novelty day. Used to prefer a channel that completes today. */
   noveltyDay?: string | null;
+  /** Natal defined centers from the You chart already loaded on Today. */
+  definedCenters?: string[] | null;
+  /** Overlay centers defined by today's sky, already on GET /transits/today. */
+  newlyDefinedCenters?: string[] | null;
   /** Opens Sky details and scrolls to a section (page owns the disclosure). */
   onOpenSkyDetails?: (targetId: string) => void;
   /** Block 4 More sky drawer. The page opens it for How to read sky anchors. */
@@ -162,6 +166,8 @@ export default function TodayIndication({
   literacyCoach,
   bridgedChannels = [],
   noveltyDay = null,
+  definedCenters = [],
+  newlyDefinedCenters = [],
   onOpenSkyDetails,
   skyFoldOpen,
   onSkyFoldOpenChange,
@@ -455,7 +461,6 @@ export default function TodayIndication({
   const energyLabel = localizeEnergyLabel(t, energy, indication.energy_label);
   const spaceLabel = localizeSpaceLabel(t, space, indication.preferred_space_label);
   const energySpaceHighlight = indication.energy_space_slot !== "quiet";
-  const weatherMeaning = weatherMeaningLine(t, energy, space, natalType);
   const moveText = localizeMove(indication, t);
   const whyText = localizeWhy(indication, t);
   // When the Space action is already the Move headline, Why this keeps only the rationale.
@@ -503,6 +508,26 @@ export default function TodayIndication({
     bridgedChannels,
     noveltyDay,
     completesLeadGate: skyPick?.lead.transit_gates?.[0] ?? null,
+  });
+  const visibleSkyLines = [skyParts?.line, ...alsoLines].filter(
+    (line): line is string => typeof line === "string" && line.trim().length > 0
+  );
+  const asideMeaning = energySpaceAsideLine({
+    t,
+    energy,
+    space,
+    energyLabel: indication.energy_label,
+    spaceLabel: indication.preferred_space_label,
+    natalType,
+    hasNatal: indication.has_natal,
+    noveltyDay,
+    chipsShown: Boolean(energySpaceHighlight || (hasEnergySpaceValues && skyWeatherChanged)),
+    definedCenters,
+    newlyDefinedCenters,
+    bridgedChannels,
+    driverParts: indication.driver_parts,
+    moveHeadline: moveText,
+    visibleSkyLines,
   });
   const yourWay = yourWayKeys(natalType, natalAuthority);
 
@@ -603,7 +628,9 @@ export default function TodayIndication({
                     aria-label={
                       showEnergySpace
                         ? `${t("today.energy")} · ${t("today.space")}`
-                        : t("today.weatherSame")
+                        : asideMeaning.kind === "same"
+                          ? t("today.weatherSame")
+                          : asideMeaning.text
                     }
                   >
                     {energySpaceHighlight || (hasEnergySpaceValues && skyWeatherChanged) ? (
@@ -622,16 +649,25 @@ export default function TodayIndication({
                           className="col-span-2 row-start-4 w-full text-sm font-normal text-fg"
                           data-testid="main-action-weather-meaning"
                         >
-                          {weatherMeaning}
+                          {asideMeaning.text}
                         </p>
                       </>
                     ) : showSameWeather ? (
+                      asideMeaning.kind === "same" ? (
                       <p
                         className="col-span-2 row-start-4 w-full text-sm font-normal text-fg"
                         data-testid="main-action-weather-same"
                       >
                         {t("today.weatherSame")}
                       </p>
+                      ) : (
+                      <p
+                        className="col-span-2 row-start-4 w-full text-sm font-normal text-fg"
+                        data-testid="main-action-weather-meaning"
+                      >
+                        {asideMeaning.text}
+                      </p>
+                      )
                     ) : null}
                   </aside>
                   ) : null}

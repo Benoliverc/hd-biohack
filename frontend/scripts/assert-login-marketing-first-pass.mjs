@@ -366,13 +366,23 @@ const EN_NL_ONLY_SHELF_DAYS = [
 const EN_NL_ONLY_FIRST_CHART_DRAWING = [
   "chart.firstRun.writing",
 ];
+// Energy and Space rotation contrasts. EN/NL only. de/es/fr catalogs stay frozen.
+const EN_NL_ONLY_ENERGY_SPACE_ROTATION = [
+  "today.weatherAlt",
+  "today.weatherContrast.tempCenter",
+  "today.weatherContrast.centerLit",
+  "today.weatherContrast.hangingCompleted",
+  "today.weatherContrast.typeQuietSky",
+  "today.weatherContrast.typeDefaultSpace",
+  "today.weatherContrast.mildOverlay",
+];
 const enKeys = new Set(keysOf(en));
 for (const id of ["de", "es", "fr", "nl"]) {
   const keys = new Set(keysOf(catalogs[id]));
   for (const need of ["login.productStillCaption", "login.productStillAlt"]) {
     assert.ok(keys.has(need), `${id} has ${need}`);
   }
-  const allowed = id === "nl" ? [] : [...EN_NL_ONLY_ARIA, ...EN_NL_ONLY_DEEP_DIVE, ...EN_NL_ONLY_CHART_OTHER, ...EN_NL_ONLY_CHART_UPDATES, ...EN_NL_ONLY_VS_EARTH, ...EN_NL_ONLY_SHELF_DAYS, ...EN_NL_ONLY_LOVE_GUIDANCE, ...EN_NL_ONLY_FIRST_CHART_DRAWING];
+  const allowed = id === "nl" ? [] : [...EN_NL_ONLY_ARIA, ...EN_NL_ONLY_DEEP_DIVE, ...EN_NL_ONLY_CHART_OTHER, ...EN_NL_ONLY_CHART_UPDATES, ...EN_NL_ONLY_VS_EARTH, ...EN_NL_ONLY_SHELF_DAYS, ...EN_NL_ONLY_ENERGY_SPACE_ROTATION, ...EN_NL_ONLY_LOVE_GUIDANCE, ...EN_NL_ONLY_FIRST_CHART_DRAWING];
   const missing = [...enKeys].filter((k) => !keys.has(k) && !allowed.includes(k));
   const extra = [...keys].filter((k) => !enKeys.has(k));
   const notOmitted = allowed.filter((k) => keys.has(k));

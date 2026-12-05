@@ -119,7 +119,13 @@ assert.match(localize, /TYPE_WEATHER_STANCE/);
 assert.match(en, /today\.weatherStance\.charged\.manifestor/);
 assert.match(en, /today\.weatherStance\.hyper\.reflector/);
 assert.match(en, /today\.weatherStance\.charged\.projector/);
-assert.match(todayInd, /weatherMeaningLine\(t, energy, space, natalType\)/);
+assert.match(
+  read("src/lib/energySpaceRotation.ts"),
+  /weatherMeaningLine\(t, energy, space, natalType\)/,
+  "even-lane composer stays weatherMeaningLine"
+);
+assert.match(todayInd, /energySpaceAsideLine\(/, "TodayIndication asks the rotation picker");
+assert.match(todayInd, /data-testid="main-action-weather-meaning"/, "weather meaning testid stays");
 assert.match(localize, /Manifestor:[\s\S]*charged\.manifestor/);
 assert.match(localize, /Reflector:[\s\S]*hyper\.reflector/);
 assert.match(localize, /Projector:[\s\S]*hyper\.projector/);

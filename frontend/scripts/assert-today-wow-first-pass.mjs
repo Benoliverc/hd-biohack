@@ -109,6 +109,13 @@ assert.doesNotMatch(
 assert.match(todayInd, /data-testid="main-action-status"/);
 assert.match(todayInd, /energy_space_slot/, "highlight/quiet slot still in TodayIndication");
 assert.match(todayInd, /weatherSame|weatherStance|weatherMeaning/, "weather meaning stays in TodayIndication");
+assert.match(todayInd, /data-testid="main-action-weather-meaning"/, "weather meaning testid stays");
+assert.match(todayInd, /energySpaceAsideLine\(/, "TodayIndication asks the rotation picker");
+assert.match(
+  read("src/lib/energySpaceRotation.ts"),
+  /weatherMeaningLine\(t, energy, space, natalType\)/,
+  "even-lane composer stays weatherMeaningLine"
+);
 assert.doesNotMatch(transits, /main-action-status/, "Energy/Space aside is not moved into Sky details");
 assert.doesNotMatch(transits, /energy_space_slot/, "energy_space_slot is not consulted on the transits page");
 
