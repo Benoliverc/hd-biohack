@@ -1,0 +1,26 @@
+{
+  "digestion": [
+    "Appetite",
+    "Taste",
+    "Thirst",
+    "Touch",
+    "Sound",
+    "Light"
+  ],
+  "perspective": [
+    "Personal",
+    "Possibility",
+    "Power",
+    "Wanting",
+    "Probability",
+    "Communion"
+  ],
+  "motivation": [
+    "Fear",
+    "Hope",
+    "Desire",
+    "Need",
+    "Guilt",
+    "Innocence"
+  ]
+}

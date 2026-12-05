@@ -243,7 +243,11 @@ for (const id of coreIds) {
   assert.ok(at > prev, `check 3: Core order keeps ${id}`);
   prev = at;
 }
-assert.equal((core.match(/<Accordion/g) || []).length, 5, "check 3: no new Core row");
+assert.equal((core.match(/<Accordion/g) || []).length, 6, "check 3: Incarnation Cross is the only Core row after Definition");
+assert.ok(
+  core.indexOf('id="deep-dive-incarnation-cross"') > core.lastIndexOf('id="deep-dive-definition"'),
+  "check 3: Incarnation Cross follows Definition",
+);
 assert.match(core, /<h3 className="font-semibold">\{heading\}<\/h3>/, "check 3: Type heading typography stays");
 
 for (const locale of ["en", "nl"]) {
