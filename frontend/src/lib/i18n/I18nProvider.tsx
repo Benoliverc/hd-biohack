@@ -8,7 +8,7 @@ import React, {
   useMemo,
   useState,
 } from "react";
-import { catalogs, type MessageKey } from "./messages";
+import { messages as en, type MessageKey } from "./messages/en";
 import {
   DEFAULT_LOCALE,
   LOCALE_NATIVE_LABELS,
@@ -20,6 +20,7 @@ import {
 const STORAGE_KEY = "hd-biohack:preferred-locale";
 
 type Vars = Record<string, string | number>;
+type Catalog = Record<MessageKey, string>;
 
 type I18nValue = {
   locale: Locale;
@@ -30,6 +31,39 @@ type I18nValue = {
 };
 
 const Ctx = createContext<I18nValue | null>(null);
+
+const tables: { en: Catalog; nl?: Catalog } = {
+  en: en as unknown as Catalog,
+};
+
+let nlCatalogPromise: Promise<void> | null = null;
+
+function installAssertCatalogs() {
+  // tsx asserts call translate("nl") as soon as this module loads.
+  // The require stays inside this branch so Next can drop it. The browser
+  // loads Dutch with import() below.
+  if (process.env.NODE_ENV !== "production" && process.env.NODE_ENV !== "development") {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    tables.nl = require("./messages/nl").messages as Catalog;
+  }
+}
+
+installAssertCatalogs();
+
+function ensureLocaleCatalog(locale: Locale): Promise<void> {
+  if (locale !== "nl" || tables.nl) return Promise.resolve();
+  if (!nlCatalogPromise) {
+    nlCatalogPromise = import(/* webpackMode: "lazy" */ "./messages/nl")
+      .then((mod) => {
+        tables.nl = mod.messages as unknown as Catalog;
+      })
+      .catch((err) => {
+        nlCatalogPromise = null;
+        throw err;
+      });
+  }
+  return nlCatalogPromise;
+}
 
 function format(template: string, vars?: Vars): string {
   if (!vars) return template;
@@ -44,8 +78,8 @@ export function translate(
   key: MessageKey,
   vars?: Vars
 ): string {
-  const table = catalogs[locale] || catalogs.en;
-  const raw = table[key] ?? catalogs.en[key] ?? String(key);
+  const table = (locale === "nl" ? tables.nl : undefined) || tables.en;
+  const raw = table[key] ?? tables.en[key] ?? String(key);
   return format(raw, vars);
 }
 
@@ -68,25 +102,48 @@ function writeStoredLocale(locale: Locale) {
   }
 }
 
+function localeFromAccountOrStorage(accountLocale?: string | null): Locale {
+  if (accountLocale != null && String(accountLocale).trim() !== "") {
+    return resolveLocale(accountLocale);
+  }
+  return readStoredLocale() || DEFAULT_LOCALE;
+}
+
+if (typeof window !== "undefined") {
+  try {
+    if (resolveLocale(localStorage.getItem(STORAGE_KEY)) === "nl") {
+      void ensureLocaleCatalog("nl");
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
 export function I18nProvider({
   children,
   accountLocale,
 }: {
   children: React.ReactNode;
-  /** From session user.preferred_locale — null/undefined → stored or en */
+  /** From session user.preferred_locale. Null or empty uses stored locale or en. */
   accountLocale?: string | null;
 }) {
   const [locale, setLocaleState] = useState<Locale>(DEFAULT_LOCALE);
 
   // Hydrate from account → localStorage → en once we know account preference.
+  // Dutch strings wait until that catalog has loaded.
   useEffect(() => {
-    if (accountLocale != null && String(accountLocale).trim() !== "") {
-      setLocaleState(resolveLocale(accountLocale));
-      return;
-    }
-    const stored = readStoredLocale();
-    if (stored) setLocaleState(stored);
-    else setLocaleState(DEFAULT_LOCALE);
+    let cancelled = false;
+    const next = localeFromAccountOrStorage(accountLocale);
+    void ensureLocaleCatalog(next)
+      .then(() => {
+        if (!cancelled) setLocaleState(next);
+      })
+      .catch(() => {
+        /* keep English if the Dutch catalog cannot load */
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [accountLocale]);
 
   useEffect(() => {
@@ -94,16 +151,18 @@ export function I18nProvider({
   }, [locale]);
 
   const setLocale = useCallback((next: Locale) => {
-    setLocaleState(next);
-    writeStoredLocale(next);
+    void ensureLocaleCatalog(next)
+      .then(() => {
+        setLocaleState(next);
+        writeStoredLocale(next);
+      })
+      .catch(() => {
+        /* keep the current locale if the catalog cannot load */
+      });
   }, []);
 
   const t = useCallback(
-    (key: MessageKey, vars?: Vars) => {
-      const table = catalogs[locale] || catalogs.en;
-      const raw = table[key] ?? catalogs.en[key] ?? String(key);
-      return format(raw, vars);
-    },
+    (key: MessageKey, vars?: Vars) => translate(locale, key, vars),
     [locale]
   );
 

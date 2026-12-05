@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { api, SavedChartRow, type TransitOverlay } from "@/lib/api";
@@ -9,10 +10,9 @@ import { useI18n, type MessageKey } from "@/lib/i18n";
 import { useApp } from "@/lib/store";
 import { CityPicker } from "@/components/CityPicker";
 import { FirstRunChartForm, type FirstRunBirth } from "@/components/FirstRunChartForm";
-import { FirstChartDrawing } from "@/components/FirstChartDrawing";
+import type { DeepDiveDomain } from "@/components/ChartDeepDive";
 import { SnapshotProfileBody } from "@/components/SnapshotProfileBody";
 import { profilePresentation } from "@/lib/profilePresentation";
-import { ChartDeepDive, type DeepDiveDomain } from "@/components/ChartDeepDive";
 import { ChartBodygraph } from "@/components/ChartBodygraph";
 import "./chart-field-notes.css";
 import { ChartTypeBox } from "@/components/ChartTypeBox";
@@ -53,6 +53,16 @@ import { useHdCopy } from "@/lib/essays/resolveHdCopy";
 import { youChipLabel } from "@/lib/youChipLabel";
 import { chartVoiceName } from "@/lib/chartVoice";
 import { writeChartTypeOpenIfNull } from "@/lib/chartTypeOpen";
+
+const FirstChartDrawing = dynamic(
+  () => import("@/components/FirstChartDrawing").then((m) => m.FirstChartDrawing),
+  { ssr: false },
+);
+
+const ChartDeepDive = dynamic(
+  () => import("@/components/ChartDeepDive").then((m) => m.ChartDeepDive),
+  { ssr: false },
+);
 
 type Chart = Record<string, unknown>;
 type BusyMode = "preview" | "save" | null;
@@ -1212,6 +1222,8 @@ function ProfilePage() {
         return;
       }
       // Valid first-run You save: ink the chart, then reveal. Session state only.
+      // The four second hold stays inside FirstChartDrawing. This only starts its chunk.
+      void import("@/components/FirstChartDrawing");
       setFirstChartDrawing(true);
       const activeUser = user ?? (await ensureUser());
       if (!activeUser?.id) {

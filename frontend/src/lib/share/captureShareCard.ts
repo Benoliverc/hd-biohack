@@ -1,12 +1,27 @@
-import { createElement } from "react";
-import {
-  ShareBaselineCard,
-  type ShareBaselineCardProps,
-} from "@/components/share/ShareBaselineCard";
+import { createElement, type ComponentType } from "react";
+import type { ShareBaselineCardProps } from "@/components/share/ShareBaselineCard";
 import { I18nLocaleRoot, readDocumentLocale, type Locale } from "@/lib/i18n";
 import { SHARE_SIZES, type ShareAspect } from "./palette";
-import { rasterizeOffscreenCard } from "./rasterizeCard";
 import { shareCardImage } from "./shareCardImage";
+
+type ShareCardComponent = ComponentType<ShareBaselineCardProps>;
+
+let loadedShareCard: ShareCardComponent | null = null;
+
+function shareCardComponent(): ShareCardComponent {
+  if (loadedShareCard) return loadedShareCard;
+  // tsx share asserts render the card synchronously. Next client builds set
+  // NODE_ENV and drop this require; the share click loads the card instead.
+  if (process.env.NODE_ENV !== "production" && process.env.NODE_ENV !== "development") {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const mod = require("../../components/share/ShareBaselineCard") as {
+      ShareBaselineCard: ShareCardComponent;
+    };
+    loadedShareCard = mod.ShareBaselineCard;
+    return loadedShareCard;
+  }
+  throw new Error("Share card is not loaded");
+}
 
 /** Local yyyyMMddHHmmss so each export filename is unique. */
 export function exportStamp(now = new Date()): string {
@@ -18,6 +33,7 @@ export function buildShareCardElement(
   props: ShareBaselineCardProps,
   locale: Locale = readDocumentLocale(),
 ) {
+  const ShareBaselineCard = shareCardComponent();
   return createElement(
     I18nLocaleRoot,
     { locale },
@@ -29,10 +45,17 @@ export async function captureAndShareBaseline(
   props: ShareBaselineCardProps,
   opts?: { title?: string; filenameStem?: string }
 ): Promise<"shared" | "downloaded" | "clipboard"> {
+  const cardPromise = loadedShareCard
+    ? Promise.resolve(null)
+    : import("@/components/share/ShareBaselineCard");
+  const rasterPromise = import("./rasterizeCard");
+  const [cardMod, rasterMod] = await Promise.all([cardPromise, rasterPromise]);
+  if (cardMod) loadedShareCard = cardMod.ShareBaselineCard;
+
   const aspect: ShareAspect = props.aspect;
   const size = SHARE_SIZES[aspect];
   const element = buildShareCardElement(props);
-  const blob = await rasterizeOffscreenCard(element, size);
+  const blob = await rasterMod.rasterizeOffscreenCard(element, size);
 
   const stem =
     opts?.filenameStem ||
