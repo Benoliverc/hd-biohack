@@ -24,6 +24,8 @@ import {
   joiningGateDeepDiveCopy,
   type JoiningGateSpec,
 } from "@/lib/essays/joiningGateDeepDive";
+import { incarnationCrossLiteracy } from "@/lib/chartLiteracyCopy";
+import { crossGateLabel, readIncarnationCross } from "@/lib/incarnationCross";
 import { profilePresentation } from "@/lib/profilePresentation";
 import { displayCenter, type CenterKey } from "@/lib/hdCopy";
 import { useHdCopy } from "@/lib/essays/resolveHdCopy";
@@ -457,6 +459,7 @@ export function ChartDeepDive({
   const authority = String(chart.authority || "");
   const profile = String(chart.profile || "");
   const definition = String(chart.definition || "");
+  const incarnationCross = readIncarnationCross(chart);
   const activated = Array.from(
     new Set([
       ...finiteGates((chart.activated_gates as number[]) || []),
@@ -631,6 +634,27 @@ export function ChartDeepDive({
                 }
               />
             </Accordion>
+            {incarnationCross ? (
+              <Accordion
+                title="Incarnation Cross"
+                subtitle={`${incarnationCross.name} · ${incarnationCross.shorthand}`}
+                testId="deep-dive-incarnation-cross"
+                id="deep-dive-incarnation-cross"
+                open={coreOpen === "deep-dive-incarnation-cross"}
+                onOpenChange={(next) => setCoreOpen(next ? "deep-dive-incarnation-cross" : null)}
+              >
+                <p data-testid="deep-dive-incarnation-cross-angle">Angle: {incarnationCross.angle}</p>
+                <p className="mt-1" data-testid="deep-dive-incarnation-cross-gates">
+                  Personality Sun {crossGateLabel(incarnationCross.personality_sun)}, Personality Earth{" "}
+                  {crossGateLabel(incarnationCross.personality_earth)}, Design Sun{" "}
+                  {crossGateLabel(incarnationCross.design_sun)}, Design Earth{" "}
+                  {crossGateLabel(incarnationCross.design_earth)}
+                </p>
+                <p className="mt-2" data-testid="deep-dive-incarnation-cross-copy">
+                  {incarnationCrossLiteracy(incarnationCross.angle, locale, personName)}
+                </p>
+              </Accordion>
+            ) : null}
           </div>
         )}
 
