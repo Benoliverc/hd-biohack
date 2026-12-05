@@ -4,7 +4,8 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { api, SavedChartRow } from "@/lib/api";
+import { api, SavedChartRow, type TransitOverlay } from "@/lib/api";
+import type { TodaySkyStatus } from "@/lib/chartTodaySky";
 import { useI18n, type MessageKey } from "@/lib/i18n";
 import { useApp } from "@/lib/store";
 import { CityPicker } from "@/components/CityPicker";
@@ -407,6 +408,21 @@ function ProfilePage() {
   const [savedPeople, setSavedPeople] = useState<SavedChartRow[]>([]);
   /** Local selection used for upsert — independent of store race/clear. */
   const [editingChartId, setEditingChartId] = useState<number | null>(null);
+  const [todaySkyOverlay, setTodaySkyOverlay] = useState<TransitOverlay | null>(null);
+  const [todaySkyStatus, setTodaySkyStatus] = useState<TodaySkyStatus>("unavailable");
+  const todaySkyChartId =
+    viewMode === "saved" && editingChartId != null ? editingChartId : null;
+  const [seenSkyChartId, setSeenSkyChartId] = useState<number | null>(todaySkyChartId);
+  let skyOverlayForChart = todaySkyOverlay;
+  let skyStatusForChart = todaySkyStatus;
+  if (seenSkyChartId !== todaySkyChartId) {
+    const nextStatus: TodaySkyStatus = todaySkyChartId == null ? "unavailable" : "loading";
+    setSeenSkyChartId(todaySkyChartId);
+    setTodaySkyOverlay(null);
+    setTodaySkyStatus(nextStatus);
+    skyOverlayForChart = null;
+    skyStatusForChart = nextStatus;
+  }
   const [friendName, setFriendName] = useState("");
   const [saveAs, setSaveAs] = useState<SaveAs>("self");
   /** People charts only: person | partner relationship label. */
@@ -2063,6 +2079,34 @@ function ProfilePage() {
     };
   }, [firstChartDrawing, firstRunYouReveal]);
 
+  // Today's sky reuses GET /transits/today. Pass natal_chart_id only.
+  // user_id is omitted so this read does not seed offered Move, fact, or kit rows.
+  useEffect(() => {
+    if (todaySkyChartId == null) {
+      setTodaySkyOverlay(null);
+      setTodaySkyStatus("unavailable");
+      return;
+    }
+    let cancelled = false;
+    setTodaySkyOverlay(null);
+    setTodaySkyStatus("loading");
+    api
+      .transitsToday(todaySkyChartId)
+      .then((res) => {
+        if (cancelled) return;
+        setTodaySkyOverlay(res.overlay);
+        setTodaySkyStatus("ready");
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setTodaySkyOverlay(null);
+        setTodaySkyStatus("error");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [todaySkyChartId]);
+
   if (showFirstRunWait) {
     return (
       <div
@@ -2333,6 +2377,9 @@ function ProfilePage() {
                   }
                   jumpToSection("deep-dive-definition");
                 }}
+                todaySky={skyOverlayForChart}
+                todaySkyStatus={skyStatusForChart}
+                todaySkyChartKey={chartNavKey}
               />
             </div>
 
