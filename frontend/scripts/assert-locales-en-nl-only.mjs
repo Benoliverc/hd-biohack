@@ -161,6 +161,14 @@ const allowedBackend = new Set([
   "backend/app/database.py",
   "backend/app/biohack/usual_days.py",
   "backend/tests/test_usual_days.py",
+  // Incarnation Cross and Variables: chart payload plus the name tables.
+  "backend/app/hd/chart.py",
+  "backend/app/hd/incarnation_cross.py",
+  "backend/app/hd/incarnation_cross_catalog.json",
+  "backend/app/hd/variables.py",
+  "backend/app/hd/variable_names.json",
+  "backend/tests/test_incarnation_cross.py",
+  "backend/tests/test_variables.py",
 ]);
 const backendPaths = execSync(`git diff --name-only ${base} -- backend`, {
   cwd: repo,
