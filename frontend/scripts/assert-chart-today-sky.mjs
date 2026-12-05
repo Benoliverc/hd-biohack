@@ -6,6 +6,8 @@
  * chart card: at 390 it sits under the authority line and the Today link, above
  * the figure, and on the desktop grid it stays in the left chart column.
  * Marks come only from an injected /transits/today overlay.
+ * Sage sky bridges, rings, and chips keep the live sage stroke. A pale
+ * open-top halo is drawn immediately under each of those marks.
  */
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -70,7 +72,35 @@ function curveCount(html, key) {
   return html.split(geom.CURVE_BY_KEY[key].d).length - 1;
 }
 
+function circleTags(html) {
+  return html.match(/<circle\b[^>]*>/g) || [];
+}
+
+function lineTags(html) {
+  return html.match(/<line\b[^>]*>/g) || [];
+}
+
+function exactTestId(tag, id) {
+  return tag.includes(`data-testid="${id}"`);
+}
+
+function attr(tag, name) {
+  const match = tag.match(new RegExp(`\\b${name}="([^"]*)"`));
+  return match ? match[1] : "";
+}
+
 assert.equal(skyLib.TODAY_SKY_DEFAULT_ON, false, "documented default is off");
+assert.equal(skyLib.SKY_STROKE, "var(--v9-sage-stroke)", "sky stays the live sage stroke");
+assert.equal(skyLib.SKY_BRIDGE_WIDTH, 3.4);
+assert.equal(skyLib.SKY_BRIDGE_DASH, "6 3.5");
+assert.equal(skyLib.SKY_BRIDGE_HALO_WIDTH, 7.2);
+assert.equal(skyLib.SKY_HALO_STROKE, "var(--v9-open-top)");
+assert.equal(skyLib.SKY_RING_RADIUS, 14.2);
+assert.equal(skyLib.SKY_RING_WIDTH, 2.4);
+assert.equal(skyLib.SKY_RING_HALO_WIDTH, 5.6);
+assert.equal(skyLib.SKY_CHIP_RADIUS, 11.4);
+assert.equal(skyLib.SKY_CHIP_WIDTH, 2.6);
+assert.equal(skyLib.SKY_CHIP_HALO_WIDTH, 5.8);
 
 const marks = skyLib.skyMarks(OVERLAY);
 assert.deepEqual(marks.transitGates, [8, 17, 64]);
@@ -107,6 +137,9 @@ assert.match(off, /aria-checked="false"/);
 assert.match(off, /min-h-11/);
 assert.doesNotMatch(off, /chart-today-sky-bridge/);
 assert.doesNotMatch(off, /chart-today-sky-gate/);
+assert.doesNotMatch(off, /stroke-width="7\.2"/);
+assert.doesNotMatch(off, /stroke-width="5\.6"/);
+assert.doesNotMatch(off, /stroke-width="5\.8"/);
 assert.doesNotMatch(off, /always-on channel/);
 assert.ok(off.includes(">17<") && off.includes(">62<") && off.includes(">1<"));
 assert.ok(!/>8</.test(off), "transit gate 8 is hidden while Today's sky is off");
@@ -129,16 +162,110 @@ assert.match(on, /data-testid="chart-today-sky-gate-17"/);
 assert.match(on, /data-testid="chart-today-sky-gate-64"/);
 assert.doesNotMatch(on, /chart-today-sky-bridge-47-64/, "64 is a sky gate, not a bridge, unless the overlay says so");
 assert.equal(curveCount(on, "47-64"), curveCount(off, "47-64"), "47-64 is not added when the overlay does not bridge it");
-assert.equal(curveCount(on, "1-8"), curveCount(off, "1-8") + 1, "the sky bridge adds one full 1-8 path");
-const skyPath = pathTags(on).find((tag) => tag.includes("chart-today-sky-bridge-1-8"));
+assert.equal(
+  curveCount(on, "1-8"),
+  curveCount(off, "1-8") + 2,
+  "the sky bridge adds a halo casing and a sage stroke on the full 1-8 path",
+);
+const skyPath = pathTags(on).find((tag) => exactTestId(tag, "chart-today-sky-bridge-1-8"));
+const skyHalo = pathTags(on).find((tag) => exactTestId(tag, "chart-today-sky-bridge-1-8-halo"));
 assert.ok(skyPath, "sky bridge path exists");
+assert.ok(skyHalo, "sky bridge halo casing exists");
+assert.ok(on.indexOf(skyHalo) < on.indexOf(skyPath), "halo is drawn under the sage sky bridge");
+const bridgeGap = on.slice(on.indexOf(skyHalo) + skyHalo.length, on.indexOf(skyPath)).trim();
+assert.match(bridgeGap, /^(?:<\/path>)?$/, "halo sits immediately under the sage sky bridge");
 assert.match(skyPath, /class="chart-v9-sky-channel"/);
 assert.match(skyPath, new RegExp(`stroke-width="${skyLib.SKY_BRIDGE_WIDTH}"`));
 assert.match(skyPath, new RegExp(`stroke-dasharray="${skyLib.SKY_BRIDGE_DASH}"`));
 assert.match(skyPath, /stroke="var\(--v9-sage-stroke\)"/);
+assert.match(skyPath, /stroke-linecap="round"/);
+assert.match(skyPath, /fill="none"/);
+assert.match(skyPath, /pointer-events="none"/);
+assert.doesNotMatch(skyPath, /-halo/);
 assert.doesNotMatch(skyPath, /chart-v9-bridge/);
 assert.doesNotMatch(skyPath, /stroke-width="7\.5"/);
 assert.doesNotMatch(skyPath, /stroke-dasharray="4 4"/);
+assert.match(skyHalo, new RegExp(`stroke-width="${skyLib.SKY_BRIDGE_HALO_WIDTH}"`));
+assert.match(skyHalo, new RegExp(`stroke-dasharray="${skyLib.SKY_BRIDGE_DASH}"`));
+assert.match(skyHalo, /stroke="var\(--v9-open-top\)"/);
+assert.match(skyHalo, /stroke-linecap="round"/);
+assert.match(skyHalo, /fill="none"/);
+assert.match(skyHalo, /pointer-events="none"/);
+assert.doesNotMatch(skyHalo, /chart-v9-sky-channel/);
+assert.doesNotMatch(skyHalo, /stroke="var\(--v9-sage-stroke\)"/);
+assert.doesNotMatch(skyHalo, /stroke="var\(--v9-growth\)"/);
+assert.doesNotMatch(skyHalo, /stroke-dasharray="4 4"/);
+assert.ok(skyHalo.includes(geom.CURVE_BY_KEY["1-8"].d), "halo uses the same 1-8 path");
+assert.ok(skyPath.includes(geom.CURVE_BY_KEY["1-8"].d), "sage sky bridge uses the same 1-8 path");
+const ring = circleTags(on).find((tag) => exactTestId(tag, "chart-today-sky-gate-17"));
+const ringHalo = circleTags(on).find((tag) => exactTestId(tag, "chart-today-sky-gate-17-halo"));
+assert.ok(ring && ringHalo, "sky ring and its halo exist");
+assert.ok(on.indexOf(ringHalo) < on.indexOf(ring), "halo is drawn under the sage sky ring");
+const ringGap = on.slice(on.indexOf(ringHalo) + ringHalo.length, on.indexOf(ring)).trim();
+assert.match(ringGap, /^(?:<\/circle>)?$/, "halo sits immediately under the sage sky ring");
+assert.equal(attr(ringHalo, "cx"), attr(ring, "cx"));
+assert.equal(attr(ringHalo, "cy"), attr(ring, "cy"));
+assert.equal(attr(ringHalo, "r"), String(skyLib.SKY_RING_RADIUS));
+assert.equal(attr(ring, "r"), String(skyLib.SKY_RING_RADIUS));
+assert.equal(attr(ringHalo, "stroke-width"), String(skyLib.SKY_RING_HALO_WIDTH));
+assert.equal(attr(ring, "stroke-width"), String(skyLib.SKY_RING_WIDTH));
+assert.equal(attr(ringHalo, "stroke"), skyLib.SKY_HALO_STROKE);
+assert.equal(attr(ring, "stroke"), skyLib.SKY_STROKE);
+assert.equal(attr(ringHalo, "fill"), "none");
+assert.equal(attr(ring, "fill"), "none");
+assert.match(ringHalo, /pointer-events="none"/);
+assert.match(ring, /pointer-events="none"/);
+assert.doesNotMatch(ring, /-halo/);
+const chipAt = on.indexOf('data-testid="chart-today-sky-gate-64"');
+assert.ok(chipAt > 0, "sky chip 64 exists");
+const chip = on.slice(on.lastIndexOf("<g", chipAt), on.indexOf("</g>", chipAt) + 4);
+const chipCircles = circleTags(chip);
+assert.equal(chipCircles.length, 2, "sky chip has a halo casing and a sage chip");
+assert.ok(chip.indexOf(chipCircles[0]) < chip.indexOf(chipCircles[1]), "halo is drawn under the sage sky chip");
+assert.ok(exactTestId(chipCircles[0], "chart-today-sky-gate-64-halo"));
+assert.doesNotMatch(chipCircles[1], /-halo/);
+assert.equal(attr(chipCircles[0], "cx"), attr(chipCircles[1], "cx"));
+assert.equal(attr(chipCircles[0], "cy"), attr(chipCircles[1], "cy"));
+assert.equal(attr(chipCircles[0], "r"), String(skyLib.SKY_CHIP_RADIUS));
+assert.equal(attr(chipCircles[1], "r"), String(skyLib.SKY_CHIP_RADIUS));
+assert.equal(attr(chipCircles[0], "stroke-width"), String(skyLib.SKY_CHIP_HALO_WIDTH));
+assert.equal(attr(chipCircles[1], "stroke-width"), String(skyLib.SKY_CHIP_WIDTH));
+assert.equal(attr(chipCircles[0], "stroke"), skyLib.SKY_HALO_STROKE);
+assert.equal(attr(chipCircles[1], "stroke"), skyLib.SKY_STROKE);
+assert.equal(attr(chipCircles[0], "fill"), "none");
+assert.equal(attr(chipCircles[1], "fill"), "var(--v9-bg)");
+assert.match(chipCircles[0], /pointer-events="none"/);
+assert.match(chipCircles[1], /pointer-events="none"/);
+assert.match(chip, />64</);
+assert.match(chip, /fill="var\(--v9-sage-stroke\)"/);
+const legendHaloLine = lineTags(on).find(
+  (tag) => attr(tag, "stroke") === skyLib.SKY_HALO_STROKE && attr(tag, "stroke-width") === String(skyLib.SKY_BRIDGE_HALO_WIDTH),
+);
+const legendSageLine = lineTags(on).find(
+  (tag) => attr(tag, "stroke") === skyLib.SKY_STROKE && attr(tag, "stroke-dasharray") === skyLib.SKY_BRIDGE_DASH,
+);
+assert.ok(legendHaloLine && legendSageLine, "legend bridge swatch uses the sky dash and halo");
+assert.ok(on.indexOf(legendHaloLine) < on.indexOf(legendSageLine), "legend halo is drawn under the sage bridge swatch");
+assert.equal(attr(legendHaloLine, "stroke-dasharray"), skyLib.SKY_BRIDGE_DASH);
+assert.equal(attr(legendHaloLine, "fill"), "none");
+assert.equal(attr(legendSageLine, "fill"), "none");
+assert.equal(attr(legendSageLine, "stroke-width"), String(skyLib.SKY_BRIDGE_WIDTH));
+assert.match(legendHaloLine, /stroke-linecap="round"/);
+assert.match(legendSageLine, /stroke-linecap="round"/);
+const legendChipHalo = circleTags(on).find(
+  (tag) => attr(tag, "cx") === "16" && attr(tag, "cy") === "16" && attr(tag, "stroke") === skyLib.SKY_HALO_STROKE,
+);
+const legendChip = circleTags(on).find(
+  (tag) => attr(tag, "cx") === "16" && attr(tag, "cy") === "16" && attr(tag, "stroke") === skyLib.SKY_STROKE,
+);
+assert.ok(legendChipHalo && legendChip, "legend gate swatch uses the chip halo");
+assert.ok(on.indexOf(legendChipHalo) < on.indexOf(legendChip), "legend halo is drawn under the sage chip swatch");
+assert.equal(attr(legendChipHalo, "r"), String(skyLib.SKY_CHIP_RADIUS));
+assert.equal(attr(legendChip, "r"), String(skyLib.SKY_CHIP_RADIUS));
+assert.equal(attr(legendChipHalo, "stroke-width"), String(skyLib.SKY_CHIP_HALO_WIDTH));
+assert.equal(attr(legendChip, "stroke-width"), String(skyLib.SKY_CHIP_WIDTH));
+assert.equal(attr(legendChipHalo, "fill"), "none");
+assert.equal(attr(legendChip, "fill"), "var(--v9-bg)");
 assert.match(on, /Not an always-on channel in this chart/);
 assert.match(on, /It is not an always-on channel in your chart/);
 assert.match(on, /Sky bridge/);
@@ -162,6 +289,7 @@ assert.equal(curveCount(noBridge, "1-8"), curveCount(off, "1-8"));
 
 const otherBridge = render("en", { ...NATAL, todaySky: TRANSIT_ONLY, todaySkyOn: true });
 assert.match(otherBridge, /data-testid="chart-today-sky-bridge-47-64"/);
+assert.match(otherBridge, /data-testid="chart-today-sky-bridge-47-64-halo"/);
 assert.doesNotMatch(otherBridge, /chart-today-sky-bridge-1-8/);
 assert.doesNotMatch(otherBridge, /chart-today-sky-gate-8/);
 assert.match(otherBridge, /Not an always-on channel in this chart/);
@@ -216,6 +344,20 @@ const subOnly = between.slice(0, between.indexOf("</p>"));
 assert.match(subOnly, /href="\/transits"/);
 assert.doesNotMatch(subOnly, /chart-today-sky-toggle/, "the toggle is not inside the nowrap authority row");
 assert.match(body, /TODAY_SKY_DEFAULT_ON/);
+assert.match(body, /SKY_HALO_STROKE/);
+assert.match(body, /SKY_BRIDGE_HALO_WIDTH/);
+assert.match(body, /SKY_RING_RADIUS/);
+assert.match(body, /SKY_RING_WIDTH/);
+assert.match(body, /SKY_RING_HALO_WIDTH/);
+assert.match(body, /SKY_CHIP_RADIUS/);
+assert.match(body, /SKY_CHIP_WIDTH/);
+assert.match(body, /SKY_CHIP_HALO_WIDTH/);
+assert.doesNotMatch(body, /r=\{13\.4\}/);
+assert.doesNotMatch(body, /strokeWidth=\{1\.8\}/);
+assert.doesNotMatch(body, /strokeWidth="1\.8"/);
+assert.match(body, /strokeDasharray="4 4"/);
+assert.match(body, /strokeWidth=\{1\.6\}/);
+assert.match(body, /CHANNEL_WEIGHT/);
 assert.doesNotMatch(body, /animation:/);
 assert.doesNotMatch(body.slice(body.indexOf("chart-v9-sky-channel")), /chart-v9-bridge/);
 
@@ -251,4 +393,4 @@ for (const rel of fresh) {
   assert.doesNotMatch(read(rel), /\u2013|\u2014/, `${rel} has no typographic dash`);
 }
 
-console.log("PASS assert-chart-today-sky: default off, natal marks hold, sky marks follow the overlay only.");
+console.log("PASS assert-chart-today-sky: default off, natal marks hold, sky marks follow the overlay only, halo casing sits under sage sky bridges, rings, and chips.");
