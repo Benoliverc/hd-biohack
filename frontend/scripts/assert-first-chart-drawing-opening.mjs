@@ -256,7 +256,8 @@ const frozen = {
   // ChartBodygraph pin moved for the merge of official #205 Incarnation Cross / Variable arrows with Today's sky marks.
   "src/components/ChartBodygraph.tsx": "7d1176a95cbb098541655c3c69742a7265f8da39ffa1fc6e46c6279fc3909774",
   "src/app/profile/chart-field-notes.css": "f0b11079ff6cb566cafa6f77ed90e31fc310e45f9904208d274e78fff0d5d23c",
-  "src/components/ChartDeepDive.tsx": "6e6ed103d65864e8a6e29cbf2c46218b909a4d0acca01a0460e368ba3d2b6ba5",
+  // ChartDeepDive pin moved for Deep dive Incarnation Cross stacked rows and composed paragraphs.
+  "src/components/ChartDeepDive.tsx": "052cb9eda519612d049ff8809ed919539b1cd9fb640664902a0318c654f504a1",
   "src/components/TodayIndication.tsx": "2f520862e3ff78cb172a4b3b954e06166e20f3fd19f4955cd9c27f1b2c6e2306",
   "src/components/share/ShareBaselineButton.tsx": "d6063a452df53449a8fcfabf80a84c51e933fbe9e610f619fa631db090ec31bb",
   "package-lock.json": "a6a9733cf7ab81eee53471a02cd27bc06e215ca57c290afd0b9fc94cdf191324",

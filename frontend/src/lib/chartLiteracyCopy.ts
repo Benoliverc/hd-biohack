@@ -1,10 +1,12 @@
 /**
  * Short EN/NL literacy for Incarnation Cross and the three Variables.
+ * Deep dive Incarnation Cross paragraphs are composed from the shared 64-gate table.
  * Feature names and value names stay English. Dutch uses je/jij.
  */
 import type { Locale } from "@/lib/i18n/types";
 import type { CrossAngle } from "@/lib/incarnationCross";
 import type { DigestionName, MotivationName, PerspectiveName } from "@/lib/chartVariables";
+import { crossGateMeaning } from "@/lib/incarnationCrossGateMeanings";
 
 type Voice = { en: string; nl: string };
 
@@ -42,6 +44,136 @@ export function incarnationCrossLiteracy(angle: CrossAngle, locale: Locale, pers
   const voice = personName ? CROSS_OTHER[angle] : CROSS_YOU[angle];
   const text = voice[locale];
   return personName ? text.replaceAll("{name}", personName) : text;
+}
+
+export type IncarnationCrossCornerGates = {
+  personalitySun: number;
+  personalityEarth: number;
+  designSun: number;
+  designEarth: number;
+};
+
+const DEEP_INTRO_YOU: Voice = {
+  en: "This is your Incarnation Cross, the {crossName}. It is the through-line of your life, written in four gates: Gate {ps} ({psName}), Gate {pe} ({peName}), Gate {ds} ({dsName}), and Gate {de} ({deName}).",
+  nl: "Dit is je Incarnation Cross, de {crossName}. Het is de rode draad van je leven, geschreven in vier gates: Gate {ps} ({psName}), Gate {pe} ({peName}), Gate {ds} ({dsName}) en Gate {de} ({deName}).",
+};
+
+const DEEP_INTRO_OTHER: Voice = {
+  en: "This is {name}'s Incarnation Cross, the {crossName}. It is the through-line of {name}'s life, written in four gates: Gate {ps} ({psName}), Gate {pe} ({peName}), Gate {ds} ({dsName}), and Gate {de} ({deName}).",
+  nl: "Dit is het Incarnation Cross van {name}, de {crossName}. Het is de rode draad van het leven van {name}, geschreven in vier gates: Gate {ps} ({psName}), Gate {pe} ({peName}), Gate {ds} ({dsName}) en Gate {de} ({deName}).",
+};
+
+const DEEP_CORNER_YOU: Record<"ps" | "pe" | "ds" | "de", Voice> = {
+  ps: {
+    en: "Personality Sun, Gate {ps}, is the part of that story you can usually name and talk about. {psMeaning}",
+    nl: "Personality Sun, Gate {ps}, is het deel van dat verhaal dat je meestal kunt benoemen en bespreken. {psMeaning}",
+  },
+  pe: {
+    en: "Personality Earth, Gate {pe}, is what keeps you steady when that story gets loud. {peMeaning}",
+    nl: "Personality Earth, Gate {pe}, is wat je stabiel houdt wanneer dat verhaal hard wordt. {peMeaning}",
+  },
+  ds: {
+    en: "Design Sun, Gate {ds}, is the same story in your body, often before you have words for it. {dsMeaning}",
+    nl: "Design Sun, Gate {ds}, is hetzelfde verhaal in je lichaam, vaak voordat je er woorden voor hebt. {dsMeaning}",
+  },
+  de: {
+    en: "Design Earth, Gate {de}, is the quiet support underneath. {deMeaning}",
+    nl: "Design Earth, Gate {de}, is de stille steun eronder. {deMeaning}",
+  },
+};
+
+const DEEP_CORNER_OTHER: Record<"ps" | "pe" | "ds" | "de", Voice> = {
+  ps: {
+    en: "Personality Sun, Gate {ps}, is the part of that story {name} can usually name and talk about. {psMeaning}",
+    nl: "Personality Sun, Gate {ps}, is het deel van dat verhaal dat {name} meestal kan benoemen en bespreken. {psMeaning}",
+  },
+  pe: {
+    en: "Personality Earth, Gate {pe}, is what keeps {name} steady when that story gets loud. {peMeaning}",
+    nl: "Personality Earth, Gate {pe}, is wat {name} stabiel houdt wanneer dat verhaal hard wordt. {peMeaning}",
+  },
+  ds: {
+    en: "Design Sun, Gate {ds}, is the same story in {name}'s body, often before {name} has words for it. {dsMeaning}",
+    nl: "Design Sun, Gate {ds}, is hetzelfde verhaal in het lichaam van {name}, vaak voordat {name} er woorden voor heeft. {dsMeaning}",
+  },
+  de: {
+    en: "Design Earth, Gate {de}, is the quiet support underneath for {name}. {deMeaning}",
+    nl: "Design Earth, Gate {de}, is de stille steun eronder voor {name}. {deMeaning}",
+  },
+};
+
+const DEEP_ANGLE_YOU: Record<CrossAngle, Voice> = {
+  "Right Angle": {
+    en: "Because this is a Right Angle Cross, the theme plays out mostly on your own path. Other people matter, but they are not the main way it unfolds.",
+    nl: "Omdat dit een Right Angle Cross is, speelt het thema zich vooral af op je eigen pad. Andere mensen doen ertoe, maar zij zijn niet de hoofdweg waarop het zich ontvouwt.",
+  },
+  Juxtaposition: {
+    en: "Because this is a Juxtaposition Cross, the theme stays steady. You tend to hold it in the same way, and that consistency is part of the point.",
+    nl: "Omdat dit een Juxtaposition Cross is, blijft het thema stabiel. Je houdt het meestal op dezelfde manier vast, en die consistentie is deel van het punt.",
+  },
+  "Left Angle": {
+    en: "Because this is a Left Angle Cross, this theme comes alive with other people. You meet it in relationship, not only on your own.",
+    nl: "Omdat dit een Left Angle Cross is, komt dit thema tot leven met andere mensen. Je ontmoet het in relatie, niet alleen op jezelf.",
+  },
+};
+
+const DEEP_ANGLE_OTHER: Record<CrossAngle, Voice> = {
+  "Right Angle": {
+    en: "Because this is a Right Angle Cross, the theme plays out mostly on {name}'s own path. Other people matter, but they are not the main way it unfolds for {name}.",
+    nl: "Omdat dit een Right Angle Cross is, speelt het thema zich vooral af op het eigen pad van {name}. Andere mensen doen ertoe, maar zij zijn niet de hoofdweg waarop het zich voor {name} ontvouwt.",
+  },
+  Juxtaposition: {
+    en: "Because this is a Juxtaposition Cross, the theme stays steady. {name} tends to hold it in the same way, and that consistency is part of the point.",
+    nl: "Omdat dit een Juxtaposition Cross is, blijft het thema stabiel. {name} houdt het meestal op dezelfde manier vast, en die consistentie is deel van het punt.",
+  },
+  "Left Angle": {
+    en: "Because this is a Left Angle Cross, this theme comes alive with other people. {name} meets it in relationship, not only alone.",
+    nl: "Omdat dit een Left Angle Cross is, komt dit thema tot leven met andere mensen. {name} ontmoet het in relatie, niet alleen op zichzelf.",
+  },
+};
+
+function fillDeepDive(template: string, values: Record<string, string>): string {
+  return template.replace(/\{([A-Za-z]+)\}/g, (_match, key: string) => values[key] ?? "");
+}
+
+/** Deep dive only. Snapshot stays on incarnationCrossLiteracy. Paragraphs, not one collapsed string. */
+export function incarnationCrossDeepDiveParagraphs(
+  crossName: string,
+  angle: CrossAngle,
+  gates: IncarnationCrossCornerGates,
+  locale: Locale,
+  personName?: string,
+): string[] {
+  const sun = crossGateMeaning(gates.personalitySun);
+  const earth = crossGateMeaning(gates.personalityEarth);
+  const designSun = crossGateMeaning(gates.designSun);
+  const designEarth = crossGateMeaning(gates.designEarth);
+  const values: Record<string, string> = {
+    crossName,
+    name: personName ?? "",
+    ps: String(gates.personalitySun),
+    pe: String(gates.personalityEarth),
+    ds: String(gates.designSun),
+    de: String(gates.designEarth),
+    psName: sun.shortName,
+    peName: earth.shortName,
+    dsName: designSun.shortName,
+    deName: designEarth.shortName,
+    psMeaning: sun[locale],
+    peMeaning: earth[locale],
+    dsMeaning: designSun[locale],
+    deMeaning: designEarth[locale],
+  };
+  const other = Boolean(personName);
+  const corners = other ? DEEP_CORNER_OTHER : DEEP_CORNER_YOU;
+  const angleLine = (other ? DEEP_ANGLE_OTHER : DEEP_ANGLE_YOU)[angle][locale];
+  return [
+    fillDeepDive((other ? DEEP_INTRO_OTHER : DEEP_INTRO_YOU)[locale], values),
+    fillDeepDive(corners.ps[locale], values),
+    fillDeepDive(corners.pe[locale], values),
+    fillDeepDive(corners.ds[locale], values),
+    fillDeepDive(corners.de[locale], values),
+    fillDeepDive(angleLine, values),
+  ];
 }
 
 const DIGESTION_YOU: Record<DigestionName, Voice> = {

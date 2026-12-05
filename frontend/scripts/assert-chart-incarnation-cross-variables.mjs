@@ -37,6 +37,7 @@ assert.equal(backendCatalog.filter((row) => row.angle === "Left Angle").length, 
 const crosses = await import("../src/lib/incarnationCross.ts");
 const variables = await import("../src/lib/chartVariables.ts");
 const copy = await import("../src/lib/chartLiteracyCopy.ts");
+const gateMeanings = await import("../src/lib/incarnationCrossGateMeanings.ts");
 const env = await import("../src/lib/essays/snapshotEnvironmentCopy.ts");
 assert.deepEqual([...variables.DIGESTION_NAMES], backendNames.digestion);
 assert.deepEqual([...variables.PERSPECTIVE_NAMES], backendNames.perspective);
@@ -61,6 +62,7 @@ const newFiles = [
   "src/lib/chartVariables.ts",
   "src/lib/variableNames.json",
   "src/lib/chartLiteracyCopy.ts",
+  "src/lib/incarnationCrossGateMeanings.ts",
   "src/components/ChartSnapshotLiteracy.tsx",
 ];
 for (const rel of newFiles) {
@@ -121,6 +123,184 @@ for (const text of nlYou) assert.match(text, /\b(je|jij)\b/, `nl je: ${text}`);
 for (const text of [...nlYou, ...nlOther]) assert.doesNotMatch(text, /\b(u|uw)\b/i, `nl formal: ${text}`);
 for (const text of nlOther) assert.doesNotMatch(text, /\b(je|jij|jou|jouw)\b/i, `nl other: ${text}`);
 for (const text of enOther) assert.doesNotMatch(text, /\b(you|your|you're)\b/i, `en other: ${text}`);
+
+const byGate = new Map(gateMeanings.CROSS_GATE_MEANINGS.map((row) => [row.gate, row]));
+assert.equal(byGate.size, 64);
+assert.deepEqual([...byGate.keys()].sort((a, b) => a - b), Array.from({ length: 64 }, (_, i) => i + 1));
+assert.equal(
+  byGate.get(7).nl.startsWith("Deze gate gaat over het goede voorbeeld geven"),
+  true,
+  "gate 7 Dutch meaning",
+);
+for (const [gate, sentence] of [
+  [9, "This gate is about focus: staying with one small thing long enough for it to matter."],
+  [16, "This gate is about skills: the enthusiasm to practice, and to bring what you know out into the world."],
+  [55, "This gate is about spirit: the changing mood that tells you when life feels full, and when it does not."],
+  [59, "This gate is about closeness: the life force that wants to meet another person and take the wall down between you."],
+]) {
+  assert.equal(byGate.get(gate).en, sentence, `specimen meaning ${gate}`);
+}
+assert.doesNotMatch(read("src/lib/chartLiteracyCopy.ts"), /gateCue|todaySoul/);
+assert.doesNotMatch(read("src/lib/incarnationCrossGateMeanings.ts"), /gateCue|todaySoul|transpersonal|Poort|Sphinx/);
+assert.doesNotMatch(read("src/lib/chartLiteracyCopy.ts"), /Sphinx/);
+
+const ANGLE_YOU = {
+  "Right Angle": {
+    en: "Because this is a Right Angle Cross, the theme plays out mostly on your own path. Other people matter, but they are not the main way it unfolds.",
+    nl: "Omdat dit een Right Angle Cross is, speelt het thema zich vooral af op je eigen pad. Andere mensen doen ertoe, maar zij zijn niet de hoofdweg waarop het zich ontvouwt.",
+  },
+  Juxtaposition: {
+    en: "Because this is a Juxtaposition Cross, the theme stays steady. You tend to hold it in the same way, and that consistency is part of the point.",
+    nl: "Omdat dit een Juxtaposition Cross is, blijft het thema stabiel. Je houdt het meestal op dezelfde manier vast, en die consistentie is deel van het punt.",
+  },
+  "Left Angle": {
+    en: "Because this is a Left Angle Cross, this theme comes alive with other people. You meet it in relationship, not only on your own.",
+    nl: "Omdat dit een Left Angle Cross is, komt dit thema tot leven met andere mensen. Je ontmoet het in relatie, niet alleen op jezelf.",
+  },
+};
+const ANGLE_OTHER = {
+  "Right Angle": {
+    en: "Because this is a Right Angle Cross, the theme plays out mostly on Juno's own path. Other people matter, but they are not the main way it unfolds for Juno.",
+    nl: "Omdat dit een Right Angle Cross is, speelt het thema zich vooral af op het eigen pad van Juno. Andere mensen doen ertoe, maar zij zijn niet de hoofdweg waarop het zich voor Juno ontvouwt.",
+  },
+  Juxtaposition: {
+    en: "Because this is a Juxtaposition Cross, the theme stays steady. Juno tends to hold it in the same way, and that consistency is part of the point.",
+    nl: "Omdat dit een Juxtaposition Cross is, blijft het thema stabiel. Juno houdt het meestal op dezelfde manier vast, en die consistentie is deel van het punt.",
+  },
+  "Left Angle": {
+    en: "Because this is a Left Angle Cross, this theme comes alive with other people. Juno meets it in relationship, not only alone.",
+    nl: "Omdat dit een Left Angle Cross is, komt dit thema tot leven met andere mensen. Juno ontmoet het in relatie, niet alleen op zichzelf.",
+  },
+};
+const APOSTROPHE = /[\u2018\u2019\u201C\u201D]/;
+
+function deepGates(row) {
+  return {
+    personalitySun: row.personality_sun,
+    personalityEarth: row.personality_earth,
+    designSun: row.design_sun,
+    designEarth: row.design_earth,
+  };
+}
+
+function deepResidue(paragraphs, locale, crossName, gateNumbers, personName) {
+  const pieces = [crossName];
+  if (personName) pieces.push(personName);
+  for (const gate of gateNumbers) {
+    const row = byGate.get(gate);
+    pieces.push(row.shortName, row[locale]);
+  }
+  pieces.sort((a, b) => b.length - a.length);
+  let text = paragraphs.join("\n");
+  for (const piece of pieces) text = text.split(piece).join("");
+  const numbers = [...gateNumbers].map(String).sort((a, b) => b.length - a.length);
+  for (const n of numbers) text = text.split(`Gate ${n}`).join("Gate");
+  return text.replace(/\s+/g, " ").trim();
+}
+
+const residues = new Map();
+for (const row of backendCatalog) {
+  const gates = deepGates(row);
+  const gateNumbers = [row.personality_sun, row.personality_earth, row.design_sun, row.design_earth];
+  for (const locale of ["en", "nl"]) {
+    for (const personName of [undefined, "Juno"]) {
+      const paragraphs = copy.incarnationCrossDeepDiveParagraphs(row.name, row.angle, gates, locale, personName);
+      assert.ok(Array.isArray(paragraphs) && paragraphs.length === 6, `${row.key} ${locale}`);
+      const joined = paragraphs.join(" ");
+      assert.ok(
+        words(joined) <= 280 && joined.length <= 1800,
+        `${row.name} ${locale} ${personName ?? "you"} words=${words(joined)} chars=${joined.length}`,
+      );
+      assert.doesNotMatch(joined, DASH);
+      assert.doesNotMatch(joined, APOSTROPHE);
+      assert.doesNotMatch(joined, /transpersonal/i);
+      assert.doesNotMatch(joined, /\b(today|transit|transits|sky)\b/i);
+      assert.ok(joined.includes(row.name), row.name);
+      assert.ok(joined.includes(row.angle), row.angle);
+      assert.equal(paragraphs[5], (personName ? ANGLE_OTHER : ANGLE_YOU)[row.angle][locale]);
+      const corners = [
+        [1, row.personality_sun, "Personality Sun"],
+        [2, row.personality_earth, "Personality Earth"],
+        [3, row.design_sun, "Design Sun"],
+        [4, row.design_earth, "Design Earth"],
+      ];
+      for (const [index, gate, label] of corners) {
+        const meaning = byGate.get(gate);
+        assert.ok(paragraphs[0].includes(`Gate ${gate} (${meaning.shortName})`), `${row.key} intro ${gate}`);
+        assert.ok(paragraphs[index].startsWith(`${label}, Gate ${gate},`), `${row.key} ${label}`);
+        assert.ok(paragraphs[index].endsWith(meaning[locale]), `${row.key} ${label} meaning`);
+      }
+      if (locale === "nl") {
+        // You-voice frames always use je. Other-person frames use the name, and a
+        // meaning sentence stays in je/jij only when that locked sentence has it.
+        if (!personName) assert.match(joined, /\b(je|jij)\b/);
+        assert.doesNotMatch(joined, /\b(u|uw)\b/i);
+        assert.doesNotMatch(joined, /Poort|poort/);
+      }
+      if (personName) assert.ok(joined.includes(personName));
+      const key = `${row.angle}|${locale}|${personName ? "other" : "you"}`;
+      const residue = deepResidue(paragraphs, locale, row.name, gateNumbers, personName);
+      const prior = residues.get(key);
+      if (prior === undefined) residues.set(key, residue);
+      else assert.equal(residue, prior, `${row.key} adds no unique per-Cross sentence`);
+    }
+  }
+}
+
+const spirit = backendCatalog.find((row) => row.key === "left:55/59|9/16");
+assert.equal(spirit.name, "Left Angle Cross of Spirit");
+assert.deepEqual(
+  copy.incarnationCrossDeepDiveParagraphs(spirit.name, spirit.angle, deepGates(spirit), "en"),
+  [
+    "This is your Incarnation Cross, the Left Angle Cross of Spirit. It is the through-line of your life, written in four gates: Gate 55 (Spirit), Gate 59 (Sexuality), Gate 9 (Focus), and Gate 16 (Skills).",
+    "Personality Sun, Gate 55, is the part of that story you can usually name and talk about. This gate is about spirit: the changing mood that tells you when life feels full, and when it does not.",
+    "Personality Earth, Gate 59, is what keeps you steady when that story gets loud. This gate is about closeness: the life force that wants to meet another person and take the wall down between you.",
+    "Design Sun, Gate 9, is the same story in your body, often before you have words for it. This gate is about focus: staying with one small thing long enough for it to matter.",
+    "Design Earth, Gate 16, is the quiet support underneath. This gate is about skills: the enthusiasm to practice, and to bring what you know out into the world.",
+    "Because this is a Left Angle Cross, this theme comes alive with other people. You meet it in relationship, not only on your own.",
+  ],
+);
+assert.deepEqual(
+  copy.incarnationCrossDeepDiveParagraphs(spirit.name, spirit.angle, deepGates(spirit), "nl"),
+  [
+    "Dit is je Incarnation Cross, de Left Angle Cross of Spirit. Het is de rode draad van je leven, geschreven in vier gates: Gate 55 (Spirit), Gate 59 (Sexuality), Gate 9 (Focus) en Gate 16 (Skills).",
+    "Personality Sun, Gate 55, is het deel van dat verhaal dat je meestal kunt benoemen en bespreken. Deze gate gaat over spirit: de wisselende stemming die je vertelt wanneer het leven vol voelt, en wanneer niet.",
+    "Personality Earth, Gate 59, is wat je stabiel houdt wanneer dat verhaal hard wordt. Deze gate gaat over nabijheid: de levenskracht die een ander mens wil ontmoeten en de muur tussen jullie wil laten zakken.",
+    "Design Sun, Gate 9, is hetzelfde verhaal in je lichaam, vaak voordat je er woorden voor hebt. Deze gate gaat over focus: lang genoeg bij een klein ding blijven zodat het ertoe doet.",
+    "Design Earth, Gate 16, is de stille steun eronder. Deze gate gaat over skills: het enthousiasme om te oefenen, en om wat je weet de wereld in te brengen.",
+    "Omdat dit een Left Angle Cross is, komt dit thema tot leven met andere mensen. Je ontmoet het in relatie, niet alleen op jezelf.",
+  ],
+);
+assert.deepEqual(
+  copy.incarnationCrossDeepDiveParagraphs(spirit.name, spirit.angle, deepGates(spirit), "en", "Juno"),
+  [
+    "This is Juno's Incarnation Cross, the Left Angle Cross of Spirit. It is the through-line of Juno's life, written in four gates: Gate 55 (Spirit), Gate 59 (Sexuality), Gate 9 (Focus), and Gate 16 (Skills).",
+    "Personality Sun, Gate 55, is the part of that story Juno can usually name and talk about. This gate is about spirit: the changing mood that tells you when life feels full, and when it does not.",
+    "Personality Earth, Gate 59, is what keeps Juno steady when that story gets loud. This gate is about closeness: the life force that wants to meet another person and take the wall down between you.",
+    "Design Sun, Gate 9, is the same story in Juno's body, often before Juno has words for it. This gate is about focus: staying with one small thing long enough for it to matter.",
+    "Design Earth, Gate 16, is the quiet support underneath for Juno. This gate is about skills: the enthusiasm to practice, and to bring what you know out into the world.",
+    "Because this is a Left Angle Cross, this theme comes alive with other people. Juno meets it in relationship, not only alone.",
+  ],
+);
+assert.deepEqual(
+  copy.incarnationCrossDeepDiveParagraphs(spirit.name, spirit.angle, deepGates(spirit), "nl", "Juno"),
+  [
+    "Dit is het Incarnation Cross van Juno, de Left Angle Cross of Spirit. Het is de rode draad van het leven van Juno, geschreven in vier gates: Gate 55 (Spirit), Gate 59 (Sexuality), Gate 9 (Focus) en Gate 16 (Skills).",
+    "Personality Sun, Gate 55, is het deel van dat verhaal dat Juno meestal kan benoemen en bespreken. Deze gate gaat over spirit: de wisselende stemming die je vertelt wanneer het leven vol voelt, en wanneer niet.",
+    "Personality Earth, Gate 59, is wat Juno stabiel houdt wanneer dat verhaal hard wordt. Deze gate gaat over nabijheid: de levenskracht die een ander mens wil ontmoeten en de muur tussen jullie wil laten zakken.",
+    "Design Sun, Gate 9, is hetzelfde verhaal in het lichaam van Juno, vaak voordat Juno er woorden voor heeft. Deze gate gaat over focus: lang genoeg bij een klein ding blijven zodat het ertoe doet.",
+    "Design Earth, Gate 16, is de stille steun eronder voor Juno. Deze gate gaat over skills: het enthousiasme om te oefenen, en om wat je weet de wereld in te brengen.",
+    "Omdat dit een Left Angle Cross is, komt dit thema tot leven met andere mensen. Juno ontmoet het in relatie, niet alleen op zichzelf.",
+  ],
+);
+for (const key of ["right:1/2|7/13", "juxtaposition:1/2|4/49", "left:55/59|9/16"]) {
+  const row = backendCatalog.find((item) => item.key === key);
+  for (const personName of [undefined, "Juno"]) {
+    const joined = copy.incarnationCrossDeepDiveParagraphs(row.name, row.angle, deepGates(row), "nl", personName).join(" ");
+    assert.match(joined, /\b(je|jij)\b/, `${key} ${personName ?? "you"} uses je/jij`);
+    if (personName) assert.ok(joined.includes(personName));
+  }
+}
 
 function crossPayload(row, lines) {
   const [pLine, eLine, dSunLine, dEarthLine] = lines;
@@ -260,8 +440,91 @@ assert.ok(deep.includes("12/11 | 25/46"));
 assert.ok(deep.includes("Angle: Left Angle"));
 assert.ok(deep.includes("Personality Sun 12.5"));
 
+function sliceTestId(html, testId) {
+  const marker = `data-testid="${testId}"`;
+  const at = html.indexOf(marker);
+  assert.ok(at >= 0, testId);
+  assert.equal(html.lastIndexOf(marker), at, `${testId} is on the wrapper only`);
+  const start = html.lastIndexOf("<", at);
+  const tag = /^<([A-Za-z0-9]+)/.exec(html.slice(start))[1];
+  assert.notEqual(tag, "p", `${testId} is not a single paragraph`);
+  const re = new RegExp(`<${tag}\\b|</${tag}>`, "g");
+  re.lastIndex = start;
+  let depth = 0;
+  let match;
+  while ((match = re.exec(html))) {
+    depth += match[0].startsWith("</") ? -1 : 1;
+    if (depth === 0) return html.slice(start, match.index + match[0].length);
+  }
+  assert.fail(`unclosed ${testId}`);
+}
+
+const gatesHtml = sliceTestId(deep, "deep-dive-incarnation-cross-gates");
+const gateRows = [...gatesHtml.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((match) => match[1]);
+assert.deepEqual(gateRows, [
+  "Personality Sun 12.5",
+  "Personality Earth 11.5",
+  "Design Sun 25.1",
+  "Design Earth 46.1",
+]);
+assert.equal((gatesHtml.match(/<p\b/g) ?? []).length, 4);
+assert.doesNotMatch(gatesHtml, /This gate is about|Deze gate gaat over|Caution|Ideas/);
+const copyHtml = sliceTestId(deep, "deep-dive-incarnation-cross-copy");
+const copyParas = [...copyHtml.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((match) => match[1]);
+assert.equal(copyParas.length, 6, "intro, four corners, and angle are separate paragraphs");
+assert.match(copyHtml, /class="mt-3"/);
+assert.deepEqual(
+  copyParas,
+  copy.incarnationCrossDeepDiveParagraphs(
+    "Left Angle Cross of Education",
+    "Left Angle",
+    { personalitySun: 12, personalityEarth: 11, designSun: 25, designEarth: 46 },
+    "en",
+  ),
+);
+const deepOther = renderToStaticMarkup(
+  React.createElement(I18nProvider, { accountLocale: "en" },
+    React.createElement(ChartDeepDive, {
+      chart: {
+        incarnation_cross: crossPayload(left, [5, 5, 1, 1]),
+        type: "Generator",
+        profile: "5/1",
+        strategy: "To Respond",
+        authority: "Sacral",
+        definition: "Single",
+        defined_centers: [],
+        channels: [],
+        activated_gates: [],
+      },
+      personName: "Juno",
+      personality: [],
+      design: [],
+    }),
+  ),
+);
+const otherCopy = sliceTestId(deepOther, "deep-dive-incarnation-cross-copy");
+assert.ok(otherCopy.includes("Juno"));
+assert.equal((otherCopy.match(/<p\b/g) ?? []).length, 6);
+assert.deepEqual(
+  [...sliceTestId(deepOther, "deep-dive-incarnation-cross-gates").matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((match) => match[1]),
+  gateRows,
+);
+
 const deepDiveSrc = read("src/components/ChartDeepDive.tsx");
 assert.match(deepDiveSrc, /id="deep-dive-incarnation-cross"/);
+assert.match(deepDiveSrc, /incarnationCrossDeepDiveParagraphs\(/);
+assert.match(deepDiveSrc, /data-testid="deep-dive-incarnation-cross-angle"/);
+assert.match(deepDiveSrc, /crossGateLabel\(/);
+assert.doesNotMatch(deepDiveSrc, /incarnationCrossLiteracy/);
+assert.doesNotMatch(deepDiveSrc, /<p[^>]*data-testid="deep-dive-incarnation-cross-gates"/);
+assert.doesNotMatch(deepDiveSrc, /<p[^>]*data-testid="deep-dive-incarnation-cross-copy"/);
+const snapshotLiteracy = read("src/components/ChartSnapshotLiteracy.tsx");
+assert.match(snapshotLiteracy, /incarnationCrossLiteracy\(cross\.angle, locale, name\)/);
+assert.doesNotMatch(snapshotLiteracy, /incarnationCrossDeepDiveParagraphs/);
+assert.match(
+  snapshotLiteracy,
+  /<p className="mt-1 type-body text-fg-secondary" data-testid="snapshot-incarnation-cross-gates">/,
+);
 assert.doesNotMatch(deepDiveSrc, /environment/i);
 assert.doesNotMatch(deepDiveSrc, /snapshotPersonName|OTHER_COPY/);
 const profile = read("src/app/profile/page.tsx");
@@ -271,5 +534,21 @@ assert.ok(snapshot.includes("<ChartSnapshotLiteracy"));
 assert.ok(snapshot.indexOf("<ChartSnapshotLiteracy") < snapshot.indexOf('testId="snapshot-environment"'));
 assert.match(profile, /crossLabel=\{chartHeaderCross\(chart\)/);
 assert.match(profile, /variableArrows=\{variableArrowsFromChart\(chart\)/);
+
+assert.equal(
+  sha(read("src/components/ChartDeepDive.tsx")),
+  "052cb9eda519612d049ff8809ed919539b1cd9fb640664902a0318c654f504a1",
+  "ChartDeepDive.tsx re-pinned",
+);
+assert.equal(
+  sha(read("src/lib/chartLiteracyCopy.ts")),
+  "0c0102d8c530d358dc727d2a3cddac0139dabc84f52ee305d94572c38173bdd4",
+  "chartLiteracyCopy.ts re-pinned",
+);
+assert.equal(
+  sha(read("src/lib/incarnationCrossGateMeanings.ts")),
+  "179df9a7f8b14d454e0b6a3150a238d5c59ff8101b2e5f0ee92a3345d4ddf709",
+  "incarnationCrossGateMeanings.ts re-pinned",
+);
 
 console.log("PASS assert-chart-incarnation-cross-variables");
