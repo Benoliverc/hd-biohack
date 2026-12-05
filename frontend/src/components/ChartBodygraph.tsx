@@ -36,7 +36,15 @@ import {
 } from "@/lib/bodygraphGeometryV2";
 import {
   SKY_BRIDGE_DASH,
+  SKY_BRIDGE_HALO_WIDTH,
   SKY_BRIDGE_WIDTH,
+  SKY_CHIP_HALO_WIDTH,
+  SKY_CHIP_RADIUS,
+  SKY_CHIP_WIDTH,
+  SKY_HALO_STROKE,
+  SKY_RING_HALO_WIDTH,
+  SKY_RING_RADIUS,
+  SKY_RING_WIDTH,
   SKY_STROKE,
   TODAY_SKY_DEFAULT_ON,
   skyMarks,
@@ -619,19 +627,31 @@ export function ChartBodygraph({
               {hair}
               {bridges}
               {sky.bridges.map((bridge) => (
-                <path
-                  key={`sky-${bridge.key}`}
-                  className="chart-v9-sky-channel"
-                  data-testid={`chart-today-sky-bridge-${bridge.key}`}
-                  d={CURVE_BY_KEY[bridge.key].d}
-                  stroke={SKY_STROKE}
-                  strokeWidth={SKY_BRIDGE_WIDTH}
-                  strokeDasharray={SKY_BRIDGE_DASH}
-                  strokeLinecap="round"
-                  pointerEvents="none"
-                >
-                  <title>{skyCopy.skyBridgeTitle(bridge)}</title>
-                </path>
+                <Fragment key={`sky-${bridge.key}`}>
+                  <path
+                    data-testid={`chart-today-sky-bridge-${bridge.key}-halo`}
+                    d={CURVE_BY_KEY[bridge.key].d}
+                    stroke={SKY_HALO_STROKE}
+                    strokeWidth={SKY_BRIDGE_HALO_WIDTH}
+                    strokeDasharray={SKY_BRIDGE_DASH}
+                    strokeLinecap="round"
+                    fill="none"
+                    pointerEvents="none"
+                  />
+                  <path
+                    className="chart-v9-sky-channel"
+                    data-testid={`chart-today-sky-bridge-${bridge.key}`}
+                    d={CURVE_BY_KEY[bridge.key].d}
+                    stroke={SKY_STROKE}
+                    strokeWidth={SKY_BRIDGE_WIDTH}
+                    strokeDasharray={SKY_BRIDGE_DASH}
+                    strokeLinecap="round"
+                    fill="none"
+                    pointerEvents="none"
+                  >
+                    <title>{skyCopy.skyBridgeTitle(bridge)}</title>
+                  </path>
+                </Fragment>
               ))}
             </g>
 
@@ -763,29 +783,52 @@ export function ChartBodygraph({
                   const title = skyCopy.skyGateTitle(gate);
                   if (drawn) {
                     return (
-                      <circle
-                        key={`sky-ring-${gate}`}
-                        data-testid={`chart-today-sky-gate-${gate}`}
-                        cx={x}
-                        cy={y}
-                        r={13.4}
-                        fill="none"
-                        stroke={SKY_STROKE}
-                        strokeWidth={1.6}
-                      >
-                        <title>{title}</title>
-                      </circle>
+                      <g key={`sky-ring-${gate}`}>
+                        <circle
+                          data-testid={`chart-today-sky-gate-${gate}-halo`}
+                          cx={x}
+                          cy={y}
+                          r={SKY_RING_RADIUS}
+                          fill="none"
+                          stroke={SKY_HALO_STROKE}
+                          strokeWidth={SKY_RING_HALO_WIDTH}
+                          pointerEvents="none"
+                        />
+                        <circle
+                          data-testid={`chart-today-sky-gate-${gate}`}
+                          cx={x}
+                          cy={y}
+                          r={SKY_RING_RADIUS}
+                          fill="none"
+                          stroke={SKY_STROKE}
+                          strokeWidth={SKY_RING_WIDTH}
+                          pointerEvents="none"
+                        >
+                          <title>{title}</title>
+                        </circle>
+                      </g>
                     );
                   }
                   return (
                     <g key={`sky-chip-${gate}`} data-testid={`chart-today-sky-gate-${gate}`}>
                       <circle
+                        data-testid={`chart-today-sky-gate-${gate}-halo`}
                         cx={x}
                         cy={y}
-                        r={10.6}
+                        r={SKY_CHIP_RADIUS}
+                        fill="none"
+                        stroke={SKY_HALO_STROKE}
+                        strokeWidth={SKY_CHIP_HALO_WIDTH}
+                        pointerEvents="none"
+                      />
+                      <circle
+                        cx={x}
+                        cy={y}
+                        r={SKY_CHIP_RADIUS}
                         fill="var(--v9-bg)"
                         stroke={SKY_STROKE}
-                        strokeWidth={1.8}
+                        strokeWidth={SKY_CHIP_WIDTH}
+                        pointerEvents="none"
                       />
                       <text
                         x={x}
@@ -880,8 +923,23 @@ export function ChartBodygraph({
             <>
               <LegendItem
                 swatch={
-                  <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" className="mt-px shrink-0">
-                    <circle cx="11" cy="11" r="8" fill="var(--v9-bg)" stroke={SKY_STROKE} strokeWidth="1.8" />
+                  <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" className="mt-px shrink-0">
+                    <circle
+                      cx="16"
+                      cy="16"
+                      r={SKY_CHIP_RADIUS}
+                      fill="none"
+                      stroke={SKY_HALO_STROKE}
+                      strokeWidth={SKY_CHIP_HALO_WIDTH}
+                    />
+                    <circle
+                      cx="16"
+                      cy="16"
+                      r={SKY_CHIP_RADIUS}
+                      fill="var(--v9-bg)"
+                      stroke={SKY_STROKE}
+                      strokeWidth={SKY_CHIP_WIDTH}
+                    />
                   </svg>
                 }
                 name={skyCopy.skyGate}
@@ -889,16 +947,28 @@ export function ChartBodygraph({
               />
               <LegendItem
                 swatch={
-                  <svg width="36" height="14" viewBox="0 0 36 14" aria-hidden="true" className="mt-1.5 shrink-0">
+                  <svg width="44" height="16" viewBox="0 0 44 16" aria-hidden="true" className="mt-1.5 shrink-0">
                     <line
-                      x1="2"
-                      y1="7"
-                      x2="34"
-                      y2="7"
+                      x1="6"
+                      y1="8"
+                      x2="38"
+                      y2="8"
+                      stroke={SKY_HALO_STROKE}
+                      strokeWidth={SKY_BRIDGE_HALO_WIDTH}
+                      strokeDasharray={SKY_BRIDGE_DASH}
+                      strokeLinecap="round"
+                      fill="none"
+                    />
+                    <line
+                      x1="6"
+                      y1="8"
+                      x2="38"
+                      y2="8"
                       stroke={SKY_STROKE}
                       strokeWidth={SKY_BRIDGE_WIDTH}
                       strokeDasharray={SKY_BRIDGE_DASH}
                       strokeLinecap="round"
+                      fill="none"
                     />
                   </svg>
                 }
