@@ -8,9 +8,11 @@ from zoneinfo import ZoneInfo
 from timezonefinder import TimezoneFinder
 
 from .channels import active_channels, defined_centers, hanging_gates
-from .environment import environment_from_node_longitudes
+from .environment import environment_from_node_longitudes, with_environment
 from .ephemeris import datetime_to_jd, find_design_jd, positions_at
+from .incarnation_cross import incarnation_cross_for_chart, with_incarnation_cross
 from .mandala import GateLine, longitude_to_gate_line
+from .variables import variables_from_longitudes, with_variables
 from .type_authority import (
     derive_authority,
     derive_definition,
@@ -103,6 +105,19 @@ def calculate_chart(
     environment = environment_from_node_longitudes(
         design["North_Node"].longitude, design["South_Node"].longitude
     )
+    # Digestion, Perspective, and Motivation use the same exact longitudes as
+    # Environment, not the rounded activation copies.
+    variables = variables_from_longitudes(
+        design_sun=design["Sun"].longitude,
+        personality_sun=personality["Sun"].longitude,
+        personality_north=personality["North_Node"].longitude,
+        personality_south=personality["South_Node"].longitude,
+    )
+    cross = incarnation_cross_for_chart({
+        "profile": profile,
+        "personality": pers_act,
+        "design": des_act,
+    })
 
     # Design datetime for transparency
     design_dt = _jd_to_datetime(design_jd)
@@ -126,12 +141,22 @@ def calculate_chart(
         "definition": definition,
         "profile": profile,
         **environment,
+        **variables,
+        **({} if cross is None else {"incarnation_cross": cross}),
         "sun_personality": sun_p["label"],
         "sun_design": sun_d["label"],
         "personality_jd": pers_jd,
         "design_jd": design_jd,
         "design_solar_arc_check": _arc_check(pers_jd, design_jd),
     }
+
+
+def present_chart(chart: Any) -> Any:
+    """Read-time Environment, Variables, and Incarnation Cross.
+
+    Older saved rows gain the fields on read. Stored JSON is never mutated.
+    """
+    return with_incarnation_cross(with_variables(with_environment(chart)))
 
 
 def _all_centers() -> set[str]:

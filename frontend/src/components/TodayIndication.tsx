@@ -1515,6 +1515,9 @@ export default function TodayIndication({
                 vsYesterday: vs,
                 dailySignal: daily,
                 timeZone: preferredTimezone,
+                // Logged-in with no server key: monotonic bank fact for this novelty day.
+                // Anonymous keeps bankFirst false and the sky-preferring picker.
+                bankFirst: userId != null,
               });
               const fromServer = indication.hd_fact_key
                 ? hdFactByKey(indication.hd_fact_key, fallback.dayKey)

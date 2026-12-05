@@ -132,6 +132,15 @@ export type ChartBodygraphProps = {
   /** Controlled toggle. Omit to start off (TODAY_SKY_DEFAULT_ON). */
   todaySkyOn?: boolean;
   onTodaySkyOnChange?: (on: boolean) => void;
+  /** Quiet line under Type and Profile. Empty hides it. */
+  crossLabel?: string;
+  /** Left or right for the four Variables. Missing values are omitted. */
+  variableArrows?: {
+    digestion?: "left" | "right" | null;
+    environment?: "left" | "right" | null;
+    perspective?: "left" | "right" | null;
+    motivation?: "left" | "right" | null;
+  };
   className?: string;
 };
 
@@ -186,6 +195,8 @@ export function ChartBodygraph({
   todaySkyChartKey = "",
   todaySkyOn,
   onTodaySkyOnChange,
+  crossLabel = "",
+  variableArrows,
   className = "",
 }: ChartBodygraphProps) {
   const { t, locale } = useI18n();
@@ -508,6 +519,14 @@ export function ChartBodygraph({
           <span className={styles.titleType}>{typeName}</span>
           {profile ? <span className={styles.titleProfile}>{profile}</span> : null}
         </h2>
+        {crossLabel ? (
+          <p
+            data-testid="chart-header-cross"
+            className="mt-1 max-w-full break-words text-[12px] font-normal leading-snug text-[var(--v9-fg2)]"
+          >
+            {crossLabel}
+          </p>
+        ) : null}
         <span className={styles.rule} aria-hidden="true" />
         <p className={styles.sub}>
           <span>
@@ -549,6 +568,8 @@ export function ChartBodygraph({
             {skyNote}
           </p>
         ) : null}
+
+        <VariableArrows arrows={variableArrows} />
 
         <div className={styles.figure}>
           <svg
@@ -889,6 +910,58 @@ export function ChartBodygraph({
         </div>
       </div>
     </section>
+  );
+}
+
+const ARROW_SLOTS = [
+  { key: "digestion", feature: "Digestion", side: "Design", color: "var(--v9-clay)" },
+  { key: "perspective", feature: "Perspective", side: "Personality", color: "var(--v9-ink)" },
+  { key: "environment", feature: "Environment", side: "Design", color: "var(--v9-clay)" },
+  { key: "motivation", feature: "Motivation", side: "Personality", color: "var(--v9-ink)" },
+] as const;
+
+function PointingMark({ direction }: { direction: "left" | "right" }) {
+  const points = direction === "left" ? "9,1 2,5 9,9" : "1,1 8,5 1,9";
+  return (
+    <svg width="12" height="12" viewBox="0 0 10 10" aria-hidden="true" className="shrink-0">
+      <polygon points={points} fill="currentColor" />
+    </svg>
+  );
+}
+
+/** Four Variable arrows in the chart chrome, just above the head. */
+function VariableArrows({
+  arrows,
+}: {
+  arrows?: ChartBodygraphProps["variableArrows"];
+}) {
+  if (!arrows) return null;
+  const slots = ARROW_SLOTS.map((slot) => ({ ...slot, direction: arrows[slot.key] || null }));
+  if (!slots.some((slot) => slot.direction)) return null;
+  return (
+    <div
+      data-testid="chart-variable-arrows"
+      className="mx-auto mb-1 grid w-full max-w-[17rem] grid-cols-2 gap-x-3 gap-y-1"
+    >
+      {slots.map((slot) =>
+        slot.direction ? (
+          <span
+            key={slot.key}
+            role="img"
+            data-testid={`chart-arrow-${slot.key}`}
+            aria-label={`${slot.side} ${slot.feature}, pointing ${slot.direction}`}
+            className="inline-flex min-h-6 items-center justify-center gap-1 text-[11px] leading-none"
+            style={{ color: slot.color }}
+          >
+            {slot.direction === "left" ? <PointingMark direction="left" /> : null}
+            <span>{slot.feature}</span>
+            {slot.direction === "right" ? <PointingMark direction="right" /> : null}
+          </span>
+        ) : (
+          <span key={slot.key} aria-hidden="true" />
+        ),
+      )}
+    </div>
   );
 }
 

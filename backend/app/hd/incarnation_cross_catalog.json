@@ -1,0 +1,1922 @@
+[
+  {
+    "key": "right:1/2|7/13",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of the Sphinx",
+    "personality_sun": 1,
+    "personality_earth": 2,
+    "design_sun": 7,
+    "design_earth": 13
+  },
+  {
+    "key": "juxtaposition:1/2|4/49",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Self-Expression",
+    "personality_sun": 1,
+    "personality_earth": 2,
+    "design_sun": 4,
+    "design_earth": 49
+  },
+  {
+    "key": "left:1/2|4/49",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Defiance",
+    "personality_sun": 1,
+    "personality_earth": 2,
+    "design_sun": 4,
+    "design_earth": 49
+  },
+  {
+    "key": "right:2/1|13/7",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of the Sphinx",
+    "personality_sun": 2,
+    "personality_earth": 1,
+    "design_sun": 13,
+    "design_earth": 7
+  },
+  {
+    "key": "juxtaposition:2/1|49/4",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of the Driver",
+    "personality_sun": 2,
+    "personality_earth": 1,
+    "design_sun": 49,
+    "design_earth": 4
+  },
+  {
+    "key": "left:2/1|49/4",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Defiance",
+    "personality_sun": 2,
+    "personality_earth": 1,
+    "design_sun": 49,
+    "design_earth": 4
+  },
+  {
+    "key": "right:3/50|60/56",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Laws",
+    "personality_sun": 3,
+    "personality_earth": 50,
+    "design_sun": 60,
+    "design_earth": 56
+  },
+  {
+    "key": "juxtaposition:3/50|41/31",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Mutation",
+    "personality_sun": 3,
+    "personality_earth": 50,
+    "design_sun": 41,
+    "design_earth": 31
+  },
+  {
+    "key": "left:3/50|41/31",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Wishes",
+    "personality_sun": 3,
+    "personality_earth": 50,
+    "design_sun": 41,
+    "design_earth": 31
+  },
+  {
+    "key": "right:4/49|23/43",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Explanation",
+    "personality_sun": 4,
+    "personality_earth": 49,
+    "design_sun": 23,
+    "design_earth": 43
+  },
+  {
+    "key": "juxtaposition:4/49|8/14",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Formulization",
+    "personality_sun": 4,
+    "personality_earth": 49,
+    "design_sun": 8,
+    "design_earth": 14
+  },
+  {
+    "key": "left:4/49|8/14",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Revolution",
+    "personality_sun": 4,
+    "personality_earth": 49,
+    "design_sun": 8,
+    "design_earth": 14
+  },
+  {
+    "key": "right:5/35|64/63",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Consciousness",
+    "personality_sun": 5,
+    "personality_earth": 35,
+    "design_sun": 64,
+    "design_earth": 63
+  },
+  {
+    "key": "juxtaposition:5/35|47/22",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Habits",
+    "personality_sun": 5,
+    "personality_earth": 35,
+    "design_sun": 47,
+    "design_earth": 22
+  },
+  {
+    "key": "left:5/35|47/22",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Separation",
+    "personality_sun": 5,
+    "personality_earth": 35,
+    "design_sun": 47,
+    "design_earth": 22
+  },
+  {
+    "key": "right:6/36|12/11",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Eden",
+    "personality_sun": 6,
+    "personality_earth": 36,
+    "design_sun": 12,
+    "design_earth": 11
+  },
+  {
+    "key": "juxtaposition:6/36|15/10",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Conflict",
+    "personality_sun": 6,
+    "personality_earth": 36,
+    "design_sun": 15,
+    "design_earth": 10
+  },
+  {
+    "key": "left:6/36|15/10",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of the Plane",
+    "personality_sun": 6,
+    "personality_earth": 36,
+    "design_sun": 15,
+    "design_earth": 10
+  },
+  {
+    "key": "right:7/13|2/1",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of the Sphinx",
+    "personality_sun": 7,
+    "personality_earth": 13,
+    "design_sun": 2,
+    "design_earth": 1
+  },
+  {
+    "key": "juxtaposition:7/13|23/43",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Interaction",
+    "personality_sun": 7,
+    "personality_earth": 13,
+    "design_sun": 23,
+    "design_earth": 43
+  },
+  {
+    "key": "left:7/13|23/43",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Masks",
+    "personality_sun": 7,
+    "personality_earth": 13,
+    "design_sun": 23,
+    "design_earth": 43
+  },
+  {
+    "key": "right:8/14|30/29",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Contagion",
+    "personality_sun": 8,
+    "personality_earth": 14,
+    "design_sun": 30,
+    "design_earth": 29
+  },
+  {
+    "key": "juxtaposition:8/14|55/59",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Contribution",
+    "personality_sun": 8,
+    "personality_earth": 14,
+    "design_sun": 55,
+    "design_earth": 59
+  },
+  {
+    "key": "left:8/14|55/59",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Uncertainty",
+    "personality_sun": 8,
+    "personality_earth": 14,
+    "design_sun": 55,
+    "design_earth": 59
+  },
+  {
+    "key": "right:9/16|40/37",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Planning",
+    "personality_sun": 9,
+    "personality_earth": 16,
+    "design_sun": 40,
+    "design_earth": 37
+  },
+  {
+    "key": "juxtaposition:9/16|64/63",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Focus",
+    "personality_sun": 9,
+    "personality_earth": 16,
+    "design_sun": 64,
+    "design_earth": 63
+  },
+  {
+    "key": "left:9/16|64/63",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Identification",
+    "personality_sun": 9,
+    "personality_earth": 16,
+    "design_sun": 64,
+    "design_earth": 63
+  },
+  {
+    "key": "right:10/15|46/25",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of the Vessel of Love",
+    "personality_sun": 10,
+    "personality_earth": 15,
+    "design_sun": 46,
+    "design_earth": 25
+  },
+  {
+    "key": "juxtaposition:10/15|18/17",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Behavior",
+    "personality_sun": 10,
+    "personality_earth": 15,
+    "design_sun": 18,
+    "design_earth": 17
+  },
+  {
+    "key": "left:10/15|18/17",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Prevention",
+    "personality_sun": 10,
+    "personality_earth": 15,
+    "design_sun": 18,
+    "design_earth": 17
+  },
+  {
+    "key": "right:11/12|6/36",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Eden",
+    "personality_sun": 11,
+    "personality_earth": 12,
+    "design_sun": 6,
+    "design_earth": 36
+  },
+  {
+    "key": "juxtaposition:11/12|46/25",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Ideas",
+    "personality_sun": 11,
+    "personality_earth": 12,
+    "design_sun": 46,
+    "design_earth": 25
+  },
+  {
+    "key": "left:11/12|46/25",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Education",
+    "personality_sun": 11,
+    "personality_earth": 12,
+    "design_sun": 46,
+    "design_earth": 25
+  },
+  {
+    "key": "right:12/11|36/6",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Eden",
+    "personality_sun": 12,
+    "personality_earth": 11,
+    "design_sun": 36,
+    "design_earth": 6
+  },
+  {
+    "key": "juxtaposition:12/11|25/46",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Articulation",
+    "personality_sun": 12,
+    "personality_earth": 11,
+    "design_sun": 25,
+    "design_earth": 46
+  },
+  {
+    "key": "left:12/11|25/46",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Education",
+    "personality_sun": 12,
+    "personality_earth": 11,
+    "design_sun": 25,
+    "design_earth": 46
+  },
+  {
+    "key": "right:13/7|1/2",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of the Sphinx",
+    "personality_sun": 13,
+    "personality_earth": 7,
+    "design_sun": 1,
+    "design_earth": 2
+  },
+  {
+    "key": "juxtaposition:13/7|43/23",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Listening",
+    "personality_sun": 13,
+    "personality_earth": 7,
+    "design_sun": 43,
+    "design_earth": 23
+  },
+  {
+    "key": "left:13/7|43/23",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Masks",
+    "personality_sun": 13,
+    "personality_earth": 7,
+    "design_sun": 43,
+    "design_earth": 23
+  },
+  {
+    "key": "right:14/8|29/30",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Contagion",
+    "personality_sun": 14,
+    "personality_earth": 8,
+    "design_sun": 29,
+    "design_earth": 30
+  },
+  {
+    "key": "juxtaposition:14/8|59/55",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Empowering",
+    "personality_sun": 14,
+    "personality_earth": 8,
+    "design_sun": 59,
+    "design_earth": 55
+  },
+  {
+    "key": "left:14/8|59/55",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Uncertainty",
+    "personality_sun": 14,
+    "personality_earth": 8,
+    "design_sun": 59,
+    "design_earth": 55
+  },
+  {
+    "key": "right:15/10|25/46",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of the Vessel of Love",
+    "personality_sun": 15,
+    "personality_earth": 10,
+    "design_sun": 25,
+    "design_earth": 46
+  },
+  {
+    "key": "juxtaposition:15/10|17/18",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Extremes",
+    "personality_sun": 15,
+    "personality_earth": 10,
+    "design_sun": 17,
+    "design_earth": 18
+  },
+  {
+    "key": "left:15/10|17/18",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Prevention",
+    "personality_sun": 15,
+    "personality_earth": 10,
+    "design_sun": 17,
+    "design_earth": 18
+  },
+  {
+    "key": "right:16/9|37/40",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Planning",
+    "personality_sun": 16,
+    "personality_earth": 9,
+    "design_sun": 37,
+    "design_earth": 40
+  },
+  {
+    "key": "juxtaposition:16/9|63/64",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Experimentation",
+    "personality_sun": 16,
+    "personality_earth": 9,
+    "design_sun": 63,
+    "design_earth": 64
+  },
+  {
+    "key": "left:16/9|63/64",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Identification",
+    "personality_sun": 16,
+    "personality_earth": 9,
+    "design_sun": 63,
+    "design_earth": 64
+  },
+  {
+    "key": "right:17/18|58/52",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Service",
+    "personality_sun": 17,
+    "personality_earth": 18,
+    "design_sun": 58,
+    "design_earth": 52
+  },
+  {
+    "key": "juxtaposition:17/18|38/39",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Opinions",
+    "personality_sun": 17,
+    "personality_earth": 18,
+    "design_sun": 38,
+    "design_earth": 39
+  },
+  {
+    "key": "left:17/18|38/39",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Upheaval",
+    "personality_sun": 17,
+    "personality_earth": 18,
+    "design_sun": 38,
+    "design_earth": 39
+  },
+  {
+    "key": "right:18/17|52/58",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Service",
+    "personality_sun": 18,
+    "personality_earth": 17,
+    "design_sun": 52,
+    "design_earth": 58
+  },
+  {
+    "key": "juxtaposition:18/17|39/38",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Correction",
+    "personality_sun": 18,
+    "personality_earth": 17,
+    "design_sun": 39,
+    "design_earth": 38
+  },
+  {
+    "key": "left:18/17|39/38",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Upheaval",
+    "personality_sun": 18,
+    "personality_earth": 17,
+    "design_sun": 39,
+    "design_earth": 38
+  },
+  {
+    "key": "right:19/33|44/24",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of the Four Ways",
+    "personality_sun": 19,
+    "personality_earth": 33,
+    "design_sun": 44,
+    "design_earth": 24
+  },
+  {
+    "key": "juxtaposition:19/33|1/2",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Need",
+    "personality_sun": 19,
+    "personality_earth": 33,
+    "design_sun": 1,
+    "design_earth": 2
+  },
+  {
+    "key": "left:19/33|1/2",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Refinement",
+    "personality_sun": 19,
+    "personality_earth": 33,
+    "design_sun": 1,
+    "design_earth": 2
+  },
+  {
+    "key": "right:20/34|55/59",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of the Sleeping Phoenix",
+    "personality_sun": 20,
+    "personality_earth": 34,
+    "design_sun": 55,
+    "design_earth": 59
+  },
+  {
+    "key": "juxtaposition:20/34|37/40",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of the Now",
+    "personality_sun": 20,
+    "personality_earth": 34,
+    "design_sun": 37,
+    "design_earth": 40
+  },
+  {
+    "key": "left:20/34|37/40",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Duality",
+    "personality_sun": 20,
+    "personality_earth": 34,
+    "design_sun": 37,
+    "design_earth": 40
+  },
+  {
+    "key": "right:21/48|38/39",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Tension",
+    "personality_sun": 21,
+    "personality_earth": 48,
+    "design_sun": 38,
+    "design_earth": 39
+  },
+  {
+    "key": "juxtaposition:21/48|54/53",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Control",
+    "personality_sun": 21,
+    "personality_earth": 48,
+    "design_sun": 54,
+    "design_earth": 53
+  },
+  {
+    "key": "left:21/48|54/53",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Endeavor",
+    "personality_sun": 21,
+    "personality_earth": 48,
+    "design_sun": 54,
+    "design_earth": 53
+  },
+  {
+    "key": "right:22/47|26/45",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Rulership",
+    "personality_sun": 22,
+    "personality_earth": 47,
+    "design_sun": 26,
+    "design_earth": 45
+  },
+  {
+    "key": "juxtaposition:22/47|11/12",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Grace",
+    "personality_sun": 22,
+    "personality_earth": 47,
+    "design_sun": 11,
+    "design_earth": 12
+  },
+  {
+    "key": "left:22/47|11/12",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Informing",
+    "personality_sun": 22,
+    "personality_earth": 47,
+    "design_sun": 11,
+    "design_earth": 12
+  },
+  {
+    "key": "right:23/43|49/4",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Explanation",
+    "personality_sun": 23,
+    "personality_earth": 43,
+    "design_sun": 49,
+    "design_earth": 4
+  },
+  {
+    "key": "juxtaposition:23/43|30/29",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Assimilation",
+    "personality_sun": 23,
+    "personality_earth": 43,
+    "design_sun": 30,
+    "design_earth": 29
+  },
+  {
+    "key": "left:23/43|30/29",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Dedication",
+    "personality_sun": 23,
+    "personality_earth": 43,
+    "design_sun": 30,
+    "design_earth": 29
+  },
+  {
+    "key": "right:24/44|19/33",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of the Four Ways",
+    "personality_sun": 24,
+    "personality_earth": 44,
+    "design_sun": 19,
+    "design_earth": 33
+  },
+  {
+    "key": "juxtaposition:24/44|13/7",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Rationalization",
+    "personality_sun": 24,
+    "personality_earth": 44,
+    "design_sun": 13,
+    "design_earth": 7
+  },
+  {
+    "key": "left:24/44|13/7",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Incarnation",
+    "personality_sun": 24,
+    "personality_earth": 44,
+    "design_sun": 13,
+    "design_earth": 7
+  },
+  {
+    "key": "right:25/46|10/15",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of the Vessel of Love",
+    "personality_sun": 25,
+    "personality_earth": 46,
+    "design_sun": 10,
+    "design_earth": 15
+  },
+  {
+    "key": "juxtaposition:25/46|58/52",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Innocence",
+    "personality_sun": 25,
+    "personality_earth": 46,
+    "design_sun": 58,
+    "design_earth": 52
+  },
+  {
+    "key": "left:25/46|58/52",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Healing",
+    "personality_sun": 25,
+    "personality_earth": 46,
+    "design_sun": 58,
+    "design_earth": 52
+  },
+  {
+    "key": "right:26/45|47/22",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Rulership",
+    "personality_sun": 26,
+    "personality_earth": 45,
+    "design_sun": 47,
+    "design_earth": 22
+  },
+  {
+    "key": "juxtaposition:26/45|6/36",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of the Trickster",
+    "personality_sun": 26,
+    "personality_earth": 45,
+    "design_sun": 6,
+    "design_earth": 36
+  },
+  {
+    "key": "left:26/45|6/36",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Confrontation",
+    "personality_sun": 26,
+    "personality_earth": 45,
+    "design_sun": 6,
+    "design_earth": 36
+  },
+  {
+    "key": "right:27/28|41/31",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of the Unexpected",
+    "personality_sun": 27,
+    "personality_earth": 28,
+    "design_sun": 41,
+    "design_earth": 31
+  },
+  {
+    "key": "juxtaposition:27/28|19/33",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Caring",
+    "personality_sun": 27,
+    "personality_earth": 28,
+    "design_sun": 19,
+    "design_earth": 33
+  },
+  {
+    "key": "left:27/28|19/33",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Alignment",
+    "personality_sun": 27,
+    "personality_earth": 28,
+    "design_sun": 19,
+    "design_earth": 33
+  },
+  {
+    "key": "right:28/27|31/41",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of the Unexpected",
+    "personality_sun": 28,
+    "personality_earth": 27,
+    "design_sun": 31,
+    "design_earth": 41
+  },
+  {
+    "key": "juxtaposition:28/27|33/19",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Risks",
+    "personality_sun": 28,
+    "personality_earth": 27,
+    "design_sun": 33,
+    "design_earth": 19
+  },
+  {
+    "key": "left:28/27|33/19",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Alignment",
+    "personality_sun": 28,
+    "personality_earth": 27,
+    "design_sun": 33,
+    "design_earth": 19
+  },
+  {
+    "key": "right:29/30|8/14",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Contagion",
+    "personality_sun": 29,
+    "personality_earth": 30,
+    "design_sun": 8,
+    "design_earth": 14
+  },
+  {
+    "key": "juxtaposition:29/30|20/34",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Commitment",
+    "personality_sun": 29,
+    "personality_earth": 30,
+    "design_sun": 20,
+    "design_earth": 34
+  },
+  {
+    "key": "left:29/30|20/34",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Industry",
+    "personality_sun": 29,
+    "personality_earth": 30,
+    "design_sun": 20,
+    "design_earth": 34
+  },
+  {
+    "key": "right:30/29|14/8",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Contagion",
+    "personality_sun": 30,
+    "personality_earth": 29,
+    "design_sun": 14,
+    "design_earth": 8
+  },
+  {
+    "key": "juxtaposition:30/29|34/20",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Fates",
+    "personality_sun": 30,
+    "personality_earth": 29,
+    "design_sun": 34,
+    "design_earth": 20
+  },
+  {
+    "key": "left:30/29|34/20",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Industry",
+    "personality_sun": 30,
+    "personality_earth": 29,
+    "design_sun": 34,
+    "design_earth": 20
+  },
+  {
+    "key": "right:31/41|27/28",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of the Unexpected",
+    "personality_sun": 31,
+    "personality_earth": 41,
+    "design_sun": 27,
+    "design_earth": 28
+  },
+  {
+    "key": "juxtaposition:31/41|24/44",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Influence",
+    "personality_sun": 31,
+    "personality_earth": 41,
+    "design_sun": 24,
+    "design_earth": 44
+  },
+  {
+    "key": "left:31/41|24/44",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of the Alpha",
+    "personality_sun": 31,
+    "personality_earth": 41,
+    "design_sun": 24,
+    "design_earth": 44
+  },
+  {
+    "key": "right:32/42|62/61",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Maya",
+    "personality_sun": 32,
+    "personality_earth": 42,
+    "design_sun": 62,
+    "design_earth": 61
+  },
+  {
+    "key": "juxtaposition:32/42|56/60",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Conservation",
+    "personality_sun": 32,
+    "personality_earth": 42,
+    "design_sun": 56,
+    "design_earth": 60
+  },
+  {
+    "key": "left:32/42|56/60",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Limitation",
+    "personality_sun": 32,
+    "personality_earth": 42,
+    "design_sun": 56,
+    "design_earth": 60
+  },
+  {
+    "key": "right:33/19|24/44",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of the Four Ways",
+    "personality_sun": 33,
+    "personality_earth": 19,
+    "design_sun": 24,
+    "design_earth": 44
+  },
+  {
+    "key": "juxtaposition:33/19|2/1",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Retreat",
+    "personality_sun": 33,
+    "personality_earth": 19,
+    "design_sun": 2,
+    "design_earth": 1
+  },
+  {
+    "key": "left:33/19|2/1",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Refinement",
+    "personality_sun": 33,
+    "personality_earth": 19,
+    "design_sun": 2,
+    "design_earth": 1
+  },
+  {
+    "key": "right:34/20|59/55",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of the Sleeping Phoenix",
+    "personality_sun": 34,
+    "personality_earth": 20,
+    "design_sun": 59,
+    "design_earth": 55
+  },
+  {
+    "key": "juxtaposition:34/20|40/37",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Power",
+    "personality_sun": 34,
+    "personality_earth": 20,
+    "design_sun": 40,
+    "design_earth": 37
+  },
+  {
+    "key": "left:34/20|40/37",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Duality",
+    "personality_sun": 34,
+    "personality_earth": 20,
+    "design_sun": 40,
+    "design_earth": 37
+  },
+  {
+    "key": "right:35/5|63/64",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Consciousness",
+    "personality_sun": 35,
+    "personality_earth": 5,
+    "design_sun": 63,
+    "design_earth": 64
+  },
+  {
+    "key": "juxtaposition:35/5|22/47",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Experience",
+    "personality_sun": 35,
+    "personality_earth": 5,
+    "design_sun": 22,
+    "design_earth": 47
+  },
+  {
+    "key": "left:35/5|22/47",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Separation",
+    "personality_sun": 35,
+    "personality_earth": 5,
+    "design_sun": 22,
+    "design_earth": 47
+  },
+  {
+    "key": "right:36/6|11/12",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Eden",
+    "personality_sun": 36,
+    "personality_earth": 6,
+    "design_sun": 11,
+    "design_earth": 12
+  },
+  {
+    "key": "juxtaposition:36/6|10/15",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Crisis",
+    "personality_sun": 36,
+    "personality_earth": 6,
+    "design_sun": 10,
+    "design_earth": 15
+  },
+  {
+    "key": "left:36/6|10/15",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of the Plane",
+    "personality_sun": 36,
+    "personality_earth": 6,
+    "design_sun": 10,
+    "design_earth": 15
+  },
+  {
+    "key": "right:37/40|9/16",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Planning",
+    "personality_sun": 37,
+    "personality_earth": 40,
+    "design_sun": 9,
+    "design_earth": 16
+  },
+  {
+    "key": "juxtaposition:37/40|5/35",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Bargains",
+    "personality_sun": 37,
+    "personality_earth": 40,
+    "design_sun": 5,
+    "design_earth": 35
+  },
+  {
+    "key": "left:37/40|5/35",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Migration",
+    "personality_sun": 37,
+    "personality_earth": 40,
+    "design_sun": 5,
+    "design_earth": 35
+  },
+  {
+    "key": "right:38/39|48/21",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Tension",
+    "personality_sun": 38,
+    "personality_earth": 39,
+    "design_sun": 48,
+    "design_earth": 21
+  },
+  {
+    "key": "juxtaposition:38/39|57/51",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Opposition",
+    "personality_sun": 38,
+    "personality_earth": 39,
+    "design_sun": 57,
+    "design_earth": 51
+  },
+  {
+    "key": "left:38/39|57/51",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Individualism",
+    "personality_sun": 38,
+    "personality_earth": 39,
+    "design_sun": 57,
+    "design_earth": 51
+  },
+  {
+    "key": "right:39/38|21/48",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Tension",
+    "personality_sun": 39,
+    "personality_earth": 38,
+    "design_sun": 21,
+    "design_earth": 48
+  },
+  {
+    "key": "juxtaposition:39/38|51/57",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Provocation",
+    "personality_sun": 39,
+    "personality_earth": 38,
+    "design_sun": 51,
+    "design_earth": 57
+  },
+  {
+    "key": "left:39/38|51/57",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Individualism",
+    "personality_sun": 39,
+    "personality_earth": 38,
+    "design_sun": 51,
+    "design_earth": 57
+  },
+  {
+    "key": "right:40/37|16/9",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Planning",
+    "personality_sun": 40,
+    "personality_earth": 37,
+    "design_sun": 16,
+    "design_earth": 9
+  },
+  {
+    "key": "juxtaposition:40/37|35/5",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Denial",
+    "personality_sun": 40,
+    "personality_earth": 37,
+    "design_sun": 35,
+    "design_earth": 5
+  },
+  {
+    "key": "left:40/37|35/5",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Migration",
+    "personality_sun": 40,
+    "personality_earth": 37,
+    "design_sun": 35,
+    "design_earth": 5
+  },
+  {
+    "key": "right:41/31|28/27",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of the Unexpected",
+    "personality_sun": 41,
+    "personality_earth": 31,
+    "design_sun": 28,
+    "design_earth": 27
+  },
+  {
+    "key": "juxtaposition:41/31|44/24",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Fantasy",
+    "personality_sun": 41,
+    "personality_earth": 31,
+    "design_sun": 44,
+    "design_earth": 24
+  },
+  {
+    "key": "left:41/31|44/24",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of the Alpha",
+    "personality_sun": 41,
+    "personality_earth": 31,
+    "design_sun": 44,
+    "design_earth": 24
+  },
+  {
+    "key": "right:42/32|61/62",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Maya",
+    "personality_sun": 42,
+    "personality_earth": 32,
+    "design_sun": 61,
+    "design_earth": 62
+  },
+  {
+    "key": "juxtaposition:42/32|60/56",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Completion",
+    "personality_sun": 42,
+    "personality_earth": 32,
+    "design_sun": 60,
+    "design_earth": 56
+  },
+  {
+    "key": "left:42/32|60/56",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Limitation",
+    "personality_sun": 42,
+    "personality_earth": 32,
+    "design_sun": 60,
+    "design_earth": 56
+  },
+  {
+    "key": "right:43/23|4/49",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Explanation",
+    "personality_sun": 43,
+    "personality_earth": 23,
+    "design_sun": 4,
+    "design_earth": 49
+  },
+  {
+    "key": "juxtaposition:43/23|29/30",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Insight",
+    "personality_sun": 43,
+    "personality_earth": 23,
+    "design_sun": 29,
+    "design_earth": 30
+  },
+  {
+    "key": "left:43/23|29/30",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Dedication",
+    "personality_sun": 43,
+    "personality_earth": 23,
+    "design_sun": 29,
+    "design_earth": 30
+  },
+  {
+    "key": "right:44/24|33/19",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of the Four Ways",
+    "personality_sun": 44,
+    "personality_earth": 24,
+    "design_sun": 33,
+    "design_earth": 19
+  },
+  {
+    "key": "juxtaposition:44/24|7/13",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Alertness",
+    "personality_sun": 44,
+    "personality_earth": 24,
+    "design_sun": 7,
+    "design_earth": 13
+  },
+  {
+    "key": "left:44/24|7/13",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Incarnation",
+    "personality_sun": 44,
+    "personality_earth": 24,
+    "design_sun": 7,
+    "design_earth": 13
+  },
+  {
+    "key": "right:45/26|22/47",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Rulership",
+    "personality_sun": 45,
+    "personality_earth": 26,
+    "design_sun": 22,
+    "design_earth": 47
+  },
+  {
+    "key": "juxtaposition:45/26|36/6",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Possession",
+    "personality_sun": 45,
+    "personality_earth": 26,
+    "design_sun": 36,
+    "design_earth": 6
+  },
+  {
+    "key": "left:45/26|36/6",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Confrontation",
+    "personality_sun": 45,
+    "personality_earth": 26,
+    "design_sun": 36,
+    "design_earth": 6
+  },
+  {
+    "key": "right:46/25|15/10",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of the Vessel of Love",
+    "personality_sun": 46,
+    "personality_earth": 25,
+    "design_sun": 15,
+    "design_earth": 10
+  },
+  {
+    "key": "juxtaposition:46/25|52/58",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Serendipity",
+    "personality_sun": 46,
+    "personality_earth": 25,
+    "design_sun": 52,
+    "design_earth": 58
+  },
+  {
+    "key": "left:46/25|52/58",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Healing",
+    "personality_sun": 46,
+    "personality_earth": 25,
+    "design_sun": 52,
+    "design_earth": 58
+  },
+  {
+    "key": "right:47/22|45/26",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Rulership",
+    "personality_sun": 47,
+    "personality_earth": 22,
+    "design_sun": 45,
+    "design_earth": 26
+  },
+  {
+    "key": "juxtaposition:47/22|12/11",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Oppression",
+    "personality_sun": 47,
+    "personality_earth": 22,
+    "design_sun": 12,
+    "design_earth": 11
+  },
+  {
+    "key": "left:47/22|12/11",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Informing",
+    "personality_sun": 47,
+    "personality_earth": 22,
+    "design_sun": 12,
+    "design_earth": 11
+  },
+  {
+    "key": "right:48/21|39/38",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Tension",
+    "personality_sun": 48,
+    "personality_earth": 21,
+    "design_sun": 39,
+    "design_earth": 38
+  },
+  {
+    "key": "juxtaposition:48/21|53/54",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Depth",
+    "personality_sun": 48,
+    "personality_earth": 21,
+    "design_sun": 53,
+    "design_earth": 54
+  },
+  {
+    "key": "left:48/21|53/54",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Endeavor",
+    "personality_sun": 48,
+    "personality_earth": 21,
+    "design_sun": 53,
+    "design_earth": 54
+  },
+  {
+    "key": "right:49/4|43/23",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Explanation",
+    "personality_sun": 49,
+    "personality_earth": 4,
+    "design_sun": 43,
+    "design_earth": 23
+  },
+  {
+    "key": "juxtaposition:49/4|14/8",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Principles",
+    "personality_sun": 49,
+    "personality_earth": 4,
+    "design_sun": 14,
+    "design_earth": 8
+  },
+  {
+    "key": "left:49/4|14/8",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Revolution",
+    "personality_sun": 49,
+    "personality_earth": 4,
+    "design_sun": 14,
+    "design_earth": 8
+  },
+  {
+    "key": "right:50/3|56/60",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Laws",
+    "personality_sun": 50,
+    "personality_earth": 3,
+    "design_sun": 56,
+    "design_earth": 60
+  },
+  {
+    "key": "juxtaposition:50/3|31/41",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Values",
+    "personality_sun": 50,
+    "personality_earth": 3,
+    "design_sun": 31,
+    "design_earth": 41
+  },
+  {
+    "key": "left:50/3|31/41",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Wishes",
+    "personality_sun": 50,
+    "personality_earth": 3,
+    "design_sun": 31,
+    "design_earth": 41
+  },
+  {
+    "key": "right:51/57|54/53",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Penetration",
+    "personality_sun": 51,
+    "personality_earth": 57,
+    "design_sun": 54,
+    "design_earth": 53
+  },
+  {
+    "key": "juxtaposition:51/57|61/62",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Shock",
+    "personality_sun": 51,
+    "personality_earth": 57,
+    "design_sun": 61,
+    "design_earth": 62
+  },
+  {
+    "key": "left:51/57|61/62",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of the Clarion",
+    "personality_sun": 51,
+    "personality_earth": 57,
+    "design_sun": 61,
+    "design_earth": 62
+  },
+  {
+    "key": "right:52/58|17/18",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Service",
+    "personality_sun": 52,
+    "personality_earth": 58,
+    "design_sun": 17,
+    "design_earth": 18
+  },
+  {
+    "key": "juxtaposition:52/58|21/48",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Stillness",
+    "personality_sun": 52,
+    "personality_earth": 58,
+    "design_sun": 21,
+    "design_earth": 48
+  },
+  {
+    "key": "left:52/58|21/48",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Demands",
+    "personality_sun": 52,
+    "personality_earth": 58,
+    "design_sun": 21,
+    "design_earth": 48
+  },
+  {
+    "key": "right:53/54|51/57",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Penetration",
+    "personality_sun": 53,
+    "personality_earth": 54,
+    "design_sun": 51,
+    "design_earth": 57
+  },
+  {
+    "key": "juxtaposition:53/54|42/32",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Beginnings",
+    "personality_sun": 53,
+    "personality_earth": 54,
+    "design_sun": 42,
+    "design_earth": 32
+  },
+  {
+    "key": "left:53/54|42/32",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Cycles",
+    "personality_sun": 53,
+    "personality_earth": 54,
+    "design_sun": 42,
+    "design_earth": 32
+  },
+  {
+    "key": "right:54/53|57/51",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Penetration",
+    "personality_sun": 54,
+    "personality_earth": 53,
+    "design_sun": 57,
+    "design_earth": 51
+  },
+  {
+    "key": "juxtaposition:54/53|32/42",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Ambition",
+    "personality_sun": 54,
+    "personality_earth": 53,
+    "design_sun": 32,
+    "design_earth": 42
+  },
+  {
+    "key": "left:54/53|32/42",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Cycles",
+    "personality_sun": 54,
+    "personality_earth": 53,
+    "design_sun": 32,
+    "design_earth": 42
+  },
+  {
+    "key": "right:55/59|34/20",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of the Sleeping Phoenix",
+    "personality_sun": 55,
+    "personality_earth": 59,
+    "design_sun": 34,
+    "design_earth": 20
+  },
+  {
+    "key": "juxtaposition:55/59|9/16",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Moods",
+    "personality_sun": 55,
+    "personality_earth": 59,
+    "design_sun": 9,
+    "design_earth": 16
+  },
+  {
+    "key": "left:55/59|9/16",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Spirit",
+    "personality_sun": 55,
+    "personality_earth": 59,
+    "design_sun": 9,
+    "design_earth": 16
+  },
+  {
+    "key": "right:56/60|3/50",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Laws",
+    "personality_sun": 56,
+    "personality_earth": 60,
+    "design_sun": 3,
+    "design_earth": 50
+  },
+  {
+    "key": "juxtaposition:56/60|27/28",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Stimulation",
+    "personality_sun": 56,
+    "personality_earth": 60,
+    "design_sun": 27,
+    "design_earth": 28
+  },
+  {
+    "key": "left:56/60|27/28",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Distraction",
+    "personality_sun": 56,
+    "personality_earth": 60,
+    "design_sun": 27,
+    "design_earth": 28
+  },
+  {
+    "key": "right:57/51|53/54",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Penetration",
+    "personality_sun": 57,
+    "personality_earth": 51,
+    "design_sun": 53,
+    "design_earth": 54
+  },
+  {
+    "key": "juxtaposition:57/51|62/61",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Intuition",
+    "personality_sun": 57,
+    "personality_earth": 51,
+    "design_sun": 62,
+    "design_earth": 61
+  },
+  {
+    "key": "left:57/51|62/61",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of the Clarion",
+    "personality_sun": 57,
+    "personality_earth": 51,
+    "design_sun": 62,
+    "design_earth": 61
+  },
+  {
+    "key": "right:58/52|18/17",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Service",
+    "personality_sun": 58,
+    "personality_earth": 52,
+    "design_sun": 18,
+    "design_earth": 17
+  },
+  {
+    "key": "juxtaposition:58/52|48/21",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Vitality",
+    "personality_sun": 58,
+    "personality_earth": 52,
+    "design_sun": 48,
+    "design_earth": 21
+  },
+  {
+    "key": "left:58/52|48/21",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Demands",
+    "personality_sun": 58,
+    "personality_earth": 52,
+    "design_sun": 48,
+    "design_earth": 21
+  },
+  {
+    "key": "right:59/55|20/34",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of the Sleeping Phoenix",
+    "personality_sun": 59,
+    "personality_earth": 55,
+    "design_sun": 20,
+    "design_earth": 34
+  },
+  {
+    "key": "juxtaposition:59/55|16/9",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Strategy",
+    "personality_sun": 59,
+    "personality_earth": 55,
+    "design_sun": 16,
+    "design_earth": 9
+  },
+  {
+    "key": "left:59/55|16/9",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Spirit",
+    "personality_sun": 59,
+    "personality_earth": 55,
+    "design_sun": 16,
+    "design_earth": 9
+  },
+  {
+    "key": "right:60/56|50/3",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Laws",
+    "personality_sun": 60,
+    "personality_earth": 56,
+    "design_sun": 50,
+    "design_earth": 3
+  },
+  {
+    "key": "juxtaposition:60/56|28/27",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Limitation",
+    "personality_sun": 60,
+    "personality_earth": 56,
+    "design_sun": 28,
+    "design_earth": 27
+  },
+  {
+    "key": "left:60/56|28/27",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Distraction",
+    "personality_sun": 60,
+    "personality_earth": 56,
+    "design_sun": 28,
+    "design_earth": 27
+  },
+  {
+    "key": "right:61/62|32/42",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Maya",
+    "personality_sun": 61,
+    "personality_earth": 62,
+    "design_sun": 32,
+    "design_earth": 42
+  },
+  {
+    "key": "juxtaposition:61/62|50/3",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Thinking",
+    "personality_sun": 61,
+    "personality_earth": 62,
+    "design_sun": 50,
+    "design_earth": 3
+  },
+  {
+    "key": "left:61/62|50/3",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Obscuration",
+    "personality_sun": 61,
+    "personality_earth": 62,
+    "design_sun": 50,
+    "design_earth": 3
+  },
+  {
+    "key": "right:62/61|42/32",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Maya",
+    "personality_sun": 62,
+    "personality_earth": 61,
+    "design_sun": 42,
+    "design_earth": 32
+  },
+  {
+    "key": "juxtaposition:62/61|3/50",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Detail",
+    "personality_sun": 62,
+    "personality_earth": 61,
+    "design_sun": 3,
+    "design_earth": 50
+  },
+  {
+    "key": "left:62/61|3/50",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Obscuration",
+    "personality_sun": 62,
+    "personality_earth": 61,
+    "design_sun": 3,
+    "design_earth": 50
+  },
+  {
+    "key": "right:63/64|5/35",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Consciousness",
+    "personality_sun": 63,
+    "personality_earth": 64,
+    "design_sun": 5,
+    "design_earth": 35
+  },
+  {
+    "key": "juxtaposition:63/64|26/45",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Doubts",
+    "personality_sun": 63,
+    "personality_earth": 64,
+    "design_sun": 26,
+    "design_earth": 45
+  },
+  {
+    "key": "left:63/64|26/45",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Dominion",
+    "personality_sun": 63,
+    "personality_earth": 64,
+    "design_sun": 26,
+    "design_earth": 45
+  },
+  {
+    "key": "right:64/63|35/5",
+    "angle_key": "right",
+    "angle": "Right Angle",
+    "name": "Right Angle Cross of Consciousness",
+    "personality_sun": 64,
+    "personality_earth": 63,
+    "design_sun": 35,
+    "design_earth": 5
+  },
+  {
+    "key": "juxtaposition:64/63|45/26",
+    "angle_key": "juxtaposition",
+    "angle": "Juxtaposition",
+    "name": "Juxtaposition Cross of Confusion",
+    "personality_sun": 64,
+    "personality_earth": 63,
+    "design_sun": 45,
+    "design_earth": 26
+  },
+  {
+    "key": "left:64/63|45/26",
+    "angle_key": "left",
+    "angle": "Left Angle",
+    "name": "Left Angle Cross of Dominion",
+    "personality_sun": 64,
+    "personality_earth": 63,
+    "design_sun": 45,
+    "design_earth": 26
+  }
+]

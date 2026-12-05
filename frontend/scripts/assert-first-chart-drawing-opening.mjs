@@ -253,9 +253,10 @@ const frozen = {
   "src/lib/bodygraphGeometry.ts": "cc8c5433776ee2e8758f95f868597a5821f8077eec8a92ec7bcb6cad15f1b743",
   "src/lib/bodygraphGeometryV2.ts": "2e21789f16656487f39876bddcf5ad6ca0fea372e1e9aa9e03f1a1f795725d02",
   "src/lib/bodygraphSilhouetteV2.ts": "e27e9339e69eff86caffa085f206323973dcdc18efc5f14c4a88ef8dd94106bf",
-  "src/components/ChartBodygraph.tsx": "a59b5a527e15140caa19d9e1c2449ef8dbb7f1c3d25421ff8edf231fe640b8f6",
+  // ChartBodygraph pin moved for the merge of official #205 Incarnation Cross / Variable arrows with Today's sky marks.
+  "src/components/ChartBodygraph.tsx": "7d1176a95cbb098541655c3c69742a7265f8da39ffa1fc6e46c6279fc3909774",
   "src/app/profile/chart-field-notes.css": "f0b11079ff6cb566cafa6f77ed90e31fc310e45f9904208d274e78fff0d5d23c",
-  "src/components/ChartDeepDive.tsx": "83c3b64c892e34048b888f8a0042cdc23753f005812a87cb684a854b7ef3152e",
+  "src/components/ChartDeepDive.tsx": "6e6ed103d65864e8a6e29cbf2c46218b909a4d0acca01a0460e368ba3d2b6ba5",
   "src/components/TodayIndication.tsx": "2f520862e3ff78cb172a4b3b954e06166e20f3fd19f4955cd9c27f1b2c6e2306",
   "src/components/share/ShareBaselineButton.tsx": "d6063a452df53449a8fcfabf80a84c51e933fbe9e610f619fa631db090ec31bb",
   "package-lock.json": "a6a9733cf7ab81eee53471a02cd27bc06e215ca57c290afd0b9fc94cdf191324",

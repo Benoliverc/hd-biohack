@@ -378,8 +378,8 @@ assert.match(deepDive, /id="deep-dive-profile"/);
 // ChartBodygraph and chart-field-notes.css are re-pinned for the #176 bridge glow plus the Share eyebrow row.
 assert.equal(sha(read("src/components/BodyGraph.tsx")), "8f9380005b90a2b6e34190650a599c248d79e84e13c99e15ea9086d5b3dd2da8");
 assert.equal(sha(read("src/lib/bodygraphGeometry.ts")), "cc8c5433776ee2e8758f95f868597a5821f8077eec8a92ec7bcb6cad15f1b743");
-// ChartBodygraph pin moved for Today's sky marks. Geometry, BodyGraph, and chart CSS stay pinned.
-assert.equal(sha(read("src/components/ChartBodygraph.tsx")), "a59b5a527e15140caa19d9e1c2449ef8dbb7f1c3d25421ff8edf231fe640b8f6");
+// ChartBodygraph pin moved for the merge of official #205 Incarnation Cross / Variable arrows with Today's sky marks.
+assert.equal(sha(read("src/components/ChartBodygraph.tsx")), "7d1176a95cbb098541655c3c69742a7265f8da39ffa1fc6e46c6279fc3909774");
 assert.equal(sha(read("src/app/profile/chart-field-notes.css")), "f0b11079ff6cb566cafa6f77ed90e31fc310e45f9904208d274e78fff0d5d23c");
 assert.equal(sha(read("src/app/transits/page.tsx")), "f36cca7a04fbfeda94e9a792a2c3e6ffd21c07b01f98fbe60b58b9abe209a0f1");
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.en.ts")), "29be88ce722b51da317f31d487b85eaae3444cbd1757bad17d3b1aeaa6424eb7");

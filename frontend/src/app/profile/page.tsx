@@ -17,6 +17,7 @@ import { ChartBodygraph } from "@/components/ChartBodygraph";
 import "./chart-field-notes.css";
 import { ChartTypeBox } from "@/components/ChartTypeBox";
 import { ChartDisclosure, SnapshotExclusiveGroup } from "@/components/ChartDisclosure";
+import { ChartSnapshotLiteracy } from "@/components/ChartSnapshotLiteracy";
 import { ReadMoreInDeepDive, type DeepDiveRowId } from "@/components/ReadMoreInDeepDive";
 import {
   SNAPSHOT_EMOTIONAL_RESPOND_CONNECTOR,
@@ -39,6 +40,8 @@ import {
   snapshotEnvironmentCopy,
   snapshotEnvironmentValue,
 } from "@/lib/essays/snapshotEnvironmentCopy";
+import { variableArrowsFromChart } from "@/lib/chartVariables";
+import { chartHeaderCross } from "@/lib/incarnationCross";
 import { ShareBaselineButton } from "@/components/share/ShareBaselineButton";
 import { graphFromChart } from "@/lib/share/graphFromChart";
 import LiteracyCoach from "@/components/LiteracyCoach";
@@ -2349,6 +2352,8 @@ function ProfilePage() {
                 authority={authorityStr}
                 definition={definitionStr}
                 ownerName={chartPersonName}
+                crossLabel={chartHeaderCross(chart) ?? ""}
+                variableArrows={variableArrowsFromChart(chart)}
                 headerAction={
                   canShareNatal && shareGraph ? (
                     <ShareBaselineButton
@@ -2517,6 +2522,13 @@ function ProfilePage() {
                   onJump={() => jumpToSection("deep-dive-definition")}
                 />
               </ChartDisclosure>
+
+              <ChartSnapshotLiteracy
+                chart={chart}
+                locale={locale}
+                personName={snapshotPersonName}
+                timeUnknown={environmentApprox}
+              />
 
               {environmentName && (
                 <ChartDisclosure
