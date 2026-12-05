@@ -75,6 +75,49 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
   return res.json();
 }
 
+/**
+ * One in-memory /charts list per user. The store bind and the Today /
+ * Protocols follow-up share this so the second call is not another
+ * network round-trip. Mutations drop the entry before they resolve.
+ */
+const chartsCache = new Map<number, SavedChartRow[]>();
+const chartsInflight = new Map<number, Promise<SavedChartRow[]>>();
+const chartsEpoch = new Map<number, number>();
+let chartsGeneration = 0;
+
+export function clearChartsCache(userId?: number) {
+  if (userId == null) {
+    chartsGeneration += 1;
+    chartsCache.clear();
+    chartsInflight.clear();
+    return;
+  }
+  chartsCache.delete(userId);
+  chartsInflight.delete(userId);
+  chartsEpoch.set(userId, (chartsEpoch.get(userId) ?? 0) + 1);
+}
+
+function loadCharts(userId: number): Promise<SavedChartRow[]> {
+  const cached = chartsCache.get(userId);
+  if (cached) return Promise.resolve(cached.slice());
+  const pending = chartsInflight.get(userId);
+  if (pending) return pending;
+  const generation = chartsGeneration;
+  const epoch = chartsEpoch.get(userId) ?? 0;
+  const request = req<SavedChartRow[]>(`/charts/${userId}`)
+    .then((rows) => {
+      if (generation === chartsGeneration && (chartsEpoch.get(userId) ?? 0) === epoch) {
+        chartsCache.set(userId, rows);
+      }
+      return rows.slice();
+    })
+    .finally(() => {
+      if (chartsInflight.get(userId) === request) chartsInflight.delete(userId);
+    });
+  chartsInflight.set(userId, request);
+  return request;
+}
+
 export type User = {
   id: number;
   email: string;
@@ -768,7 +811,9 @@ export const api = {
       body: JSON.stringify(body),
     }),
   logout: () =>
-    req<{ message: string }>("/auth/logout", { method: "POST" }),
+    req<{ message: string }>("/auth/logout", { method: "POST" }).finally(() => {
+      clearChartsCache();
+    }),
   me: () => req<User>("/auth/me"),
   forgotPassword: (email: string) =>
     req<{ message: string }>("/auth/forgot-password", {
@@ -818,16 +863,25 @@ export const api = {
     req<{ chart: Record<string, unknown>; natal_chart_id: number | null }>("/chart/calculate", {
       method: "POST",
       body: JSON.stringify(body),
+    }).then((res) => {
+      if (body.save) clearChartsCache(body.user_id);
+      return res;
     }),
-  charts: (userId: number) => req<SavedChartRow[]>(`/charts/${userId}`),
+  charts: (userId: number) => loadCharts(userId),
   renameChart: (chartId: number, label: string, role?: "person" | "partner") =>
     req<{ id: number; label: string; slot_kind: string; role?: string }>(`/charts/${chartId}`, {
       method: "PATCH",
       body: JSON.stringify(role ? { label, role } : { label }),
+    }).then((res) => {
+      clearChartsCache();
+      return res;
     }),
   deleteChart: (chartId: number, userId: number) =>
     req<{ ok: boolean; id: number }>(`/charts/${chartId}?user_id=${userId}`, {
       method: "DELETE",
+    }).then((res) => {
+      clearChartsCache(userId);
+      return res;
     }),
   transitsToday: (
     natalChartId?: number,
