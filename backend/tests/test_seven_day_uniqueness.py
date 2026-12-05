@@ -68,22 +68,39 @@ def _fact_row(day: str, key: str) -> dict:
     return {"item_id": f"today-fact:{key}", "day": day, "done": False, "label": key, "kind": "fact"}
 
 
-def test_truthful_unused_sky_key_wins():
+def _history_serving_every_bank_key(day_key: str) -> list[dict]:
+    """Every bank key dated inside the seven-day window, several per day."""
+    day = date.fromisoformat(day_key)
+    window = [
+        (day - timedelta(days=offset)).isoformat()
+        for offset in range(1, FACT_WINDOW_DAYS + 1)
+    ]
+    return [_fact_row(window[index % len(window)], key) for index, key in enumerate(HD_FACT_KEYS)]
+
+
+_MOON_DELTA = [{"field": "moon", "from": "17.1", "to": "51.4"}]
+_MOON_SIGNAL = {"source": "moon_gate", "key": "moon:51.4"}
+
+
+def test_empty_history_prefers_the_monotonic_bank_fact_over_a_truthful_sky_key():
+    day_key = "2026-11-25"
     picked = select_hd_fact(
-        day_key="2026-11-25",
-        vs_yesterday=[{"field": "moon", "from": "17.1", "to": "51.4"}],
-        daily_signal={"source": "moon_gate", "key": "moon:51.4"},
+        day_key=day_key,
+        vs_yesterday=_MOON_DELTA,
+        daily_signal=_MOON_SIGNAL,
         history=[],
         user_key="person",
     )
-    assert picked["key"] == "today.skyFact.moon"
-    assert picked["sky_keyed"] is True
-    assert picked["label"] == SKY_LITERACY_FACTS["moon"]
+    assert picked["key"] == HD_FACT_KEYS[bank_index_for_day(day_key)]
+    assert picked["sky_keyed"] is False
+    assert picked["key"] != "today.skyFact.moon"
+    assert picked["label"] == HD_FACTS_OF_THE_DAY[bank_index_for_day(day_key)]
 
 
-def test_served_sky_key_is_skipped_for_the_next_truthful_field():
+def test_unused_bank_fact_wins_before_the_next_truthful_sky_field():
+    day_key = "2026-11-25"
     picked = select_hd_fact(
-        day_key="2026-11-25",
+        day_key=day_key,
         vs_yesterday=[
             {"field": "moon", "from": "17.1", "to": "51.4"},
             {"field": "sun", "from": "50.4", "to": "50.5"},
@@ -91,21 +108,69 @@ def test_served_sky_key_is_skipped_for_the_next_truthful_field():
         history=[_fact_row("2026-11-24", "today.skyFact.moon")],
         user_key="person",
     )
-    assert picked["key"] == "today.skyFact.sun"
-    assert picked["key"] != "today.skyFact.moon"
+    assert picked["key"] == HD_FACT_KEYS[bank_index_for_day(day_key)]
+    assert picked["sky_keyed"] is False
+    assert picked["key"] not in ("today.skyFact.moon", "today.skyFact.sun")
 
 
 def test_served_sky_key_falls_through_to_an_unused_bank_fact():
+    day_key = "2026-11-25"
     picked = select_hd_fact(
-        day_key="2026-11-25",
-        vs_yesterday=[{"field": "moon", "from": "17.1", "to": "51.4"}],
-        daily_signal={"source": "moon_gate", "key": "moon:51.4"},
+        day_key=day_key,
+        vs_yesterday=_MOON_DELTA,
+        daily_signal=_MOON_SIGNAL,
         history=[_fact_row("2026-11-24", "today.skyFact.moon")],
         user_key="person",
     )
     assert picked["sky_keyed"] is False
-    assert picked["key"] in HD_FACT_KEYS
+    assert picked["key"] == HD_FACT_KEYS[bank_index_for_day(day_key)]
     assert picked["key"] != "today.skyFact.moon"
+
+
+def test_truthful_sky_key_is_used_only_when_the_bank_is_used_up():
+    day_key = "2026-11-25"
+    history = _history_serving_every_bank_key(day_key)
+    picked = select_hd_fact(
+        day_key=day_key,
+        vs_yesterday=_MOON_DELTA,
+        daily_signal=_MOON_SIGNAL,
+        history=history,
+        user_key="person",
+    )
+    assert picked["key"] == "today.skyFact.moon"
+    assert picked["sky_keyed"] is True
+    assert picked["label"] == SKY_LITERACY_FACTS["moon"]
+
+    history.append(_fact_row("2026-11-24", "today.skyFact.moon"))
+    nxt = select_hd_fact(
+        day_key=day_key,
+        vs_yesterday=[
+            {"field": "moon", "from": "17.1", "to": "51.4"},
+            {"field": "sun", "from": "50.4", "to": "50.5"},
+        ],
+        history=history,
+        user_key="person",
+    )
+    assert nxt["key"] == "today.skyFact.sun"
+    assert nxt["sky_keyed"] is True
+
+
+def test_energy_delta_does_not_invent_a_sky_fact():
+    picked = select_hd_fact(
+        day_key="2026-11-25",
+        vs_yesterday=[{"field": "energy", "from": "3", "to": "4"}],
+        history=[],
+        user_key="person",
+    )
+    assert picked["sky_keyed"] is False
+    assert picked["key"] in HD_FACT_KEYS
+    anon = select_hd_fact(
+        day_key="2026-11-25",
+        vs_yesterday=[{"field": "energy", "from": "3", "to": "4"}],
+        user_key=None,
+    )
+    assert anon["sky_keyed"] is False
+    assert anon["key"] in HD_FACT_KEYS
 
 
 def test_bank_does_not_repeat_inside_seven_novelty_days():
@@ -157,14 +222,103 @@ def test_anonymous_may_repeat_a_truthful_sky_fact():
 
 
 def test_continuity_filler_is_not_a_moon_claim():
+    day_key = "2026-11-25"
+    filler = [{"field": "moon", "from": "same conditioning", "to": "Day 3 of Sun Gate 50"}]
+    signal = {"source": "continuity", "key": "continuity:sun50"}
+    # Empty history still walks the bank, so the filler does not become a Moon sentence.
     picked = select_hd_fact(
-        day_key="2026-11-25",
-        vs_yesterday=[{"field": "moon", "from": "same conditioning", "to": "Day 3 of Sun Gate 50"}],
-        daily_signal={"source": "continuity", "key": "continuity:sun50"},
+        day_key=day_key,
+        vs_yesterday=filler,
+        daily_signal=signal,
         history=[],
         user_key="person",
     )
-    assert picked["key"] == "today.skyFact.sun"
+    assert picked["key"] == HD_FACT_KEYS[bank_index_for_day(day_key)]
+    assert picked["key"] != "today.skyFact.moon"
+    assert picked["sky_keyed"] is False
+    # Once the bank has no unused key, continuity maps to the Sun sentence, not the Moon.
+    exhausted = select_hd_fact(
+        day_key=day_key,
+        vs_yesterday=filler,
+        daily_signal=signal,
+        history=_history_serving_every_bank_key(day_key),
+        user_key="person",
+    )
+    assert exhausted["key"] == "today.skyFact.sun"
+    assert exhausted["key"] != "today.skyFact.moon"
+
+
+def test_invented_account_fact_key_differs_across_novelty_days(monkeypatch):
+    """Invented account only. Time-injected novelty days, no saved health data."""
+    import app.checkin.novelty as novelty
+
+    user_key = "invented-fact-daily-uniqueness"
+    hk = __import__("zoneinfo").ZoneInfo("Asia/Hong_Kong")
+
+    def freeze(moment: datetime):
+        class Frozen(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                if tz is None:
+                    return moment.replace(tzinfo=None)
+                return moment.astimezone(tz)
+
+        monkeypatch.setattr(novelty, "datetime", Frozen)
+
+    freeze(datetime(2026, 12, 5, 12, 0, tzinfo=hk))
+    day1 = novelty.novelty_today("Asia/Hong_Kong").isoformat()
+    first = select_hd_fact(
+        day_key=day1,
+        vs_yesterday=_MOON_DELTA,
+        daily_signal=_MOON_SIGNAL,
+        history=[],
+        user_key=user_key,
+    )
+    assert first["sky_keyed"] is False
+    assert first["key"] == HD_FACT_KEYS[bank_index_for_day(day1)]
+
+    freeze(datetime(2026, 12, 6, 12, 0, tzinfo=hk))
+    day2 = novelty.novelty_today("Asia/Hong_Kong").isoformat()
+    assert day2 != day1
+    # Empty history on the next novelty day still walks the bank, so the key changes.
+    empty_next = select_hd_fact(
+        day_key=day2,
+        vs_yesterday=_MOON_DELTA,
+        daily_signal=_MOON_SIGNAL,
+        history=[],
+        user_key=user_key,
+    )
+    assert empty_next["key"] != first["key"]
+    assert empty_next["sky_keyed"] is False
+    assert empty_next["key"] == HD_FACT_KEYS[bank_index_for_day(day2)]
+
+    # Yesterday's seeded row is in history. Today still differs, and a same-day reload holds.
+    second = select_hd_fact(
+        day_key=day2,
+        vs_yesterday=_MOON_DELTA,
+        daily_signal=_MOON_SIGNAL,
+        history=[_fact_row(day1, first["key"])],
+        user_key=user_key,
+    )
+    assert second["key"] != first["key"]
+    assert second["sky_keyed"] is False
+    reload = select_hd_fact(
+        day_key=day1,
+        vs_yesterday=[{"field": "sun", "from": "1.1", "to": "2.2"}],
+        history=[_fact_row(day1, first["key"])],
+        user_key=user_key,
+    )
+    assert reload["key"] == first["key"]
+
+    anon = select_hd_fact(
+        day_key=day1,
+        vs_yesterday=_MOON_DELTA,
+        daily_signal=_MOON_SIGNAL,
+        history=[_fact_row(day1, first["key"])],
+        user_key=None,
+    )
+    assert anon["key"] == "today.skyFact.moon"
+    assert anon["sky_keyed"] is True
 
 
 def _rx(owned, *, day_key="2026-11-25", avoid=None, pinned=None, history=None, notes=None, pro=True):

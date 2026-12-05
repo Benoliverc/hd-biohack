@@ -211,13 +211,15 @@ function bankFact(dayKey: string, offset: number): ContextualHdFact {
 }
 
 /**
- * Contextual Literacy Pulse: one short educational sentence keyed to today's sky,
- * with fallback to the rotating bank so the aside is never empty.
+ * Contextual Literacy Pulse: one short educational sentence.
  *
- * `servedFactKeys` is oldest-first keys already shown on earlier novelty days.
- * A key in that window is not reused while another truthful or bank key is free.
- * `seededFactKey` is today's already-served key and wins on reload.
- * Anonymous callers omit both and may repeat a truthful sky sentence.
+ * Anonymous callers omit history and `bankFirst`. They prefer a truthful sky
+ * sentence, then the rotating bank, and may repeat that sky sentence.
+ *
+ * Logged-in callers pass `bankFirst`. Today's `seededFactKey` wins. Otherwise
+ * an unused bank fact is walked in monotonic novelty-day order before any
+ * truthful sky key. A sky key is used only when no unused bank key remains.
+ * `servedFactKeys` lists keys already shown on earlier novelty days, oldest first.
  */
 export function contextualHdFact(args: {
   vsYesterday?: readonly VsYesterdayDelta[] | null;
@@ -226,6 +228,8 @@ export function contextualHdFact(args: {
   timeZone?: string | null;
   servedFactKeys?: readonly string[] | null;
   seededFactKey?: string | null;
+  /** Logged-in selection. Anonymous callers leave this unset. */
+  bankFirst?: boolean;
 }): ContextualHdFact {
   const dayKey = noveltyDayKey(args.timeZone, args.now ?? new Date());
   if (args.seededFactKey) {
@@ -237,13 +241,21 @@ export function contextualHdFact(args: {
     vsYesterday: args.vsYesterday,
     dailySignal: args.dailySignal,
   });
-  for (const field of truthful) {
-    if (!served.has(SKY_FACT_KEYS[field])) return skyFact(dayKey, field);
-  }
-  for (let offset = 0; offset < HD_FACT_KEYS.length; offset += 1) {
-    const candidate = bankFact(dayKey, offset);
-    if (!served.has(candidate.factKey)) return candidate;
-  }
+  const unusedSky = (): ContextualHdFact | null => {
+    for (const field of truthful) {
+      if (!served.has(SKY_FACT_KEYS[field])) return skyFact(dayKey, field);
+    }
+    return null;
+  };
+  const unusedBank = (): ContextualHdFact | null => {
+    for (let offset = 0; offset < HD_FACT_KEYS.length; offset += 1) {
+      const candidate = bankFact(dayKey, offset);
+      if (!served.has(candidate.factKey)) return candidate;
+    }
+    return null;
+  };
+  const picked = args.bankFirst ? unusedBank() ?? unusedSky() : unusedSky() ?? unusedBank();
+  if (picked) return picked;
   const valid = [
     ...truthful.map((field) => SKY_FACT_KEYS[field]),
     ...HD_FACT_KEYS,
