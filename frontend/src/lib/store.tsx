@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { api, isApiError, SavedChartRow, User } from "./api";
+import { api, clearChartsCache, isApiError, SavedChartRow, User } from "./api";
 import {
   clearSession,
   readSessionToken,
@@ -11,7 +11,11 @@ import {
 } from "./session";
 import { isAdminUser } from "./admin";
 import { I18nProvider } from "./i18n";
-import { syncDeviceTimezoneForUser } from "./deviceTimezone";
+import {
+  detectDeviceTimezone,
+  needsPreferredTimezoneSync,
+  syncDeviceTimezoneForUser,
+} from "./deviceTimezone";
 import { useDeviceTimezoneSync } from "./useDeviceTimezoneSync";
 
 export type NatalChartSummary = {
@@ -171,6 +175,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (gen !== refreshGenRef.current) return [] as User[];
       // Sync device TZ before first exposing the user so Today / Protocols
       // do not paint against a stale or Hong Kong fallback.
+      // When the zone already matches, charts can start during that no-op.
+      // A real timezone PATCH still finishes before the user is exposed.
+      if (!needsPreferredTimezoneSync(detectDeviceTimezone(), me.preferred_timezone)) {
+        void api.charts(me.id);
+      }
       const synced = await syncDeviceTimezoneForUser(me, {
         patch: api.patchUserSettings,
       });
@@ -201,6 +210,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (gen !== refreshGenRef.current) return [] as User[];
       const status = isApiError(e) ? e.status : 0;
       if (status === 401 || status === 403) {
+        clearChartsCache();
         clearSession();
         setUsers([]);
         setUserId(null);
@@ -351,6 +361,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         },
         sessionReady,
         signOut: () => {
+          clearChartsCache();
           const token = readSessionToken();
           if (token) {
             void api.logout().catch(() => undefined);
