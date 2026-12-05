@@ -123,6 +123,11 @@ function read(rel) {
 const todayInd = read("src/components/TodayIndication.tsx");
 const header = read("src/components/Header.tsx");
 assert.match(todayInd, /contextualHdFact/);
+assert.match(
+  todayInd,
+  /bankFirst:\s*userId != null/,
+  "logged-in missing fact key uses the bank-first fallback"
+);
 assert.match(todayInd, /data-testid="hd-fact-of-the-day"/);
 assert.match(todayInd, /data-testid="hd-fact-text"/);
 assert.doesNotMatch(todayInd, /data-testid="hd-fact-how-to-read"/);
@@ -197,28 +202,63 @@ const firstSun = contextualHdFact({
 assert.equal(firstSun.skyKeyed, true);
 assert.equal(firstSun.factKey, "today.skyFact.sun");
 
-// A fact key already served in the window is not reused. The next truthful field wins.
+// Logged-in empty history: the monotonic bank fact wins over a truthful sky key.
+const loggedInEmpty = contextualHdFact({
+  vsYesterday: [{ field: "moon", from: "17.1", to: "51.4" }],
+  dailySignal: {
+    key: "moon:51.4",
+    headline: "Moon into Gate 51",
+    body: "Notice",
+    source: "moon_gate",
+  },
+  servedFactKeys: [],
+  bankFirst: true,
+  now: fixed,
+});
+assert.equal(loggedInEmpty.skyKeyed, false);
+assert.equal(loggedInEmpty.factKey, hdFactForDay(fixed).factKey);
+assert.notEqual(loggedInEmpty.factKey, "today.skyFact.moon");
+
+// A served sky key does not promote the next sky field while a bank key is free.
 const moonServed = contextualHdFact({
   vsYesterday: [
     { field: "moon", from: "17.1", to: "51.4" },
     { field: "sun", from: "50.4", to: "50.5" },
   ],
   servedFactKeys: ["today.skyFact.moon"],
+  bankFirst: true,
   now: fixed,
 });
-assert.equal(moonServed.field, "sun");
+assert.equal(moonServed.skyKeyed, false);
+assert.equal(moonServed.factKey, hdFactForDay(fixed).factKey);
 assert.notEqual(moonServed.factKey, "today.skyFact.moon");
+assert.notEqual(moonServed.factKey, "today.skyFact.sun");
 
-// Only the Moon is true, and that key was already served: fall through to the bank.
+// Only the Moon is true, and that key was already served: still the bank, not the Moon.
 const moonOnlyServed = contextualHdFact({
   vsYesterday: [{ field: "moon", from: "17.1", to: "51.4" }],
   dailySignal: { key: "moon:51.4", headline: "Moon", body: "Notice", source: "moon_gate" },
   servedFactKeys: ["today.skyFact.moon"],
+  bankFirst: true,
   now: fixed,
 });
 assert.equal(moonOnlyServed.skyKeyed, false);
+assert.equal(moonOnlyServed.factKey, hdFactForDay(fixed).factKey);
 assert.notEqual(moonOnlyServed.factKey, "today.skyFact.moon");
-assert.ok(HD_FACT_KEYS.includes(moonOnlyServed.factKey));
+
+// When every bank key is already served, the next unused truthful sky field wins.
+const bankUsed = contextualHdFact({
+  vsYesterday: [
+    { field: "moon", from: "17.1", to: "51.4" },
+    { field: "sun", from: "50.4", to: "50.5" },
+  ],
+  servedFactKeys: [...HD_FACT_KEYS, "today.skyFact.moon"],
+  bankFirst: true,
+  now: fixed,
+});
+assert.equal(bankUsed.field, "sun");
+assert.equal(bankUsed.skyKeyed, true);
+assert.equal(bankUsed.factKey, "today.skyFact.sun");
 
 // Today's seeded key stays, even when the sky would prefer something else.
 const seeded = contextualHdFact({
@@ -243,22 +283,62 @@ assert.equal(
   "the bank wraps after 12 novelty days"
 );
 
-// Seven novelty days of logged-out-style history still skip a served bank key.
+// Seven novelty days of logged-in bank-first history still skip a served bank key.
 let servedBank = [];
 for (let i = 0; i < 7; i += 1) {
   const now = new Date(Date.UTC(2026, 10, 6 + i, 4, 0, 0));
   const picked = contextualHdFact({
-    vsYesterday: [],
-    dailySignal: null,
+    vsYesterday: [{ field: "moon", from: "17.1", to: "51.4" }],
+    dailySignal: { key: "moon:51.4", headline: "Moon", body: "Notice", source: "moon_gate" },
     servedFactKeys: servedBank,
+    bankFirst: true,
     now,
     timeZone: "Asia/Hong_Kong",
   });
   assert.equal(picked.skyKeyed, false);
   assert.ok(!servedBank.includes(picked.factKey), picked.factKey);
+  assert.notEqual(picked.factKey, "today.skyFact.moon");
   servedBank = servedBank.concat(picked.factKey);
 }
 assert.equal(new Set(servedBank).size, 7);
+
+// Invented logged-in path: two novelty days, empty then seeded. Keys differ. Same day holds.
+const inventedDays = [
+  new Date(Date.UTC(2026, 10, 6, 4, 0, 0)),
+  new Date(Date.UTC(2026, 10, 7, 4, 0, 0)),
+];
+const inventedEmpty = inventedDays.map((now) =>
+  contextualHdFact({
+    vsYesterday: [{ field: "moon", from: "17.1", to: "51.4" }],
+    dailySignal: { key: "moon:51.4", headline: "Moon", body: "Notice", source: "moon_gate" },
+    servedFactKeys: [],
+    bankFirst: true,
+    now,
+    timeZone: "Asia/Hong_Kong",
+  })
+);
+assert.equal(inventedEmpty[0].skyKeyed, false);
+assert.equal(inventedEmpty[1].skyKeyed, false);
+assert.notEqual(inventedEmpty[0].factKey, inventedEmpty[1].factKey);
+assert.notEqual(inventedEmpty[0].fact, inventedEmpty[1].fact);
+const inventedNext = contextualHdFact({
+  vsYesterday: [{ field: "moon", from: "17.1", to: "51.4" }],
+  servedFactKeys: [inventedEmpty[0].factKey],
+  bankFirst: true,
+  now: inventedDays[1],
+  timeZone: "Asia/Hong_Kong",
+});
+assert.notEqual(inventedNext.factKey, inventedEmpty[0].factKey);
+assert.equal(inventedNext.skyKeyed, false);
+const inventedReload = contextualHdFact({
+  vsYesterday: [{ field: "sun", from: "50.4", to: "50.5" }],
+  seededFactKey: inventedEmpty[0].factKey,
+  servedFactKeys: [inventedEmpty[0].factKey],
+  bankFirst: true,
+  now: inventedDays[0],
+  timeZone: "Asia/Hong_Kong",
+});
+assert.equal(inventedReload.factKey, inventedEmpty[0].factKey);
 
 // Server key renders; unknown key falls back inside hdFactByKey.
 assert.equal(hdFactByKey(SKY_FACT_KEYS.moon, "2026-11-06").skyKeyed, true);
@@ -269,6 +349,56 @@ const nyLate = contextualHdFact({ now: fixed, timeZone: "America/New_York" });
 assert.equal(nyLate.dayKey, "2026-11-05");
 const hktNoon = contextualHdFact({ now: fixed, timeZone: "Asia/Hong_Kong" });
 assert.equal(hktNoon.dayKey, "2026-11-06");
+
+// Catalog lockstep with backend/app/checkin/hd_fact.py and EN/NL message keys.
+function balancedBlock(src, name, opener, closer) {
+  const body = src.slice(src.indexOf(name));
+  const openAt = body.indexOf(opener, body.indexOf("="));
+  let depth = 0;
+  let inStr = false;
+  for (let i = openAt; i < body.length; i += 1) {
+    const ch = body[i];
+    if (inStr) {
+      if (ch === "\\") {
+        i += 1;
+        continue;
+      }
+      if (ch === '"') inStr = false;
+      continue;
+    }
+    if (ch === '"') {
+      inStr = true;
+      continue;
+    }
+    if (ch === opener) depth += 1;
+    else if (ch === closer) {
+      depth -= 1;
+      if (depth === 0) return body.slice(openAt, i + 1);
+    }
+  }
+  throw new Error(`unclosed ${name}`);
+}
+function quoted(block) {
+  return [...block.matchAll(/"([^"]*)"/g)].map((match) => match[1]);
+}
+function dictValues(block) {
+  return [...block.matchAll(/:\s*(?:\(\s*)?"([^"]*)"/g)].map((match) => match[1]);
+}
+const py = read("../backend/app/checkin/hd_fact.py");
+assert.deepEqual(quoted(balancedBlock(py, "HD_FACT_KEYS", "(", ")")), [...HD_FACT_KEYS]);
+assert.deepEqual(quoted(balancedBlock(py, "HD_FACTS_OF_THE_DAY", "(", ")")), [...HD_FACTS_OF_THE_DAY]);
+assert.deepEqual(dictValues(balancedBlock(py, "SKY_FACT_KEYS", "{", "}")), Object.values(SKY_FACT_KEYS));
+assert.deepEqual(
+  dictValues(balancedBlock(py, "SKY_LITERACY_FACTS", "{", "}")),
+  Object.values(SKY_LITERACY_FACTS)
+);
+const enSoul = read("src/lib/i18n/messages/todaySoul.en.ts");
+const nlSoul = read("src/lib/i18n/messages/todaySoul.nl.ts");
+for (const key of [...HD_FACT_KEYS, ...Object.values(SKY_FACT_KEYS)]) {
+  const needle = `"${key}"`;
+  assert.equal(enSoul.split(needle).length - 1, 1, `EN lockstep ${key}`);
+  assert.equal(nlSoul.split(needle).length - 1, 1, `NL lockstep ${key}`);
+}
 
 console.log("assert-literacy-pulse PASS");
 
