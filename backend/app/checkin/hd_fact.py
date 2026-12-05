@@ -1,8 +1,10 @@
 """Fact-of-the-day selection. Lockstep with frontend/src/lib/hdFactOfTheDay.ts.
 
 Deterministic. No LLM. A sky-literacy sentence is used only when that field
-is actually true today. Logged-in history excludes keys served on the previous
-seven novelty days. Anonymous / no user_key ignores personal history.
+is actually true today. Logged-in selection is bank-first inside the seven
+novelty-day window: an unused bank fact in monotonic novelty-day order wins
+before a truthful sky key. Anonymous / no user_key ignores personal history
+and still prefers a truthful sky sentence.
 """
 
 from __future__ import annotations
@@ -190,6 +192,25 @@ def _pack(key: str, *, sky_keyed: bool) -> dict[str, Any]:
     return {"key": key, "label": fact_label_for_key(key), "sky_keyed": sky_keyed}
 
 
+def _first_unused_bank(served: dict[str, str], day_key: str) -> str | None:
+    """Unused bank key, walking forward from this novelty day's monotonic index."""
+    start = bank_index_for_day(day_key)
+    for offset in range(len(HD_FACT_KEYS)):
+        key = HD_FACT_KEYS[(start + offset) % len(HD_FACT_KEYS)]
+        if key not in served:
+            return key
+    return None
+
+
+def _first_unused_sky(served: dict[str, str], truthful: list[str]) -> str | None:
+    """First truthful sky key not served in the window. Never invents a field."""
+    for field in truthful:
+        key = SKY_FACT_KEYS[field]
+        if key not in served:
+            return key
+    return None
+
+
 def select_hd_fact(
     *,
     day_key: str,
@@ -200,10 +221,13 @@ def select_hd_fact(
 ) -> dict[str, Any]:
     """Pick today's fact key.
 
-    Logged-in: keep today's seeded key; else the first truthful sky-literacy key
-    not served in the window; else an unused bank fact walked in monotonic
-    novelty-day order; else the least-recent valid key. Anonymous / no user_key
-    ignores personal history and may repeat a truthful sky sentence.
+    Logged-in: keep today's seeded key. Otherwise walk unused bank facts in
+    monotonic novelty-day order. A truthful sky-literacy key is used only when
+    no unused bank key remains in the window. If every valid key was served,
+    return the least-recent one. Never invent a sky claim.
+
+    Anonymous / no user_key ignores personal history, prefers the first truthful
+    sky-literacy key, then the monotonic bank fact, and may repeat that sky sentence.
     """
     personal = bool(user_key)
     today_key, served = _served_fact_state(history, day_key) if personal else (None, {})
@@ -211,16 +235,12 @@ def select_hd_fact(
         return _pack(today_key, sky_keyed=today_key in SKY_FACT_KEYS.values())
 
     truthful = truthful_sky_fields(vs_yesterday, daily_signal)
-    for field in truthful:
-        key = SKY_FACT_KEYS[field]
-        if key not in served:
-            return _pack(key, sky_keyed=True)
-
-    start = bank_index_for_day(day_key)
-    for offset in range(len(HD_FACT_KEYS)):
-        key = HD_FACT_KEYS[(start + offset) % len(HD_FACT_KEYS)]
-        if key not in served:
-            return _pack(key, sky_keyed=False)
+    if personal:
+        key = _first_unused_bank(served, day_key) or _first_unused_sky(served, truthful)
+    else:
+        key = _first_unused_sky(served, truthful) or _first_unused_bank(served, day_key)
+    if key:
+        return _pack(key, sky_keyed=key in SKY_FACT_KEYS.values())
 
     valid = [SKY_FACT_KEYS[field] for field in truthful] + list(HD_FACT_KEYS)
     key = min(valid, key=lambda item: (served.get(item, ""), item))
