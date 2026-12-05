@@ -34,6 +34,17 @@ import {
   splitRoute,
   type GraphChannel,
 } from "@/lib/bodygraphGeometryV2";
+import {
+  SKY_BRIDGE_DASH,
+  SKY_BRIDGE_WIDTH,
+  SKY_STROKE,
+  TODAY_SKY_DEFAULT_ON,
+  skyMarks,
+  todaySkyCopy,
+  todaySkyHint,
+  type TodaySkyOverlay,
+  type TodaySkyStatus,
+} from "@/lib/chartTodaySky";
 const styles = {
   card: "chart-v9",
   inner: "chart-v9-inner",
@@ -109,6 +120,18 @@ export type ChartBodygraphProps = {
   onInspectDeepDive?: (center: string) => void;
   /** Split-note joining gate. Opens Deep dive Definition. */
   onOpenJoiningGate?: () => void;
+  /**
+   * Overlay from GET /transits/today. Marks are drawn only from transit_gates
+   * and bridged_channels, and only while Today's sky is on.
+   */
+  todaySky?: TodaySkyOverlay | null;
+  /** Saved-chart fetch state. Omitted means the injected overlay is ready. */
+  todaySkyStatus?: TodaySkyStatus;
+  /** Changing this returns an uncontrolled toggle to off. */
+  todaySkyChartKey?: string;
+  /** Controlled toggle. Omit to start off (TODAY_SKY_DEFAULT_ON). */
+  todaySkyOn?: boolean;
+  onTodaySkyOnChange?: (on: boolean) => void;
   className?: string;
 };
 
@@ -158,12 +181,32 @@ export function ChartBodygraph({
   onSelectCenter,
   onInspectDeepDive,
   onOpenJoiningGate,
+  todaySky = null,
+  todaySkyStatus,
+  todaySkyChartKey = "",
+  todaySkyOn,
+  onTodaySkyOnChange,
   className = "",
 }: ChartBodygraphProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const skyCopy = todaySkyCopy(locale);
   const uid = useId().replace(/:/g, "");
   const [focusCenter, setFocusCenter] = useState<string | null>(null);
   const [internalCenter, setInternalCenter] = useState<string | null>(null);
+  const [skyOn, setSkyOn] = useState(TODAY_SKY_DEFAULT_ON);
+  const [skyChartKey, setSkyChartKey] = useState(todaySkyChartKey);
+  const skyControlled = todaySkyOn !== undefined;
+  let skyIsOn = skyOn;
+  if (!skyControlled && skyChartKey !== todaySkyChartKey) {
+    setSkyChartKey(todaySkyChartKey);
+    setSkyOn(TODAY_SKY_DEFAULT_ON);
+    skyIsOn = TODAY_SKY_DEFAULT_ON;
+  }
+  const skyVisible = skyControlled ? Boolean(todaySkyOn) : skyIsOn;
+  const setSkyVisible = (next: boolean) => {
+    if (!skyControlled) setSkyOn(next);
+    onTodaySkyOnChange?.(next);
+  };
   const centerPathRefs = useRef<Record<string, SVGPathElement | null>>({});
   const previousCenter = useRef<string | null>(null);
   const selectRef = useRef<(next: string | null) => void>(() => {});
@@ -432,9 +475,28 @@ export function ChartBodygraph({
 
   const focusDefined = focusCenter ? defined.has(focusCenter) : false;
   const name = (ownerName || "").trim();
+  const skyStatus = todaySkyStatus ?? "ready";
+  const sky = skyVisible && skyStatus === "ready" ? skyMarks(todaySky) : { transitGates: [], bridges: [] };
+  const skyNote =
+    !skyVisible
+      ? ""
+      : skyStatus === "loading"
+        ? skyCopy.loading
+        : skyStatus === "unavailable"
+          ? skyCopy.needsSaved
+          : skyStatus === "error"
+            ? skyCopy.error
+            : sky.transitGates.length === 0 && sky.bridges.length === 0
+              ? skyCopy.empty
+              : "";
 
   return (
-    <section className={`${styles.card} ${className}`.trim()} data-testid="chart-bodygraph-v9">
+    <section
+      className={`${styles.card} ${className}`.trim()}
+      data-testid="chart-bodygraph-v9"
+      data-today-sky={skyVisible ? "on" : "off"}
+      data-today-sky-default={TODAY_SKY_DEFAULT_ON ? "on" : "off"}
+    >
       <div className={styles.inner}>
         <div className={styles.head}>
           <p className={styles.eyebrow}>
@@ -458,6 +520,35 @@ export function ChartBodygraph({
             {t("chart.v9.todaySky")} ›
           </Link>
         </p>
+        <div className="mt-2 flex max-w-full" data-testid="chart-today-sky-row">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={skyVisible}
+            aria-label={skyVisible ? skyCopy.hideAria : skyCopy.showAria}
+            data-testid="chart-today-sky-toggle"
+            className="inline-flex min-h-11 min-w-11 max-w-full items-center gap-2 rounded-full bg-transparent px-1 text-left text-sm font-semibold text-[var(--v9-fg)]"
+            onClick={() => setSkyVisible(!skyVisible)}
+          >
+            <span
+              aria-hidden="true"
+              data-on={skyVisible ? "true" : "false"}
+              className="relative h-5 w-9 shrink-0 rounded-full border border-[var(--v9-sage-stroke)]"
+              style={{ background: skyVisible ? "var(--v9-sage)" : "transparent" }}
+            >
+              <span
+                className="absolute top-0.5 h-3.5 w-3.5 rounded-full bg-[var(--v9-fg)]"
+                style={{ left: skyVisible ? "18px" : "2px" }}
+              />
+            </span>
+            <span className="min-w-0">{skyCopy.toggle}</span>
+          </button>
+        </div>
+        {skyNote ? (
+          <p className="mt-1 text-[13px] leading-snug text-[var(--v9-fg2)]" data-testid="chart-today-sky-note">
+            {skyNote}
+          </p>
+        ) : null}
 
         <div className={styles.figure}>
           <svg
@@ -506,6 +597,21 @@ export function ChartBodygraph({
             <g fill="none" strokeLinecap="round" strokeLinejoin="round">
               {hair}
               {bridges}
+              {sky.bridges.map((bridge) => (
+                <path
+                  key={`sky-${bridge.key}`}
+                  className="chart-v9-sky-channel"
+                  data-testid={`chart-today-sky-bridge-${bridge.key}`}
+                  d={CURVE_BY_KEY[bridge.key].d}
+                  stroke={SKY_STROKE}
+                  strokeWidth={SKY_BRIDGE_WIDTH}
+                  strokeDasharray={SKY_BRIDGE_DASH}
+                  strokeLinecap="round"
+                  pointerEvents="none"
+                >
+                  <title>{skyCopy.skyBridgeTitle(bridge)}</title>
+                </path>
+              ))}
             </g>
 
             {Object.entries(CENTER_SHAPES).map(([key, pts]) => {
@@ -626,6 +732,58 @@ export function ChartBodygraph({
               })}
             </g>
 
+            {sky.transitGates.length ? (
+              <g pointerEvents="none" data-testid="chart-today-sky-gates">
+                {sky.transitGates.map((gate) => {
+                  const spot = GATES[gate];
+                  if (!spot) return null;
+                  const [x, y] = spot;
+                  const drawn = activated.has(gate) || joinSet.has(gate);
+                  const title = skyCopy.skyGateTitle(gate);
+                  if (drawn) {
+                    return (
+                      <circle
+                        key={`sky-ring-${gate}`}
+                        data-testid={`chart-today-sky-gate-${gate}`}
+                        cx={x}
+                        cy={y}
+                        r={13.4}
+                        fill="none"
+                        stroke={SKY_STROKE}
+                        strokeWidth={1.6}
+                      >
+                        <title>{title}</title>
+                      </circle>
+                    );
+                  }
+                  return (
+                    <g key={`sky-chip-${gate}`} data-testid={`chart-today-sky-gate-${gate}`}>
+                      <circle
+                        cx={x}
+                        cy={y}
+                        r={10.6}
+                        fill="var(--v9-bg)"
+                        stroke={SKY_STROKE}
+                        strokeWidth={1.8}
+                      />
+                      <text
+                        x={x}
+                        y={y}
+                        fontSize={10.4}
+                        fontWeight={600}
+                        fill={SKY_STROKE}
+                        textAnchor="middle"
+                        dominantBaseline="central"
+                      >
+                        <title>{title}</title>
+                        {gate}
+                      </text>
+                    </g>
+                  );
+                })}
+              </g>
+            ) : null}
+
             <g>{lanes(design, "design")}</g>
             <g>{lanes(personality, "personality")}</g>
           </svg>
@@ -697,6 +855,37 @@ export function ChartBodygraph({
             name={t("chart.v9.joiningGate")}
             hint={name ? t("chart.v9.joiningHint.other", { name }) : t("chart.v9.joiningHint")}
           />
+          {skyVisible && (sky.transitGates.length > 0 || sky.bridges.length > 0) ? (
+            <>
+              <LegendItem
+                swatch={
+                  <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" className="mt-px shrink-0">
+                    <circle cx="11" cy="11" r="8" fill="var(--v9-bg)" stroke={SKY_STROKE} strokeWidth="1.8" />
+                  </svg>
+                }
+                name={skyCopy.skyGate}
+                hint={todaySkyHint(skyCopy, "gate", name)}
+              />
+              <LegendItem
+                swatch={
+                  <svg width="36" height="14" viewBox="0 0 36 14" aria-hidden="true" className="mt-1.5 shrink-0">
+                    <line
+                      x1="2"
+                      y1="7"
+                      x2="34"
+                      y2="7"
+                      stroke={SKY_STROKE}
+                      strokeWidth={SKY_BRIDGE_WIDTH}
+                      strokeDasharray={SKY_BRIDGE_DASH}
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                }
+                name={skyCopy.skyBridge}
+                hint={todaySkyHint(skyCopy, "bridge", name)}
+              />
+            </>
+          ) : null}
         </div>
       </div>
     </section>

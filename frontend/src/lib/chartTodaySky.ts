@@ -1,0 +1,178 @@
+/**
+ * Today's sky on the Chart.
+ *
+ * Default is off. A first visit stays a quiet natal read. The toggle sits on
+ * the chart so the layer can be found, and one tap turns it on. The choice is
+ * not stored, so the next visit starts off again. Switching charts also
+ * returns the toggle to off.
+ *
+ * Marks come only from the GET /transits/today overlay: transit_gates and
+ * bridged_channels. A transit gate is not drawn unless that list includes it.
+ * A channel is not drawn as a sky bridge unless bridged_channels includes it.
+ * Sky bridges are not natal always-on channels.
+ */
+import {
+  CHANNEL_NAMES,
+  CURVE_BY_KEY,
+  GATES,
+  channelKey,
+} from "@/lib/bodygraphGeometryV2";
+
+export const TODAY_SKY_DEFAULT_ON = false;
+
+/** Dotted sage stroke. Not the solid natal bridge, the hanging fade, or the joining dash. */
+export const SKY_BRIDGE_DASH = "1.6 3.2";
+export const SKY_BRIDGE_WIDTH = 2.2;
+export const SKY_STROKE = "var(--v9-sage-stroke)";
+
+export type TodaySkyStatus = "unavailable" | "loading" | "ready" | "error";
+
+export type TodaySkyBridgeRow = {
+  gates?: number[];
+  name?: string;
+};
+
+export type TodaySkyOverlay = {
+  transit_gates?: number[];
+  bridged_channels?: TodaySkyBridgeRow[];
+};
+
+export type SkyBridgeMark = {
+  key: string;
+  a: number;
+  b: number;
+  name: string;
+};
+
+export type SkyMarks = {
+  transitGates: number[];
+  bridges: SkyBridgeMark[];
+};
+
+const EMPTY_MARKS: SkyMarks = { transitGates: [], bridges: [] };
+
+function finiteGate(value: unknown): number | null {
+  const gate = Number(value);
+  if (!Number.isInteger(gate) || gate <= 0) return null;
+  return gate;
+}
+
+/** Gates and bridges the overlay itself names. Nothing is inferred. */
+export function skyMarks(overlay: TodaySkyOverlay | null | undefined): SkyMarks {
+  if (!overlay) return EMPTY_MARKS;
+  const gates = new Set<number>();
+  for (const value of overlay.transit_gates ?? []) {
+    const gate = finiteGate(value);
+    if (gate != null && GATES[gate]) gates.add(gate);
+  }
+  const bridges: SkyBridgeMark[] = [];
+  const seen = new Set<string>();
+  for (const row of overlay.bridged_channels ?? []) {
+    const listed = row?.gates ?? [];
+    if (listed.length < 2) continue;
+    const first = finiteGate(listed[0]);
+    const second = finiteGate(listed[1]);
+    if (first == null || second == null || first === second) continue;
+    const key = channelKey(first, second);
+    if (!CURVE_BY_KEY[key] || seen.has(key)) continue;
+    seen.add(key);
+    const a = Math.min(first, second);
+    const b = Math.max(first, second);
+    const name = (row.name || "").trim() || CHANNEL_NAMES[key] || "";
+    bridges.push({ key, a, b, name });
+  }
+  return {
+    transitGates: Array.from(gates).sort((a, b) => a - b),
+    bridges,
+  };
+}
+
+export type TodaySkyCopy = {
+  toggle: string;
+  showAria: string;
+  hideAria: string;
+  skyGate: string;
+  skyGateHint: string;
+  skyBridge: string;
+  skyBridgeHint: string;
+  skyGateTitle: (gate: number) => string;
+  skyBridgeTitle: (bridge: SkyBridgeMark) => string;
+  empty: string;
+  needsSaved: string;
+  loading: string;
+  error: string;
+};
+
+const EN: TodaySkyCopy = {
+  toggle: "Today's sky",
+  showAria: "Show Today's sky on this chart",
+  hideAria: "Hide Today's sky on this chart",
+  skyGate: "Sky gate",
+  skyGateHint:
+    "In the sky today. Not a gate in this chart unless a Personality or Design chip is already there.",
+  skyBridge: "Sky bridge",
+  skyBridgeHint:
+    "The sky completes this channel for now. It is not an always-on channel in your chart.",
+  skyGateTitle: (gate) =>
+    `Sky gate ${gate}. In the sky today, not always on in this chart.`,
+  skyBridgeTitle: (bridge) => {
+    const named = bridge.name ? ` ${bridge.name}` : "";
+    return `Sky bridge ${bridge.a}-${bridge.b}${named}. The sky completes this for now. Not an always-on channel in this chart.`;
+  },
+  empty: "No sky gates or sky bridges on this chart right now.",
+  needsSaved: "Today's sky needs a saved chart.",
+  loading: "Loading today's sky.",
+  error: "Today's sky did not load. This chart is still the natal chart.",
+};
+
+const NL: TodaySkyCopy = {
+  toggle: "Today's sky",
+  showAria: "Toon Today's sky op deze chart",
+  hideAria: "Verberg Today's sky op deze chart",
+  skyGate: "Sky gate",
+  skyGateHint:
+    "In de hemel vandaag. Geen gate in deze chart, tenzij er al een Personality- of Design-chip staat.",
+  skyBridge: "Sky bridge",
+  skyBridgeHint:
+    "De hemel maakt dit kanaal nu compleet. Het is geen kanaal dat altijd aanstaat in je chart.",
+  skyGateTitle: (gate) =>
+    `Sky gate ${gate}. In de hemel vandaag, niet altijd aan in deze chart.`,
+  skyBridgeTitle: (bridge) => {
+    const named = bridge.name ? ` ${bridge.name}` : "";
+    return `Sky bridge ${bridge.a}-${bridge.b}${named}. De hemel maakt dit nu compleet. Geen kanaal dat altijd aanstaat in deze chart.`;
+  },
+  empty: "Nu geen sky gates of sky bridges op deze chart.",
+  needsSaved: "Today's sky heeft een opgeslagen chart nodig.",
+  loading: "Today's sky wordt geladen.",
+  error: "Today's sky kon niet geladen worden. Deze chart blijft de geboortechart.",
+};
+
+export function todaySkyCopy(locale: string): TodaySkyCopy {
+  return locale === "nl" ? NL : EN;
+}
+
+export function todaySkyHint(
+  copy: TodaySkyCopy,
+  kind: "gate" | "bridge",
+  name: string,
+): string {
+  if (!name) return kind === "gate" ? copy.skyGateHint : copy.skyBridgeHint;
+  if (kind === "gate") {
+    return localeGateHint(copy, name);
+  }
+  return localeBridgeHint(copy, name);
+}
+
+function localeGateHint(copy: TodaySkyCopy, name: string): string {
+  if (copy === NL) {
+    return `In de hemel vandaag. Geen gate in de chart van ${name}, tenzij er al een Personality- of Design-chip staat.`;
+  }
+  return `In the sky today. Not a gate in the chart of ${name} unless a Personality or Design chip is already there.`;
+}
+
+function localeBridgeHint(copy: TodaySkyCopy, name: string): string {
+  if (copy === NL) {
+    return `De hemel maakt dit kanaal nu compleet. Het is geen kanaal dat altijd aanstaat in de chart van ${name}.`;
+  }
+  return `The sky completes this channel for now. It is not an always-on channel in the chart of ${name}.`;
+}

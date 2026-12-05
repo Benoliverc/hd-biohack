@@ -253,7 +253,7 @@ const frozen = {
   "src/lib/bodygraphGeometry.ts": "cc8c5433776ee2e8758f95f868597a5821f8077eec8a92ec7bcb6cad15f1b743",
   "src/lib/bodygraphGeometryV2.ts": "2e21789f16656487f39876bddcf5ad6ca0fea372e1e9aa9e03f1a1f795725d02",
   "src/lib/bodygraphSilhouetteV2.ts": "e27e9339e69eff86caffa085f206323973dcdc18efc5f14c4a88ef8dd94106bf",
-  "src/components/ChartBodygraph.tsx": "fd9487099fad34571325f8303d54cf47b824fae2200ebe446a5cbf7cb24b9c91",
+  "src/components/ChartBodygraph.tsx": "a59b5a527e15140caa19d9e1c2449ef8dbb7f1c3d25421ff8edf231fe640b8f6",
   "src/app/profile/chart-field-notes.css": "f0b11079ff6cb566cafa6f77ed90e31fc310e45f9904208d274e78fff0d5d23c",
   "src/components/ChartDeepDive.tsx": "83c3b64c892e34048b888f8a0042cdc23753f005812a87cb684a854b7ef3152e",
   "src/components/TodayIndication.tsx": "2f520862e3ff78cb172a4b3b954e06166e20f3fd19f4955cd9c27f1b2c6e2306",
@@ -322,8 +322,8 @@ assert.match(reduceBlock, /\.first-chart-drawing-dot \{[^}]*transform:\s*none/);
 // --- scripts: 96 total, 92 assert keys, each once ---
 const scriptKeys = Object.keys(pkg.scripts);
 const assertKeys = scriptKeys.filter((key) => key.startsWith("assert:"));
-assert.equal(scriptKeys.length, 96, "package.json scripts");
-assert.equal(assertKeys.length, 92, "assert:* keys");
+assert.equal(scriptKeys.length, 97, "package.json scripts");
+assert.equal(assertKeys.length, 93, "assert:* keys");
 assert.equal(new Set(assertKeys).size, assertKeys.length, "each assert:* key once");
 assert.equal(
   pkg.scripts["assert:first-chart-drawing-opening"],
