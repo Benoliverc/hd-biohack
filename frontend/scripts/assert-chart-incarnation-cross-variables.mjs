@@ -64,6 +64,9 @@ const newFiles = [
   "src/lib/chartLiteracyCopy.ts",
   "src/lib/incarnationCrossGateMeanings.ts",
   "src/components/ChartSnapshotLiteracy.tsx",
+  "src/lib/essays/deepDiveIncarnationCrossPack.ts",
+  "src/lib/essays/deepDiveCrossEssays/left-55-59_9-16.json",
+  "src/lib/essays/deepDiveCrossEssays/left-59-55_16-9.json",
 ];
 for (const rel of newFiles) {
   const text = read(rel);
@@ -325,7 +328,10 @@ assert.equal(left.name, "Left Angle Cross of Education");
 const { ChartSnapshotLiteracy } = await import("../src/components/ChartSnapshotLiteracy.tsx");
 const { ChartBodygraph } = await import("../src/components/ChartBodygraph.tsx");
 const { ChartDeepDive } = await import("../src/components/ChartDeepDive.tsx");
-const { I18nProvider } = await import("../src/lib/i18n/index.ts");
+const { I18nProvider, I18nLocaleRoot } = await import("../src/lib/i18n/index.ts");
+const essays = await import("../src/lib/essays/deepDiveIncarnationCrossPack.ts");
+const { displayCenter } = await import("../src/lib/hdCopy.ts");
+const { GATE_TO_CENTER } = await import("../src/lib/bodygraphGeometryV2.ts");
 
 function renderSnapshot(cross, locale, personName, timeUnknown = false) {
   const chart = {
@@ -482,6 +488,7 @@ assert.deepEqual(
     "en",
   ),
 );
+assert.doesNotMatch(copyHtml, /deep-dive-incarnation-cross-essay-title/);
 const deepOther = renderToStaticMarkup(
   React.createElement(I18nProvider, { accountLocale: "en" },
     React.createElement(ChartDeepDive, {
@@ -509,6 +516,180 @@ assert.deepEqual(
   [...sliceTestId(deepOther, "deep-dive-incarnation-cross-gates").matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((match) => match[1]),
   gateRows,
 );
+assert.doesNotMatch(otherCopy, /deep-dive-incarnation-cross-essay-title/);
+
+const SLICE_FILES = {
+  "left:55/59|9/16": {
+    rel: "src/lib/essays/deepDiveCrossEssays/left-55-59_9-16.json",
+    sha256: "8ec6eb55e0ed01f0ce0051457687655150bcf952382b1a08f547211023838c5e",
+  },
+  "left:59/55|16/9": {
+    rel: "src/lib/essays/deepDiveCrossEssays/left-59-55_16-9.json",
+    sha256: "50f4a6c1948590099621d280bfa0e2e28eb22c036b6a08759b39867634086d14",
+  },
+};
+assert.deepEqual(
+  [...essays.DEEP_DIVE_INCARNATION_CROSS_ESSAY_KEYS],
+  Object.keys(SLICE_FILES),
+);
+const packSrc = read("src/lib/essays/deepDiveIncarnationCrossPack.ts");
+assert.match(packSrc, /left-55-59_9-16\.json/);
+assert.match(packSrc, /left-59-55_16-9\.json/);
+assert.doesNotMatch(packSrc, /i18n\/messages\/(?:en|nl)/);
+assert.doesNotMatch(packSrc, /transpersonal/i);
+
+function essayCount(voice) {
+  return [voice.title, ...voice.paragraphs].join("\n\n");
+}
+
+function htmlText(value) {
+  return value
+    .replace(/&#x27;/g, "'")
+    .replace(/&#39;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">");
+}
+
+for (const [key, spec] of Object.entries(SLICE_FILES)) {
+  const fileText = read(spec.rel);
+  assert.equal(sha(fileText), spec.sha256, `${key} essay file hash`);
+  const file = JSON.parse(fileText);
+  const row = backendCatalog.find((item) => item.key === key);
+  assert.equal(file.key, key);
+  assert.equal(file.name, row.name);
+  assert.equal(file.angle, row.angle);
+  assert.equal(file.personality_sun, row.personality_sun);
+  assert.equal(file.personality_earth, row.personality_earth);
+  assert.equal(file.design_sun, row.design_sun);
+  assert.equal(file.design_earth, row.design_earth);
+  assert.deepEqual(Object.keys(file.voices).sort(), ["en_other", "en_you", "nl_other", "nl_you"]);
+  for (const locale of ["en", "nl"]) {
+    for (const personName of [undefined, "Juno"]) {
+      const voiceKey = `${locale}_${personName ? "other" : "you"}`;
+      const stored = file.voices[voiceKey];
+      assert.equal(typeof stored.title, "string");
+      assert.ok(stored.paragraphs.length > 1, `${key} ${voiceKey} paragraphs`);
+      const counted = essayCount(stored);
+      assert.ok(
+        words(counted) <= 450 && counted.length <= 2800,
+        `${key} ${voiceKey} words=${words(counted)} chars=${counted.length}`,
+      );
+      assert.doesNotMatch(counted, DASH);
+      assert.doesNotMatch(counted, APOSTROPHE);
+      assert.doesNotMatch(counted, /transpersonal/i);
+      assert.ok(counted.includes(row.name), `${key} names the Cross`);
+      assert.ok(counted.includes(row.angle), `${key} names the angle`);
+      for (const [label, gate] of [
+        ["Personality Sun", row.personality_sun],
+        ["Personality Earth", row.personality_earth],
+        ["Design Sun", row.design_sun],
+        ["Design Earth", row.design_earth],
+      ]) {
+        const meaning = byGate.get(gate);
+        const center = displayCenter(GATE_TO_CENTER[gate]);
+        assert.ok(counted.includes(label), `${key} ${label}`);
+        assert.ok(counted.includes(`Gate ${gate}`), `${key} Gate ${gate}`);
+        assert.ok(counted.includes(`(${meaning.shortName})`), `${key} ${meaning.shortName}`);
+        assert.ok(counted.includes(center), `${key} ${center}`);
+      }
+      if (locale === "nl" && !personName) {
+        // You voice addresses the reader with je or jij. Other-person Dutch names
+        // the person, so the locked specimen has no second-person pronoun.
+        assert.match(counted, /\b(je|jij)\b/, `${key} dutch you uses je or jij`);
+      }
+      if (locale === "nl") assert.doesNotMatch(counted, /\b(u|uw)\b/i, `${key} ${voiceKey} formal`);
+      const filled = essays.deepDiveIncarnationCrossEssay(key, locale, personName);
+      const expectTitle = personName ? stored.title.replaceAll("{name}", "Juno") : stored.title;
+      const expectParagraphs = stored.paragraphs.map((paragraph) =>
+        personName ? paragraph.replaceAll("{name}", "Juno") : paragraph,
+      );
+      assert.deepEqual(filled, { title: expectTitle, paragraphs: expectParagraphs });
+      if (personName) assert.ok([filled.title, ...filled.paragraphs].join(" ").includes("Juno"));
+    }
+  }
+}
+const spiritYou = JSON.parse(read(SLICE_FILES["left:55/59|9/16"].rel)).voices.en_you;
+const spiritCounted = essayCount(spiritYou);
+assert.equal(words(spiritCounted), 384, "locked Spirit you essay word count");
+assert.equal(spiritCounted.length, 2044, "locked Spirit you essay character count");
+
+for (const row of backendCatalog) {
+  const hit = essays.deepDiveIncarnationCrossEssay(row.key, "en");
+  if (SLICE_FILES[row.key]) assert.ok(hit, `${row.key} uses the unique pack`);
+  else assert.equal(hit, null, `${row.key} stays on composed copy`);
+}
+
+function renderDeep(row, lines, locale, personName) {
+  return renderToStaticMarkup(
+    React.createElement(I18nLocaleRoot, { locale },
+      React.createElement(ChartDeepDive, {
+        chart: {
+          incarnation_cross: crossPayload(row, lines),
+          type: "Generator",
+          profile: "5/1",
+          strategy: "To Respond",
+          authority: "Sacral",
+          definition: "Single",
+          defined_centers: [],
+          channels: [],
+          activated_gates: [],
+        },
+        personName,
+        personality: [],
+        design: [],
+      }),
+    ),
+  );
+}
+
+const spiritLines = renderDeep(spirit, [2, 4, 6, 1], "en");
+assert.deepEqual(
+  [...sliceTestId(spiritLines, "deep-dive-incarnation-cross-gates").matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((match) => match[1]),
+  ["Personality Sun 55.2", "Personality Earth 59.4", "Design Sun 9.6", "Design Earth 16.1"],
+);
+const spiritSnapshot = renderSnapshot(crossPayload(spirit, [2, 4, 6, 1]), "en");
+assert.ok(spiritSnapshot.includes(copy.incarnationCrossLiteracy("Left Angle", "en")));
+assert.equal(spiritSnapshot.includes("A spirit meant to be shared"), false);
+assert.doesNotMatch(spiritSnapshot, /deep-dive-incarnation-cross-essay-title/);
+
+for (const row of backendCatalog) {
+  for (const locale of ["en", "nl"]) {
+    for (const personName of [undefined, "Juno"]) {
+      const html = renderDeep(row, [1, 1, 1, 1], locale, personName);
+      const gatesHtml = sliceTestId(html, "deep-dive-incarnation-cross-gates");
+      const rows = [...gatesHtml.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((match) => match[1]);
+      assert.deepEqual(rows, [
+        `Personality Sun ${row.personality_sun}.1`,
+        `Personality Earth ${row.personality_earth}.1`,
+        `Design Sun ${row.design_sun}.1`,
+        `Design Earth ${row.design_earth}.1`,
+      ]);
+      assert.equal((gatesHtml.match(/<p\b/g) ?? []).length, 4);
+      assert.equal((gatesHtml.match(/deep-dive-incarnation-cross-gates/g) ?? []).length, 1);
+      assert.doesNotMatch(gatesHtml, /This gate is about|Deze gate gaat over/);
+      const shown = sliceTestId(html, "deep-dive-incarnation-cross-copy");
+      const paras = [...shown.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((match) => htmlText(match[1]));
+      const unique = essays.deepDiveIncarnationCrossEssay(row.key, locale, personName);
+      if (unique) {
+        assert.equal((html.match(/deep-dive-incarnation-cross-essay-title/g) ?? []).length, 1);
+        const titleMatch = /data-testid="deep-dive-incarnation-cross-essay-title"[^>]*>([\s\S]*?)<\//.exec(shown);
+        assert.ok(titleMatch, `${row.key} title test id`);
+        assert.equal(htmlText(titleMatch[1]), unique.title);
+        assert.ok(paras.length > 1, `${row.key} multiple paragraphs`);
+        assert.deepEqual(paras, unique.paragraphs);
+        assert.match(shown, /class="mt-3"/);
+      } else {
+        assert.doesNotMatch(shown, /deep-dive-incarnation-cross-essay-title/);
+        assert.deepEqual(
+          paras,
+          copy.incarnationCrossDeepDiveParagraphs(row.name, row.angle, deepGates(row), locale, personName),
+        );
+      }
+    }
+  }
+}
 
 const deepDiveSrc = read("src/components/ChartDeepDive.tsx");
 assert.match(deepDiveSrc, /id="deep-dive-incarnation-cross"/);
@@ -537,13 +718,18 @@ assert.match(profile, /variableArrows=\{variableArrowsFromChart\(chart\)/);
 
 assert.equal(
   sha(read("src/components/ChartDeepDive.tsx")),
-  "052cb9eda519612d049ff8809ed919539b1cd9fb640664902a0318c654f504a1",
+  "8a1bda69aab3ff9c994be503c578b6691c254148c474ba343190a9f860dd9338",
   "ChartDeepDive.tsx re-pinned",
 );
 assert.equal(
   sha(read("src/lib/chartLiteracyCopy.ts")),
   "0c0102d8c530d358dc727d2a3cddac0139dabc84f52ee305d94572c38173bdd4",
   "chartLiteracyCopy.ts re-pinned",
+);
+assert.equal(
+  sha(read("src/lib/essays/deepDiveIncarnationCrossPack.ts")),
+  "7785c48b4ebe39e2950f1f110edb9a4ea90730a1be02a7b13690b035640792fa",
+  "deepDiveIncarnationCrossPack.ts re-pinned",
 );
 assert.equal(
   sha(read("src/lib/incarnationCrossGateMeanings.ts")),
