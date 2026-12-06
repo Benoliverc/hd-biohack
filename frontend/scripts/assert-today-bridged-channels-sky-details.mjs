@@ -127,6 +127,11 @@ assert.match(listBlock, /bridgeOwnershipText/, "ownership line is wired");
 assert.match(listBlock, /bridgeWindowText/, "window line is wired");
 assert.match(listBlock, /text-sm text-fg-secondary/, "ownership/window use quiet secondary color");
 assert.match(listBlock, /data-testid=\{bridgeChannelTestId\(c\.gates\)\}/, "stable row test id");
+assert.match(
+  listBlock,
+  /id=\{bridgeChannelTestId\(c\.gates\)\}/,
+  "row id reuses the test id helper for the highlight scroll target"
+);
 assert.doesNotMatch(listBlock, /join\(["'`][–-]["'`]\)/, "rows do not lead with gate numbers");
 assert.doesNotMatch(listBlock, /displayCenter/, "centers are not in the bridged title line");
 assert.doesNotMatch(

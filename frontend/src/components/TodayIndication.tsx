@@ -59,7 +59,14 @@ import {
   formatVsYesterdayValue,
   vsYesterdayHasSkyChange,
 } from "@/lib/vsYesterdayDisplay";
-import { bridgeChannelSlug, skyCompletesParts, skyCompletesPick } from "@/lib/bridgedChannels";
+import {
+  bridgeChannelSlug,
+  bridgeChannelTestId,
+  skyBridgeHighlightChannels,
+  skyBridgeHighlightLabel,
+  skyCompletesParts,
+  skyCompletesPick,
+} from "@/lib/bridgedChannels";
 import { yourWayKeys } from "@/lib/todayYourWay";
 import { moreSkyLabel, typeCompassLabel } from "@/lib/todayMorningBriefCopy";
 
@@ -529,6 +536,7 @@ export default function TodayIndication({
     moveHeadline: moveText,
     visibleSkyLines,
   });
+  const skyBridgeHighlights = skyBridgeHighlightChannels(bridgedChannels, noveltyDay);
   const yourWay = yourWayKeys(natalType, natalAuthority);
 
   return (
@@ -578,7 +586,7 @@ export default function TodayIndication({
                   </div>
                   </div>
 
-                  {moveText || cueBody ? (
+                  {moveText || cueBody || skyBridgeHighlights.length > 0 ? (
                     <div
                       className="col-span-2 row-start-3 min-h-[1.625rem]"
                       data-testid="today-change-line"
@@ -614,6 +622,29 @@ export default function TodayIndication({
                           <p className="text-sm text-fg" data-testid="daily-signal-body">
                             {cueBody}
                           </p>
+                        </div>
+                      ) : null}
+                      {skyBridgeHighlights.length > 0 ? (
+                        <div
+                          className={`${(moveText && changeLine) || cueBody ? "mt-2 " : ""}flex flex-col items-start gap-2`}
+                          data-testid="today-sky-bridge-highlights"
+                        >
+                          {skyBridgeHighlights.map((channel) => {
+                            const label = skyBridgeHighlightLabel(channel, noveltyDay, t);
+                            return (
+                              <button
+                                key={bridgeChannelTestId(channel.gates)}
+                                type="button"
+                                data-testid={`today-sky-bridge-highlight-${bridgeChannelSlug(channel.gates)}`}
+                                className="inline-flex min-h-11 max-w-full items-center rounded-lg border border-border bg-growth-soft px-2.5 py-1 text-left text-xs text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-growth/40"
+                                onClick={() => {
+                                  if (onOpenSkyDetails) onOpenSkyDetails(bridgeChannelTestId(channel.gates));
+                                }}
+                              >
+                                {label}
+                              </button>
+                            );
+                          })}
                         </div>
                       ) : null}
                     </div>

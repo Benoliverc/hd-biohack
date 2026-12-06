@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import "./assert-today-sky-bridge-highlight.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -155,6 +156,8 @@ const EN_NL_ONLY = new Set([
   "today.skyStory.bridgeNamed",
   "today.skyStory.tempCentersOne",
   "today.skyStory.sunNewLine",
+  "today.skyBridgeHighlight.line",
+  "today.skyBridgeHighlight.justForToday",
 ]);
 assert.ok(NEW_KEYS.length >= 64 + 10, `expected a full soul key set, got ${NEW_KEYS.length}`);
 for (let g = 1; g <= 64; g++) {
@@ -254,6 +257,8 @@ const ENGLISH_FEATURE_NAME = new Set([
   "today.literacy.skyDetails.title",
   "today.literacy.skyDetails.jump",
   "today.skyStory",
+  // Bridge stays English, so the structural chip line is the same string in NL.
+  "today.skyBridgeHighlight.line",
 ]);
 
 for (const loc of ["de", "es", "fr", "nl"]) {

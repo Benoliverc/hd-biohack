@@ -341,3 +341,46 @@ export function skyCompletesText(
 ): string {
   return skyCompletesParts(channel, t, noveltyDay, locale, noveltyYear).line;
 }
+
+/**
+ * Personal sky completions whose window opens on the novelty day, in payload order.
+ * Same eligible set and order Completes uses, limited to a start on that day.
+ * Does not assemble the Completes sentence.
+ */
+export function skyBridgeHighlightChannels(
+  channels: BridgedChannel[] | null | undefined,
+  noveltyDay: string | null | undefined
+): BridgedChannel[] {
+  return (channels || []).filter(
+    (channel) => isPersonalSkyCompletion(channel) && bridgeStartedOnNoveltyDay(channel, noveltyDay)
+  );
+}
+
+/**
+ * Qualifier only when the window opens on the novelty day and closes that same day.
+ * Same start-today and end-equals-novelty-day rule as today.skyCompletes.justForToday.
+ */
+export function skyBridgeHighlightJustForToday(
+  channel: Pick<BridgedChannel, "window_start" | "window_end">,
+  noveltyDay: string | null | undefined
+): boolean {
+  if (!bridgeStartedOnNoveltyDay(channel, noveltyDay)) return false;
+  const end = channel.window_end ?? null;
+  return Boolean(end && parseIsoDate(end) && end === noveltyDay);
+}
+
+/** Visible chip text. Bridge stays English. Gate pair matches bridgeChannelSlug. */
+export function skyBridgeHighlightLabel(
+  channel: Pick<BridgedChannel, "gates" | "name" | "window_start" | "window_end">,
+  noveltyDay: string | null | undefined,
+  t: TFn
+): string {
+  const [a, b] = sortedGatePair(channel.gates);
+  const line = t("today.skyBridgeHighlight.line", {
+    name: channel.name,
+    a: a ?? "",
+    b: b ?? "",
+  });
+  if (!skyBridgeHighlightJustForToday(channel, noveltyDay)) return line;
+  return `${line} ${t("today.skyBridgeHighlight.justForToday")}`;
+}
