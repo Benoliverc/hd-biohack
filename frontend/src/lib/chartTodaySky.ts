@@ -20,10 +20,22 @@ import {
 
 export const TODAY_SKY_DEFAULT_ON = false;
 
-/** Dotted sage stroke. Not the solid natal bridge, the hanging fade, or the joining dash. */
-export const SKY_BRIDGE_DASH = "1.6 3.2";
-export const SKY_BRIDGE_WIDTH = 2.2;
+/** Dashed sage stroke. Not the solid natal bridge, the hanging fade, or the joining dash. */
+export const SKY_BRIDGE_DASH = "6 3.5";
+export const SKY_BRIDGE_WIDTH = 3.4;
+export const SKY_BRIDGE_HALO_WIDTH = 7.2;
 export const SKY_STROKE = "var(--v9-sage-stroke)";
+
+/** Pale casing under sky bridges, rings, and chips. The open-top token, not a new color. */
+export const SKY_HALO_STROKE = "var(--v9-open-top)";
+
+export const SKY_RING_RADIUS = 14.2;
+export const SKY_RING_WIDTH = 2.4;
+export const SKY_RING_HALO_WIDTH = 5.6;
+
+export const SKY_CHIP_RADIUS = 11.4;
+export const SKY_CHIP_WIDTH = 2.6;
+export const SKY_CHIP_HALO_WIDTH = 5.8;
 
 export type TodaySkyStatus = "unavailable" | "loading" | "ready" | "error";
 
