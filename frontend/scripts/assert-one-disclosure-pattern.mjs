@@ -75,7 +75,7 @@ const FROZEN_6085A38 = {
 
 // Core row order is Type, Profile, Strategy, Inner Authority, Definition, plus joining-gate inside Definition and this PR’s third-person Strategy/Authority copy.
 const CHART_DEEP_DIVE_SHA =
-  "052cb9eda519612d049ff8809ed919539b1cd9fb640664902a0318c654f504a1";
+  "8a1bda69aab3ff9c994be503c578b6691c254148c474ba343190a9f860dd9338";
 
 // --- 1. Locked CSS after the byte-identical chevron rule ---
 const css = read("src/app/globals.css");
