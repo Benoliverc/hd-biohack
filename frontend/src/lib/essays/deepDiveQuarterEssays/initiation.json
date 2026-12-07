@@ -1,0 +1,86 @@
+{
+  "quarter": "initiation",
+  "name": "Quarter of Initiation",
+  "purpose": "Mind",
+  "personality_sun_gates": [
+    13,
+    49,
+    30,
+    55,
+    37,
+    63,
+    22,
+    36,
+    25,
+    17,
+    21,
+    51,
+    42,
+    3,
+    27,
+    24
+  ],
+  "locked": true,
+  "voices": {
+    "en_you": {
+      "title": "A life that begins in the mind",
+      "paragraphs": [
+        "This is your Incarnation Cross, the {crossName}. This Cross sits in the Quarter of Initiation, where purpose is fulfilled through Mind.",
+        "Your life is often set in motion by a thought you cannot quite put down: a question, a memory, a story that wants a beginning. Meaning comes first. You notice what something might mean, and that noticing is already a kind of start. People may come to you when a subject needs to be opened, a doubt needs a name, or a thread of thought has to stay alive long enough to be shared.",
+        "This tends to work when you give the mind a real job, then let the rest of life follow. You initiate by understanding, by remembering, by asking, or by telling what you saw. The point is not to win an argument, and not to live only in explanation. Thought is the spark that gets this life moving.",
+        "This is not a life whose first task is to build a lasting structure, or to find its purpose only in a partner. Form and Bonding will still matter, but they are not the door this quarter uses. The door is the mind. That can be a relief, and it can also become a hiding place if thinking never turns into a lived start.",
+        "The hard part can be circling the same idea, waiting for certainty before you begin, or treating every day as something to interpret instead of something to live. Those stretches are how the mind learns what is worth starting, not a sign that this path is empty."
+      ],
+      "angle_closes": {
+        "right": "Because this is a Right Angle Cross, this theme plays out mostly on your own path.",
+        "juxtaposition": "Because this is a Juxtaposition Cross, the theme stays steady. The mind remains the place where this life finds its next start.",
+        "left": "Because this is a Left Angle Cross, this theme comes alive with other people."
+      }
+    },
+    "en_other": {
+      "title": "A life that begins in the mind",
+      "paragraphs": [
+        "This is {name}'s Incarnation Cross, the {crossName}. This Cross sits in the Quarter of Initiation, where purpose is fulfilled through Mind.",
+        "{name}'s life is often set in motion by a thought that will not quite let go: a question, a memory, a story that wants a beginning. Meaning comes first. {name} notices what something might mean, and that noticing is already a kind of start. People may come to {name} when a subject needs to be opened, a doubt needs a name, or a thread of thought has to stay alive long enough to be shared.",
+        "This tends to work when {name} gives the mind a real job, then lets the rest of life follow. {name} initiates by understanding, by remembering, by asking, or by telling what was seen. The point is not to win an argument, and not to live only in explanation. Thought is the spark that gets this life moving.",
+        "This is not a life whose first task is to build a lasting structure, or to find its purpose only in a partner. Form and Bonding will still matter, but they are not the door this quarter uses. The door is the mind. That can be a relief for {name}, and it can also become a hiding place if thinking never turns into a lived start.",
+        "The hard part can be circling the same idea, waiting for certainty before beginning, or treating every day as something to interpret instead of something to live. Those stretches are how the mind learns what is worth starting, not a sign that {name} is on an empty path."
+      ],
+      "angle_closes": {
+        "right": "Because this is a Right Angle Cross, this theme plays out mostly on {name}'s path.",
+        "juxtaposition": "Because this is a Juxtaposition Cross, the theme stays steady. The mind remains the place where {name}'s life finds its next start.",
+        "left": "Because this is a Left Angle Cross, this theme comes alive with other people."
+      }
+    },
+    "nl_you": {
+      "title": "Een leven dat in de mind begint",
+      "paragraphs": [
+        "Dit is je Incarnation Cross, de {crossName}. Dit Cross zit in de Quarter of Initiation, waar purpose wordt vervuld through Mind.",
+        "Je leven komt vaak in beweging door een gedachte die je niet goed kunt wegleggen: een vraag, een herinnering, een verhaal dat een begin wil. Betekenis komt eerst. Je merkt wat iets zou kunnen betekenen, en dat merken is al een soort start. Mensen komen soms naar je toe wanneer een onderwerp open moet, een twijfel een naam nodig heeft, of een lijn van denken lang genoeg levend moet blijven om gedeeld te worden.",
+        "Dit werkt vaak wanneer je de mind een echte taak geeft, en de rest van het leven daarna laat volgen. Je zet iets in gang door te begrijpen, te herinneren, te vragen, of te vertellen wat je zag. Het punt is niet om een discussie te winnen, en ook niet om alleen in uitleg te leven. Denken is de vonk die dit leven in beweging zet.",
+        "Dit is geen leven waarvan de eerste taak is om een blijvende structuur te bouwen, of om purpose alleen in een partner te vinden. Form en Bonding blijven ertoe doen, maar zij zijn niet de deur die hier gebruikt wordt. De deur is de mind. Dat kan een opluchting zijn, en het kan ook een schuilplaats worden wanneer denken nooit in een geleefd begin verandert.",
+        "Het moeilijke kan zijn om rond hetzelfde idee te blijven draaien, te wachten op zekerheid voordat je begint, of elke dag te behandelen als iets om te duiden in plaats van iets om te leven. Die stukken horen bij hoe de mind leert wat een start waard is, niet bij een leeg pad."
+      ],
+      "angle_closes": {
+        "right": "Omdat dit een Right Angle Cross is, speelt dit thema zich vooral af op je eigen pad.",
+        "juxtaposition": "Omdat dit een Juxtaposition Cross is, blijft dit thema stabiel. De mind blijft de plek waar dit leven zijn volgende start vindt.",
+        "left": "Omdat dit een Left Angle Cross is, komt dit thema tot leven met andere mensen."
+      }
+    },
+    "nl_other": {
+      "title": "Een leven dat in de mind begint",
+      "paragraphs": [
+        "Dit is het Incarnation Cross van {name}, de {crossName}. Dit Cross zit in de Quarter of Initiation, waar purpose wordt vervuld through Mind.",
+        "Het leven van {name} komt vaak in beweging door een gedachte die niet goed weg te leggen is: een vraag, een herinnering, een verhaal dat een begin wil. Betekenis komt eerst. {name} merkt wat iets zou kunnen betekenen, en dat merken is al een soort start. Mensen komen soms naar {name} toe wanneer een onderwerp open moet, of een gedachte lang genoeg levend moet blijven om gedeeld te worden.",
+        "Dit werkt vaak wanneer {name} de mind een echte taak geeft, en de rest van het leven daarna laat volgen. {name} zet iets in gang door te begrijpen, te herinneren, te vragen, of te vertellen wat er gezien werd. Het punt is niet om een discussie te winnen, en ook niet om alleen in uitleg te leven. Denken is de vonk die dit leven in beweging zet.",
+        "Dit is geen leven waarvan de eerste taak is om een blijvende structuur te bouwen, of om purpose alleen in een partner te vinden. Form en Bonding blijven ertoe doen, maar zij zijn niet de deur die hier gebruikt wordt. De deur is de mind. Dat kan een opluchting zijn voor {name}, en het kan ook een schuilplaats worden wanneer denken nooit in een geleefd begin verandert.",
+        "Het moeilijke kan zijn om rond hetzelfde idee te blijven draaien, te wachten op zekerheid voordat er begonnen wordt, of elke dag te behandelen als iets om te duiden in plaats van iets om te leven. Die stukken horen bij hoe de mind leert wat een start waard is, niet bij een leeg pad."
+      ],
+      "angle_closes": {
+        "right": "Omdat dit een Right Angle Cross is, speelt dit thema zich vooral af op het pad van {name}.",
+        "juxtaposition": "Omdat dit een Juxtaposition Cross is, blijft dit thema stabiel. De mind blijft de plek waar het leven van {name} zijn volgende start vindt.",
+        "left": "Omdat dit een Left Angle Cross is, komt dit thema tot leven met andere mensen."
+      }
+    }
+  }
+}
