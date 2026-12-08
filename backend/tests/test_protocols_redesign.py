@@ -7,6 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from app.biohack.kit_variety import pick_kit_lead
 from app.biohack.rules import build_protocol
 from app.checkin import derive_today_indication
 
@@ -165,7 +166,7 @@ def test_sacral_open_sp_evening_not_emotional_authority():
         "bridged_channels": [],
         "weekly_macro_theme": {"summary": "Sun in Gate 50 Line 4 / Earth in Gate 3 Line 4"},
     }
-    # Steady energy so we don't take Hyper anti-stim evening branch
+    # Steady energy so the evening lead stays off the Hyper and Charged wind-down branch
     ind = derive_today_indication(natal, {}, overlay)
     # Force Steady if needed by rebuilding with indication override
     if ind.get("energy_label") in ("Hyper", "Charged"):
@@ -387,6 +388,51 @@ def test_baseline_kit_keeps_daylight_and_caffeine():
     print("PASS: Baseline kit keeps daylight, caffeine, and magnesium every payload")
 
 
+def test_charged_morning_does_not_show_low_steady_why():
+    """Invented shelf on a Charged morning must not keep a Low/steady bank why."""
+    kit = [
+        "Magnesium Glycinate",
+        "Vitamin D3",
+        "Vitamin B12",
+        "Rhodiola",
+        "Omega-3",
+        "Zinc",
+        "Creatine",
+        "Ashwagandha",
+        "NAC",
+        "L-Theanine",
+    ]
+    hit = pick_kit_lead(
+        kit,
+        slot="morning",
+        energy_label="Charged",
+        preferred_space="out",
+        focus_centers=["Heart", "Sacral"],
+        signal_source=None,
+        day_key="2026-12-08",
+    )
+    assert hit is not None
+    why = str(hit.get("why") or "").lower()
+    assert "low/steady" not in why, hit
+    assert not why.startswith("low "), hit
+    print(f"PASS: Charged morning why stays off a low band ({hit.get('item')})")
+
+
+def test_low_morning_can_keep_known_dose_why():
+    hit = pick_kit_lead(
+        ["Vitamin B12"],
+        slot="morning",
+        energy_label="Low",
+        preferred_space="focus",
+        focus_centers=[],
+        signal_source=None,
+        day_key="2026-12-08",
+    )
+    assert hit is not None
+    assert "low/steady" in str(hit.get("why") or "").lower(), hit
+    print("PASS: Low morning can keep the known-dose why")
+
+
 if __name__ == "__main__":
     test_sacral_open_sp_evening_not_emotional_authority()
     test_emotional_auth_may_get_wave_evening_lead()
@@ -397,4 +443,6 @@ if __name__ == "__main__":
     test_evening_only_magnesium_not_morning_breakfast()
     test_magnesium_not_duplicated_timed_lead_and_baseline_kit()
     test_baseline_kit_keeps_daylight_and_caffeine()
+    test_charged_morning_does_not_show_low_steady_why()
+    test_low_morning_can_keep_known_dose_why()
     print("ALL OK")

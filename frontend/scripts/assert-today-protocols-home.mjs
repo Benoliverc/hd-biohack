@@ -245,10 +245,6 @@ const locked = {
   "home.blurb.free":
     "Today stays open. Protocols and Soul unlock with Pro — the checkable stack plus your shelf, and Soul between people whose charts you’ve saved.",
   "home.blurb.noChart": "Save your chart first. Today and Protocols both read from it.",
-  "home.path.today": "Today is the morning read.",
-  "home.path.protocols": "Protocols is the checkable stack.",
-  "home.path.chart": "Chart is your energy blueprint.",
-  "home.path.soul": "Soul is how you connect with someone.",
   "home.cta.seeTodaysMove": "See today’s Move",
   "home.morning.pro": "Active chart. All Today and Protocols guidance reads from this profile.",
   "home.morning.free": "Today is open. Pro unlocks the checkable stack.",
@@ -293,9 +289,18 @@ const surfaceTitles = new Set([
   "home.outcome.soul.title",
 ]);
 
+const removedHomePath = [
+  "home.path.today",
+  "home.path.protocols",
+  "home.path.chart",
+  "home.path.soul",
+];
 for (const loc of locales) {
   const src = read(`src/lib/i18n/messages/${loc}`);
   assert.ok(!extractMessage(src, "home.path"), `${loc} must drop the old arrow home.path string`);
+  for (const key of removedHomePath) {
+    assert.equal(extractMessage(src, key), null, `${loc} drops unused ${key}`);
+  }
   for (const [key, en] of Object.entries(locked)) {
     const value = extractMessage(src, key);
     assert.ok(value, `${loc} missing ${key}`);

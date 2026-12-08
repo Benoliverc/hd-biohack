@@ -207,8 +207,8 @@ assert.doesNotMatch(
 // re-pinned to the disclosure-pattern bytes on the merged tree.
 // en/nl pins moved again for chart.firstRun.writing only. ---
 const FROZEN = {
-  "src/lib/i18n/messages/en.ts": "4a4be91214f38ef821c31aa92dfdbaad002fc4d6884d752bb6880d988a080ee5",
-  "src/lib/i18n/messages/nl.ts": "5c77934b8a16a0133c81f90573e5fadf8371a53da48c4420b1d2bcefe9bea1bb",
+  "src/lib/i18n/messages/en.ts": "66c3d145e066a23d33d9d2214750cfd7abd4e3161b70af56414ac79e54257baa",
+  "src/lib/i18n/messages/nl.ts": "b0011db84e0489f0f5ea0a74ead28f47c889b95e0a581ba9b29e4f1d36ba6336",
   "src/lib/i18n/messages/todaySoul.en.ts": "29be88ce722b51da317f31d487b85eaae3444cbd1757bad17d3b1aeaa6424eb7",
   "src/lib/i18n/messages/todaySoul.nl.ts": "3f8629b9612c331f6677999c046b99ce8fba92ced269f4ac62863a92dce66eab",
   "src/app/page.tsx": "450d61cdb9eed668db056262396d0e22a142ccb503bd35e455e8738a80ff1b58",

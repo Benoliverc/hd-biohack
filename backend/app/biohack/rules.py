@@ -866,7 +866,7 @@ def _pick_timed_supports(
             )
         return _plan_item(
             "Evening",
-            "No stim stack · early wind-down",
+            "Skip extra stimulants · early wind-down",
             "Skip coffee, pre-workout, late research tabs",
             "Swap duplicate kit lead for a behavior — one supplement once per day.",
             owned,
@@ -1087,13 +1087,13 @@ def _pick_timed_supports(
             evening["when"] = "Evening wind-down"
             evening["item"] = str(mag.get("item") or "").replace(" (consider adding)", "")
             evening["why"] = (
-                f"{energy_label} anti-stim — use what you own; skip extra stim stacks."
+                f"{energy_label} day. Use what you own. Skip extra stimulants."
             )
             evening["in_inventory"] = True
         else:
             evening = _plan_item(
                 "Evening",
-                "No stim stack · early wind-down",
+                "Skip extra stimulants · early wind-down",
                 "Skip coffee, pre-workout, late research tabs",
                 f"{energy_label} weather — let motors finish the loop without borrowed fuel.",
                 owned,
