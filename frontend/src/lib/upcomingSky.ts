@@ -49,6 +49,8 @@ export type UpcomingLead = {
   kind: UpcomingChangeKind;
   weekday: string;
   label: string | null;
+  /** Destination moon gate for moon_leaves. Null for other kinds. */
+  gate: number | null;
 };
 
 export type UpcomingRow =
@@ -72,10 +74,8 @@ export function officialLabel(change: UpcomingChange): string | null {
       ? `Gate ${change.sun_gate}.${change.sun_line}`
       : `Gate ${change.sun_gate}`;
   }
-  if (change.kind === "moon_leaves" && change.from_moon_gate != null) {
-    return change.from_moon_gate != null
-      ? `Gate ${change.from_moon_gate}`
-      : null;
+  if (change.kind === "moon_leaves" && change.moon_gate != null) {
+    return `Gate ${change.moon_gate}`;
   }
   if (change.kind === "bridge_on" || change.kind === "bridge_clears") {
     const gates = (change.gates || []).join("-");
@@ -142,6 +142,7 @@ export function buildUpcomingRows(
           kind: c.kind as UpcomingChangeKind,
           weekday: weekday(day.day),
           label: officialLabel(c),
+          gate: c.kind === "moon_leaves" ? (c.moon_gate ?? null) : null,
         })),
       });
       return;

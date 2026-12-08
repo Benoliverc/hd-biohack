@@ -50,7 +50,16 @@ assert.ok(toggleIdx > teaseIdx2, "upcoming toggle under tomorrow tease");
 assert.ok(panelIdx > toggleIdx && panelIdx < factIdx, "fold in sky block, not lower tables");
 assert.ok(moveIdx < skyBlockIdx, "fold is not an always-visible strip in the Move hero");
 assert.match(todayInd, /\{upcomingOpen \? \(/);
-assert.match(todayInd, /tomorrowText && !upcomingOpen/);
+assert.doesNotMatch(todayInd, /tomorrowText && !upcomingOpen/);
+const teaseGateAt = todayInd.lastIndexOf("tomorrowText", teaseIdx2);
+assert.ok(teaseGateAt >= 0, "tomorrow tease is gated on tomorrowText");
+const teaseGate = todayInd.slice(teaseGateAt, teaseGateAt + 24);
+assert.match(teaseGate, /^tomorrowText \? \(/, "tease render gate is tomorrowText only");
+assert.doesNotMatch(teaseGate, /upcomingOpen/, "opening the fold does not unmount the tease");
+assert.ok(
+  todayInd.indexOf("{upcomingOpen ? (", teaseIdx2) > teaseIdx2,
+  "fold opens after the tease, so the tease node stays present",
+);
 
 // Tease and upcoming list must not invent a future Move
 const forwardChunk = todayInd.slice(teaseIdx2, factIdx);
