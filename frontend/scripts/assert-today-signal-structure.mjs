@@ -174,7 +174,7 @@ assert.match(gThroat, /joining Identity and Throat/);
 assert.equal(gThroat.includes("G / Identity"), false);
 assert.equal(
   gThroat,
-  `Sky Gate 1 has been completing your hanging Gate 8: Channel 1${EN_DASH}8, Inspiration, joining Identity and Throat.`
+  "Sky Gate 1 has been completing your hanging Gate 8 (Bridge 1-8): Inspiration, joining Identity and Throat."
 );
 assert.doesNotMatch(gThroat, /your Channel|Today/);
 const heart = skyCompletesText(
@@ -210,7 +210,7 @@ const startedWave = channel({
 });
 assert.equal(
   skyCompletesText(startedWave, tEn, "2026-11-28", "en", 2026),
-  `Today, sky Gate 48 completes your hanging Gate 16: Channel 16${EN_DASH}48, The Wavelength, joining Spleen and Throat.`
+  "Today, sky Gate 48 completes your hanging Gate 16 (Bridge 16-48): The Wavelength, joining Spleen and Throat."
 );
 assert.equal(
   skyCompletesParts(startedWave, tEn, "2026-11-28", "en", 2026).windowLine,
@@ -243,14 +243,14 @@ const ongoing1020 = channel({
 const ongoingEn = skyCompletesParts(ongoing1020, tEn, "2026-12-01", "en", 2026);
 assert.equal(
   ongoingEn.line,
-  `Sky Gate 20 (Uranus) has been completing your hanging Gate 10: Channel 10${EN_DASH}20, Awakening, joining Identity and Throat.`
+  "Sky Gate 20 (Uranus) has been completing your hanging Gate 10 (Bridge 10-20): Awakening, joining Identity and Throat."
 );
 assert.equal(ongoingEn.windowLine, "On since 25 Apr 2026 \u00b7 through 27 May 2027.");
 assert.doesNotMatch(ongoingEn.line, /Today|your Channel/);
 const ongoingNl = skyCompletesParts(ongoing1020, tNl, "2026-12-01", "nl", 2026);
 assert.equal(
   ongoingNl.line,
-  `De Gate 20 (Uranus) van de hemel maakt je hangende Gate 10 al compleet: Channel 10${EN_DASH}20, Awakening, en verbindt Identity en Throat.`
+  "De Gate 20 (Uranus) van de hemel maakt je hangende Gate 10 al compleet (Bridge 10-20): Awakening, en verbindt Identity en Throat."
 );
 assert.equal(ongoingNl.windowLine, "Aan sinds 25 apr 2026 \u00b7 tot en met 27 mei 2027.");
 assert.doesNotMatch(ongoingNl.line, /je Channel|Vandaag/);
