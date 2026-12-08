@@ -895,7 +895,9 @@ export default function TodayIndication({
                 {skyParts.caption}
               </p>
               <p className="mt-1 text-sm text-fg" data-testid="today-sky-completes-line">
-                {skyParts.line}
+                {skyParts.lead}
+                <strong className="font-semibold">{skyParts.emphasis}</strong>
+                {skyParts.trail}
               </p>
               {skyParts.windowLine ? (
                 <p className="mt-1 text-sm text-fg" data-testid="today-sky-completes-window">

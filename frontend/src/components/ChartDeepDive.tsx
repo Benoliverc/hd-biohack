@@ -26,6 +26,7 @@ import {
 } from "@/lib/essays/joiningGateDeepDive";
 import { incarnationCrossDeepDiveParagraphs } from "@/lib/chartLiteracyCopy";
 import { deepDiveIncarnationCrossEssay } from "@/lib/essays/deepDiveIncarnationCrossPack";
+import { deepDiveQuarterEssay } from "@/lib/essays/deepDiveQuarterEssays";
 import { crossGateLabel, readIncarnationCross, type IncarnationCross } from "@/lib/incarnationCross";
 import type { Locale } from "@/lib/i18n/types";
 import { profilePresentation } from "@/lib/profilePresentation";
@@ -262,21 +263,36 @@ function IncarnationCrossDeepDiveCopy({
       </div>
     );
   }
+  const quarter = deepDiveQuarterEssay(
+    cross.personality_sun.gate,
+    cross.angle,
+    cross.name,
+    locale,
+    personName,
+  );
+  const gateParagraphs = incarnationCrossDeepDiveParagraphs(
+    cross.name,
+    cross.angle,
+    {
+      personalitySun: cross.personality_sun.gate,
+      personalityEarth: cross.personality_earth.gate,
+      designSun: cross.design_sun.gate,
+      designEarth: cross.design_earth.gate,
+    },
+    locale,
+    personName,
+  ).slice(1, 5);
   return (
-    <div className="mt-2" data-testid="deep-dive-incarnation-cross-copy">{incarnationCrossDeepDiveParagraphs(
-      cross.name,
-      cross.angle,
-      {
-        personalitySun: cross.personality_sun.gate,
-        personalityEarth: cross.personality_earth.gate,
-        designSun: cross.design_sun.gate,
-        designEarth: cross.design_earth.gate,
-      },
-      locale,
-      personName,
-    ).map((paragraph, index) => (
-      <p key={index} className={index === 0 ? undefined : "mt-3"}>{paragraph}</p>
-    ))}</div>
+    <div className="mt-2" data-testid="deep-dive-incarnation-cross-copy">
+      <h3 className="font-semibold" data-testid="deep-dive-quarter-essay-title">{quarter.title}</h3>
+      {quarter.paragraphs.map((paragraph, index) => (
+        <p key={`quarter-${index}`} className="mt-3">{paragraph}</p>
+      ))}
+      <p className="mt-3">{quarter.angleClose}</p>
+      {gateParagraphs.map((paragraph, index) => (
+        <p key={`gate-${index}`} className="mt-3">{paragraph}</p>
+      ))}
+    </div>
   );
 }
 
