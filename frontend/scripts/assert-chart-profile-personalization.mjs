@@ -389,7 +389,7 @@ assert.equal(sha(read("src/lib/i18n/messages/todaySoul.fr.ts")), "1a8ed7d110c745
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.nl.ts")), "3f8629b9612c331f6677999c046b99ce8fba92ced269f4ac62863a92dce66eab");
 assert.equal(
   sha(read("src/components/TodayIndication.tsx")),
-  "6237aff1dcdcb4ac7a2959849e370c3cb72388ed76a554a41a73fb5b460e31a8",
+  "564c8428df6421cb6c3d0c54b07e5f9573a97cd2e3dea348007d7c641ab764b8",
   "TodayIndication pin lifted: fact aside !mt-4 !mb-4",
 );
 assert.equal(sha(read("src/lib/bridgedChannels.ts")), "258609a5997cb1a153f2783a51e85005cb7ef98c6f2364e3fefe089e84ecf06c");

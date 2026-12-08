@@ -6,6 +6,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildUpcomingRows, officialLabel } from "../src/lib/upcomingSky.ts";
+import { translate } from "../src/lib/i18n/I18nProvider.tsx";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 function read(rel) {
@@ -33,7 +35,7 @@ const UPCOMING_PINS = {
     sunThemeTurns: "{weekday}: Sun theme turns.",
     bridgeOn: "{weekday}: a bridge comes on.",
     bridgeClears: "{weekday}: a bridge clears.",
-    moonLeaves: "{weekday}: Moon leaves this gate.",
+    moonLeaves: "{weekday}: the Moon moves into Gate {gate}.",
     sunThemeHoldsThrough: "Sun theme holds through {weekday}.",
   },
   de: {
@@ -73,7 +75,7 @@ const UPCOMING_PINS = {
     sunThemeTurns: "{weekday}: het Zon-thema keert.",
     bridgeOn: "{weekday}: er komt een brug bij.",
     bridgeClears: "{weekday}: een brug verdwijnt.",
-    moonLeaves: "{weekday}: de Maan verlaat deze gate.",
+    moonLeaves: "{weekday}: de Maan trekt naar poort {gate}.",
     sunThemeHoldsThrough: "Het Zon-thema houdt aan tot {weekday}.",
   },
 };
@@ -124,8 +126,17 @@ assert.ok(signalIdx > moveIdx && toggleIdx > signalIdx, "fold is after the signa
 assert.ok(vsIdx > toggleIdx, "Vs yesterday follows Next 7 days");
 assert.ok(factIdx > panelIdx, "fold is before the lower literacy / tables stack");
 
-// Tease remains when closed; list is not always visible; tomorrow is not duplicated when open
-assert.match(todayInd, /tomorrowText && !upcomingOpen/);
+// Tease stays mounted while the fold is open. The list itself still opens on demand.
+assert.doesNotMatch(todayInd, /tomorrowText && !upcomingOpen/);
+const teaseGateAt = todayInd.lastIndexOf("tomorrowText", teaseIdx);
+assert.ok(teaseGateAt >= 0, "tomorrow tease is gated on tomorrowText");
+const teaseGate = todayInd.slice(teaseGateAt, teaseGateAt + 24);
+assert.match(teaseGate, /^tomorrowText \? \(/, "tease render gate is tomorrowText only");
+assert.doesNotMatch(teaseGate, /upcomingOpen/, "opening the fold does not unmount the tease");
+assert.ok(
+  todayInd.indexOf("{upcomingOpen ? (", teaseIdx) > teaseIdx,
+  "fold opens after the tease, so the tease node stays present",
+);
 assert.match(todayInd, /\{upcomingOpen \? \(/);
 assert.doesNotMatch(todayInd, /week-ahead|weekAhead|WeatherStrip/);
 
@@ -134,6 +145,56 @@ const foldChunk = todayInd.slice(teaseIdx, factIdx);
 assert.doesNotMatch(foldChunk, /move_item_id|main_action_text|today\.move[^A-Za-z]/);
 assert.match(lib, /buildUpcomingRows/);
 assert.doesNotMatch(lib, /move_item_id|main_action/);
+
+// Moon rows name the destination gate. The gate being left is not the visible label.
+const labelFn = lib.slice(
+  lib.indexOf("export function officialLabel"),
+  lib.indexOf("export function significantChanges"),
+);
+assert.match(labelFn, /kind === "moon_leaves"/);
+assert.match(labelFn, /change\.moon_gate/);
+assert.doesNotMatch(labelFn, /from_moon_gate/);
+assert.equal(
+  officialLabel({ kind: "moon_leaves", moon_gate: 34, from_moon_gate: 43, moon_line: 4 }),
+  "Gate 34",
+);
+assert.equal(officialLabel({ kind: "moon_leaves", moon_gate: 34 }), "Gate 34");
+assert.equal(officialLabel({ kind: "moon_leaves", from_moon_gate: 43 }), null);
+assert.equal(
+  officialLabel({ kind: "sun_theme_turns", sun_gate: 1, sun_line: 2 }),
+  "Gate 1.2",
+);
+
+const moonRows = buildUpcomingRows(
+  [
+    {
+      day: "2026-12-08",
+      changes: [{ kind: "moon_leaves", moon_gate: 34, from_moon_gate: 43 }],
+    },
+  ],
+  () => "Tuesday",
+);
+assert.equal(moonRows.length, 1);
+assert.equal(moonRows[0].type, "changes");
+if (moonRows[0].type === "changes") {
+  assert.equal(moonRows[0].leads[0].gate, 34);
+  assert.equal(moonRows[0].leads[0].label, "Gate 34");
+  assert.equal(moonRows[0].leads[0].weekday, "Tuesday");
+}
+
+assert.equal(
+  translate("en", "today.upcoming.moonLeaves", { weekday: "Tuesday", gate: 34 }),
+  "Tuesday: the Moon moves into Gate 34.",
+);
+assert.equal(
+  translate("nl", "today.upcoming.moonLeaves", { weekday: "dinsdag", gate: 34 }),
+  "dinsdag: de Maan trekt naar poort 34.",
+);
+
+// When the lead already names the destination gate, the row does not paint a second label.
+assert.match(todayInd, /upcomingLeadSentence\(\s*lead\.kind,\s*lead\.weekday,\s*t,\s*lead\.gate,\s*\)/);
+assert.match(todayInd, /sentence\.includes\(String\(lead\.gate\)\)/);
+assert.match(todayInd, /showOfficialLabel/);
 
 // Keyed wait / error / retry, no raw API text in the fold
 assert.match(todayInd, /data-testid="today-upcoming-loading"/);

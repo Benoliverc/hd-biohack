@@ -90,11 +90,18 @@ function vsPillLabel(d: VsYesterdayDelta, t: TFn): string {
   return `${from} → ${to}`;
 }
 
-function upcomingLeadSentence(kind: UpcomingChangeKind, weekday: string, t: TFn): string {
+function upcomingLeadSentence(
+  kind: UpcomingChangeKind,
+  weekday: string,
+  t: TFn,
+  gate?: number | null,
+): string {
   if (kind === "sun_theme_turns") return t("today.upcoming.sunThemeTurns", { weekday });
   if (kind === "bridge_on") return t("today.upcoming.bridgeOn", { weekday });
   if (kind === "bridge_clears") return t("today.upcoming.bridgeClears", { weekday });
-  return t("today.upcoming.moonLeaves", { weekday });
+  const vars: Record<string, string | number> = { weekday };
+  if (gate != null) vars.gate = gate;
+  return t("today.upcoming.moonLeaves", vars);
 }
 
 type Props = {
@@ -941,7 +948,7 @@ export default function TodayIndication({
             </div>
           ) : null}
 
-          {tomorrowText && !upcomingOpen ? (
+          {tomorrowText ? (
             <div className="mt-3">
               <p
                 className="mb-1 text-xs font-semibold tracking-wide text-fg-muted"
@@ -958,7 +965,7 @@ export default function TodayIndication({
             </div>
           ) : null}
 
-          <div className={tomorrowText && !upcomingOpen ? "mt-1" : "mt-3"}>
+          <div className={tomorrowText ? "mt-1" : "mt-3"}>
             <button
               type="button"
               aria-expanded={upcomingOpen}
@@ -1010,16 +1017,27 @@ export default function TodayIndication({
                         className="space-y-0.5"
                         data-testid="today-upcoming-row"
                       >
-                        {row.leads.map((lead, i) => (
-                          <div key={`${row.day}-${lead.kind}-${i}`}>
-                            <p className="text-sm leading-relaxed text-fg-secondary">
-                              {upcomingLeadSentence(lead.kind, lead.weekday, t)}
-                            </p>
-                            {lead.label ? (
-                              <p className="text-xs text-fg-muted">{lead.label}</p>
-                            ) : null}
-                          </div>
-                        ))}
+                        {row.leads.map((lead, i) => {
+                          const sentence = upcomingLeadSentence(
+                            lead.kind,
+                            lead.weekday,
+                            t,
+                            lead.gate,
+                          );
+                          const leadNamesGate =
+                            lead.gate != null && sentence.includes(String(lead.gate));
+                          const showOfficialLabel = Boolean(lead.label) && !leadNamesGate;
+                          return (
+                            <div key={`${row.day}-${lead.kind}-${i}`}>
+                              <p className="text-sm leading-relaxed text-fg-secondary">
+                                {sentence}
+                              </p>
+                              {showOfficialLabel ? (
+                                <p className="text-xs text-fg-muted">{lead.label}</p>
+                              ) : null}
+                            </div>
+                          );
+                        })}
                       </div>
                     )
                   )
