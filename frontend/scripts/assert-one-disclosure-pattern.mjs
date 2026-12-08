@@ -57,11 +57,12 @@ const LOCKFILE_SHA_6085A38 =
   "a6a9733cf7ab81eee53471a02cd27bc06e215ca57c290afd0b9fc94cdf191324";
 
 // Resolved tree after the merge onto abd12a94. Main did not edit these two.
+// biohack/page.tsx re-pinned for protocols stack snappiness. globals.css stays.
 const RESOLVED_SHA = {
   "src/app/globals.css":
     "f1a26d08d0fe9969d89a482b983b24e28e5c20fb6f377fc5c6534d9e59b101a5",
   "src/app/biohack/page.tsx":
-    "6df915c0eadfa4c3b089cbc533d8ba7ed075e026415f1d43994bd3337d453d1f",
+    "b8ddbfa79afbbfa2ad1e6d9057b90cc71226d720fce7783a5353168a58cc7551",
 };
 
 const FROZEN_6085A38 = {

@@ -205,14 +205,15 @@ assert.doesNotMatch(
 // --- 6. Files this skeleton pass does not edit stay pinned. Message catalogs
 // were updated on main (ccdb757). biohack/page.tsx and globals.css are
 // re-pinned to the disclosure-pattern bytes on the merged tree.
-// en/nl pins moved again for chart.firstRun.writing only. ---
+// en/nl pins moved again for chart.firstRun.writing only.
+// biohack/page.tsx re-pinned for protocols stack snappiness. ---
 const FROZEN = {
   "src/lib/i18n/messages/en.ts": "4a4be91214f38ef821c31aa92dfdbaad002fc4d6884d752bb6880d988a080ee5",
   "src/lib/i18n/messages/nl.ts": "5c77934b8a16a0133c81f90573e5fadf8371a53da48c4420b1d2bcefe9bea1bb",
   "src/lib/i18n/messages/todaySoul.en.ts": "29be88ce722b51da317f31d487b85eaae3444cbd1757bad17d3b1aeaa6424eb7",
   "src/lib/i18n/messages/todaySoul.nl.ts": "3f8629b9612c331f6677999c046b99ce8fba92ced269f4ac62863a92dce66eab",
   "src/app/page.tsx": "450d61cdb9eed668db056262396d0e22a142ccb503bd35e455e8738a80ff1b58",
-  "src/app/biohack/page.tsx": "6df915c0eadfa4c3b089cbc533d8ba7ed075e026415f1d43994bd3337d453d1f",
+  "src/app/biohack/page.tsx": "b8ddbfa79afbbfa2ad1e6d9057b90cc71226d720fce7783a5353168a58cc7551",
   "src/app/globals.css": "f1a26d08d0fe9969d89a482b983b24e28e5c20fb6f377fc5c6534d9e59b101a5",
   "src/app/login/page.tsx": "854d24bc9e2161de26bbc7b667166c46034f3c9fd41e5b2adab2273ba16c0576",
   "src/app/layout.tsx": "62913d0a4dded828b641d0fcf5d03bb0b269051cf5d5035ab0b2e045d5df9274",

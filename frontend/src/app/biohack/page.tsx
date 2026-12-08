@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ChevronRight, Package } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState, type Ref } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type Ref } from "react";
 import { BiohackingEntitlementGate } from "@/components/BiohackingEntitlementGate";
 import LiteracyCoach from "@/components/LiteracyCoach";
 import EarlierWeeksHistory from "@/components/EarlierWeeksHistory";
@@ -14,7 +14,6 @@ import { sanitizeProtocolWhy } from "@/lib/sanitizeProtocolWhy";
 import {
   api,
   type InventoryItem,
-  type SavedChartRow,
   type TodayIndicationPayload,
   type UsualWhenSlot,
 } from "@/lib/api";
@@ -91,34 +90,12 @@ type StackItem = {
 };
 
 
-function isSelfRow(row: { slot_kind?: string }): boolean {
-  return row.slot_kind !== "friend";
+/** Store natal is already self-only. A friend row must never become You. */
+function isSelfNatal(chart: NatalChartSummary | null | undefined): chart is NatalChartSummary {
+  return !!chart && chart.slot_kind !== "friend";
 }
 
-function summaryFromSelf(row: SavedChartRow): NatalChartSummary {
-  return {
-    id: row.id,
-    label: row.label || "Me",
-    birth_city: row.birth_city || "",
-    birth_date: row.birth_date,
-    birth_time: row.birth_time,
-    time_unknown: row.time_unknown === true,
-    timezone: row.timezone ?? null,
-    slot_kind: row.slot_kind ?? "self",
-  };
-}
-
-/** Prefer store id only when that row is self; else first self; else null. */
-function resolveYouChart(
-  rows: SavedChartRow[],
-  stickyId: number | null
-): SavedChartRow | null {
-  if (stickyId != null) {
-    const match = rows.find((r) => r.id === stickyId);
-    if (match && isSelfRow(match)) return match;
-  }
-  return rows.find((r) => isSelfRow(r)) ?? null;
-}
+const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 function leadFpKey(userId: number, chartId: number, day: string): string {
   return `hd-biohack:protocol-leads:v1:${userId}:${chartId}:${day}`;
@@ -147,6 +124,137 @@ function saveLeadFingerprint(key: string, fingerprint: string, whatsNew?: WhatsN
     );
   } catch {
     /* ignore quota */
+  }
+}
+
+type ProtocolStackSnap = {
+  protocol: Record<string, unknown>;
+  indication: TodayIndicationPayload | null;
+  day: string;
+  tz: string | null;
+};
+
+// Last good stack for one user, one chart, and one novelty day.
+// Same day key family as protocol leads (user, chart, day).
+// A snapshot is ignored when its day or timezone does not match.
+// Shelf rebuilds and timezone changes drop the entry.
+const protocolStackMemory = new Map<string, ProtocolStackSnap>();
+let protocolStackEpoch = 0;
+
+function nextProtocolStackEpoch(): number {
+  protocolStackEpoch += 1;
+  return protocolStackEpoch;
+}
+
+function isCurrentProtocolStackEpoch(epoch: number): boolean {
+  return epoch === protocolStackEpoch;
+}
+
+function protocolStackKey(userId: number, chartId: number, day: string): string {
+  return `hd-biohack:protocol-stack:v1:${userId}:${chartId}:${day}`;
+}
+
+function parseProtocolStackSnap(raw: string): ProtocolStackSnap | null {
+  try {
+    const parsed = JSON.parse(raw) as Partial<ProtocolStackSnap> | null;
+    if (!parsed || typeof parsed !== "object") return null;
+    if (!parsed.protocol || typeof parsed.protocol !== "object") return null;
+    if (typeof parsed.day !== "string") return null;
+    const tz = parsed.tz ?? null;
+    if (tz != null && typeof tz !== "string") return null;
+    const indication = parsed.indication ?? null;
+    return {
+      protocol: parsed.protocol as Record<string, unknown>,
+      indication:
+        indication && typeof indication === "object" ? (indication as TodayIndicationPayload) : null,
+      day: parsed.day,
+      tz,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function readProtocolStack(
+  userId: number,
+  chartId: number,
+  day: string,
+  tz: string | null,
+): ProtocolStackSnap | null {
+  const key = protocolStackKey(userId, chartId, day);
+  const mem = protocolStackMemory.get(key) ?? null;
+  let snap = mem;
+  if (!snap && typeof window !== "undefined") {
+    try {
+      const raw = sessionStorage.getItem(key);
+      if (raw) snap = parseProtocolStackSnap(raw);
+    } catch {
+      snap = null;
+    }
+  }
+  if (!snap) return null;
+  // Day rollover is a different key. A mismatched day or timezone is ignored.
+  if (snap.day !== day || (snap.tz ?? null) !== (tz ?? null)) {
+    protocolStackMemory.delete(key);
+    if (typeof window !== "undefined") {
+      try {
+        sessionStorage.removeItem(key);
+      } catch {
+        /* ignore */
+      }
+    }
+    return null;
+  }
+  protocolStackMemory.set(key, snap);
+  return snap;
+}
+
+function writeProtocolStack(
+  userId: number,
+  chartId: number,
+  day: string,
+  tz: string | null,
+  protocol: Record<string, unknown>,
+  indication: TodayIndicationPayload | null,
+) {
+  const key = protocolStackKey(userId, chartId, day);
+  const snap: ProtocolStackSnap = { protocol, indication, day, tz };
+  protocolStackMemory.set(key, snap);
+  if (typeof window === "undefined") return;
+  try {
+    sessionStorage.setItem(key, JSON.stringify(snap));
+  } catch {
+    /* ignore quota */
+  }
+}
+
+function patchProtocolStackIndication(
+  userId: number,
+  chartId: number,
+  day: string,
+  tz: string | null,
+  indication: TodayIndicationPayload,
+) {
+  const snap = readProtocolStack(userId, chartId, day, tz);
+  if (!snap) return;
+  writeProtocolStack(userId, chartId, day, tz, snap.protocol, indication);
+}
+
+function dropProtocolStack(userId: number, chartId: number) {
+  const prefix = `hd-biohack:protocol-stack:v1:${userId}:${chartId}:`;
+  for (const key of Array.from(protocolStackMemory.keys())) {
+    if (key.startsWith(prefix)) protocolStackMemory.delete(key);
+  }
+  if (typeof window === "undefined") return;
+  try {
+    const doomed: string[] = [];
+    for (let i = 0; i < sessionStorage.length; i++) {
+      const key = sessionStorage.key(i);
+      if (key && key.startsWith(prefix)) doomed.push(key);
+    }
+    for (const key of doomed) sessionStorage.removeItem(key);
+  } catch {
+    /* ignore */
   }
 }
 
@@ -299,9 +407,11 @@ function shelfSummaryCaption(inventory: InvItem[], inventoryLoading: boolean, t:
 
 export default function BiohackPage() {
   const { t } = useI18n();
-  const { user, natalChartId, natalBindingLoading, biohackingUnlocked, setNatalChart } = useApp();
-  const [youChart, setYouChart] = useState<NatalChartSummary | null>(null);
-  const [youReady, setYouReady] = useState(false);
+  const { user, natalChart, natalBindingLoading, biohackingUnlocked } = useApp();
+  // Seed You from the store natal. No second charts round trip on this page.
+  const youChart =
+    user && !natalBindingLoading && isSelfNatal(natalChart) ? natalChart : null;
+  const youReady = Boolean(user) && !natalBindingLoading;
   const [protocol, setProtocol] = useState<Record<string, unknown> | null>(null);
   const [indication, setIndication] = useState<TodayIndicationPayload | null>(null);
   const [inventory, setInventory] = useState<InvItem[]>([]);
@@ -325,6 +435,7 @@ export default function BiohackPage() {
   const [weekRows, setWeekRows] = useState<WeekCompletedRow[]>([]);
   const [completeFlash, setCompleteFlash] = useState(false);
   const shelfRef = useRef<HTMLDetailsElement | null>(null);
+  const stackKeyRef = useRef<string | null>(null);
   const shelfAddInputRef = useRef<HTMLInputElement | null>(null);
   const [shelfOpen, setShelfOpen] = useState(false);
   const [shelfView, setShelfView] = useState<ShelfView>("edit");
@@ -335,6 +446,36 @@ export default function BiohackPage() {
   const dayKey = dayKeyInZone(protocolsTz);
   /** Lead-fingerprint / novelty day keys follow the account timezone 07:00 bucket. */
   const noveltyDayKeyNow = noveltyDayKey(user?.preferred_timezone);
+
+  // Show the last good stack for this user, chart, and novelty day, then revalidate.
+  useClientLayoutEffect(() => {
+    const tz = user?.preferred_timezone ?? null;
+    const key =
+      user && youChart ? `${user.id}:${youChart.id}:${noveltyDayKeyNow}:${tz ?? ""}` : "";
+    if (stackKeyRef.current === key) return;
+    const first = stackKeyRef.current === null;
+    stackKeyRef.current = key;
+    if (!user || !youChart) {
+      if (!first) {
+        setProtocol(null);
+        setIndication(null);
+        setError(null);
+        setNatalOpen(false);
+        setAutoTried(false);
+        setKitStatus(null);
+      }
+      return;
+    }
+    const snap = readProtocolStack(user.id, youChart.id, noveltyDayKeyNow, tz);
+    setProtocol(snap?.protocol ?? null);
+    setIndication(snap?.indication ?? null);
+    if (!first) {
+      setError(null);
+      setNatalOpen(false);
+      setAutoTried(false);
+      setKitStatus(null);
+    }
+  }, [user, youChart, noveltyDayKeyNow]);
 
   const refreshInventory = useCallback(async () => {
     if (!user) {
@@ -396,53 +537,6 @@ export default function BiohackPage() {
     },
     [user, refreshInventory],
   );
-
-  // Resolve You natal independently of friend sticky.
-  useEffect(() => {
-    if (!user) {
-      setYouChart(null);
-      setYouReady(false);
-      return;
-    }
-    if (natalBindingLoading) {
-      if (!youChart) setYouReady(false);
-      return;
-    }
-    let cancelled = false;
-    if (!youChart) setYouReady(false);
-    api
-      .charts(user.id)
-      .then((rows) => {
-        if (cancelled) return;
-        const selfRow = resolveYouChart(rows, natalChartId);
-        const summary = selfRow ? summaryFromSelf(selfRow) : null;
-        setYouChart(summary);
-        setYouReady(true);
-        if (summary && natalChartId !== summary.id) {
-          setNatalChart(summary);
-        } else if (!summary && natalChartId != null) {
-          setNatalChart(null);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setYouChart(null);
-          setYouReady(true);
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [user?.id, natalBindingLoading, natalChartId, setNatalChart]);
-
-  useEffect(() => {
-    setProtocol(null);
-    setIndication(null);
-    setError(null);
-    setNatalOpen(false);
-    setAutoTried(false);
-    setKitStatus(null);
-  }, [user?.id, youChart?.id]);
 
   useEffect(() => {
     let cancelled = false;
@@ -631,30 +725,46 @@ export default function BiohackPage() {
       if (!user || !youChart) return null;
       // Only the latest request may write state: a late response never repaints old kit.
       const req = ++protocolReq.current;
+      const epoch = nextProtocolStackEpoch();
+      if (opts?.rebuild) dropProtocolStack(user.id, youChart.id);
       setLoading(true);
       setError(null);
       try {
+        const day = noveltyDayKeyNow;
+        const tz = user.preferred_timezone ?? null;
         const yFp = loadLeadFingerprint(
           leadFpKey(user.id, youChart.id, prevNoveltyDayKey(user?.preferred_timezone))
         );
         // Today's kit pick comes from /transits/today; apply it as soon as it lands so a
         // slow protocol rebuild cannot leave the pick on a removed or swapped item.
+        // Timed rows paint when the protocol returns. Transits stay in parallel.
         let transitIndication: TodayIndicationPayload | null = null;
         const transitP = api
           .transitsToday(youChart.id, { userId: user.id })
           .then((res) => {
             transitIndication = res.indication ?? null;
-            if (req === protocolReq.current && transitIndication) setIndication(transitIndication);
+            if (req === protocolReq.current && isCurrentProtocolStackEpoch(epoch) && transitIndication) {
+              setIndication(transitIndication);
+              patchProtocolStackIndication(user.id, youChart.id, day, tz, transitIndication);
+            }
           })
           .catch(() => {});
         const protoRes = await api.protocol(user.id, youChart.id, {
           yesterdayLeadFingerprint: yFp,
         });
-        await transitP;
-        if (req !== protocolReq.current) return null;
+        if (req !== protocolReq.current || !isCurrentProtocolStackEpoch(epoch)) return null;
         setProtocol(protoRes.protocol);
         // Prefer the shared /transits/today indication so Protocols matches Today
         setIndication(transitIndication ?? protoRes.indication ?? null);
+        writeProtocolStack(
+          user.id,
+          youChart.id,
+          day,
+          tz,
+          protoRes.protocol as Record<string, unknown>,
+          transitIndication ?? protoRes.indication ?? null,
+        );
+        void transitP;
         const wn =
           (protoRes.protocol?.whats_new as WhatsNew | undefined) ||
           ((protoRes.protocol?.daily_plan as { whats_new?: WhatsNew } | undefined)
@@ -669,9 +779,8 @@ export default function BiohackPage() {
           saveLeadFingerprint(leadFpKey(user.id, youChart.id, noveltyDayKeyNow), fp, wn);
         }
         setNatalOpen(false);
-        await refreshInventory();
         if (opts?.rebuild) {
-          /* explicit refresh — same path */
+          await refreshInventory();
         }
         return protoRes.protocol as Record<string, unknown>;
       } catch (e) {
@@ -684,24 +793,23 @@ export default function BiohackPage() {
     [user, youChart, refreshInventory, noveltyDayKeyNow]
   );
 
-  // Auto-load today's protocol on enter (no Generate ritual)
+  // Auto-load today's protocol on enter (no Generate ritual).
+  // A cached stack still revalidates; it must not block this call.
   useEffect(() => {
     if (!biohackingUnlocked) return;
-    if (natalBindingLoading || !youReady) return;
+    if (!youReady) return;
     if (!user || !youChart) {
       setAutoTried(true);
       return;
     }
-    if (protocol || loading || autoTried) return;
+    if (loading || autoTried) return;
     setAutoTried(true);
     void loadProtocol();
   }, [
     biohackingUnlocked,
-    natalBindingLoading,
     youReady,
     user,
     youChart,
-    protocol,
     loading,
     autoTried,
     loadProtocol,
@@ -720,12 +828,12 @@ export default function BiohackPage() {
     }
     if (lastProtocolTz.current === tz) return;
     lastProtocolTz.current = tz;
-    if (!biohackingUnlocked || natalBindingLoading || !youReady || !user || !youChart) return;
+    if (user && youChart) dropProtocolStack(user.id, youChart.id);
+    if (!biohackingUnlocked || !youReady || !user || !youChart) return;
     void loadProtocol({ rebuild: true });
   }, [
     user?.preferred_timezone,
     biohackingUnlocked,
-    natalBindingLoading,
     youReady,
     user,
     youChart,
@@ -1039,10 +1147,17 @@ export default function BiohackPage() {
         </div>
       )}
 
-      {resolvingYou && (
-        <p className="text-sm text-fg-muted" data-testid="protocols-resolving-you">
-          {t("page.protocols.lookingUp")}
-        </p>
+      {(resolvingYou || (youChart && loading && !protocol)) && (
+        <div className="space-y-3" data-testid="protocol-skeleton" aria-busy>
+          {resolvingYou ? (
+            <p className="sr-only" data-testid="protocols-resolving-you">
+              {t("page.protocols.lookingUp")}
+            </p>
+          ) : null}
+          <div className="h-16 animate-pulse rounded-2xl bg-sunken" />
+          <div className="h-40 animate-pulse rounded-2xl bg-sunken" />
+          <div className="h-24 animate-pulse rounded-2xl bg-sunken" />
+        </div>
       )}
 
       {!resolvingYou && !youChart && (
@@ -1060,14 +1175,6 @@ export default function BiohackPage() {
           >
             {t("page.protocols.openChart")}
           </Link>
-        </div>
-      )}
-
-      {youChart && loading && !protocol && (
-        <div className="space-y-3" data-testid="protocol-skeleton" aria-busy>
-          <div className="h-16 animate-pulse rounded-2xl bg-sunken" />
-          <div className="h-40 animate-pulse rounded-2xl bg-sunken" />
-          <div className="h-24 animate-pulse rounded-2xl bg-sunken" />
         </div>
       )}
 
@@ -1546,7 +1653,7 @@ function WeekSkyCard({
               {moveRows.length} move · {baselineRows.length} baseline · synced to your account
             </p>
           )}
-        {userId && chartId ? (
+        {open && userId && chartId ? (
           <div className="mt-3">
             <EarlierWeeksHistory
               testId="week-history"
