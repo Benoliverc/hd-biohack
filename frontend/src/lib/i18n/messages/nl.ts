@@ -293,7 +293,7 @@ export const messages = {
   'today.upcoming.sunThemeTurns': '{weekday}: het Zon-thema keert.',
   'today.upcoming.bridgeOn': '{weekday}: er komt een brug bij.',
   'today.upcoming.bridgeClears': '{weekday}: een brug verdwijnt.',
-  'today.upcoming.moonLeaves': '{weekday}: de Maan verlaat deze gate.',
+  'today.upcoming.moonLeaves': '{weekday}: de Maan trekt naar poort {gate}.',
   'today.upcoming.sunThemeHoldsThrough': 'Het Zon-thema houdt aan tot {weekday}.',
   'today.whyHint': 'tik om te openen',
   'today.reading': 'Je chartweer lezen…',

@@ -59,7 +59,14 @@ import {
   formatVsYesterdayValue,
   vsYesterdayHasSkyChange,
 } from "@/lib/vsYesterdayDisplay";
-import { bridgeChannelSlug, skyCompletesParts, skyCompletesPick } from "@/lib/bridgedChannels";
+import {
+  bridgeChannelSlug,
+  bridgeChannelTestId,
+  skyBridgeHighlightChannels,
+  skyBridgeHighlightLabel,
+  skyCompletesParts,
+  skyCompletesPick,
+} from "@/lib/bridgedChannels";
 import { yourWayKeys } from "@/lib/todayYourWay";
 import { moreSkyLabel, typeCompassLabel } from "@/lib/todayMorningBriefCopy";
 
@@ -83,11 +90,18 @@ function vsPillLabel(d: VsYesterdayDelta, t: TFn): string {
   return `${from} → ${to}`;
 }
 
-function upcomingLeadSentence(kind: UpcomingChangeKind, weekday: string, t: TFn): string {
+function upcomingLeadSentence(
+  kind: UpcomingChangeKind,
+  weekday: string,
+  t: TFn,
+  gate?: number | null,
+): string {
   if (kind === "sun_theme_turns") return t("today.upcoming.sunThemeTurns", { weekday });
   if (kind === "bridge_on") return t("today.upcoming.bridgeOn", { weekday });
   if (kind === "bridge_clears") return t("today.upcoming.bridgeClears", { weekday });
-  return t("today.upcoming.moonLeaves", { weekday });
+  const vars: Record<string, string | number> = { weekday };
+  if (gate != null) vars.gate = gate;
+  return t("today.upcoming.moonLeaves", vars);
 }
 
 type Props = {
@@ -529,6 +543,7 @@ export default function TodayIndication({
     moveHeadline: moveText,
     visibleSkyLines,
   });
+  const skyBridgeHighlights = skyBridgeHighlightChannels(bridgedChannels, noveltyDay);
   const yourWay = yourWayKeys(natalType, natalAuthority);
 
   return (
@@ -578,7 +593,7 @@ export default function TodayIndication({
                   </div>
                   </div>
 
-                  {moveText || cueBody ? (
+                  {moveText || cueBody || skyBridgeHighlights.length > 0 ? (
                     <div
                       className="col-span-2 row-start-3 min-h-[1.625rem]"
                       data-testid="today-change-line"
@@ -614,6 +629,29 @@ export default function TodayIndication({
                           <p className="text-sm text-fg" data-testid="daily-signal-body">
                             {cueBody}
                           </p>
+                        </div>
+                      ) : null}
+                      {skyBridgeHighlights.length > 0 ? (
+                        <div
+                          className={`${(moveText && changeLine) || cueBody ? "mt-2 " : ""}flex flex-col items-start gap-2`}
+                          data-testid="today-sky-bridge-highlights"
+                        >
+                          {skyBridgeHighlights.map((channel) => {
+                            const label = skyBridgeHighlightLabel(channel, noveltyDay, t);
+                            return (
+                              <button
+                                key={bridgeChannelTestId(channel.gates)}
+                                type="button"
+                                data-testid={`today-sky-bridge-highlight-${bridgeChannelSlug(channel.gates)}`}
+                                className="inline-flex min-h-11 max-w-full items-center rounded-lg border border-border bg-growth-soft px-2.5 py-1 text-left text-xs text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-growth/40"
+                                onClick={() => {
+                                  if (onOpenSkyDetails) onOpenSkyDetails(bridgeChannelTestId(channel.gates));
+                                }}
+                              >
+                                {label}
+                              </button>
+                            );
+                          })}
                         </div>
                       ) : null}
                     </div>
@@ -912,7 +950,7 @@ export default function TodayIndication({
             </div>
           ) : null}
 
-          {tomorrowText && !upcomingOpen ? (
+          {tomorrowText ? (
             <div className="mt-3">
               <p
                 className="mb-1 text-xs font-semibold tracking-wide text-fg-muted"
@@ -929,7 +967,7 @@ export default function TodayIndication({
             </div>
           ) : null}
 
-          <div className={tomorrowText && !upcomingOpen ? "mt-1" : "mt-3"}>
+          <div className={tomorrowText ? "mt-1" : "mt-3"}>
             <button
               type="button"
               aria-expanded={upcomingOpen}
@@ -981,16 +1019,27 @@ export default function TodayIndication({
                         className="space-y-0.5"
                         data-testid="today-upcoming-row"
                       >
-                        {row.leads.map((lead, i) => (
-                          <div key={`${row.day}-${lead.kind}-${i}`}>
-                            <p className="text-sm leading-relaxed text-fg-secondary">
-                              {upcomingLeadSentence(lead.kind, lead.weekday, t)}
-                            </p>
-                            {lead.label ? (
-                              <p className="text-xs text-fg-muted">{lead.label}</p>
-                            ) : null}
-                          </div>
-                        ))}
+                        {row.leads.map((lead, i) => {
+                          const sentence = upcomingLeadSentence(
+                            lead.kind,
+                            lead.weekday,
+                            t,
+                            lead.gate,
+                          );
+                          const leadNamesGate =
+                            lead.gate != null && sentence.includes(String(lead.gate));
+                          const showOfficialLabel = Boolean(lead.label) && !leadNamesGate;
+                          return (
+                            <div key={`${row.day}-${lead.kind}-${i}`}>
+                              <p className="text-sm leading-relaxed text-fg-secondary">
+                                {sentence}
+                              </p>
+                              {showOfficialLabel ? (
+                                <p className="text-xs text-fg-muted">{lead.label}</p>
+                              ) : null}
+                            </div>
+                          );
+                        })}
                       </div>
                     )
                   )

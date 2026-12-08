@@ -293,7 +293,7 @@ export const messages = {
   'today.upcoming.sunThemeTurns': '{weekday}: Sun theme turns.',
   'today.upcoming.bridgeOn': '{weekday}: a bridge comes on.',
   'today.upcoming.bridgeClears': '{weekday}: a bridge clears.',
-  'today.upcoming.moonLeaves': '{weekday}: Moon leaves this gate.',
+  'today.upcoming.moonLeaves': '{weekday}: the Moon moves into Gate {gate}.',
   'today.upcoming.sunThemeHoldsThrough': 'Sun theme holds through {weekday}.',
   'today.whyHint': 'tap to open',
   'today.reading': 'Reading your chart weather…',

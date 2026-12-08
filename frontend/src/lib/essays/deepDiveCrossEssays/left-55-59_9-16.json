@@ -1,0 +1,64 @@
+{
+  "key": "left:55/59|9/16",
+  "name": "Left Angle Cross of Spirit",
+  "angle": "Left Angle",
+  "personality_sun": 55,
+  "personality_earth": 59,
+  "design_sun": 9,
+  "design_earth": 16,
+  "locked": true,
+  "voices": {
+    "en_you": {
+      "title": "A spirit meant to be shared",
+      "paragraphs": [
+        "This is your Incarnation Cross, the Left Angle Cross of Spirit. The through-line of your life is a deep emotional current, and the close bonds that current is looking for. You are here to feel what is true, and to let another person meet you there.",
+        "You have a lot of feeling in you, and a gift for real closeness. Focus and skills are how that spirit gets out of the private mood and into a life you share.",
+        "Personality Sun, Gate 55 (Spirit), in the Solar Plexus, is the part you can usually name. This gate is about spirit: the changing mood that tells you when life feels full, and when it does not. That rise and fall is not a flaw. It is how you know what is alive for you.",
+        "Personality Earth, Gate 59 (Sexuality), in the Sacral, is what keeps you steady when that mood gets loud. This gate is about closeness: the life force that wants to meet another person and take the wall down between you. For you, spirit is not only a private weather. It is something that wants a bond.",
+        "Design Sun, Gate 9 (Focus), in the Sacral, is the same story in your body, often before you have words for it. This gate is about focus: staying with one small thing long enough for it to matter. That concentration gives the feeling a place to land, so it does not only wash through you.",
+        "Design Earth, Gate 16 (Skills), in the Throat, is the quiet support underneath. This gate is about skills: the enthusiasm to practice, and to bring what you know out into the world. Your talent is one of the ways your spirit becomes useful to the people around you.",
+        "You are here to tell the emotional truth and to build connections that go deep. The hard part can be staying with your own feelings long enough to understand them, and then sharing them without pulling away. Those passages are part of how the gift gets clear, not a sign you are on the wrong path.",
+        "Because this is a Left Angle Cross, this theme comes alive with other people. You meet your spirit in relationship, and the life gets richer when you let that closeness happen."
+      ]
+    },
+    "en_other": {
+      "title": "A spirit meant to be shared",
+      "paragraphs": [
+        "This is {name}'s Incarnation Cross, the Left Angle Cross of Spirit. The through-line of {name}'s life is a deep emotional current, and the close bonds that current is looking for. {name} is here to feel what is true, and to let another person meet {name} there.",
+        "{name} has a lot of feeling, and a gift for real closeness. Focus and skills are how that spirit gets out of the private mood and into a life {name} shares.",
+        "Personality Sun, Gate 55 (Spirit), in the Solar Plexus, is the part {name} can usually name. This gate is about spirit: the changing mood that tells {name} when life feels full, and when it does not. That rise and fall is not a flaw. It is how {name} knows what is alive.",
+        "Personality Earth, Gate 59 (Sexuality), in the Sacral, is what keeps {name} steady when that mood gets loud. This gate is about closeness: the life force that wants to meet another person and take the wall down between {name} and that person. For {name}, spirit is not only a private weather. It is something that wants a bond.",
+        "Design Sun, Gate 9 (Focus), in the Sacral, is the same story in {name}'s body, often before {name} has words for it. This gate is about focus: staying with one small thing long enough for it to matter. That concentration gives the feeling a place to land, so it does not only wash through {name}.",
+        "Design Earth, Gate 16 (Skills), in the Throat, is the quiet support underneath. This gate is about skills: the enthusiasm to practice, and to bring what {name} knows out into the world. {name}'s talent is one of the ways that spirit becomes useful to the people around {name}.",
+        "{name} is here to tell the emotional truth and to build connections that go deep. The hard part can be staying with {name}'s own feelings long enough to understand them, and then sharing them without pulling away. Those passages are part of how the gift gets clear, not a sign {name} is on the wrong path.",
+        "Because this is a Left Angle Cross, this theme comes alive with other people. {name} meets that spirit in relationship, and the life gets richer when {name} lets that closeness happen."
+      ]
+    },
+    "nl_you": {
+      "title": "Een spirit die gedeeld wil worden",
+      "paragraphs": [
+        "Dit is je Incarnation Cross, de Left Angle Cross of Spirit. De rode draad van je leven is een diepe emotionele stroom, en de nauwe banden waar die stroom naar op zoek is. Je bent hier om te voelen wat waar is, en om een ander mens jou daar te laten ontmoeten.",
+        "Je hebt veel gevoel in je, en een gave voor echte nabijheid. Focus en skills zijn hoe die spirit uit de eigen stemming komt en in een leven dat je deelt.",
+        "Personality Sun, Gate 55 (Spirit), in the Solar Plexus, is het deel dat je meestal kunt benoemen. Deze gate gaat over spirit: de wisselende stemming die je vertelt wanneer het leven vol voelt, en wanneer niet. Dat op en neer is geen fout. Het is hoe je weet wat er voor jou levend is.",
+        "Personality Earth, Gate 59 (Sexuality), in the Sacral, is wat je stabiel houdt wanneer die stemming hard wordt. Deze gate gaat over nabijheid: de levenskracht die een ander mens wil ontmoeten en de muur tussen jullie wil laten zakken. Voor jou is spirit niet alleen een binnenwereld. Het is iets dat een band wil.",
+        "Design Sun, Gate 9 (Focus), in the Sacral, is hetzelfde verhaal in je lichaam, vaak voordat je er woorden voor hebt. Deze gate gaat over focus: lang genoeg bij een klein ding blijven zodat het ertoe doet. Die concentratie geeft het gevoel een plek om te landen, zodat het niet alleen door je heen spoelt.",
+        "Design Earth, Gate 16 (Skills), in the Throat, is de stille steun eronder. Deze gate gaat over skills: het enthousiasme om te oefenen, en om wat je weet de wereld in te brengen. Je talent is een van de manieren waarop je spirit nuttig wordt voor de mensen om je heen.",
+        "Je bent hier om de emotionele waarheid te vertellen en om verbindingen te bouwen die diep gaan. Het moeilijke kan zijn om bij je eigen gevoelens te blijven tot je ze begrijpt, en ze dan te delen zonder weg te trekken. Die passages horen bij hoe de gave helder wordt, niet bij een verkeerd pad.",
+        "Omdat dit een Left Angle Cross is, komt dit thema tot leven met andere mensen. Je ontmoet je spirit in relatie, en het leven wordt rijker wanneer je die nabijheid toelaat."
+      ]
+    },
+    "nl_other": {
+      "title": "Een spirit die gedeeld wil worden",
+      "paragraphs": [
+        "Dit is het Incarnation Cross van {name}, de Left Angle Cross of Spirit. De rode draad van het leven van {name} is een diepe emotionele stroom, en de nauwe banden waar die stroom naar op zoek is. {name} is hier om te voelen wat waar is, en om een ander mens {name} daar te laten ontmoeten.",
+        "{name} heeft veel gevoel, en een gave voor echte nabijheid. Focus en skills zijn hoe die spirit uit de eigen stemming komt en in een leven dat {name} deelt.",
+        "Personality Sun, Gate 55 (Spirit), in the Solar Plexus, is het deel dat {name} meestal kan benoemen. Deze gate gaat over spirit: de wisselende stemming die {name} vertelt wanneer het leven vol voelt, en wanneer niet. Dat op en neer is geen fout. Het is hoe {name} weet wat er levend is.",
+        "Personality Earth, Gate 59 (Sexuality), in the Sacral, is wat {name} stabiel houdt wanneer die stemming hard wordt. Deze gate gaat over nabijheid: de levenskracht die een ander mens wil ontmoeten en de muur tussen {name} en die ander wil laten zakken. Voor {name} is spirit niet alleen een binnenwereld. Het is iets dat een band wil.",
+        "Design Sun, Gate 9 (Focus), in the Sacral, is hetzelfde verhaal in het lichaam van {name}, vaak voordat {name} er woorden voor heeft. Deze gate gaat over focus: lang genoeg bij een klein ding blijven zodat het ertoe doet. Die concentratie geeft het gevoel een plek om te landen, zodat het niet alleen door {name} heen spoelt.",
+        "Design Earth, Gate 16 (Skills), in the Throat, is de stille steun eronder. Deze gate gaat over skills: het enthousiasme om te oefenen, en om wat {name} weet de wereld in te brengen. Het talent van {name} is een van de manieren waarop die spirit nuttig wordt voor de mensen eromheen.",
+        "{name} is hier om de emotionele waarheid te vertellen en om verbindingen te bouwen die diep gaan. Het moeilijke kan zijn om bij de eigen gevoelens te blijven tot {name} ze begrijpt, en ze dan te delen zonder weg te trekken. Die passages horen bij hoe de gave helder wordt, niet bij een verkeerd pad.",
+        "Omdat dit een Left Angle Cross is, komt dit thema tot leven met andere mensen. {name} ontmoet die spirit in relatie, en het leven wordt rijker wanneer {name} die nabijheid toelaat."
+      ]
+    }
+  }
+}

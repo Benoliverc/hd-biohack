@@ -108,6 +108,11 @@ function scrollToTodaySection(targetId: string): void {
   el.scrollIntoView({ behavior: "auto", block: "start" });
 }
 
+/** Row id from bridgeChannelTestId: today-bridged-channel-{a}-{b}. */
+function isBridgedChannelRowTarget(targetId: string): boolean {
+  return /^today-bridged-channel-\d+(?:-\d+)+$/.test(targetId);
+}
+
 export default function TransitsPage() {
   const { t, locale } = useI18n();
   const { user, natalChartId, natalBindingLoading, setNatalChart, previewAsFree, biohackingUnlocked } = useApp();
@@ -149,12 +154,20 @@ export default function TransitsPage() {
       if (MORE_SKY_JUMP_IDS.has(targetId)) {
         setMoreSkyOpen(true);
       }
-      if (SKY_DETAILS_JUMP_IDS.has(targetId)) {
+      if (SKY_DETAILS_JUMP_IDS.has(targetId) || isBridgedChannelRowTarget(targetId)) {
         if (skyDetailsRef.current && !skyDetailsRef.current.open) {
           skyDetailsRef.current.open = true;
         }
         persistSkyDetailsOpen(true);
-        requestAnimationFrame(() => scrollToTodaySection(targetId));
+        requestAnimationFrame(() => {
+          if (document.getElementById(targetId)) {
+            scrollToTodaySection(targetId);
+            return;
+          }
+          if (isBridgedChannelRowTarget(targetId)) {
+            scrollToTodaySection("today-bridged-channels");
+          }
+        });
         return;
       }
       scrollToTodaySection(targetId);
@@ -505,8 +518,9 @@ export default function TransitsPage() {
                     return (
                       <li
                         key={bridgeChannelTestId(c.gates)}
+                        id={bridgeChannelTestId(c.gates)}
                         data-testid={bridgeChannelTestId(c.gates)}
-                        className="space-y-1"
+                        className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] space-y-1"
                       >
                         <p className="font-semibold text-fg">{c.name} (Bridge {bridgeChannelSlug(c.gates)})</p>
                         <p className="text-sm text-fg">{bridgeMeaningText(c, t)}</p>
