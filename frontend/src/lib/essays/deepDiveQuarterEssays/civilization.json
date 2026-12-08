@@ -1,0 +1,86 @@
+{
+  "quarter": "civilization",
+  "name": "Quarter of Civilization",
+  "purpose": "Form",
+  "personality_sun_gates": [
+    2,
+    23,
+    8,
+    20,
+    16,
+    35,
+    45,
+    12,
+    15,
+    52,
+    39,
+    53,
+    62,
+    56,
+    31,
+    33
+  ],
+  "locked": true,
+  "voices": {
+    "en_you": {
+      "title": "A life that wants to take shape",
+      "paragraphs": [
+        "This is your Incarnation Cross, the {crossName}. This Cross sits in the Quarter of Civilization, where purpose is fulfilled through Form.",
+        "Your life wants something that can be seen, used, or left in the room when you walk away: a skill, a place, a way of working, a contribution with edges. Purpose shows up when an idea or a feeling is given a shape that other people can actually meet. You are not here only to think about a better world. You are here to help some piece of it exist.",
+        "This tends to work when you stay close to the making. You may organize, practice, speak, build, or settle a pattern that holds. The form does not have to be grand. It has to be real enough to touch. A day can feel right when something tangible has moved from loose intention into a shape that works.",
+        "This is not a demand that you become an institution, or that only practical results count as a life. Mind and Bonding still belong to you, but this quarter fulfills purpose by giving life a usable form. That can be deeply satisfying, and it can also become rigid if the structure starts to matter more than the reason it was built.",
+        "The hard part can be polishing a system while its meaning fades, or feeling unfinished, even useless, when nothing visible is ready yet. Those stretches teach you what form is for, not that you have failed to have a purpose."
+      ],
+      "angle_closes": {
+        "right": "Because this is a Right Angle Cross, this theme plays out mostly on your own path.",
+        "juxtaposition": "Because this is a Juxtaposition Cross, the theme stays steady. The urge to give life a usable shape does not fade.",
+        "left": "Because this is a Left Angle Cross, this theme comes alive with other people."
+      }
+    },
+    "en_other": {
+      "title": "A life that wants to take shape",
+      "paragraphs": [
+        "This is {name}'s Incarnation Cross, the {crossName}. This Cross sits in the Quarter of Civilization, where purpose is fulfilled through Form.",
+        "{name}'s life wants something that can be seen, used, or left in the room when {name} walks away: a skill, a place, a way of working, a contribution with edges. Purpose shows up when an idea or a feeling is given a shape that other people can actually meet. {name} is not here only to think about a better world. {name} is here to help some piece of it exist.",
+        "This tends to work when {name} stays close to the making. {name} may organize, practice, speak, build, or settle a pattern that holds. The form does not have to be grand. It has to be real enough to touch. A day can feel right when something tangible has moved from loose intention into a shape that works.",
+        "This is not a demand that {name} become an institution, or that only practical results count as a life. Mind and Bonding still belong to this path, but this quarter fulfills purpose by giving life a usable form. That can be deeply satisfying for {name}, and it can also become rigid if the structure starts to matter more than the reason it was built.",
+        "The hard part can be polishing a system while its meaning fades, or feeling unfinished, even useless, when nothing visible is ready yet. Those stretches teach {name} what form is for, not that a purpose is missing."
+      ],
+      "angle_closes": {
+        "right": "Because this is a Right Angle Cross, this theme plays out mostly on {name}'s path.",
+        "juxtaposition": "Because this is a Juxtaposition Cross, the theme stays steady. The urge to give life a usable shape does not fade.",
+        "left": "Because this is a Left Angle Cross, this theme comes alive with other people."
+      }
+    },
+    "nl_you": {
+      "title": "Een leven dat Form wil aannemen",
+      "paragraphs": [
+        "Dit is je Incarnation Cross, de {crossName}. Dit Cross zit in de Quarter of Civilization, waar purpose wordt vervuld through Form.",
+        "Je leven wil iets dat gezien of gebruikt kan worden, of dat blijft wanneer jij wegloopt: een vaardigheid, een plek, een manier van werken, een bijdrage waar je naar kunt wijzen. Purpose laat zich zien wanneer een idee of een gevoel een Form krijgt die andere mensen echt kunnen ontmoeten. Je bent niet alleen hier om over een betere wereld na te denken. Je bent hier om een stuk ervan te laten bestaan.",
+        "Dit werkt vaak wanneer je dicht bij het maken blijft. Je kunt organiseren, oefenen, spreken, bouwen, of een patroon laten landen dat blijft houden. De Form hoeft niet groot te zijn. Het moet echt genoeg zijn om aan te raken. Een dag kan kloppen wanneer iets tastbaars van een losse intentie in een Form is gekomen die werkt.",
+        "Dit is geen eis dat je een instituut wordt, of dat alleen praktische resultaten als een leven tellen. Mind en Bonding horen nog steeds bij je, maar in deze Quarter of Civilization wordt purpose vervuld door het leven een bruikbare Form te geven. Dat kan diep bevredigend zijn, en het kan ook stug worden wanneer de structuur belangrijker gaat voelen dan de reden waarom die gebouwd is.",
+        "Het moeilijke kan zijn om een systeem te blijven polijsten terwijl de betekenis vervaagt, of je onaf of zelfs nutteloos te voelen wanneer er nog niets zichtbaars klaar is. Die stukken leren je waar Form voor is, niet dat je geen purpose zou hebben."
+      ],
+      "angle_closes": {
+        "right": "Omdat dit een Right Angle Cross is, speelt dit thema zich vooral af op je eigen pad.",
+        "juxtaposition": "Omdat dit een Juxtaposition Cross is, blijft dit thema stabiel. De drang om het leven een bruikbare Form te geven verdwijnt niet.",
+        "left": "Omdat dit een Left Angle Cross is, komt dit thema tot leven met andere mensen."
+      }
+    },
+    "nl_other": {
+      "title": "Een leven dat Form wil aannemen",
+      "paragraphs": [
+        "Dit is het Incarnation Cross van {name}, de {crossName}. Dit Cross zit in de Quarter of Civilization, waar purpose wordt vervuld through Form.",
+        "Het leven van {name} wil iets dat gezien of gebruikt kan worden, of dat blijft wanneer {name} wegloopt: een vaardigheid, een plek, een manier van werken, een bijdrage waar {name} naar kan wijzen. Purpose laat zich zien wanneer een idee of een gevoel een Form krijgt die andere mensen echt kunnen ontmoeten. {name} is niet alleen hier om over een betere wereld na te denken. {name} is hier om een stuk ervan te laten bestaan.",
+        "Dit werkt vaak wanneer {name} dicht bij het maken blijft. {name} kan organiseren, oefenen, spreken, bouwen, of een patroon laten landen dat blijft houden. De Form hoeft niet groot te zijn. Het moet echt genoeg zijn om aan te raken. Een dag kan kloppen wanneer iets tastbaars van een losse intentie in een Form is gekomen die werkt.",
+        "Dit is geen eis dat {name} een instituut wordt, of dat alleen praktische resultaten als een leven tellen. Mind en Bonding horen nog steeds bij dit pad, maar in deze Quarter of Civilization wordt purpose vervuld door het leven een bruikbare Form te geven. Dat kan diep bevredigend zijn voor {name}, en het kan ook stug worden wanneer de structuur belangrijker gaat voelen dan de reden waarom die gebouwd is.",
+        "Het moeilijke kan zijn om een systeem te blijven polijsten terwijl de betekenis vervaagt, of zich onaf of zelfs nutteloos te voelen wanneer er nog niets zichtbaars klaar is. Die stukken leren {name} waar Form voor is, niet dat een purpose zou ontbreken."
+      ],
+      "angle_closes": {
+        "right": "Omdat dit een Right Angle Cross is, speelt dit thema zich vooral af op het pad van {name}.",
+        "juxtaposition": "Omdat dit een Juxtaposition Cross is, blijft dit thema stabiel. De drang om het leven een bruikbare Form te geven verdwijnt niet.",
+        "left": "Omdat dit een Left Angle Cross is, komt dit thema tot leven met andere mensen."
+      }
+    }
+  }
+}
