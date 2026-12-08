@@ -110,7 +110,7 @@ def test_ac6_hyper_anti_stim():
     assert ind["energy_level"] == 5
     blob = (ind["main_action_text"] + " " + ind["main_action_why"]).lower()
     assert "stimulant" in blob or "stacked" in blob or "overloading" in blob
-    print("PASS AC6: Hyper → anti-stim / anti-stack")
+    print("PASS AC6: Hyper move names extra stimulants")
 
 
 def test_ac7_no_natal_safe():

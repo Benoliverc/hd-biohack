@@ -74,7 +74,7 @@ const LOCKED_EN = {
   "page.today.noSpike": `No strong personal overlay today — skim today${AP}s planetary gates below.`,
   "today.disclaimerFallback": `Chart weather from your design and today${AP}s sky — not biometric or medical advice.`,
   "settings.languageHelp":
-    "UI language covers navigation, Settings, login, shell labels, Today, and Chart/Soul/Protocols chrome. In Dutch, Chart Deep Dive essays, Chart snapshot blurbs, and Soul readings are translated too. HD Type, Authority, and Center names, and feature names such as Today, Protocols, Chart, Soul, Move, Today’s Move, How to read, and Shelf, stay in English.",
+    "This language covers navigation, Settings, login, labels, Today, and the Chart, Soul, and Protocols page text. In Dutch, Chart Deep Dive essays, Chart short blurbs, and Soul readings are translated too. HD Type, Authority, and Center names, and feature names such as Today, Protocols, Chart, Soul, Move, Today’s Move, How to read, and Shelf, stay in English.",
   "chart.city.findCity": "Find city",
   "soul.chrome.staleApi": `Soul can${AP}t load right now. Try again in a moment.`,
 };
@@ -120,10 +120,6 @@ const INVENTORY = [
   "home.blurb.pro",
   "home.blurb.free",
   "home.blurb.noChart",
-  "home.path.today",
-  "home.path.protocols",
-  "home.path.chart",
-  "home.path.soul",
   "home.cta.seeTodaysMove",
   "home.morning.pro",
   "home.morning.free",
@@ -228,6 +224,18 @@ for (const loc of ["de", "es", "fr", "nl"]) {
       en[key],
       `${loc} ${key} should not still be leftover English`,
     );
+  }
+}
+
+const REMOVED_HOME_PATH = [
+  "home.path.today",
+  "home.path.protocols",
+  "home.path.chart",
+  "home.path.soul",
+];
+for (const loc of locales) {
+  for (const key of REMOVED_HOME_PATH) {
+    assert.ok(!(key in catalogs[loc]), `${loc} drops unused ${key}`);
   }
 }
 

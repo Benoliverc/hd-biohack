@@ -122,11 +122,11 @@ const frozen = {
   "src/components/BodyGraph.tsx": "8f9380005b90a2b6e34190650a599c248d79e84e13c99e15ea9086d5b3dd2da8",
   "src/lib/essays/snapshotOtherPersonCopy.ts": "7624982a217142d25df8329f3a11751848a0e491621ae0ea33dcad0590db2cc4",
   "src/lib/essays/resolveHdCopy.ts": "4570dee7e789fc7d0b26435eee19b95ae9985153e7cda64e9e3d5d3a53adac05",
-  "src/lib/i18n/messages/en.ts": "4a4be91214f38ef821c31aa92dfdbaad002fc4d6884d752bb6880d988a080ee5",
-  "src/lib/i18n/messages/de.ts": "f53be3e4f6095aa3d2ad3f2a5df0ce1615df24255e3e48141bcb3cc894cdda6a",
-  "src/lib/i18n/messages/es.ts": "ce12a846eff7c279e190dc14c21c9e190c30a7a29d95d3c922b6594b46badfee",
-  "src/lib/i18n/messages/fr.ts": "0a445327a1c0e17fba3c4ca12aeaf79533a33fc02e5bd172463d3fbf931fb23f",
-  "src/lib/i18n/messages/nl.ts": "5c77934b8a16a0133c81f90573e5fadf8371a53da48c4420b1d2bcefe9bea1bb"
+  "src/lib/i18n/messages/en.ts": "66c3d145e066a23d33d9d2214750cfd7abd4e3161b70af56414ac79e54257baa",
+  "src/lib/i18n/messages/de.ts": "e0ee03af6bf8f82a8005a07e774fefc4a2fe0743489a7938d36cf21aec5e5f19",
+  "src/lib/i18n/messages/es.ts": "58ce5103e6d5553ba8b03a807bdf59f128ac8847fb6863512b6da578d700a7b3",
+  "src/lib/i18n/messages/fr.ts": "4eaf777c22e4e10e6ecc1d47a7edae64d50fece03815f1852e2d3be6e21dadd7",
+  "src/lib/i18n/messages/nl.ts": "b0011db84e0489f0f5ea0a74ead28f47c889b95e0a581ba9b29e4f1d36ba6336"
 };
 for(const [path,hash] of Object.entries(frozen)) assert.equal(sha(read(path)),hash,`${path} frozen`);
 const essayHashes = {

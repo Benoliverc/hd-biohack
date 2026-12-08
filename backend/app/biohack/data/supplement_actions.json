@@ -521,7 +521,7 @@
           "when": "With breakfast",
           "line": "Creatine with your morning meal",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Capacity support without a stim stack.",
+          "why": "Capacity support. Skip extra stimulants.",
           "moments": {
             "slots": [
               "morning"
@@ -930,7 +930,7 @@
         {
           "id": "nac_a3",
           "when": "Evening wind-down",
-          "line": "NAC instead of another stim stack",
+          "line": "NAC instead of extra stimulants",
           "dose_hint": "Per label / clinician guidance",
           "why": "Hyper day — clear chemistry you trust.",
           "moments": {

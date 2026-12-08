@@ -151,7 +151,7 @@ function mustHave(loc, key) {
 
 // --- (a) leftover chrome actually translated ---
 const LOCKED_LANGUAGE_HELP =
-  "UI language covers navigation, Settings, login, shell labels, Today, and Chart/Soul/Protocols chrome. In Dutch, Chart Deep Dive essays, Chart snapshot blurbs, and Soul readings are translated too. HD Type, Authority, and Center names, and feature names such as Today, Protocols, Chart, Soul, Move, Today’s Move, How to read, and Shelf, stay in English.";
+  "This language covers navigation, Settings, login, labels, Today, and the Chart, Soul, and Protocols page text. In Dutch, Chart Deep Dive essays, Chart short blurbs, and Soul readings are translated too. HD Type, Authority, and Center names, and feature names such as Today, Protocols, Chart, Soul, Move, Today’s Move, How to read, and Shelf, stay in English.";
 
 mustEqual("en", "settings.languageHelp", LOCKED_LANGUAGE_HELP);
 // typographic apostrophe in Today’s Move

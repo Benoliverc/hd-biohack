@@ -305,6 +305,31 @@ def pick_kit_lead(
     if not candidates:
         return None
 
+    # Energy tags stay a soft score when nothing owned matches this band.
+    # When a slot-legal action is tagged for the band, or for any time, do not
+    # rotate a Charged or Hyper day onto a stored Low or Low/steady why.
+    def _bank_energies(action: dict[str, Any]) -> set[str]:
+        return {str(e) for e in ((action.get("moments") or {}).get("energy") or [])}
+
+    def _names_low_band(action: dict[str, Any]) -> bool:
+        why = str(action.get("why") or "").lower()
+        if "low/steady" in why:
+            return True
+        return why.startswith("low ")
+
+    compatible = [
+        c
+        for c in candidates
+        if not _bank_energies(c[3]) or (energy_label in _bank_energies(c[3]))
+    ]
+    if compatible:
+        candidates = compatible
+    elif energy_label in ("Charged", "Hyper"):
+        kept = [c for c in candidates if not _names_low_band(c[3])]
+        if not kept:
+            return None
+        candidates = kept
+
     # Qualified bank: positive moment fit, else any owned bank match for the slot.
     scored = [c for c in candidates if c[0] > 0]
     pool = scored if scored else candidates
