@@ -256,8 +256,8 @@ const frozen = {
   // ChartBodygraph pin moved for the merge of official #205 Incarnation Cross / Variable arrows with Today's sky marks.
   "src/components/ChartBodygraph.tsx": "7d1176a95cbb098541655c3c69742a7265f8da39ffa1fc6e46c6279fc3909774",
   "src/app/profile/chart-field-notes.css": "f0b11079ff6cb566cafa6f77ed90e31fc310e45f9904208d274e78fff0d5d23c",
-  // ChartDeepDive pin moved for the Spirit first-slice unique essays.
-  "src/components/ChartDeepDive.tsx": "8a1bda69aab3ff9c994be503c578b6691c254148c474ba343190a9f860dd9338",
+  // ChartDeepDive pin moved for the quarter essays.
+  "src/components/ChartDeepDive.tsx": "edf73590cd56e5f2c37390c4fe9ba615da34ac3b7f1401725e8b23a8781cf658",
   "src/components/TodayIndication.tsx": "2f520862e3ff78cb172a4b3b954e06166e20f3fd19f4955cd9c27f1b2c6e2306",
   "src/components/share/ShareBaselineButton.tsx": "d6063a452df53449a8fcfabf80a84c51e933fbe9e610f619fa631db090ec31bb",
   "package-lock.json": "a6a9733cf7ab81eee53471a02cd27bc06e215ca57c290afd0b9fc94cdf191324",

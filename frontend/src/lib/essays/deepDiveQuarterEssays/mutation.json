@@ -1,0 +1,86 @@
+{
+  "quarter": "mutation",
+  "name": "Quarter of Mutation",
+  "purpose": "Transformation",
+  "personality_sun_gates": [
+    1,
+    43,
+    14,
+    34,
+    9,
+    5,
+    26,
+    11,
+    10,
+    58,
+    38,
+    54,
+    61,
+    60,
+    41,
+    19
+  ],
+  "locked": true,
+  "voices": {
+    "en_you": {
+      "title": "A life that keeps becoming",
+      "paragraphs": [
+        "This is your Incarnation Cross, the {crossName}. This Cross sits in the Quarter of Mutation, where purpose is fulfilled through Transformation.",
+        "Your life is paced by change. What felt like a finished shape for a while is not guaranteed to be the last one. Purpose here often arrives as a turn in the plot: a new pressure, a different way of being, a truth that was not available when you started. You may outgrow rooms, jobs, identities, and even beliefs that once felt like home.",
+        "This tends to work when you can tell the difference between a real change and a restless exit. Transformation can be sudden, and it can also look like a long wait. The life keeps asking for a next version, but it does not always announce the timing in advance. Your job is not to force a new world every week. It is to stay honest when the old one no longer fits.",
+        "This is not an excuse to smash what is still true, and not a promise that every change will feel like progress. Mind, Form, and Bonding will still appear in your days. In this quarter, though, purpose is fulfilled when something in the life actually transforms.",
+        "The hard part can be restlessness when nothing is moving, or tearing up a life that was still honest, just because stillness feels like failure. Those stretches are part of Transformation too. They teach you patience, and they teach you not to confuse discomfort with a calling to start over."
+      ],
+      "angle_closes": {
+        "right": "Because this is a Right Angle Cross, this theme plays out mostly on your own path.",
+        "juxtaposition": "Because this is a Juxtaposition Cross, the theme stays steady. Transformation keeps being the way this life renews itself.",
+        "left": "Because this is a Left Angle Cross, this theme comes alive with other people."
+      }
+    },
+    "en_other": {
+      "title": "A life that keeps becoming",
+      "paragraphs": [
+        "This is {name}'s Incarnation Cross, the {crossName}. This Cross sits in the Quarter of Mutation, where purpose is fulfilled through Transformation.",
+        "{name}'s life is paced by change. What felt like a finished shape for a while is not guaranteed to be the last one. Purpose here often arrives as a turn in the plot: a new pressure, a different way of being, a truth that was not available when {name} started. {name} may outgrow rooms, jobs, identities, and even beliefs that once felt like home.",
+        "This tends to work when {name} can tell the difference between a real change and a restless exit. Transformation can be sudden, and it can also look like a long wait. The life keeps asking for a next version, but it does not always announce the timing in advance. {name}'s job is not to force a new world every week. It is to stay honest when the old one no longer fits.",
+        "This is not an excuse to smash what is still true, and not a promise that every change will feel like progress. Mind, Form, and Bonding will still appear in {name}'s days. In this quarter, though, purpose is fulfilled when something in the life actually transforms.",
+        "The hard part can be restlessness when nothing is moving, or tearing up a life that was still honest, just because stillness feels like failure. Those stretches are part of Transformation too. They teach {name} patience, and they teach {name} not to confuse discomfort with a calling to start over."
+      ],
+      "angle_closes": {
+        "right": "Because this is a Right Angle Cross, this theme plays out mostly on {name}'s path.",
+        "juxtaposition": "Because this is a Juxtaposition Cross, the theme stays steady. Transformation keeps being the way this life renews itself.",
+        "left": "Because this is a Left Angle Cross, this theme comes alive with other people."
+      }
+    },
+    "nl_you": {
+      "title": "Een leven dat blijft veranderen",
+      "paragraphs": [
+        "Dit is je Incarnation Cross, de {crossName}. Dit Cross zit in de Quarter of Mutation, waar purpose wordt vervuld through Transformation.",
+        "Je leven loopt op het tempo van verandering. Wat een tijd lang als een afgeronde vorm voelde, is niet gegarandeerd de laatste. Purpose komt hier vaak als een wending in het verhaal: een nieuwe druk, een andere manier van zijn, een waarheid die er nog niet was toen je begon. Je kunt ruimtes, werk, identiteiten, en zelfs overtuigingen ontgroeien die ooit als thuis voelden.",
+        "Dit werkt vaak wanneer je het verschil kunt voelen tussen een echte verandering en een onrustig weggaan. Transformation kan plotseling zijn, en het kan ook op een lang wachten lijken. Het leven blijft om een volgende versie vragen, maar het kondigt de timing niet altijd van tevoren aan. Jouw werk is niet om elke week een nieuwe wereld af te dwingen. Het is om eerlijk te blijven wanneer de oude niet meer past.",
+        "Dit is geen excuus om kapot te maken wat nog waar is, en geen belofte dat elke verandering als vooruitgang zal voelen. Mind, Form, en Bonding blijven in je dagen verschijnen. In deze Quarter of Mutation wordt purpose vervuld wanneer iets in het leven echt door Transformation gaat.",
+        "Het moeilijke kan onrust zijn wanneer er niets beweegt, of een leven afbreken dat nog eerlijk was, alleen omdat stilte voelt als falen. Die stukken horen ook bij Transformation. Ze leren je geduld, en ze leren je om ongemak niet te verwarren met een roep om opnieuw te beginnen."
+      ],
+      "angle_closes": {
+        "right": "Omdat dit een Right Angle Cross is, speelt dit thema zich vooral af op je eigen pad.",
+        "juxtaposition": "Omdat dit een Juxtaposition Cross is, blijft dit thema stabiel. Transformation blijft de manier waarop dit leven zichzelf vernieuwt.",
+        "left": "Omdat dit een Left Angle Cross is, komt dit thema tot leven met andere mensen."
+      }
+    },
+    "nl_other": {
+      "title": "Een leven dat blijft veranderen",
+      "paragraphs": [
+        "Dit is het Incarnation Cross van {name}, de {crossName}. Dit Cross zit in de Quarter of Mutation, waar purpose wordt vervuld through Transformation.",
+        "Het leven van {name} loopt op het tempo van verandering. Wat een tijd lang als een afgeronde vorm voelde, is niet gegarandeerd de laatste. Purpose komt hier vaak als een wending in het verhaal: een nieuwe druk, een andere manier van zijn, een waarheid die er nog niet was toen {name} begon. {name} kan ruimtes, werk, identiteiten, en zelfs overtuigingen ontgroeien die ooit als thuis voelden.",
+        "Dit werkt vaak wanneer {name} het verschil kan voelen tussen een echte verandering en een onrustig weggaan. Transformation kan plotseling zijn, en het kan ook op een lang wachten lijken. Het leven blijft om een volgende versie vragen, maar het kondigt de timing niet altijd van tevoren aan. Het werk van {name} is niet om elke week een nieuwe wereld af te dwingen. Het is om eerlijk te blijven wanneer de oude niet meer past.",
+        "Dit is geen excuus om kapot te maken wat nog waar is, en geen belofte dat elke verandering als vooruitgang zal voelen. Mind, Form, en Bonding blijven in de dagen van {name} verschijnen. In deze Quarter of Mutation wordt purpose vervuld wanneer iets in het leven echt door Transformation gaat.",
+        "Het moeilijke kan onrust zijn wanneer er niets beweegt, of een leven afbreken dat nog eerlijk was, alleen omdat stilte voelt als falen. Die stukken horen ook bij Transformation. Ze leren {name} geduld, en ze leren {name} om ongemak niet te verwarren met een roep om opnieuw te beginnen."
+      ],
+      "angle_closes": {
+        "right": "Omdat dit een Right Angle Cross is, speelt dit thema zich vooral af op het pad van {name}.",
+        "juxtaposition": "Omdat dit een Juxtaposition Cross is, blijft dit thema stabiel. Transformation blijft de manier waarop dit leven zichzelf vernieuwt.",
+        "left": "Omdat dit een Left Angle Cross is, komt dit thema tot leven met andere mensen."
+      }
+    }
+  }
+}

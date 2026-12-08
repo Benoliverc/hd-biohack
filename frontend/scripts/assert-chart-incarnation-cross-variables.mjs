@@ -67,6 +67,11 @@ const newFiles = [
   "src/lib/essays/deepDiveIncarnationCrossPack.ts",
   "src/lib/essays/deepDiveCrossEssays/left-55-59_9-16.json",
   "src/lib/essays/deepDiveCrossEssays/left-59-55_16-9.json",
+  "src/lib/essays/deepDiveQuarterEssays.ts",
+  "src/lib/essays/deepDiveQuarterEssays/initiation.json",
+  "src/lib/essays/deepDiveQuarterEssays/civilization.json",
+  "src/lib/essays/deepDiveQuarterEssays/duality.json",
+  "src/lib/essays/deepDiveQuarterEssays/mutation.json",
 ];
 for (const rel of newFiles) {
   const text = read(rel);
@@ -330,6 +335,7 @@ const { ChartBodygraph } = await import("../src/components/ChartBodygraph.tsx");
 const { ChartDeepDive } = await import("../src/components/ChartDeepDive.tsx");
 const { I18nProvider, I18nLocaleRoot } = await import("../src/lib/i18n/index.ts");
 const essays = await import("../src/lib/essays/deepDiveIncarnationCrossPack.ts");
+const quarters = await import("../src/lib/essays/deepDiveQuarterEssays.ts");
 const { displayCenter } = await import("../src/lib/hdCopy.ts");
 const { GATE_TO_CENTER } = await import("../src/lib/bodygraphGeometryV2.ts");
 
@@ -477,18 +483,27 @@ assert.equal((gatesHtml.match(/<p\b/g) ?? []).length, 4);
 assert.doesNotMatch(gatesHtml, /This gate is about|Deze gate gaat over|Caution|Ideas/);
 const copyHtml = sliceTestId(deep, "deep-dive-incarnation-cross-copy");
 const copyParas = [...copyHtml.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((match) => match[1]);
-assert.equal(copyParas.length, 6, "intro, four corners, and angle are separate paragraphs");
+const educationGates = {
+  personalitySun: 12,
+  personalityEarth: 11,
+  designSun: 25,
+  designEarth: 46,
+};
+const educationQuarter = quarters.deepDiveQuarterEssay(12, "Left Angle", "Left Angle Cross of Education", "en");
+const educationGateParagraphs = copy.incarnationCrossDeepDiveParagraphs(
+  "Left Angle Cross of Education",
+  "Left Angle",
+  educationGates,
+  "en",
+).slice(1, 5);
+assert.equal(educationQuarter.quarter, "civilization");
+assert.equal(educationGateParagraphs.length, 4);
+assert.equal(copyParas.length, educationQuarter.paragraphs.length + 1 + 4);
 assert.match(copyHtml, /class="mt-3"/);
-assert.deepEqual(
-  copyParas,
-  copy.incarnationCrossDeepDiveParagraphs(
-    "Left Angle Cross of Education",
-    "Left Angle",
-    { personalitySun: 12, personalityEarth: 11, designSun: 25, designEarth: 46 },
-    "en",
-  ),
-);
+assert.deepEqual(copyParas, [...educationQuarter.paragraphs, educationQuarter.angleClose, ...educationGateParagraphs]);
 assert.doesNotMatch(copyHtml, /deep-dive-incarnation-cross-essay-title/);
+assert.match(copyHtml, /data-testid="deep-dive-quarter-essay-title"/);
+assert.doesNotMatch(copyHtml, /through-line/);
 const deepOther = renderToStaticMarkup(
   React.createElement(I18nProvider, { accountLocale: "en" },
     React.createElement(ChartDeepDive, {
@@ -510,13 +525,26 @@ const deepOther = renderToStaticMarkup(
   ),
 );
 const otherCopy = sliceTestId(deepOther, "deep-dive-incarnation-cross-copy");
+const otherQuarter = quarters.deepDiveQuarterEssay(12, "Left Angle", "Left Angle Cross of Education", "en", "Juno");
+const otherGateParagraphs = copy.incarnationCrossDeepDiveParagraphs(
+  "Left Angle Cross of Education",
+  "Left Angle",
+  educationGates,
+  "en",
+  "Juno",
+).slice(1, 5);
 assert.ok(otherCopy.includes("Juno"));
-assert.equal((otherCopy.match(/<p\b/g) ?? []).length, 6);
+assert.equal((otherCopy.match(/<p\b/g) ?? []).length, otherQuarter.paragraphs.length + 1 + 4);
+assert.deepEqual(
+  [...otherCopy.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((match) => htmlText(match[1])),
+  [...otherQuarter.paragraphs, otherQuarter.angleClose, ...otherGateParagraphs],
+);
 assert.deepEqual(
   [...sliceTestId(deepOther, "deep-dive-incarnation-cross-gates").matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((match) => match[1]),
   gateRows,
 );
 assert.doesNotMatch(otherCopy, /deep-dive-incarnation-cross-essay-title/);
+assert.match(otherCopy, /data-testid="deep-dive-quarter-essay-title"/);
 
 const SLICE_FILES = {
   "left:55/59|9/16": {
@@ -674,18 +702,31 @@ for (const row of backendCatalog) {
       const unique = essays.deepDiveIncarnationCrossEssay(row.key, locale, personName);
       if (unique) {
         assert.equal((html.match(/deep-dive-incarnation-cross-essay-title/g) ?? []).length, 1);
+        assert.equal((html.match(/deep-dive-quarter-essay-title/g) ?? []).length, 0);
         const titleMatch = /data-testid="deep-dive-incarnation-cross-essay-title"[^>]*>([\s\S]*?)<\//.exec(shown);
         assert.ok(titleMatch, `${row.key} title test id`);
         assert.equal(htmlText(titleMatch[1]), unique.title);
         assert.ok(paras.length > 1, `${row.key} multiple paragraphs`);
         assert.deepEqual(paras, unique.paragraphs);
         assert.match(shown, /class="mt-3"/);
+        assert.doesNotMatch(shown, /Quarter of (Initiation|Civilization|Duality|Mutation)/);
+        assert.doesNotMatch(shown, /deep-dive-quarter-essay-title/);
       } else {
+        assert.equal((html.match(/deep-dive-incarnation-cross-essay-title/g) ?? []).length, 0);
+        assert.equal((html.match(/deep-dive-quarter-essay-title/g) ?? []).length, 1);
         assert.doesNotMatch(shown, /deep-dive-incarnation-cross-essay-title/);
-        assert.deepEqual(
-          paras,
-          copy.incarnationCrossDeepDiveParagraphs(row.name, row.angle, deepGates(row), locale, personName),
-        );
+        const quarter = quarters.deepDiveQuarterEssay(row.personality_sun, row.angle, row.name, locale, personName);
+        assert.equal(quarter.quarter, quarters.quarterIdForPersonalitySun(row.personality_sun));
+        const composed = copy.incarnationCrossDeepDiveParagraphs(row.name, row.angle, deepGates(row), locale, personName);
+        const gateParagraphs = composed.slice(1, 5);
+        assert.equal(gateParagraphs.length, 4);
+        const titleMatch = /data-testid="deep-dive-quarter-essay-title"[^>]*>([\s\S]*?)<\//.exec(shown);
+        assert.ok(titleMatch, `${row.key} quarter title`);
+        assert.equal(htmlText(titleMatch[1]), quarter.title);
+        assert.deepEqual(paras, [...quarter.paragraphs, quarter.angleClose, ...gateParagraphs]);
+        assert.equal(paras.includes(composed[0]), false, `${row.key} does not fall back to the composed intro`);
+        assert.equal(paras.includes(composed[5]), false, `${row.key} uses the quarter angle close`);
+        assert.match(shown, /class="mt-3"/);
       }
     }
   }
@@ -694,6 +735,16 @@ for (const row of backendCatalog) {
 const deepDiveSrc = read("src/components/ChartDeepDive.tsx");
 assert.match(deepDiveSrc, /id="deep-dive-incarnation-cross"/);
 assert.match(deepDiveSrc, /incarnationCrossDeepDiveParagraphs\(/);
+assert.match(deepDiveSrc, /deepDiveQuarterEssay\(\s*cross\.personality_sun\.gate,/);
+assert.doesNotMatch(deepDiveSrc, /deepDiveQuarterEssay\(\s*cross\.name/);
+const incarnationCopy = deepDiveSrc.slice(
+  deepDiveSrc.indexOf("function IncarnationCrossDeepDiveCopy"),
+  deepDiveSrc.indexOf("function ActivationTable"),
+);
+assert.ok(incarnationCopy.indexOf("deepDiveIncarnationCrossEssay") < incarnationCopy.indexOf("deepDiveQuarterEssay"));
+assert.ok(incarnationCopy.indexOf("if (essay)") < incarnationCopy.indexOf("deepDiveQuarterEssay"));
+assert.match(incarnationCopy, /\.slice\(1,\s*5\)/);
+assert.doesNotMatch(incarnationCopy, /catch\s*\(/);
 assert.match(deepDiveSrc, /data-testid="deep-dive-incarnation-cross-angle"/);
 assert.match(deepDiveSrc, /crossGateLabel\(/);
 assert.doesNotMatch(deepDiveSrc, /incarnationCrossLiteracy/);
@@ -718,7 +769,7 @@ assert.match(profile, /variableArrows=\{variableArrowsFromChart\(chart\)/);
 
 assert.equal(
   sha(read("src/components/ChartDeepDive.tsx")),
-  "8a1bda69aab3ff9c994be503c578b6691c254148c474ba343190a9f860dd9338",
+  "edf73590cd56e5f2c37390c4fe9ba615da34ac3b7f1401725e8b23a8781cf658",
   "ChartDeepDive.tsx re-pinned",
 );
 assert.equal(
@@ -730,6 +781,171 @@ assert.equal(
   sha(read("src/lib/essays/deepDiveIncarnationCrossPack.ts")),
   "7785c48b4ebe39e2950f1f110edb9a4ea90730a1be02a7b13690b035640792fa",
   "deepDiveIncarnationCrossPack.ts re-pinned",
+);
+
+const QUARTER_FILES = {
+  initiation: {
+    rel: "src/lib/essays/deepDiveQuarterEssays/initiation.json",
+    sha256: "30c2c088a3b8b6ff4edf22e291fcfbde1eaf653a6768b9912bce500bd4493dda",
+    en: "A life that begins in the mind",
+    nl: "Een leven dat in de mind begint",
+  },
+  civilization: {
+    rel: "src/lib/essays/deepDiveQuarterEssays/civilization.json",
+    sha256: "48cfc64b9a731070bb962d662d346e0de360eecc462c476398881c1f2ce2e2ba",
+    en: "A life that wants to take shape",
+    nl: "Een leven dat Form wil aannemen",
+  },
+  duality: {
+    rel: "src/lib/essays/deepDiveQuarterEssays/duality.json",
+    sha256: "7f642cf3e6fd35fbced3b213dbfe66631f8366a925b172e09d2fdb14b37c1b4d",
+    en: "A life lived through Bonding",
+    nl: "Een leven dat loopt via Bonding",
+  },
+  mutation: {
+    rel: "src/lib/essays/deepDiveQuarterEssays/mutation.json",
+    sha256: "4a10a595eb59becc88a9d283b3d6c699563a9fa5b120ee6f543d1ccb856d900d",
+    en: "A life that keeps becoming",
+    nl: "Een leven dat blijft veranderen",
+  },
+};
+const quarterSrc = read("src/lib/essays/deepDiveQuarterEssays.ts");
+assert.doesNotMatch(quarterSrc, /i18n\/messages\/(?:en|nl)/);
+assert.doesNotMatch(quarterSrc, /chartLiteracyCopy/);
+assert.doesNotMatch(quarterSrc, /transpersonal/i);
+assert.match(quarterSrc, /replaceAll\(token, \(\) => value\)/);
+assert.match(quarterSrc, /"\{crossName\}"/);
+assert.match(quarterSrc, /"\{name\}"/);
+assert.match(quarterSrc, /throw new Error\(`Missing Deep dive quarter essay voice/);
+assert.doesNotMatch(quarterSrc, /incarnationCrossDeepDiveParagraphs/);
+
+const mandalaPy = readFileSync(join(repo, "backend/app/hd/mandala.py"), "utf8");
+const mandalaListed = [...mandalaPy.matchAll(/^\s+(\d+(?:, \d+){15}),?$/gm)].flatMap((match) =>
+  match[1].split(", ").map(Number),
+);
+assert.deepEqual(mandalaListed, [...quarters.MANDALA_GATE_ORDER]);
+assert.equal(mandalaListed[0], 41);
+const mandalaStart = mandalaListed.indexOf(13);
+const mandalaRotated = [...mandalaListed.slice(mandalaStart), ...mandalaListed.slice(0, mandalaStart)];
+for (const [index, id] of quarters.QUARTER_IDS.entries()) {
+  assert.deepEqual(mandalaRotated.slice(index * 16, index * 16 + 16), [...quarters.QUARTER_GATES[id]], id);
+}
+
+function fillQuarterCount(voice, crossName, name) {
+  const fill = (text) => text.replaceAll("{crossName}", () => crossName).replaceAll("{name}", () => name);
+  return [fill(voice.title), ...voice.paragraphs.map(fill), fill(voice.angle_closes.juxtaposition)].join("\n\n");
+}
+
+for (const [id, spec] of Object.entries(QUARTER_FILES)) {
+  const fileText = read(spec.rel);
+  assert.equal(sha(fileText), spec.sha256, `${id} quarter essay file hash`);
+  const file = JSON.parse(fileText);
+  assert.equal(file.locked, true);
+  assert.equal(file.status, undefined);
+  assert.equal(file.quarter, id);
+  assert.deepEqual(file.personality_sun_gates, [...quarters.QUARTER_GATES[id]]);
+  assert.deepEqual(Object.keys(file.voices).sort(), ["en_other", "en_you", "nl_other", "nl_you"]);
+  for (const voiceKey of ["en_you", "en_other", "nl_you", "nl_other"]) {
+    const stored = file.voices[voiceKey];
+    assert.equal(stored.title, spec[voiceKey.startsWith("nl") ? "nl" : "en"]);
+    assert.deepEqual(Object.keys(stored.angle_closes).sort(), ["juxtaposition", "left", "right"]);
+    const counted = fillQuarterCount(stored, "Right Angle Cross of the Sleeping Phoenix", "Maya");
+    assert.ok(words(counted) <= 450 && counted.length <= 2800, `${id} ${voiceKey} words=${words(counted)} chars=${counted.length}`);
+    assert.doesNotMatch(counted, DASH);
+    assert.doesNotMatch(counted, APOSTROPHE);
+    assert.doesNotMatch(counted, /transpersonal/i);
+    assert.equal(counted.includes("{crossName}"), false);
+    assert.ok(counted.includes("Right Angle Cross of the Sleeping Phoenix"));
+    if (voiceKey.endsWith("other")) assert.ok(counted.includes("Maya"));
+    if (voiceKey === "en_you") assert.match(stored.paragraphs[0], /^This is your Incarnation Cross, the \{crossName\}\./);
+    if (voiceKey === "en_other") assert.match(stored.paragraphs[0], /^This is \{name\}'s Incarnation Cross, the \{crossName\}\./);
+    if (voiceKey === "nl_you") {
+      assert.match(stored.paragraphs[0], /^Dit is je Incarnation Cross, de \{crossName\}\./);
+      assert.match(counted, /\b(je|jij)\b/);
+    }
+    if (voiceKey === "nl_other") assert.match(stored.paragraphs[0], /^Dit is het Incarnation Cross van \{name\}, de \{crossName\}\./);
+    if (voiceKey.startsWith("nl")) assert.doesNotMatch(counted, /\b(u|uw)\b/i);
+    assert.equal(stored.angle_closes.left, voiceKey.startsWith("nl")
+      ? "Omdat dit een Left Angle Cross is, komt dit thema tot leven met andere mensen."
+      : "Because this is a Left Angle Cross, this theme comes alive with other people.");
+  }
+}
+
+const quarterCounts = { initiation: 0, civilization: 0, duality: 0, mutation: 0 };
+const suns = new Set();
+for (const row of backendCatalog) {
+  const quarter = quarters.quarterIdForPersonalitySun(row.personality_sun);
+  quarterCounts[quarter] += 1;
+  suns.add(row.personality_sun);
+  const renamed = quarters.deepDiveQuarterEssay(row.personality_sun, row.angle, "Not A Real Cross Name", "en");
+  assert.equal(renamed.quarter, quarter, `${row.key} lookup uses Personality Sun`);
+  assert.ok(renamed.paragraphs[0].includes("Not A Real Cross Name"));
+  assert.equal(renamed.paragraphs[0].includes(row.name), false);
+}
+assert.deepEqual(quarterCounts, { initiation: 48, civilization: 48, duality: 48, mutation: 48 });
+assert.equal(suns.size, 64);
+
+const sphinxKeys = [
+  ["right:1/2|7/13", "mutation", "A life that keeps becoming"],
+  ["right:2/1|13/7", "civilization", "A life that wants to take shape"],
+  ["right:13/7|1/2", "initiation", "A life that begins in the mind"],
+  ["right:7/13|2/1", "duality", "A life lived through Bonding"],
+];
+for (const [key, quarter, title] of sphinxKeys) {
+  const row = backendCatalog.find((item) => item.key === key);
+  assert.equal(row.name, "Right Angle Cross of the Sphinx");
+  assert.equal(quarters.quarterIdForPersonalitySun(row.personality_sun), quarter);
+  assert.notEqual(
+    quarters.quarterIdForPersonalitySun(row.design_sun),
+    quarter,
+    `${key} Design Sun is a different quarter`,
+  );
+  const html = renderDeep(row, [1, 1, 1, 1], "en");
+  const shown = sliceTestId(html, "deep-dive-incarnation-cross-copy");
+  assert.match(shown, new RegExp(title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  assert.equal((html.match(/deep-dive-incarnation-cross-essay-title/g) ?? []).length, 0);
+  assert.equal((html.match(/deep-dive-quarter-essay-title/g) ?? []).length, 1);
+}
+
+const sun13 = backendCatalog.filter((row) => row.personality_sun === 13);
+assert.equal(sun13.length, 3);
+const sun13Essays = sun13.map((row) => quarters.deepDiveQuarterEssay(13, row.angle, "SHARED", "en"));
+assert.deepEqual(sun13Essays[0].paragraphs, sun13Essays[1].paragraphs);
+assert.deepEqual(sun13Essays[1].paragraphs, sun13Essays[2].paragraphs);
+assert.equal(new Set(sun13Essays.map((item) => item.angleClose)).size, 3);
+assert.ok(sun13Essays.every((item) => item.quarter === "initiation"));
+
+for (const key of ["juxtaposition:55/59|9/16", "juxtaposition:59/55|16/9"]) {
+  assert.equal(essays.deepDiveIncarnationCrossEssay(key, "en"), null, `${key} is not a unique Spirit essay`);
+  const row = backendCatalog.find((item) => item.key === key);
+  const quarter = quarters.deepDiveQuarterEssay(row.personality_sun, row.angle, row.name, "en");
+  assert.equal(quarter.quarter, key.includes("55/59") ? "initiation" : "duality");
+  assert.notEqual(quarter.title, "A spirit meant to be shared");
+}
+
+for (const key of Object.keys(SLICE_FILES)) {
+  const row = backendCatalog.find((item) => item.key === key);
+  const html = renderDeep(row, [2, 4, 6, 1], "nl", "Juno");
+  assert.equal((html.match(/deep-dive-incarnation-cross-essay-title/g) ?? []).length, 1);
+  assert.equal((html.match(/deep-dive-quarter-essay-title/g) ?? []).length, 0);
+  const shown = sliceTestId(html, "deep-dive-incarnation-cross-copy");
+  const unique = essays.deepDiveIncarnationCrossEssay(key, "nl", "Juno");
+  const paras = [...shown.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((match) => htmlText(match[1]));
+  assert.deepEqual(paras, unique.paragraphs);
+  assert.doesNotMatch(shown, /Quarter of /);
+}
+
+assert.throws(
+  () => quarters.deepDiveQuarterEssay(13, "Right Angle", "Right Angle Cross of the Sphinx", "de"),
+  /Missing Deep dive quarter essay voice de_you for initiation/,
+);
+assert.throws(
+  () => quarters.quarterIdForPersonalitySun(0),
+  /No Incarnation Cross quarter for Personality Sun 0/,
+);
+assert.throws(
+  () => quarters.deepDiveQuarterEssay(13, "Sideways", "Right Angle Cross of the Sphinx", "en"),
+  /Missing Deep dive quarter essay voice en_you for initiation/,
 );
 assert.equal(
   sha(read("src/lib/incarnationCrossGateMeanings.ts")),

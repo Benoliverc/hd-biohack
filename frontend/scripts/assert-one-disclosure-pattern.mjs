@@ -75,7 +75,7 @@ const FROZEN_6085A38 = {
 
 // Core row order is Type, Profile, Strategy, Inner Authority, Definition, plus joining-gate inside Definition and this PR’s third-person Strategy/Authority copy.
 const CHART_DEEP_DIVE_SHA =
-  "8a1bda69aab3ff9c994be503c578b6691c254148c474ba343190a9f860dd9338";
+  "edf73590cd56e5f2c37390c4fe9ba615da34ac3b7f1401725e8b23a8781cf658";
 
 // --- 1. Locked CSS after the byte-identical chevron rule ---
 const css = read("src/app/globals.css");
@@ -212,7 +212,7 @@ assert.equal(
 assert.equal(
   sha(read("src/components/ChartDeepDive.tsx")),
   CHART_DEEP_DIVE_SHA,
-  "check 6: ChartDeepDive.tsx equals the combined joining-gate + third-person bytes",
+  "check 6: ChartDeepDive.tsx re-pinned for quarter essays",
 );
 
 assert.match(

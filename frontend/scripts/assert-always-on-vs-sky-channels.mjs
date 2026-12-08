@@ -55,9 +55,9 @@ const LOCKED = {
     "today.skyCompletes.heading": "Completed by the sky",
     "today.skyCompletes.notAlwaysOn": "This is not a channel that is always on in your chart.",
     "today.skyCompletes.startedToday":
-      "Today, sky Gate {m}{planetPhrase} completes your hanging Gate {n}: Channel {a}\u2013{b}, {name}, joining {centerA} and {centerB}.",
+      "Today, sky Gate {m}{planetPhrase} completes your hanging Gate {n} (Bridge {a}-{b}): {name}, joining {centerA} and {centerB}.",
     "today.skyCompletes.ongoing":
-      "Sky Gate {m}{planetPhrase} has been completing your hanging Gate {n}: Channel {a}\u2013{b}, {name}, joining {centerA} and {centerB}.",
+      "Sky Gate {m}{planetPhrase} has been completing your hanging Gate {n} (Bridge {a}-{b}): {name}, joining {centerA} and {centerB}.",
     "today.skyCompletes.justForToday": "Just for today.",
     "today.skyCompletes.onThrough": "On through {end}.",
     "today.skyCompletes.open": "See it in Sky details",
@@ -79,9 +79,9 @@ const LOCKED = {
     "today.skyCompletes.heading": "De hemel maakt dit compleet",
     "today.skyCompletes.notAlwaysOn": "Dit is geen kanaal dat altijd aanstaat in je chart.",
     "today.skyCompletes.startedToday":
-      "Vandaag maakt de Gate {m}{planetPhrase} van de hemel je hangende Gate {n} compleet: Channel {a}\u2013{b}, {name}, en verbindt {centerA} en {centerB}.",
+      "Vandaag maakt de Gate {m}{planetPhrase} van de hemel je hangende Gate {n} compleet (Bridge {a}-{b}): {name}, en verbindt {centerA} en {centerB}.",
     "today.skyCompletes.ongoing":
-      "De Gate {m}{planetPhrase} van de hemel maakt je hangende Gate {n} al compleet: Channel {a}\u2013{b}, {name}, en verbindt {centerA} en {centerB}.",
+      "De Gate {m}{planetPhrase} van de hemel maakt je hangende Gate {n} al compleet (Bridge {a}-{b}): {name}, en verbindt {centerA} en {centerB}.",
     "today.skyCompletes.justForToday": "Alleen voor vandaag.",
     "today.skyCompletes.onThrough": "Tot en met {end}.",
     "today.skyCompletes.open": "Zie het in Sky details",
@@ -131,6 +131,10 @@ for (const key of [
   assert.doesNotMatch(translate("nl", key), /je Channel/);
   assert.doesNotMatch(translate("en", key), /\(\)/);
   assert.doesNotMatch(translate("nl", key), /\(\)/);
+  assert.match(translate("en", key), /\(Bridge \{a\}-\{b\}\): \{name\}/);
+  assert.match(translate("nl", key), /\(Bridge \{a\}-\{b\}\): \{name\}/);
+  assert.doesNotMatch(translate("en", key), /[<>]|strong|font-semibold|\u2013|\u2014|\u2018|\u2019/);
+  assert.doesNotMatch(translate("nl", key), /[<>]|strong|font-semibold|\u2013|\u2014|\u2018|\u2019|\bPoort\b/);
 }
 assert.doesNotMatch(enSoul, /chart\.deepDive\.alwaysOnHelp[\s\S]*\bu\b/);
 assert.doesNotMatch(translate("nl", "chart.deepDive.hangingRow"), /(^|\s)(u|uw)(\s|$)/i);
@@ -176,8 +180,12 @@ assert.equal(enOngoing.heading, LOCKED.en["today.skyCompletes.heading"]);
 assert.equal(enOngoing.caption, LOCKED.en["today.skyCompletes.notAlwaysOn"]);
 assert.equal(
   enOngoing.line,
-  `Sky Gate 20 (Uranus) has been completing your hanging Gate 10: Channel 10${EN_DASH}20, Awakening, joining Identity and Throat.`
+  "Sky Gate 20 (Uranus) has been completing your hanging Gate 10 (Bridge 10-20): Awakening, joining Identity and Throat."
 );
+assert.equal(enOngoing.emphasis, "(Bridge 10-20): Awakening");
+assert.equal(enOngoing.lead + enOngoing.emphasis + enOngoing.trail, enOngoing.line);
+assert.equal(enOngoing.trail, ", joining Identity and Throat.");
+assert.doesNotMatch(enOngoing.emphasis, /,|joining|verbindt/);
 assert.equal(enOngoing.windowLine, "On since 25 Apr 2026 \u00b7 through 27 May 2027.");
 assert.equal(enOngoing.lastDay, null);
 assert.equal(enOngoing.windowLine, bridgeWindowText(channel(awakening), tEn, "en", 2026));
@@ -188,8 +196,12 @@ assert.equal(nlOngoing.heading, LOCKED.nl["today.skyCompletes.heading"]);
 assert.equal(nlOngoing.caption, LOCKED.nl["today.skyCompletes.notAlwaysOn"]);
 assert.equal(
   nlOngoing.line,
-  `De Gate 20 (Uranus) van de hemel maakt je hangende Gate 10 al compleet: Channel 10${EN_DASH}20, Awakening, en verbindt Identity en Throat.`
+  "De Gate 20 (Uranus) van de hemel maakt je hangende Gate 10 al compleet (Bridge 10-20): Awakening, en verbindt Identity en Throat."
 );
+assert.equal(nlOngoing.emphasis, "(Bridge 10-20): Awakening");
+assert.equal(nlOngoing.lead + nlOngoing.emphasis + nlOngoing.trail, nlOngoing.line);
+assert.equal(nlOngoing.trail, ", en verbindt Identity en Throat.");
+assert.doesNotMatch(nlOngoing.emphasis, /,|joining|verbindt/);
 assert.equal(nlOngoing.windowLine, "Aan sinds 25 apr 2026 \u00b7 tot en met 27 mei 2027.");
 assert.doesNotMatch(nlOngoing.line, /Vandaag|je Channel/);
 
@@ -206,8 +218,11 @@ const intimacy = {
 const enStart = parts(intimacy, "2026-11-27", "en");
 assert.equal(
   enStart.line,
-  `Today, sky Gate 59 (Mars) completes your hanging Gate 6: Channel 6${EN_DASH}59, Intimacy, joining Sacral and Solar Plexus.`
+  "Today, sky Gate 59 (Mars) completes your hanging Gate 6 (Bridge 6-59): Intimacy, joining Sacral and Solar Plexus."
 );
+assert.equal(enStart.emphasis, "(Bridge 6-59): Intimacy");
+assert.equal(enStart.lead + enStart.emphasis + enStart.trail, enStart.line);
+assert.equal(enStart.trail, ", joining Sacral and Solar Plexus.");
 assert.equal(enStart.windowLine, "On through 12 Dec 2026.");
 assert.equal(
   enStart.windowLine,
@@ -218,8 +233,10 @@ assert.doesNotMatch(enStart.windowLine, /On since/);
 const nlStart = parts(intimacy, "2026-11-27", "nl");
 assert.equal(
   nlStart.line,
-  `Vandaag maakt de Gate 59 (Mars) van de hemel je hangende Gate 6 compleet: Channel 6${EN_DASH}59, Intimacy, en verbindt Sacral en Solar Plexus.`
+  "Vandaag maakt de Gate 59 (Mars) van de hemel je hangende Gate 6 compleet (Bridge 6-59): Intimacy, en verbindt Sacral en Solar Plexus."
 );
+assert.equal(nlStart.emphasis, "(Bridge 6-59): Intimacy");
+assert.equal(nlStart.trail, ", en verbindt Sacral en Solar Plexus.");
 assert.equal(nlStart.windowLine, "Tot en met 12 dec 2026.");
 
 const moonDay = {
@@ -235,16 +252,18 @@ const moonDay = {
 const enMoon = parts(moonDay, "2026-12-02", "en");
 assert.equal(
   enMoon.line,
-  `Today, sky Gate 47 (Moon) completes your hanging Gate 64: Channel 47${EN_DASH}64, Abstraction, joining Ajna and Head.`
+  "Today, sky Gate 47 (Moon) completes your hanging Gate 64 (Bridge 47-64): Abstraction, joining Ajna and Head."
 );
+assert.equal(enMoon.emphasis, "(Bridge 47-64): Abstraction");
 assert.equal(enMoon.windowLine, "Just for today.");
 assert.equal(enMoon.lastDay, null);
 assert.doesNotMatch(`${enMoon.windowLine}`, /On since|through/);
 const nlMoon = parts(moonDay, "2026-12-02", "nl");
 assert.equal(
   nlMoon.line,
-  `Vandaag maakt de Gate 47 (Moon) van de hemel je hangende Gate 64 compleet: Channel 47${EN_DASH}64, Abstraction, en verbindt Ajna en Head.`
+  "Vandaag maakt de Gate 47 (Moon) van de hemel je hangende Gate 64 compleet (Bridge 47-64): Abstraction, en verbindt Ajna en Head."
 );
+assert.equal(nlMoon.emphasis, "(Bridge 47-64): Abstraction");
 assert.equal(nlMoon.windowLine, "Alleen voor vandaag.");
 
 const bothPlanets = parts(
@@ -265,7 +284,8 @@ assert.equal(bothPlanets.windowLine, "On since 27 Nov \u00b7 through 12 Dec 2026
 assert.doesNotMatch(bothPlanets.line, /Today,|your Channel/);
 
 const noPlanet = parts({ transit_planets: [] }, "2026-12-01", "en");
-assert.match(noPlanet.line, /^Sky Gate 20 has been completing your hanging Gate 10:/);
+assert.match(noPlanet.line, /^Sky Gate 20 has been completing your hanging Gate 10 \(Bridge 10-20\): Awakening,/);
+assert.equal(noPlanet.emphasis, "(Bridge 10-20): Awakening");
 assert.doesNotMatch(noPlanet.line, /\(\)/);
 
 const missingDay = parts(intimacy, null, "en");
@@ -329,7 +349,15 @@ assert.match(block, /data-testid="today-in-your-chart"/);
 assert.match(block, /skyParts\.heading/);
 assert.match(block, /data-testid="today-sky-completes-caption"/);
 assert.match(block, /skyParts\.caption/);
-assert.match(block, /skyParts\.line/);
+assert.match(
+  block,
+  /data-testid="today-sky-completes-line"[\s\S]*\{skyParts\.lead\}[\s\S]*<strong className="font-semibold">\{skyParts\.emphasis\}<\/strong>[\s\S]*\{skyParts\.trail\}/
+);
+assert.doesNotMatch(block, /skyParts\.line/);
+assert.match(
+  block,
+  /<strong className="font-semibold">\{skyParts\.emphasis\}<\/strong>\s*\{skyParts\.trail\}/
+);
 assert.match(block, /skyParts\.windowLine/);
 assert.match(block, /skyParts\.lastDay/);
 assert.match(block, /data-testid="today-sky-completes-open"/);
