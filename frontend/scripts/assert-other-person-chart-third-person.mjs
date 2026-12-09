@@ -22,7 +22,9 @@ const DATA = {
       "chart.literacy.legend.body.other": "The legend under {name}’s Bodygraph splits how each activation shows up. Darker chips are Conscious — what the mind notices and can talk about (Personality). Warmer chips are Somatic — what the body knows before words (Design). A ringed or dual mark means Integrated: both stories light the same place. You don’t need to memorize jargon; just match the colors to the legend.",
       "chart.literacy.typeStrategy.body.other": "These three are {name}’s operating loop. Type is the kind of energy engine {name} runs (how they move through a day). Strategy is the low-friction way life tends to invite {name} — following it usually means less push-and-resist. Authority is the body’s yes for {name}: the quiet signal that a choice is right for {name}, before the mind stacks pros and cons. Snapshot puts all three in one place.",
       "chart.literacy.centersWatch.body.other": "Open centers are where other people and places can pull {name}’s baseline off-center first. Snapshot lists the ones that matter most for {name} so the pull can be noticed early instead of fighting symptoms later. Treat them as early-warning dials, not flaws.",
-      "chart.literacy.deepDive.body.other": "When the summary isn’t enough, Deep dive opens the same map in finer grain: Core, Centers, Channels, and Planets. Same language as above — just the exact gates and lines under {name}’s Snapshot. Open it when you’re curious; skip it when you only need the headline."
+      "chart.literacy.incarnationCross.body.other": "Incarnation Cross is the life theme of the Personality Sun, Personality Earth, Design Sun, and Design Earth of {name}. Snapshot shows the Cross name, the angle (Right Angle, Juxtaposition, or Left Angle), and those four gates. Open it there for the short reading. The longer reading is in Deep dive, under Core.",
+      "chart.literacy.variables.body.other": "Digestion, Perspective, Motivation, and Environment are the four Variables. Digestion is how {name} takes the day in. Perspective is how {name} sees. Motivation is what moves {name}. Environment is the kind of place that suits {name}. Snapshot lists them under Incarnation Cross. If birth time is unknown, a Variable can be marked approximate.",
+      "chart.literacy.deepDive.body.other": "When the summary isn’t enough, Deep dive opens the same map in finer grain: Core, Centers, Channels, and Planets. Core includes Incarnation Cross. For most Crosses, that reading is the quarter of the Cross, then the four gates. Same language as above, just the exact gates and lines under {name}’s Snapshot. Open it when you’re curious; skip it when you only need the headline."
     },
     "nl": {
       "page.chart.h1.other": "Chart — de energiekaart van {name}",
@@ -32,7 +34,9 @@ const DATA = {
       "chart.literacy.legend.body.other": "De legenda onder de Bodygraph van {name} splitst hoe elke activatie verschijnt. Donkerder chips zijn Conscious — wat de geest opmerkt en kan benoemen (Personality). Warmere chips zijn Somatic — wat het lichaam weet vóór woorden (Design). Een omringd of dubbel merkteken betekent Integrated: beide verhalen verlichten dezelfde plek. Je hoeft geen jargon te stampen; match gewoon de kleuren met de legenda.",
       "chart.literacy.typeStrategy.body.other": "Deze drie zijn de operationele lus van {name}. Type is het soort energiomotor dat {name} draait (hoe {name} door een dag beweegt). Strategy is de lage-wrijvingmanier waarop het leven {name} meestal uitnodigt — die volgen betekent meestal minder duwen en weerstand. Authority is het ja van het lichaam van {name}: het stille signaal dat een keuze klopt voor {name}, voordat de geest voor- en nadelen stapelt. Snapshot zet alle drie op één plek.",
       "chart.literacy.centersWatch.body.other": "Open centra zijn waar andere mensen en plekken de baseline van {name} het eerst uit het midden kunnen trekken. Snapshot somt de belangrijkste voor {name} op, zodat de trek vroeg zichtbaar is in plaats van later tegen symptomen te vechten. Behandel ze als vroegtijdige waarschuwingsmeters, niet als gebreken.",
-      "chart.literacy.deepDive.body.other": "Als de samenvatting niet volstaat, opent Deep dive dezelfde kaart fijner: Core, Centers, Channels en Planets. Dezelfde taal als hierboven — alleen de exacte gates en lines onder de Snapshot van {name}. Open het als je nieuwsgierig bent; sla het over als je alleen de kop nodig hebt."
+      "chart.literacy.incarnationCross.body.other": "Incarnation Cross is het levensthema van de Personality Sun, Personality Earth, Design Sun en Design Earth van {name}. Snapshot toont de naam van de Cross, de angle (Right Angle, Juxtaposition of Left Angle) en die vier gates. Open het daar voor de korte uitleg. De langere uitleg staat in Deep dive, onder Core.",
+      "chart.literacy.variables.body.other": "Digestion, Perspective, Motivation en Environment zijn de vier Variables. Digestion is hoe {name} de dag opneemt. Perspective is hoe {name} kijkt. Motivation is wat {name} beweegt. Environment is het soort plek dat bij {name} past. Snapshot somt ze op onder Incarnation Cross. Als de geboortetijd onbekend is, kan een Variable als approximate gemarkeerd zijn.",
+      "chart.literacy.deepDive.body.other": "Als de samenvatting niet volstaat, opent Deep dive dezelfde kaart fijner: Core, Centers, Channels en Planets. Core bevat Incarnation Cross. Voor de meeste Crosses is die uitleg het quarter van de Cross, en daarna de vier gates. Dezelfde taal als hierboven, alleen de exacte gates en lines onder de Snapshot van {name}. Open het als je nieuwsgierig bent; sla het over als je alleen de kop nodig hebt."
     }
   },
   "OPENINGS": {
@@ -68,7 +72,9 @@ const DATA = {
       "chart.literacy.legend.body": "The legend under your Bodygraph splits how each activation shows up. Darker chips are Conscious — what your mind notices and can talk about (Personality). Warmer chips are Somatic — what your body knows before words (Design). A ringed or dual mark means Integrated: both stories light the same place. You don’t need to memorize jargon; just match the colors to the legend.",
       "chart.literacy.typeStrategy.body": "These three are your operating loop. Type is the kind of energy engine you run (how you move through a day). Strategy is the low-friction way life tends to invite you — following it usually means less push-and-resist. Authority is your body’s yes: the quiet signal that a choice is right for you, before the mind stacks pros and cons. Snapshot puts all three in one place.",
       "chart.literacy.centersWatch.body": "Open centers are where other people and places can pull your baseline off-center first. Snapshot lists the ones that matter most for you so you can notice the pull early instead of fighting symptoms later. Treat them as early-warning dials, not flaws.",
-      "chart.literacy.deepDive.body": "When the summary isn’t enough, Deep dive opens the same map in finer grain: Core, Centers, Channels, and Planets. Same language as above — just the exact gates and lines under your Snapshot. Open it when you’re curious; skip it when you only need the headline.",
+      "chart.literacy.incarnationCross.body": "Incarnation Cross is the life theme of your Personality Sun, Personality Earth, Design Sun, and Design Earth. Snapshot shows the Cross name, the angle (Right Angle, Juxtaposition, or Left Angle), and those four gates. Open it there for the short reading. The longer reading is in Deep dive, under Core.",
+      "chart.literacy.variables.body": "Digestion, Perspective, Motivation, and Environment are the four Variables. Digestion is how you take the day in. Perspective is how you see. Motivation is what moves you. Environment is the kind of place that suits you. Snapshot lists them under Incarnation Cross. If birth time is unknown, a Variable can be marked approximate.",
+      "chart.literacy.deepDive.body": "When the summary isn’t enough, Deep dive opens the same map in finer grain: Core, Centers, Channels, and Planets. Core includes Incarnation Cross. For most Crosses, that reading is the quarter of the Cross, then the four gates. Same language as above, just the exact gates and lines under your Snapshot. Open it when you’re curious; skip it when you only need the headline.",
       "chart.deepDive.otherPersonNote": "You’re reading {name}’s chart. Where these notes say “you”, they mean {name}."
     },
     "nl": {
@@ -79,7 +85,9 @@ const DATA = {
       "chart.literacy.legend.body": "De legenda onder je Bodygraph splitst hoe elke activatie verschijnt. Donkerder chips zijn Conscious — wat je geest opmerkt en kan benoemen (Personality). Warmere chips zijn Somatic — wat je lichaam weet vóór woorden (Design). Een omringd of dubbel merkteken betekent Integrated: beide verhalen verlichten dezelfde plek. Je hoeft geen jargon te stampen; match gewoon de kleuren met de legenda.",
       "chart.literacy.typeStrategy.body": "Deze drie zijn je operationele lus. Type is het soort energiomotor dat je draait (hoe je door een dag beweegt). Strategy is de lage-wrijvingmanier waarop het leven je meestal uitnodigt — die volgen betekent meestal minder duwen en weerstand. Authority is het ja van je lichaam: het stille signaal dat een keuze klopt voor jou, voordat de geest voor- en nadelen stapelt. Snapshot zet alle drie op één plek.",
       "chart.literacy.centersWatch.body": "Open centra zijn waar andere mensen en plekken je baseline het eerst uit het midden kunnen trekken. Snapshot somt de belangrijkste voor jou op, zodat je de trek vroeg merkt in plaats van later tegen symptomen te vechten. Behandel ze als vroegtijdige waarschuwingsmeters, niet als gebreken.",
-      "chart.literacy.deepDive.body": "Als de samenvatting niet volstaat, opent Deep dive dezelfde kaart fijner: Core, Centers, Channels en Planets. Dezelfde taal als hierboven — alleen de exacte gates en lines onder je Snapshot. Open het als je nieuwsgierig bent; sla het over als je alleen de kop nodig hebt.",
+      "chart.literacy.incarnationCross.body": "Incarnation Cross is het levensthema van je Personality Sun, Personality Earth, Design Sun en Design Earth. Snapshot toont de naam van de Cross, de angle (Right Angle, Juxtaposition of Left Angle) en die vier gates. Open het daar voor de korte uitleg. De langere uitleg staat in Deep dive, onder Core.",
+      "chart.literacy.variables.body": "Digestion, Perspective, Motivation en Environment zijn de vier Variables. Digestion is hoe je de dag opneemt. Perspective is hoe je kijkt. Motivation is wat je beweegt. Environment is het soort plek dat bij je past. Snapshot somt ze op onder Incarnation Cross. Als de geboortetijd onbekend is, kan een Variable als approximate gemarkeerd zijn.",
+      "chart.literacy.deepDive.body": "Als de samenvatting niet volstaat, opent Deep dive dezelfde kaart fijner: Core, Centers, Channels en Planets. Core bevat Incarnation Cross. Voor de meeste Crosses is die uitleg het quarter van de Cross, en daarna de vier gates. Dezelfde taal als hierboven, alleen de exacte gates en lines onder je Snapshot. Open het als je nieuwsgierig bent; sla het over als je alleen de kop nodig hebt.",
       "chart.deepDive.otherPersonNote": "Je leest de chart van {name}. Waar hier “je” staat, wordt {name} bedoeld."
     }
   }
@@ -146,6 +154,8 @@ for (const key of [
   "chart.literacy.legend.body.other",
   "chart.literacy.typeStrategy.body.other",
   "chart.literacy.centersWatch.body.other",
+  "chart.literacy.incarnationCross.body.other",
+  "chart.literacy.variables.body.other",
   "chart.literacy.deepDive.body.other",
 ]) {
   assert.ok(coach.includes(`"${key}"`), `coach lists ${key}`);
@@ -224,8 +234,8 @@ assert.doesNotMatch(dd, /AUTHORITY_COPY\[authority\]/);
 
 assert.equal(
   sha(read("src/lib/hdCopy.ts")),
-  "1847e2fa09fba1cb93667ff34dbaed6cc7ace272da009dd2124509f6d5ead605",
-  "self EN hdCopy bundle untouched",
+  "b3b8a5ab7c90696cfb9e15e7368da5b8259693434362b3dfc353bde36af219bb",
+  "hdCopy re-pinned: Chart How to read only, essay bundle unchanged",
 );
 assert.equal(
   sha(read("src/lib/essays/hdCopy.nl.ts")),

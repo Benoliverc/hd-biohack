@@ -43,8 +43,8 @@ assert.equal(
 // Other-person Chart How to read switches on personName. This is the only lifted pin.
 assert.equal(
   sha(read("src/components/LiteracyCoach.tsx")),
-  "aae23dfe06a0a7da5eb40ba780928fbeea828972b1b6f00b51c63457b1d23fe1",
-  "LiteracyCoach pin lifted: Today variant has no in-page chip",
+  "600be98fe4977bb810b8cfd835f953215d588bd37f34d5619091e2d29aa4f740",
+  "LiteracyCoach pin lifted: Chart How to read other-person bodies for Incarnation Cross and Variables",
 );
 
 // BodyGraph: f0d542d bytes plus ONLY the optional non-compact slot.

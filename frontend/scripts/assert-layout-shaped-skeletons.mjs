@@ -206,10 +206,11 @@ assert.doesNotMatch(
 // were updated on main (ccdb757). biohack/page.tsx and globals.css are
 // re-pinned to the disclosure-pattern bytes on the merged tree.
 // en/nl pins moved again for chart.firstRun.writing only.
+// Chart How to read re-pins en/nl for Incarnation Cross, Variables, and the Deep dive body.
 // biohack/page.tsx re-pinned for protocols stack snappiness. ---
 const FROZEN = {
-  "src/lib/i18n/messages/en.ts": "66c3d145e066a23d33d9d2214750cfd7abd4e3161b70af56414ac79e54257baa",
-  "src/lib/i18n/messages/nl.ts": "b0011db84e0489f0f5ea0a74ead28f47c889b95e0a581ba9b29e4f1d36ba6336",
+  "src/lib/i18n/messages/en.ts": "b68cbf28a55c4344fdfea48988c19411e1a8076509903dd48a654faff3db35f1",
+  "src/lib/i18n/messages/nl.ts": "23789d109ddba02d6451fd233c72594dfd1f141571ef85e64ad2af60d9d9c92d",
   "src/lib/i18n/messages/todaySoul.en.ts": "29be88ce722b51da317f31d487b85eaae3444cbd1757bad17d3b1aeaa6424eb7",
   "src/lib/i18n/messages/todaySoul.nl.ts": "3f8629b9612c331f6677999c046b99ce8fba92ced269f4ac62863a92dce66eab",
   "src/app/page.tsx": "450d61cdb9eed668db056262396d0e22a142ccb503bd35e455e8738a80ff1b58",

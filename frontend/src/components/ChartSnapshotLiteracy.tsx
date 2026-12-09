@@ -48,7 +48,9 @@ export function ChartSnapshotLiteracy({
     <>
       {cross ? (
         <ChartDisclosure
+          id="snapshot-incarnation-cross"
           testId="snapshot-incarnation-cross"
+          openOnHash
           value={
             <span className="min-w-0 break-words">
               {cross.name} · {cross.shorthand}
@@ -71,7 +73,9 @@ export function ChartSnapshotLiteracy({
       ) : null}
       {digestion ? (
         <VariableRow
+          id="snapshot-digestion"
           testId="snapshot-digestion"
+          openOnHash
           label={DIGESTION_LABEL}
           locale={locale}
           value={snapshotVariableValue(digestion, locale, timeUnknown)}
@@ -104,14 +108,18 @@ export function ChartSnapshotLiteracy({
 }
 
 function VariableRow({
+  id,
   testId,
+  openOnHash = false,
   label,
   locale,
   value,
   timeUnknown,
   copy,
 }: {
+  id?: string;
   testId: string;
+  openOnHash?: boolean;
   label: "Digestion" | "Perspective" | "Motivation";
   locale: Locale;
   value: string;
@@ -119,7 +127,7 @@ function VariableRow({
   copy: string;
 }) {
   return (
-    <ChartDisclosure testId={testId} value={value} label={label}>
+    <ChartDisclosure id={id} testId={testId} openOnHash={openOnHash} value={value} label={label}>
       {timeUnknown ? (
         <p className="mb-2 type-body text-fg-secondary" data-testid={`${testId}-approx-caveat`}>
           {snapshotVariableCaveat(label, locale)}
