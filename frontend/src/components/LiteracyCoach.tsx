@@ -52,6 +52,10 @@ function chartOtherBodyKey(bodyKey: MessageKey): MessageKey {
       return "chart.literacy.typeStrategy.body.other";
     case "chart.literacy.centersWatch.body":
       return "chart.literacy.centersWatch.body.other";
+    case "chart.literacy.incarnationCross.body":
+      return "chart.literacy.incarnationCross.body.other";
+    case "chart.literacy.variables.body":
+      return "chart.literacy.variables.body.other";
     case "chart.literacy.deepDive.body":
       return "chart.literacy.deepDive.body.other";
     default:

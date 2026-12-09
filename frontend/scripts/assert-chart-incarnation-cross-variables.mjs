@@ -751,6 +751,8 @@ assert.doesNotMatch(deepDiveSrc, /incarnationCrossLiteracy/);
 assert.doesNotMatch(deepDiveSrc, /<p[^>]*data-testid="deep-dive-incarnation-cross-gates"/);
 assert.doesNotMatch(deepDiveSrc, /<p[^>]*data-testid="deep-dive-incarnation-cross-copy"/);
 const snapshotLiteracy = read("src/components/ChartSnapshotLiteracy.tsx");
+assert.match(snapshotLiteracy, /id="snapshot-incarnation-cross"/);
+assert.match(snapshotLiteracy, /id="snapshot-digestion"/);
 assert.match(snapshotLiteracy, /incarnationCrossLiteracy\(cross\.angle, locale, name\)/);
 assert.doesNotMatch(snapshotLiteracy, /incarnationCrossDeepDiveParagraphs/);
 assert.match(

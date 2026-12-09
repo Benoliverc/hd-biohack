@@ -492,6 +492,20 @@ export const CHART_LITERACY_I18N: LiteracyStepI18n[] = [
     targetId: "snapshot-centers",
   },
   {
+    id: "incarnation-cross",
+    titleKey: "chart.literacy.incarnationCross.title",
+    bodyKey: "chart.literacy.incarnationCross.body",
+    jumpKey: "chart.literacy.incarnationCross.jump",
+    targetId: "snapshot-incarnation-cross",
+  },
+  {
+    id: "variables",
+    titleKey: "chart.literacy.variables.title",
+    bodyKey: "chart.literacy.variables.body",
+    jumpKey: "chart.literacy.variables.jump",
+    targetId: "snapshot-digestion",
+  },
+  {
     id: "deep-dive",
     titleKey: "chart.literacy.deepDive.title",
     bodyKey: "chart.literacy.deepDive.body",

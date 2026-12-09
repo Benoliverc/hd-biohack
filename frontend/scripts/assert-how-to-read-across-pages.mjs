@@ -156,6 +156,8 @@ const chartOtherKeys = [
   "chart.literacy.legend.body.other",
   "chart.literacy.typeStrategy.body.other",
   "chart.literacy.centersWatch.body.other",
+  "chart.literacy.incarnationCross.body.other",
+  "chart.literacy.variables.body.other",
   "chart.literacy.deepDive.body.other",
 ];
 for (const key of chartOtherKeys) {
@@ -174,7 +176,7 @@ assert.doesNotMatch(coach, /today\.literacy\.[A-Za-z.]+\.other/);
 assert.doesNotMatch(coach, /protocols\.literacy\.[A-Za-z.]+\.other/);
 
 const chartSteps = stepBlocks(bankRegion(hdCopy, "export const CHART_LITERACY_I18N", "export const SOUL_LITERACY_I18N"));
-assert.equal(chartSteps.length, 6, "six Chart steps");
+assert.equal(chartSteps.length, 8, "eight Chart steps");
 assert.deepEqual(
   chartSteps.map((s) => catalogValue(en, s.titleKey)),
   [
@@ -183,10 +185,32 @@ assert.deepEqual(
     "The legend",
     "Type → Strategy → Authority",
     "Open centers",
+    "Incarnation Cross",
+    "Variables",
     "Deep dive",
   ],
 );
+assert.deepEqual(
+  chartSteps.map((s) => s.targetId),
+  [
+    "bodygraph",
+    "bodygraph",
+    "bodygraph-legend",
+    "snapshot",
+    "snapshot-centers",
+    "snapshot-incarnation-cross",
+    "snapshot-digestion",
+    "deep-dive",
+  ],
+);
 assert.equal(catalogValue(en, "chart.literacy.legend.jump"), "Legend");
+assert.equal(catalogValue(en, "chart.literacy.incarnationCross.jump"), "Snapshot");
+assert.equal(catalogValue(en, "chart.literacy.variables.jump"), "Snapshot");
+assert.match(
+  chartSteps.find((s) => s.id === "deep-dive").block,
+  /deepDiveTab:\s*"core"/,
+  "Deep dive still jumps to the Core tab",
+);
 
 const soulSteps = stepBlocks(bankRegion(hdCopy, "export const SOUL_LITERACY_I18N", "export const PROTOCOLS_LITERACY_I18N"));
 assert.equal(soulSteps.length, 6, "six Soul steps");
