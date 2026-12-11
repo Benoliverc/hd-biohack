@@ -973,6 +973,7 @@ export const messages = {
   'today.usualEase': '{name}: verzacht vandaag als het past.',
   'today.usualTimeShift': '{name}: usual is {from}; vandaag past {to} ook.',
   'protocols.usualStillApplies': 'Je Usual geldt nog.',
+  'protocols.usualTimeDiffers': 'Usual moment: {when}. Vandaag gebruikt het plan het in de {slot}.',
 
   'chart.v9.eyebrowNamed': 'Chart van {name}',
   'chart.v9.eyebrowYours': 'Je Chart',

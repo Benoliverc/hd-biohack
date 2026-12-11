@@ -1166,6 +1166,7 @@ def _build_actionable_plans(
     indication: dict[str, Any] | None = None,
     *,
     day_key: str = "1970-01-01",
+    lead_owned: set[str] | None = None,
 ) -> tuple[dict, dict, dict]:
     """Sky-led daily plan: indication hero + 3 timed supports + demoted baseline kit."""
     hd_type = natal.get("type") or ""
@@ -1200,10 +1201,13 @@ def _build_actionable_plans(
     if today_kit and today_kit.get("kit_supplement_id"):
         avoid_from_today.add(str(today_kit["kit_supplement_id"]))
 
+    # Timed leads can ignore a usual item on a day its weekday set is off.
+    # Baseline kit and the rest of the plan still see the full owned set.
+    pick_owned = owned if lead_owned is None else lead_owned
     morning, midday, evening = _pick_timed_supports(
         natal,
         overlay,
-        owned,
+        pick_owned,
         focus_centers,
         morning_stack,
         midday_stack,
@@ -1391,11 +1395,20 @@ def build_protocol(
     transit: dict[str, Any] | None = None,
     yesterday_lead_fingerprint: str | None = None,
     tz_name: str | None = None,
+    skip_timed_lead_names: set[str] | list[str] | None = None,
 ) -> dict[str, Any]:
     from ..checkin import derive_today_indication
     from .sky_rotation import apply_sky_rotation, lead_fingerprint
 
     owned = {n.lower() for n in (inventory_names or [])}
+    skip_timed = {
+        str(n).strip().lower()
+        for n in (skip_timed_lead_names or ())
+        if str(n).strip()
+    }
+    # Owned names in this set are skipped only when picking morning, midday,
+    # and evening leads. Shelf ownership for baseline kit and kit facts stays.
+    lead_owned = {n for n in owned if n.strip() not in skip_timed}
     undefined = set(natal.get("undefined_centers", []))
     newly = set(overlay.get("newly_defined_centers", []))
 
@@ -1473,6 +1486,7 @@ def build_protocol(
         adjusts,
         indication=indication,
         day_key=day_key,
+        lead_owned=lead_owned,
     )
     kit_fact = pick_kit_fact(inventory_names or [], day_key=day_key)
     kit_fact_cta = None if kit_fact or owned else empty_kit_fact_cta()

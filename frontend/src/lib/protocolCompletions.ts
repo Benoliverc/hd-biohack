@@ -244,13 +244,55 @@ export function mergeServerCompletions(
   return next;
 }
 
+/** Timed lead ids. A tick on these belongs to the shown label, not the slot alone. */
+export const TIMED_LEAD_SLOT_IDS = ["morning", "midday", "evening"] as const;
+
+export function isTimedLeadSlotId(id: string): boolean {
+  return id === "morning" || id === "midday" || id === "evening";
+}
+
+/** A timed lead is done only when the stored tick is done and its label is the label now shown. */
+export function timedLeadCountsAsDone(
+  stored: CompletionItem | undefined,
+  shownLabel: string,
+): boolean {
+  return Boolean(stored?.done && stored.label === shownLabel);
+}
+
+export function clearStaleTimedLeads(
+  map: DayCompletions,
+  shown: Array<{ id: string; label: string }>,
+): { next: DayCompletions; cleared: Array<{ id: string; item: CompletionItem }> } {
+  const cleared: Array<{ id: string; item: CompletionItem }> = [];
+  let next = map;
+  for (const row of shown) {
+    if (!isTimedLeadSlotId(row.id)) continue;
+    const stored = next[row.id];
+    if (!stored?.done) continue;
+    if (stored.label === row.label) continue;
+    const item: CompletionItem = {
+      done: false,
+      label: stored.label,
+      kind: stored.kind,
+    };
+    if (next === map) next = { ...map };
+    next[row.id] = item;
+    cleared.push({ id: row.id, item });
+  }
+  return { next, cleared };
+}
+
 export function toggleCompletion(
   map: DayCompletions,
   id: string,
   meta: { label: string; kind: CompletionKind }
 ): DayCompletions {
   const prev = map[id];
-  const nextDone = !(prev?.done);
+  // Timed leads ignore a done flag whose label is not the label now shown.
+  const currentlyDone = isTimedLeadSlotId(id)
+    ? timedLeadCountsAsDone(prev, meta.label || "")
+    : Boolean(prev?.done);
+  const nextDone = !currentlyDone;
   const next: CompletionItem = {
     done: nextDone,
     label: meta.label || prev?.label || id,
@@ -281,6 +323,24 @@ export function doneMapFromCompletions(map: DayCompletions): Record<string, bool
   const out: Record<string, boolean> = {};
   for (const [id, item] of Object.entries(map)) {
     if (item.done) out[id] = true;
+  }
+  return out;
+}
+
+/**
+ * Done map for Protocols. Baseline kit ids and kit pick ids stay on the stored
+ * done flag. Morning, midday, and evening count only when the stored label
+ * equals the label now shown.
+ */
+export function doneMapForProtocolRows(
+  map: DayCompletions,
+  timedRows: Array<{ id: string; label: string }>,
+): Record<string, boolean> {
+  const out = doneMapFromCompletions(map);
+  for (const row of timedRows) {
+    if (!isTimedLeadSlotId(row.id)) continue;
+    if (timedLeadCountsAsDone(map[row.id], row.label)) out[row.id] = true;
+    else delete out[row.id];
   }
   return out;
 }

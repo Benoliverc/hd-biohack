@@ -207,14 +207,15 @@ assert.doesNotMatch(
 // re-pinned to the disclosure-pattern bytes on the merged tree.
 // en/nl pins moved again for chart.firstRun.writing only.
 // Chart How to read re-pins en/nl for Incarnation Cross, Variables, and the Deep dive body.
-// biohack/page.tsx re-pinned for protocols stack snappiness. ---
+// biohack/page.tsx re-pinned for protocols stack snappiness.
+// Protocols PR 1 re-pins biohack/page.tsx plus en/nl for the Shelf usual-time caption. ---
 const FROZEN = {
-  "src/lib/i18n/messages/en.ts": "b68cbf28a55c4344fdfea48988c19411e1a8076509903dd48a654faff3db35f1",
-  "src/lib/i18n/messages/nl.ts": "23789d109ddba02d6451fd233c72594dfd1f141571ef85e64ad2af60d9d9c92d",
+  "src/lib/i18n/messages/en.ts": "2ac82ebad8f48cb8c68d3cd8f2586712faf5212885a41dd7c4da50d804374cc7",
+  "src/lib/i18n/messages/nl.ts": "832b00f43d21804c3c4a139a7d2a4fdd8920906f1f9f8df4a5e0428fa1bfedfb",
   "src/lib/i18n/messages/todaySoul.en.ts": "29be88ce722b51da317f31d487b85eaae3444cbd1757bad17d3b1aeaa6424eb7",
   "src/lib/i18n/messages/todaySoul.nl.ts": "3f8629b9612c331f6677999c046b99ce8fba92ced269f4ac62863a92dce66eab",
   "src/app/page.tsx": "450d61cdb9eed668db056262396d0e22a142ccb503bd35e455e8738a80ff1b58",
-  "src/app/biohack/page.tsx": "b8ddbfa79afbbfa2ad1e6d9057b90cc71226d720fce7783a5353168a58cc7551",
+  "src/app/biohack/page.tsx": "2373df383c969af437292822fd07377fe686a2571f3619530c3d14f05a25afed",
   "src/app/globals.css": "f1a26d08d0fe9969d89a482b983b24e28e5c20fb6f377fc5c6534d9e59b101a5",
   "src/app/login/page.tsx": "854d24bc9e2161de26bbc7b667166c46034f3c9fd41e5b2adab2273ba16c0576",
   "src/app/layout.tsx": "62913d0a4dded828b641d0fcf5d03bb0b269051cf5d5035ab0b2e045d5df9274",

@@ -32,11 +32,13 @@ import {
   type WeekCompletedRow,
   isTodayMoveDone,
   dayKeyInZone,
-  doneMapFromCompletions,
+  clearStaleTimedLeads,
+  doneMapForProtocolRows,
   formatWeekDayLabel,
   loadDayCompletions,
   loadWeekCompleted,
   mergeServerCompletions,
+  timedLeadCountsAsDone,
   resolveProtocolsTz,
   saveDayCompletions,
   setCompletionNote,
@@ -311,6 +313,24 @@ function dropShelfItemFromIndication(
   if (!ind?.kit_item || ind.kit_placeholder) return ind;
   if (!namesShelfItem(ind.kit_item.name, name)) return ind;
   return { ...ind, kit_item: null, kit_placeholder: true };
+}
+
+function planSlotForShelfName(
+  daily: Record<string, unknown> | null,
+  name: string,
+): "morning" | "midday" | "evening" | null {
+  if (!daily || !name.trim()) return null;
+  for (const slot of ["morning", "midday", "evening"] as const) {
+    const row = ((daily[slot] as PlanItem[]) || [])[0];
+    if (row && namesShelfItem(row.item, name)) return slot;
+  }
+  return null;
+}
+
+function usualWhenLabelKey(slot: "morning" | "midday" | "evening"): MessageKey {
+  if (slot === "morning") return "usual.when.morning";
+  if (slot === "midday") return "usual.when.midday";
+  return "usual.when.evening";
 }
 
 function snapTimedLeads(proto: Record<string, unknown> | null): TimedLeadSnap[] {
@@ -1042,27 +1062,44 @@ export default function BiohackPage() {
     return checkItems.length > 0 && checkItems.every((it) => !it.inInventory);
   }, [checkItems]);
 
-  const doneMap = useMemo(() => doneMapFromCompletions(completions), [completions]);
+  const doneMap = useMemo(
+    () => doneMapForProtocolRows(completions, checkItems),
+    [completions, checkItems],
+  );
   const doneCount = checkItems.filter((it) => doneMap[it.id]).length;
   const moveComplete = checkItems.length > 0 && doneCount === checkItems.length;
   const baselineTickable = baselineCheckItems.filter((it) => !it.covered);
   const baselineDoneCount = baselineTickable.filter((it) => doneMap[it.id]).length;
+
+  // A timed lead's tick belongs to the label now shown. When that label changes,
+  // write the stale completion done=false with its old label, locally and via
+  // the existing completion sync, so This week and other devices drop it.
+  useEffect(() => {
+    if (!user || !youChart || checkItems.length === 0) return;
+    const { next, cleared } = clearStaleTimedLeads(completions, checkItems);
+    if (cleared.length === 0) return;
+    saveDayCompletions(user.id, youChart.id, dayKey, next);
+    setCompletions(next);
+    for (const row of cleared) {
+      syncCompletionToServer(row.id, row.item);
+    }
+    queueMicrotask(() => refreshWeek());
+  }, [user, youChart, dayKey, checkItems, completions, syncCompletionToServer, refreshWeek]);
 
   const onToggleItem = useCallback(
     (it: CheckItem) => {
       if (!user || !youChart) return;
       setCompletions((prev) => {
         const wasComplete =
-          checkItems.length > 0 && checkItems.every((c) => Boolean(prev[c.id]?.done));
+          checkItems.length > 0 &&
+          checkItems.every((c) => timedLeadCountsAsDone(prev[c.id], c.label));
         const next = toggleCompletion(prev, it.id, { label: it.label, kind: it.kind });
         saveDayCompletions(user.id, youChart.id, dayKey, next);
         const item = next[it.id];
         if (item) syncCompletionToServer(it.id, item);
         const nowComplete =
           checkItems.length > 0 &&
-          checkItems.every((c) =>
-            c.id === it.id ? !Boolean(prev[c.id]?.done) : Boolean(next[c.id]?.done)
-          );
+          checkItems.every((c) => timedLeadCountsAsDone(next[c.id], c.label));
         if (!wasComplete && nowComplete && it.kind === "move") {
           if (flashTimer.current) clearTimeout(flashTimer.current);
           setCompleteFlash(true);
@@ -1311,6 +1348,7 @@ export default function BiohackPage() {
                   removeInv={removeInv}
                   patchUsual={patchUsual}
                   addInputRef={shelfAddInputRef}
+                  planSlotFor={(name) => planSlotForShelfName(daily, name)}
                 />
               ) : shelfView === "week" ? (
                 <ShelfWeekView inventory={inventory} />
@@ -1787,6 +1825,7 @@ function InventoryPanel({
   removeInv,
   patchUsual,
   addInputRef,
+  planSlotFor,
 }: {
   inventory: InvItem[];
   inventoryLoading: boolean;
@@ -1810,6 +1849,7 @@ function InventoryPanel({
     },
   ) => Promise<void>;
   addInputRef: Ref<HTMLInputElement>;
+  planSlotFor: (name: string) => "morning" | "midday" | "evening" | null;
 }) {
   const { t } = useI18n();
   return (
@@ -1873,6 +1913,14 @@ function InventoryPanel({
               {inventory.map((it) => {
                 const usual = Boolean(it.is_usual);
                 const busy = patchingUsualId === it.id || removingId === it.id || adding;
+                const planSlot = usual ? planSlotFor(it.name) : null;
+                const usualWhen =
+                  it.usual_when === "morning" ||
+                  it.usual_when === "midday" ||
+                  it.usual_when === "evening"
+                    ? it.usual_when
+                    : null;
+                const showPlanNote = Boolean(usual && usualWhen && planSlot && planSlot !== usualWhen);
                 return (
                   <li
                     key={it.id}
@@ -1993,6 +2041,17 @@ function InventoryPanel({
                           {t("usual.days.hint")}
                         </p>
                       </div>
+                    ) : null}
+                    {showPlanNote && usualWhen && planSlot ? (
+                      <p
+                        className="mt-2 type-caption text-fg-muted"
+                        data-testid={`shelf-usual-plan-note-${it.id}`}
+                      >
+                        {t("protocols.usualTimeDiffers", {
+                          when: t(usualWhenLabelKey(usualWhen)),
+                          slot: t(usualWhenLabelKey(planSlot)).toLocaleLowerCase(),
+                        })}
+                      </p>
                     ) : null}
                   </li>
                 );

@@ -12,6 +12,7 @@ from ..biohack.usual_days import (
     USUAL_DAYS_NOT_USUAL,
     UsualDaysError,
     normalize_usual_days,
+    timed_lead_excluded_names,
     usual_days_out,
     usual_kit_facts,
 )
@@ -1306,6 +1307,10 @@ def add_inventory(
     if inactive:
         inactive.active = True
         inactive.name = name
+        # A re-add is a new Shelf row for cadence. Old Usual chips do not return.
+        inactive.is_usual = False
+        inactive.usual_when = None
+        inactive.usual_days = None
         if body.notes:
             inactive.notes = body.notes
         db.commit()
@@ -1539,6 +1544,7 @@ def protocol(
             transit=prev_transit,
             yesterday_lead_fingerprint=None,
             tz_name=tz_name,
+            skip_timed_lead_names=timed_lead_excluded_names(inv_rows, day - timedelta(days=1)),
         )
         y_fp = yest_proto.get("lead_fingerprint") or yest_proto.get("natural_lead_fingerprint")
     proto = build_protocol(
@@ -1549,6 +1555,7 @@ def protocol(
         transit=transit,
         yesterday_lead_fingerprint=y_fp,
         tz_name=tz_name,
+        skip_timed_lead_names=timed_lead_excluded_names(inv_rows, day),
     )
     proto = maybe_synthesize(proto)
 

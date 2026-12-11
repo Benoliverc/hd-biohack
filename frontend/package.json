@@ -101,7 +101,8 @@
     "assert:today-move-vs-yesterday": "npx tsx scripts/assert-today-move-vs-yesterday.mjs",
     "assert:first-chart-drawing-opening": "npx tsx scripts/assert-first-chart-drawing-opening.mjs",
     "assert:always-on-vs-sky-channels": "npx tsx scripts/assert-always-on-vs-sky-channels.mjs",
-    "assert:shelf-weekday-schedule": "npx tsx scripts/assert-shelf-weekday-schedule.mjs"
+    "assert:shelf-weekday-schedule": "npx tsx scripts/assert-shelf-weekday-schedule.mjs",
+    "assert:protocols-tick-follows-item": "npx tsx scripts/assert-protocols-tick-follows-item.mjs"
   },
   "dependencies": {
     "html-to-image": "^1.11.13",

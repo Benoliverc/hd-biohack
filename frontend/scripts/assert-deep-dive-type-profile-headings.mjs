@@ -112,6 +112,7 @@ assert.match(page,/<SnapshotProfileBody\s+profile=\{profileStr\}/);
 // Scope change 27 Nov 2026 10:06 PM Bangkok: de/es/fr catalogs stay at main 87bd4665.
 // First-chart drawing re-pins en/nl for the one key chart.firstRun.writing.
 // Chart How to read re-pins hdCopy, en, and nl. Essay bundles in the frozen list stay put.
+// Protocols PR 1 re-pins en/nl for the Shelf usual-time caption only. de/es/fr stay.
 const frozen = {
   "src/lib/hdCopy.ts": "b3b8a5ab7c90696cfb9e15e7368da5b8259693434362b3dfc353bde36af219bb",
   "src/lib/essays/hdCopy.es.ts": "895abfa6bb5270c546b8a96778e80eebb60c9215b8961a9a40eebfd3709451b6",
@@ -123,11 +124,11 @@ const frozen = {
   "src/components/BodyGraph.tsx": "8f9380005b90a2b6e34190650a599c248d79e84e13c99e15ea9086d5b3dd2da8",
   "src/lib/essays/snapshotOtherPersonCopy.ts": "7624982a217142d25df8329f3a11751848a0e491621ae0ea33dcad0590db2cc4",
   "src/lib/essays/resolveHdCopy.ts": "4570dee7e789fc7d0b26435eee19b95ae9985153e7cda64e9e3d5d3a53adac05",
-  "src/lib/i18n/messages/en.ts": "b68cbf28a55c4344fdfea48988c19411e1a8076509903dd48a654faff3db35f1",
+  "src/lib/i18n/messages/en.ts": "2ac82ebad8f48cb8c68d3cd8f2586712faf5212885a41dd7c4da50d804374cc7",
   "src/lib/i18n/messages/de.ts": "e0ee03af6bf8f82a8005a07e774fefc4a2fe0743489a7938d36cf21aec5e5f19",
   "src/lib/i18n/messages/es.ts": "58ce5103e6d5553ba8b03a807bdf59f128ac8847fb6863512b6da578d700a7b3",
   "src/lib/i18n/messages/fr.ts": "4eaf777c22e4e10e6ecc1d47a7edae64d50fece03815f1852e2d3be6e21dadd7",
-  "src/lib/i18n/messages/nl.ts": "23789d109ddba02d6451fd233c72594dfd1f141571ef85e64ad2af60d9d9c92d"
+  "src/lib/i18n/messages/nl.ts": "832b00f43d21804c3c4a139a7d2a4fdd8920906f1f9f8df4a5e0428fa1bfedfb"
 };
 for(const [path,hash] of Object.entries(frozen)) assert.equal(sha(read(path)),hash,`${path} frozen`);
 const essayHashes = {
