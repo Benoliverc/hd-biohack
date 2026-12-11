@@ -69,6 +69,32 @@ def counts_as_usual_on(is_usual: bool, usual_days: object, day: date) -> bool:
     return WEEKDAY_TOKENS[day.weekday()] in tokens
 
 
+def timed_lead_excluded_names(rows, day: date) -> set[str]:
+    """Lowercased shelf names that must not take today's timed leads.
+
+    A usual item whose usual_days is a custom set that does not include
+    `day`'s weekday. `day` is the account-timezone novelty day, the same
+    day usual_kit_facts uses. Null or empty usual_days means every day, so
+    those names stay eligible. Not-usual items stay eligible. Corrupt
+    tokens are not a custom set, so they are not excluded.
+    """
+    today = WEEKDAY_TOKENS[day.weekday()]
+    excluded: set[str] = set()
+    for row in rows:
+        if not bool(getattr(row, "is_usual", False)):
+            continue
+        try:
+            tokens = normalize_usual_days(getattr(row, "usual_days", None))
+        except UsualDaysError:
+            continue
+        if not tokens or today in tokens:
+            continue
+        name = str(getattr(row, "name", "") or "").strip().lower()
+        if name:
+            excluded.add(name)
+    return excluded
+
+
 def usual_kit_facts(rows, day: date) -> tuple[list[str], dict[str, str]]:
     """Usual names and dayparts that apply on `day`. Order follows `rows`."""
     names: list[str] = []

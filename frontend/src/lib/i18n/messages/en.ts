@@ -974,6 +974,7 @@ export const messages = {
   'today.usualEase': '{name}: ease today if it fits.',
   'today.usualTimeShift': '{name}: usual is {from}; today {to} also fits.',
   'protocols.usualStillApplies': 'Your usual still applies.',
+  'protocols.usualTimeDiffers': 'Usual time: {when}. Today the plan uses it in the {slot}.',
 
   'chart.v9.eyebrowNamed': '{name}’s chart',
   'chart.v9.eyebrowYours': 'Your chart',
