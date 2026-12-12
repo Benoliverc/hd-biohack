@@ -1167,6 +1167,49 @@ def test_type_fallback_move_headlines():
     print("PASS: type-based / skyCue / hyper Move headlines")
 
 
+def test_steady_sky_cue_fronts_stored_strategy():
+    """Steady + sky cue fronts the stored Strategy string; empty strategy keeps the opener."""
+    strategy = "To Respond (then inform)"
+    natal = {"type": "Manifesting Generator", "strategy": strategy}
+    transit = _transit(sun_g=26, sun_l=1, moon_g=11, moon_l=6)
+    overlay = {"newly_defined_centers": [], "bridged_channels": []}
+
+    action = compute_main_action(3, "focus", natal=natal, transit=transit, overlay=overlay)
+    keys = [part.get("key") for part in action.why_parts]
+    strategy_parts = [part for part in action.why_parts if part.get("key") == "today.why.strategy"]
+    assert strategy_parts, keys
+    assert strategy_parts[0].get("params", {}).get("strategy") == strategy
+    assert keys[0] == "today.why.strategy"
+    assert "today.why.followSkyCue" not in keys
+    assert "Follow today's sky cue as your OS guide." not in action.why
+    assert action.why == (
+        "Strategy: To Respond (then inform). "
+        "Notice Sun 26.1 / Moon 11.6 — colour the day without forcing it."
+    )
+    assert action.text == "Follow today's one cue. Give it one clear focus, then stop."
+    assert action.action_key == "today.move.steady.skyCue"
+
+    empty = compute_main_action(
+        3,
+        "focus",
+        natal={"type": "Manifesting Generator", "strategy": ""},
+        transit=transit,
+        overlay=overlay,
+    )
+    assert empty.why_parts[0].get("key") == "today.why.followSkyCue"
+    assert empty.why.startswith("Follow today's sky cue as your OS guide.")
+    assert "today.why.strategy" not in [part.get("key") for part in empty.why_parts]
+    assert empty.text == action.text
+    assert empty.action_key == action.action_key
+
+    surplus = compute_main_action(4, "focus", natal=natal, transit=transit, overlay=overlay)
+    assert surplus.why_parts[-1].get("key") == "today.why.strategy"
+    assert surplus.why_parts[-1].get("params", {}).get("strategy") == strategy
+    assert surplus.why.endswith("Strategy: To Respond (then inform).")
+    assert surplus.why_parts[0].get("key") != "today.why.strategy"
+    print("PASS: Steady sky cue fronts stored Strategy; empty keeps opener; surplus appends")
+
+
 def test_line_only_sun_does_not_emit_sun_turned_and_earth_pill():
     """A Sun/Earth line change is not a gate turn, and Earth still gets a pill."""
     from datetime import date
@@ -1366,6 +1409,7 @@ if __name__ == "__main__":
     test_emotional_mg_why_grammar_and_single_period()
     test_missing_authority_keeps_type_only_why()
     test_type_fallback_move_headlines()
+    test_steady_sky_cue_fronts_stored_strategy()
     test_line_only_sun_does_not_emit_sun_turned_and_earth_pill()
     test_sun_gate_change_still_emits_sun_turned()
     test_earth_pill_omitted_when_earth_unchanged()
