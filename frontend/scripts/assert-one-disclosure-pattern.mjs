@@ -64,7 +64,7 @@ const RESOLVED_SHA = {
   "src/app/globals.css":
     "657292a46e9932ec6c509f36df4062575c301888438ba41b4217418ff9cc3ee8",
   "src/app/biohack/page.tsx":
-    "4297c5f78510a2818238574b721e92137a3b6abd6db83914e811307646bbf146",
+    "0eeb3d5a84f5408dfefa74178234ff9ee468c0a114d74f51887c9f893b1d2ba9",
 };
 
 const FROZEN_6085A38 = {
@@ -209,7 +209,7 @@ for (const [rel, hash] of Object.entries(FROZEN_6085A38)) {
 }
 assert.equal(
   sha(read("src/components/TodayIndication.tsx")),
-  "c4f277a59a49bdf8569552b5b3b5344fcebb457d218d6f9c41659d6bdc4b21f3",
+  "5d040aa231169b7e6178d5eeebccde4f7a35dd43aa894dfb94e191e5e3f6218b",
   "check 6: TodayIndication pin lifted: fact aside !mt-4 !mb-4",
 );
 assert.equal(

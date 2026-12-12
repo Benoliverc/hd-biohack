@@ -362,7 +362,7 @@ const SKY_DETAILS_TITLES = {
   de: "Himmelsdetails",
   es: "Detalles del cielo",
   fr: "Détails du ciel",
-  nl: "Sky details",
+  nl: "Hemeldetails",
 };
 for (const loc of ["en", "de", "es", "fr", "nl"]) {
   const src = soul[loc];

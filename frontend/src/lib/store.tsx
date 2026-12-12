@@ -148,6 +148,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [natalBindingLoading, setNatalBindingLoading] = useState(true);
   /** Bumps on sign-out so an in-flight refreshUsers cannot write the old user back. */
   const refreshGenRef = useRef(0);
+  const userIdRef = useRef(userId);
+  userIdRef.current = userId;
 
   const natalChartId = natalChart?.id ?? null;
 
@@ -352,8 +354,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         },
         setSessionUser: (incoming) => {
           const u = hydrateAdminFlag(incoming);
-          setNatalChart(null);
-          setNatalBindingLoading(true);
+          // Language and name saves call this for the same account. Clearing
+          // the chart here left Today, Chart, and Protocols on the loading
+          // line, because the bind effect only reruns when the id changes.
+          if (userIdRef.current !== u.id) {
+            setNatalChart(null);
+            setNatalBindingLoading(true);
+          }
           writeSessionUserId(u.id);
           setUsers((prev) => {
             const others = prev.filter((x) => x.id !== u.id);

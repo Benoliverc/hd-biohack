@@ -371,8 +371,9 @@ for (const [row, lines, shorthand] of [
     assert.match(html, /data-testid="snapshot-digestion"/);
     assert.match(html, /data-testid="snapshot-perspective"/);
     assert.match(html, /data-testid="snapshot-motivation"/);
-    assert.ok(html.includes(`Digestion: ${locale === "nl" ? "" : ""}`) || html.includes("Digestion:"));
-    assert.ok(html.includes(">Digestion:</span>"));
+    const digestionLabel = locale === "nl" ? "Spijsvertering" : "Digestion";
+    assert.ok(html.includes(`${digestionLabel}:`));
+    assert.ok(html.includes(`>${digestionLabel}:</span>`));
     assert.ok(html.includes("Appetite"));
     assert.ok(html.includes("Communion"));
     assert.ok(html.includes("Hope"));
@@ -390,7 +391,7 @@ assert.ok(approx.includes("Appetite (approximate)"));
 assert.ok(approx.indexOf("snapshot-digestion-approx-caveat") < approx.indexOf("snapshot-digestion-copy"));
 const approxNl = renderSnapshot(crossPayload(right, [1, 1, 3, 3]), "nl", undefined, true);
 assert.ok(approxNl.includes("Hope (ongeveer)"));
-assert.ok(approxNl.includes("dit Motivation is ongeveer"));
+assert.ok(approxNl.includes("deze motivatie is ongeveer"));
 
 const arrows = renderToStaticMarkup(
   React.createElement(I18nProvider, { accountLocale: "en" },
@@ -776,7 +777,7 @@ assert.equal(
 );
 assert.equal(
   sha(read("src/lib/chartLiteracyCopy.ts")),
-  "0c0102d8c530d358dc727d2a3cddac0139dabc84f52ee305d94572c38173bdd4",
+  "da6386015054b70d4c581ec3a1b214c7575f3fb4ac8841d4d4ac62a8dbd48a5f",
   "chartLiteracyCopy.ts re-pinned",
 );
 assert.equal(

@@ -211,11 +211,11 @@ assert.doesNotMatch(
 // Protocols PR 1 re-pins biohack/page.tsx plus en/nl for the Shelf usual-time caption. ---
 const FROZEN = {
   "src/lib/i18n/messages/en.ts": "d8358a11fda49dc5c63ebedd04c082959747c9a4ff81d43f47aaae5305b01d2c",
-  "src/lib/i18n/messages/nl.ts": "0e65951579e8d3d44aa0792d74e9537c04935ca79d08c0cba371d6f4dcec6347",
+  "src/lib/i18n/messages/nl.ts": "cbb7468fb3c8004d4c050dc14ce0e1e688e1ac565d16cd39b9579f855138cb9f",
   "src/lib/i18n/messages/todaySoul.en.ts": "61a8607f320a1e7997a7982f85bb9f777238c227814a948e95c1eee4b2b1e7d4",
-  "src/lib/i18n/messages/todaySoul.nl.ts": "8d201b7bb5ca850e9573261a20f867155931230357bc5768fbcde10e756f4bf2",
+  "src/lib/i18n/messages/todaySoul.nl.ts": "9d40e009931aeeb1ed38b89f7d32c019343707161d4d1394fcb29605cf08add4",
   "src/app/page.tsx": "450d61cdb9eed668db056262396d0e22a142ccb503bd35e455e8738a80ff1b58",
-  "src/app/biohack/page.tsx": "4297c5f78510a2818238574b721e92137a3b6abd6db83914e811307646bbf146",
+  "src/app/biohack/page.tsx": "0eeb3d5a84f5408dfefa74178234ff9ee468c0a114d74f51887c9f893b1d2ba9",
   "src/app/globals.css": "657292a46e9932ec6c509f36df4062575c301888438ba41b4217418ff9cc3ee8",
   "src/app/login/page.tsx": "854d24bc9e2161de26bbc7b667166c46034f3c9fd41e5b2adab2273ba16c0576",
   "src/app/layout.tsx": "e41e2165dafe4412e7c4f24b6f7301c68db51465f54fb5f8855b10165c843c2b",

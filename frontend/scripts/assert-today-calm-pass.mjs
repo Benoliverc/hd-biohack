@@ -521,7 +521,7 @@ assert.equal(
 // Protocols PR 1 (tick follows the shown label, Shelf usual-time caption).
 assert.equal(
   sha(read("src/app/biohack/page.tsx")),
-  "4297c5f78510a2818238574b721e92137a3b6abd6db83914e811307646bbf146"
+  "0eeb3d5a84f5408dfefa74178234ff9ee468c0a114d74f51887c9f893b1d2ba9"
 );
 
 const PROTOCOL_SHA = {

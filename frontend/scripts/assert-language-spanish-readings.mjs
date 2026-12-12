@@ -364,7 +364,7 @@ const ITEM1 = {
     de: "Blick",
     es: "Vista",
     fr: "Aperçu",
-    nl: "Snap",
+    nl: "Kort",
   },
   "nav.home": { en: "Home", de: "Start", es: "Inicio", fr: "Accueil", nl: "Start" },
   "home.cta.protocolsPro": {

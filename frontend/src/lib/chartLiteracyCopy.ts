@@ -352,7 +352,9 @@ export function snapshotVariableCaveat(
   locale: Locale,
 ): string {
   if (locale === "nl") {
-    return `De geboortetijd is onbekend, dus dit ${feature} is ongeveer. Als de echte tijd ver van 12:00 ligt, kan het de naastgelegen waarde zijn.`;
+    const word =
+      feature === "Digestion" ? "spijsvertering" : feature === "Perspective" ? "perspectief" : "motivatie";
+    return `De geboortetijd is onbekend, dus deze ${word} is ongeveer. Als de echte tijd ver van 12:00 ligt, kan het de naastgelegen waarde zijn.`;
   }
   return `Birth time is unknown, so this ${feature} is approximate. If the true time is far from noon, it may be the adjacent value.`;
 }

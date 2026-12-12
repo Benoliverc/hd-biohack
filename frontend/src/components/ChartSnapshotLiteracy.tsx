@@ -23,9 +23,16 @@ import { crossGateLabel, readIncarnationCross } from "@/lib/incarnationCross";
 import type { Locale } from "@/lib/i18n/types";
 
 const CROSS_LABEL = "Incarnation Cross";
-const DIGESTION_LABEL = "Digestion";
-const PERSPECTIVE_LABEL = "Perspective";
-const MOTIVATION_LABEL = "Motivation";
+
+function variableLabel(
+  locale: Locale,
+  feature: "Digestion" | "Perspective" | "Motivation"
+): string {
+  if (locale !== "nl") return feature;
+  if (feature === "Digestion") return "Spijsvertering";
+  if (feature === "Perspective") return "Perspectief";
+  return "Motivatie";
+}
 
 export function ChartSnapshotLiteracy({
   chart,
@@ -76,7 +83,8 @@ export function ChartSnapshotLiteracy({
           id="snapshot-digestion"
           testId="snapshot-digestion"
           openOnHash
-          label={DIGESTION_LABEL}
+          feature="Digestion"
+          label={variableLabel(locale, "Digestion")}
           locale={locale}
           value={snapshotVariableValue(digestion, locale, timeUnknown)}
           timeUnknown={timeUnknown}
@@ -86,7 +94,8 @@ export function ChartSnapshotLiteracy({
       {perspective ? (
         <VariableRow
           testId="snapshot-perspective"
-          label={PERSPECTIVE_LABEL}
+          feature="Perspective"
+          label={variableLabel(locale, "Perspective")}
           locale={locale}
           value={snapshotVariableValue(perspective, locale, timeUnknown)}
           timeUnknown={timeUnknown}
@@ -96,7 +105,8 @@ export function ChartSnapshotLiteracy({
       {motivation ? (
         <VariableRow
           testId="snapshot-motivation"
-          label={MOTIVATION_LABEL}
+          feature="Motivation"
+          label={variableLabel(locale, "Motivation")}
           locale={locale}
           value={snapshotVariableValue(motivation, locale, timeUnknown)}
           timeUnknown={timeUnknown}
@@ -111,6 +121,7 @@ function VariableRow({
   id,
   testId,
   openOnHash = false,
+  feature,
   label,
   locale,
   value,
@@ -120,7 +131,8 @@ function VariableRow({
   id?: string;
   testId: string;
   openOnHash?: boolean;
-  label: "Digestion" | "Perspective" | "Motivation";
+  feature: "Digestion" | "Perspective" | "Motivation";
+  label: string;
   locale: Locale;
   value: string;
   timeUnknown: boolean;
@@ -130,7 +142,7 @@ function VariableRow({
     <ChartDisclosure id={id} testId={testId} openOnHash={openOnHash} value={value} label={label}>
       {timeUnknown ? (
         <p className="mb-2 type-body text-fg-secondary" data-testid={`${testId}-approx-caveat`}>
-          {snapshotVariableCaveat(label, locale)}
+          {snapshotVariableCaveat(feature, locale)}
         </p>
       ) : null}
       <p className="type-body text-fg-secondary" data-testid={`${testId}-copy`}>

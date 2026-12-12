@@ -306,7 +306,7 @@ assert.match(named, /Not a gate in the chart of Kenji unless a Personality or De
 const nl = render("nl", { ...NATAL, todaySky: OVERLAY, todaySkyOn: true });
 assert.match(nl, /Sky bridge/);
 assert.match(nl, /Sky gate/);
-assert.match(nl, /Today(?:'|&#x27;)s sky/);
+assert.match(nl, /Hemel van vandaag/);
 assert.match(nl, /Het is geen kanaal dat altijd aanstaat in je chart/);
 assert.match(nl, /Geen kanaal dat altijd aanstaat in deze chart/);
 const nlCopy = skyLib.todaySkyCopy("nl");

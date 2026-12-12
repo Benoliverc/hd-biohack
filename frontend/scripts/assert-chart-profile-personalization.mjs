@@ -379,7 +379,7 @@ assert.match(deepDive, /id="deep-dive-profile"/);
 assert.equal(sha(read("src/components/BodyGraph.tsx")), "1757ed4ea021ab269686d057241403b59a5c6c3240b11536f729f3c083fe1184");
 assert.equal(sha(read("src/lib/bodygraphGeometry.ts")), "cc8c5433776ee2e8758f95f868597a5821f8077eec8a92ec7bcb6cad15f1b743");
 // ChartBodygraph pin moved for the merge of official #205 Incarnation Cross / Variable arrows with Today's sky marks.
-assert.equal(sha(read("src/components/ChartBodygraph.tsx")), "c54ad810de03942b2fe318343f01eeea8da10dc621a1c9e8064560382dbe6bf4");
+assert.equal(sha(read("src/components/ChartBodygraph.tsx")), "5a2e68cd634860ce32d2d26f48b0e8d863571f7fe9a2f08fe13c807624b63ac0");
 assert.equal(sha(read("src/app/profile/chart-field-notes.css")), "f0b11079ff6cb566cafa6f77ed90e31fc310e45f9904208d274e78fff0d5d23c");
 // Today page pin moved: Share my Baseline button removed from the Today header only.
 assert.equal(sha(read("src/app/transits/page.tsx")), "8105d81ea1c500e77e45d8a8e1938fd12de67146b41586e6a903643f8f05f100");
@@ -387,15 +387,15 @@ assert.equal(sha(read("src/lib/i18n/messages/todaySoul.en.ts")), "61a8607f320a1e
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.de.ts")), "c2f8322e3b41edf717ffeef82f7f313dd02fc0736a8db73391ce078bc0b6f0e1");
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.es.ts")), "901e42b9a8325c6243c565c476e78c093d5770fdc7037bf30f3c100dfdcd6dff");
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.fr.ts")), "ac343f7cdda05e63b3b93db079640d4ab93d8a54178854c51d360f57cd38cfdc");
-assert.equal(sha(read("src/lib/i18n/messages/todaySoul.nl.ts")), "8d201b7bb5ca850e9573261a20f867155931230357bc5768fbcde10e756f4bf2");
+assert.equal(sha(read("src/lib/i18n/messages/todaySoul.nl.ts")), "9d40e009931aeeb1ed38b89f7d32c019343707161d4d1394fcb29605cf08add4");
 assert.equal(
   sha(read("src/components/TodayIndication.tsx")),
-  "c4f277a59a49bdf8569552b5b3b5344fcebb457d218d6f9c41659d6bdc4b21f3",
+  "5d040aa231169b7e6178d5eeebccde4f7a35dd43aa894dfb94e191e5e3f6218b",
   "TodayIndication pin lifted: fact aside !mt-4 !mb-4",
 );
 assert.equal(sha(read("src/lib/bridgedChannels.ts")), "47f910725bbd36f203d635757ca6d129bf49e39abe881cdd2bd834ef8f88202f");
 assert.equal(sha(read("src/lib/todayYourWay.ts")), "26977fb88989466a0496a1c59f55f1f20764721de134c40f16e666bc0e9c4c34");
 // Fact spacing lifts TodayIndication.tsx and assert-today-calm-pass.mjs.
-assert.equal(sha(read("scripts/assert-today-calm-pass.mjs")), "5eb705fb83965f1f72c5d2b6620125aecdf23bdc2e86add464c2ecbf4224f2a5");
+assert.equal(sha(read("scripts/assert-today-calm-pass.mjs")), "8ef4743f72679b8c7f1ac033ee869a6ad995bc0e8cb80653fb2460dd4e7214d0");
 
 console.log("PASS assert-chart-profile-personalization");

@@ -22,6 +22,7 @@ import {
   writeUsualConfirmDismissed,
 } from "@/lib/usualConfirmDismiss";
 import { useI18n, type MessageKey } from "@/lib/i18n";
+import { localizeProtocolText } from "@/lib/protocolNl";
 import { useApp, type NatalChartSummary } from "@/lib/store";
 import { triggerHaptic } from "@/lib/haptics";
 import { displayCenter } from "@/lib/hdCopy";
@@ -427,7 +428,7 @@ function shelfSummaryCaption(inventory: InvItem[], inventoryLoading: boolean, t:
 }
 
 export default function BiohackPage() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { user, natalChart, natalBindingLoading, biohackingUnlocked } = useApp();
   // Seed You from the store natal. No second charts round trip on this page.
   const youChart =
@@ -987,17 +988,17 @@ export default function BiohackPage() {
       const inInv = Boolean(row.in_inventory);
       items.push({
         id: slot,
-        label: `${slotLabel}: ${bareItemName(row.item)}`,
-        sub: row.when || undefined,
-        why: sanitizeWhy(row.why, inInv),
+        label: `${slotLabel}: ${localizeProtocolText(locale, bareItemName(row.item))}`,
+        sub: row.when ? localizeProtocolText(locale, row.when) : undefined,
+        why: sanitizeWhy(localizeProtocolText(locale, row.why), inInv),
         inInventory: inInv,
-        momentChip: inInv ? row.moment_chip || undefined : undefined,
+        momentChip: inInv && row.moment_chip ? localizeProtocolText(locale, row.moment_chip) : undefined,
         slot,
         kind: "move",
       });
     }
     return items;
-  }, [daily, t]);
+  }, [daily, t, locale]);
 
   const todayKitPick = useMemo(() => {
     const kit = indication?.kit_item;
@@ -1554,7 +1555,7 @@ function WeekSkyCard({
   chartId?: number | null;
   timeZone?: string | null;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [open, setOpen] = useState(false);
   const shownRows = weekRows.filter(
     (r) => !isEveningCloseCompletion({ itemId: r.id, kind: r.kind }),
@@ -1581,7 +1582,7 @@ function WeekSkyCard({
   const groupedDays = weekKeys
     .filter((day) => (rowsByDay.get(day)?.length ?? 0) > 0)
     .map((day) => ({ day, rows: rowsByDay.get(day) || [] }));
-  const weekQualifier = theme.trim() || weekLabel;
+  const weekQualifier = localizeProtocolText(locale, theme.trim() || weekLabel);
 
   return (
     <details
@@ -1724,10 +1725,12 @@ function NatalBaselineCard({
   baseline: Record<string, unknown> | null;
   labels: Record<string, string>;
 }) {
-  const { t } = useI18n();
-  const baselineLabel =
+  const { t, locale } = useI18n();
+  const baselineLabel = localizeProtocolText(
+    locale,
     labels.natal_baseline ||
-    String(baseline?.label || t("page.protocols.natalBaselineFallback"));
+      String(baseline?.label || t("page.protocols.natalBaselineFallback"))
+  );
   const emphasizeCount = Array.isArray(baseline?.emphasize) ? baseline.emphasize.length : 0;
   const increaseCount = Array.isArray(baseline?.increase) ? baseline.increase.length : 0;
   const easeCount = Array.isArray(baseline?.decrease_or_pause)

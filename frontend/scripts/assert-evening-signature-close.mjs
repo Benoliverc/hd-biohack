@@ -175,7 +175,7 @@ assert.doesNotMatch(briefCopy, /Tick when you are ready to close the day\./);
 assert.doesNotMatch(briefCopy, /Vink af wanneer je de dag wilt sluiten\./);
 assert.doesNotMatch(briefCopy, /Close the day|Sluit de dag/);
 assert.doesNotMatch(briefCopy, /\u2014|\u2013/);
-assert.match(briefCopy, /More sky|Meer sky/);
+assert.match(briefCopy, /More sky|Meer hemel/);
 assert.match(briefCopy, /Type compass/);
 
 const moveIdx = todayInd.indexOf('data-testid="main-action"');

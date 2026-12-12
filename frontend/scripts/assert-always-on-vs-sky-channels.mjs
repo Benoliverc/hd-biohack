@@ -83,17 +83,17 @@ const LOCKED = {
       "De Gate {m}{planetPhrase} van de hemel maakt je hangende Gate {n} al compleet (Bridge {a}-{b}): {name}, en verbindt {centerA} en {centerB}.",
     "today.skyCompletes.justForToday": "Alleen voor vandaag.",
     "today.skyCompletes.onThrough": "Tot en met {end}.",
-    "today.skyCompletes.open": "Zie het in Sky details",
-    "today.skyCompletes.more": "Zie {k} meer in Sky details",
+    "today.skyCompletes.open": "Zie het in Hemeldetails",
+    "today.skyCompletes.more": "Zie {k} meer in Hemeldetails",
     "page.today.bridgesLead":
       "Tijdelijke bruggen die de hemel voor een tijd sluit, niet de kanalen die altijd aanstaan in je chart. Het kan levendig aanvoelen. Het is geen verandering van Type.",
     "page.today.bridgeMeaningFallback": "Een tijdelijke brug die de hemel voor een tijd sluit.",
     "chart.deepDive.activeChannels": "Altijd aan in je chart \u00b7 {n} gedefinieerd. Tik er een open.",
     "chart.deepDive.alwaysOnHelp":
-      "Dit zijn volle kanalen in je design. Ze komen en gaan niet met de hemel. Als de hemel een hangende Gate een tijdje compleet maakt, staat dat op Today en in Sky details, niet in deze lijst.",
+      "Dit zijn volle kanalen in je design. Ze komen en gaan niet met de hemel. Als de hemel een hangende Gate een tijdje compleet maakt, staat dat op Today en in Hemeldetails, niet in deze lijst.",
     "chart.deepDive.noFullChannels": "Geen kanalen die altijd aanstaan (Reflector, of alleen hangende Gates).",
     "chart.deepDive.hangingHelp":
-      "Je houdt \u00e9\u00e9n uiteinde van een kanaal vast. Dat is geen vol kanaal in je chart. De hemel of een ander persoon kan het een tijdje compleet maken. Als de hemel er nu een compleet maakt, zeggen Today en Sky details dat, inclusief hoe lang het al aanstaat.",
+      "Je houdt \u00e9\u00e9n uiteinde van een kanaal vast. Dat is geen vol kanaal in je chart. De hemel of een ander persoon kan het een tijdje compleet maken. Als de hemel er nu een compleet maakt, zeggen Today en Hemeldetails dat, inclusief hoe lang het al aanstaat.",
     "chart.deepDive.hangingRow":
       "Je houdt Gate {held} vast, en wacht op Gate {missing}. Channel {a}-{b}, {name}. Dit is geen vol kanaal in je chart.",
     "chart.v9.hangingHint": "Je houdt \u00e9\u00e9n uiteinde vast; de hemel of een ander persoon maakt het af.",

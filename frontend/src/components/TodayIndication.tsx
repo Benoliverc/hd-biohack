@@ -1158,7 +1158,7 @@ export default function TodayIndication({
                 if (!y || !m || !d) return day;
                 const utc = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
                 try {
-                  return new Intl.DateTimeFormat(undefined, {
+                  return new Intl.DateTimeFormat(locale === "nl" ? "nl" : "en", {
                     timeZone: "UTC",
                     weekday: "short",
                   }).format(utc);

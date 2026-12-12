@@ -81,7 +81,8 @@ assert.equal(
 
 // --- Catalog: one new key, English in every locale; the How you decide caveat is not reworded ---
 for (const l of LOCALES) {
-  assert.equal(catalogs[l]["chart.people.environment"], "Environment", `${l} Environment stays English`);
+  const title = l === "nl" ? "Omgeving" : "Environment";
+  assert.equal(catalogs[l]["chart.people.environment"], title, `${l} Environment title`);
   assert.doesNotMatch(catalogs[l]["chart.timeUnknownCaveat"], /Environment/, `${l} How you decide caveat unchanged`);
 }
 assert.equal(catalogs.en["chart.timeUnknownCaveat"], "Birth time is unknown, so how you decide may be a little less precise.");

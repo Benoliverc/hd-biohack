@@ -50,6 +50,21 @@ def _norm_type(raw: str | None) -> str | None:
     return lower.get(t.lower())
 
 
+def _stamp_name_params(obj: object, name: str, you_type: str, they_type: str) -> None:
+    """Let Dutch Soul copy replace type-as-person words with jij and the name."""
+    if isinstance(obj, dict):
+        params = obj.get("params")
+        if obj.get("key") and isinstance(params, dict):
+            params["name"] = name
+            params["you_type"] = you_type
+            params["they_type"] = they_type
+        for value in obj.values():
+            _stamp_name_params(value, name, you_type, they_type)
+    elif isinstance(obj, list):
+        for item in obj:
+            _stamp_name_params(item, name, you_type, they_type)
+
+
 def type_pair_key(type_a: str | None, type_b: str | None) -> str | None:
     a = _norm_type(type_a)
     b = _norm_type(type_b)
@@ -699,6 +714,11 @@ def apply_partner_layer(
                 overview, type_a=type_a, type_b=type_b, name_b=name_b
             )
         result["partner_overview"] = overview
+        name_for_nl = first_name_from_label(label_b)
+        you_type = _norm_type(type_a)
+        they_type = _norm_type(type_b)
+        if name_for_nl and you_type and they_type:
+            _stamp_name_params(result["partner_overview"], name_for_nl, you_type, they_type)
     else:
         result["partner_overview"] = None
 

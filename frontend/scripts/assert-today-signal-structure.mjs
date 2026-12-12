@@ -281,11 +281,11 @@ assert.equal(
 
 // --- 3. CTA ---
 assert.equal(translate("en", "today.skyCompletes.more"), "See {k} more in Sky details");
-assert.equal(translate("nl", "today.skyCompletes.more"), "Zie {k} meer in Sky details");
+assert.equal(translate("nl", "today.skyCompletes.more"), "Zie {k} meer in Hemeldetails");
 assert.equal(translate("en", "today.skyCompletes.open"), "See it in Sky details");
-assert.equal(translate("nl", "today.skyCompletes.open"), "Zie het in Sky details");
+assert.equal(translate("nl", "today.skyCompletes.open"), "Zie het in Hemeldetails");
 assert.equal(translate("en", "today.skyCompletes.more", { k: 2 }), "See 2 more in Sky details");
-assert.equal(translate("nl", "today.skyCompletes.more", { k: 2 }), "Zie 2 meer in Sky details");
+assert.equal(translate("nl", "today.skyCompletes.more", { k: 2 }), "Zie 2 meer in Hemeldetails");
 assert.match(completesBlock, /onOpenSkyDetails\("today-bridged-channels"\)/);
 assert.match(completesBlock, /min-h-11/);
 assert.match(completesBlock, /skyPick\.more > 0/);
@@ -872,7 +872,7 @@ assert.equal(
 // ChartBodygraph pin moved for the merge of official #205 Incarnation Cross / Variable arrows with Today's sky marks.
 assert.equal(
   sha(read("src/components/ChartBodygraph.tsx")),
-  "c54ad810de03942b2fe318343f01eeea8da10dc621a1c9e8064560382dbe6bf4"
+  "5a2e68cd634860ce32d2d26f48b0e8d863571f7fe9a2f08fe13c807624b63ac0"
 );
 // Pin lifted for completion_counts_for_novelty (midnight–07:00 uniqueness). Sky copy is unchanged.
 assert.equal(
