@@ -1,5 +1,6 @@
 // Relative proxy via Next.js rewrite → FastAPI on :8000 (browser never hits :8000)
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "/api/backend";
+// Mobile / Capacitor builds must set NEXT_PUBLIC_API_URL to an absolute HTTPS FastAPI origin.
+const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "/api/backend").replace(/\/+$/, "");
 
 function authHeaders(): Record<string, string> {
   if (typeof window === "undefined") return {};
@@ -29,7 +30,7 @@ function isNetworkFailure(err: unknown): boolean {
 const NETWORK_HINT =
   API_BASE.startsWith("http")
     ? `Can't reach the API at ${API_BASE}. Check that the Railway service is up, CORS_ORIGINS includes this site, and NEXT_PUBLIC_API_URL has no trailing slash.`
-    : "Can't reach the API. Check that the backend is running and that the app uses the Next rewrite (/api/backend), not a direct :8000 URL from a public tunnel.";
+    : "Can't reach the API. Check that the backend is running and that the app uses the Next rewrite (/api/backend), or set NEXT_PUBLIC_API_URL to the absolute FastAPI HTTPS URL for mobile/static builds.";
 
 /** HTTP failure from req(); status is preserved so callers can tell 401 from network blips. */
 export class ApiError extends Error {

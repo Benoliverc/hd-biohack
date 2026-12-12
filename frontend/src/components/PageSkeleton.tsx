@@ -200,7 +200,7 @@ export function GenericPageSkeleton({ label }: { label?: string }) {
   );
 }
 
-function routeKind(pathname: string):
+function routeKind(rawPathname: string):
   | "home"
   | "today"
   | "protocols"
@@ -208,6 +208,10 @@ function routeKind(pathname: string):
   | "soul"
   | "settings"
   | "generic" {
+  const pathname =
+    rawPathname !== "/" && rawPathname.endsWith("/")
+      ? rawPathname.replace(/\/+$/, "") || "/"
+      : rawPathname;
   if (pathname === "/") return "home";
   if (pathname === "/transits") return "today";
   if (pathname === "/biohack") return "protocols";

@@ -17,6 +17,7 @@ import {
   readKitSetupDismissed,
   writeKitSetupDismissed,
 } from "@/lib/kitSetupDismiss";
+import { triggerHaptic } from "@/lib/haptics";
 import {
   computeMoveShowUpWeek,
   dayKeyInZone,
@@ -362,6 +363,7 @@ export default function TodayIndication({
   const persistToggle = useCallback(
     (itemId: string, label: string, kind: "move" | "baseline" | "evening" | "kit" = "move") => {
       if (!userId || !chartId || !itemId) return;
+      void triggerHaptic("light");
       setCompletions((prev) => {
         const next = toggleCompletion(prev, itemId, { label, kind });
         saveDayCompletions(userId, chartId, dayKey, next);

@@ -7,6 +7,7 @@ import { displayCenter, type CenterKey } from "@/lib/hdCopy";
 import { joiningGateLinkLabel } from "@/lib/essays/joiningGateDeepDive";
 import { useHdCopy } from "@/lib/essays/resolveHdCopy";
 import { useI18n } from "@/lib/i18n";
+import { triggerHaptic } from "@/lib/haptics";
 import {
   CENTER_SHAPES,
   CHANNEL_NAMES,
@@ -237,6 +238,7 @@ export function ChartBodygraph({
   };
   selectRef.current = select;
   const activate = (key: string) => {
+    void triggerHaptic("light");
     select(activeCenter === key ? null : key);
   };
 

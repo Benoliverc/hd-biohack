@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
@@ -7,8 +7,19 @@ import { Header } from "@/components/Header";
 import { LiteracyHowToReadProvider } from "@/components/LiteracyHowToReadContext";
 import { AppShell } from "@/components/AppShell";
 import { PageViewTracker } from "@/components/PageViewTracker";
+import { MobileBridge } from "@/components/MobileBridge";
 
 const inter = Inter({ subsets: ["latin"] });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f7f6f2" },
+    { media: "(prefers-color-scheme: dark)", color: "#121513" },
+  ],
+};
 
 const previewBase =
   process.env.VERCEL_ENV &&
@@ -56,6 +67,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </Script>
         <AppProvider>
           <LiteracyHowToReadProvider>
+            <MobileBridge />
             <Header />
             <PageViewTracker />
             <AppShell>{children}</AppShell>

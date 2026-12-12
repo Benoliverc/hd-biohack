@@ -7,10 +7,11 @@ import {
   resetWindowScrollToTop,
   shouldResetScrollOnPrimaryTabChange,
 } from "@/lib/primaryTabScroll";
+import { normalizePathname } from "@/lib/pathname";
 
 /** Full-bleed on /login; gated content elsewhere. */
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+  const pathname = normalizePathname(usePathname());
   const isLogin = pathname === "/login";
   const previousPathnameRef = useRef<string | null>(null);
 
@@ -41,14 +42,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   if (isLogin) {
     return (
-      <main className="min-h-screen">
+      <main className="safe-area-top safe-area-bottom min-h-screen">
         <AuthGate>{children}</AuthGate>
       </main>
     );
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
+    <main className="app-bottom-safe mx-auto max-w-6xl px-4 pt-8">
       <AuthGate>{children}</AuthGate>
     </main>
   );

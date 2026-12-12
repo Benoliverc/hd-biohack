@@ -9,6 +9,8 @@ import { readSessionToken } from "@/lib/session";
 import { isAdminUser } from "@/lib/admin";
 import { useI18n } from "@/lib/i18n";
 import { useLiteracyHowToReadOptional } from "@/components/LiteracyHowToReadContext";
+import { normalizePathname } from "@/lib/pathname";
+import { triggerHaptic } from "@/lib/haptics";
 
 const nav = [
   { href: "/transits", labelKey: "nav.today" as const, icon: Activity, testId: "nav-today" },
@@ -73,7 +75,7 @@ function DevChrome() {
 }
 
 export function Header() {
-  const pathname = usePathname();
+  const pathname = normalizePathname(usePathname());
   const router = useRouter();
   const { user, previewAsFree, signOut } = useApp();
   const { t } = useI18n();
@@ -262,6 +264,9 @@ export function Header() {
                 scroll={false}
                 data-testid={testId}
                 aria-current={active ? "page" : undefined}
+                onClick={() => {
+                  if (!active) void triggerHaptic("light");
+                }}
                 className={`inline-flex min-h-11 shrink-0 snap-start items-center justify-center gap-1 rounded-lg border px-1 py-2 text-xs max-sm:grow sm:gap-1.5 sm:px-3 sm:text-sm ${
                   active
                     ? "border-growth/40 bg-growth-soft font-medium text-growth-ink"

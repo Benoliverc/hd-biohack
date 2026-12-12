@@ -7,6 +7,7 @@ import { clearSession, readSessionToken, readSessionUserId } from "@/lib/session
 import { useI18n } from "@/lib/i18n";
 import { RouteSkeleton } from "@/components/PageSkeleton";
 import { displaySerif } from "@/lib/fonts/displaySerif";
+import { normalizePathname } from "@/lib/pathname";
 
 const PUBLIC_PATHS = new Set(["/login", "/reset-password", "/privacy"]);
 
@@ -17,7 +18,7 @@ const PUBLIC_PATHS = new Set(["/login", "/reset-password", "/privacy"]);
  * After sessionReady with no user (e.g. /auth/me 401), /login shows the public form.
  */
 export function AuthGate({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+  const pathname = normalizePathname(usePathname());
   const router = useRouter();
   const { sessionReady, user, natalChart, natalBindingLoading } = useApp();
   const { t } = useI18n();

@@ -5,6 +5,10 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:mobile": "BUILD_TARGET=mobile NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-https://api-production-7527.up.railway.app} next build",
+    "cap:sync": "cap sync",
+    "cap:android": "cap open android",
+    "cap:assets": "capacitor-assets generate --android --iconBackgroundColor '#3a5642' --iconBackgroundColorDark '#121513' --splashBackgroundColor '#f7f6f2' --splashBackgroundColorDark '#121513'",
     "start": "next start",
     "lint": "next lint",
     "assert:chart-bodygraph-revert": "npx tsx scripts/assert-chart-bodygraph-revert.mjs",
@@ -105,6 +109,15 @@
     "assert:protocols-tick-follows-item": "npx tsx scripts/assert-protocols-tick-follows-item.mjs"
   },
   "dependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/keyboard": "^8.0.6",
+    "@capacitor/network": "^8.0.1",
+    "@capacitor/preferences": "^8.0.1",
+    "@capacitor/splash-screen": "^8.0.2",
+    "@capacitor/status-bar": "^8.0.4",
     "html-to-image": "^1.11.13",
     "html2canvas": "^1.4.1",
     "lucide-react": "^1.59.0",
@@ -113,6 +126,8 @@
     "react-dom": "^18"
   },
   "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.7.1",
     "@types/node": "^20",
     "@types/react": "^18",
     "@types/react-dom": "^18",

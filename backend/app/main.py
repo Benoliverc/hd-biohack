@@ -97,8 +97,17 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+CAPACITOR_CORS_ORIGINS = (
+    "https://localhost",
+    "capacitor://localhost",
+)
+
 settings = get_settings()
 origins = [o.strip() for o in settings.cors_origins.split(",") if o.strip()]
+if origins and "*" not in origins:
+    for origin in CAPACITOR_CORS_ORIGINS:
+        if origin not in origins:
+            origins.append(origin)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins or ["*"],
