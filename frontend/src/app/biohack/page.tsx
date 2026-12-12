@@ -23,6 +23,7 @@ import {
 } from "@/lib/usualConfirmDismiss";
 import { useI18n, type MessageKey } from "@/lib/i18n";
 import { useApp, type NatalChartSummary } from "@/lib/store";
+import { triggerHaptic } from "@/lib/haptics";
 import { displayCenter } from "@/lib/hdCopy";
 import { formatResetsIn, noveltyDayKey, prevNoveltyDayKey } from "@/lib/timezone";
 import { youChipLabel } from "@/lib/youChipLabel";
@@ -1089,6 +1090,7 @@ export default function BiohackPage() {
   const onToggleItem = useCallback(
     (it: CheckItem) => {
       if (!user || !youChart) return;
+      void triggerHaptic("light");
       setCompletions((prev) => {
         const wasComplete =
           checkItems.length > 0 &&

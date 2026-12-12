@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useCallback, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
@@ -9,6 +9,7 @@ import { useI18n } from "@/lib/i18n";
 import { ChevronLeft, Eye, EyeOff } from "lucide-react";
 import { accountApiMessage } from "../accountApiMessage";
 import { SettingsSkeleton } from "@/components/PageSkeleton";
+import { triggerHaptic, triggerNotificationHaptic } from "@/lib/haptics";
 
 export default function SettingsDeleteAccountPage() {
   const router = useRouter();
@@ -16,13 +17,25 @@ export default function SettingsDeleteAccountPage() {
   const { t } = useI18n();
   const [deleteEmail, setDeleteEmail] = useState("");
   const [deletePassword, setDeletePassword] = useState("");
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [savingDelete, setSavingDelete] = useState(false);
   const [showDeletePassword, setShowDeletePassword] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const onDeleteAccount = useCallback(
-    async (e: FormEvent) => {
+  useEffect(() => {
+    if (!confirmOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !savingDelete) {
+        setConfirmOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [confirmOpen, savingDelete]);
+
+  const onRequestDelete = useCallback(
+    (e: FormEvent) => {
       e.preventDefault();
       if (!user) return;
       setError(null);
@@ -35,19 +48,29 @@ export default function SettingsDeleteAccountPage() {
         setError(t("login.genericAuthError"));
         return;
       }
-      setSavingDelete(true);
-      try {
-        await api.deleteAccount(deletePassword, deleteEmail.trim());
-        signOut();
-        router.replace("/login");
-      } catch (err) {
-        const message = err instanceof Error ? err.message : String(err);
-        setError(accountApiMessage(message, t));
-        setSavingDelete(false);
-      }
+      setConfirmOpen(true);
     },
-    [user, deleteEmail, deletePassword, signOut, router, t]
+    [user, deleteEmail, deletePassword, t]
   );
+
+  const onConfirmDelete = useCallback(async () => {
+    if (!user || savingDelete) return;
+    setError(null);
+    setFeedback(null);
+    setSavingDelete(true);
+    try {
+      await api.deleteAccount(deletePassword, deleteEmail.trim());
+      void triggerNotificationHaptic("warning");
+      setConfirmOpen(false);
+      signOut();
+      router.replace("/login");
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      setError(accountApiMessage(message, t));
+      setConfirmOpen(false);
+      setSavingDelete(false);
+    }
+  }, [user, savingDelete, deleteEmail, deletePassword, signOut, router, t]);
 
   if (!sessionReady) {
     return <SettingsSkeleton />;
@@ -96,7 +119,7 @@ export default function SettingsDeleteAccountPage() {
       <form
         className="space-y-3 rounded-2xl border border-border bg-elevated p-5 shadow-soft"
         data-testid="settings-delete-account"
-        onSubmit={(e) => void onDeleteAccount(e)}
+        onSubmit={onRequestDelete}
         noValidate
       >
         <p className="text-sm text-fg" data-testid="settings-delete-help">
@@ -154,6 +177,51 @@ export default function SettingsDeleteAccountPage() {
           {savingDelete ? t("common.saving") : t("settings.deleteAccountSubmit")}
         </button>
       </form>
+
+      {confirmOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-fg/40 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-account-confirm-title"
+          data-testid="settings-delete-confirm-modal"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !savingDelete) {
+              setConfirmOpen(false);
+            }
+          }}
+        >
+          <div className="w-full max-w-md space-y-4 rounded-2xl border border-border bg-elevated p-5 shadow-soft">
+            <h2 id="delete-account-confirm-title" className="type-section text-fg">
+              {t("settings.deleteAccountTitle")}
+            </h2>
+            <p className="text-sm text-fg">{t("settings.deleteAccountHelp")}</p>
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                disabled={savingDelete}
+                data-testid="settings-delete-confirm-cancel"
+                onClick={() => {
+                  void triggerHaptic("light");
+                  setConfirmOpen(false);
+                }}
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-canvas px-4 py-2.5 text-sm font-medium text-fg hover:border-growth disabled:opacity-50"
+              >
+                {t("literacy.chrome.close")}
+              </button>
+              <button
+                type="button"
+                disabled={savingDelete}
+                data-testid="settings-delete-confirm-proceed"
+                onClick={() => void onConfirmDelete()}
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-danger bg-transparent px-4 py-2.5 text-sm font-semibold text-danger hover:bg-danger/5 disabled:opacity-50"
+              >
+                {savingDelete ? t("common.saving") : t("settings.deleteAccountSubmit")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

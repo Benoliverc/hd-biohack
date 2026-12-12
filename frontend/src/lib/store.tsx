@@ -4,6 +4,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { api, clearChartsCache, isApiError, SavedChartRow, User } from "./api";
 import {
   clearSession,
+  hydrateNativeSession,
   readSessionToken,
   readSessionUserId,
   syncSessionPresenceCookie,
@@ -163,6 +164,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setUsersLoading(true);
     setUsersError(null);
     try {
+      await hydrateNativeSession();
       const token = readSessionToken();
       if (!token) {
         if (gen !== refreshGenRef.current) return [] as User[];

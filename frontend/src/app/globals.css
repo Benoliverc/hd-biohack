@@ -68,13 +68,28 @@ html.dark,
 
 html {
   overflow-x: clip;
+  overscroll-behavior-y: none;
 }
 
 body {
   overflow-x: clip;
+  overscroll-behavior-y: none;
   background-color: var(--canvas);
   color: var(--fg);
   position: relative;
+}
+
+/* Native-feel touch polish: prevent accidental text selection on chrome & SVG controls */
+button,
+[role="button"],
+nav,
+.app-header,
+.chart-v9-svg,
+.chart-v9-center,
+.chart-v9-figure svg {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 /* 2% mineral/paper noise — canvas only, never on text */
@@ -119,6 +134,24 @@ body > * {
 .app-header-pad-x {
   padding-left: max(1rem, env(safe-area-inset-left, 0px));
   padding-right: max(1rem, env(safe-area-inset-right, 0px));
+}
+
+/* Reusable edge-to-edge safe-area utilities for top bars, bottom navs, and sheets. */
+.safe-area-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.safe-area-x {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+.app-bottom-safe {
+  padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
 }
 
 /* Deep-link / sticky-nav offset for chart page sections */

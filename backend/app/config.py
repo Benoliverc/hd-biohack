@@ -52,7 +52,7 @@ class Settings(BaseSettings):
     # Local seed Benjamin: benjamin@test.hd-biohack.local
     admin_emails: str = "benjaminlammens@gmail.com,benjamin@test.hd-biohack.local"
     cors_origins: str = Field(
-        default="http://localhost:3000,http://127.0.0.1:3000",
+        default="http://localhost:3000,http://127.0.0.1:3000,https://localhost,capacitor://localhost",
         validation_alias=AliasChoices("CORS_ORIGINS", "ALLOWED_ORIGINS", "cors_origins"),
     )
 
