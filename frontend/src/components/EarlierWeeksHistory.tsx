@@ -244,7 +244,7 @@ const EarlierWeeksHistory = forwardRef(function EarlierWeeksHistory(
                         ) : null}
                         {item.note ? (
                           <span className="w-full type-caption italic text-fg-secondary sm:w-auto">
-                            — {item.note}
+                            : {item.note}
                           </span>
                         ) : null}
                       </li>

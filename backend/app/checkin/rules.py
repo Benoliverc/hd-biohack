@@ -29,7 +29,7 @@ TYPE_RECOVER_TEXT: dict[str, str] = {
 }
 
 TYPE_STEADY_TEXT: dict[str, str] = {
-    "Generator": "Answer what actually shows up — one clear focus, then stop.",
+    "Generator": "Answer what actually shows up: one clear focus, then stop.",
     "Manifesting Generator": "Wait for a clear yes, tell the people it affects, then do one thing and stop.",
     "Manifestor": "Tell the people it will affect, then start one clear thing.",
     "Projector": "Wait until someone truly invites you in before you lean in.",
@@ -37,43 +37,43 @@ TYPE_STEADY_TEXT: dict[str, str] = {
 }
 
 TYPE_SURPLUS_TEXT: dict[str, str] = {
-    "Generator": "Use the extra energy on one clear yes — not a longer list.",
+    "Generator": "Use the extra energy on one clear yes, not a longer list.",
     "Manifesting Generator": "Put the extra energy into one clear yes, then tell the people it affects.",
     "Manifestor": "Use the extra energy to start one thing you've already mentioned, then leave margin.",
     "Projector": "Help only where you've been asked. Don't take on more just because you have energy.",
-    "Reflector": "Use a high-energy day to be in the right place — don't rush a big decision.",
+    "Reflector": "Use a high-energy day to be in the right place: don't rush a big decision.",
 }
 
 GENERIC_RECOVER = "Go easy today. Fewer inputs, a slower pace, and real rest."
-GENERIC_STEADY = "Keep the day simple — one clear focus, then stop."
-GENERIC_SURPLUS = "Use the extra energy on one deliberate thing — then rest."
+GENERIC_STEADY = "Keep the day simple: one clear focus, then stop."
+GENERIC_SURPLUS = "Use the extra energy on one deliberate thing, then rest."
 HYPER_TEXT = "Skip the extra coffee or stimulants. Put that energy into one deliberate thing."
 
 TYPE_BATTERY: dict[str, str] = {
-    "Generator": "Your battery fills when you respond — not when you push.",
-    "Manifesting Generator": "Your battery needs a Sacral yes first — then inform — not constant acceleration.",
+    "Generator": "Your battery fills when you respond, not when you push.",
+    "Manifesting Generator": "Your battery needs a Sacral yes first (then inform) not constant acceleration.",
     "Manifestor": "Your battery likes protected initiation windows, not constant availability.",
     "Projector": "Your battery is recognition + rest, not Sacral stamina.",
-    "Reflector": "Your battery is the room you're in — change place before forcing output.",
+    "Reflector": "Your battery is the room you're in: change place before forcing output.",
 }
 
 TYPE_RECOVER_WHY: dict[str, str] = {
-    "Generator": "Protect Sacral rest — only respond to what clearly lights you up; skip forced starts.",
+    "Generator": "Protect Sacral rest: only respond to what clearly lights you up; skip forced starts.",
     "Manifesting Generator": "Downshift: one Sacral yes at a time, inform, then rest between bursts.",
-    "Manifestor": "Guard a quiet initiation window — inform only who must know, then recover.",
-    "Projector": "Prioritise rest and recognition hygiene — no chasing, no unsolicited advice.",
-    "Reflector": "Change the room before forcing output — sample a calmer place today.",
+    "Manifestor": "Guard a quiet initiation window: inform only who must know, then recover.",
+    "Projector": "Prioritise rest and recognition hygiene, no chasing, no unsolicited advice.",
+    "Reflector": "Change the room before forcing output: sample a calmer place today.",
 }
 
 TYPE_SURPLUS_WHY: dict[str, str] = {
-    "Generator": "Use surplus to respond to one clear Sacral yes — not a longer to-do list.",
+    "Generator": "Use surplus to respond to one clear Sacral yes, not a longer to-do list.",
     "Manifesting Generator": "Channel the charge into one Sacral yes, then inform before you accelerate.",
-    "Manifestor": "Spend surplus on one informed initiation — then protect the recovery gap.",
-    "Projector": "Offer guidance only where you're invited — let recognition, not volume, lead.",
-    "Reflector": "Use the high day to sample the right room — don't lock big decisions yet.",
+    "Manifestor": "Spend surplus on one informed initiation, then protect the recovery gap.",
+    "Projector": "Offer guidance only where you're invited: let recognition, not volume, lead.",
+    "Reflector": "Use the high day to sample the right room: don't lock big decisions yet.",
 }
 
-HYPER_NOTE = "Skip extra stimulants and stacked commitments — ride the charge without overloading."
+HYPER_NOTE = "Skip extra stimulants and stacked commitments: ride the charge without overloading."
 
 TYPE_SLUG = {
     "Generator": "Generator",
@@ -87,28 +87,28 @@ TYPE_SLUG = {
 # Emotional: yes clear after feelings moved — never "Sacral yes."
 # Other known authorities: type-only lines that name neither Sacral nor Emotional.
 TYPE_BATTERY_EMOTIONAL: dict[str, str] = {
-    "Generator": "Your battery fills when a yes is clear after the feelings have moved — not when you push.",
-    "Manifesting Generator": "Your battery needs a clear yes after the feelings have moved — then inform — not constant acceleration.",
+    "Generator": "Your battery fills when a yes is clear after the feelings have moved, not when you push.",
+    "Manifesting Generator": "Your battery needs a clear yes after the feelings have moved (then inform) not constant acceleration.",
 }
 TYPE_RECOVER_WHY_EMOTIONAL: dict[str, str] = {
-    "Generator": "Protect rest — only respond when a yes is clear after the feelings have moved; skip forced starts.",
+    "Generator": "Protect rest: only respond when a yes is clear after the feelings have moved; skip forced starts.",
     "Manifesting Generator": "Downshift: one clear yes after the feelings have moved, inform, then rest between bursts.",
 }
 TYPE_SURPLUS_WHY_EMOTIONAL: dict[str, str] = {
-    "Generator": "Use surplus to respond to one clear yes after the feelings have moved — not a longer to-do list.",
+    "Generator": "Use surplus to respond to one clear yes after the feelings have moved, not a longer to-do list.",
     "Manifesting Generator": "Channel the charge into one clear yes after feelings moved, then inform before you accelerate.",
 }
 
 TYPE_BATTERY_OTHER_AUTH: dict[str, str] = {
-    "Generator": "Your battery fills when you respond — not when you push.",
-    "Manifesting Generator": "Your battery needs a clear yes first — then inform — not constant acceleration.",
+    "Generator": "Your battery fills when you respond, not when you push.",
+    "Manifesting Generator": "Your battery needs a clear yes first (then inform) not constant acceleration.",
 }
 TYPE_RECOVER_WHY_OTHER_AUTH: dict[str, str] = {
-    "Generator": "Protect rest — only respond to what clearly lights you up; skip forced starts.",
+    "Generator": "Protect rest: only respond to what clearly lights you up; skip forced starts.",
     "Manifesting Generator": "Downshift: one clear yes at a time, inform, then rest between bursts.",
 }
 TYPE_SURPLUS_WHY_OTHER_AUTH: dict[str, str] = {
-    "Generator": "Use surplus to respond to one clear yes — not a longer to-do list.",
+    "Generator": "Use surplus to respond to one clear yes, not a longer to-do list.",
     "Manifesting Generator": "Channel the charge into one clear yes, then inform before you accelerate.",
 }
 
@@ -233,14 +233,14 @@ def sky_bullet_one_part(
     label, gate, line = _sun_theme_label(transit)
     if label is not None:
         return (
-            f"Notice the Sun theme ({label}) — let it colour your day without forcing it.",
+            f"Notice the Sun theme ({label}): let it colour your day without forcing it.",
             _part("today.why.sunTheme", label=label, gate=gate, line=line),
         )
     newly = overlay.get("newly_defined_centers") or []
     if newly:
         centers = ", ".join(str(c).replace("_", " ") for c in newly[:3])
         return (
-            f"Temporary energy in {centers} — expect unfamiliar pressure; "
+            f"Temporary energy in {centers}: expect unfamiliar pressure; "
             "don't over-identify.",
             _part("today.why.tempEnergy", centers=centers),
         )
@@ -248,7 +248,7 @@ def sky_bullet_one_part(
     if bridged and isinstance(bridged[0], dict):
         name = bridged[0].get("name") or "a bridge"
         return (
-            f"A bridge may be active ({name}) — watch who/what feels magnetic today.",
+            f"A bridge may be active ({name}): watch who/what feels magnetic today.",
             _part("today.why.bridgeActive", name=name),
         )
     return None, None
@@ -267,7 +267,7 @@ def _notice_part(transit: dict[str, Any] | None) -> tuple[str | None, dict[str, 
     if not notice:
         return None, None
     return (
-        f"{notice} — colour the day without forcing it.",
+        f"{notice}: colour the day without forcing it.",
         _part(
             "today.why.noticeSunMoon",
             sun_gate=sg,
@@ -319,7 +319,7 @@ def compute_main_action(
     English template wording matches the frontend Move fallbacks; keys let the frontend localize.
     """
     if energy_level < ENERGY_MIN or energy_level > ENERGY_MAX:
-        raise ValueError(f"energy_level must be {ENERGY_MIN}–{ENERGY_MAX}")
+        raise ValueError(f"energy_level must be {ENERGY_MIN}-{ENERGY_MAX}")
     if preferred_space not in SPACE_MICRO:
         raise ValueError("preferred_space must be people|alone|nature|focus|out")
 
@@ -370,7 +370,7 @@ def compute_main_action(
     if energy_level <= 2:
         primary = TYPE_RECOVER_TEXT.get(hd_type, GENERIC_RECOVER)
         action_key = f"today.move.recover.{slug}" if hd_type in TYPE_RECOVER_TEXT else "today.move.recover.generic"
-        _front(f"Protect and recover — {battery}", "today.why.protectRecover", battery_key=battery_key)
+        _front(f"Protect and recover. {battery}", "today.why.protectRecover", battery_key=battery_key)
         recover_mech = recover_map.get(hd_type)
         if recover_mech:
             _append(recover_mech, f"today.why.recover.{slug}{recover_key_suffix}")
@@ -395,7 +395,7 @@ def compute_main_action(
             primary = TYPE_STEADY_TEXT.get(hd_type, GENERIC_STEADY)
             action_key = f"today.move.steady.{slug}" if hd_type in TYPE_STEADY_TEXT else "today.move.steady.generic"
             _front(
-                f"Run your {hd_type or 'chart'} operating system — Strategy: {strategy}.",
+                f"Run your {hd_type or 'chart'} operating system. Strategy: {strategy}.",
                 "today.why.runTypeStrategy",
                 type=hd_type or "chart",
                 strategy=strategy,
@@ -403,7 +403,7 @@ def compute_main_action(
         else:
             primary = GENERIC_STEADY
             action_key = "today.move.steady.generic"
-            _front("Keep the day simple — no natal overlay yet.", "today.why.simpleNoNatal")
+            _front("Keep the day simple, no natal overlay yet.", "today.why.simpleNoNatal")
     else:
         if energy_level == 5:
             primary = HYPER_TEXT

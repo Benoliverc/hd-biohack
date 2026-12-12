@@ -138,9 +138,9 @@ const EN: TodaySkyCopy = {
 };
 
 const NL: TodaySkyCopy = {
-  toggle: "Today's sky",
-  showAria: "Toon Today's sky op deze chart",
-  hideAria: "Verberg Today's sky op deze chart",
+  toggle: "Hemel van vandaag",
+  showAria: "Toon de hemel van vandaag op deze chart",
+  hideAria: "Verberg de hemel van vandaag op deze chart",
   skyGate: "Sky gate",
   skyGateHint:
     "In de hemel vandaag. Geen gate in deze chart, tenzij er al een Personality- of Design-chip staat.",
@@ -154,9 +154,9 @@ const NL: TodaySkyCopy = {
     return `Sky bridge ${bridge.a}-${bridge.b}${named}. De hemel maakt dit nu compleet. Geen kanaal dat altijd aanstaat in deze chart.`;
   },
   empty: "Nu geen sky gates of sky bridges op deze chart.",
-  needsSaved: "Today's sky heeft een opgeslagen chart nodig.",
-  loading: "Today's sky wordt geladen.",
-  error: "Today's sky kon niet geladen worden. Deze chart blijft de geboortechart.",
+  needsSaved: "De hemel van vandaag heeft een opgeslagen chart nodig.",
+  loading: "De hemel van vandaag wordt geladen.",
+  error: "De hemel van vandaag kon niet geladen worden. Deze chart blijft de geboortechart.",
 };
 
 export function todaySkyCopy(locale: string): TodaySkyCopy {

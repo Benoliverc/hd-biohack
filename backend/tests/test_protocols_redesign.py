@@ -246,7 +246,7 @@ def test_evening_only_magnesium_not_morning_breakfast():
     whens = [str(r.get("when") or "").lower() for r in rows]
     has_morningish = any(("breakfast" in w) or w.startswith("morning") for w in whens)
     has_eveningish = any(
-        ("before bed" in w) or ("wind-down" in w) or w == "evening" or "60–90" in w
+        ("before bed" in w) or ("wind-down" in w) or w == "evening" or "60-90" in w
         for w in whens
     )
     assert not (has_morningish and has_eveningish), f"dual magnesium times: {rows}"
@@ -335,7 +335,7 @@ def test_magnesium_not_duplicated_timed_lead_and_baseline_kit():
             for w in whens
         )
         has_eveningish = any(
-            ("before bed" in w) or ("wind-down" in w) or w == "evening" or "60–90" in w
+            ("before bed" in w) or ("wind-down" in w) or w == "evening" or "60-90" in w
             for w in whens
         )
         assert not (has_morningish and has_eveningish), (

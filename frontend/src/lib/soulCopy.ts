@@ -145,6 +145,51 @@ function isTranslatedLocale(locale: string): locale is "nl" {
   return locale === "nl";
 }
 
+const DUTCH_TYPE_FORMS = [
+  "Manifesting Generator",
+  "Manifestor",
+  "Projector",
+  "Reflector",
+  "Generator",
+];
+
+/**
+ * English overview prose replaces "The Manifestor" with the partner's name at
+ * apply time. Dutch catalogs keep the type words, so do the same replacement
+ * here when a first name and the two types are on the CopyPart.
+ */
+function personalizeDutchTypes(
+  text: string,
+  name: string,
+  youType: string,
+  theyType: string
+): string {
+  if (!text || !name || !youType || !theyType) return text;
+  let out = text;
+  if (youType === theyType) {
+    const esc = youType.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return out.replace(new RegExp(`\\b[Dd]e andere ${esc}\\b`, "g"), name);
+  }
+  for (const type of DUTCH_TYPE_FORMS) {
+    const subject = type === theyType ? name : type === youType ? "you" : "";
+    if (!subject) continue;
+    const esc = type.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    out = out.replace(new RegExp(`\\b(De|de) ${esc}\\b`, "g"), (_m, art: string) => {
+      if (subject === "you") return art === "De" ? "Jij" : "jij";
+      return name;
+    });
+    out = out.replace(
+      new RegExp(`(^|[\\n.;:!?]\\s*|\\s)${esc}:`, "g"),
+      (_m, prefix: string) => `${prefix}${subject === "you" ? "Jij" : name}:`
+    );
+  }
+  return out
+    .replace(/\bJij is\b/g, "Jij bent")
+    .replace(/\bjij is\b/g, "jij bent")
+    .replace(/\bJij heeft\b/g, "Jij hebt")
+    .replace(/\bjij heeft\b/g, "jij hebt");
+}
+
 /** Nickname for a completed channel when locale is nl; otherwise the English fallback. */
 export function resolveSoulChannelNickname(
   locale: string,
@@ -175,7 +220,15 @@ export function resolveSoulCopy(
   }
   const tpl = lookup(locale, part.key);
   if (!tpl) return fallback;
-  return interpolate(tpl, enrichParams(locale, part));
+  const params = enrichParams(locale, part);
+  const text = interpolate(tpl, params);
+  if (locale !== "nl") return text;
+  return personalizeDutchTypes(
+    text,
+    params.name != null ? String(params.name) : "",
+    params.you_type != null ? String(params.you_type) : "",
+    params.they_type != null ? String(params.they_type) : ""
+  );
 }
 
 export function useSoulCopy(): (part: CopyPart | null | undefined, fallback?: string) => string {

@@ -270,7 +270,7 @@ export function ShareBodygraphV2({
             strokeWidth={CHANNEL_WEIGHT + BOTH_CASING_EXTRA}
             strokeLinecap="round"
           >
-            <title>{title ? `${a}–${b} ${title}` : `${a}–${b}`}</title>
+            <title>{title ? `${a}-${b} ${title}` : `${a}-${b}`}</title>
           </path>,
           <path
             key={`k-${key}`}
@@ -291,7 +291,7 @@ export function ShareBodygraphV2({
             strokeWidth={CHANNEL_WEIGHT}
             strokeLinecap="round"
           >
-            <title>{title ? `${a}–${b} ${title}` : `${a}–${b}`}</title>
+            <title>{title ? `${a}-${b} ${title}` : `${a}-${b}`}</title>
           </path>,
         );
       }

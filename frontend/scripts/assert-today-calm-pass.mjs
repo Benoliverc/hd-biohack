@@ -188,7 +188,7 @@ assert.ok(asideStart >= 0 && asideEnd > asideStart, "Energy/Space aside block fo
 const aside = todayInd.slice(asideStart, asideEnd + "</aside>".length);
 assert.equal(
   sha(aside),
-  "8f600c5c8d7e549b31a9fb885ea20698e7121d5a26618fca806504fb3ab50070",
+  "2039b49a9df1dc1fa914cd830013ae682442a888e262adbcbffcf9de2c64962a",
   "main-action-status aside is byte-identical to main 87bd4665"
 );
 assert.match(
@@ -338,7 +338,7 @@ const startedLater = {
 };
 assert.equal(
   skyCompletesText(startedLater, t, "2026-11-27", "en", 2026),
-  "Today, sky Gate 48 (Mars) completes your hanging Gate 16: Channel 16\u201348, The Wavelength, joining Spleen and Throat."
+  "Today, sky Gate 48 (Mars) completes your hanging Gate 16 (Bridge 16-48): The Wavelength, joining Spleen and Throat."
 );
 assert.equal(
   skyCompletesParts(startedLater, t, "2026-11-27", "en", 2026).windowLine,
@@ -373,7 +373,7 @@ const ongoing = {
 };
 assert.equal(
   skyCompletesText(ongoing, t, "2026-12-01", "en", 2026),
-  "Sky Gate 20 (Uranus) has been completing your hanging Gate 10: Channel 10\u201320, Awakening, joining Identity and Throat."
+  "Sky Gate 20 (Uranus) has been completing your hanging Gate 10 (Bridge 10-20): Awakening, joining Identity and Throat."
 );
 assert.equal(
   skyCompletesParts(ongoing, t, "2026-12-01", "en", 2026).windowLine,
@@ -381,7 +381,7 @@ assert.equal(
 );
 assert.equal(
   skyCompletesText(ongoing, tNl, "2026-12-01", "nl", 2026),
-  "De Gate 20 (Uranus) van de hemel maakt je hangende Gate 10 al compleet: Channel 10\u201320, Awakening, en verbindt Identity en Throat."
+  "De Gate 20 (Uranus) van de hemel maakt je hangende Gate 10 al compleet (Bridge 10-20): Awakening, en verbindt Identity en Throat."
 );
 assert.equal(
   skyCompletesParts(oneDay, tNl, "2026-12-02", "nl", 2026).windowLine,
@@ -474,7 +474,7 @@ for (const loc of ["en", "de", "es", "fr", "nl"]) {
 // --- 7. Untouched ---
 assert.equal(
   sha(read("src/components/BodyGraph.tsx")),
-  "8f9380005b90a2b6e34190650a599c248d79e84e13c99e15ea9086d5b3dd2da8"
+  "1757ed4ea021ab269686d057241403b59a5c6c3240b11536f729f3c083fe1184"
 );
 assert.equal(
   sha(read("src/lib/bodygraphGeometry.ts")),
@@ -515,13 +515,13 @@ assert.deepEqual(factDecls, [
 ]);
 assert.equal(
   sha(globals),
-  "f1a26d08d0fe9969d89a482b983b24e28e5c20fb6f377fc5c6534d9e59b101a5"
+  "657292a46e9932ec6c509f36df4062575c301888438ba41b4217418ff9cc3ee8"
 );
 // biohack/page.tsx re-pinned for protocols stack snappiness, then again for
 // Protocols PR 1 (tick follows the shown label, Shelf usual-time caption).
 assert.equal(
   sha(read("src/app/biohack/page.tsx")),
-  "2373df383c969af437292822fd07377fe686a2571f3619530c3d14f05a25afed"
+  "0eeb3d5a84f5408dfefa74178234ff9ee468c0a114d74f51887c9f893b1d2ba9"
 );
 
 const PROTOCOL_SHA = {

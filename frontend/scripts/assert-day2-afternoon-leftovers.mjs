@@ -121,7 +121,7 @@ const battery = valueOf(
 );
 assert.equal(
   battery,
-  "Your battery needs a clear yes after the feelings have moved — then inform — not constant acceleration."
+  "Your battery needs a clear yes after the feelings have moved (then inform) not constant acceleration."
 );
 assert.doesNotMatch(enSoul, /a yes clear/);
 assert.doesNotMatch(checkinPy, /a yes clear/);
@@ -165,12 +165,12 @@ assert.equal(formatPlanetLabel("South_Node"), "South Node");
 assert.doesNotMatch(formatPlanetLabel("North_Node"), /_/);
 assert.equal(formatPlanetLabel("Mean_Node"), "Mean Node");
 assert.equal(formatVsCentersKey("Solar_Plexus,Spleen"), "Solar Plexus, Spleen");
-assert.equal(formatVsBridgeKey("10-20|28-38"), "10–20, 28–38");
+assert.equal(formatVsBridgeKey("10-20|28-38"), "10-20, 28-38");
 assert.equal(
   formatVsYesterdayValue("newly_defined", "Solar_Plexus"),
   "Solar Plexus"
 );
-assert.equal(formatVsYesterdayValue("bridge", "10-20|28-38"), "10–20, 28–38");
+assert.equal(formatVsYesterdayValue("bridge", "10-20|28-38"), "10-20, 28-38");
 
 // --- (g) Energy · Space visible when values exist; no empty landmark ---
 assert.match(todayInd, /showEnergySpace/);

@@ -298,7 +298,7 @@ const lockedEn = {
   "settings.chooseDifferentPassword": "Choose a different password.",
   "settings.deleteAccountTitle": "Delete account",
   "settings.deleteAccountHelp":
-    "This permanently deletes your Baseline account and everything we store for you — charts, kit, protocols, completions, sessions, and history. This cannot be undone.",
+    "This permanently deletes your Baseline account and everything we store for you: charts, kit, protocols, completions, sessions, and history. This cannot be undone.",
   "settings.deleteConfirmLabel": "Type your account email to confirm",
   "settings.deleteAccountSubmit": "Delete my account",
   "settings.deleteConfirmMismatch": "Type your account email to confirm.",
@@ -308,7 +308,7 @@ const lockedEn = {
 };
 
 const OLD_CHOICES_BODY =
-  "You can sign out anytime. Account deletion is not in the app yet — email baselineapp@proton.me if you need help with that.";
+  "You can sign out anytime. Account deletion is not in the app yet: email baselineapp@proton.me if you need help with that.";
 
 for (const [key, value] of Object.entries(lockedEn)) {
   assert.ok(srcIncludesKey(en, key), `en missing ${key}`);

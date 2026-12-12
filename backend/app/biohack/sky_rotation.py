@@ -18,15 +18,15 @@ _NOVELTY_MICROS: dict[str, dict[str, list[tuple[str, str, str, str]]]] = {
         "morning": [
             (
                 "On waking",
-                "Moon-gate soft start — no feed for 10 min",
+                "Moon-gate soft start, no feed for 10 min",
                 "Water + light only",
-                "New Moon gate — let the theme colour the morning before inputs.",
+                "New Moon gate: let the theme colour the morning before inputs.",
             ),
         ],
         "midday": [
             (
                 "Midday",
-                "Moon-gate pause — 3 breaths before the next yes",
+                "Moon-gate pause: 3 breaths before the next yes",
                 "Stand, breathe, then decide",
                 "Novelty micro from today's Moon gate signal.",
             ),
@@ -50,9 +50,9 @@ _NOVELTY_MICROS: dict[str, dict[str, list[tuple[str, str, str, str]]]] = {
         "midday": [
             (
                 "Midday",
-                "Line-shift check — same gate, new flavour",
+                "Line-shift check: same gate, new flavour",
                 "2 min notice",
-                "Moon line moved — keep the gate, change the angle.",
+                "Moon line moved: keep the gate, change the angle.",
             ),
         ],
         "evening": [
@@ -60,7 +60,7 @@ _NOVELTY_MICROS: dict[str, dict[str, list[tuple[str, str, str, str]]]] = {
                 "Evening",
                 "Drop one tab that belongs to yesterday's line",
                 "Close it for good tonight",
-                "Line novelty — don't carry the old flavour into sleep.",
+                "Line novelty: don't carry the old flavour into sleep.",
             ),
         ],
     },
@@ -68,15 +68,15 @@ _NOVELTY_MICROS: dict[str, dict[str, list[tuple[str, str, str, str]]]] = {
         "midday": [
             (
                 "Midday",
-                "Sun-line walk — 8 min outdoors",
+                "Sun-line walk: 8 min outdoors",
                 "No podcast",
-                "Sun theme line-shift — body before more certainty.",
+                "Sun theme line-shift: body before more certainty.",
             ),
         ],
         "evening": [
             (
                 "Evening",
-                "Sun-line close — one sentence of theme",
+                "Sun-line close: one sentence of theme",
                 "Write it, leave it",
                 "Weekly theme nuance without a new stack.",
             ),
@@ -86,9 +86,9 @@ _NOVELTY_MICROS: dict[str, dict[str, list[tuple[str, str, str, str]]]] = {
         "morning": [
             (
                 "Morning",
-                "New Sun gate — orient before tasks",
+                "New Sun gate: orient before tasks",
                 "2 min quiet",
-                "Weekly theme turn — orient, then respond.",
+                "Weekly theme turn: orient, then respond.",
             ),
         ],
         "midday": [
@@ -96,7 +96,7 @@ _NOVELTY_MICROS: dict[str, dict[str, list[tuple[str, str, str, str]]]] = {
                 "Midday",
                 "Sun-gate single thread (25 min)",
                 "One focus only",
-                "New Sun gate — one thread beats a new supplement.",
+                "New Sun gate: one thread beats a new supplement.",
             ),
         ],
         "evening": [
@@ -112,17 +112,17 @@ _NOVELTY_MICROS: dict[str, dict[str, list[tuple[str, str, str, str]]]] = {
         "midday": [
             (
                 "Midday",
-                "Hanging-pressure notice — no force-bridge",
+                "Hanging-pressure notice, no force-bridge",
                 "Name the gate, don't chase it",
-                "Sky pressing a hanging gate — information, not a to-do.",
+                "Sky pressing a hanging gate: information, not a to-do.",
             ),
         ],
         "evening": [
             (
                 "Evening",
-                "Release the chase — one breath for the open wire",
+                "Release the chase: one breath for the open wire",
                 "No outreach required",
-                "Hanging pressure clears or peaks — don't manufacture the bridge.",
+                "Hanging pressure clears or peaks: don't manufacture the bridge.",
             ),
         ],
     },
@@ -130,9 +130,9 @@ _NOVELTY_MICROS: dict[str, dict[str, list[tuple[str, str, str, str]]]] = {
         "midday": [
             (
                 "Midday",
-                "Conditioning check — is this urgency yours?",
+                "Conditioning check: is this urgency yours?",
                 "Body yes/no",
-                "Bridges / temporary centers shifted — don't over-identify.",
+                "Bridges / temporary centers shifted: don't over-identify.",
             ),
         ],
         "evening": [
@@ -140,7 +140,7 @@ _NOVELTY_MICROS: dict[str, dict[str, list[tuple[str, str, str, str]]]] = {
                 "Evening",
                 "Aura hygiene after borrowed weather",
                 "Solo 15 min before sleep",
-                "Conditioning update — discharge before you call it identity.",
+                "Conditioning update: discharge before you call it identity.",
             ),
         ],
     },
@@ -148,23 +148,23 @@ _NOVELTY_MICROS: dict[str, dict[str, list[tuple[str, str, str, str]]]] = {
         "midday": [
             (
                 "Midday",
-                "Continuity angle — same sky, new 10-min lens",
+                "Continuity angle: same sky, new 10-min lens",
                 "One fresh question only",
-                "Same conditioning day — novelty is the angle, not a new stack.",
+                "Same conditioning day: novelty is the angle, not a new stack.",
             ),
             (
                 "Midday",
-                "Open-center scan — what did you borrow this morning?",
+                "Open-center scan: what did you borrow this morning?",
                 "Name one, drop one",
-                "Day-N continuity — watch amplification, don't invent weather.",
+                "Day-N continuity: watch amplification, don't invent weather.",
             ),
         ],
         "evening": [
             (
                 "Evening",
-                "Day-N close — keep the theme, change the room",
+                "Day-N close: keep the theme, change the room",
                 "Different chair / light",
-                "Continuity novelty — same theme, different somatic set.",
+                "Continuity novelty: same theme, different somatic set.",
             ),
         ],
         "morning": [
@@ -172,7 +172,7 @@ _NOVELTY_MICROS: dict[str, dict[str, list[tuple[str, str, str, str]]]] = {
                 "Morning",
                 "Same theme, softer start",
                 "Protein before messages",
-                "Continuity day — don't force a new protocol; soften the entry.",
+                "Continuity day: don't force a new protocol; soften the entry.",
             ),
         ],
     },
@@ -279,7 +279,7 @@ def apply_sky_rotation(
 
     new_fp = lead_fingerprint(slots["morning"], slots["midday"], slots["evening"])
     novelty_micro = str(signal.get("body") or "").strip() or (
-        "Notice today's sky signal — colour the day without forcing a new stack."
+        "Notice today's sky signal: colour the day without forcing a new stack."
     )
     whats_new = {
         "chip": str(signal.get("headline") or "What's new vs yesterday"),

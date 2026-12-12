@@ -83,7 +83,7 @@ assert.doesNotMatch(history, /function eveningAnswerKey/);
 
 // --- sanitizeWhy / sanitizeProtocolWhy ---
 const live =
-  "Baseline kit — prefer what you already own; skip if evening lead already covers it.";
+  "Baseline kit: prefer what you already own; skip if evening lead already covers it.";
 const out = sanitizeProtocolWhy(live, true);
 assert.ok(out, "must not omit useful remainder");
 assert.doesNotMatch(out, /^Baseline kit\s*[—–-]?\s*$/i);
@@ -92,14 +92,14 @@ assert.doesNotMatch(out, /prefer what you already own/i);
 
 // Missing period after ownership phrase must not swallow remainder
 const missingPeriod =
-  "Baseline kit — prefer what you already own skip if evening lead already covers it.";
+  "Baseline kit: prefer what you already own skip if evening lead already covers it.";
 const out2 = sanitizeProtocolWhy(missingPeriod, true);
 assert.ok(out2);
 assert.match(out2, /skip if evening lead already covers it/i);
 assert.doesNotMatch(out2, /^Baseline kit\s*[—–-]?\s*$/i);
 
 assert.equal(
-  sanitizeProtocolWhy("Baseline kit — prefer what you already own.", true),
+  sanitizeProtocolWhy("Baseline kit: prefer what you already own.", true),
   undefined
 );
 assert.equal(

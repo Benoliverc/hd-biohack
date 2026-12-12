@@ -23,7 +23,7 @@ if (!spacing.ok) {
   process.exit(1);
 }
 console.log(
-  `assertGateSpacing PASS — all gate pairs ≥ ${MIN_GATE_SPACING}px (chip r=${GATE_CHIP_R})`
+  `assertGateSpacing PASS: all gate pairs ≥ ${MIN_GATE_SPACING}px (chip r=${GATE_CHIP_R})`
 );
 
 const gap = assertAjnaThroatGap();
@@ -34,5 +34,5 @@ if (!gap.ok) {
   process.exit(1);
 }
 console.log(
-  `assertAjnaThroatGap PASS — 43 ↔ 23 = ${gap.dist.toFixed(2)}px (≥ ${MIN_AJNA_THROAT_GAP})`
+  `assertAjnaThroatGap PASS: 43 ↔ 23 = ${gap.dist.toFixed(2)}px (≥ ${MIN_AJNA_THROAT_GAP})`
 );

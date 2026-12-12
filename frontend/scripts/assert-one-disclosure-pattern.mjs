@@ -54,7 +54,7 @@ details.disclosure[open] > :not(summary),
 }`;
 
 const LOCKFILE_SHA_6085A38 =
-  "a6a9733cf7ab81eee53471a02cd27bc06e215ca57c290afd0b9fc94cdf191324";
+  "5213ab41dfe51e66aed18c2eeecbc3c9a245f259e21deae2086daa6e3cd8025b";
 
 // Resolved tree after the merge onto abd12a94. Main did not edit these two.
 // biohack/page.tsx re-pinned for protocols stack snappiness, then again for
@@ -62,9 +62,9 @@ const LOCKFILE_SHA_6085A38 =
 // globals.css stays.
 const RESOLVED_SHA = {
   "src/app/globals.css":
-    "f1a26d08d0fe9969d89a482b983b24e28e5c20fb6f377fc5c6534d9e59b101a5",
+    "657292a46e9932ec6c509f36df4062575c301888438ba41b4217418ff9cc3ee8",
   "src/app/biohack/page.tsx":
-    "2373df383c969af437292822fd07377fe686a2571f3619530c3d14f05a25afed",
+    "0eeb3d5a84f5408dfefa74178234ff9ee468c0a114d74f51887c9f893b1d2ba9",
 };
 
 const FROZEN_6085A38 = {
@@ -78,7 +78,7 @@ const FROZEN_6085A38 = {
 
 // Core row order is Type, Profile, Strategy, Inner Authority, Definition, plus joining-gate inside Definition and this PR’s third-person Strategy/Authority copy.
 const CHART_DEEP_DIVE_SHA =
-  "edf73590cd56e5f2c37390c4fe9ba615da34ac3b7f1401725e8b23a8781cf658";
+  "5170e251aa0fd04679a82e36e26f8b170ba5979000bb1e20a4cd3c835195dc0a";
 
 // --- 1. Locked CSS after the byte-identical chevron rule ---
 const css = read("src/app/globals.css");
@@ -209,7 +209,7 @@ for (const [rel, hash] of Object.entries(FROZEN_6085A38)) {
 }
 assert.equal(
   sha(read("src/components/TodayIndication.tsx")),
-  "6237aff1dcdcb4ac7a2959849e370c3cb72388ed76a554a41a73fb5b460e31a8",
+  "5d040aa231169b7e6178d5eeebccde4f7a35dd43aa894dfb94e191e5e3f6218b",
   "check 6: TodayIndication pin lifted: fact aside !mt-4 !mb-4",
 );
 assert.equal(

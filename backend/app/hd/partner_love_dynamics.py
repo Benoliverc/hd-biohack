@@ -182,7 +182,7 @@ CENTER_BANK: dict[str, dict[str, dict[str, str]]] = {
         "you_defined_they_open": {
             "title": "Your feelings can fill the room",
             "body": (
-                "Your feelings move in a wave that is yours — it has a truth at both ends. "
+                "Your feelings move in a wave that is yours: it has a truth at both ends. "
                 "If you ask them how they feel about \"us\" mid-wave, they may be reporting your mood, not their own."
             ),
             "try": (
@@ -197,7 +197,7 @@ CENTER_BANK: dict[str, dict[str, dict[str, str]]] = {
                 "The harmony is that you can both understand \"not yet\" as honesty, not avoidance."
             ),
             "try": (
-                "When something matters, agree to revisit it after one sleep — or after the "
+                "When something matters, agree to revisit it after one sleep, or after the "
                 "charge has actually moved."
             ),
         },
@@ -233,7 +233,7 @@ CENTER_BANK: dict[str, dict[str, dict[str, str]]] = {
             ),
             "try": (
                 "When something big lights up for you, ask whether they want in before you "
-                "schedule them into it. Offer: \"This is my yes — you can watch, join, or pass.\""
+                "schedule them into it. Offer: \"This is my yes: you can watch, join, or pass.\""
             ),
         },
         "both_defined": {
@@ -264,7 +264,7 @@ CENTER_BANK: dict[str, dict[str, dict[str, str]]] = {
             "title": "Their voice lands loud",
             "body": (
                 "Their words can land like a decision. Pause before treating a sentence as the "
-                "plan — their expression is not automatically a joint commitment."
+                "plan: their expression is not automatically a joint commitment."
             ),
             "try": (
                 "Let them finish. Then say back the request in your own words before you agree."
@@ -285,7 +285,7 @@ CENTER_BANK: dict[str, dict[str, dict[str, str]]] = {
             "title": "Two voices in the room",
             "body": (
                 "Both of your voices want clear airtime. The harmony is that neither of you is "
-                "built to stay mute — when you take turns, the bond stays clear."
+                "built to stay mute, when you take turns, the bond stays clear."
             ),
             "try": (
                 "In one important talk, use a simple turn rule: one speaks until they say "
@@ -311,8 +311,8 @@ CENTER_BANK: dict[str, dict[str, dict[str, str]]] = {
                 "you borrow. The stretch is losing your own place when their direction fills the room."
             ),
             "try": (
-                "Once this week, name one place or plan that is yours alone — even a small one "
-                "— before you merge calendars."
+                "Once this week, name one place or plan that is yours alone (even a small one) "
+                "before you merge calendars."
             ),
         },
         "you_defined_they_open": {
@@ -322,14 +322,14 @@ CENTER_BANK: dict[str, dict[str, dict[str, str]]] = {
                 "when you change course or need solo time."
             ),
             "try": (
-                "When you share a direction, invite theirs: \"This is where I'm pointed — where "
+                "When you share a direction, invite theirs: \"This is where I'm pointed: where "
                 "are you?\" Wait for an answer that is not just an echo."
             ),
         },
         "both_defined": {
             "title": "Two clear identities",
             "body": (
-                "You can feel like two true norths under one roof — steady, and sometimes stubborn. "
+                "You can feel like two true norths under one roof: steady, and sometimes stubborn. "
                 "The harmony is respect for who each of you is when neither tries to rewrite the other."
             ),
             "try": (
@@ -368,14 +368,14 @@ CENTER_BANK: dict[str, dict[str, dict[str, str]]] = {
                 "your will instead of their capacity. Fights about who is \"stronger\" usually miss that."
             ),
             "try": (
-                "When you want a joint commitment, ask what they can actually sustain — and accept "
+                "When you want a joint commitment, ask what they can actually sustain, and accept "
                 "a smaller bargain without treating it as less love."
             ),
         },
         "both_defined": {
             "title": "Two wills in the bargain",
             "body": (
-                "Commitments can feel serious — and pride can make soft renegotiation feel like "
+                "Commitments can feel serious, and pride can make soft renegotiation feel like "
                 "losing. The harmony is two people who can stand by a deal when the deal is fair."
             ),
             "try": (
@@ -420,7 +420,7 @@ CENTER_BANK: dict[str, dict[str, dict[str, str]]] = {
         "both_defined": {
             "title": "Two pressure engines",
             "body": (
-                "Momentum can be mutual — and so can mutual burnout if every spike becomes a couple "
+                "Momentum can be mutual, and so can mutual burnout if every spike becomes a couple "
                 "emergency. The harmony is shared drive with shared recovery."
             ),
             "try": (
@@ -447,7 +447,7 @@ CENTER_BANK: dict[str, dict[str, dict[str, str]]] = {
                 "adopt their fears or preferences as your own."
             ),
             "try": (
-                "When they say \"this feels off,\" pause — then check your own body before you agree. "
+                "When they say \"this feels off,\" pause, then check your own body before you agree. "
                 "You are allowed a second read."
             ),
         },
@@ -465,11 +465,11 @@ CENTER_BANK: dict[str, dict[str, dict[str, str]]] = {
         "both_defined": {
             "title": "Two instinctive readers",
             "body": (
-                "Intuitive alerts can stack — or compete. The harmony is two people who can trust "
+                "Intuitive alerts can stack, or compete. The harmony is two people who can trust "
                 "a body no without a long trial."
             ),
             "try": (
-                "Agree that either person's clear body no pauses a plan for one beat — then revisit "
+                "Agree that either person's clear body no pauses a plan for one beat, then revisit "
                 "with curiosity, not debate."
             ),
         },
@@ -510,7 +510,7 @@ CENTER_BANK: dict[str, dict[str, dict[str, str]]] = {
         "both_defined": {
             "title": "Two steady minds",
             "body": (
-                "Debates can be rich — and stuck. The harmony is two people who can hold a view "
+                "Debates can be rich, and stuck. The harmony is two people who can hold a view "
                 "without needing the room to convert."
             ),
             "try": (
@@ -521,7 +521,7 @@ CENTER_BANK: dict[str, dict[str, dict[str, str]]] = {
         "both_open": {
             "title": "A shared open mind",
             "body": (
-                "Ideas around you — podcasts, friends, headlines — can swing both of you. The stretch "
+                "Ideas around you (podcasts, friends, headlines) can swing both of you. The stretch "
                 "is outsourcing every decision to the loudest theory of the week."
             ),
             "try": (
@@ -570,7 +570,7 @@ CENTER_BANK: dict[str, dict[str, dict[str, str]]] = {
                 "mistaking every borrowed question for a couple problem."
             ),
             "try": (
-                "Once a week, do a short \"not our question\" sweep — name what pressure came from "
+                "Once a week, do a short \"not our question\" sweep: name what pressure came from "
                 "outside and release it together."
             ),
         },
@@ -590,7 +590,7 @@ THROAT_COMMUNICATE: dict[str, dict[str, str]] = {
         ),
         "try": (
             "Let them finish. Then say back the request in your own words before you "
-            "agree — so you are not signing a voice that isn't yours."
+            "agree, so you are not signing a voice that isn't yours."
         ),
     },
     "you_defined_they_open": {
@@ -606,7 +606,7 @@ THROAT_COMMUNICATE: dict[str, dict[str, str]] = {
     "both_defined": {
         "body": (
             "Both of your voices want clear airtime. Talking over each other is usually "
-            "design, not disrespect — take turns on purpose."
+            "design, not disrespect: take turns on purpose."
         ),
         "try": (
             "In hard talks, finish your sentence and then stop. Invite theirs with "
@@ -616,7 +616,7 @@ THROAT_COMMUNICATE: dict[str, dict[str, str]] = {
     "both_open": {
         "body": (
             "Words may arrive slowly or through writing. Silence is not automatically a "
-            "no — give conversation a gentle structure when something matters."
+            "no: give conversation a gentle structure when something matters."
         ),
         "try": (
             "For one decision, each of you texts a short paragraph first, then talk. "
@@ -633,8 +633,8 @@ THROAT_COMMUNICATE: dict[str, dict[str, str]] = {
 TYPE_PAIR_COMMUNICATE: dict[str, dict[str, str]] = {
     "Generator|Projector": {
         "body": (
-            "The Generator often processes out loud. The Projector may be waiting to be asked "
-            "— or offering a take that was not invited."
+            "The Generator often processes out loud. The Projector may be waiting to be asked, "
+            "or offering a take that was not invited."
         ),
         "try": (
             "Generator: ask one clear question and wait. Projector: offer one "
@@ -644,7 +644,7 @@ TYPE_PAIR_COMMUNICATE: dict[str, dict[str, str]] = {
     "Generator|Generator": {
         "body": (
             "Two Generators often process by talking through what has energy. Conversation "
-            "can turn into mutual building — or mutual steamrolling if neither gets a quiet beat."
+            "can turn into mutual building, or mutual steamrolling if neither gets a quiet beat."
         ),
         "try": (
             "Pause after each share: \"Does this still have a yes?\" before you stack "
@@ -682,7 +682,7 @@ TYPE_PAIR_COMMUNICATE: dict[str, dict[str, str]] = {
     },
     "Manifesting Generator|Manifesting Generator": {
         "body": (
-            "Two of you can finish each other's leaps mid-sentence. Voltage is high — "
+            "Two of you can finish each other's leaps mid-sentence. Voltage is high: "
             "updates get skipped unless you slow the mouth to match the change of course."
         ),
         "try": (
@@ -716,14 +716,14 @@ TYPE_PAIR_COMMUNICATE: dict[str, dict[str, str]] = {
             "conversation. The Reflector may need the room to settle first."
         ),
         "try": (
-            "Park non-urgent leaps until after a set time to wait. Revisit once "
-            "— not five times the same night."
+            "Park non-urgent leaps until after a set time to wait. Revisit once, "
+            "not five times the same night."
         ),
     },
     "Manifestor|Manifestor": {
         "body": (
             "Two of you inform to stay free. Conversation collapses when either skips "
-            "the update to avoid friction — then anger shows up as a surprise collision."
+            "the update to avoid friction, then anger shows up as a surprise collision."
         ),
         "try": (
             "Make short updates a ritual: one sentence before a leap, even when it "
@@ -756,13 +756,13 @@ TYPE_PAIR_COMMUNICATE: dict[str, dict[str, str]] = {
             "first keeps guidance from becoming a duel of advice."
         ),
         "try": (
-            "Take timed turns: one guides, one only receives — then swap. Speak "
+            "Take timed turns: one guides, one only receives, then swap. Speak "
             "recognition before critique."
         ),
     },
     "Projector|Reflector": {
         "body": (
-            "Focused seeing meets a mirror of the whole room. Curiosity beats diagnosis — "
+            "Focused seeing meets a mirror of the whole room. Curiosity beats diagnosis: "
             "the room itself may be coloring the talk."
         ),
         "try": (
@@ -775,7 +775,7 @@ TYPE_PAIR_COMMUNICATE: dict[str, dict[str, str]] = {
             "said in a chaotic room will not feel true the next day."
         ),
         "try": (
-            "Redesign the talk setting first — light, noise, timing — then speak. "
+            "Redesign the talk setting first (light, noise, timing), then speak. "
             "Give decisions a named cycle."
         ),
     },
@@ -787,7 +787,7 @@ TYPE_PAIR_CLASH: dict[str, dict[str, str]] = {
         "title": "In a clash",
         "body": (
             "In a fight, the Generator often wants to stay in it until the energy moves. "
-            "The Projector can feel unseen, then withdraw or start managing — which lands as pressure, not love."
+            "The Projector can feel unseen, then withdraw or start managing: which lands as pressure, not love."
         ),
         "try": (
             "Generator: answer what was actually said, in one question or one sentence. "
@@ -797,7 +797,7 @@ TYPE_PAIR_CLASH: dict[str, dict[str, str]] = {
     "Generator|Generator": {
         "title": "In a clash",
         "body": (
-            "Two of you can overwork a conflict — staying in it past honesty because "
+            "Two of you can overwork a conflict: staying in it past honesty because "
             "the energy is still on. Or both go quiet and call it peace."
         ),
         "try": (
@@ -820,7 +820,7 @@ TYPE_PAIR_CLASH: dict[str, dict[str, str]] = {
         "title": "In a clash",
         "body": (
             "A named decision can feel like a slam to the Generator. An honest no can feel "
-            "like a cage to the Manifestor. A heads-up and a real response are the repair path — not control."
+            "like a cage to the Manifestor. A heads-up and a real response are the repair path, not control."
         ),
         "try": (
             "Re-state what you need with room for a real answer. Give that answer without "
@@ -834,7 +834,7 @@ TYPE_PAIR_CLASH: dict[str, dict[str, str]] = {
             "room and time before the mirror clears. Pushing for closure tonight often muddies both."
         ),
         "try": (
-            "Change the room or take a pause. Return with what became clear — not a "
+            "Change the room or take a pause. Return with what became clear, not a "
             "forced verdict."
         ),
     },
@@ -886,7 +886,7 @@ TYPE_PAIR_CLASH: dict[str, dict[str, str]] = {
         "title": "In a clash",
         "body": (
             "Two people who start things can escalate with surprise moves or silent "
-            "scoreboards. Informing in the fight — not after the damage — is how anger becomes usable."
+            "scoreboards. Informing in the fight (not after the damage) is how anger becomes usable."
         ),
         "try": (
             "Both of you name the next move before you make it, even mid-conflict. "
@@ -933,7 +933,7 @@ TYPE_PAIR_CLASH: dict[str, dict[str, str]] = {
             "mirrored back louder. Slow the feedback and check the room before diagnosing love."
         ),
         "try": (
-            "Change the setting. Ask one curious question. Answer what the room showed — not a "
+            "Change the setting. Ask one curious question. Answer what the room showed, not a "
             "character verdict."
         ),
     },
@@ -944,7 +944,7 @@ TYPE_PAIR_CLASH: dict[str, dict[str, str]] = {
             "without tending the space usually deepens the fog."
         ),
         "try": (
-            "Fix the room first — quieter, clearer, less input. Then give the conflict "
+            "Fix the room first: quieter, clearer, less input. Then give the conflict "
             "a named cycle before you decide what it means."
         ),
     },
@@ -974,7 +974,7 @@ AUTHORITY_DECIDE_BANK: dict[str, dict[str, str]] = {
     "emotional|emotional": _auth(
         "You share an emotional clock",
         (
-            "You both decide after feeling has moved — not in the spike. The stretch is "
+            "You both decide after feeling has moved, not in the spike. The stretch is "
             "two waves cresting on different nights and calling it a stalemate."
         ),
         (
@@ -1001,7 +1001,7 @@ AUTHORITY_DECIDE_BANK: dict[str, dict[str, str]] = {
         ),
         (
             "Honor the first body signal from either of you as data. If you need a second "
-            "pass, take a short break — do not argue the body into a different answer."
+            "pass, take a short break: do not argue the body into a different answer."
         ),
     ),
     "sacral|sacral": _auth(
@@ -1030,10 +1030,10 @@ AUTHORITY_DECIDE_BANK: dict[str, dict[str, str]] = {
         "Feeling meets will",
         (
             "A feeling has to settle before one of you has a real yes. The other "
-            "decides through will — what they will stand behind. A pressured promise mid-wave can become a pride fight later."
+            "decides through will: what they will stand behind. A pressured promise mid-wave can become a pride fight later."
         ),
         (
-            "Let the will name what it can commit to after the feeling has settled — not "
+            "Let the will name what it can commit to after the feeling has settled, not "
             "as a dare mid-spike."
         ),
     ),
@@ -1052,7 +1052,7 @@ AUTHORITY_DECIDE_BANK: dict[str, dict[str, str]] = {
         "Feeling meets a longer cycle",
         (
             "One of you needs a feeling to settle. The other needs a cycle and a healthy "
-            "place before certainty. Both are slow compared with a snap yes — and that is a gift when waiting is not treated as avoidance."
+            "place before certainty. Both are slow compared with a snap yes, and that is a gift when waiting is not treated as avoidance."
         ),
         (
             "Name a shared waiting time that honors both. Protect the place during "
@@ -1077,8 +1077,8 @@ AUTHORITY_DECIDE_BANK: dict[str, dict[str, str]] = {
             "A no can feel like disrespect to pride. A willful yes can override a flat body."
         ),
         (
-            "Let the body speak first as a read. Commit only to what that yes can sustain "
-            "— smaller bargains beat heroic promises."
+            "Let the body speak first as a read. Commit only to what that yes can sustain: "
+            "smaller bargains beat heroic promises."
         ),
     ),
     "sacral|self-projected": _auth(
@@ -1088,7 +1088,7 @@ AUTHORITY_DECIDE_BANK: dict[str, dict[str, str]] = {
             "through. A no mid-monologue can feel like a shut door. A long talk can stale a yes."
         ),
         (
-            "Let them finish hearing themselves, then ask for a fresh body yes or no — not a "
+            "Let them finish hearing themselves, then ask for a fresh body yes or no, not a "
             "leftover one from twenty minutes ago."
         ),
     ),
@@ -1100,7 +1100,7 @@ AUTHORITY_DECIDE_BANK: dict[str, dict[str, str]] = {
         ),
         (
             "Say the first body yes or no out loud, then give a set time to wait. Come back "
-            "once — do not keep the yes on indefinite hold."
+            "once: do not keep the yes on indefinite hold."
         ),
     ),
     "mental|sacral": _auth(
@@ -1110,8 +1110,8 @@ AUTHORITY_DECIDE_BANK: dict[str, dict[str, str]] = {
             "right place. Over-processing a yes can kill it. Skipping the sounding board can leave the other unmoored."
         ),
         (
-            "Say the body yes or no first, then take it to one trusted sounding-board setting "
-            "— not a group debate that overrides the body."
+            "Say the body yes or no first, then take it to one trusted sounding-board setting, "
+            "not a group debate that overrides the body."
         ),
     ),
     "ego|splenic": _auth(
@@ -1129,7 +1129,7 @@ AUTHORITY_DECIDE_BANK: dict[str, dict[str, str]] = {
         "Instinct meets spoken direction",
         (
             "One of you knows in a flash. The other finds truth by speaking identity and "
-            "direction. Talking past a body alert — or cutting off talk with an unexplained no — both create distance."
+            "direction. Talking past a body alert (or cutting off talk with an unexplained no) both create distance."
         ),
         (
             "Name the alert in one sentence, then let the other person speak. Decide after "
@@ -1151,7 +1151,7 @@ AUTHORITY_DECIDE_BANK: dict[str, dict[str, str]] = {
         "Instinct meets a sounding board",
         (
             "One of you knows spontaneously. The other needs outer conversation in the "
-            "right place. Explaining instinct until it dies — or skipping the sounding board — both miss the design."
+            "right place. Explaining instinct until it dies (or skipping the sounding board) both miss the design."
         ),
         (
             "Honor the alert as data, then choose one calm sounding-board talk. Do not "
@@ -1165,8 +1165,8 @@ AUTHORITY_DECIDE_BANK: dict[str, dict[str, str]] = {
             "who can stand behind a deal. The stretch is pride making soft renegotiation feel like losing."
         ),
         (
-            "Rewrite bargains before bitterness. Treat a fair renegotiation as strength "
-            "— not as someone backing down."
+            "Rewrite bargains before bitterness. Treat a fair renegotiation as strength, "
+            "not as someone backing down."
         ),
     ),
     "ego|self-projected": _auth(
@@ -1195,7 +1195,7 @@ AUTHORITY_DECIDE_BANK: dict[str, dict[str, str]] = {
         "Will meets a sounding board",
         (
             "One of you commits through will. The other needs to talk it out in the right place to know. "
-            "A lonely proud decision — or an endless committee — both miss the blend."
+            "A lonely proud decision (or an endless committee) both miss the blend."
         ),
         (
             "Take the draft commitment to one trusted sounding board, then seal a smaller "
@@ -1227,7 +1227,7 @@ AUTHORITY_DECIDE_BANK: dict[str, dict[str, str]] = {
         "Spoken direction meets a sounding board",
         (
             "One of you hears truth in your own voice. The other needs outer conversation. "
-            "Both are talk-based — and can drown each other without a container."
+            "Both are talk-based, and can drown each other without a container."
         ),
         (
             "Do identity talk first in private, then one sounding-board session. End with "
@@ -1249,7 +1249,7 @@ AUTHORITY_DECIDE_BANK: dict[str, dict[str, str]] = {
         "A longer cycle meets a sounding board",
         (
             "One of you takes a sample over time. The other needs the right people and place "
-            "to talk it out. Both depend on place — rush neither."
+            "to talk it out. Both depend on place: rush neither."
         ),
         (
             "Choose a calm setting for one sounding-board talk inside a named waiting time. "
@@ -1263,7 +1263,7 @@ AUTHORITY_DECIDE_BANK: dict[str, dict[str, str]] = {
             "outsourcing the relationship to every friend until neither of you can hear the bond."
         ),
         (
-            "Pick one trusted setting and one trusted person each — not a chorus. Bring "
+            "Pick one trusted setting and one trusted person each, not a chorus. Bring "
             "insights home and decide together afterward."
         ),
     ),
@@ -1289,9 +1289,9 @@ AUTHORITY_SIDE: dict[str, dict[str, str]] = {
         "named": "{name} gets a quick sense of what is healthy or timely, and it can fade if you put it on trial.",
     },
     "ego": {
-        "you": "You decide through will — what you will stand behind.",
-        "they": "They decide through will — what they will stand behind.",
-        "named": "{name} decides through will — what they will stand behind.",
+        "you": "You decide through will: what you will stand behind.",
+        "they": "They decide through will: what they will stand behind.",
+        "named": "{name} decides through will: what they will stand behind.",
     },
     "self-projected": {
         "you": "You find the truth by hearing yourself speak.",
@@ -1321,15 +1321,15 @@ AUTHORITY_ASSIGN_TAIL: dict[str, str] = {
     "lunar|sacral": "This is not impulsiveness versus flakiness.",
     "mental|sacral": "Over-processing a yes can kill it. Skipping the sounding board can leave the other unmoored.",
     "ego|splenic": "Pride can override a quiet \"this feels off,\" and an alert can feel like an attack on a promise.",
-    "self-projected|splenic": "Talking past a body alert — or cutting off talk with an unexplained no — both create distance.",
+    "self-projected|splenic": "Talking past a body alert (or cutting off talk with an unexplained no) both create distance.",
     "lunar|splenic": "Instant knowing and slow knowing can respect each other when neither pretends to be the only honest clock.",
-    "mental|splenic": "Explaining instinct until it dies — or skipping the sounding board — both miss the design.",
+    "mental|splenic": "Explaining instinct until it dies (or skipping the sounding board) both miss the design.",
     "ego|self-projected": "A locked promise mid-monologue can trap both of you.",
     "ego|lunar": "Pressuring a promise before the sample lands usually creates a proud regret later.",
-    "ego|mental": "A lonely proud decision — or an endless committee — both miss the blend.",
+    "ego|mental": "A lonely proud decision (or an endless committee) both miss the blend.",
     "lunar|self-projected": "Finishing the speech is not the same as finishing the sample.",
-    "mental|self-projected": "Both are talk-based — and can drown each other without a container.",
-    "lunar|mental": "Both depend on place — rush neither.",
+    "mental|self-projected": "Both are talk-based, and can drown each other without a container.",
+    "lunar|mental": "Both depend on place: rush neither.",
 }
 
 EVERYDAY_DECIDE_LEADS = frozenset(
@@ -1343,7 +1343,7 @@ SHARED_AUTHORITY_HARMONY = _item(
     "shared-authority",
     "You share a way of deciding",
     (
-        "You both decide in a similar way — a shared tempo for yes and no. The stretch "
+        "You both decide in a similar way: a shared tempo for yes and no. The stretch "
         "is assuming the other person is already clear just because you are."
     ),
     (
@@ -1382,13 +1382,13 @@ def _companionship_harmony(channel_roles: dict[str, Any]) -> dict[str, str] | No
         "companionship",
         "What you already share",
         (
-            f"You already complete {listed} together — a way of connecting that neither "
+            f"You already complete {listed} together: a way of connecting that neither "
             "of you has alone. The stretch is expecting that shared channel to do all "
             "the relational work without talking."
         ),
         (
             "Name one shared channel out loud this week and say how you already feel "
-            "it in daily life — without turning it into a fix-it project."
+            "it in daily life, without turning it into a fix-it project."
         ),
         parts={
             "title_part": part("soul.read.harmony.companionship.title"),

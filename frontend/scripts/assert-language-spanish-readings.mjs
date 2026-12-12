@@ -364,7 +364,7 @@ const ITEM1 = {
     de: "Blick",
     es: "Vista",
     fr: "Aperçu",
-    nl: "Snap",
+    nl: "Kort",
   },
   "nav.home": { en: "Home", de: "Start", es: "Inicio", fr: "Accueil", nl: "Start" },
   "home.cta.protocolsPro": {
@@ -710,7 +710,7 @@ const fixture = {
   disclaimer: {
     key: "soul.read.disclaimer",
     params: {},
-    en: "Informational reading — not medical, legal, or financial advice.",
+    en: "Informational reading, not medical, legal, or financial advice.",
   },
   lede: {
     key: "soul.read.lede.magnetic_alchemy.life",

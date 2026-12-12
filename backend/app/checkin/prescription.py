@@ -822,14 +822,14 @@ def _build_usual_delta(
             return {
                 "kind": "ease",
                 "name": display,
-                "text": "Quiet day for this usual item — ease if it fits. Not medical advice.",
+                "text": "Quiet day for this usual item: ease if it fits. Not medical advice.",
             }
 
     if energy_label in ("Low", "Drained") and usual_owned:
         return {
             "kind": "ease",
             "name": usual_owned[0],
-            "text": "Sky is quieter — easing a usual item is fine today.",
+            "text": "Sky is quieter: easing a usual item is fine today.",
         }
 
     # Time-shift: usual_when set and today's Move slot differs, and bank allows the new slot.

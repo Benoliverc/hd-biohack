@@ -26,7 +26,7 @@ assert.ok(page.includes('data-testid="soul-remove-as-partner"'), "remove control
 assert.ok(page.includes('t("soul.chrome.removePartner")'), "remove label");
 assert.ok(
   page.includes('renameChart(selectedFriend.id, selectedFriend.label || "", "person")'),
-  "renameChart id, label, person — clears tag only",
+  "renameChart id, label, person: clears tag only",
 );
 // Must not introduce a new unmark API.
 assert.ok(!page.includes("unmarkPartner"), "no new unmark API");

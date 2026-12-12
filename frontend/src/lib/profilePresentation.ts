@@ -6,7 +6,7 @@ export function profilePresentation(profile: string, existingCopy = "") {
   if (!match) return { value: profile, sections: [] };
   const first = PROFILE_LINES[Number(match[1])];
   const second = PROFILE_LINES[Number(match[2])];
-  const value = `${match[1]}/${match[2]} — ${first.name} / ${second.name}`;
+  const value = `${match[1]}/${match[2]}: ${first.name} / ${second.name}`;
   const [, firstBrief, secondBrief] = existingCopy.split("\n\n");
   const stripLegacyLabel = (text: string) => text.slice(text.indexOf(": ") + 2);
   const sections = firstBrief && secondBrief

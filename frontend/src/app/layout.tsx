@@ -30,13 +30,13 @@ const previewBase =
 
 export const metadata: Metadata = {
   metadataBase: previewBase,
-  title: "Baseline — chart, today’s sky, grounded protocols",
+  title: "Baseline: chart, today’s sky, grounded protocols",
   description:
-    "Your natal chart, today’s sky, Protocols that use what you already own, and Soul — informational, not medical advice.",
+    "Your natal chart, today’s sky, Protocols that use what you already own, and Soul: informational, not medical advice.",
   openGraph: {
-    title: "Baseline — chart, today’s sky, grounded protocols",
+    title: "Baseline: chart, today’s sky, grounded protocols",
     description:
-      "Your natal chart, today’s sky, Protocols that use what you already own, and Soul — informational, not medical advice.",
+      "Your natal chart, today’s sky, Protocols that use what you already own, and Soul: informational, not medical advice.",
     url: "https://hdbaseline.com",
     siteName: "HD Baseline",
     type: "website",
@@ -45,15 +45,15 @@ export const metadata: Metadata = {
         url: "/og/share-1200x630.png",
         width: 1200,
         height: 630,
-        alt: "HD Baseline — Baseline. Chart · Today · Protocols · Soul.",
+        alt: "HD Baseline: Baseline. Chart · Today · Protocols · Soul.",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Baseline — chart, today’s sky, grounded protocols",
+    title: "Baseline: chart, today’s sky, grounded protocols",
     description:
-      "Your natal chart, today’s sky, Protocols that use what you already own, and Soul — informational, not medical advice.",
+      "Your natal chart, today’s sky, Protocols that use what you already own, and Soul: informational, not medical advice.",
     images: ["/og/share-1200x630.png"],
   },
 };

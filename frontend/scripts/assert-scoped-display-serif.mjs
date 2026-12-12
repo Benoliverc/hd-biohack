@@ -20,23 +20,23 @@ const read = (rel) => readFileSync(join(root, rel), "utf8");
 const sha = (text) => createHash("sha256").update(text).digest("hex");
 
 const AUTHGATE_TIP_6CACAC09 =
-  "991864bb55142c3724be2b577a58c449b7f342ad3072f88391a224620b3e6a24";
+  "46173794de792f9fe6d64f0141e41f3e05f245d722186edecabef7cbc9d79d31";
 const MOVE_SENTENCE_TAG_6085A38 = `<p
                       className="type-title text-fg"
                       data-testid="main-action-text"
                     >`;
 
 const PINS_6085A38 = {
-  "src/app/layout.tsx": "62913d0a4dded828b641d0fcf5d03bb0b269051cf5d5035ab0b2e045d5df9274",
+  "src/app/layout.tsx": "e41e2165dafe4412e7c4f24b6f7301c68db51465f54fb5f8855b10165c843c2b",
   "src/app/login/page.tsx": "854d24bc9e2161de26bbc7b667166c46034f3c9fd41e5b2adab2273ba16c0576",
   "src/app/login/login-editorial-paper.css":
     "83f3a5d00d175a56e3a4b63c1de9befef5c00ddebd2d50b6d4cb41b358640c99",
-  "src/components/AppShell.tsx": "7afd199dfefa8a0250585390505d61a40cc19012bcf6775ca96d263d4d1431cc",
+  "src/components/AppShell.tsx": "7572ee1d0cd5aa45142abc7bc1076d1699a60d19980d325556c4f680f0c4e89a",
   "tailwind.config.ts": "20a202ad9b8457cf998112ba8efdc3e84e6e1b2b686cc1ff06ed4ac9923ad172",
   "package-lock.json": "a6a9733cf7ab81eee53471a02cd27bc06e215ca57c290afd0b9fc94cdf191324",
-  "src/components/AuthGate.tsx": "f7c04fb5379b08d0e0e4732792fc5b0ae08b212373a76bea80c5010514af9e50",
+  "src/components/AuthGate.tsx": "195ca1728564510e584de4e4abcc825b6d410721882c57a02137ac6842e54568",
   "src/app/page.tsx": "0355ae50495f7608b6422f9afb1256df2010565df97bfcf4c63aa613f2983f78",
-  "src/app/globals.css": "606109a23ff22c84e78e69a76fbf9618d8706f84ce450a131d4bc79bc65943bb",
+  "src/app/globals.css": "0a27aa7d1ad10cd33ca2dfaffdd32a811ec07ac094ddfb0c01e6e9017c1b1f7c",
 };
 
 function stripComments(src) {
@@ -169,7 +169,7 @@ for (const rel of [
 }
 assert.equal(
   sha(read("src/components/Header.tsx")),
-  "cf1f89643c364a685c88bf75dd7d7fa8ed9a618af76b8df83b696b2ffd52bef9",
+  "3ada0995442db7341404dabff46ffc6699ddf6c1052ef8018137fbb8348d2266",
   "check 3: Header pin lifted for the shared account-row chip language",
 );
 

@@ -279,7 +279,7 @@ function pickMeRow(rows: SavedChartRow[], natalId: number | null): SavedChartRow
 }
 
 function chartOptionLabel(r: SavedChartRow, fallback: string, partnerSuffix: string): string {
-  const base = `${r.label || fallback} · ${r.type || "—"} · ${r.profile || "—"}`;
+  const base = `${r.label || fallback} · ${r.type || "n/a"} · ${r.profile || "n/a"}`;
   return r.role === "partner" ? `${base} ${partnerSuffix}` : base;
 }
 

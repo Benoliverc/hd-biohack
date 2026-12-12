@@ -762,7 +762,7 @@ export function ChartDeepDive({
                     <Accordion
                       key={`${g.join("-")}-${name}`}
                       id={`deep-dive-channel-${g.join("-")}`}
-                      title={`${g.join("–")} — ${name}`}
+                      title={`${g.join("-")}: ${name}`}
                       subtitle={centers || undefined}
                       open={channelOpen === `deep-dive-channel-${g.join("-")}`}
                       onOpenChange={(next) => setChannelOpen(next ? `deep-dive-channel-${g.join("-")}` : null)}

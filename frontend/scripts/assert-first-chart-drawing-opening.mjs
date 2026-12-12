@@ -249,29 +249,29 @@ execSync("node scripts/assert-first-run-chart-path.mjs", { cwd: root, stdio: "pi
 // --- 8. Frozen bytes on this live main (TodayIndication is the sky-follows-the-Move file) ---
 // The typography and channel-bridge script pins moved with the Header hash for the 390 px nav stack.
 const frozen = {
-  "src/components/BodyGraph.tsx": "8f9380005b90a2b6e34190650a599c248d79e84e13c99e15ea9086d5b3dd2da8",
+  "src/components/BodyGraph.tsx": "1757ed4ea021ab269686d057241403b59a5c6c3240b11536f729f3c083fe1184",
   "src/lib/bodygraphGeometry.ts": "cc8c5433776ee2e8758f95f868597a5821f8077eec8a92ec7bcb6cad15f1b743",
   "src/lib/bodygraphGeometryV2.ts": "2e21789f16656487f39876bddcf5ad6ca0fea372e1e9aa9e03f1a1f795725d02",
   "src/lib/bodygraphSilhouetteV2.ts": "e27e9339e69eff86caffa085f206323973dcdc18efc5f14c4a88ef8dd94106bf",
   // ChartBodygraph pin moved for the merge of official #205 Incarnation Cross / Variable arrows with Today's sky marks.
-  "src/components/ChartBodygraph.tsx": "7d1176a95cbb098541655c3c69742a7265f8da39ffa1fc6e46c6279fc3909774",
+  "src/components/ChartBodygraph.tsx": "5a2e68cd634860ce32d2d26f48b0e8d863571f7fe9a2f08fe13c807624b63ac0",
   "src/app/profile/chart-field-notes.css": "f0b11079ff6cb566cafa6f77ed90e31fc310e45f9904208d274e78fff0d5d23c",
   // ChartDeepDive pin moved for the quarter essays.
-  "src/components/ChartDeepDive.tsx": "edf73590cd56e5f2c37390c4fe9ba615da34ac3b7f1401725e8b23a8781cf658",
-  "src/components/TodayIndication.tsx": "2f520862e3ff78cb172a4b3b954e06166e20f3fd19f4955cd9c27f1b2c6e2306",
+  "src/components/ChartDeepDive.tsx": "5170e251aa0fd04679a82e36e26f8b170ba5979000bb1e20a4cd3c835195dc0a",
+  "src/components/TodayIndication.tsx": "5d040aa231169b7e6178d5eeebccde4f7a35dd43aa894dfb94e191e5e3f6218b",
   "src/components/share/ShareBaselineButton.tsx": "d6063a452df53449a8fcfabf80a84c51e933fbe9e610f619fa631db090ec31bb",
-  "package-lock.json": "a6a9733cf7ab81eee53471a02cd27bc06e215ca57c290afd0b9fc94cdf191324",
-  "src/app/globals.css": "f1a26d08d0fe9969d89a482b983b24e28e5c20fb6f377fc5c6534d9e59b101a5",
-  "scripts/assert-scoped-display-serif.mjs": "821b07c47693136167a98aea08b15ac11f8bc2c939f5a1610abebe256c920f5c",
-  "src/lib/i18n/messages/de.ts": "e0ee03af6bf8f82a8005a07e774fefc4a2fe0743489a7938d36cf21aec5e5f19",
-  "src/lib/i18n/messages/es.ts": "58ce5103e6d5553ba8b03a807bdf59f128ac8847fb6863512b6da578d700a7b3",
-  "src/lib/i18n/messages/fr.ts": "4eaf777c22e4e10e6ecc1d47a7edae64d50fece03815f1852e2d3be6e21dadd7",
+  "package-lock.json": "5213ab41dfe51e66aed18c2eeecbc3c9a245f259e21deae2086daa6e3cd8025b",
+  "src/app/globals.css": "657292a46e9932ec6c509f36df4062575c301888438ba41b4217418ff9cc3ee8",
+  "scripts/assert-scoped-display-serif.mjs": "e0c6502583b1bd8c829932312b9469037dd690f53db1e7a94945f748a7fcdb93",
+  "src/lib/i18n/messages/de.ts": "ccc13ba7e87381b66580ba20dd26a84ba7d255c2dbf6d6483fc7c2c3b192703b",
+  "src/lib/i18n/messages/es.ts": "5aa67622e8577f4e1425ca6a3aa847a474864bbd98b3d500fee8e23b69b96160",
+  "src/lib/i18n/messages/fr.ts": "ecd437456c90388fb61550c9c900d816012530b5fb664f8bd826ceed0a7f807d",
   "src/components/FirstRunChartForm.tsx": "4720036a24f55d725a37c21da7aa1b7a61ec66000fa040c0e00cd5394729156b",
-  "src/app/soul/page.tsx": "fcf10a741e08022e57b941a5dd3ef5e24912d9096438d64e665ce77ac1b1178f",
+  "src/app/soul/page.tsx": "b98561c1ee20577e827ade380948627a5271474219d54eb4095acacec69e8abf",
   // Share assert pin moved: Today no longer mounts ShareBaselineButton. Chart mount stays.
   "scripts/assert-share-baseline.mjs": "e261e777d26a7dcfc251fd35c596fccb58d27701703a2de74779e8583d3c66c7",
-  "scripts/assert-chart-channel-bridge-glow.mjs": "74fd71b60589aa4ce40c734c531250ba6441978aa4d4c8c82e4cf98352198369",
-  "scripts/assert-partner-love-guidance-center-counts.mjs": "24e21b30339d13af96e7d82bddcb1c247e4a49c94db1492c72bc343e227ccd1a",
+  "scripts/assert-chart-channel-bridge-glow.mjs": "e62083f91a4e6fe9fb3fec4fc9ee361ff53bf649593dc0c37a5c47ffd1c0e467",
+  "scripts/assert-partner-love-guidance-center-counts.mjs": "90393e85eaf3f0b193c34397eff7f52e0207651cd37f30fe1f00754785c9ec3a",
 };
 for (const [rel, digest] of Object.entries(frozen)) {
   assert.equal(sha(read(rel)), digest, `${rel} frozen`);

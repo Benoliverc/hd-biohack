@@ -902,7 +902,7 @@ def calc_chart(
                 if existing_self >= 1:
                     raise HTTPException(
                         403,
-                        "Free can keep one Me chart — update your existing chart instead of creating another.",
+                        "Free can keep one Me chart: update your existing chart instead of creating another.",
                     )
             count = db.query(NatalChart).filter(NatalChart.user_id == owner_id).count()
             if count >= MAX_CHARTS_PER_USER:
@@ -1033,7 +1033,7 @@ def transits_today(
     ),
     preview_as_free: bool = Query(
         False,
-        description="Client Preview-as-Free — force kit placeholder even for Pro accounts",
+        description="Client Preview-as-Free: force kit placeholder even for Pro accounts",
     ),
     db: Session = Depends(get_db),
 ):
@@ -1457,7 +1457,7 @@ def protocol(
         q = q.filter(NatalChart.id == body.natal_chart_id)
     natal_row = q.order_by(NatalChart.id.desc()).first()
     if not natal_row:
-        raise HTTPException(404, "No natal chart for user — calculate & save one first")
+        raise HTTPException(404, "No natal chart for user: calculate & save one first")
 
     # Same 07:00 novelty buckets as /transits/today, in the account timezone
     tz_name = _account_tz_name(user)
@@ -1754,7 +1754,7 @@ def telemetry_ingest(body: TelemetryIn, db: Session = Depends(get_db)):
         db.add(row)
         db.commit()
         db.refresh(row)
-    return {"status": "accepted", "id": row.id, "note": "V2 stub — not yet merged into protocols"}
+    return {"status": "accepted", "id": row.id, "note": "V2 stub, not yet merged into protocols"}
 
 @router.post("/soul/sync", response_model=SoulSyncOut)
 def soul_sync(

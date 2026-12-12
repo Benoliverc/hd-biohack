@@ -88,7 +88,7 @@ for (const [l, s] of allOther) {
 }
 // Profile other-person keeps the two-section shape. Briefs are the short takeaways, not PROFILE_LINES.brief.
 const p13 = other.snapshotProfileOtherLine("1/3", "en", "Juno");
-assert.ok(p13.startsWith("1/3 — Investigator / Martyr.\n\nOutward (line 1): Juno likes a solid base"), p13.slice(0, 120));
+assert.ok(p13.startsWith("1/3: Investigator / Martyr.\n\nOutward (line 1): Juno likes a solid base"), p13.slice(0, 120));
 assert.match(p13, /\n\nUnderneath \(line 3\): Juno learns by trying/);
 assert.doesNotMatch(p13, /\{name\}|\byou\b/i);
 assert.doesNotMatch(p13, /Line 1 digs/);
@@ -101,20 +101,20 @@ assert.equal(other.snapshotProfileOtherLine("1/3", "es", "Juno"), p13);
 assert.ok(other.snapshotProfileOtherLine("1/3", "nl", "Juno").includes("Naar buiten (lijn 1): Juno houdt van een stevige basis"));
 // DE/FR follow today's English Profile / Authority / Centers bundles.
 assert.equal(other.snapshotProfileOtherLine("1/3", "de", "Juno"), p13);
-assert.equal(other.snapshotAuthorityOtherPlain("Emotional (Solar Plexus)", "fr", "Juno"), "Juno's clear answers arrive after feelings move — big calls need a night's sleep.");
-assert.equal(other.snapshotCenterOtherTip("Sacral", "en", "Juno"), "Juno does not have a consistent work motor — rest is strategy, not failure.");
+assert.equal(other.snapshotAuthorityOtherPlain("Emotional (Solar Plexus)", "fr", "Juno"), "Juno's clear answers arrive after feelings move: big calls need a night's sleep.");
+assert.equal(other.snapshotCenterOtherTip("Sacral", "en", "Juno"), "Juno does not have a consistent work motor: rest is strategy, not failure.");
 assert.equal(short.snapshotStrategyOtherCopy("To Inform", "en", "Juno").slice(0, 34), "Juno is designed to start, but to ");
 assert.equal(env.snapshotEnvironmentCopy("Workshops", "en", "Juno").slice(0, 21), "Juno does best in a w");
 assert.equal(env.snapshotEnvironmentCopy("Workshops", "en"), env.SNAPSHOT_ENVIRONMENT_COPY.Workshops.en, "self chart keeps you-voice");
 // Byte pins of the locked maps (Environment other-person is pinned in the Environment assert).
 assert.equal(
   sha(JSON.stringify([short.SNAPSHOT_STRATEGY_OTHER_COPY, short.SNAPSHOT_DEFINITION_OTHER_COPY, short.SNAPSHOT_EMOTIONAL_RESPOND_CONNECTOR_OTHER])),
-  "419cba1cc35ac93441b7b9e494663d3583b09c5675ea3e9bae92d5232a3f76b0",
+  "f942aff2478dd869e2f03e2e12fa32bb501ae62560d774777f492af4c0b5540c",
   "locked other-person Strategy / Definition / connector unchanged",
 );
 assert.equal(
   sha(JSON.stringify([other.SNAPSHOT_AUTHORITY_PLAIN_OTHER, other.SNAPSHOT_OPEN_CENTER_WATCH_OTHER, other.SNAPSHOT_PROFILE_LINES_OTHER, other.SNAPSHOT_PROFILE_FALLBACK_OTHER])),
-  "c1a3bf8a3cb752a8f2447c29a16a4f53fb4f3b0794d18be3a229f1afbea5b943",
+  "f06820960309b190e6c27536816aa85aa5453c10afbdbeba9d51a63d9738b77f",
   "other-person Profile / Authority / Centers overlay unchanged",
 );
 // Page wiring: Type box gate, every Snapshot body switches, titles untouched.
@@ -145,15 +145,15 @@ for (const f of ["src/lib/hdCopy.ts", "src/lib/essays/hdCopy.es.ts", "src/lib/es
 const { catalogs } = await import("../src/lib/i18n/messages/index.ts");
 const { resolveHdCopy } = await import("../src/lib/essays/resolveHdCopy.ts");
 const HELP_SELF = {
-  "en": "Open centers — where you can pick up other people’s energy (energy leaks to notice).",
-  "nl": "Open centra — waar je de energie van anderen kunt oppikken (energielekken om op te merken)."
+  "en": "Open centers: where you can pick up other people’s energy (energy leaks to notice).",
+  "nl": "Open centra: waar je de energie van anderen kunt oppikken (energielekken om op te merken)."
 };
 const HELP_OTHER = {
-  "en": "Open centers — where {name} can pick up other people’s energy (energy leaks to notice).",
-  "de": "Offene Zentren — wo {name} die Energie anderer aufnehmen kann (Energielecks, die es zu bemerken gilt).",
-  "es": "Centros abiertos — donde {name} puede recoger la energía de otras personas (fugas de energía a notar).",
-  "fr": "Centres ouverts — là où {name} peut prendre l’énergie des autres (fuites d’énergie à remarquer).",
-  "nl": "Open centra — waar {name} de energie van anderen kan oppikken (energielekken om op te merken)."
+  "en": "Open centers: where {name} can pick up other people’s energy (energy leaks to notice).",
+  "de": "Offene Zentren: wo {name} die Energie anderer aufnehmen kann (Energielecks, die es zu bemerken gilt).",
+  "es": "Centros abiertos: donde {name} puede recoger la energía de otras personas (fugas de energía a notar).",
+  "fr": "Centres ouverts: là où {name} peut prendre l’énergie des autres (fuites d’énergie à remarquer).",
+  "nl": "Open centra: waar {name} de energie van anderen kan oppikken (energielekken om op te merken)."
 };
 assert.deepEqual(other.SNAPSHOT_CENTERS_HELP_OTHER, HELP_OTHER);
 for (const l of LOCALES) {
@@ -194,7 +194,7 @@ for (const l of LOCALES) {
   for (const s of [env.SNAPSHOT_ENVIRONMENT_COPY.Valleys[l], env.SNAPSHOT_ENVIRONMENT_OTHER_COPY.Valleys[l]])
     assert.ok(words(s) <= 80 && s.length <= 500, `Valleys ${l}: ${words(s)}w / ${s.length}c`);
 }
-assert.ok(env.SNAPSHOT_ENVIRONMENT_COPY.Valleys.en.startsWith("You settle best on low, busy ground — a ground-floor desk, a café"), "Valleys you-voice rewritten");
+assert.ok(env.SNAPSHOT_ENVIRONMENT_COPY.Valleys.en.startsWith("You settle best on low, busy ground: a ground-floor desk, a café"), "Valleys you-voice rewritten");
 assert.match(env.SNAPSHOT_ENVIRONMENT_COPY.Valleys.en, /This week, do at least one working block in a low place where people pass by/, "concrete weekly test");
 assert.match(env.SNAPSHOT_ENVIRONMENT_OTHER_COPY.Valleys.en, /^\{name\} settles best on low, busy ground[^]*A useful test: one working block this week/);
 assert.doesNotMatch(env.SNAPSHOT_ENVIRONMENT_COPY.Valleys.en, /news flow past/, "old Valleys copy gone");

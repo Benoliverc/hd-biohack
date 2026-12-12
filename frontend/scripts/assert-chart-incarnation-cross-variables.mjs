@@ -45,12 +45,12 @@ assert.deepEqual([...variables.MOTIVATION_NAMES], backendNames.motivation);
 assert.deepEqual([...env.ENVIRONMENT_NAMES], ["Caves", "Markets", "Workshops", "Mountains", "Valleys", "Shores"]);
 assert.equal(
   sha(JSON.stringify([env.SNAPSHOT_ENVIRONMENT_COPY, env.SNAPSHOT_ENVIRONMENT_APPROX_CAVEAT, env.SNAPSHOT_ENVIRONMENT_APPROX_MARKER])),
-  "26ac33e2b672cf7c192fa8fd221db963ee2c4744585957286a3104eb56270a7a",
+  "e89374ef1dc7d5c59317600e9390dc1cb0b97ac5af7c25edf94fc23e5d323e03",
   "Environment copy stays IDENT",
 );
 assert.equal(
   sha(JSON.stringify(env.SNAPSHOT_ENVIRONMENT_OTHER_COPY)),
-  "f7940aac236226554deca3eea164bdec9598298ba780d8051839ac0804b56e32",
+  "391a8cda7b450d296d867c1a14bc689983b9a9cdf00a5888497228749744266c",
 );
 
 const words = (s) => s.trim().split(/\s+/).length;
@@ -371,8 +371,9 @@ for (const [row, lines, shorthand] of [
     assert.match(html, /data-testid="snapshot-digestion"/);
     assert.match(html, /data-testid="snapshot-perspective"/);
     assert.match(html, /data-testid="snapshot-motivation"/);
-    assert.ok(html.includes(`Digestion: ${locale === "nl" ? "" : ""}`) || html.includes("Digestion:"));
-    assert.ok(html.includes(">Digestion:</span>"));
+    const digestionLabel = locale === "nl" ? "Spijsvertering" : "Digestion";
+    assert.ok(html.includes(`${digestionLabel}:`));
+    assert.ok(html.includes(`>${digestionLabel}:</span>`));
     assert.ok(html.includes("Appetite"));
     assert.ok(html.includes("Communion"));
     assert.ok(html.includes("Hope"));
@@ -390,7 +391,7 @@ assert.ok(approx.includes("Appetite (approximate)"));
 assert.ok(approx.indexOf("snapshot-digestion-approx-caveat") < approx.indexOf("snapshot-digestion-copy"));
 const approxNl = renderSnapshot(crossPayload(right, [1, 1, 3, 3]), "nl", undefined, true);
 assert.ok(approxNl.includes("Hope (ongeveer)"));
-assert.ok(approxNl.includes("dit Motivation is ongeveer"));
+assert.ok(approxNl.includes("deze motivatie is ongeveer"));
 
 const arrows = renderToStaticMarkup(
   React.createElement(I18nProvider, { accountLocale: "en" },
@@ -771,12 +772,12 @@ assert.match(profile, /variableArrows=\{variableArrowsFromChart\(chart\)/);
 
 assert.equal(
   sha(read("src/components/ChartDeepDive.tsx")),
-  "edf73590cd56e5f2c37390c4fe9ba615da34ac3b7f1401725e8b23a8781cf658",
+  "5170e251aa0fd04679a82e36e26f8b170ba5979000bb1e20a4cd3c835195dc0a",
   "ChartDeepDive.tsx re-pinned",
 );
 assert.equal(
   sha(read("src/lib/chartLiteracyCopy.ts")),
-  "0c0102d8c530d358dc727d2a3cddac0139dabc84f52ee305d94572c38173bdd4",
+  "da6386015054b70d4c581ec3a1b214c7575f3fb4ac8841d4d4ac62a8dbd48a5f",
   "chartLiteracyCopy.ts re-pinned",
 );
 assert.equal(

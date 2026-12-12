@@ -14,13 +14,13 @@ export function formatVsCentersKey(raw: string): string {
     .join(", ");
 }
 
-/** Bridges: 10-20|28-38 → 10–20, 28–38 */
+/** Bridges: 10-20|28-38 → 10-20, 28-38 */
 export function formatVsBridgeKey(raw: string): string {
   const s = String(raw || "").trim();
   if (!s || s === "none") return s || "none";
   return s
     .split("|")
-    .map((part) => part.trim().replace(/-/g, "–"))
+    .map((part) => part.trim().replace(/[–—]/g, "-"))
     .filter(Boolean)
     .join(", ");
 }

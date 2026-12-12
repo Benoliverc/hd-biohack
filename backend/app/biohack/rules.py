@@ -58,7 +58,7 @@ CENTER_STACKS: dict[str, dict[str, list[dict] | str]] = {
         "morning": [{"name": "CoQ10 / Ubiquinol", "note": "Cellular energy"}],
         "midday": [{"name": "Astaxanthin", "note": "Mitochondrial support"}],
         "evening": [],
-        "adjust": "Willpower is finite — one commitment window, then rest.",
+        "adjust": "Willpower is finite: one commitment window, then rest.",
     },
     "Spleen": {
         "morning": [{"name": "Vitamin D (if deficient)", "note": "Immune baseline"}],
@@ -83,19 +83,19 @@ NATAL_CENTER_BASELINE: dict[str, dict[str, list[dict[str, str]]]] = {
             {
                 "action": "emphasize",
                 "name": "Steady electrolytes + protein pacing",
-                "note": "Defined Root — consistent drive pulses; fuel evenly instead of crashing.",
+                "note": "Defined Root: consistent drive pulses; fuel evenly instead of crashing.",
             },
             {
                 "action": "decrease_or_pause",
                 "name": "All-day stimulant stacking",
-                "note": "You already carry pressure — avoid amplifying with late caffeine.",
+                "note": "You already carry pressure: avoid amplifying with late caffeine.",
             },
         ],
         "open": [
             {
                 "action": "emphasize",
                 "name": "Magnesium Glycinate (evening)",
-                "note": "Open Root amplifies hurry — prioritize downregulation you already own.",
+                "note": "Open Root amplifies hurry: prioritize downregulation you already own.",
             },
             {
                 "action": "increase",
@@ -105,7 +105,7 @@ NATAL_CENTER_BASELINE: dict[str, dict[str, list[dict[str, str]]]] = {
             {
                 "action": "decrease_or_pause",
                 "name": "Afternoon / evening caffeine",
-                "note": "Open Root takes on others' urgency — hard cutoff protects sleep.",
+                "note": "Open Root takes on others' urgency: hard cutoff protects sleep.",
             },
         ],
     },
@@ -114,7 +114,7 @@ NATAL_CENTER_BASELINE: dict[str, dict[str, list[dict[str, str]]]] = {
             {
                 "action": "emphasize",
                 "name": "Protein-forward meals + recovery sleep",
-                "note": "Defined Sacral — sustainable work energy when you respond correctly.",
+                "note": "Defined Sacral: sustainable work energy when you respond correctly.",
             },
             {
                 "action": "increase",
@@ -124,14 +124,14 @@ NATAL_CENTER_BASELINE: dict[str, dict[str, list[dict[str, str]]]] = {
             {
                 "action": "decrease_or_pause",
                 "name": "Pushing past true sacral fatigue with stimulants",
-                "note": "Frustration + more coffee is a red flag — rest is part of Strategy.",
+                "note": "Frustration + more coffee is a red flag: rest is part of Strategy.",
             },
         ],
         "open": [
             {
                 "action": "emphasize",
                 "name": "Scheduled rest + invitation-based workblocks",
-                "note": "No consistent Sacral motor — do not live like a Generator.",
+                "note": "No consistent Sacral motor: do not live like a Generator.",
             },
             {
                 "action": "decrease_or_pause",
@@ -145,7 +145,7 @@ NATAL_CENTER_BASELINE: dict[str, dict[str, list[dict[str, str]]]] = {
             {
                 "action": "emphasize",
                 "name": "L-Theanine / electrolytes on wave days",
-                "note": "Emotional Authority — support the wave; never decide at the peak.",
+                "note": "Emotional Authority: support the wave; never decide at the peak.",
             },
             {
                 "action": "increase",
@@ -155,14 +155,14 @@ NATAL_CENTER_BASELINE: dict[str, dict[str, list[dict[str, str]]]] = {
             {
                 "action": "decrease_or_pause",
                 "name": "Extra coffee + big decisions same day",
-                "note": "Stimulants sharpen the crest — wait for clarity instead.",
+                "note": "Stimulants sharpen the crest: wait for clarity instead.",
             },
         ],
         "open": [
             {
                 "action": "emphasize",
                 "name": "L-Theanine + breathwork after social load",
-                "note": "Open Solar Plexus amplifies others' feelings — clear what isn't yours.",
+                "note": "Open Solar Plexus amplifies others' feelings: clear what isn't yours.",
             },
             {
                 "action": "decrease_or_pause",
@@ -176,24 +176,24 @@ NATAL_CENTER_BASELINE: dict[str, dict[str, list[dict[str, str]]]] = {
             {
                 "action": "emphasize",
                 "name": "Vitamin D / zinc sufficiency (test, don't megadose)",
-                "note": "Defined Spleen — support consistent immune/instinct baseline.",
+                "note": "Defined Spleen: support consistent immune/instinct baseline.",
             },
             {
                 "action": "decrease_or_pause",
                 "name": "Ignoring first-instinct 'no' with more nootropics",
-                "note": "Splenic hits are quiet — stimulants can drown them.",
+                "note": "Splenic hits are quiet: stimulants can drown them.",
             },
         ],
         "open": [
             {
                 "action": "emphasize",
                 "name": "Sleep + basic immune basics (D, zinc pulse if low)",
-                "note": "Open Spleen samples fear/health vibes — stabilize the body first.",
+                "note": "Open Spleen samples fear/health vibes: stabilize the body first.",
             },
             {
                 "action": "decrease_or_pause",
                 "name": "Fear-driven supplement hopping",
-                "note": "Open Spleen can chase every health scare — stick to a short list.",
+                "note": "Open Spleen can chase every health scare: stick to a short list.",
             },
         ],
     },
@@ -202,7 +202,7 @@ NATAL_CENTER_BASELINE: dict[str, dict[str, list[dict[str, str]]]] = {
             {
                 "action": "emphasize",
                 "name": "CoQ10 / Ubiquinol",
-                "note": "Defined Ego — cellular energy for willpower that is actually available.",
+                "note": "Defined Ego: cellular energy for willpower that is actually available.",
             },
             {
                 "action": "decrease_or_pause",
@@ -214,7 +214,7 @@ NATAL_CENTER_BASELINE: dict[str, dict[str, list[dict[str, str]]]] = {
             {
                 "action": "emphasize",
                 "name": "Astaxanthin / CoQ10 only if training hard",
-                "note": "Open Ego — willpower is inconsistent; don't prove worth via grind.",
+                "note": "Open Ego: willpower is inconsistent; don't prove worth via grind.",
             },
             {
                 "action": "decrease_or_pause",
@@ -228,14 +228,14 @@ NATAL_CENTER_BASELINE: dict[str, dict[str, list[dict[str, str]]]] = {
             {
                 "action": "emphasize",
                 "name": "Morning outdoor light + place that feels like home",
-                "note": "Defined G — protect consistent direction/identity environment.",
+                "note": "Defined G: protect consistent direction/identity environment.",
             },
         ],
         "open": [
             {
                 "action": "emphasize",
                 "name": "Daily outdoor light walk in a nourishing location",
-                "note": "Open G — direction is environmental; change place before forcing purpose.",
+                "note": "Open G: direction is environmental; change place before forcing purpose.",
             },
             {
                 "action": "decrease_or_pause",
@@ -249,14 +249,14 @@ NATAL_CENTER_BASELINE: dict[str, dict[str, list[dict[str, str]]]] = {
             {
                 "action": "emphasize",
                 "name": "Hydration + electrolytes before heavy expression days",
-                "note": "Defined Throat wants to express — fuel voice/output sustainably.",
+                "note": "Defined Throat wants to express: fuel voice/output sustainably.",
             },
         ],
         "open": [
             {
                 "action": "emphasize",
                 "name": "Hydration; speak when Strategy/Authority clear",
-                "note": "Open Throat — don't force output; wait for correct timing.",
+                "note": "Open Throat: don't force output; wait for correct timing.",
             },
             {
                 "action": "decrease_or_pause",
@@ -270,19 +270,19 @@ NATAL_CENTER_BASELINE: dict[str, dict[str, list[dict[str, str]]]] = {
             {
                 "action": "emphasize",
                 "name": "Omega-3 / Krill",
-                "note": "Defined Ajna — support a consistent thinking style without frying it.",
+                "note": "Defined Ajna: support a consistent thinking style without frying it.",
             },
             {
                 "action": "decrease_or_pause",
                 "name": "High-dose daily nootropic cocktails",
-                "note": "You already process reliably — more rarely equals clearer.",
+                "note": "You already process reliably: more rarely equals clearer.",
             },
         ],
         "open": [
             {
                 "action": "emphasize",
                 "name": "L-Theanine + Omega-3",
-                "note": "Open Ajna samples many mental frames — reduce loops, protect membranes.",
+                "note": "Open Ajna samples many mental frames: reduce loops, protect membranes.",
             },
             {
                 "action": "increase",
@@ -292,7 +292,7 @@ NATAL_CENTER_BASELINE: dict[str, dict[str, list[dict[str, str]]]] = {
             {
                 "action": "decrease_or_pause",
                 "name": "Certainty-chasing stimulant + information binge",
-                "note": "Open Ajna can over-analyze — pause input before adding focus drugs.",
+                "note": "Open Ajna can over-analyze: pause input before adding focus drugs.",
             },
         ],
     },
@@ -301,14 +301,14 @@ NATAL_CENTER_BASELINE: dict[str, dict[str, list[dict[str, str]]]] = {
             {
                 "action": "emphasize",
                 "name": "B-Complex (pulse) + question journaling",
-                "note": "Defined Head — inspiration pressure is yours; capture questions on paper.",
+                "note": "Defined Head: inspiration pressure is yours; capture questions on paper.",
             },
         ],
         "open": [
             {
                 "action": "emphasize",
                 "name": "Magnesium evening + L-Theanine",
-                "note": "Open Head takes in others' questions — release pressure nightly.",
+                "note": "Open Head takes in others' questions: release pressure nightly.",
             },
             {
                 "action": "decrease_or_pause",
@@ -324,14 +324,14 @@ TYPE_BASELINE: dict[str, list[dict[str, str]]] = {
         {
             "action": "emphasize",
             "name": "Respond-first day structure (no forced initiation before Sacral yes)",
-            "note": "Type baseline — satisfaction over mental schedules.",
+            "note": "Type baseline: satisfaction over mental schedules.",
         },
     ],
     "Manifesting Generator": [
         {
             "action": "emphasize",
             "name": "Respond → inform → act; protein + electrolytes on multi-task days",
-            "note": "MG baseline — speed is fine after Sacral yes and informing.",
+            "note": "MG baseline: speed is fine after Sacral yes and informing.",
         },
         {
             "action": "decrease_or_pause",
@@ -343,36 +343,36 @@ TYPE_BASELINE: dict[str, list[dict[str, str]]] = {
         {
             "action": "emphasize",
             "name": "Protected initiation windows + inform rituals",
-            "note": "Manifestor baseline — peace over people-pleasing schedules.",
+            "note": "Manifestor baseline: peace over people-pleasing schedules.",
         },
         {
             "action": "decrease_or_pause",
             "name": "Stimulants to push through anger/resistance",
-            "note": "Anger signals skipped informing or control — fix process, not dose.",
+            "note": "Anger signals skipped informing or control: fix process, not dose.",
         },
     ],
     "Projector": [
         {
             "action": "emphasize",
             "name": "Sleep depth + recognition-based work only",
-            "note": "Projector baseline — success needs rest and invitations, not Generator hours.",
+            "note": "Projector baseline: success needs rest and invitations, not Generator hours.",
         },
         {
             "action": "decrease_or_pause",
             "name": "All-day focus stacks to match Generator peers",
-            "note": "Bitterness risk — shorter guided output beats forced stamina.",
+            "note": "Bitterness risk: shorter guided output beats forced stamina.",
         },
     ],
     "Reflector": [
         {
             "action": "emphasize",
             "name": "Environment hygiene + lunar decision buffer",
-            "note": "Reflector baseline — place and people are your 'stack'.",
+            "note": "Reflector baseline: place and people are your 'stack'.",
         },
         {
             "action": "decrease_or_pause",
             "name": "Daily identity-fixing nootropics",
-            "note": "You mirror surroundings — change room before changing chemistry.",
+            "note": "You mirror surroundings: change room before changing chemistry.",
         },
     ],
 }
@@ -395,7 +395,7 @@ def _tag_inventory(items: list[dict], owned: set[str]) -> list[dict]:
         row = dict(it)
         row["in_inventory"] = in_inv
         if in_inv and "note" in row:
-            row["note"] = f"{row['note']} · You already own something like this — prioritize it."
+            row["note"] = f"{row['note']} · You already own something like this: prioritize it."
         out.append(row)
     return _prioritize_inventory(out, owned)
 
@@ -567,7 +567,7 @@ def build_natal_baseline(
     return {
         "label": "Standard care for your chart",
         "description": (
-            "Natal baseline from permanent defined/open centers and Type — "
+            "Natal baseline from permanent defined/open centers and Type, "
             "not the weekly transit overlay. Emphasize = core habits/compounds; "
             "Increase = lean into when life is demanding; Decrease or pause = common "
             "overuse patterns for this chart."
@@ -848,8 +848,8 @@ def _pick_timed_supports(
             return _plan_item(
                 "Morning",
                 "Short alone reset before the day opens",
-                "5–10 min, no feed",
-                "Swap duplicate kit lead for a behavior — one supplement once per day.",
+                "5-10 min, no feed",
+                "Swap duplicate kit lead for a behavior: one supplement once per day.",
                 owned,
                 1,
                 track_inventory=False,
@@ -857,9 +857,9 @@ def _pick_timed_supports(
         if slot == "midday":
             return _plan_item(
                 "Midday",
-                "Single-task window (25–50 min) · phone face-down",
+                "Single-task window (25-50 min) · phone face-down",
                 "One focus only",
-                "Swap duplicate kit lead for a behavior — one supplement once per day.",
+                "Swap duplicate kit lead for a behavior: one supplement once per day.",
                 owned,
                 1,
                 track_inventory=False,
@@ -868,7 +868,7 @@ def _pick_timed_supports(
             "Evening",
             "Skip extra stimulants · early wind-down",
             "Skip coffee, pre-workout, late research tabs",
-            "Swap duplicate kit lead for a behavior — one supplement once per day.",
+            "Swap duplicate kit lead for a behavior: one supplement once per day.",
             owned,
             1,
             track_inventory=False,
@@ -893,9 +893,9 @@ def _pick_timed_supports(
     if energy_label in ("Drained", "Low"):
         morning = _plan_item(
             "On waking",
-            "Quiet start — protein + no messages first",
+            "Quiet start: protein + no messages first",
             "Eat before Slack / news",
-            f"{energy_label} weather — protect the first hour so open centers don't borrow urgency.",
+            f"{energy_label} weather: protect the first hour so open centers don't borrow urgency.",
             owned,
             1,
             track_inventory=False,
@@ -904,7 +904,7 @@ def _pick_timed_supports(
         morning = _kit_slot(
             "Morning",
             morning_stack,
-            "Splenic weather is quiet — support instinct, don't override with tabs.",
+            "Splenic weather is quiet: support instinct, don't override with tabs.",
             "morning",
         )
         if morning is None or not morning.get("in_inventory"):
@@ -920,9 +920,9 @@ def _pick_timed_supports(
             else:
                 morning = _plan_item(
                     "Before noon",
-                    "Protein + short alone walk — don't open Slack first",
-                    "10–15 min, phone away",
-                    "Spleen/instinct weather — take the hit before the feed fills your Head.",
+                    "Protein + short alone walk: don't open Slack first",
+                    "10-15 min, phone away",
+                    "Spleen/instinct weather: take the hit before the feed fills your Head.",
                     owned,
                     1,
                     track_inventory=False,
@@ -937,9 +937,9 @@ def _pick_timed_supports(
         if morning is None:
             morning = _plan_item(
                 "Morning",
-                "Fewer tabs before noon — one open question only",
+                "Fewer tabs before noon: one open question only",
                 "Journal or park the rest",
-                f"{bridge_name or 'Mind'} bridge wants certainty — don't feed it with more inputs.",
+                f"{bridge_name or 'Mind'} bridge wants certainty: don't feed it with more inputs.",
                 owned,
                 1,
                 track_inventory=False,
@@ -949,15 +949,15 @@ def _pick_timed_supports(
             "Morning",
             [it for it in (morning_stack + midday_stack) if "electrolyte" in it["name"].lower()]
             or morning_stack,
-            "Open or busy Root amplifies hurry — minerals before other people's urgency.",
+            "Open or busy Root amplifies hurry: minerals before other people's urgency.",
             "morning",
         )
         if morning is None:
             morning = _plan_item(
                 "Morning",
                 "Grounding walk before messages",
-                "5–10 min outdoors or hallway",
-                "Root weather — move the body before you take on the room's hurry.",
+                "5-10 min outdoors or hallway",
+                "Root weather: move the body before you take on the room's hurry.",
                 owned,
                 1,
                 track_inventory=False,
@@ -984,8 +984,8 @@ def _pick_timed_supports(
             morning = _plan_item(
                 "Morning",
                 "Short alone reset before the day opens",
-                "5–10 min, no feed",
-                f"{hd_type or 'Your'} Type OS — clear borrowed noise before you engage.",
+                "5-10 min, no feed",
+                f"{hd_type or 'Your'} Type OS: clear borrowed noise before you engage.",
                 owned,
                 1,
                 track_inventory=False,
@@ -998,9 +998,9 @@ def _pick_timed_supports(
     if energy_label == "Hyper" or preferred_space == "focus":
         midday = _plan_item(
             "Midday work block",
-            "Single-task window (25–50 min) · phone face-down",
+            "Single-task window (25-50 min) · phone face-down",
             "One focus only",
-            f"{energy_label} / {preferred_space} — fewer tabs keeps temporary definition from looping.",
+            f"{energy_label} / {preferred_space}: fewer tabs keeps temporary definition from looping.",
             owned,
             1,
             track_inventory=False,
@@ -1009,8 +1009,8 @@ def _pick_timed_supports(
         midday = _plan_item(
             "Midday",
             "Outdoor light walk",
-            "10–20 min",
-            "Direction / identity reset — match Out & about weather with real sky.",
+            "10-20 min",
+            "Direction / identity reset: match Out & about weather with real sky.",
             owned,
             1,
             track_inventory=False,
@@ -1025,9 +1025,9 @@ def _pick_timed_supports(
         if midday is None:
             midday = _plan_item(
                 "Midday work block",
-                "Single-task window (25–50 min)",
+                "Single-task window (25-50 min)",
                 "One focus, phone face-down",
-                "Open Head/Ajna soak mental pressure — certainty comes from one thread.",
+                "Open Head/Ajna soak mental pressure: certainty comes from one thread.",
                 owned,
                 1,
                 track_inventory=False,
@@ -1045,7 +1045,7 @@ def _pick_timed_supports(
                 "Midday",
                 "One Sacral check-in before the next block",
                 "Body yes/no, then inform if MG",
-                "Respond first — don't initiate from a mental to-do crest.",
+                "Respond first: don't initiate from a mental to-do crest.",
                 owned,
                 1,
                 track_inventory=False,
@@ -1065,7 +1065,7 @@ def _pick_timed_supports(
                 "Midday",
                 "Protect one initiation / inform window",
                 "Then leave it",
-                "Keep the day's move sharp — not a full stack.",
+                "Keep the day's move sharp, not a full stack.",
                 owned,
                 1,
                 track_inventory=False,
@@ -1077,7 +1077,7 @@ def _pick_timed_supports(
     evening: dict | None = None
     if energy_label in ("Hyper", "Charged"):
         mag = _kit_slot(
-            "60–90 min before bed",
+            "60-90 min before bed",
             [it for it in evening_stack if "magnesium" in it["name"].lower()] or evening_stack,
             "Downshift after a high-motor day.",
             "evening",
@@ -1095,7 +1095,7 @@ def _pick_timed_supports(
                 "Evening",
                 "Skip extra stimulants · early wind-down",
                 "Skip coffee, pre-workout, late research tabs",
-                f"{energy_label} weather — let motors finish the loop without borrowed fuel.",
+                f"{energy_label} weather: let motors finish the loop without borrowed fuel.",
                 owned,
                 1,
                 track_inventory=False,
@@ -1105,7 +1105,7 @@ def _pick_timed_supports(
             "Evening",
             "No big decisions on the emotional crest",
             "Sleep on it; re-check tomorrow",
-            "Emotional Authority — truth isn't in the peak of the wave.",
+            "Emotional Authority: truth isn't in the peak of the wave.",
             owned,
             1,
             track_inventory=False,
@@ -1227,8 +1227,8 @@ def _build_actionable_plans(
         _plan_item(
             "Within 30 min of waking",
             "Daylight + short walk",
-            "5–15 min outdoors if possible",
-            "Baseline kit — resets direction when G or Root are noisy.",
+            "5-15 min outdoors if possible",
+            "Baseline kit: resets direction when G or Root are noisy.",
             owned,
             10,
             track_inventory=False,
@@ -1236,18 +1236,18 @@ def _build_actionable_plans(
         _plan_item(
             "By early afternoon",
             "Caffeine cutoff",
-            "Last coffee/tea ~6–8h before bed",
-            "Baseline kit — protects sleep when Root or emotional weather is loud.",
+            "Last coffee/tea ~6-8h before bed",
+            "Baseline kit: protects sleep when Root or emotional weather is loud.",
             owned,
             10,
             track_inventory=False,
         ),
     ]
     mag_row = _plan_item(
-        "60–90 min before bed",
+        "60-90 min before bed",
         "Magnesium Glycinate",
         "Per label (often evening)",
-        "Baseline kit — prefer what you already own; skip if evening lead already covers it.",
+        "Baseline kit: prefer what you already own; skip if evening lead already covers it.",
         owned,
         10,
     )
@@ -1293,10 +1293,10 @@ def _build_actionable_plans(
 
     # Space-aware Do/Don't (max 3 each)
     if preferred_space == "alone":
-        do.append("Keep social initiation optional — Alone weather first.")
+        do.append("Keep social initiation optional. Alone weather first.")
         dont.append("Fill the calendar to match other people's pace.")
     elif preferred_space == "focus":
-        do.append("Single-task the main move — Focus corner over multitasking.")
+        do.append("Single-task the main move. Focus corner over multitasking.")
         dont.append("Context-switch every notification during the lead block.")
     elif preferred_space == "out":
         do.append("Take the inform / walk move outdoors when you can.")
@@ -1311,7 +1311,7 @@ def _build_actionable_plans(
         dont.append("Big decisions at the emotional peak.")
     elif open_sp and "others' feelings" not in " ".join(dont).lower():
         # Open Solar Plexus conditioning — never labeled Emotional Authority.
-        dont.append("Others' feelings are not yours — don't take them as a decision.")
+        dont.append("Others' feelings are not yours: don't take them as a decision.")
     if adjusts:
         bit = adjusts[0].split(": ", 1)[-1] if ": " in adjusts[0] else adjusts[0]
         if bit not in do and len(do) < 3:
@@ -1330,13 +1330,13 @@ def _build_actionable_plans(
         theme = f"{hd_type} operating system + open-center hygiene"
 
     bridges = overlay.get("bridged_channels") or []
-    sky_note = "Steady sky — follow Strategy and Authority."
+    sky_note = "Steady sky: follow Strategy and Authority."
     if bridges:
         b = bridges[0]
         gates = "-".join(str(g) for g in b.get("gates", []))
         sky_note = (
             f"Channel {gates} ({b.get('name')}) bridged involving "
-            f"{', '.join(b.get('centers') or [])} — temporary conditioning; "
+            f"{', '.join(b.get('centers') or [])}: temporary conditioning; "
             f"don't over-identify."
         )
     newly = overlay.get("newly_defined_centers") or []
@@ -1344,7 +1344,7 @@ def _build_actionable_plans(
         sky_note = (
             "Temporary definition in "
             + ", ".join(str(c).replace("_", " ") for c in newly[:3])
-            + " — expect unfamiliar pressure."
+            + ": expect unfamiliar pressure."
         )
 
     weekly_plan = {
@@ -1433,7 +1433,7 @@ def build_protocol(
             adjusts.append(f"{center}: {stack['adjust']}")
 
     bridges = overlay.get("bridged_channels", [])
-    daily_directive = "Steady day — follow Strategy and Authority."
+    daily_directive = "Steady day: follow Strategy and Authority."
     if bridges:
         b = bridges[0]
         gates = "-".join(str(g) for g in b["gates"])

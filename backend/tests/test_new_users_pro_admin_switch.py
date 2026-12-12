@@ -252,7 +252,7 @@ def test_entitlement_follows_stored_plan_when_overlay_off():
     assert me_pro.json()["subscription_tier"] == "biohacker_pro"
     assert me_pro.json()["biohacking_enabled"] is True
     assert me_pro.json()["biohacking_unlocked"] is True
-    print("PASS: overlay off — free is gated, Pro is unlocked, no third grant")
+    print("PASS: overlay off: free is gated, Pro is unlocked, no third grant")
 
 
 def test_migration_upgrades_existing_free_and_leaves_pro_and_is_idempotent():

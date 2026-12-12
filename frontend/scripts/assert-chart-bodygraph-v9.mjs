@@ -42,13 +42,13 @@ const curveBlob = Object.keys(geom.CURVE_BY_KEY)
 assert.equal(sha(curveBlob), "67d28879a1631a7a97bd852b27cd59473721a0fb52a84a8b54e97e0d5700b6b1", "curve_route matches the locked v9 generator");
 
 const bow = geom.CURVE_BY_KEY["17-62"].d;
-assert.match(bow, /^M191\.0,148\.0 C180\.3,173\.3 /, "17–62 is a short stacked bow, not a straight stick");
+assert.match(bow, /^M191\.0,148\.0 C180\.3,173\.3 /, "17-62 is a short stacked bow, not a straight stick");
 assert.equal(geom.CURVE_BY_KEY["9-52"].d, "M234.0,572.0 C239.5,589.3 239.5,606.7 234.0,624.0");
-assert.match(geom.CURVE_BY_KEY["30-41"].d, /^M367\.6,573\.8 C360\.3,655\.5 /, "30–41 is one outward cubic");
-assert.match(geom.CURVE_BY_KEY["16-48"].d, /155\.0,305\.0/, "16–48 drops below the planet lanes");
-assert.match(geom.CURVE_BY_KEY["35-36"].d, /265\.0,305\.0/, "35–36 drops below the planet lanes");
-assert.ok(geom.CURVE_BY_KEY["20-34"].d.includes("140.0,500.0"), "20–34 stays on the smoothed left bypass");
-assert.ok(geom.CURVE_BY_KEY["26-44"].d.includes("142.0,472.0"), "26–44 uses the waist via");
+assert.match(geom.CURVE_BY_KEY["30-41"].d, /^M367\.6,573\.8 C360\.3,655\.5 /, "30-41 is one outward cubic");
+assert.match(geom.CURVE_BY_KEY["16-48"].d, /155\.0,305\.0/, "16-48 drops below the planet lanes");
+assert.match(geom.CURVE_BY_KEY["35-36"].d, /265\.0,305\.0/, "35-36 drops below the planet lanes");
+assert.ok(geom.CURVE_BY_KEY["20-34"].d.includes("140.0,500.0"), "20-34 stays on the smoothed left bypass");
+assert.ok(geom.CURVE_BY_KEY["26-44"].d.includes("142.0,472.0"), "26-44 uses the waist via");
 
 const areas = geom.definitionAreas(
   ["Ajna", "Throat", "Sacral", "Solar_Plexus", "Root"],
@@ -120,7 +120,7 @@ assert.doesNotMatch(html, /1\/3/);
 assert.doesNotMatch(html, /role="tablist"|bodygraph-peek|ChartBodygraphModule/);
 // Full channels are one continuous d, not a midpoint color split.
 const full = geom.CURVE_BY_KEY["17-62"].d;
-assert.equal(html.split(full).length - 1, 1, "17–62 is a single continuous stroke");
+assert.equal(html.split(full).length - 1, 1, "17-62 is a single continuous stroke");
 assert.ok(html.includes(">17<") && html.includes(">62<") && html.includes(">9<") && html.includes(">52<"));
 assert.ok(!html.includes(">64<"), "unactivated gates are not drawn as chips");
 // Hanging 1 is drawn; its partner 8 is not a full chip.

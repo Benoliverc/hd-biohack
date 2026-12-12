@@ -18,7 +18,6 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = join(root, "..");
 const read = (rel) => readFileSync(join(root, rel), "utf8");
 const sha256 = (text) => createHash("sha256").update(text).digest("hex");
-const EN_DASH = "\u2013";
 // Fact-of-the-day colour edits globals.css. Scope diff is against live main, not 2c646243.
 const PIN = "856c7a8e7b0e566134df78d92bb56031206af364";
 
@@ -67,12 +66,12 @@ const LOCKED = {
     "page.today.bridgeMeaningFallback": "A temporary bridge the sky is completing for a window.",
     "chart.deepDive.activeChannels": "Always on in your chart \u00b7 {n} defined. Tap each to expand.",
     "chart.deepDive.alwaysOnHelp":
-      "These are full channels in your design. They do not come and go with the sky. If the sky is completing a hanging gate for a while, that is on Today and in Sky details \u2014 not in this list.",
+      "These are full channels in your design. They do not come and go with the sky. If the sky is completing a hanging gate for a while, that is on Today and in Sky details, not in this list.",
     "chart.deepDive.noFullChannels": "No always-on channels (Reflector or hanging-only activations).",
     "chart.deepDive.hangingHelp":
       "You hold one end of a channel. That is not a full channel in your chart. The sky or another person can complete it for a while. If the sky is completing one now, Today and Sky details will say so, including how long it has been on.",
     "chart.deepDive.hangingRow":
-      "You hold Gate {held}, waiting for Gate {missing} \u2014 Channel {a}\u2013{b}, {name}. This is not a full channel in your chart.",
+      "You hold Gate {held}, waiting for Gate {missing}. Channel {a}-{b}, {name}. This is not a full channel in your chart.",
     "chart.v9.hangingHint": "You hold one end; the sky or another person completes it.",
   },
   nl: {
@@ -84,19 +83,19 @@ const LOCKED = {
       "De Gate {m}{planetPhrase} van de hemel maakt je hangende Gate {n} al compleet (Bridge {a}-{b}): {name}, en verbindt {centerA} en {centerB}.",
     "today.skyCompletes.justForToday": "Alleen voor vandaag.",
     "today.skyCompletes.onThrough": "Tot en met {end}.",
-    "today.skyCompletes.open": "Zie het in Sky details",
-    "today.skyCompletes.more": "Zie {k} meer in Sky details",
+    "today.skyCompletes.open": "Zie het in Hemeldetails",
+    "today.skyCompletes.more": "Zie {k} meer in Hemeldetails",
     "page.today.bridgesLead":
       "Tijdelijke bruggen die de hemel voor een tijd sluit, niet de kanalen die altijd aanstaan in je chart. Het kan levendig aanvoelen. Het is geen verandering van Type.",
     "page.today.bridgeMeaningFallback": "Een tijdelijke brug die de hemel voor een tijd sluit.",
     "chart.deepDive.activeChannels": "Altijd aan in je chart \u00b7 {n} gedefinieerd. Tik er een open.",
     "chart.deepDive.alwaysOnHelp":
-      "Dit zijn volle kanalen in je design. Ze komen en gaan niet met de hemel. Als de hemel een hangende Gate een tijdje compleet maakt, staat dat op Today en in Sky details \u2014 niet in deze lijst.",
+      "Dit zijn volle kanalen in je design. Ze komen en gaan niet met de hemel. Als de hemel een hangende Gate een tijdje compleet maakt, staat dat op Today en in Hemeldetails, niet in deze lijst.",
     "chart.deepDive.noFullChannels": "Geen kanalen die altijd aanstaan (Reflector, of alleen hangende Gates).",
     "chart.deepDive.hangingHelp":
-      "Je houdt \u00e9\u00e9n uiteinde van een kanaal vast. Dat is geen vol kanaal in je chart. De hemel of een ander persoon kan het een tijdje compleet maken. Als de hemel er nu een compleet maakt, zeggen Today en Sky details dat, inclusief hoe lang het al aanstaat.",
+      "Je houdt \u00e9\u00e9n uiteinde van een kanaal vast. Dat is geen vol kanaal in je chart. De hemel of een ander persoon kan het een tijdje compleet maken. Als de hemel er nu een compleet maakt, zeggen Today en Hemeldetails dat, inclusief hoe lang het al aanstaat.",
     "chart.deepDive.hangingRow":
-      "Je houdt Gate {held} vast, en wacht op Gate {missing} \u2014 Channel {a}\u2013{b}, {name}. Dit is geen vol kanaal in je chart.",
+      "Je houdt Gate {held} vast, en wacht op Gate {missing}. Channel {a}-{b}, {name}. Dit is geen vol kanaal in je chart.",
     "chart.v9.hangingHint": "Je houdt \u00e9\u00e9n uiteinde vast; de hemel of een ander persoon maakt het af.",
   },
 };
@@ -383,7 +382,7 @@ assert.match(deepDive, /personName\s*\?\s*t\("chart\.deepDive\.hangingHelp\.othe
 assert.match(deepDive, /t\("chart\.deepDive\.hangingRow\.other"/);
 assert.equal(
   translate("en", "chart.deepDive.alwaysOnHelp.other", { name: "Kenji" }),
-  "These are full channels in Kenji\u2019s design. They do not come and go with the sky. If the sky is completing a hanging gate for a while, that is on Today and in Sky details \u2014 not in this list.",
+  "These are full channels in Kenji\u2019s design. They do not come and go with the sky. If the sky is completing a hanging gate for a while, that is on Today and in Sky details, not in this list.",
 );
 assert.equal(
   translate("nl", "chart.deepDive.hangingRow.other", {
@@ -394,7 +393,7 @@ assert.equal(
     b: 20,
     channel: "Awakening",
   }),
-  `Ren houdt Gate 10 vast, en wacht op Gate 20 \u2014 Channel 10${EN_DASH}20, Awakening. Dit is geen vol kanaal in de chart van Ren.`,
+  `Ren houdt Gate 10 vast, en wacht op Gate 20. Channel 10-20, Awakening. Dit is geen vol kanaal in de chart van Ren.`,
 );
 assert.equal(translate("en", "today.skyCompletes.notAlwaysOn"), LOCKED.en["today.skyCompletes.notAlwaysOn"]);
 assert.match(deepDive, /t\("chart\.deepDive\.activeChannels"/);
@@ -415,7 +414,7 @@ assert.equal(
     b: 20,
     name: "Awakening",
   }),
-  `You hold Gate 10, waiting for Gate 20 \u2014 Channel 10${EN_DASH}20, Awakening. This is not a full channel in your chart.`
+  `You hold Gate 10, waiting for Gate 20. Channel 10-20, Awakening. This is not a full channel in your chart.`
 );
 
 const diffNames = execSync(`git diff --name-only ${PIN}`, { cwd: repo, encoding: "utf8" })

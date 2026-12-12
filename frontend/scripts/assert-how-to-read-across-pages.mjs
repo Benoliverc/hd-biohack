@@ -102,7 +102,7 @@ assert.deepEqual(
 );
 assert.equal(
   catalogValue(en, "today.literacy.move.body"),
-  `The Move at the top is the one thing to do with today${apo}s weather. The short line under it is the one change in the sky compared with yesterday — a first glance, not a second to-do. Stay with the Move if you want what to do; you do not need to act on the change-line separately.`,
+  `The Move at the top is the one thing to do with today${apo}s weather. The short line under it is the one change in the sky compared with yesterday: a first glance, not a second to-do. Stay with the Move if you want what to do; you do not need to act on the change-line separately.`,
   "Today Move body is locked English",
 );
 assert.ok(

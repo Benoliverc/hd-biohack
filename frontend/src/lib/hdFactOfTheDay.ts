@@ -27,30 +27,30 @@ export const SKY_FACT_KEYS = {
 } as const satisfies Record<string, MessageKey>;
 
 export const HD_FACTS_OF_THE_DAY: readonly string[] = [
-  "Your Type describes how your energy engages the world — not a personality quiz.",
+  "Your Type describes how your energy engages the world, not a personality quiz.",
   "Authority is how decisions land for you; strategy is how you meet invitations.",
   "Defined centers are consistent in you; open centers take in others and amplify.",
-  "A channel is two gates talking — a reliable theme when both ends are defined.",
+  "A channel is two gates talking: a reliable theme when both ends are defined.",
   "Hanging gates wait for someone (or the sky) to complete the channel.",
-  "The sky's transits temporarily light gates — today's weather on your chart.",
+  "The sky's transits temporarily light gates: today's weather on your chart.",
   "Generators wait for a sacral response; Manifestors inform before they initiate.",
   "Projectors wait for recognition; Reflectors wait a lunar cycle on big decisions.",
-  "Profile lines colour how your Type shows up — the costume, not the engine.",
+  "Profile lines colour how your Type shows up: the costume, not the engine.",
   "Conditioning isn't failure; it's open centers sampling life until you choose.",
-  "Not-self themes are pressure to act out of open centers — pause and check Authority.",
-  "Aura is the field you walk in — Soul maps how two charts wire together.",
+  "Not-self themes are pressure to act out of open centers: pause and check Authority.",
+  "Aura is the field you walk in. Soul maps how two charts wire together.",
 ] as const;
 
 /** One short educational sentence keyed to today's live sky (shorter than Sky Story lines). */
 export const SKY_LITERACY_FACTS = {
-  moon: "The Moon changes gate every few days — today's lunar colour on your chart.",
-  sun: "The Sun holds one gate about six days — a weekly theme behind the Move.",
+  moon: "The Moon changes gate every few days: today's lunar colour on your chart.",
+  sun: "The Sun holds one gate about six days: a weekly theme behind the Move.",
   hanging_pressure:
-    "A hanging gate waits for the sky to bring the missing end — pressure is information, not a to-do.",
+    "A hanging gate waits for the sky to bring the missing end: pressure is information, not a to-do.",
   bridge:
-    "A bridge is a temporary channel the sky completes — borrowed circuitry, not a Type change.",
+    "A bridge is a temporary channel the sky completes: borrowed circuitry, not a Type change.",
   newly_defined:
-    "A newly defined center is temporary weather on an open center — not a change to Type.",
+    "A newly defined center is temporary weather on an open center, not a change to Type.",
 } as const;
 
 export type SkyLiteracyField =

@@ -243,7 +243,7 @@ const locked = {
   "home.blurb.pro":
     "One clear Move for today's sky, plus a short stack you can check off. Start on Today, or jump straight to your tools below.",
   "home.blurb.free":
-    "Today stays open. Protocols and Soul unlock with Pro — the checkable stack plus your shelf, and Soul between people whose charts you’ve saved.",
+    "Today stays open. Protocols and Soul unlock with Pro: the checkable stack plus your shelf, and Soul between people whose charts you’ve saved.",
   "home.blurb.noChart": "Save your chart first. Today and Protocols both read from it.",
   "home.cta.seeTodaysMove": "See today’s Move",
   "home.morning.pro": "Active chart. All Today and Protocols guidance reads from this profile.",
@@ -253,7 +253,7 @@ const locked = {
   "home.outcome.chart.title": "Chart",
   "home.outcome.soul.title": "Soul",
   "home.outcome.protocols.body":
-    "A checkable morning, midday, and evening stack shaped by your chart and today’s sky — preferring what you already own.",
+    "A checkable morning, midday, and evening stack shaped by your chart and today’s sky: preferring what you already own.",
   "home.outcome.protocols.b1": "Tick today\u2019s stack here.",
   "home.outcome.protocols.b2": "Uses your shelf when something fits.",
   "today.tickStack": "Tick the stack on Protocols",

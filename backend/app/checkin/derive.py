@@ -102,10 +102,10 @@ def _energy_band(
 
     # Charged (4) — after Hyper pairs ruled out
     if sacral_borrowed:
-        drivers.append(_drv("today.driver.tempSacralBorrowed", "temporary Sacral via bridge — borrowed energy, not a Type change"))
+        drivers.append(_drv("today.driver.tempSacralBorrowed", "temporary Sacral via bridge: borrowed energy, not a Type change"))
         return 4, drivers
     if heart_borrowed:
-        drivers.append(_drv("today.driver.tempHeartBorrowed", "temporary Heart (Ego) via overlay — borrowed willpower"))
+        drivers.append(_drv("today.driver.tempHeartBorrowed", "temporary Heart (Ego) via overlay: borrowed willpower"))
         return 4, drivers
 
     motor_bridge_list = _motor_bridges(bridges)
@@ -128,7 +128,7 @@ def _energy_band(
 
     # Steady (3)
     if newly:
-        drivers.append(_drv("today.driver.mildOverlay", "mild overlay — no extreme motor pattern"))
+        drivers.append(_drv("today.driver.mildOverlay", "mild overlay, no extreme motor pattern"))
     else:
         drivers.append(_drv("today.driver.noSpike", "no strong personal conditioning spike"))
     return 3, drivers
@@ -344,7 +344,7 @@ def _no_natal_indication(
         driver_parts = [
             _drv(
                 "today.driver.skyMotorsNoNatal",
-                f"sky motors active ({centers}) — personal overlay needs a natal chart",
+                f"sky motors active ({centers}): personal overlay needs a natal chart",
                 centers=centers,
             )
         ]
@@ -353,7 +353,7 @@ def _no_natal_indication(
         driver_parts = [
             _drv(
                 "today.driver.skyOnlyNoNatal",
-                "sky-only reading — personal Energy + Space needs a natal chart",
+                "sky-only reading: personal Energy + Space needs a natal chart",
             )
         ]
     drivers = [d["text"] for d in driver_parts]
@@ -368,7 +368,7 @@ def _no_natal_indication(
     )
     text, why, micro = action.text, action.why, action.micro
     why = (
-        f"{why.rstrip('.')} · Chart weather only (no natal) — "
+        f"{why.rstrip('.')} · Chart weather only (no natal), "
         "not biometric or medical; personal bridges need a saved chart."
     )
     why_parts = list(action.why_parts) + [
@@ -390,7 +390,7 @@ def _no_natal_indication(
         "driver_parts": driver_parts,
         "has_natal": False,
         "save_chart_cta": True,
-        "disclaimer": "Chart weather from today's sky — not how you feel, not medical advice.",
+        "disclaimer": "Chart weather from today's sky, not how you feel, not medical advice.",
     }
     payload = _attach_novelty(
         payload,
@@ -490,7 +490,7 @@ def derive_today_indication(
         if "Generator today" in why or "you are a Generator" in why.lower():
             why = why.replace("you are a Generator today", "temporary Sacral energy")
         if "borrowed" not in why.lower() and "temporary" not in why.lower():
-            why = f"{why.rstrip('.')} · Temporary/borrowed Sacral — not a Type change."
+            why = f"{why.rstrip('.')} · Temporary/borrowed Sacral, not a Type change."
             why_parts.append({"key": "today.why.borrowedSacral", "params": {}})
 
     seen_drv = {d["key"] for d in energy_driver_parts}
@@ -512,7 +512,7 @@ def derive_today_indication(
         "driver_parts": driver_parts,
         "has_natal": True,
         "save_chart_cta": False,
-        "disclaimer": "Chart weather from your design × today's sky — not biometric or medical advice.",
+        "disclaimer": "Chart weather from your design × today's sky, not biometric or medical advice.",
     }
     payload = _attach_novelty(
         payload,

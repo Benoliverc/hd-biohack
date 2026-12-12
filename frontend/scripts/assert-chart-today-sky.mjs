@@ -306,7 +306,7 @@ assert.match(named, /Not a gate in the chart of Kenji unless a Personality or De
 const nl = render("nl", { ...NATAL, todaySky: OVERLAY, todaySkyOn: true });
 assert.match(nl, /Sky bridge/);
 assert.match(nl, /Sky gate/);
-assert.match(nl, /Today(?:'|&#x27;)s sky/);
+assert.match(nl, /Hemel van vandaag/);
 assert.match(nl, /Het is geen kanaal dat altijd aanstaat in je chart/);
 assert.match(nl, /Geen kanaal dat altijd aanstaat in deze chart/);
 const nlCopy = skyLib.todaySkyCopy("nl");
@@ -379,7 +379,7 @@ assert.deepEqual(ids.filter((id, index) => ids.indexOf(id) !== index), []);
 
 const css = read("src/app/profile/chart-field-notes.css");
 assert.equal(sha(css), "f0b11079ff6cb566cafa6f77ed90e31fc310e45f9904208d274e78fff0d5d23c");
-assert.equal(sha(read("src/components/BodyGraph.tsx")), "8f9380005b90a2b6e34190650a599c248d79e84e13c99e15ea9086d5b3dd2da8");
+assert.equal(sha(read("src/components/BodyGraph.tsx")), "1757ed4ea021ab269686d057241403b59a5c6c3240b11536f729f3c083fe1184");
 assert.equal(sha(read("src/lib/bodygraphGeometry.ts")), "cc8c5433776ee2e8758f95f868597a5821f8077eec8a92ec7bcb6cad15f1b743");
 assert.equal(sha(read("src/lib/bodygraphGeometryV2.ts")), "2e21789f16656487f39876bddcf5ad6ca0fea372e1e9aa9e03f1a1f795725d02");
 assert.equal(sha(read("src/lib/bodygraphSilhouetteV2.ts")), "e27e9339e69eff86caffa085f206323973dcdc18efc5f14c4a88ef8dd94106bf");

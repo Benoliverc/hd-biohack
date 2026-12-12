@@ -50,6 +50,21 @@ def _norm_type(raw: str | None) -> str | None:
     return lower.get(t.lower())
 
 
+def _stamp_name_params(obj: object, name: str, you_type: str, they_type: str) -> None:
+    """Let Dutch Soul copy replace type-as-person words with jij and the name."""
+    if isinstance(obj, dict):
+        params = obj.get("params")
+        if obj.get("key") and isinstance(params, dict):
+            params["name"] = name
+            params["you_type"] = you_type
+            params["they_type"] = they_type
+        for value in obj.values():
+            _stamp_name_params(value, name, you_type, they_type)
+    elif isinstance(obj, list):
+        for item in obj:
+            _stamp_name_params(item, name, you_type, they_type)
+
+
 def type_pair_key(type_a: str | None, type_b: str | None) -> str | None:
     a = _norm_type(type_a)
     b = _norm_type(type_b)
@@ -83,7 +98,7 @@ def partner_nuance_for_channel_name(name: str | None) -> PartnerNuance | None:
 # Type love-language bank (ASCII apostrophes).
 TYPE_LOVE_BANK: dict[str, str] = {
     "Generator": (
-        "You love by putting real energy where a yes lives — showing up and staying "
+        "You love by putting real energy where a yes lives: showing up and staying "
         "with what lights you. The person next to you feels that love when your yes "
         "and your no are equally honest."
     ),
@@ -96,7 +111,7 @@ TYPE_LOVE_BANK: dict[str, str] = {
         "The person next to you feels that love when a new move lands as care instead of surprise."
     ),
     "Projector": (
-        "You love by seeing someone clearly, and by pointing their energy at the right thing — when they have asked. "
+        "You love by seeing someone clearly, and by pointing their energy at the right thing, when they have asked. "
         "The person next to you feels that love when you are invited to share what you see, not asked to keep up a pace that is not yours."
     ),
     "Reflector": (
@@ -143,7 +158,7 @@ _GEN_PROJ_OVERVIEW: PartnerPairChapters = _ov(
 
 # Exact handoff gold sample — Intimacy 59-6 / 6-59. Channel asides are out of scope.
 _INTIMACY_NUANCE: PartnerNuance = _nu(
-    "When you complete Intimacy together, closeness can feel unusually available — "
+    "When you complete Intimacy together, closeness can feel unusually available: "
     "bonding, fertility, a pull to let each other past the walls. In love this often "
     "shows up as a natural honesty, physical and emotional, when feelings have room to settle, rather than being "
     "pushed.",
@@ -207,7 +222,7 @@ PARTNER_OVERVIEW_BY_TYPES: dict[str, PartnerPairChapters] = {
     ),
     "Manifesting Generator|Projector": _ov(
         "The Manifesting Generator moves on several yeses at once. The Projector sees what those yeses are for.",
-        "Rest is part of how you love — scheduled, not earned after burnout.",
+        "Rest is part of how you love: scheduled, not earned after burnout.",
         "Ask to be seen before you offer guidance.",
         "The Projector can feel scattered by pivots. The Manifesting Generator can feel slowed or critiqued.",
         "Manifesting Generator: ask to be seen on one thread. "
@@ -217,7 +232,7 @@ PARTNER_OVERVIEW_BY_TYPES: dict[str, PartnerPairChapters] = {
         "The Manifesting Generator is ready to move on a spark. The Reflector needs time and a healthy place to know.",
         "Speed is not proof of love, and a wait is not rejection.",
         "Park non-urgent leaps until the Reflector has had a set time to wait.",
-        "Pushing for instant clarity — or reading a wait as disinterest — invents a problem out of timing.",
+        "Pushing for instant clarity (or reading a wait as disinterest) invents a problem out of timing.",
         "Choose one non-urgent leap and give it a set time to wait. Wait without sulking, then say what became clear.",
     ),
     "Manifestor|Manifestor": _ov(
@@ -225,11 +240,11 @@ PARTNER_OVERVIEW_BY_TYPES: dict[str, PartnerPairChapters] = {
         "Short updates are mutual, and neither of you becomes the other's boss.",
         "Give short updates before leaps, plus solo space and together-time chosen on purpose.",
         "The usual ache is surprise collisions, or silent scoreboards about who disrupted whom.",
-        "Both of you name one leap before it happens — even a small one.",
+        "Both of you name one leap before it happens: even a small one.",
     ),
     "Manifestor|Projector": _ov(
         "The Manifestor starts the path. The Projector sees the path clearly.",
-        "A new move is named early, and sight is invited — without trying to manage the move.",
+        "A new move is named early, and sight is invited, without trying to manage the move.",
         "Include recognition in a heads-up, and wait to be asked before guiding.",
         "The Projector can feel blindsided or unrecognized. The Manifestor can feel slowed or corrected.",
         "Manifestor: give an early heads-up and invite what the Projector sees. "
@@ -269,7 +284,7 @@ PARTNER_OVERVIEW_BY_TYPES: dict[str, PartnerPairChapters] = {
 PARTNER_NUANCE_BY_CHANNEL: dict[str, PartnerNuance] = {
     "6-59": _INTIMACY_NUANCE,
     "1-8": _nu(
-        "When you complete Inspiration together, creative voice can feel shared — ideas "
+        "When you complete Inspiration together, creative voice can feel shared: ideas "
         "spark and want a witness. In love this often shows up as cheering each other's "
         "expression when the field is open rather than forced.",
         "The same wire can turn feedback into identity threat. One of you wanting a muse "
@@ -277,7 +292,7 @@ PARTNER_NUANCE_BY_CHANNEL: dict[str, PartnerNuance] = {
         "around creative charge. Say when you want witnesses versus solitude.",
     ),
     "2-14": _nu(
-        "When you complete The Beat together, direction and resources can feel rhythmic — "
+        "When you complete The Beat together, direction and resources can feel rhythmic: "
         "a shared pulse for work and provision. In love this often shows up as natural "
         "coordination around money, pace, and where energy goes.",
         "The same wire can make control fights about tempo. One of you wants to hold the "
@@ -285,7 +300,7 @@ PARTNER_NUANCE_BY_CHANNEL: dict[str, PartnerNuance] = {
         "rhythm does not become domination.",
     ),
     "3-60": _nu(
-        "When you complete Mutation together, change can feel fertile between you — "
+        "When you complete Mutation together, change can feel fertile between you: "
         "breakthroughs after pressure. In love this often shows up as growth spurts after "
         "stuck seasons when you stay with the process instead of forcing it.",
         "The same wire can make melancholy or format fights feel personal. Pressure to "
@@ -293,7 +308,7 @@ PARTNER_NUANCE_BY_CHANNEL: dict[str, PartnerNuance] = {
         "Protect downtime between format shifts.",
     ),
     "4-63": _nu(
-        "When you complete Logic together, shared doubt can become useful — questions that "
+        "When you complete Logic together, shared doubt can become useful: questions that "
         "improve the plan. In love this often shows up as constructive pattern-checking "
         "when both of you feel safe to ask why.",
         "The same wire can turn skepticism into nitpicking. Endless proof-seeking can "
@@ -301,7 +316,7 @@ PARTNER_NUANCE_BY_CHANNEL: dict[str, PartnerNuance] = {
         "trust.",
     ),
     "5-15": _nu(
-        "When you complete Rhythm together, daily patterns can feel naturally synced — "
+        "When you complete Rhythm together, daily patterns can feel naturally synced: "
         "sleep, food, movement. In love this often shows up as ease when your body clocks "
         "align without forcing it.",
         "The same wire can pathologize different tempos. Night owl versus early bird "
@@ -310,13 +325,13 @@ PARTNER_NUANCE_BY_CHANNEL: dict[str, PartnerNuance] = {
     ),
     "7-31": _nu(
         "When you complete The Alpha together, leadership can feel shared or clearly "
-        "handed — influence with a voice. In love this often shows up as clean roles when "
+        "handed: influence with a voice. In love this often shows up as clean roles when "
         "you agree who leads which arena.",
         "The same wire can spark power struggles about who speaks for the pair. Unspoken "
         "hierarchy becomes resentment. Explicitly rotate or divide leadership domains.",
     ),
     "9-52": _nu(
-        "When you complete Concentration together, focus can feel co-held — deep work and "
+        "When you complete Concentration together, focus can feel co-held: deep work and "
         "still attention. In love this often shows up as supporting each other's focus "
         "blocks without treating distraction as a love language.",
         "The same wire can make restlessness feel like disloyalty. One of you needs "
@@ -324,7 +339,7 @@ PARTNER_NUANCE_BY_CHANNEL: dict[str, PartnerNuance] = {
         "means quiet versus activity.",
     ),
     "10-20": _nu(
-        "When you complete Awakening together, presence and selfhood can feel awake — "
+        "When you complete Awakening together, presence and selfhood can feel awake: "
         "identity meeting expression. In love this often shows up as honest self-sharing "
         "in the moment.",
         "The same wire can amplify self-consciousness. Awake does not mean always on "
@@ -332,14 +347,14 @@ PARTNER_NUANCE_BY_CHANNEL: dict[str, PartnerNuance] = {
     ),
     "10-34": _nu(
         "When you complete Exploration together, empowered self-expression can feel "
-        "available — doing from identity. In love this often shows up as supporting bold "
+        "available: doing from identity. In love this often shows up as supporting bold "
         "experiments when gut energy is a yes.",
         "The same wire can confuse exploration with recklessness. One person's empowerment "
         "can feel like abandonment. Agree what experiments are solo versus shared before "
         "the leap.",
     ),
     "10-57": _nu(
-        "When you complete Perfected Form together, intuitive self-care can feel mutual — "
+        "When you complete Perfected Form together, intuitive self-care can feel mutual: "
         "body wisdom shared. In love this often shows up as trusting gut and spleen "
         "signals about what environments fit.",
         "The same wire can turn aesthetic or health preferences into moral tests. "
@@ -347,7 +362,7 @@ PARTNER_NUANCE_BY_CHANNEL: dict[str, PartnerNuance] = {
         "couple's rule.",
     ),
     "11-56": _nu(
-        "When you complete Curiosity together, storytelling and seeking can feel bonded — "
+        "When you complete Curiosity together, storytelling and seeking can feel bonded: "
         "ideas want to travel. In love this often shows up as lively sharing of what you "
         "are learning.",
         "The same wire can make restlessness or exaggeration feel like flakiness. "
@@ -356,48 +371,48 @@ PARTNER_NUANCE_BY_CHANNEL: dict[str, PartnerNuance] = {
     ),
     "12-22": _nu(
         "When you complete Openness together, social and emotional timing can feel "
-        "melodic — knowing when to engage. In love this often shows up as graceful "
+        "melodic: knowing when to engage. In love this often shows up as graceful "
         "entries and exits from social fields.",
         "The same wire can make mood look like rejection. Closed for now is not closed "
         "forever. Ask about wave timing before inventing a love narrative.",
     ),
     "13-33": _nu(
-        "When you complete The Prodigal together, listening and secrets can feel safe — "
+        "When you complete The Prodigal together, listening and secrets can feel safe: "
         "a shared witness. In love this often shows up as being able to tell the hard "
         "stories and be heard.",
         "The same wire can create pressure to confess or to hold too much. Privacy and "
         "disclosure need consent. Do not treat silence as betrayal or disclosure as owed.",
     ),
     "16-48": _nu(
-        "When you complete The Wavelength together, talent and depth can feel coached — "
+        "When you complete The Wavelength together, talent and depth can feel coached: "
         "skill meeting pattern. In love this often shows up as helping each other refine "
         "craft without crushing joy.",
         "The same wire can turn critique into inadequacy. Depth anxiety meets talent "
         "pride. Ask whether feedback was invited before polishing each other.",
     ),
     "17-62": _nu(
-        "When you complete Acceptance together, opinions can find clean language — "
+        "When you complete Acceptance together, opinions can find clean language: "
         "details that organize. In love this often shows up as useful clarity when you "
         "are both ready to name facts.",
         "The same wire can weaponize correctness. Being right can cost warmth. Soften "
         "delivery and check whether the detail matters to the bond right now.",
     ),
     "18-58": _nu(
-        "When you complete Judgment together, improvement can feel shared — tasting what "
+        "When you complete Judgment together, improvement can feel shared: tasting what "
         "could be better. In love this often shows up as constructive standards for "
         "health, home, or craft.",
         "The same wire can make correction feel like contempt. Joyless fixing erodes "
         "goodwill. Balance critique with explicit appreciation in the same breath.",
     ),
     "19-49": _nu(
-        "When you complete Synthesis together, tribal needs can feel mutually sensed — "
+        "When you complete Synthesis together, tribal needs can feel mutually sensed: "
         "food, support, belonging. In love this often shows up as natural caretaking when "
         "the emotional weather is steady.",
         "The same wire can turn neediness or principles into tests. Sensitivity without "
         "naming needs becomes crisis. Say the small need early.",
     ),
     "20-34": _nu(
-        "When you complete Charisma together, doing-in-the-moment can feel magnetic — "
+        "When you complete Charisma together, doing-in-the-moment can feel magnetic: "
         "busy presence. In love this often shows up as getting things done together when "
         "energy is high.",
         "The same wire can make stillness feel wrong. Always-on charisma burns the bond. "
@@ -412,27 +427,27 @@ PARTNER_NUANCE_BY_CHANNEL: dict[str, PartnerNuance] = {
     ),
     "21-45": _nu(
         "When you complete The Money Line together, resources and control can feel "
-        "tribal — who holds the keys. In love this often shows up as clear agreements "
+        "tribal: who holds the keys. In love this often shows up as clear agreements "
         "about money and material care when roles are spoken.",
         "The same wire can ignite control fights about spending and access. Unspoken "
         "ownership becomes resentment. Write the resource rules down.",
     ),
     "23-43": _nu(
-        "When you complete Structuring together, insights can land in language — "
+        "When you complete Structuring together, insights can land in language: "
         "breakthrough to sentence. In love this often shows up as helping each other say "
         "the weird truth cleanly.",
         "The same wire can make genius feel lonely mid-process. Mute insights or harsh "
         "delivery both hurt. Ask for structuring help when ready, not mid-fog.",
     ),
     "24-61": _nu(
-        "When you complete Awareness together, mental pressure can feel shared — mystery "
+        "When you complete Awareness together, mental pressure can feel shared: mystery "
         "seeking resolution. In love this often shows up as deep talks that eventually "
         "click.",
         "The same wire can loop anxiety together. Obsessive knowing crowds out presence. "
         "Time-box mystery talks and return to the body.",
     ),
     "25-51": _nu(
-        "When you complete Initiation together, shock and courage can feel bonding — "
+        "When you complete Initiation together, shock and courage can feel bonding: "
         "heart competitiveness that wakes love. In love this often shows up as brave "
         "leaps you take side by side.",
         "The same wire can turn initiation into provocation. Shock without care feels "
@@ -440,84 +455,84 @@ PARTNER_NUANCE_BY_CHANNEL: dict[str, PartnerNuance] = {
     ),
     "26-44": _nu(
         "When you complete Surrender together, transmission and instinct can feel "
-        "sales-smart — knowing what to offer. In love this often shows up as effective "
+        "sales-smart: knowing what to offer. In love this often shows up as effective "
         "team pitching or household negotiation.",
         "The same wire can smell like manipulation when trust is thin. Instinct without "
         "transparency erodes safety. Disclose motives when the stakes are shared.",
     ),
     "27-50": _nu(
-        "When you complete Preservation together, caretaking and values can feel tribal — "
+        "When you complete Preservation together, caretaking and values can feel tribal: "
         "protecting what matters. In love this often shows up as reliable support around "
         "health, kids, or principles.",
         "The same wire can over-care or moralize. Martyrdom and rigid rules both chafe. "
         "Ask what care is wanted before delivering it.",
     ),
     "28-38": _nu(
-        "When you complete Struggle together, purposeful fight can feel shared — meaning "
+        "When you complete Struggle together, purposeful fight can feel shared: meaning "
         "through effort. In love this often shows up as standing together for what is "
         "worth it.",
         "The same wire can glorify conflict. Fighting for its own sake drains tenderness. "
         "Choose which struggles are couple projects versus solo.",
     ),
     "29-46": _nu(
-        "When you complete Discovery together, commitment to experience can feel alive — "
+        "When you complete Discovery together, commitment to experience can feel alive: "
         "saying yes to the process. In love this often shows up as adventures you finish "
         "together.",
         "The same wire can confuse persistence with stubbornness. Over-commitment without "
         "gut truth breeds regret. Re-check the yes mid-journey.",
     ),
     "30-41": _nu(
-        "When you complete Recognition together, desire and feeling can feel vivid — "
+        "When you complete Recognition together, desire and feeling can feel vivid: "
         "hunger that wants a story. In love this often shows up as intense longing and "
         "creative yearning when waves align.",
         "The same wire can make craving feel like pressure. Unmet desire becomes blame. "
         "Name the feeling without demanding the other person fix it.",
     ),
     "32-54": _nu(
-        "When you complete Transformation together, ambition can feel co-supported — "
+        "When you complete Transformation together, ambition can feel co-supported: "
         "drive with instinct. In love this often shows up as backing each other's "
         "material or status climbs when values match.",
         "The same wire can turn the bond into a ladder. Climbing without care hollows "
         "intimacy. Keep non-achievement time sacred.",
     ),
     "34-57": _nu(
-        "When you complete Power together, intuitive life-force can feel available — "
+        "When you complete Power together, intuitive life-force can feel available: "
         "knowing when to act. In love this often shows up as clean bursts of capable "
         "action together.",
         "The same wire can make rest feel unsafe. Power without pauses becomes pressure. "
         "Protect recovery so force does not define the relationship.",
     ),
     "35-36": _nu(
-        "When you complete Transitoriness together, experience-seeking can feel shared — "
+        "When you complete Transitoriness together, experience-seeking can feel shared: "
         "hunger for the next story. In love this often shows up as adventure chemistry "
         "when both want newness.",
         "The same wire can confuse novelty with love. Crashing after highs feels like "
         "failure. Plan integration after big experiences.",
     ),
     "37-40": _nu(
-        "When you complete Community together, bargains and belonging can feel warm — "
+        "When you complete Community together, bargains and belonging can feel warm: "
         "deals that hold the tribe. In love this often shows up as clear agreements about "
         "who does what at home.",
         "The same wire can keep score. Unbalanced bargains breed quiet rage. Renegotiate "
         "deals before bitterness hardens.",
     ),
     "39-55": _nu(
-        "When you complete Emoting together, mood and spirit can feel mutually catalytic "
-        "— emotional weather that moves. In love this often shows up as deep feeling "
+        "When you complete Emoting together, mood and spirit can feel mutually catalytic: "
+        "emotional weather that moves. In love this often shows up as deep feeling "
         "shared when the wave is honored.",
         "The same wire can provoke for connection. Provocation without care feels cruel. "
         "Ask for emotional company instead of poking the wave.",
     ),
     "42-53": _nu(
-        "When you complete Maturation together, cycles can feel co-held — beginnings and "
+        "When you complete Maturation together, cycles can feel co-held: beginnings and "
         "endings with meaning. In love this often shows up as supporting each other "
         "through chapters without forcing forever language.",
         "The same wire can fear endings or rush them. Cycles are not verdicts on love. "
         "Name which chapter you are in together.",
     ),
     "47-64": _nu(
-        "When you complete Abstraction together, mental pressure can resolve into insight "
-        "— confusion to meaning. In love this often shows up as talking through fog until "
+        "When you complete Abstraction together, mental pressure can resolve into insight: "
+        "confusion to meaning. In love this often shows up as talking through fog until "
         "a shared picture appears.",
         "The same wire can overthink the relationship. Abstract loops starve embodied "
         "contact. Leave the spiral for a walk when talk stops helping.",
@@ -699,6 +714,11 @@ def apply_partner_layer(
                 overview, type_a=type_a, type_b=type_b, name_b=name_b
             )
         result["partner_overview"] = overview
+        name_for_nl = first_name_from_label(label_b)
+        you_type = _norm_type(type_a)
+        they_type = _norm_type(type_b)
+        if name_for_nl and you_type and they_type:
+            _stamp_name_params(result["partner_overview"], name_for_nl, you_type, they_type)
     else:
         result["partner_overview"] = None
 

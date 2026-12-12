@@ -61,11 +61,11 @@ const WEATHER_KEYS = [
 
 const EN_LOCKED = {
   "today.weatherSame": "Same weather as yesterday.",
-  "today.weatherStance.hyper": "High charge — one clear yes, then stop",
-  "today.weatherStance.charged": "Extra fuel today — spend it on a clear yes",
+  "today.weatherStance.hyper": "High charge: one clear yes, then stop",
+  "today.weatherStance.charged": "Extra fuel today: spend it on a clear yes",
   "today.weatherStance.steady": "Steady day",
-  "today.weatherStance.low": "Lower fuel today — go gentle",
-  "today.weatherStance.drained": "Run light today — recover first",
+  "today.weatherStance.low": "Lower fuel today: go gentle",
+  "today.weatherStance.drained": "Run light today: recover first",
   "today.weatherSpace.nature": "and get some air.",
   "today.weatherSpace.people": "and be with people.",
   "today.weatherSpace.alone": "and protect a quiet window.",
@@ -247,27 +247,27 @@ assert.doesNotMatch(rotation, /natalStrategy|natalAuthority/);
 const ROTATION_EN = {
   "today.weatherAlt": "{energy} energy. {space} space.",
   "today.weatherContrast.tempCenter":
-    "A temporary {center} is defined by today's sky — borrowed, not a Type change.",
+    "A temporary {center} is defined by today's sky: borrowed, not a Type change.",
   "today.weatherContrast.centerLit": "Today's sky is lighting your defined {center}.",
   "today.weatherContrast.hangingCompleted":
-    "Your hanging Gate {gate} is completed by the sky in Channel {a}–{b}.",
-  "today.weatherContrast.typeQuietSky": "A quiet personal sky for a {type} — energy stays {energy}.",
+    "Your hanging Gate {gate} is completed by the sky in Channel {a}-{b}.",
+  "today.weatherContrast.typeQuietSky": "A quiet personal sky for a {type}: energy stays {energy}.",
   "today.weatherContrast.typeDefaultSpace":
     "{type} baseline: {space} space, with no distinctive sky cue.",
-  "today.weatherContrast.mildOverlay": "A mild sky tone on a {energy} day — no energy spike.",
+  "today.weatherContrast.mildOverlay": "A mild sky tone on a {energy} day, no energy spike.",
 };
 const ROTATION_NL = {
   "today.weatherAlt": "Energie: {energy}. Ruimte: {space}.",
   "today.weatherContrast.tempCenter":
-    "Een tijdelijk {center} is door de hemel van vandaag gedefinieerd — geleend, geen Typeverandering.",
+    "Een tijdelijk {center} is door de hemel van vandaag gedefinieerd: geleend, geen Typeverandering.",
   "today.weatherContrast.centerLit": "De hemel van vandaag verlicht je gedefinieerde {center}.",
   "today.weatherContrast.hangingCompleted":
-    "Je hangende Gate {gate} wordt door de hemel compleet gemaakt in Channel {a}–{b}.",
+    "Je hangende Gate {gate} wordt door de hemel compleet gemaakt in Channel {a}-{b}.",
   "today.weatherContrast.typeQuietSky":
-    "Een stille persoonlijke hemel voor een {type} — de energie blijft {energy}.",
+    "Een stille persoonlijke hemel voor een {type}: de energie blijft {energy}.",
   "today.weatherContrast.typeDefaultSpace":
     "{type}-baseline: {space}-ruimte, zonder een kenmerkende hemelcue.",
-  "today.weatherContrast.mildOverlay": "Een milde hemeltoon op een {energy} dag — geen energiestoot.",
+  "today.weatherContrast.mildOverlay": "Een milde hemeltoon op een {energy} dag, geen energiestoot.",
 };
 for (const key of Object.keys(ROTATION_EN)) {
   assert.equal(enMessages[key], ROTATION_EN[key], `en ${key}`);
@@ -354,7 +354,7 @@ const northglass = {
 assert.equal(line("en", { ...northglass, noveltyDay: EVEN_DAY }).text, lumenEven.text);
 assert.equal(
   line("en", { ...northglass, noveltyDay: ODD_DAY }).text,
-  "A mild sky tone on a Steady day — no energy spike."
+  "A mild sky tone on a Steady day, no energy spike."
 );
 assert.equal(
   line("en", {
@@ -384,11 +384,11 @@ const quietMoss = {
 };
 assert.equal(
   line("en", { ...quietMoss, noveltyDay: ODD_DAY }).text,
-  "A quiet personal sky for a Projector — energy stays Low."
+  "A quiet personal sky for a Projector: energy stays Low."
 );
 assert.equal(
   line("nl", { ...quietMoss, noveltyDay: ODD_DAY }).text,
-  "Een stille persoonlijke hemel voor een Projector — de energie blijft Laag."
+  "Een stille persoonlijke hemel voor een Projector: de energie blijft Laag."
 );
 assert.equal(
   line("en", {
@@ -409,7 +409,7 @@ const quietSacral = line("en", {
 assert.equal(quietSacral.kind, "tempCenter");
 assert.equal(
   quietSacral.text,
-  "A temporary Sacral is defined by today's sky — borrowed, not a Type change."
+  "A temporary Sacral is defined by today's sky: borrowed, not a Type change."
 );
 assert.match(quietSacral.text, /not a Type change/);
 
@@ -486,7 +486,7 @@ assert.equal(
     driverParts: [],
     noveltyDay: ODD_DAY,
   }).text,
-  "Your hanging Gate 10 is completed by the sky in Channel 10–20."
+  "Your hanging Gate 10 is completed by the sky in Channel 10-20."
 );
 assert.equal(
   line("en", {
@@ -509,7 +509,7 @@ assert.equal(
     driverParts: [],
     noveltyDay: ODD_DAY,
   }).text,
-  "A temporary Head is defined by today's sky — borrowed, not a Type change."
+  "A temporary Head is defined by today's sky: borrowed, not a Type change."
 );
 assert.equal(
   line("en", {
@@ -654,5 +654,5 @@ for (const locale of ["de", "es", "fr", "nl"]) {
 }
 
 console.log(
-  `assert-today-energy-space PASS (text-fg on elevated Linen ${linenFg.toFixed(2)}:1, Basalt ${basaltFg.toFixed(2)}:1; fg-secondary on elevated Basalt ${basaltSec.toFixed(2)}:1 — not used)`,
+  `assert-today-energy-space PASS (text-fg on elevated Linen ${linenFg.toFixed(2)}:1, Basalt ${basaltFg.toFixed(2)}:1; fg-secondary on elevated Basalt ${basaltSec.toFixed(2)}:1, not used)`,
 );

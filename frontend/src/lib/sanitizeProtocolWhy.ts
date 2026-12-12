@@ -13,15 +13,19 @@ export function sanitizeProtocolWhy(
     .replace(/\s*[Pp]refer what you already own\.?/gi, " ")
     .replace(/\s*From your kit\.?/gi, " ")
     // Orphan punctuation left beside an em/en dash after stripping a clause.
-    .replace(/\s*[—–\-]\s*[;,]+\s*/g, " — ")
-    .replace(/\s*[;,]+\s*[—–\-]\s*/g, " — ")
+    .replace(/\s*[—–\-]\s*[;,]+\s*/g, ", ")
+    .replace(/\s*[;,]+\s*[—–\-]\s*/g, ", ")
     .replace(/\s*[;,]+\s*/g, " ")
     .replace(/\s{2,}/g, " ")
     .trim()
+    // Cached why lines can still carry an em dash or en dash. Numeric ranges
+    // stay hyphenated. Any other dash becomes a comma.
+    .replace(/(\d)\s*[—–]\s*(\d)/g, "$1-$2")
+    .replace(/\s*[—–]\s*/g, ", ")
     // Trailing husk punctuation (dash / semicolon) with no remainder.
     .replace(/\s*[—–;,\-]+\s*$/g, "")
     .trim();
-  if (!cleaned || /^Baseline kit\s*[—–\-]?\s*$/i.test(cleaned)) return undefined;
+  if (!cleaned || /^Baseline kit\s*[:—–\-]?\s*$/i.test(cleaned)) return undefined;
   if (!inInventory) return cleaned;
   return cleaned;
 }

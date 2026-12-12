@@ -468,7 +468,7 @@ const localesShowUp = ["en", "de", "es", "fr", "nl"].map((id) => ({
   src: read(`src/lib/i18n/messages/${id}.ts`),
 }));
 const enShowUpStill = localesShowUp[0].src.match(/today\.showUpStill': '([^']+)'/)?.[1];
-assert.equal(enShowUpStill, "Still showing up — one quiet day is fine.");
+assert.equal(enShowUpStill, "Still showing up: one quiet day is fine.");
 for (const loc of localesShowUp) {
   assert.match(loc.src, /today\.showUpStill/);
 }

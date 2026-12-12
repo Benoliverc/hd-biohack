@@ -177,7 +177,7 @@ const LOCKED_SELF = {
   en: {
     1: "You like a solid base: you research, study, and feel sure before you trust the ground.",
     4: "Doors open through people you already know. Your influence travels through friends and colleagues, not cold outreach.",
-    6: "You grow in chapters: try, step back, then live what you have learned — and become an example over time.",
+    6: "You grow in chapters: try, step back, then live what you have learned, and become an example over time.",
   },
   nl: {
     1: "Je houdt van een stevige basis: je onderzoekt, studeert, en voelt je zeker voordat je de grond vertrouwt.",
@@ -195,12 +195,12 @@ assert.equal(
 );
 assert.equal(
   PROFILE_LEAD_OTHER.nl[6],
-  "{name} groeit in hoofdstukken: proberen, een stap terug, en dan leven wat is geleerd — en wordt met de tijd een voorbeeld.",
+  "{name} groeit in hoofdstukken: proberen, een stap terug, en dan leven wat is geleerd, en wordt met de tijd een voorbeeld.",
 );
 assert.match(resolveHdCopy("en").PROFILE_LINES[1].brief, /Line 1 digs for the base/, "PROFILE_LINES.brief stays the long Deep Dive fallback");
 assert.equal(
   resolveHdCopy("en").CENTER_COPY.Head.defined,
-  "Always-on mental pressure and inspiration — questions arise from within on a reliable theme.",
+  "Always-on mental pressure and inspiration: questions arise from within on a reliable theme.",
   "CENTER_COPY stays the Body inspector copy",
 );
 
@@ -216,7 +216,7 @@ for (const profile of PROFILES) {
     });
     assert.deepEqual(
       selfSections.map((s) => s.name),
-      profilePresentation(profile).value.split(" — ")[1].split(" / "),
+      profilePresentation(profile).value.split(": ")[1].split(" / "),
     );
 
     const otherCopy = snapshotProfileLine(profile, locale, NAME);
@@ -252,11 +252,11 @@ for (const profile of PROFILES) {
 
 // --- 4. Frozen copy, pinned to main 87bd4665 ---
 const FROZEN = {
-  "src/lib/essays/hdCopy.es.ts": "895abfa6bb5270c546b8a96778e80eebb60c9215b8961a9a40eebfd3709451b6",
-  "src/lib/essays/snapshotShortCopy.ts": "98bb7a4974cae8c533d6fe57fdcb72ec35dc1e5276dfbece891aacd5db4e5679",
-  "src/lib/i18n/messages/de.ts": "e0ee03af6bf8f82a8005a07e774fefc4a2fe0743489a7938d36cf21aec5e5f19",
-  "src/lib/i18n/messages/es.ts": "58ce5103e6d5553ba8b03a807bdf59f128ac8847fb6863512b6da578d700a7b3",
-  "src/lib/i18n/messages/fr.ts": "4eaf777c22e4e10e6ecc1d47a7edae64d50fece03815f1852e2d3be6e21dadd7",
+  "src/lib/essays/hdCopy.es.ts": "6a3ef4a98a66e5a12349814c5a217675bd864281eb4ac7d63d09379d5fee1e9b",
+  "src/lib/essays/snapshotShortCopy.ts": "d5faadc076ba6c8567b7c3e5843a2d31931c47b31163c0c4f74508296a4f9ca9",
+  "src/lib/i18n/messages/de.ts": "ccc13ba7e87381b66580ba20dd26a84ba7d255c2dbf6d6483fc7c2c3b192703b",
+  "src/lib/i18n/messages/es.ts": "5aa67622e8577f4e1425ca6a3aa847a474864bbd98b3d500fee8e23b69b96160",
+  "src/lib/i18n/messages/fr.ts": "ecd437456c90388fb61550c9c900d816012530b5fb664f8bd826ceed0a7f807d",
 };
 for (const [rel, digest] of Object.entries(FROZEN)) {
   assert.equal(sha(read(rel)), digest, `${rel} unchanged from main 87bd4665`);
@@ -376,26 +376,26 @@ assert.match(deepDive, /id="deep-dive-profile"/);
 // --- 7. Untouched v9, classic graph, and #158 files ---
 // Rebase onto febe34f (#158 merge): these pins are the post-#158 bytes. This branch does not edit them.
 // ChartBodygraph and chart-field-notes.css are re-pinned for the #176 bridge glow plus the Share eyebrow row.
-assert.equal(sha(read("src/components/BodyGraph.tsx")), "8f9380005b90a2b6e34190650a599c248d79e84e13c99e15ea9086d5b3dd2da8");
+assert.equal(sha(read("src/components/BodyGraph.tsx")), "1757ed4ea021ab269686d057241403b59a5c6c3240b11536f729f3c083fe1184");
 assert.equal(sha(read("src/lib/bodygraphGeometry.ts")), "cc8c5433776ee2e8758f95f868597a5821f8077eec8a92ec7bcb6cad15f1b743");
 // ChartBodygraph pin moved for the merge of official #205 Incarnation Cross / Variable arrows with Today's sky marks.
-assert.equal(sha(read("src/components/ChartBodygraph.tsx")), "7d1176a95cbb098541655c3c69742a7265f8da39ffa1fc6e46c6279fc3909774");
+assert.equal(sha(read("src/components/ChartBodygraph.tsx")), "5a2e68cd634860ce32d2d26f48b0e8d863571f7fe9a2f08fe13c807624b63ac0");
 assert.equal(sha(read("src/app/profile/chart-field-notes.css")), "f0b11079ff6cb566cafa6f77ed90e31fc310e45f9904208d274e78fff0d5d23c");
 // Today page pin moved: Share my Baseline button removed from the Today header only.
 assert.equal(sha(read("src/app/transits/page.tsx")), "8105d81ea1c500e77e45d8a8e1938fd12de67146b41586e6a903643f8f05f100");
-assert.equal(sha(read("src/lib/i18n/messages/todaySoul.en.ts")), "29be88ce722b51da317f31d487b85eaae3444cbd1757bad17d3b1aeaa6424eb7");
-assert.equal(sha(read("src/lib/i18n/messages/todaySoul.de.ts")), "89569bea7884f3fdeef818a8331b2dd2d8ab0a1614901cfe1608bd0a7a6aa5fd");
-assert.equal(sha(read("src/lib/i18n/messages/todaySoul.es.ts")), "68a5139452c9de2e223276ff3e3ca13064ab21eef74479ab49518d52b8ba94cf");
-assert.equal(sha(read("src/lib/i18n/messages/todaySoul.fr.ts")), "1a8ed7d110c7453e707b700a05f98e3196c54bf60073802cd0219bffc4dd1ede");
-assert.equal(sha(read("src/lib/i18n/messages/todaySoul.nl.ts")), "3f8629b9612c331f6677999c046b99ce8fba92ced269f4ac62863a92dce66eab");
+assert.equal(sha(read("src/lib/i18n/messages/todaySoul.en.ts")), "61a8607f320a1e7997a7982f85bb9f777238c227814a948e95c1eee4b2b1e7d4");
+assert.equal(sha(read("src/lib/i18n/messages/todaySoul.de.ts")), "c2f8322e3b41edf717ffeef82f7f313dd02fc0736a8db73391ce078bc0b6f0e1");
+assert.equal(sha(read("src/lib/i18n/messages/todaySoul.es.ts")), "901e42b9a8325c6243c565c476e78c093d5770fdc7037bf30f3c100dfdcd6dff");
+assert.equal(sha(read("src/lib/i18n/messages/todaySoul.fr.ts")), "ac343f7cdda05e63b3b93db079640d4ab93d8a54178854c51d360f57cd38cfdc");
+assert.equal(sha(read("src/lib/i18n/messages/todaySoul.nl.ts")), "9d40e009931aeeb1ed38b89f7d32c019343707161d4d1394fcb29605cf08add4");
 assert.equal(
   sha(read("src/components/TodayIndication.tsx")),
-  "564c8428df6421cb6c3d0c54b07e5f9573a97cd2e3dea348007d7c641ab764b8",
+  "5d040aa231169b7e6178d5eeebccde4f7a35dd43aa894dfb94e191e5e3f6218b",
   "TodayIndication pin lifted: fact aside !mt-4 !mb-4",
 );
-assert.equal(sha(read("src/lib/bridgedChannels.ts")), "258609a5997cb1a153f2783a51e85005cb7ef98c6f2364e3fefe089e84ecf06c");
+assert.equal(sha(read("src/lib/bridgedChannels.ts")), "47f910725bbd36f203d635757ca6d129bf49e39abe881cdd2bd834ef8f88202f");
 assert.equal(sha(read("src/lib/todayYourWay.ts")), "26977fb88989466a0496a1c59f55f1f20764721de134c40f16e666bc0e9c4c34");
 // Fact spacing lifts TodayIndication.tsx and assert-today-calm-pass.mjs.
-assert.equal(sha(read("scripts/assert-today-calm-pass.mjs")), "ba3e4faa9489df7e5328a992ad60d9f5263f8af16bfef1f0a35e46d907ac7529");
+assert.equal(sha(read("scripts/assert-today-calm-pass.mjs")), "8ef4743f72679b8c7f1ac033ee869a6ad995bc0e8cb80653fb2460dd4e7214d0");
 
 console.log("PASS assert-chart-profile-personalization");

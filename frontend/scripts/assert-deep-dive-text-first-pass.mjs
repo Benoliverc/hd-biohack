@@ -83,11 +83,11 @@ for (const key of PROFILES) {
     assert.equal(enText.includes(banned), false, `EN ${key} still has ${banned}`);
     assert.equal(nlText.includes(banned), false, `NL ${key} still has ${banned}`);
   }
-  assert.match(enText, /Outward — /);
-  assert.match(enText, /Underneath — /);
+  assert.match(enText, /Outward: /);
+  assert.match(enText, /Underneath: /);
   assert.match(enText, /How the two work together/);
   assert.match(enText, /Daily life, work, and decisions/);
-  assert.match(nlText, /Naar buiten — /);
+  assert.match(nlText, /Naar buiten: /);
   assert.match(nlText, /Hoe de twee samenwerken/);
   assert.match(nlText, /Dagelijks leven, werk en beslissingen/);
   for (const [label, text] of [["EN", enText], ["NL", nlText]]) {
@@ -182,8 +182,8 @@ const CATALOG = {
     nl: "Open een rij om meer te lezen.",
   },
   "chart.deepDive.definedOpenHelp": {
-    en: "These are the centers that stay consistent in this chart — what they reliably power in your energy, thinking, or behavior. Tap a center to read more.",
-    nl: "Dit zijn de centra die in deze chart consistent aanwezig zijn — wat ze betrouwbaar voeden in je energie, denken of gedrag. Tik op een centrum om meer te lezen.",
+    en: "These are the centers that stay consistent in this chart: what they reliably power in your energy, thinking, or behavior. Tap a center to read more.",
+    nl: "Dit zijn de centra die in deze chart consistent aanwezig zijn: wat ze betrouwbaar voeden in je energie, denken of gedrag. Tik op een centrum om meer te lezen.",
   },
   "chart.deepDive.noDefinedCenters": {
     en: "This chart has no centers that stay consistent on their own. Energy and mood shift with the people and places around you, so this breakdown stays empty on purpose.",

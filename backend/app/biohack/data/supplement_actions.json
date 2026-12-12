@@ -13,10 +13,10 @@
       "actions": [
         {
           "id": "magnesium_glycinate_a1",
-          "when": "60–90 min before bed",
-          "line": "Magnesium Glycinate — close the motor loop",
+          "when": "60-90 min before bed",
+          "line": "Magnesium Glycinate: close the motor loop",
           "dose_hint": "Per label / clinician guidance",
-          "why": "High-energy day — wind down with what you own.",
+          "why": "High-energy day: wind down with what you own.",
           "moments": {
             "slots": [
               "evening"
@@ -46,7 +46,7 @@
         {
           "id": "magnesium_glycinate_a2",
           "when": "Evening wind-down",
-          "line": "Magnesium Glycinate — soft landing",
+          "line": "Magnesium Glycinate: soft landing",
           "dose_hint": "Per label / clinician guidance",
           "why": "Steady night cue from your kit.",
           "moments": {
@@ -77,7 +77,7 @@
           "when": "Evening",
           "line": "Magnesium Glycinate before the second wind",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Emotional weather — minerals before late tabs.",
+          "why": "Emotional weather: minerals before late tabs.",
           "moments": {
             "slots": [
               "evening"
@@ -106,7 +106,7 @@
           "when": "With breakfast",
           "line": "Magnesium Glycinate with food if your label allows",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Low day — gentle mineral, no new stack.",
+          "why": "Low day: gentle mineral, no new stack.",
           "moments": {
             "slots": [
               "morning"
@@ -142,9 +142,9 @@
         {
           "id": "magnesium_threonate_a1",
           "when": "Evening wind-down",
-          "line": "Magnesium L-Threonate — mind downshift",
+          "line": "Magnesium L-Threonate: mind downshift",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Head/Ajna weather — quiet the loop you already own.",
+          "why": "Head/Ajna weather: quiet the loop you already own.",
           "moments": {
             "slots": [
               "evening"
@@ -173,7 +173,7 @@
           "when": "With breakfast",
           "line": "Magnesium L-Threonate if your label is daytime-ok",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Focus corner — minerals before more tabs.",
+          "why": "Focus corner: minerals before more tabs.",
           "moments": {
             "slots": [
               "morning"
@@ -210,7 +210,7 @@
         {
           "id": "magnesium_citrate_a1",
           "when": "Evening",
-          "line": "Magnesium Citrate — per your usual timing",
+          "line": "Magnesium Citrate: per your usual timing",
           "dose_hint": "Per label / clinician guidance",
           "why": "Use the form you already bought; skip doubling up.",
           "moments": {
@@ -250,7 +250,7 @@
           "when": "With breakfast",
           "line": "Omega-3 with food",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Mind-bridge day — fat-soluble support you already own.",
+          "why": "Mind-bridge day: fat-soluble support you already own.",
           "moments": {
             "slots": [
               "morning"
@@ -311,7 +311,7 @@
           "when": "With dinner",
           "line": "Omega-3 with dinner if you skipped morning",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Recovery day — use the bottle on the shelf.",
+          "why": "Recovery day: use the bottle on the shelf.",
           "moments": {
             "slots": [
               "evening"
@@ -335,9 +335,9 @@
         {
           "id": "omega3_a4",
           "when": "With breakfast",
-          "line": "Omega-3 — steady fats on a wave day",
+          "line": "Omega-3: steady fats on a wave day",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Emotional weather — basics before extras.",
+          "why": "Emotional weather: basics before extras.",
           "moments": {
             "slots": [
               "morning"
@@ -376,7 +376,7 @@
           "when": "With breakfast",
           "line": "Vitamin D3 with food",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Spleen/immune weather — daylight in a softgel you own.",
+          "why": "Spleen/immune weather: daylight in a softgel you own.",
           "moments": {
             "slots": [
               "morning"
@@ -397,9 +397,9 @@
         {
           "id": "vitamin_d3_a2",
           "when": "With breakfast",
-          "line": "Vitamin D3 — morning with a meal",
+          "line": "Vitamin D3: morning with a meal",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Low sky day — stick to the bottle you already trust.",
+          "why": "Low sky day: stick to the bottle you already trust.",
           "moments": {
             "slots": [
               "morning"
@@ -488,9 +488,9 @@
         {
           "id": "creatine_a1",
           "when": "Around training / midday",
-          "line": "Creatine — Sacral-yes training day",
+          "line": "Creatine: Sacral-yes training day",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Body said yes to effort — use the tub you own.",
+          "why": "Body said yes to effort: use the tub you own.",
           "moments": {
             "slots": [
               "midday"
@@ -547,7 +547,7 @@
           "when": "Midday",
           "line": "Creatine only if training still feels like a yes",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Low day — skip heroic sets; keep the habit light.",
+          "why": "Low day: skip heroic sets; keep the habit light.",
           "moments": {
             "slots": [
               "midday"
@@ -582,9 +582,9 @@
         {
           "id": "ashwagandha_a1",
           "when": "Evening",
-          "line": "Ashwagandha — pulse on a loud Root day",
+          "line": "Ashwagandha: pulse on a loud Root day",
           "dose_hint": "Per label / clinician guidance",
-          "why": "High pressure — adaptogen you own, not more coffee.",
+          "why": "High pressure: adaptogen you own, not more coffee.",
           "moments": {
             "slots": [
               "evening"
@@ -612,7 +612,7 @@
           "when": "Evening wind-down",
           "line": "Ashwagandha if you're cycling it",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Wave day — support calm; skip if it wires you.",
+          "why": "Wave day: support calm; skip if it wires you.",
           "moments": {
             "slots": [
               "evening"
@@ -640,7 +640,7 @@
           "when": "Morning",
           "line": "Ashwagandha only if it doesn't flatten you",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Low day — notice body response before a second dose.",
+          "why": "Low day: notice body response before a second dose.",
           "moments": {
             "slots": [
               "morning"
@@ -680,7 +680,7 @@
           "when": "With breakfast",
           "line": "B-Complex pulse with food",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Head weather — methylation support you own, not more tabs.",
+          "why": "Head weather: methylation support you own, not more tabs.",
           "moments": {
             "slots": [
               "morning"
@@ -705,9 +705,9 @@
         {
           "id": "b_complex_a2",
           "when": "Morning",
-          "line": "B-Complex — skip if already wired",
+          "line": "B-Complex: skip if already wired",
           "dose_hint": "Per label / clinician guidance",
-          "why": "High day — Bs aren't a substitute for fewer inputs.",
+          "why": "High day: Bs aren't a substitute for fewer inputs.",
           "moments": {
             "slots": [
               "morning"
@@ -737,7 +737,7 @@
           "when": "With lunch",
           "line": "B-Complex with a meal if mornings felt flat",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Low fuel day — food first, then the B you own.",
+          "why": "Low fuel day: food first, then the B you own.",
           "moments": {
             "slots": [
               "midday"
@@ -760,9 +760,9 @@
         {
           "id": "b_complex_a4",
           "when": "With breakfast",
-          "line": "B-Complex — one pulse, then stop researching",
+          "line": "B-Complex: one pulse, then stop researching",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Borrowed Head pressure — don't open a new stack tab.",
+          "why": "Borrowed Head pressure: don't open a new stack tab.",
           "moments": {
             "slots": [
               "morning"
@@ -799,7 +799,7 @@
           "when": "Morning",
           "line": "Vitamin B12 as you usually take it",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Low/steady day — stick to your known dose.",
+          "why": "Low/steady day: stick to your known dose.",
           "moments": {
             "slots": [
               "morning"
@@ -837,7 +837,7 @@
           "when": "With breakfast",
           "line": "Methylfolate with your B routine",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Mind day — use what you own; no new rabbit holes.",
+          "why": "Mind day: use what you own; no new rabbit holes.",
           "moments": {
             "slots": [
               "morning"
@@ -876,7 +876,7 @@
           "when": "Evening",
           "line": "NAC on a wave evening",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Emotional weather — gut-brain buffer you already own.",
+          "why": "Emotional weather: gut-brain buffer you already own.",
           "moments": {
             "slots": [
               "evening"
@@ -905,7 +905,7 @@
           "when": "Midday",
           "line": "NAC away from big mineral piles if your label says so",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Recovery day — one known support.",
+          "why": "Recovery day: one known support.",
           "moments": {
             "slots": [
               "midday"
@@ -932,7 +932,7 @@
           "when": "Evening wind-down",
           "line": "NAC instead of extra stimulants",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Hyper day — clear chemistry you trust.",
+          "why": "Hyper day: clear chemistry you trust.",
           "moments": {
             "slots": [
               "evening"
@@ -970,7 +970,7 @@
           "when": "With a main meal",
           "line": "Berberine with food as labelled",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Sacral/metabolic day — use your bottle, watch the meal.",
+          "why": "Sacral/metabolic day: use your bottle, watch the meal.",
           "moments": {
             "slots": [
               "midday"
@@ -1031,7 +1031,7 @@
           "when": "Morning",
           "line": "L-Theanine before the tab storm",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Head/Ajna bridge — calm focus from your kit.",
+          "why": "Head/Ajna bridge: calm focus from your kit.",
           "moments": {
             "slots": [
               "morning"
@@ -1062,7 +1062,7 @@
           "when": "Midday work block",
           "line": "L-Theanine for a single-task window",
           "dose_hint": "Per label / clinician guidance",
-          "why": "High energy — smooth the edges, don't add stim.",
+          "why": "High energy: smooth the edges, don't add stim.",
           "moments": {
             "slots": [
               "midday"
@@ -1094,7 +1094,7 @@
           "when": "Early evening",
           "line": "L-Theanine after social load",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Borrowed feelings — clear what isn't yours.",
+          "why": "Borrowed feelings: clear what isn't yours.",
           "moments": {
             "slots": [
               "evening"
@@ -1137,7 +1137,7 @@
           "when": "Evening",
           "line": "Zinc pulse away from coffee",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Spleen weather — instinct support you own.",
+          "why": "Spleen weather: instinct support you own.",
           "moments": {
             "slots": [
               "evening"
@@ -1159,7 +1159,7 @@
           "when": "With food",
           "line": "Zinc with food if mornings are your slot",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Low day — basics, not a new immune rabbit hole.",
+          "why": "Low day: basics, not a new immune rabbit hole.",
           "moments": {
             "slots": [
               "morning"
@@ -1197,7 +1197,7 @@
           "when": "Morning",
           "line": "Electrolytes before other people's urgency",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Root weather — minerals before Slack.",
+          "why": "Root weather: minerals before Slack.",
           "moments": {
             "slots": [
               "morning"
@@ -1224,7 +1224,7 @@
           "when": "Midday",
           "line": "Electrolytes around the high-output block",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Motor day — hydrate the effort you already chose.",
+          "why": "Motor day: hydrate the effort you already chose.",
           "moments": {
             "slots": [
               "midday"
@@ -1253,7 +1253,7 @@
           "when": "Midday",
           "line": "Electrolytes + water, then reassess",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Low day — fluids before another coffee.",
+          "why": "Low day: fluids before another coffee.",
           "moments": {
             "slots": [
               "midday"
@@ -1291,7 +1291,7 @@
           "when": "With breakfast",
           "line": "CoQ10 / Ubiquinol with food",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Heart/will weather — cellular energy you already own.",
+          "why": "Heart/will weather: cellular energy you already own.",
           "moments": {
             "slots": [
               "morning"
@@ -1317,7 +1317,7 @@
           "when": "With lunch",
           "line": "CoQ10 with the midday meal",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Low output day — support, don't force.",
+          "why": "Low output day: support, don't force.",
           "moments": {
             "slots": [
               "midday"
@@ -1354,7 +1354,7 @@
           "when": "Morning",
           "line": "Lion's Mane on a mind-bridge morning",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Ajna weather — one cognitive support you own.",
+          "why": "Ajna weather: one cognitive support you own.",
           "moments": {
             "slots": [
               "morning"
@@ -1381,7 +1381,7 @@
           "when": "Midday",
           "line": "Lion's Mane before a single-task block",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Focus corner — mushroom, not more tabs.",
+          "why": "Focus corner: mushroom, not more tabs.",
           "moments": {
             "slots": [
               "midday"
@@ -1422,7 +1422,7 @@
           "when": "Morning",
           "line": "Rhodiola earlier in the day",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Low/steady — adaptogen you own, not late caffeine.",
+          "why": "Low/steady: adaptogen you own, not late caffeine.",
           "moments": {
             "slots": [
               "morning"
@@ -1448,7 +1448,7 @@
           "when": "Morning",
           "line": "Skip Rhodiola if already wired",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Hyper day — more drive isn't the missing piece.",
+          "why": "Hyper day: more drive isn't the missing piece.",
           "moments": {
             "slots": [
               "morning"
@@ -1484,7 +1484,7 @@
           "when": "Evening",
           "line": "Taurine for a quieter GABA tone",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Wave evening — calm support from your kit.",
+          "why": "Wave evening: calm support from your kit.",
           "moments": {
             "slots": [
               "evening"
@@ -1513,7 +1513,7 @@
           "when": "Midday",
           "line": "Taurine instead of another coffee",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Hyper weather — smooth, don't spike.",
+          "why": "Hyper weather: smooth, don't spike.",
           "moments": {
             "slots": [
               "midday"
@@ -1549,7 +1549,7 @@
           "when": "With breakfast",
           "line": "Astaxanthin with a meal that has fat",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Recovery day — use what you own.",
+          "why": "Recovery day: use what you own.",
           "moments": {
             "slots": [
               "morning"
@@ -1647,7 +1647,7 @@
           "when": "With food",
           "line": "Vitamin E with a fatty meal",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Antioxidant you own — no stacking race.",
+          "why": "Antioxidant you own, no stacking race.",
           "moments": {
             "slots": [
               "morning"
@@ -1679,7 +1679,7 @@
           "when": "Morning",
           "line": "Selenium as labelled",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Trace mineral — pulse, don't pile.",
+          "why": "Trace mineral: pulse, don't pile.",
           "moments": {
             "slots": [
               "morning"
@@ -1712,7 +1712,7 @@
           "when": "Morning",
           "line": "Iodine only as you already dose it",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Throat center day — no DIY thyroid experiments.",
+          "why": "Throat center day, no DIY thyroid experiments.",
           "moments": {
             "slots": [
               "morning"
@@ -1745,7 +1745,7 @@
           "when": "Away from tea/coffee if labelled",
           "line": "Iron as prescribed/labelled",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Low day — only your known iron, never a friend's protocol.",
+          "why": "Low day: only your known iron, never a friend's protocol.",
           "moments": {
             "slots": [
               "morning"
@@ -1782,7 +1782,7 @@
           "when": "Evening with food if labelled",
           "line": "Calcium as you usually take it",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Baseline mineral — skip doubling with tonight's mag blindly.",
+          "why": "Baseline mineral: skip doubling with tonight's mag blindly.",
           "moments": {
             "slots": [
               "evening"
@@ -1815,7 +1815,7 @@
           "when": "Midday",
           "line": "Potassium per label / food first",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Motor weather — food potassium still counts.",
+          "why": "Motor weather: food potassium still counts.",
           "moments": {
             "slots": [
               "midday"
@@ -1850,7 +1850,7 @@
           "when": "With a carb-heavy meal",
           "line": "Chromium with food if that's your habit",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Metabolic curiosity — use your bottle, watch the meal.",
+          "why": "Metabolic curiosity: use your bottle, watch the meal.",
           "moments": {
             "slots": [
               "midday"
@@ -1883,7 +1883,7 @@
           "when": "Morning away from hot drinks if labelled",
           "line": "Probiotics as usual",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Gut-brain day — culture you already own.",
+          "why": "Gut-brain day: culture you already own.",
           "moments": {
             "slots": [
               "morning"
@@ -1923,7 +1923,7 @@
           "when": "With a meal",
           "line": "Prebiotic fibre as tolerated",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Gut support — start with what your shelf already has.",
+          "why": "Gut support: start with what your shelf already has.",
           "moments": {
             "slots": [
               "midday"
@@ -1955,7 +1955,7 @@
           "when": "Morning in coffee/tea if that's your ritual",
           "line": "Collagen in your usual drink",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Tissue/recovery day — ritual you already like.",
+          "why": "Tissue/recovery day: ritual you already like.",
           "moments": {
             "slots": [
               "morning"
@@ -1990,7 +1990,7 @@
           "when": "With breakfast",
           "line": "Protein powder / shake as usual",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Sacral fuel — food first principles in a scoop.",
+          "why": "Sacral fuel: food first principles in a scoop.",
           "moments": {
             "slots": [
               "morning"
@@ -2016,7 +2016,7 @@
           "when": "Post-training or lunch",
           "line": "Protein around the effort block",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Body said yes — recover with what you own.",
+          "why": "Body said yes: recover with what you own.",
           "moments": {
             "slots": [
               "midday"
@@ -2088,7 +2088,7 @@
           "when": "Evening",
           "line": "GABA as labelled",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Calm evening — no stacking with new sedatives.",
+          "why": "Calm evening, no stacking with new sedatives.",
           "moments": {
             "slots": [
               "evening"
@@ -2122,7 +2122,7 @@
           "when": "Near bedtime",
           "line": "Melatonin only at your known low dose",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Hyper day — darkness cue, not a new rabbit hole.",
+          "why": "Hyper day: darkness cue, not a new rabbit hole.",
           "moments": {
             "slots": [
               "evening"
@@ -2159,7 +2159,7 @@
           "when": "Evening",
           "line": "Apigenin as you dose it",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Mind quiet — flavonoid you own.",
+          "why": "Mind quiet: flavonoid you own.",
           "moments": {
             "slots": [
               "evening"
@@ -2193,7 +2193,7 @@
           "when": "With food",
           "line": "Quercetin with a meal",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Immune curiosity — stick to your bottle.",
+          "why": "Immune curiosity: stick to your bottle.",
           "moments": {
             "slots": [
               "morning"
@@ -2226,7 +2226,7 @@
           "when": "With dinner",
           "line": "Curcumin / turmeric with food",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Recovery evening — spice you already take.",
+          "why": "Recovery evening: spice you already take.",
           "moments": {
             "slots": [
               "evening"
@@ -2252,7 +2252,7 @@
           "when": "With lunch",
           "line": "Curcumin with a fatty meal",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Inflammation folklore — use your known product.",
+          "why": "Inflammation folklore: use your known product.",
           "moments": {
             "slots": [
               "midday"
@@ -2285,7 +2285,7 @@
           "when": "Morning tea or capsule",
           "line": "Ginger as usual",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Gut weather — warmth you trust.",
+          "why": "Gut weather: warmth you trust.",
           "moments": {
             "slots": [
               "morning"
@@ -2319,7 +2319,7 @@
           "when": "Morning",
           "line": "Elderberry as labelled",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Seasonal support from your kit — not a cure claim.",
+          "why": "Seasonal support from your kit, not a cure claim.",
           "moments": {
             "slots": [
               "morning"
@@ -2383,7 +2383,7 @@
           "when": "With breakfast",
           "line": "Multivitamin with food",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Coverage day — one known multi, then stop shopping.",
+          "why": "Coverage day: one known multi, then stop shopping.",
           "moments": {
             "slots": [
               "morning"
@@ -2450,7 +2450,7 @@
           "when": "Morning",
           "line": "ALCAR earlier in the day",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Mind + motor curiosity — your known dose only.",
+          "why": "Mind + motor curiosity: your known dose only.",
           "moments": {
             "slots": [
               "morning"
@@ -2490,7 +2490,7 @@
           "when": "Around training",
           "line": "L-Carnitine if training is a yes",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Effort day — use the bottle, honour fatigue.",
+          "why": "Effort day: use the bottle, honour fatigue.",
           "moments": {
             "slots": [
               "midday"
@@ -2528,7 +2528,7 @@
           "when": "Pre-training",
           "line": "Beta-Alanine only around real effort",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Motor weather — tingling isn't a productivity hack.",
+          "why": "Motor weather: tingling isn't a productivity hack.",
           "moments": {
             "slots": [
               "midday"
@@ -2567,7 +2567,7 @@
           "when": "Pre-training",
           "line": "Citrulline around the session",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Pump day — kit first, ego second.",
+          "why": "Pump day: kit first, ego second.",
           "moments": {
             "slots": [
               "midday"
@@ -2607,7 +2607,7 @@
           "when": "Before effort",
           "line": "Beetroot as you usually time it",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Endurance weather — pink fuel you own.",
+          "why": "Endurance weather: pink fuel you own.",
           "moments": {
             "slots": [
               "midday"
@@ -2646,7 +2646,7 @@
           "when": "Morning",
           "line": "Cordyceps earlier if it agrees with you",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Drive support — notice if it steals sleep.",
+          "why": "Drive support: notice if it steals sleep.",
           "moments": {
             "slots": [
               "morning"
@@ -2681,7 +2681,7 @@
           "when": "Evening",
           "line": "Reishi for a softer landing",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Calm evening — fungus you already trust.",
+          "why": "Calm evening: fungus you already trust.",
           "moments": {
             "slots": [
               "evening"
@@ -2716,7 +2716,7 @@
           "when": "Morning tea/capsule",
           "line": "Chaga as usual",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Immune folklore — your known prep.",
+          "why": "Immune folklore: your known prep.",
           "moments": {
             "slots": [
               "morning"
@@ -2778,7 +2778,7 @@
           "when": "With food",
           "line": "Bacopa with breakfast",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Mind day — herb you own, patience required.",
+          "why": "Mind day: herb you own, patience required.",
           "moments": {
             "slots": [
               "morning"
@@ -2815,7 +2815,7 @@
           "when": "Morning",
           "line": "Ginkgo as labelled",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Focus support — skip if it disagrees with you.",
+          "why": "Focus support: skip if it disagrees with you.",
           "moments": {
             "slots": [
               "morning"
@@ -2893,7 +2893,7 @@
           "when": "With breakfast",
           "line": "PQQ with food",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Cellular curiosity — known dose only.",
+          "why": "Cellular curiosity: known dose only.",
           "moments": {
             "slots": [
               "morning"
@@ -2925,7 +2925,7 @@
           "when": "Morning",
           "line": "NMN as you already dose it",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Longevity aisle — stick to your protocol, skip hype tabs.",
+          "why": "Longevity aisle: stick to your protocol, skip hype tabs.",
           "moments": {
             "slots": [
               "morning"
@@ -2957,7 +2957,7 @@
           "when": "With dinner",
           "line": "Resveratrol with food",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Polyphenol evening — wine optional, hype optional.",
+          "why": "Polyphenol evening: wine optional, hype optional.",
           "moments": {
             "slots": [
               "evening"
@@ -2988,7 +2988,7 @@
           "when": "Morning",
           "line": "Spermidine as labelled",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Cellular housekeeping lore — your known product.",
+          "why": "Cellular housekeeping lore: your known product.",
           "moments": {
             "slots": [
               "morning"
@@ -3019,7 +3019,7 @@
           "when": "With fat if labelled",
           "line": "Fisetin as you pulse it",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Longevity curiosity — pulse beats daily forever.",
+          "why": "Longevity curiosity: pulse beats daily forever.",
           "moments": {
             "slots": [
               "morning"
@@ -3151,7 +3151,7 @@
           "when": "With plenty of water",
           "line": "Psyllium as tolerated",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Gut timing — water is not optional.",
+          "why": "Gut timing: water is not optional.",
           "moments": {
             "slots": [
               "morning"
@@ -3185,7 +3185,7 @@
           "when": "In coffee/tea if that's your ritual",
           "line": "MCT in your morning drink",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Quick fuel — start low if your gut complains.",
+          "why": "Quick fuel: start low if your gut complains.",
           "moments": {
             "slots": [
               "morning"
@@ -3224,7 +3224,7 @@
           "when": "Evening",
           "line": "Evening Primrose as labelled",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Wave support — oil you already bought.",
+          "why": "Wave support: oil you already bought.",
           "moments": {
             "slots": [
               "evening"
@@ -3259,7 +3259,7 @@
           "when": "With a meal",
           "line": "CLA as labelled",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Metabolic aisle — no miracle claims.",
+          "why": "Metabolic aisle, no miracle claims.",
           "moments": {
             "slots": [
               "midday"
@@ -3328,7 +3328,7 @@
           "when": "Evening",
           "line": "Tart cherry as usual",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Recovery evening — juice or capsule you trust.",
+          "why": "Recovery evening: juice or capsule you trust.",
           "moments": {
             "slots": [
               "evening"
@@ -3363,7 +3363,7 @@
           "when": "Near bedtime",
           "line": "Valerian as labelled",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Sleep herb — skip mixing with new sedatives.",
+          "why": "Sleep herb: skip mixing with new sedatives.",
           "moments": {
             "slots": [
               "evening"
@@ -3397,7 +3397,7 @@
           "when": "Evening",
           "line": "Passionflower tea/capsule",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Wave night — gentle herb you own.",
+          "why": "Wave night: gentle herb you own.",
           "moments": {
             "slots": [
               "evening"
@@ -3505,7 +3505,7 @@
           "when": "Evening",
           "line": "Inositol as you dose it",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Quiet mind — powder or capsule you own.",
+          "why": "Quiet mind: powder or capsule you own.",
           "moments": {
             "slots": [
               "evening"
@@ -3576,7 +3576,7 @@
           "when": "Morning away from big protein if labelled",
           "line": "L-Tyrosine earlier in the day",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Focus fuel — skip if already wired.",
+          "why": "Focus fuel: skip if already wired.",
           "moments": {
             "slots": [
               "morning"
@@ -3619,7 +3619,7 @@
           "when": "Morning",
           "line": "Green tea extract earlier",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Focus + gentle stim you already chose — cutoff still applies.",
+          "why": "Focus + gentle stim you already chose: cutoff still applies.",
           "moments": {
             "slots": [
               "morning"
@@ -3656,7 +3656,7 @@
           "when": "Morning",
           "line": "Shilajit as labelled",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Earthy drive — known product only.",
+          "why": "Earthy drive: known product only.",
           "moments": {
             "slots": [
               "morning"
@@ -3693,7 +3693,7 @@
           "when": "Morning",
           "line": "Tongkat only on your cycle days",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Hormone-adjacent — stick to your plan; clinicians for labs.",
+          "why": "Hormone-adjacent: stick to your plan; clinicians for labs.",
           "moments": {
             "slots": [
               "morning"
@@ -3729,7 +3729,7 @@
           "when": "Morning",
           "line": "Maca in your usual smoothie",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Andean energy folklore — food-first root you own.",
+          "why": "Andean energy folklore: food-first root you own.",
           "moments": {
             "slots": [
               "morning"
@@ -3761,7 +3761,7 @@
           "when": "With a meal",
           "line": "Fenugreek as labelled",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Kitchen-spice supplement — known dose.",
+          "why": "Kitchen-spice supplement: known dose.",
           "moments": {
             "slots": [
               "midday"
@@ -3793,7 +3793,7 @@
           "when": "With food",
           "line": "DIM with a meal",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Hormone-metabolism aisle — no DIY endocrinology.",
+          "why": "Hormone-metabolism aisle, no DIY endocrinology.",
           "moments": {
             "slots": [
               "morning"
@@ -3827,7 +3827,7 @@
           "when": "Morning",
           "line": "Choline donor as you usually take it",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Mind bridge — acetylcholine lore, your known form.",
+          "why": "Mind bridge: acetylcholine lore, your known form.",
           "moments": {
             "slots": [
               "morning"
@@ -3855,7 +3855,7 @@
           "when": "Midday",
           "line": "Choline before a deep-work block",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Single thread — support you own.",
+          "why": "Single thread: support you own.",
           "moments": {
             "slots": [
               "midday"
@@ -3927,7 +3927,7 @@
           "when": "Morning",
           "line": "Spirulina in your usual drink",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Green powder day — start with what mixes well for you.",
+          "why": "Green powder day: start with what mixes well for you.",
           "moments": {
             "slots": [
               "morning"
@@ -4021,7 +4021,7 @@
           "when": "Morning",
           "line": "Beta-glucan as labelled",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Immune fibre lore — your known product.",
+          "why": "Immune fibre lore: your known product.",
           "moments": {
             "slots": [
               "morning"
@@ -4053,7 +4053,7 @@
           "when": "Morning",
           "line": "Fulvic as labelled",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Earth extract — stick to a trusted brand you own.",
+          "why": "Earth extract: stick to a trusted brand you own.",
           "moments": {
             "slots": [
               "morning"
@@ -4086,7 +4086,7 @@
           "when": "Evening",
           "line": "CBD at your known dose",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Calm evening — local rules apply; no new experiments tonight.",
+          "why": "Calm evening: local rules apply; no new experiments tonight.",
           "moments": {
             "slots": [
               "evening"
@@ -4162,7 +4162,7 @@
           "when": "Evening",
           "line": "5-HTP only as you already use it",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Mood/sleep aisle — no DIY combining tonight.",
+          "why": "Mood/sleep aisle, no DIY combining tonight.",
           "moments": {
             "slots": [
               "evening"
@@ -4198,7 +4198,7 @@
           "when": "Morning",
           "line": "Phenylalanine as labelled",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Focus amino — known dose only.",
+          "why": "Focus amino: known dose only.",
           "moments": {
             "slots": [
               "morning"
@@ -4236,7 +4236,7 @@
           "when": "With food",
           "line": "Vitamin B6 / P5P with breakfast",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Mind support — part of a B story you own.",
+          "why": "Mind support: part of a B story you own.",
           "moments": {
             "slots": [
               "morning"
@@ -4371,7 +4371,7 @@
           "when": "Morning",
           "line": "Vitamin B5 as labelled",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Adrenal folklore — stick to your dose.",
+          "why": "Adrenal folklore: stick to your dose.",
           "moments": {
             "slots": [
               "morning"
@@ -4403,7 +4403,7 @@
           "when": "Morning",
           "line": "Biotin as labelled",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Hair/skin aisle — labs need honesty about dose.",
+          "why": "Hair/skin aisle: labs need honesty about dose.",
           "moments": {
             "slots": [
               "morning"
@@ -4435,7 +4435,7 @@
           "when": "Away from high zinc if labelled",
           "line": "Copper as labelled",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Trace mineral balance — don't freestyle.",
+          "why": "Trace mineral balance: don't freestyle.",
           "moments": {
             "slots": [
               "morning"
@@ -4466,7 +4466,7 @@
           "when": "Morning",
           "line": "Boron as labelled",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Trace support — known dose.",
+          "why": "Trace support: known dose.",
           "moments": {
             "slots": [
               "morning"
@@ -4531,7 +4531,7 @@
           "when": "With a heavy meal",
           "line": "Digestive enzymes with food",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Gut ease — use when the meal needs it.",
+          "why": "Gut ease: use when the meal needs it.",
           "moments": {
             "slots": [
               "midday"
@@ -4563,7 +4563,7 @@
           "when": "Morning",
           "line": "Lysine as labelled",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Amino habit — not a treatment claim.",
+          "why": "Amino habit, not a treatment claim.",
           "moments": {
             "slots": [
               "morning"
@@ -4595,7 +4595,7 @@
           "when": "Pre-effort if that's your habit",
           "line": "Arginine as labelled",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Pump lore — known timing only.",
+          "why": "Pump lore: known timing only.",
           "moments": {
             "slots": [
               "midday"
@@ -4668,7 +4668,7 @@
           "when": "Empty stomach if labelled",
           "line": "Serrapeptase as labelled",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Enzyme curiosity — follow your bottle.",
+          "why": "Enzyme curiosity: follow your bottle.",
           "moments": {
             "slots": [
               "morning"
@@ -4700,7 +4700,7 @@
           "when": "As labelled",
           "line": "Oregano oil cautiously as usual",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Potent botanical — stick to your known use.",
+          "why": "Potent botanical: stick to your known use.",
           "moments": {
             "slots": [
               "morning"
@@ -4763,7 +4763,7 @@
           "when": "With protein-heavy meals if labelled",
           "line": "Betaine as you already use it",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Digestion / methyl support — stop if it burns.",
+          "why": "Digestion / methyl support: stop if it burns.",
           "moments": {
             "slots": [
               "midday"
@@ -4794,7 +4794,7 @@
           "when": "Morning",
           "line": "Molybdenum as labelled",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Obscure mineral — keep the dose boring.",
+          "why": "Obscure mineral: keep the dose boring.",
           "moments": {
             "slots": [
               "morning"
@@ -4824,7 +4824,7 @@
           "when": "Evening",
           "line": "Lithium orotate only as you already use it",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Mood mineral niche — clinicians for anything stronger.",
+          "why": "Mood mineral niche: clinicians for anything stronger.",
           "moments": {
             "slots": [
               "evening"
@@ -4862,7 +4862,7 @@
           "when": "Morning",
           "line": "Saw palmetto as labelled",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Botanical habit — known product only.",
+          "why": "Botanical habit: known product only.",
           "moments": {
             "slots": [
               "morning"
@@ -4925,7 +4925,7 @@
           "when": "Morning",
           "line": "Milk thistle as labelled",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Botanical support — not a detox cleanse claim.",
+          "why": "Botanical support, not a detox cleanse claim.",
           "moments": {
             "slots": [
               "morning"
@@ -4987,7 +4987,7 @@
           "when": "After a heavy meal",
           "line": "Peppermint as usual",
           "dose_hint": "Per label / clinician guidance",
-          "why": "Gut ease — tea or capsule you own.",
+          "why": "Gut ease: tea or capsule you own.",
           "moments": {
             "slots": [
               "midday"

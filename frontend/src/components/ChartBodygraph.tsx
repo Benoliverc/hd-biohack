@@ -401,7 +401,7 @@ export function ChartBodygraph({
     }
     if (onA && onB) {
       const own = ownerOf([a, b]);
-      const label = title ? `${a}–${b} ${title}` : `${a}–${b}`;
+      const label = title ? `${a}-${b} ${title}` : `${a}-${b}`;
       if (own === "both") {
         bridges.push(
           <path
@@ -1002,13 +1002,27 @@ function PointingMark({ direction }: { direction: "left" | "right" }) {
 }
 
 /** Four Variable arrows in the chart chrome, just above the head. */
+function variableArrowLabel(locale: string, feature: string): string {
+  if (locale !== "nl") return feature;
+  if (feature === "Digestion") return "Spijsvertering";
+  if (feature === "Perspective") return "Perspectief";
+  if (feature === "Environment") return "Omgeving";
+  if (feature === "Motivation") return "Motivatie";
+  return feature;
+}
+
 function VariableArrows({
   arrows,
 }: {
   arrows?: ChartBodygraphProps["variableArrows"];
 }) {
+  const { locale } = useI18n();
   if (!arrows) return null;
-  const slots = ARROW_SLOTS.map((slot) => ({ ...slot, direction: arrows[slot.key] || null }));
+  const slots = ARROW_SLOTS.map((slot) => ({
+    ...slot,
+    direction: arrows[slot.key] || null,
+    feature: variableArrowLabel(locale, slot.feature),
+  }));
   if (!slots.some((slot) => slot.direction)) return null;
   return (
     <div

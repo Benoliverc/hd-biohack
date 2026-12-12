@@ -39,7 +39,7 @@ def novelty_bucket_instant(day: date | None = None, tz_name: str | None = None) 
     return datetime(day.year, day.month, day.day, BUCKET_HOUR, 0, 0, tzinfo=zone)
 
 CONDITIONING_CAPTION = (
-    "These update when bridges or temporary centers shift — often every few days."
+    "These update when bridges or temporary centers shift: often every few days."
 )
 
 DailySource = Literal[
@@ -288,9 +288,9 @@ def _cue_fallback(gate: int | None, planet: str) -> str:
     if center:
         return (
             f"Notice {planet} through {_center_display(center)} "
-            f"(Gate {gate}) — colour the day without forcing it."
+            f"(Gate {gate}): colour the day without forcing it."
         )
-    return f"Notice {planet} in Gate {gate} — colour the day without forcing it."
+    return f"Notice {planet} in Gate {gate}: colour the day without forcing it."
 
 
 def _cue_fallback_part(gate: int | None, planet: str) -> dict[str, object]:
@@ -419,7 +419,7 @@ def compute_daily_signal(
     elif sg is not None and sg != ysg:
         source = "sun_gate"
         key = f"sun_gate:{sg}"
-        headline = f"New Sun gate {sg} — weekly theme turn"
+        headline = f"New Sun gate {sg}: weekly theme turn"
         body = _cue_for_gate(sg, "Sun")
         body_part = _cue_part(sg, "Sun")
         gate, line, planet, cue_gate = sg, sl, "Sun", sg
@@ -432,7 +432,7 @@ def compute_daily_signal(
                 f"Sky pressing hanging Gate {top['gate']} "
                 f"({_center_display(str(top['center']))})"
             )
-            body = "Notice without forcing a bridge — pressure is information, not a to-do."
+            body = "Notice without forcing a bridge: pressure is information, not a to-do."
             body_part = {"key": "today.signal.body.hangingOn", "params": {}}
             gate = int(top["gate"]) if top.get("gate") is not None else None
             line = None
@@ -442,7 +442,7 @@ def compute_daily_signal(
         else:
             key = "hanging:clear"
             headline = "Hanging-gate pressure clears"
-            body = "Yesterday's hanging pressure has lifted — note the quieter field."
+            body = "Yesterday's hanging pressure has lifted: note the quieter field."
             body_part = {"key": "today.signal.body.hangingClear", "params": {}}
             phase = "clear"
     elif today["bridges"] != yest["bridges"] or today["newly"] != yest["newly"]:
@@ -457,7 +457,7 @@ def compute_daily_signal(
             )
             key = f"newly:{today['newly']}"
             headline = f"Conditioning update: {centers}"
-            body = "Temporary centers shifted — expect unfamiliar pressure; don't over-identify."
+            body = "Temporary centers shifted: expect unfamiliar pressure; don't over-identify."
             body_part = {
                 "key": "today.signal.body.conditioningNewly",
                 "params": {"centers": centers},
@@ -469,7 +469,7 @@ def compute_daily_signal(
                 body = "The temporary wires of yesterday are no longer in the field."
                 body_part = {"key": "today.signal.body.conditioningClear", "params": {}}
             else:
-                body = "Personal bridges shifted — watch who or what feels magnetic today."
+                body = "Personal bridges shifted: watch who or what feels magnetic today."
                 body_part = {"key": "today.signal.body.conditioningBridges", "params": {}}
     else:
         source = "continuity"
@@ -819,7 +819,7 @@ def compute_sky_story(
                 )
             else:
                 _add_line(
-                    f"Sun/Earth still in this theme — day {sun_day}.",
+                    f"Sun/Earth still in this theme: day {sun_day}.",
                     "today.skyStory.sunStill",
                     day=sun_day,
                 )

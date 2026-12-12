@@ -65,7 +65,7 @@ SIGNATURES: list[dict[str, Any]] = [
         "tier": "highest",
         "tier_label": "Highest signature",
         "subtext": (
-            "This is Baseline's highest Aura Signature — the rarest high-voltage "
+            "This is Baseline's highest Aura Signature: the rarest high-voltage "
             "lock we grade. Your charts complete each other through dense "
             "electromagnetic charge, an Intimacy lock (59-6), and/or a mutual "
             "Split→Single bridge, so the field feels catalytic rather than casual. "
@@ -87,7 +87,7 @@ SIGNATURES: list[dict[str, Any]] = [
             "and sacral power across the pair. Thoughts, direction, and action "
             "start looping as one field instead of two parallel graphs. Protect "
             "the gift by noticing when you lose your own north inside the shared "
-            "current — step out of aura regularly so the composite does not become "
+            "current: step out of aura regularly so the composite does not become "
             "fusion. Use this signature for co-creation and long-form building, "
             "not only for intensity."
         ),
@@ -99,7 +99,7 @@ SIGNATURES: list[dict[str, Any]] = [
         "subtext": (
             "This field feels familiar before either of you explains why. "
             "Companionship channels and shared authority class create low-friction "
-            "rhythm — tribal or emotional pacing that needs less negotiation than "
+            "rhythm: tribal or emotional pacing that needs less negotiation than "
             "high-EM pairs. Unspoken understanding is the feature; boredom or "
             "assumed consent is the shadow. Keep the sanctuary honest by naming "
             "needs early instead of relying on \"we just get it.\" Ideal for "
@@ -116,7 +116,7 @@ SIGNATURES: list[dict[str, Any]] = [
             "A dense composite (8 or 9 defined centers) plus compromise and/or "
             "dominance density creates a developmental mirror with high momentum "
             "and frequent thermostat collisions. Growth comes from tuning power "
-            "dynamics — who holds the full channel, who adapts — without shaming "
+            "dynamics (who holds the full channel, who adapts) without shaming "
             "either role. Schedule recovery as seriously as the push: Active "
             "Co-Regulation is a strength here, not a defect. Use Life playbook "
             "for intimacy pacing; Work playbook for role clarity."
@@ -130,7 +130,7 @@ SIGNATURES: list[dict[str, Any]] = [
             "Your composite stays relatively open, so the field stays breathable "
             "and low-conditioning. Chemistry thrives on novelty, changing "
             "environments, and chosen connection rather than locked circuitry. "
-            "Do not mistake space for weak bond — this signature prefers fluidity "
+            "Do not mistake space for weak bond: this signature prefers fluidity "
             "over fusion. Design dates, projects, and recovery around movement "
             "and fresh context. When you want more charge, look to the Spark & "
             "Glue card for selective ignition points instead of forcing a "
@@ -143,7 +143,7 @@ _SIG_BY_ID = {s["id"]: s for s in SIGNATURES}
 
 BADGE_DESCRIPTIONS: dict[str, str] = {
     "mutual_split_bridge": (
-        "Separately you each run Split (or multi-split) definition — islands of "
+        "Separately you each run Split (or multi-split) definition: islands of "
         "energy that do not fully connect on your own. Together, hanging gates "
         "complete across the pair and the composite resolves to Single definition: "
         "one continuous flow. That is why time in the same aura can feel clarifying "
@@ -153,49 +153,49 @@ BADGE_DESCRIPTIONS: dict[str, str] = {
     "shared_compass": (
         "Neither of you has a defined G-Center alone, so identity and direction "
         "can feel open or environmentally pulled. In composite, Gate bridges define "
-        "the G together — a shared \"true north\" and sense of place that neither "
+        "the G together: a shared \"true north\" and sense of place that neither "
         "holds solo. Beautiful for partnership and co-vision; risky if you outsource "
         "\"who I am\" to the pair. Check your own compass after intense time together."
     ),
     "intimacy_lock": (
         "Electromagnetic Channel 59-6 (Intimacy) means each of you holds one half "
-        "of the sacral–emotional intimacy circuit; together the channel closes. "
-        "This is creative and sexual/relational chemistry in HD terms — fertility "
+        "of the sacral-emotional intimacy circuit; together the channel closes. "
+        "This is creative and sexual/relational chemistry in HD terms: fertility "
         "of ideas and bonding, not a moral grade. Expect heat, fertility of "
         "projects, and thin skin around rejection. Name consent and recovery "
         "explicitly; do not treat the lock as permanent permission."
     ),
     "integration_triad": (
-        "Gates 10, 20, and 34 weave Awakening (10-20) and Exploration (10-34) — "
-        "and with 20-34, Charisma — so identity, voice, and sacral power integrate "
+        "Gates 10, 20, and 34 weave Awakening (10-20) and Exploration (10-34) ("
+        "and with 20-34, Charisma), so identity, voice, and sacral power integrate "
         "across the pair. One person's Gate 10 often meets the other's 20-34 "
         "(or the composite forms the triad neither held alone). The field can feel "
         "highly capable and \"on.\" Watch for burnout: integrated does not mean "
         "always-on."
     ),
     "tribal_bond": (
-        "Companionship on Channel 19-49 (Synthesis) is shared tribal sensitivity — "
+        "Companionship on Channel 19-49 (Synthesis) is shared tribal sensitivity: "
         "needs, resources, and emotional support frequency. You both already carry "
         "the full channel, so comfort, food, and \"are we okay?\" themes feel "
         "native. Lean into tactile care on low Emotional waves; avoid turning every "
         "need into a crisis meeting."
     ),
     "mirror_gates": (
-        "You share hanging gates in centers that are open for both of you — the "
+        "You share hanging gates in centers that are open for both of you: the "
         "same open receptors looking for completion. That can feel like instant "
         "recognition (\"you get this exact itch\") and also like mutual amplification "
         "of the same conditioning themes. Use the listed gates as mirrors: ask "
         "whose story is running before you both spiral."
     ),
     "composite_8_1": (
-        'Together you define eight of nine centers — a nearly full circuit with '
+        'Together you define eight of nine centers: a nearly full circuit with '
         "one open center as the pressure-release valve. Classic HD composite lore "
         'frames 8-1 as \"have some fun\": high capability with a reminder not to '
         "take the bond as total identity. Honor the open center; over-defining the "
         "last gap invites exhaustion."
     ),
     "composite_9_0": (
-        "All nine centers define in composite — maximum circuitry and conditioning "
+        "All nine centers define in composite: maximum circuitry and conditioning "
         "density when together. Powerful for building and immersion; easy to lose "
         "solo aura hygiene. Schedule deliberate separation so the full circuit does "
         'not become the only way either of you feels \"online.\"'
@@ -220,7 +220,7 @@ PLAYBOOK_LEDES: dict[str, dict[str, str]] = {
     },
     "integrated_flow": {
         "life": (
-            "You often move as one — great for shared direction, risky if you lose "
+            "You often move as one: great for shared direction, risky if you lose "
             "your own north. Check in on what is yours and what is ours. Protect time "
             "that still belongs to each of you alone."
         ),
@@ -230,19 +230,19 @@ PLAYBOOK_LEDES: dict[str, dict[str, str]] = {
             "the room."
         ),
         "play": (
-            "Choose rest that keeps you close without turning into more work — walks, "
+            "Choose rest that keeps you close without turning into more work: walks, "
             "music, low-stakes making. Give that energy a playground, then step apart "
             "so the loop can idle."
         ),
     },
     "harmonic_sanctuary": {
         "life": (
-            "This is a low-friction bond. Lean into comfort — food, presence, care — "
+            "This is a low-friction bond. Lean into comfort (food, presence, care), "
             "and name needs before resentment. The ease fades when you assume the "
             "other already knows."
         ),
         "work": (
-            "Favor a steady rhythm over heroic sprints. Similar decision styles help — "
+            "Favor a steady rhythm over heroic sprints. Similar decision styles help: "
             "still write agreements so familiarity does not skip the details."
         ),
         "play": (
@@ -256,7 +256,7 @@ PLAYBOOK_LEDES: dict[str, dict[str, str]] = {
             "and celebrate growth without turning every evening into a workshop."
         ),
         "work": (
-            "This is a high-momentum pair — name each person's strengths out loud, "
+            "This is a high-momentum pair: name each person's strengths out loud, "
             "and schedule time to clear friction. Dense time together burns out teams "
             "that never separate."
         ),
@@ -315,7 +315,7 @@ CENTER_HINTS: dict[str, str] = {
     "G": "Amplifier: their direction can feel like your identity. Check your own north.",
     "Heart": "Amplifier: willpower and worth themes intensify. Rest the Ego.",
     "Solar_Plexus": "Amplifier: you can feel their emotional wave more intensely. Ask: is this mine?",
-    "Sacral": "Amplifier: borrowed work energy — respond, don't initiate from it.",
+    "Sacral": "Amplifier: borrowed work energy: respond, don't initiate from it.",
     "Spleen": "Amplifier: instinctive fear/alertness can spike. One breath before reacting.",
     "Root": "Amplifier: adrenal pressure rises. Shorten the list; don't force pace.",
 }
@@ -341,7 +341,7 @@ CONCENTRATION_GATES = frozenset({9, 52})
 TRANSFORMATION_GATES = frozenset({32, 54})
 COMMUNITY_GATES = frozenset({37, 40})
 
-DISCLAIMER = "Chart mechanics for awareness — not medical or relationship advice."
+DISCLAIMER = "Chart mechanics for awareness, not medical or relationship advice."
 
 
 def _compromise_tuning_block(ch: dict[str, Any]) -> dict[str, str]:
@@ -380,7 +380,7 @@ def _compromise_tuning_block(ch: dict[str, Any]) -> dict[str, str]:
             return pack(
                 "Concentration Tuning",
                 (
-                    f"{holder} {hold_verb(holder)} the full Concentration channel (Sacral–Root focus under pressure). "
+                    f"{holder} {hold_verb(holder)} the full Concentration channel (Sacral-Root focus under pressure). "
                     "That means deep-work stamina and the urge to dig into one thing until it is done "
                     f"lives more steadily in you; {other} may only catch the pressure half and feel "
                     "restless or interrupted when you disappear into detail."
@@ -389,8 +389,8 @@ def _compromise_tuning_block(ch: dict[str, Any]) -> dict[str, str]:
                     "What to do: before a long focus block, say out loud how long you need and what "
                     f"counts as 'done for now.' Invite {other} to name one interruption that is allowed "
                     "(meal, kids, a real emergency) so focus does not read as withdrawal. If pace "
-                    "starts to clash, pause and ask who is setting the focus thermostat today — same "
-                    "room, different set points — then agree a window instead of pushing through."
+                    "starts to clash, pause and ask who is setting the focus thermostat today (same "
+                    "room, different set points), then agree a window instead of pushing through."
                 ),
                 slug="concentrationTuning",
                 holder_role="self",
@@ -398,7 +398,7 @@ def _compromise_tuning_block(ch: dict[str, Any]) -> dict[str, str]:
         return pack(
             "Concentration Tuning",
             (
-                f"{holder} {hold_verb(holder)} the full Concentration channel (Sacral–Root focus under pressure). "
+                f"{holder} {hold_verb(holder)} the full Concentration channel (Sacral-Root focus under pressure). "
                 "Deep-work stamina and the urge to dig into one thing until it is done lives more "
                 "steadily in them; you may only catch the pressure half and feel restless, locked "
                 "out, or suddenly 'behind' when they disappear into detail."
@@ -407,8 +407,8 @@ def _compromise_tuning_block(ch: dict[str, Any]) -> dict[str, str]:
                 "What to do: before a long shared day, ask them how long they need heads-down and "
                 "what counts as 'done for now.' Name one interruption you need permission for "
                 "(meal, kids, a real emergency) so their focus does not feel like rejection. If "
-                "pace starts to clash, pause and ask who is setting the focus thermostat today — "
-                "same room, different set points — then agree a window instead of pushing through."
+                "pace starts to clash, pause and ask who is setting the focus thermostat today ("
+                "same room, different set points), then agree a window instead of pushing through."
             ),
             slug="concentrationTuning",
             holder_role="friend",
@@ -425,7 +425,7 @@ def _compromise_tuning_block(ch: dict[str, Any]) -> dict[str, str]:
                     "adventures or left watching from the shore."
                 ),
                 (
-                    "What to do: name the exploration before you accelerate — destination, time box, "
+                    "What to do: name the exploration before you accelerate: destination, time box, "
                     "and whether this is solo scouting or a shared trip. Ask "
                     f"{other} for a clear yes, soft maybe, or not-today before you book, buy, or "
                     "drag the schedule. If either of you feels steamrolled, stop and say who is "
@@ -444,7 +444,7 @@ def _compromise_tuning_block(ch: dict[str, Any]) -> dict[str, str]:
                 "from the shore."
             ),
             (
-                "What to do: ask them to name the exploration before it accelerates — destination, "
+                "What to do: ask them to name the exploration before it accelerates: destination, "
                 "time box, and whether this is solo scouting or a shared trip. Give a clear yes, "
                 "soft maybe, or not-today before calendars or money move. If you feel steamrolled "
                 "(or they feel stalled), stop and say who is running the adventure thermostat "
@@ -466,8 +466,8 @@ def _compromise_tuning_block(ch: dict[str, Any]) -> dict[str, str]:
                 ),
                 (
                     "What to do: before rewriting house rules, guest lists, or money plans, ride your "
-                    "emotional wave and then state the need in plain words — food, rest, loyalty, or "
-                    f"fair share — not as a sudden revolution. Ask {other} what they heard the need "
+                    "emotional wave and then state the need in plain words (food, rest, loyalty, or "
+                    f"fair share) not as a sudden revolution. Ask {other} what they heard the need "
                     "was, so principles do not get mistaken for attack. If the room heats up, name "
                     "who is holding the belonging thermostat and pause big 'in/out' decisions until "
                     "both of you feel the wave settle."
@@ -485,7 +485,7 @@ def _compromise_tuning_block(ch: dict[str, Any]) -> dict[str, str]:
             ),
             (
                 "What to do: when they raise house rules, guests, or money, treat it as a needs "
-                "signal first — food, rest, loyalty, fair share — not as a sudden attack on you. "
+                "signal first (food, rest, loyalty, fair share) not as a sudden attack on you. "
                 "Ask them to wait for emotional clarity before locking a revolution. If the room "
                 "heats up, name who is holding the belonging thermostat and pause big 'in/out' "
                 "decisions until both of you feel the wave settle."
@@ -538,14 +538,14 @@ def _compromise_tuning_block(ch: dict[str, Any]) -> dict[str, str]:
             return pack(
                 "Purpose & Tenacity Tuning",
                 (
-                    f"{holder} {hold_verb(holder)} the full Struggle channel (purpose through challenge — also "
+                    f"{holder} {hold_verb(holder)} the full Struggle channel (purpose through challenge: also "
                     "called the channel of Struggle). Stubborn courage and the hunt for what is "
                     f"worth fighting for live more steadily in you; {other} may only hold a hanging "
                     "gate and feel the pressure of a fight without the same sense of meaning."
                 ),
                 (
                     "What to do: before locking into a solo battle (work, family, principle), check "
-                    "in out loud — 'Is this fight connected to purpose, or am I grinding for sport?' "
+                    "in out loud. 'Is this fight connected to purpose, or am I grinding for sport?' "
                     f"If yes, invite {other} into the why so tenacity looks like devotion, not "
                     "abandonment. If no, walk away together and save the spleen. Do not recruit "
                     "them into a war they never named as theirs."
@@ -556,14 +556,14 @@ def _compromise_tuning_block(ch: dict[str, Any]) -> dict[str, str]:
         return pack(
             "Purpose & Tenacity Tuning",
             (
-                f"{holder} {hold_verb(holder)} the full Struggle channel (purpose through challenge — also "
+                f"{holder} {hold_verb(holder)} the full Struggle channel (purpose through challenge: also "
                 "called the channel of Struggle). Stubborn courage and the hunt for what is "
                 "worth fighting for live more steadily in them; you may only hold a hanging "
                 "gate and feel the pressure of a fight without the same sense of meaning."
             ),
             (
                 "What to do: before they lock into a solo battle (work, family, principle), ask "
-                "them to check in out loud — 'Is this fight connected to purpose, or grinding for "
+                "them to check in out loud. 'Is this fight connected to purpose, or grinding for "
                 "sport?' If yes, ask to hear the why so their tenacity does not look like "
                 "abandonment. If no, help them walk away and save the spleen. You do not have to "
                 "enlist in a war you never named as yours."
@@ -585,7 +585,7 @@ def _compromise_tuning_block(ch: dict[str, Any]) -> dict[str, str]:
                 ),
                 (
                     "What to do: before a promotion push, move, or big spend, name both the ambition "
-                    "and the gut check — what must stay intact while you climb. Ask "
+                    "and the gut check: what must stay intact while you climb. Ask "
                     f"{other} what stability they need on the other side of the change. If pace "
                     "starts to feel like brittle striving, pause and say who is running the ambition "
                     "thermostat, then slow until instinct and drive agree."
@@ -603,7 +603,7 @@ def _compromise_tuning_block(ch: dict[str, Any]) -> dict[str, str]:
             ),
             (
                 "What to do: before a promotion push, move, or big spend, ask them to name both "
-                "the ambition and the gut check — what must stay intact while they climb. Say "
+                "the ambition and the gut check: what must stay intact while they climb. Say "
                 "what stability you need on the other side of the change. If pace starts to feel "
                 "like brittle striving, pause and say who is running the ambition thermostat, "
                 "then slow until instinct and drive agree."
@@ -624,7 +624,7 @@ def _compromise_tuning_block(ch: dict[str, Any]) -> dict[str, str]:
                     "the same deal-making signal."
                 ),
                 (
-                    "What to do: make the bargain explicit — time, money, care, holidays — before "
+                    "What to do: make the bargain explicit (time, money, care, holidays) before "
                     f"resentment writes the contract in silence. Ask {other} what they think the "
                     "deal is, and renegotiate out loud when life changes. If either of you feels "
                     "used or locked in, name who is holding the loyalty thermostat and pause new "
@@ -642,8 +642,8 @@ def _compromise_tuning_block(ch: dict[str, Any]) -> dict[str, str]:
                 "hanging gate and feel the loyalty weather without the same deal-making signal."
             ),
             (
-                "What to do: ask them to make the bargain explicit — time, money, care, holidays "
-                "— before resentment writes the contract in silence. Say what you think the deal "
+                "What to do: ask them to make the bargain explicit (time, money, care, holidays) "
+                "before resentment writes the contract in silence. Say what you think the deal "
                 "is, and renegotiate out loud when life changes. If either of you feels used or "
                 "locked in, name who is holding the loyalty thermostat and pause new commitments "
                 "until the exchange feels mutual again."
@@ -663,8 +663,8 @@ def _compromise_tuning_block(ch: dict[str, Any]) -> dict[str, str]:
                     "fantasy without knowing whether it is play or a real launch."
                 ),
                 (
-                    "What to do: label each spark out loud — casual fantasy vs ready-to-launch plan "
-                    "— and wait for the emotional wave before booking or promising. Invite "
+                    "What to do: label each spark out loud (casual fantasy vs ready-to-launch plan), "
+                    "and wait for the emotional wave before booking or promising. Invite "
                     f"{other} to enjoy the dream without treating every mood as a commitment. If "
                     "desire starts driving the schedule, pause and name who is running the hunger "
                     "thermostat."
@@ -681,8 +681,8 @@ def _compromise_tuning_block(ch: dict[str, Any]) -> dict[str, str]:
                 "fantasy without knowing whether it is play or a real launch."
             ),
             (
-                "What to do: ask them to label each spark out loud — casual fantasy vs "
-                "ready-to-launch plan — and wait for the emotional wave before booking or "
+                "What to do: ask them to label each spark out loud (casual fantasy vs "
+                "ready-to-launch plan), and wait for the emotional wave before booking or "
                 "promising. Enjoy the dream without treating every mood as a commitment. If "
                 "desire starts driving the schedule, pause and name who is running the hunger "
                 "thermostat."
@@ -696,13 +696,13 @@ def _compromise_tuning_block(ch: dict[str, Any]) -> dict[str, str]:
         (
             f"{holder} {hold_verb(holder)} the full {name} channel while {other} only {hold_verb(other)} a hanging gate on "
             "the same path. That is a compromise dynamic: one person's set point for this theme "
-            "is steadier (the 'thermostat'), and the other adapts more from moment to moment — "
+            "is steadier (the 'thermostat'), and the other adapts more from moment to moment, "
             "not a verdict that one of you is in charge of the relationship."
         ),
         (
             "What to do: before you push pace on this theme, name who is holding the full "
             "channel today and what each of you needs to feel tuned rather than overridden. "
-            "Slow down, make the set point explicit, and decide together — these are "
+            "Slow down, make the set point explicit, and decide together: these are "
             "high-awareness zones, not scoreboards."
         ),
         slug="channelTuning",
@@ -1113,7 +1113,7 @@ def detect_badges(
         badges.append(
             {
                 "id": "composite_8_1",
-                "label": "Almost fully on together — leave one space (8-1)",
+                "label": "Almost fully on together: leave one space (8-1)",
                 "detail": "8 defined / 1 open",
             }
         )
@@ -1121,7 +1121,7 @@ def detect_badges(
         badges.append(
             {
                 "id": "composite_9_0",
-                "label": "Fully on together — plan time apart (9-0)",
+                "label": "Fully on together: plan time apart (9-0)",
                 "detail": "9 defined / 0 open",
             }
         )
@@ -1256,13 +1256,13 @@ def build_spectrums(
     charge = int(clamp(charge))
     if charge >= 60:
         charge_summary = (
-            "You stir each other strongly — lots of shared momentum. Plan rest so "
+            "You stir each other strongly: lots of shared momentum. Plan rest so "
             "the intensity does not run the day."
         )
     elif charge >= 30:
-        charge_summary = "You stir each other noticeably — with room to breathe."
+        charge_summary = "You stir each other noticeably: with room to breathe."
     else:
-        charge_summary = "Each of you stays more yourself — spark shows up in selected moments."
+        charge_summary = "Each of you stays more yourself: spark shows up in selected moments."
 
     # --- Circuit Continuity ---
     cont_drivers: list[dict[str, Any]] = []
@@ -1303,7 +1303,7 @@ def build_spectrums(
     cont = int(clamp(cont))
     if cont >= 60:
         cont_summary = (
-            "Together, thoughts and moves often feel like one loop — in Human Design, "
+            "Together, thoughts and moves often feel like one loop: in Human Design, "
             "more continuous circuitry."
         )
     elif cont >= 30:
@@ -1347,7 +1347,7 @@ def build_spectrums(
     elif pace >= 30:
         pace_summary = "Agree on pace before you push a decision."
     else:
-        pace_summary = "Pace looks easy on paper — still take time alone after busy or intense days."
+        pace_summary = "Pace looks easy on paper: still take time alone after busy or intense days."
 
     def _band(value: int) -> str:
         if value >= 60:
@@ -1487,7 +1487,7 @@ def build_cards(
                         holder_note = (
                             "You help organize and articulate their abstract mental "
                             "swirls into crisp insights. In practice this feels like "
-                            "their ideas finally landing in language you can both use — "
+                            "their ideas finally landing in language you can both use: "
                             "less fog, more shared map. Habit: after a thinking session, "
                             "name one decision and one open question out loud before you "
                             "leave the room so the clarity sticks."
@@ -1496,7 +1496,7 @@ def build_cards(
                         holder_note = (
                             "They help organize and articulate your abstract mental "
                             "swirls into crisp insights. In practice this feels like "
-                            "your inner weather becoming a sentence you both trust — "
+                            "your inner weather becoming a sentence you both trust: "
                             "less looping, more usable next step. Habit: after a thinking "
                             "session, ask them to mirror one decision and one open "
                             "question before you leave the room so the clarity sticks."
@@ -1512,7 +1512,7 @@ def build_cards(
             body_variant = "together"
             body_text = holder_note or (
                 "Together you turn abstract mental swirls into crisp, shareable "
-                "insights — the field supplies structure when either mind alone "
+                "insights: the field supplies structure when either mind alone "
                 "would stay foggy. It feels like a thinking partnership: less "
                 "rumination, more sentences you can act on. Habit: after a deep "
                 "talk, write one decision and one open question before you "
@@ -1533,7 +1533,7 @@ def build_cards(
             _copy_block(
                 "Kinetic Execution Bridge",
                 (
-                    "You wire deep intuition into physical action and lived experience — "
+                    "You wire deep intuition into physical action and lived experience: "
                     "insight does not stay theoretical when you are in the same field. "
                     "It feels like momentum: a felt sense becomes a move, a conversation "
                     "becomes an experiment. Habit: when an idea sparks, pick a 15-minute "
@@ -1549,7 +1549,7 @@ def build_cards(
                 "True North Lock",
                 (
                     "Together you generate a defined sense of direction and presence "
-                    "that neither of you holds solo. The composite feels oriented — "
+                    "that neither of you holds solo. The composite feels oriented: "
                     "less \"where are we going?\" fog, more shared north you can lean on "
                     "during messy weeks. Habit: once a week, each name one true-north "
                     "priority out loud and check whether the week's calendar still "
@@ -1565,7 +1565,7 @@ def build_cards(
                 "Split → Single Flow",
                 (
                     "Separately you run split circuitry; together the field resolves "
-                    "into one continuous definition. It can feel almost electric — "
+                    "into one continuous definition. It can feel almost electric: "
                     "fragmented attention suddenly has a through-line and decisions "
                     "move faster. Habit: protect short solo windows after long shared "
                     "days so each nervous system can find its own edges again inside "
@@ -1578,7 +1578,7 @@ def build_cards(
     bridge_blocks = bridge_blocks[:4]
     all_bridges = bridges_self + bridges_friend
     quiet_wiring_body = (
-        "No dramatic bridge theme on this pair — the wiring is quieter, which is "
+        "No dramatic bridge theme on this pair: the wiring is quieter, which is "
         "useful information rather than a deficit. Lean on Spark & Glue for where "
         "charge actually lives, and on pacing protocols for recovery. Habit: treat "
         "absence of a big bridge as permission to design connection deliberately "
@@ -1623,7 +1623,7 @@ def build_cards(
             _copy_block(
                 "Spark (Electromagnetic)",
                 (
-                    "Electromagnetic spark is catalytic chemistry — your charts complete "
+                    "Electromagnetic spark is catalytic chemistry: your charts complete "
                     "channels neither person holds alone, so the aura can feel brighter, "
                     "faster, and more \"alive\" than either baseline. Use it as fuel, not "
                     "as a constant setting: name the charge when it rises, keep decision "
@@ -1650,7 +1650,7 @@ def build_cards(
                 "Bedrock (Companionship)",
                 (
                     "Companionship glue is the stabilizing layer under whatever spark "
-                    "you share — familiar rhythm, tribal ease, and a sense that the "
+                    "you share: familiar rhythm, tribal ease, and a sense that the "
                     "field already \"gets\" the cadence without constant negotiation. "
                     "It is excellent for recovery days, household logistics, and long "
                     "arcs of trust; the shadow is assuming consent or going quiet when "
@@ -1676,7 +1676,7 @@ def build_cards(
             _copy_block(
                 "Effortless Gifts (Dominance)",
                 (
-                    "Dominance gifts are channels one of you runs fully — they tend to "
+                    "Dominance gifts are channels one of you runs fully: they tend to "
                     "feel effortless for the holder and quietly organizing for the "
                     "receiver. The gift is not control; it is reliable signal the other "
                     "can lean on (pace, taste, structure, initiative) without grinding "
@@ -1694,7 +1694,7 @@ def build_cards(
         )
     quiet_field_body = (
         "No electromagnetic, companionship, or dominance channels light up as the "
-        "headline chemistry on this pair — the field stays relatively quiet on paper. "
+        "headline chemistry on this pair: the field stays relatively quiet on paper. "
         "That does not mean low care; it means connection will be designed more than "
         "ignited. Look to Wire Together and the Somatic Playbook for pacing, and build "
         "ritual (shared meals, walks, check-ins) so the bond has structure without "
@@ -1720,7 +1720,7 @@ def build_cards(
         _compromise_tuning_block(ch) for ch in roles["compromise"]
     ]
     steady_body = (
-        "No compromise channels on this pair — neither of you is holding a full channel "
+        "No compromise channels on this pair: neither of you is holding a full channel "
         "while the other only holds a hanging gate on the same path. Fewer 'thermostat' "
         "collisions on paper (same room, different set points). Keep using Spark & Glue and "
         "the Somatic Playbook when pace still needs tuning."
@@ -1754,11 +1754,11 @@ def build_cards(
         sacral_body = (
             sacral_lead
             + ". The Sacral partner is a "
-            "nuclear reactor amplifier for the non-Sacral — shared aura can feel "
+            "nuclear reactor amplifier for the non-Sacral: shared aura can feel "
             "energizing for hours and then leave the non-Sacral overstimulated "
             "or oddly depleted once alone. Protect both sides: the Sacral does "
             "not need to dim their life force, and the non-Sacral does not need "
-            "to apologize for needing discharge. Habit: schedule 30–60 minutes "
+            "to apologize for needing discharge. Habit: schedule 30-60 minutes "
             "of solo wind-down before sleep after high-aura days so borrowed "
             "Sacral charge can leave the body without either person reading it "
             "as rejection or coldness."
@@ -1787,7 +1787,7 @@ def build_cards(
         if pair == {"6/2", "5/1"}:
             body = (
                 f"Profile Resonance ({profile_a} + {profile_b}). The 6/2 line tends to "
-                "see cleanly past the 5/1 projection field — useful when the room wants "
+                "see cleanly past the 5/1 projection field: useful when the room wants "
                 "a savior story and the pair needs truth instead. Keep roles clean: the "
                 "Projector waits for a real invitation before guiding; the Generator / "
                 "MG answers with binary Yes/No Sacral responses rather than taking "
@@ -1798,7 +1798,7 @@ def build_cards(
         else:
             body = (
                 f"Profile Resonance ({profile_a} + {profile_b}). Different profile lines "
-                "want different social bandwidth — hermit, investigator, martyr, or "
+                "want different social bandwidth: hermit, investigator, martyr, or "
                 "role-model instincts will not sync just because the bond is warm. "
                 "Forcing the same party cadence or the same depth-of-share creates "
                 "quiet resentment even when love is high. Habit: name your default "
@@ -1855,7 +1855,7 @@ def build_cards(
                 "id": "double_emotional",
                 "title": "Double Emotional Wave Surfing",
                 "body": (
-                    "Two Emotional authorities in one field means waves can amplify — "
+                    "Two Emotional authorities in one field means waves can amplify: "
                     "clarity that feels absolute at the crest often softens by morning, "
                     "and low points can look like relationship truth when they are "
                     "chemistry. Prefer tactile comfort over analysis at the bottom of "
@@ -1884,7 +1884,7 @@ def build_cards(
         for p in protocols
     ]
     easy_pacing_body = (
-        "Pace looks easy on paper — fewer built-in speed clashes — and that can lull "
+        "Pace looks easy on paper (fewer built-in speed clashes), and that can lull "
         "a pair into skipping recovery. Quiet days still add up after late nights, "
         "travel, and busy social time. Habit: protect time alone after intense days "
         "anyway, and treat \"we feel fine\" as a cue to book the buffer before you "

@@ -66,7 +66,7 @@ const EMPTY_PAGE_VISITS: PageVisitsStats = {
 };
 
 function formatWhen(iso: string | null | undefined): string {
-  if (!iso) return "—";
+  if (!iso) return "n/a";
   try {
     const d = new Date(iso.endsWith("Z") || iso.includes("+") ? iso : `${iso}Z`);
     return d.toLocaleString("en-HK", {
@@ -83,7 +83,7 @@ function formatWhen(iso: string | null | undefined): string {
 }
 
 function formatDay(iso: string | null | undefined): string {
-  if (!iso) return "—";
+  if (!iso) return "n/a";
   try {
     const d = new Date(iso.endsWith("Z") || iso.includes("+") ? iso : `${iso}Z`);
     return d.toLocaleDateString("en-HK", {
@@ -103,7 +103,7 @@ function notesFor(ev: UsageEvent): string {
     const page = typeof m.page === "string" ? m.page : "";
     const label =
       page in PAGE_LABELS ? PAGE_LABELS[page as keyof PageVisitsStats] : "";
-    return label || (typeof m.path === "string" ? m.path : "—");
+    return label || (typeof m.path === "string" ? m.path : "n/a");
   }
   if (ev.event_type === "signup") return "New account";
   if (ev.event_type === "literacy_event") {
@@ -117,7 +117,7 @@ function notesFor(ev: UsageEvent): string {
     if (actionLabel) bits.push(actionLabel);
     if (variantLabel) bits.push(variantLabel);
     if (m.step_id) bits.push(String(m.step_id));
-    return bits.join(" · ") || "—";
+    return bits.join(" · ") || "n/a";
   }
   const bits: string[] = [];
   if (m.saved === true) bits.push("saved");
@@ -126,11 +126,11 @@ function notesFor(ev: UsageEvent): string {
   if (m.natal_chart_id != null) bits.push(`chart #${m.natal_chart_id}`);
   if (m.protocol_id != null) bits.push(`protocol #${m.protocol_id}`);
   if (m.backfill) bits.push("backfill");
-  return bits.join(" · ") || "—";
+  return bits.join(" · ") || "n/a";
 }
 
 function pct(v: number | null | undefined): string {
-  if (v == null || Number.isNaN(v)) return "—";
+  if (v == null || Number.isNaN(v)) return "n/a";
   return `${v}%`;
 }
 
@@ -149,7 +149,7 @@ function MetricCard({
     <div className="rounded-2xl border border-border bg-elevated p-4 shadow-soft">
       <p className="text-xs text-fg-muted">{label}</p>
       <p className="mt-1 text-3xl font-semibold tabular-nums text-growth">
-        {loading ? "—" : value}
+        {loading ? "..." : value}
       </p>
       {hint ? <p className="mt-1 text-xs text-fg-secondary">{hint}</p> : null}
     </div>
@@ -497,7 +497,7 @@ export default function AdminPage() {
           <p className="text-xs font-medium uppercase tracking-wide text-fg-muted">Admin</p>
           <h1 className="text-2xl font-semibold tracking-tight text-fg">Baseline</h1>
           <p className="mt-1 text-sm text-fg-secondary">
-            Usage, insights, and people — times in Asia/Hong_Kong (HKT).
+            Usage, insights, and people: times in Asia/Hong_Kong (HKT).
           </p>
         </div>
         <div
@@ -610,7 +610,7 @@ export default function AdminPage() {
                             </p>
                             {idx > 0 ? (
                               <p className="mt-0.5 text-xs text-fg-muted">
-                                Drop-off: {step?.dropoff ?? "—"}
+                                Drop-off: {step?.dropoff ?? "n/a"}
                               </p>
                             ) : (
                               <p className="mt-0.5 text-xs text-fg-muted">Cohort</p>
@@ -618,10 +618,10 @@ export default function AdminPage() {
                           </div>
                           <div className="text-right">
                             <p className="text-xl font-semibold tabular-nums text-growth">
-                              {loadingPulse ? "—" : (step?.count ?? 0)}
+                              {loadingPulse ? "..." : (step?.count ?? 0)}
                             </p>
                             <p className="text-xs text-fg-muted">
-                              {loadingPulse ? "—" : pct(step?.pct ?? null)}
+                              {loadingPulse ? "..." : pct(step?.pct ?? null)}
                             </p>
                           </div>
                         </li>
@@ -700,7 +700,7 @@ export default function AdminPage() {
 
           {pulse && pulse.signups_last_24h.length > 0 && (
             <div className="mt-4 rounded-xl border border-growth/30 bg-growth/10 px-4 py-3 text-sm text-fg">
-              <span className="font-medium text-growth">New in last 24h — </span>
+              <span className="font-medium text-growth">New in last 24h: </span>
               {pulse.signups_last_24h.slice(0, 5).map((s, i) => (
                 <span key={`${s.user_id}-${s.created_at}`}>
                   {i > 0 ? " · " : ""}
@@ -746,7 +746,7 @@ export default function AdminPage() {
             <div>
               <h2 className="text-lg font-semibold text-fg">Usage</h2>
               <p className="mt-1 text-sm text-fg-secondary">
-                Logins, charts, protocols, and page visits — HKT days.
+                Logins, charts, protocols, and page visits: HKT days.
               </p>
             </div>
             <div
@@ -838,7 +838,7 @@ export default function AdminPage() {
               <div>
                 <h2 className="text-lg font-semibold text-fg">Page visits</h2>
                 <p className="mt-1 text-xs text-fg-muted">
-                  Page visits start from when this shipped — earlier days stay at 0.
+                  Page visits start from when this shipped: earlier days stay at 0.
                 </p>
               </div>
             </div>
@@ -852,10 +852,10 @@ export default function AdminPage() {
                   >
                     <p className="text-xs text-fg-muted">{p.label}</p>
                     <p className="mt-1 text-3xl font-semibold tabular-nums text-growth">
-                      {loadingStats ? "—" : stat.views}
+                      {loadingStats ? "..." : stat.views}
                     </p>
                     <p className="mt-1 text-xs text-fg-secondary">
-                      {loadingStats ? "—" : `${stat.unique_users} unique visitors`}
+                      {loadingStats ? "..." : `${stat.unique_users} unique visitors`}
                     </p>
                     <p className="mt-1 text-xs text-fg-muted">{cards.label}</p>
                   </div>
@@ -867,7 +867,7 @@ export default function AdminPage() {
           {period === "day" && (
             <section className="mt-4 overflow-hidden rounded-2xl border border-border">
               <div className="border-b border-border bg-elevated px-4 py-2 text-sm font-semibold">
-                Page visits — last 14 days (HKT)
+                Page visits: last 14 days (HKT)
               </div>
               <div className="overflow-x-auto">
                 <table className="min-w-full text-left text-sm">
@@ -982,7 +982,7 @@ export default function AdminPage() {
                     ) : events.length === 0 ? (
                       <tr>
                         <td colSpan={4} className="px-3 py-8 text-fg-muted">
-                          No events yet — signups, logins, charts, and protocols will show up here.
+                          No events yet: signups, logins, charts, and protocols will show up here.
                         </td>
                       </tr>
                     ) : (
@@ -994,7 +994,7 @@ export default function AdminPage() {
                           <td className="px-3 py-2.5">
                             <div className="flex flex-wrap items-center gap-2">
                               <span className="font-medium text-fg">
-                                {ev.display_name || ev.username || "—"}
+                                {ev.display_name || ev.username || "n/a"}
                               </span>
                               {ev.is_seed_or_dev ? (
                                 <span className="rounded-full bg-sunken px-2 py-0.5 text-[10px] uppercase tracking-wide text-fg-muted">
@@ -1020,7 +1020,7 @@ export default function AdminPage() {
                 <span className="text-fg-muted">
                   {total === 0
                     ? "0 events"
-                    : `${offset + 1}–${Math.min(offset + limit, total)} of ${total}`}
+                    : `${offset + 1}-${Math.min(offset + limit, total)} of ${total}`}
                 </span>
                 <div className="flex gap-2">
                   <button
@@ -1102,7 +1102,7 @@ export default function AdminPage() {
               value={
                 insights?.median_days_since_last_login != null
                   ? insights.median_days_since_last_login
-                  : "—"
+                  : "n/a"
               }
               hint="All accounts with a login"
               loading={loadingInsights}
@@ -1137,7 +1137,7 @@ export default function AdminPage() {
               label="Return D1 / D7"
               value={
                 loadingInsights
-                  ? "—"
+                  ? "..."
                   : `${pct(insights?.return_d1_pct)} / ${pct(insights?.return_d7_pct)}`
               }
               hint="% of new users who logged in on day 1 / day 7"
@@ -1212,7 +1212,7 @@ export default function AdminPage() {
             <div>
               <h2 className="text-lg font-semibold text-fg">People</h2>
               <p className="mt-1 text-sm text-fg-secondary">
-                Every account — click a row for detail. No passwords, birth data, or natal dumps.
+                Every account: click a row for detail. No passwords, birth data, or natal dumps.
               </p>
             </div>
             <div className="flex w-full max-w-xl flex-wrap items-center justify-end gap-3">
@@ -1289,7 +1289,7 @@ export default function AdminPage() {
                             <td className="px-3 py-2.5">
                               <div className="flex flex-wrap items-center gap-2">
                                 <span className="font-medium text-fg">
-                                  {row.display_name || row.username || "—"}
+                                  {row.display_name || row.username || "n/a"}
                                 </span>
                                 {row.is_seed_or_dev ? (
                                   <span
@@ -1314,7 +1314,7 @@ export default function AdminPage() {
                                 {row.subscription_tier === "biohacker_pro" ? "Pro" : "Free"}
                               </span>
                             </td>
-                            <td className="px-3 py-2.5">{row.has_me_natal ? "Yes" : "—"}</td>
+                            <td className="px-3 py-2.5">{row.has_me_natal ? "Yes" : "No"}</td>
                             <td className="whitespace-nowrap px-3 py-2.5 tabular-nums text-fg-secondary">
                               {formatWhen(row.last_active_at)}
                             </td>
@@ -1329,7 +1329,7 @@ export default function AdminPage() {
                 <span className="text-fg-muted">
                   {peopleTotal === 0
                     ? "0 users"
-                    : `${peopleOffset + 1}–${Math.min(
+                    : `${peopleOffset + 1}-${Math.min(
                         peopleOffset + peopleLimit,
                         peopleTotal
                       )} of ${peopleTotal}`}
@@ -1394,7 +1394,7 @@ export default function AdminPage() {
                     <ul className="mt-1 space-y-0.5 text-fg-secondary">
                       <li data-testid="person-joined-date">Joined: {formatDay(detail.created_at)}</li>
                       <li data-testid="person-auth-provider">
-                        Auth: {detail.auth_provider || "—"}
+                        Auth: {detail.auth_provider || "n/a"}
                       </li>
                       <li data-testid="person-seed-or-dev">
                         Seed/dev: {detail.is_seed_or_dev ? "Yes" : "No"}
@@ -1473,7 +1473,7 @@ export default function AdminPage() {
                         Days since last:{" "}
                         {detail.days_since_last_login != null
                           ? detail.days_since_last_login
-                          : "—"}
+                          : "n/a"}
                       </li>
                     </ul>
                   </div>

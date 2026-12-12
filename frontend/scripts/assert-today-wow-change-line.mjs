@@ -181,7 +181,7 @@ const EN_LOCKED = {
   "today.changeLine.moonLine": "The Moon is still Gate {gate}, now line {line}.",
   "today.changeLine.sunLine": "The Sun is still Gate {gate}, now line {line}.",
   "today.changeLine.sunGate": "The Sun turned to Gate {gate} · line {line}.",
-  "today.changeLine.hangingOn": "Pressure on an open place — notice it, don't force a close.",
+  "today.changeLine.hangingOn": "Pressure on an open place: notice it, don't force a close.",
   "today.changeLine.hangingClear": "Yesterday's pressure has lifted.",
   "today.changeLine.conditioningOn": "A borrowed current is on today.",
   "today.changeLine.conditioningClear": "Yesterday's borrowed current has cleared.",

@@ -54,9 +54,9 @@ assert.equal(nyWeek.length, 7);
 // Empty / null TZ falls back to HKT
 assert.equal(resolveProtocolsTz(null), DEFAULT_PROTOCOLS_TZ);
 assert.equal(resolveProtocolsTz(""), DEFAULT_PROTOCOLS_TZ);
-assert.equal(weekRangeLabel(null), "Mon–Sun HKT");
-assert.equal(weekRangeLabel("America/New_York"), "Mon–Sun · America/New_York");
-assert.notEqual(weekRangeLabel("America/New_York"), "Mon–Sun HKT");
+assert.equal(weekRangeLabel(null), "Mon-Sun HKT");
+assert.equal(weekRangeLabel("America/New_York"), "Mon-Sun · America/New_York");
+assert.notEqual(weekRangeLabel("America/New_York"), "Mon-Sun HKT");
 
 // v1 boolean migrate parse
 const v1 = parseDayCompletions(JSON.stringify({ hero: true, morning: false }));
