@@ -25,9 +25,7 @@ import TodayIndication from "@/components/TodayIndication";
 import LiteracyCoach from "@/components/LiteracyCoach";
 import { useLiteracyHowToReadOptional } from "@/components/LiteracyHowToReadContext";
 import { youChipLabel } from "@/lib/youChipLabel";
-import { ShareBaselineButton } from "@/components/share/ShareBaselineButton";
-import { localizeMove } from "@/lib/todayCopy";
-import { authorityFromChart, graphFromChart, strategyFromChart, typeFromChart } from "@/lib/share/graphFromChart";
+import { authorityFromChart, strategyFromChart, typeFromChart } from "@/lib/share/graphFromChart";
 import { formatPlanetLabel } from "@/lib/vsYesterdayDisplay";
 
 function isSelfRow(row: { slot_kind?: string }): boolean {
@@ -380,15 +378,6 @@ export default function TransitsPage() {
             >
               {t("nav.howToRead")}
             </button>
-          ) : null}
-          {data?.indication?.main_action_text && youChartPayload ? (
-            <ShareBaselineButton
-              variant="today"
-              moveText={localizeMove(data.indication, t)}
-              typeLabel={typeFromChart(youChartPayload)}
-              graph={graphFromChart(youChartPayload)}
-              className="shrink-0"
-            />
           ) : null}
         </div>
       </div>
