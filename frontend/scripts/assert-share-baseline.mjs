@@ -99,11 +99,10 @@ if (!/1920/.test(read("src/lib/share/palette.ts"))) fail("1920 height missing");
 if (!/1350/.test(read("src/lib/share/palette.ts"))) fail("1350 feed height missing");
 
 if (!/ShareBaselineButton/.test(profile)) fail("Chart page missing ShareBaselineButton");
-if (!/ShareBaselineButton/.test(today)) fail("Today page missing ShareBaselineButton");
-if (!/main_action_text/.test(today)) fail("Today share must read main_action_text");
+if (/ShareBaselineButton/.test(today)) fail("Today page must not mount ShareBaselineButton");
 if (!/compact/.test(body)) fail("BodyGraph compact export mode missing");
 
-// Chart Share sits on the bodygraph eyebrow row, not the page h1. Today keeps the pill.
+// Chart Share sits on the bodygraph eyebrow row, not the page h1.
 const h1At = profile.indexOf('<h1 className="type-title">');
 const bodyAt = profile.indexOf('id="bodygraph"');
 const snapAt = profile.indexOf('id="snapshot"');
@@ -130,14 +129,6 @@ if (!/const canShareNatal = Boolean\(chart\) && Boolean\(shareGraph\) && frozenS
 }
 if (!/<ChartBodygraph\s+afterSvg=\{\s*<ChartTypeBox/.test(bodygraphCard)) {
   fail("Type box must stay the first ChartBodygraph prop");
-}
-if (/appearance=/.test(today)) fail("Today ShareBaselineButton must keep the default pill");
-if (
-  !/data\?\.indication\?\.main_action_text && youChartPayload \? \(\s*<ShareBaselineButton\s+variant="today"/.test(
-    today,
-  )
-) {
-  fail("Today Share placement or eligibility changed");
 }
 if (!/rounded-full border border-border bg-elevated shadow-soft/.test(btn)) {
   fail("default pill chrome missing");

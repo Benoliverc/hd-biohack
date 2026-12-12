@@ -381,7 +381,8 @@ assert.equal(sha(read("src/lib/bodygraphGeometry.ts")), "cc8c5433776ee2e8758f95f
 // ChartBodygraph pin moved for the merge of official #205 Incarnation Cross / Variable arrows with Today's sky marks.
 assert.equal(sha(read("src/components/ChartBodygraph.tsx")), "7d1176a95cbb098541655c3c69742a7265f8da39ffa1fc6e46c6279fc3909774");
 assert.equal(sha(read("src/app/profile/chart-field-notes.css")), "f0b11079ff6cb566cafa6f77ed90e31fc310e45f9904208d274e78fff0d5d23c");
-assert.equal(sha(read("src/app/transits/page.tsx")), "f36cca7a04fbfeda94e9a792a2c3e6ffd21c07b01f98fbe60b58b9abe209a0f1");
+// Today page pin moved: Share my Baseline button removed from the Today header only.
+assert.equal(sha(read("src/app/transits/page.tsx")), "8105d81ea1c500e77e45d8a8e1938fd12de67146b41586e6a903643f8f05f100");
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.en.ts")), "29be88ce722b51da317f31d487b85eaae3444cbd1757bad17d3b1aeaa6424eb7");
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.de.ts")), "89569bea7884f3fdeef818a8331b2dd2d8ab0a1614901cfe1608bd0a7a6aa5fd");
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.es.ts")), "68a5139452c9de2e223276ff3e3ca13064ab21eef74479ab49518d52b8ba94cf");

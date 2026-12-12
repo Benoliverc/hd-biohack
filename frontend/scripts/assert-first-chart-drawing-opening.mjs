@@ -268,7 +268,8 @@ const frozen = {
   "src/lib/i18n/messages/fr.ts": "4eaf777c22e4e10e6ecc1d47a7edae64d50fece03815f1852e2d3be6e21dadd7",
   "src/components/FirstRunChartForm.tsx": "4720036a24f55d725a37c21da7aa1b7a61ec66000fa040c0e00cd5394729156b",
   "src/app/soul/page.tsx": "fcf10a741e08022e57b941a5dd3ef5e24912d9096438d64e665ce77ac1b1178f",
-  "scripts/assert-share-baseline.mjs": "c918c510c68699b20e905198b76de7a638f2cfee4022c4d307ccd9cadffe9fd4",
+  // Share assert pin moved: Today no longer mounts ShareBaselineButton. Chart mount stays.
+  "scripts/assert-share-baseline.mjs": "e261e777d26a7dcfc251fd35c596fccb58d27701703a2de74779e8583d3c66c7",
   "scripts/assert-chart-channel-bridge-glow.mjs": "74fd71b60589aa4ce40c734c531250ba6441978aa4d4c8c82e4cf98352198369",
   "scripts/assert-partner-love-guidance-center-counts.mjs": "24e21b30339d13af96e7d82bddcb1c247e4a49c94db1492c72bc343e227ccd1a",
 };
