@@ -710,7 +710,7 @@ const fixture = {
   disclaimer: {
     key: "soul.read.disclaimer",
     params: {},
-    en: "Informational reading — not medical, legal, or financial advice.",
+    en: "Informational reading, not medical, legal, or financial advice.",
   },
   lede: {
     key: "soul.read.lede.magnetic_alchemy.life",

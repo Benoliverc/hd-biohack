@@ -68,7 +68,7 @@ assert.match(todayInd, /formatVsYesterdayValue/);
 assert.equal(formatVsCentersKey("Solar_Plexus,Spleen"), "Solar Plexus, Spleen");
 assert.equal(formatVsCentersKey("Solar_Plexus"), "Solar Plexus");
 assert.doesNotMatch(formatVsCentersKey("Solar_Plexus,Spleen"), /_/);
-assert.equal(formatVsBridgeKey("10-20|28-38"), "10–20, 28–38");
+assert.equal(formatVsBridgeKey("10-20|28-38"), "10-20, 28-38");
 assert.doesNotMatch(formatVsBridgeKey("10-20|28-38"), /\|/);
 assert.equal(
   formatVsYesterdayValue("newly_defined", "Solar_Plexus"),
@@ -76,7 +76,7 @@ assert.equal(
 );
 assert.equal(
   formatVsYesterdayValue("bridge", "10-20|28-38"),
-  "10–20, 28–38"
+  "10-20, 28-38"
 );
 assert.equal(formatVsYesterdayValue("moon", "63.3"), "63.3");
 

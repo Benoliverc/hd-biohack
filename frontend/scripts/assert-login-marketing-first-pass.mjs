@@ -12,10 +12,10 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-const TITLE = "Baseline — chart, today’s sky, grounded protocols";
+const TITLE = "Baseline: chart, today’s sky, grounded protocols";
 const DESCRIPTION =
-  "Your natal chart, today’s sky, Protocols that use what you already own, and Soul — informational, not medical advice.";
-const OG_ALT = "HD Baseline — Baseline. Chart · Today · Protocols · Soul.";
+  "Your natal chart, today’s sky, Protocols that use what you already own, and Soul: informational, not medical advice.";
+const OG_ALT = "HD Baseline: Baseline. Chart · Today · Protocols · Soul.";
 
 const LOCKED_CAPTION = {
   en: "Today after a chart is saved.",
@@ -438,11 +438,11 @@ assert.doesNotMatch(
 
 // --- quiet informational footer (opportunity 7, Option A) ---
 const LOCKED_DISCLAIMER = {
-  en: "Informational only — not medical advice.",
-  de: "Nur zur Information — keine medizinische Beratung.",
-  es: "Solo informativo — no es consejo médico.",
-  fr: "À titre informatif uniquement — pas un avis médical.",
-  nl: "Alleen informatief — geen medisch advies.",
+  en: "Informational only, not medical advice.",
+  de: "Nur zur Information, keine medizinische Beratung.",
+  es: "Solo informativo, no es consejo médico.",
+  fr: "À titre informatif uniquement, pas un avis médical.",
+  nl: "Alleen informatief, geen medisch advies.",
 };
 
 assert.match(page, /data-testid="login-disclaimer-footer"/, "login-disclaimer-footer exists in login/page.tsx");

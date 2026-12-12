@@ -307,7 +307,7 @@ function NatalBody({
             lineHeight: 1.1,
           }}
         >
-          {typeLabel || "—"}
+          {typeLabel || "n/a"}
         </div>
         <div
           style={{
@@ -317,7 +317,7 @@ function NatalBody({
             color: SHARE_PALETTE.obsidian,
           }}
         >
-          Profile {profileLabel || "—"}
+          Profile {profileLabel || "n/a"}
         </div>
         <div
           style={{
@@ -450,7 +450,7 @@ function TodayBody({
             textAlign: "left",
           }}
         >
-          {move || "—"}
+          {move || "n/a"}
         </div>
       </div>
 
@@ -509,7 +509,7 @@ function TodayBody({
             lineHeight: 1.15,
           }}
         >
-          {typeLabel || "—"}
+          {typeLabel || "n/a"}
         </div>
       </div>
 

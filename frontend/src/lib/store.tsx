@@ -249,7 +249,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setUserId(current.id);
       return current;
     }
-    throw new Error("Not signed in — go to /login");
+    throw new Error("Not signed in: go to /login");
   }, [users, userId, refreshUsers]);
 
   useEffect(() => {

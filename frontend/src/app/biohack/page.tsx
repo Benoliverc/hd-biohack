@@ -1677,7 +1677,7 @@ function WeekSkyCard({
                         )}
                         {r.note && (
                           <span className="w-full type-caption italic text-fg-secondary sm:w-auto">
-                            — {r.note}
+                            : {r.note}
                           </span>
                         )}
                       </li>

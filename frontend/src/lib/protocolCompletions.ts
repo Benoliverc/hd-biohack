@@ -109,8 +109,8 @@ export function hkWeekDayKeys(d = new Date()): string[] {
 /** Week rollup label — never claims HKT when account TZ ≠ HKT. */
 export function weekRangeLabel(timeZone?: string | null): string {
   const zone = resolveProtocolsTz(timeZone);
-  if (zone === DEFAULT_PROTOCOLS_TZ) return "Mon–Sun HKT";
-  return `Mon–Sun · ${zone}`;
+  if (zone === DEFAULT_PROTOCOLS_TZ) return "Mon-Sun HKT";
+  return `Mon-Sun · ${zone}`;
 }
 
 export function weekRangeLabelPart(timeZone?: string | null): {

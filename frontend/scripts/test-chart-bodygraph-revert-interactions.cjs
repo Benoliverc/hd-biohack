@@ -103,7 +103,7 @@ async function main() {
   const writesBefore = historyWrites.length;
   await act(async () => button("Preview").props.onClick());
   await act(async () => button("Generator").props.onClick());
-  assert.ok(text(r.root.findByProps({ "data-testid": "bodygraph-type-card" })).includes("Preview — not your chart"));
+  assert.ok(text(r.root.findByProps({ "data-testid": "bodygraph-type-card" })).includes("Preview, not your chart"));
   assert.equal(historyWrites.length, writesBefore, "Preview writes no URL");
   assert.deepEqual(storageWrites, [], "Preview persists nothing");
   assert.equal(r.root.findAllByType("button").filter((b) => text(b).startsWith("Preview")).length, 1, "one Preview control (Type only)");
@@ -113,7 +113,7 @@ async function main() {
   await flush();
   assert.equal(Boolean(byTest("snapshot-centers").props.open), true, "#snapshot-centers opens Centers to watch");
   assert.equal(Boolean(typeDetails().props.open), true, "Type details keep their state on navigation; Preview resets");
-  assert.ok(!text(r.root).includes("Preview — not your chart"), "Preview clears on navigation");
+  assert.ok(!text(r.root).includes("Preview, not your chart"), "Preview clears on navigation");
   assert.equal(Boolean(byTest("snapshot-how-you-decide").props.open), false, "hash-open closes the other Snapshot boxes");
   assert.equal(Boolean(byTest("snapshot-profile").props.open), false);
   assert.equal(Boolean(byTest("snapshot-definition").props.open), false);
@@ -150,7 +150,7 @@ async function main() {
   assert.ok(!/You’re a Generator/.test(card));
   await act(async () => button("Preview").props.onClick());
   await act(async () => button("Projector").props.onClick());
-  assert.ok(text(r.root).includes("Preview — not their chart") && text(r.root).includes("Back to Kenji"));
+  assert.ok(text(r.root).includes("Preview, not their chart") && text(r.root).includes("Back to Kenji"));
   await act(async () => r.unmount());
   console.log("PASS revert interactions: five boxes collapsed (Strategy merged into How you decide), Snapshot exclusive-open, Type independent, Type Read more link, Type-only presentation Preview (no URL/storage writes), Type details keep their state on navigation and Preview resets, #snapshot-centers opens and closes the other Snapshot boxes, other-person voice.");
 }

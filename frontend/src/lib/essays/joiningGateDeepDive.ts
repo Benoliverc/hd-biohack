@@ -16,9 +16,9 @@ const COPY = {
     specificOther:
       "On {name}\u2019s chart, Gate {gate} would join {areaA} with {areaB}. Another person who holds Gate {gate}, or the sky lighting that gate, can complete the link for a while.",
     whyYou:
-      "This matters because that missing link can feel magnetic. The right person, or the right sky day, can make those two areas work as one for a while \u2014 it can feel like relief or chemistry, not a change of your definition.",
+      "This matters because that missing link can feel magnetic. The right person, or the right sky day, can make those two areas work as one for a while: it can feel like relief or chemistry, not a change of your definition.",
     whyOther:
-      "This matters because that missing link can feel magnetic. The right person, or the right sky day, can make those two areas work as one for a while \u2014 it can feel like relief or chemistry, not a change of {name}\u2019s definition.",
+      "This matters because that missing link can feel magnetic. The right person, or the right sky day, can make those two areas work as one for a while: it can feel like relief or chemistry, not a change of {name}\u2019s definition.",
     linkName: "Gate {gate}, opens Deep dive Definition",
   },
   nl: {
@@ -31,9 +31,9 @@ const COPY = {
     specificOther:
       "Op de grafiek van {name} zou Gate {gate} {areaA} met {areaB} verbinden. Een ander persoon die Gate {gate} vasthoudt, of de hemel die die poort belicht, kan de verbinding een tijdje compleet maken.",
     whyYou:
-      "Dit is belangrijk omdat die ontbrekende schakel magnetisch kan aanvoelen. De juiste persoon, of een dag waarop de hemel die poort belicht, kan die twee gebieden een tijdje als \u00e9\u00e9n laten werken \u2014 het kan voelen als opluchting of chemie, niet als een verandering van je definition.",
+      "Dit is belangrijk omdat die ontbrekende schakel magnetisch kan aanvoelen. De juiste persoon, of een dag waarop de hemel die poort belicht, kan die twee gebieden een tijdje als \u00e9\u00e9n laten werken: het kan voelen als opluchting of chemie, niet als een verandering van je definition.",
     whyOther:
-      "Dit is belangrijk omdat die ontbrekende schakel magnetisch kan aanvoelen. De juiste persoon, of een dag waarop de hemel die poort belicht, kan die twee gebieden een tijdje als \u00e9\u00e9n laten werken \u2014 het kan voelen als opluchting of chemie, niet als een verandering van de definition van {name}.",
+      "Dit is belangrijk omdat die ontbrekende schakel magnetisch kan aanvoelen. De juiste persoon, of een dag waarop de hemel die poort belicht, kan die twee gebieden een tijdje als \u00e9\u00e9n laten werken: het kan voelen als opluchting of chemie, niet als een verandering van de definition van {name}.",
     linkName: "Poort {gate}, opent Deep dive Definition",
   },
 } as const satisfies Record<Locale, Record<string, string>>;

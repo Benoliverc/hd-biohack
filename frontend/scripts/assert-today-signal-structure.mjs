@@ -25,8 +25,6 @@ const FULL = "{planet} \u00b7 {gateLabel} {gate}, {lineLabel} {line}";
 const PLANET_GATE = "{planet} \u00b7 {gateLabel} {gate}";
 const GATE_LINE = "{gateLabel} {gate}, {lineLabel} {line}";
 const OLD_FULL = "{planet}, {gateLabel} {gate} \u00b7 {lineLabel} {line}";
-const EN_DASH = "\u2013";
-
 function daily(partial) {
   return {
     key: "today.signal",
@@ -400,7 +398,7 @@ assert.deepEqual(
     tEn,
     { hasCompletes: false, bridgedChannels: [ch18], noveltyDay: "2026-11-28" }
   ),
-  [`Channel 1${EN_DASH}8 is on as a temporary bridge.`]
+  [`Channel 1-8 is on as a temporary bridge.`]
 );
 assert.deepEqual(
   alsoTodayLines(
@@ -433,7 +431,7 @@ assert.deepEqual(
     tEn,
     { hasCompletes: false, bridgedChannels: [later, todayAnyKind], noveltyDay: "2026-11-28" }
   ),
-  [`Channel 1${EN_DASH}8 is on as a temporary bridge.`],
+  [`Channel 1-8 is on as a temporary bridge.`],
   "one named line, preferring the channel that starts today, any kind"
 );
 assert.deepEqual(
@@ -442,7 +440,7 @@ assert.deepEqual(
     tEn,
     { hasCompletes: false, bridgedChannels: [later, todayAnyKind], noveltyDay: "2026-11-01" }
   ),
-  [`Channel 2${EN_DASH}14 is on as a temporary bridge.`]
+  [`Channel 2-14 is on as a temporary bridge.`]
 );
 
 // --- 5. Catalog voice and retired sentences ---
@@ -450,7 +448,7 @@ assert.equal(translate("en", "today.skyStory.sunTurned", { gate: 9 }), "Sun and 
 assert.equal(translate("nl", "today.skyStory.sunTurned", { gate: 9 }), "Zon en Aarde zijn naar Gate 9 gedraaid.");
 assert.equal(
   translate("en", "today.skyStory.sunStill", { day: 4 }),
-  "Sun and Earth are still in this theme \u2014 day 4."
+  "Sun and Earth are still in this theme: day 4."
 );
 assert.equal(translate("en", "today.skyStory.sunInGate", { gate: 9 }), "Sun and Earth in Gate 9.");
 assert.equal(
@@ -473,7 +471,7 @@ assert.equal(translate("en", "today.comingUp"), "Coming up");
 assert.equal(translate("nl", "today.comingUp"), "Coming up");
 assert.equal(
   translate("nl", "today.skyCompletes.line", { m: 1, a: 1, b: 8, name: "Inspiration", centerA: "Identity", centerB: "Throat" }),
-  `De Gate 1 van vandaag maakt je Channel 1${EN_DASH}8, Inspiration, compleet en verbindt Identity en Throat.`
+  `De Gate 1 van vandaag maakt je Channel 1-8, Inspiration, compleet en verbindt Identity en Throat.`
 );
 assert.equal(translate("nl", "today.skyStory.moonInGateLine", { gate: 62, line: 3 }), "Maan in Gate 62 \u00b7 lijn 3.");
 assert.equal(translate("nl", "today.skyStory.moonMoved", { gate: 62 }), "De Maan is naar Gate 62 getrokken.");
@@ -481,11 +479,11 @@ assert.equal(translate("nl", "today.skyStory.hangingPeek", { gate: 62, center: "
 assert.equal(translate("nl", "today.skyStory.colouredByGate", { gate: 9 }), "Vandaag is gekleurd door Gate 9.");
 assert.equal(
   translate("en", "today.skyStory.bridgeNamed", { a: 1, b: 8 }),
-  `Channel 1${EN_DASH}8 is on as a temporary bridge.`
+  `Channel 1-8 is on as a temporary bridge.`
 );
 assert.equal(
   translate("nl", "today.skyStory.bridgeNamed", { a: 1, b: 8 }),
-  `Channel 1${EN_DASH}8 staat vandaag aan als tijdelijke brug.`
+  `Channel 1-8 staat vandaag aan als tijdelijke brug.`
 );
 
 assert.deepEqual(
@@ -865,7 +863,7 @@ assert.equal(displayCenter("G"), "G / Identity");
 assert.equal(displayCenter("Heart"), "Ego / Heart");
 assert.equal(
   sha(read("src/components/BodyGraph.tsx")),
-  "8f9380005b90a2b6e34190650a599c248d79e84e13c99e15ea9086d5b3dd2da8"
+  "1757ed4ea021ab269686d057241403b59a5c6c3240b11536f729f3c083fe1184"
 );
 assert.equal(
   sha(read("src/lib/bodygraphGeometry.ts")),
@@ -874,12 +872,12 @@ assert.equal(
 // ChartBodygraph pin moved for the merge of official #205 Incarnation Cross / Variable arrows with Today's sky marks.
 assert.equal(
   sha(read("src/components/ChartBodygraph.tsx")),
-  "7d1176a95cbb098541655c3c69742a7265f8da39ffa1fc6e46c6279fc3909774"
+  "c54ad810de03942b2fe318343f01eeea8da10dc621a1c9e8064560382dbe6bf4"
 );
 // Pin lifted for completion_counts_for_novelty (midnight–07:00 uniqueness). Sky copy is unchanged.
 assert.equal(
   sha(read("../backend/app/checkin/novelty.py")),
-  "1ebf92ee09d5dd2f25abcefba305dd625747534dd784876f7dcb2b35fc0835bd"
+  "b95b93cfa2b69a2c89cfc6c47092255995f634aaf0015741eda279949ebccd7b"
 );
 
 const pkg = read("package.json");

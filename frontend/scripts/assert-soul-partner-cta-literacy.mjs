@@ -19,18 +19,18 @@ const NAMELESS =
   "Partner is for a romantic bond. It opens Love guidance, and it doesn’t score the bond.";
 
 const SIGNATURE_BODY =
-  "The big label at the top describes how your two charts tend to lock together — the shape of the bond. It is not a grade, not a dating score, and not 'how good' you are for each other. Secondary badges only appear when something rare lights up; start with the Signature as the shape of the relationship, not a rating.";
+  "The big label at the top describes how your two charts tend to lock together: the shape of the bond. It is not a grade, not a dating score, and not 'how good' you are for each other. Secondary badges only appear when something rare lights up; start with the Signature as the shape of the relationship, not a rating.";
 const WIRE_BODY =
-  "The playbook starts with the body: simple ways to settle together for this pair. How You Wire Together names where a half-wire meets its other side. The centers strip shows who brings which always-on theme. Use these when you want something to try, not just a label. There is one playbook — not a work, life, or play switch.";
+  "The playbook starts with the body: simple ways to settle together for this pair. How You Wire Together names where a half-wire meets its other side. The centers strip shows who brings which always-on theme. Use these when you want something to try, not just a label. There is one playbook, not a work, life, or play switch.";
 const LOVE_BODY =
   "Signature, the playbook, and the chapters below are how your two charts meet, for any person whose chart you’ve saved. Love guidance is a separate chapter. It only appears when you mark this person as Partner, and it doesn’t score the bond.";
 
 const SPECTRUMS_BODY =
-  "The three bars map relative intensity (how much you stir in each other), steadiness (how continuous the shared field feels), and pace (how fast or slow you prefer to move together). High intensity can mean high energy that needs clear protocols — it is not a bad match. Read them as rhythm dials, never as a fit percentage.";
+  "The three bars map relative intensity (how much you stir in each other), steadiness (how continuous the shared field feels), and pace (how fast or slow you prefer to move together). High intensity can mean high energy that needs clear protocols: it is not a bad match. Read them as rhythm dials, never as a fit percentage.";
 const POWER_BODY =
-  "Sometimes one of you holds the full theme; the other holds only half. That can feel like fighting over the thermostat — same room, different set points. Each card below names who holds the fuller set point for that theme and gives a plain what-to-do. These are high-awareness zones to tune together; they are not a verdict that one person is 'in charge.'";
+  "Sometimes one of you holds the full theme; the other holds only half. That can feel like fighting over the thermostat: same room, different set points. Each card below names who holds the fuller set point for that theme and gives a plain what-to-do. These are high-awareness zones to tune together; they are not a verdict that one person is 'in charge.'";
 const SPARK_BODY =
-  "In Spark & Glue, three everyday patterns show up. Spark is ignition when you meet — each of you holds one half of a wire. Bedrock is shared themes you both already hold — a baseline you can lean on without drama. Dominance is when one person fully holds a theme the other doesn’t — a steady gift to borrow from, not a power trip. Role names live in Learn more.";
+  "In Spark & Glue, three everyday patterns show up. Spark is ignition when you meet: each of you holds one half of a wire. Bedrock is shared themes you both already hold: a baseline you can lean on without drama. Dominance is when one person fully holds a theme the other doesn’t: a steady gift to borrow from, not a power trip. Role names live in Learn more.";
 
 function openingTagWithTestId(src, testid) {
   const needle = `data-testid="${testid}"`;

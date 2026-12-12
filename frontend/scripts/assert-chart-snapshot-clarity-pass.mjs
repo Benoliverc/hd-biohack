@@ -53,7 +53,7 @@ for (const [l, s] of all) {
 // Byte pin of the locked strings (brief tables); any edit must be a deliberate re-lock.
 assert.equal(
   sha(JSON.stringify([copy.SNAPSHOT_STRATEGY_COPY, copy.SNAPSHOT_DEFINITION_COPY, copy.SNAPSHOT_EMOTIONAL_RESPOND_CONNECTOR])),
-  "0f9cf0b7dfc94cab35e4d56ca081dcb15e18dafd4e30a3abbaa1247aab955143",
+  "264ae16e82005ab26945a9ef772efe4b5d43df52db6ee095bb5e1809a3025ae6",
   "locked Snapshot copy unchanged",
 );
 const POINTER = { en: "Read more in Deep dive", nl: "Lees meer in Deep dive" };
@@ -125,12 +125,12 @@ assert.doesNotMatch(read("src/components/ChartTypeBox.tsx"), /animate\(|prefers-
 // --- (f) Frozen: essays and graph unchanged. ChartDeepDive is excepted by the Read more brief
 // (row ids, exclusive-open, scroll-margin on every Core row). Sibling assert-snapshot-read-more-deep-dive locks that.
 const FROZEN = {
-  "src/lib/hdCopy.ts": "b3b8a5ab7c90696cfb9e15e7368da5b8259693434362b3dfc353bde36af219bb",
-  "src/lib/essays/hdCopy.es.ts": "895abfa6bb5270c546b8a96778e80eebb60c9215b8961a9a40eebfd3709451b6",
-  "src/lib/essays/hdCopy.nl.ts": "c0138885da6a987f3388e885fdf7e96b4526bcafcf0d62e5fff858e792b323fa",
+  "src/lib/hdCopy.ts": "83bb3486188aa6fd2ccbfb320b241c49b95b62e05ef020d4d2690b528b14de71",
+  "src/lib/essays/hdCopy.es.ts": "6a3ef4a98a66e5a12349814c5a217675bd864281eb4ac7d63d09379d5fee1e9b",
+  "src/lib/essays/hdCopy.nl.ts": "2d23271752e5cd7e897fe0361c8bbae57d4629bf5f08d298952e7dfc78f04332",
   "src/lib/essays/strategySummaryOverlay.ts": "9e00df4d78a5c5db6ea972e8a312ada9da5a70c35cdd936c9a802317180ab7ca",
   "src/components/ChartSummaryLearnMore.tsx": "c959f936cc72e5528e56d5fb70c1cf983da1ecb9d53f21e85de4e416c90533af",
-  "src/components/BodyGraph.tsx": "8f9380005b90a2b6e34190650a599c248d79e84e13c99e15ea9086d5b3dd2da8",
+  "src/components/BodyGraph.tsx": "1757ed4ea021ab269686d057241403b59a5c6c3240b11536f729f3c083fe1184",
 };
 for (const [rel, digest] of Object.entries(FROZEN)) assert.equal(sha(read(rel)), digest, `${rel} byte-identical to 497a750`);
 const card = profile.slice(profile.indexOf('id="bodygraph"'), profile.indexOf('id="snapshot"'));

@@ -17,10 +17,10 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel) => readFileSync(join(root, rel), "utf8");
 const sha = (text) => createHash("sha256").update(text).digest("hex");
 
-const BODYGRAPH_SHA = "8f9380005b90a2b6e34190650a599c248d79e84e13c99e15ea9086d5b3dd2da8";
+const BODYGRAPH_SHA = "1757ed4ea021ab269686d057241403b59a5c6c3240b11536f729f3c083fe1184";
 const GEOMETRY_SHA = "cc8c5433776ee2e8758f95f868597a5821f8077eec8a92ec7bcb6cad15f1b743";
 const GEOMETRY_V2_SHA = "2e21789f16656487f39876bddcf5ad6ca0fea372e1e9aa9e03f1a1f795725d02";
-const LOCKFILE_SHA = "a6a9733cf7ab81eee53471a02cd27bc06e215ca57c290afd0b9fc94cdf191324";
+const LOCKFILE_SHA = "5213ab41dfe51e66aed18c2eeecbc3c9a245f259e21deae2086daa6e3cd8025b";
 
 const HANGING_HINT = {
   en: "You hold one end; the sky or another person completes it.",
@@ -52,12 +52,12 @@ const SPECIFIC_YOU_22 = {
   nl: "Op jouw grafiek zou Gate 22 Ajna + Throat met Spleen + Solar Plexus + Root verbinden. Een ander persoon die Gate 22 vasthoudt, of de hemel die die poort belicht, kan de verbinding een tijdje compleet maken.",
 };
 const WHY_YOU = {
-  en: "This matters because that missing link can feel magnetic. The right person, or the right sky day, can make those two areas work as one for a while \u2014 it can feel like relief or chemistry, not a change of your definition.",
-  nl: "Dit is belangrijk omdat die ontbrekende schakel magnetisch kan aanvoelen. De juiste persoon, of een dag waarop de hemel die poort belicht, kan die twee gebieden een tijdje als één laten werken \u2014 het kan voelen als opluchting of chemie, niet als een verandering van je definition.",
+  en: "This matters because that missing link can feel magnetic. The right person, or the right sky day, can make those two areas work as one for a while: it can feel like relief or chemistry, not a change of your definition.",
+  nl: "Dit is belangrijk omdat die ontbrekende schakel magnetisch kan aanvoelen. De juiste persoon, of een dag waarop de hemel die poort belicht, kan die twee gebieden een tijdje als één laten werken: het kan voelen als opluchting of chemie, niet als een verandering van je definition.",
 };
 const WHY_OTHER = {
-  en: "This matters because that missing link can feel magnetic. The right person, or the right sky day, can make those two areas work as one for a while \u2014 it can feel like relief or chemistry, not a change of Juno\u2019s definition.",
-  nl: "Dit is belangrijk omdat die ontbrekende schakel magnetisch kan aanvoelen. De juiste persoon, of een dag waarop de hemel die poort belicht, kan die twee gebieden een tijdje als één laten werken \u2014 het kan voelen als opluchting of chemie, niet als een verandering van de definition van Juno.",
+  en: "This matters because that missing link can feel magnetic. The right person, or the right sky day, can make those two areas work as one for a while: it can feel like relief or chemistry, not a change of Juno\u2019s definition.",
+  nl: "Dit is belangrijk omdat die ontbrekende schakel magnetisch kan aanvoelen. De juiste persoon, of een dag waarop de hemel die poort belicht, kan die twee gebieden een tijdje als één laten werken: het kan voelen als opluchting of chemie, niet als een verandering van de definition van Juno.",
 };
 const SPECIFIC_OTHER_48 = {
   en: "On Juno\u2019s chart, Gate 48 would join Ajna + Throat with Spleen + Solar Plexus + Root. Another person who holds Gate 48, or the sky lighting that gate, can complete the link for a while.",

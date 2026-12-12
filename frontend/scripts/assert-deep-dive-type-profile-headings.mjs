@@ -18,12 +18,12 @@ const { snapshotProfileOtherLine } = await import('../src/lib/essays/snapshotOth
 const locales = ['en','nl'];
 const types = ['Generator','Manifesting Generator','Manifestor','Projector','Reflector'];
 const headings = [
- '1/3 — Investigator / Martyr', '1/4 — Investigator / Opportunist',
- '2/4 — Hermit / Opportunist', '2/5 — Hermit / Heretic',
- '3/5 — Martyr / Heretic', '3/6 — Martyr / Role Model',
- '4/6 — Opportunist / Role Model', '4/1 — Opportunist / Investigator',
- '5/1 — Heretic / Investigator', '5/2 — Heretic / Hermit',
- '6/2 — Role Model / Hermit', '6/3 — Role Model / Martyr',
+ '1/3: Investigator / Martyr', '1/4: Investigator / Opportunist',
+ '2/4: Hermit / Opportunist', '2/5: Hermit / Heretic',
+ '3/5: Martyr / Heretic', '3/6: Martyr / Role Model',
+ '4/6: Opportunist / Role Model', '4/1: Opportunist / Investigator',
+ '5/1: Heretic / Investigator', '5/2: Heretic / Hermit',
+ '6/2: Role Model / Hermit', '6/3: Role Model / Martyr',
 ];
 const subheads = {
  en:['Lived meaning','Energy and role','Practical approach','Pitfalls'],
@@ -54,14 +54,14 @@ for (const l of locales) {
   }
  }
  for(const want of headings) {
-  const profile=want.split(' — ')[0];
+  const profile=want.split(': ')[0];
   assert.equal(profilePresentation(profile).value,want);
   for (const name of [undefined,'Juno']) {
    const copy = name ? snapshotProfileOtherLine(profile,l,name) : resolveHdCopy(l).profilePlainLine(profile);
    const {sections}=profilePresentation(profile,copy);
    const expected=copy.split('\n\n').slice(1).map(x=>x.slice(x.indexOf(': ')+2));
    assert.deepEqual(sections.map(s=>s.brief),expected,'briefs byte-for-byte unchanged');
-   assert.deepEqual(sections.map(s=>s.name),want.split(' — ')[1].split(' / '));
+   assert.deepEqual(sections.map(s=>s.name),want.split(': ')[1].split(' / '));
    const html=renderToStaticMarkup(React.createElement(SnapshotProfileBody,{profile,copy}));
    assert.equal((html.match(/<h3 class="font-semibold">/g)||[]).length,2);
    assert.equal((html.match(/<p class="mt-1 font-normal">/g)||[]).length,2);
@@ -114,29 +114,29 @@ assert.match(page,/<SnapshotProfileBody\s+profile=\{profileStr\}/);
 // Chart How to read re-pins hdCopy, en, and nl. Essay bundles in the frozen list stay put.
 // Protocols PR 1 re-pins en/nl for the Shelf usual-time caption only. de/es/fr stay.
 const frozen = {
-  "src/lib/hdCopy.ts": "b3b8a5ab7c90696cfb9e15e7368da5b8259693434362b3dfc353bde36af219bb",
-  "src/lib/essays/hdCopy.es.ts": "895abfa6bb5270c546b8a96778e80eebb60c9215b8961a9a40eebfd3709451b6",
-  "src/lib/essays/hdCopy.nl.ts": "c0138885da6a987f3388e885fdf7e96b4526bcafcf0d62e5fff858e792b323fa",
-  "src/lib/hdProfileCombos.ts": "42a3e9ceb72520e26e67da3220fb7054b9a37a4f446c527fbd8da4f256fa3241",
-  "src/lib/essays/hdProfileCombos.es.ts": "d82120dccc295a2e42ee35e5a06e3926fd5d4574fd4e002c396dc5103b4e752f",
-  "src/lib/essays/hdProfileCombos.nl.ts": "bd850991d79e9fc0078c33719aaf061723f54acb091f0c630f801be978ef111b",
+  "src/lib/hdCopy.ts": "83bb3486188aa6fd2ccbfb320b241c49b95b62e05ef020d4d2690b528b14de71",
+  "src/lib/essays/hdCopy.es.ts": "6a3ef4a98a66e5a12349814c5a217675bd864281eb4ac7d63d09379d5fee1e9b",
+  "src/lib/essays/hdCopy.nl.ts": "2d23271752e5cd7e897fe0361c8bbae57d4629bf5f08d298952e7dfc78f04332",
+  "src/lib/hdProfileCombos.ts": "76775452924593bd587c3b4aefd3e668b6dc5d8d7bc57db2d8803ed14506d5f5",
+  "src/lib/essays/hdProfileCombos.es.ts": "ce6620e9b919611bfa4490f491defb5df907f11ad5faf9a620f83be57daddf01",
+  "src/lib/essays/hdProfileCombos.nl.ts": "886c64e5ba64c46544162c25689af8543bb06bdb223aedb5daa61c228116b6b9",
   "src/components/ChartTypeBox.tsx": "f7996a40bd54c6c64efe5ddab4be725111c1ef7b496f91c500f0480f160baea4",
-  "src/components/BodyGraph.tsx": "8f9380005b90a2b6e34190650a599c248d79e84e13c99e15ea9086d5b3dd2da8",
-  "src/lib/essays/snapshotOtherPersonCopy.ts": "7624982a217142d25df8329f3a11751848a0e491621ae0ea33dcad0590db2cc4",
+  "src/components/BodyGraph.tsx": "1757ed4ea021ab269686d057241403b59a5c6c3240b11536f729f3c083fe1184",
+  "src/lib/essays/snapshotOtherPersonCopy.ts": "d8ad8587e84b53485684abd151ec3a0ec7ac6d153e922608fe5159148d69282e",
   "src/lib/essays/resolveHdCopy.ts": "4570dee7e789fc7d0b26435eee19b95ae9985153e7cda64e9e3d5d3a53adac05",
-  "src/lib/i18n/messages/en.ts": "2ac82ebad8f48cb8c68d3cd8f2586712faf5212885a41dd7c4da50d804374cc7",
-  "src/lib/i18n/messages/de.ts": "e0ee03af6bf8f82a8005a07e774fefc4a2fe0743489a7938d36cf21aec5e5f19",
-  "src/lib/i18n/messages/es.ts": "58ce5103e6d5553ba8b03a807bdf59f128ac8847fb6863512b6da578d700a7b3",
-  "src/lib/i18n/messages/fr.ts": "4eaf777c22e4e10e6ecc1d47a7edae64d50fece03815f1852e2d3be6e21dadd7",
-  "src/lib/i18n/messages/nl.ts": "832b00f43d21804c3c4a139a7d2a4fdd8920906f1f9f8df4a5e0428fa1bfedfb"
+  "src/lib/i18n/messages/en.ts": "d8358a11fda49dc5c63ebedd04c082959747c9a4ff81d43f47aaae5305b01d2c",
+  "src/lib/i18n/messages/de.ts": "ccc13ba7e87381b66580ba20dd26a84ba7d255c2dbf6d6483fc7c2c3b192703b",
+  "src/lib/i18n/messages/es.ts": "5aa67622e8577f4e1425ca6a3aa847a474864bbd98b3d500fee8e23b69b96160",
+  "src/lib/i18n/messages/fr.ts": "ecd437456c90388fb61550c9c900d816012530b5fb664f8bd826ceed0a7f807d",
+  "src/lib/i18n/messages/nl.ts": "0e65951579e8d3d44aa0792d74e9537c04935ca79d08c0cba371d6f4dcec6347"
 };
 for(const [path,hash] of Object.entries(frozen)) assert.equal(sha(read(path)),hash,`${path} frozen`);
 const essayHashes = {
-  "en": "942a37eb0ba3b4237cba25ec6100becf1824e631e287dd7d09413475156600f9",
-  "de": "daf233ce063d70811b604fbf78c697b8f1e93fb78b1f0f901700a90de9174e91",
-  "es": "7403e4daeed33204de5bd39bdbf0ab6d67061be6a410f9afee282ba8f14ba329",
-  "fr": "a853f3b4a29dcbe483703c0014124d8e4ae0d219bb3fcca3b4fa5fa002362c30",
-  "nl": "69d9e354718f0e884137128f54ee0b91602d044d0fe93d63e13f997a20b7d216"
+  "en": "c63294b1b08c1eeaa17b1797f6dd9bcae46f62cb1c41b3d92d15271c0f6b47b7",
+  "de": "f50079b187b81e3b63948e062368014c2ca00697a90cd56cf5f3c3fb547ff768",
+  "es": "698a6db7d41f0e25820835bfba4e45581e35e5b901390aa878bfcdba3489d8a1",
+  "fr": "42a981c27b7724b30e28038f112639af44ae6392915923f6050a8d0572d05ba3",
+  "nl": "0ee43a1515be30fbaaa36cd035df51409c24cb920ab82144fc5c28658d8664ef"
 };
 for(const [l,hash] of Object.entries(essayHashes)) assert.equal(sha(read(`src/lib/essays/deepDiveType.${l}.json`)),hash,`${l} locked essays`);
 console.log('PASS: 50 complete Type essays; 12 Profile headings × 5 locales × 2 voices; original briefs/combos/Type box frozen.');

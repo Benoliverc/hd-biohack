@@ -55,7 +55,7 @@ if (!/t\("home\.trust\.disclaimer"\)/.test(privacy)) {
 }
 // No hero / urgency patterns
 if (/hero|urgent|must accept|agree to/i.test(privacy)) {
-  fail("privacy page must stay calm — no hero/urgency/consent copy");
+  fail("privacy page must stay calm, no hero/urgency/consent copy");
 }
 
 // Login quiet footer under card
@@ -117,7 +117,7 @@ const TRANSLATED_PRIVACY_KEYS = new Set([
   "privacy.copyright",
 ]);
 const OLD_CHOICES_BODY =
-  "You can sign out anytime. Account deletion is not in the app yet — email baselineapp@proton.me if you need help with that.";
+  "You can sign out anytime. Account deletion is not in the app yet: email baselineapp@proton.me if you need help with that.";
 
 function valueFor(src, key) {
   const re = new RegExp(`['"]${key.replace(/\./g, "\\.")}['"]\\s*:\\s*(['"])([\\s\\S]*?)\\1`);

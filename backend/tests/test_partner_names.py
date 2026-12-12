@@ -269,7 +269,7 @@ def test_personalize_agrees_possessives_and_objects():
 
 def test_hook_type_pair_closers_personalize_when_named():
     out = personalize_type_prose(
-        "That is the heat — and the care — in a Generator with a Projector.",
+        "That is the heat (and the care) in a Generator with a Projector.",
         type_a="Generator",
         type_b="Projector",
         name_b="Sarah",

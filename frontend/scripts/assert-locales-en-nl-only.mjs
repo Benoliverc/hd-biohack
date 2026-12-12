@@ -20,19 +20,19 @@ const LOCKED_NL =
   "Deze taal dekt navigatie, Instellingen, login, labels, Today, en de Chart-, Soul- en Protocols-paginatekst. In het Nederlands zijn ook de Chart Deep Dive-essays, korte Chart-teksten en Soul-readings vertaald. HD-namen voor Type, Authority en Centers, en featurenamen zoals Today, Protocols, Chart, Soul, Move, Today\u2019s Move, How to read en Shelf, blijven in het Engels.";
 
 const RETIRED_FILES = {
-  "src/lib/i18n/messages/de.ts": "e0ee03af6bf8f82a8005a07e774fefc4a2fe0743489a7938d36cf21aec5e5f19",
-  "src/lib/i18n/messages/fr.ts": "4eaf777c22e4e10e6ecc1d47a7edae64d50fece03815f1852e2d3be6e21dadd7",
-  "src/lib/i18n/messages/es.ts": "58ce5103e6d5553ba8b03a807bdf59f128ac8847fb6863512b6da578d700a7b3",
-  "src/lib/i18n/messages/todaySoul.de.ts": "89569bea7884f3fdeef818a8331b2dd2d8ab0a1614901cfe1608bd0a7a6aa5fd",
-  "src/lib/i18n/messages/todaySoul.fr.ts": "1a8ed7d110c7453e707b700a05f98e3196c54bf60073802cd0219bffc4dd1ede",
-  "src/lib/i18n/messages/todaySoul.es.ts": "68a5139452c9de2e223276ff3e3ca13064ab21eef74479ab49518d52b8ba94cf",
-  "src/lib/essays/deepDiveType.de.json": "daf233ce063d70811b604fbf78c697b8f1e93fb78b1f0f901700a90de9174e91",
-  "src/lib/essays/deepDiveType.es.json": "7403e4daeed33204de5bd39bdbf0ab6d67061be6a410f9afee282ba8f14ba329",
-  "src/lib/essays/deepDiveType.fr.json": "a853f3b4a29dcbe483703c0014124d8e4ae0d219bb3fcca3b4fa5fa002362c30",
-  "src/lib/essays/hdCopy.es.ts": "895abfa6bb5270c546b8a96778e80eebb60c9215b8961a9a40eebfd3709451b6",
-  "src/lib/essays/hdChannelCopy.es.ts": "add6022657573a62ca58c49d0e7689accffc171a74e8f30b9d3267595740a65a",
-  "src/lib/essays/hdProfileCombos.es.ts": "d82120dccc295a2e42ee35e5a06e3926fd5d4574fd4e002c396dc5103b4e752f",
-  "src/lib/i18n/soulReadings/es.ts": "5dddbbbefa1a2c088c371364035b7fb85dedcc333093875687256e06766fc5be",
+  "src/lib/i18n/messages/de.ts": "ccc13ba7e87381b66580ba20dd26a84ba7d255c2dbf6d6483fc7c2c3b192703b",
+  "src/lib/i18n/messages/fr.ts": "ecd437456c90388fb61550c9c900d816012530b5fb664f8bd826ceed0a7f807d",
+  "src/lib/i18n/messages/es.ts": "5aa67622e8577f4e1425ca6a3aa847a474864bbd98b3d500fee8e23b69b96160",
+  "src/lib/i18n/messages/todaySoul.de.ts": "c2f8322e3b41edf717ffeef82f7f313dd02fc0736a8db73391ce078bc0b6f0e1",
+  "src/lib/i18n/messages/todaySoul.fr.ts": "ac343f7cdda05e63b3b93db079640d4ab93d8a54178854c51d360f57cd38cfdc",
+  "src/lib/i18n/messages/todaySoul.es.ts": "901e42b9a8325c6243c565c476e78c093d5770fdc7037bf30f3c100dfdcd6dff",
+  "src/lib/essays/deepDiveType.de.json": "f50079b187b81e3b63948e062368014c2ca00697a90cd56cf5f3c3fb547ff768",
+  "src/lib/essays/deepDiveType.es.json": "698a6db7d41f0e25820835bfba4e45581e35e5b901390aa878bfcdba3489d8a1",
+  "src/lib/essays/deepDiveType.fr.json": "42a981c27b7724b30e28038f112639af44ae6392915923f6050a8d0572d05ba3",
+  "src/lib/essays/hdCopy.es.ts": "6a3ef4a98a66e5a12349814c5a217675bd864281eb4ac7d63d09379d5fee1e9b",
+  "src/lib/essays/hdChannelCopy.es.ts": "fff1552a62bb74ba2c746a38b80a8fc7f8906530c7132a833a5aa27c85e83e8a",
+  "src/lib/essays/hdProfileCombos.es.ts": "ce6620e9b919611bfa4490f491defb5df907f11ad5faf9a620f83be57daddf01",
+  "src/lib/i18n/soulReadings/es.ts": "9ac2ff99099c35545f550efc18cf5f29c4e6dc076df49639dcf5539033580597",
   "src/lib/essays/strategySummaryOverlay.ts": "9e00df4d78a5c5db6ea972e8a312ada9da5a70c35cdd936c9a802317180ab7ca",
 };
 
@@ -174,6 +174,17 @@ const allowedBackend = new Set([
   "backend/app/biohack/data/supplement_actions.json",
   "backend/app/biohack/kit_variety.py",
   "backend/tests/test_protocols_redesign.py",
+  // Em dash and en dash removal in user-facing copy.
+  "backend/app/biohack/data/supplement_facts.json",
+  "backend/app/biohack/sky_rotation.py",
+  "backend/app/hd/partner_insights.py",
+  "backend/app/hd/partner_love_dynamics.py",
+  "backend/app/hd/partner_names.py",
+  "backend/app/hd/soul_sync.py",
+  "backend/app/main.py",
+  "backend/tests/test_new_users_pro_admin_switch.py",
+  "backend/tests/test_partner_names.py",
+  "backend/tests/test_sky_rotation.py",
 ]);
 const backendPaths = execSync(`git diff --name-only ${base} -- backend`, {
   cwd: repo,

@@ -14,9 +14,9 @@ import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const GROWTH = [0x3a, 0x56, 0x42];
 const LINEN = [0xf7, 0xf6, 0xf2];
-const TITLE = "Baseline — chart, today’s sky, grounded protocols";
+const TITLE = "Baseline: chart, today’s sky, grounded protocols";
 const DESCRIPTION =
-  "Your natal chart, today’s sky, Protocols that use what you already own, and Soul — informational, not medical advice.";
+  "Your natal chart, today’s sky, Protocols that use what you already own, and Soul: informational, not medical advice.";
 const WORDMARK_CLASS =
   'className="inline-flex min-h-11 min-w-0 shrink items-center truncate text-base font-semibold tracking-tight text-growth-ink sm:text-lg"';
 

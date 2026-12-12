@@ -616,7 +616,7 @@ export function BodyGraph({
             {activePaths.map((p) => (
               <li key={`list-${p.key}`}>
                 <span className="font-medium text-fg">
-                  {p.gates[0]}–{p.gates[1]}
+                  {p.gates[0]}-{p.gates[1]}
                 </span>
                 {p.name ? <span> · {p.name}</span> : null}
                 {hasSplit ? (

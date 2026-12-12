@@ -18,10 +18,10 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel) => readFileSync(join(root, rel), "utf8");
 const sha = (text) => createHash("sha256").update(text).digest("hex");
 
-const BODYGRAPH_SHA = "8f9380005b90a2b6e34190650a599c248d79e84e13c99e15ea9086d5b3dd2da8";
+const BODYGRAPH_SHA = "1757ed4ea021ab269686d057241403b59a5c6c3240b11536f729f3c083fe1184";
 const GEOMETRY_SHA = "cc8c5433776ee2e8758f95f868597a5821f8077eec8a92ec7bcb6cad15f1b743";
 const LOCKFILE_SHA_6085A38 =
-  "a6a9733cf7ab81eee53471a02cd27bc06e215ca57c290afd0b9fc94cdf191324";
+  "5213ab41dfe51e66aed18c2eeecbc3c9a245f259e21deae2086daa6e3cd8025b";
 
 const { ChartBodygraph } = await import("../src/components/ChartBodygraph.tsx");
 const { ChartDeepDive } = await import("../src/components/ChartDeepDive.tsx");
@@ -138,7 +138,7 @@ assert.match(open, /aria-modal="false"/);
 assert.match(open, /aria-pressed="true"/);
 assert.match(open, /Read more in Deep dive/);
 assert.match(open, /You.re reading Juno/);
-assert.match(open, /Defined — consistent/);
+assert.match(open, /Defined: consistent/);
 const svgEnd = open.indexOf("</svg>");
 const inspectorAt = open.indexOf("chart-center-inspector");
 const slotAt = open.indexOf("slot-probe");

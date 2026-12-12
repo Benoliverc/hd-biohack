@@ -72,7 +72,7 @@ assert.equal(
   `Admin console must not label clocks as UTC:\n${utcHits.join("\n")}`,
 );
 assert.ok(admin.includes("Last 14 days (HKT)"), "14-day table caption is HKT");
-assert.ok(admin.includes("Page visits — last 14 days (HKT)"), "Page-visits caption is HKT");
+assert.ok(admin.includes("Page visits: last 14 days (HKT)"), "Page-visits caption is HKT");
 assert.ok(admin.includes("Day (HKT)"), "Logbook day filter is HKT");
 assert.ok(admin.includes("HKT days"), "Usage subhead is HKT");
 assert.ok(admin.includes("Windows are HKT calendar days"), "Insights subhead is HKT");

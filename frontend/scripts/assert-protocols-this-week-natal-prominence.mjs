@@ -148,7 +148,7 @@ assert.equal(
 );
 assert.equal(
   valueFor(en, "page.protocols.completedEmpty"),
-  "Nothing checked yet — tick Today\u2019s Move or baseline kit items as you go.",
+  "Nothing checked yet: tick Today\u2019s Move or baseline kit items as you go.",
 );
 assert.equal(
   valueFor(en, "page.protocols.natalBaselineFallback"),

@@ -97,7 +97,7 @@ assert.ok(
 );
 assert.ok(
   !overview.includes(
-    "How your designs meet in love — not a score, not a verdict.",
+    "How your designs meet in love, not a score, not a verdict.",
   ),
   "open-chapter not-a-score disclaimer is gone",
 );

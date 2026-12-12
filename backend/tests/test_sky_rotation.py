@@ -66,8 +66,8 @@ def _kit(item: str) -> dict:
 
 
 def test_fingerprint_stable():
-    a = _behavior("Quiet start — protein + no messages first")
-    b = _behavior("Moon-gate pause — 3 breaths before the next yes")
+    a = _behavior("Quiet start: protein + no messages first")
+    b = _behavior("Moon-gate pause: 3 breaths before the next yes")
     c = _kit("Zinc")
     fp = lead_fingerprint(a, b, c)
     assert "quiet start" in fp
@@ -78,14 +78,14 @@ def test_fingerprint_stable():
 
 
 def test_force_rotation_when_fingerprint_matches():
-    morning = _behavior("Quiet start — protein + no messages first")
+    morning = _behavior("Quiet start: protein + no messages first")
     midday = _behavior("Single-task the main move")
     evening = _behavior("Early wind-down · no late research tabs")
     fp = lead_fingerprint(morning, midday, evening)
     signal = {
         "key": "moon_gate:50",
         "headline": "Moon enters Gate 50",
-        "body": "New Moon gate — notice before optimizing.",
+        "body": "New Moon gate: notice before optimizing.",
         "source": "moon_gate",
     }
     _m2, d2, _e2, meta = apply_sky_rotation(
@@ -105,7 +105,7 @@ def test_force_rotation_when_fingerprint_matches():
 
 
 def test_no_force_when_fingerprint_differs():
-    morning = _behavior("Quiet start — protein + no messages first")
+    morning = _behavior("Quiet start: protein + no messages first")
     midday = _behavior("Single-task the main move")
     evening = _behavior("Early wind-down · no late research tabs")
     signal = {
@@ -164,7 +164,7 @@ def test_all_kit_still_forces_midday_behavior():
     signal = {
         "key": "continuity:3",
         "headline": "Same conditioning, day 3",
-        "body": "Continuity — change the angle.",
+        "body": "Continuity: change the angle.",
         "source": "continuity",
     }
     m2, d2, e2, meta = apply_sky_rotation(

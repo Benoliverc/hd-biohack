@@ -43,7 +43,7 @@ if (!/href="\/profile"/.test(transits)) {
 
 // Must not call transitsToday without a Me chart id
 if (/transitsToday\(youChart\?\.id/.test(transits)) {
-  fail("must not call transitsToday(youChart?.id) — only call with youChart.id after Me natal gate");
+  fail("must not call transitsToday(youChart?.id): only call with youChart.id after Me natal gate");
 }
 if (!/transitsToday\(youChart\.id/.test(transits)) {
   fail("with Me natal, must call transitsToday(youChart.id)");

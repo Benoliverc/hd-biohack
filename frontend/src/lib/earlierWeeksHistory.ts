@@ -215,5 +215,5 @@ export function historyWeekHeading(weekKeys: string[]): string {
       return day;
     }
   };
-  return `${fmt(start)}–${fmt(end)}`;
+  return `${fmt(start)}-${fmt(end)}`;
 }

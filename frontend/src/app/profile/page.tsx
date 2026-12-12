@@ -1552,7 +1552,7 @@ function ProfilePage() {
                           const name = youChipLabel(youRow, t("chart.people.youLabel"));
                           const meta =
                             youRow.type || youRow.profile
-                              ? ` · ${youRow.type || "—"} · ${youRow.profile || "—"}`
+                              ? ` · ${youRow.type || "n/a"} · ${youRow.profile || "n/a"}`
                               : "";
                           // Badge already says YOU — if label is You, don't repeat it.
                           return name === t("chart.people.youLabel") ? meta : ` · ${name}${meta}`;
@@ -1560,7 +1560,7 @@ function ProfilePage() {
                       </span>
                       <span className="mt-0.5 block type-caption leading-snug text-fg-secondary">
                         {[youRow.birth_city, youRow.birth_date].filter(Boolean).join(" · ") ||
-                          "—"}
+                          "n/a"}
                       </span>
                     </button>
                     <button
@@ -1607,12 +1607,12 @@ function ProfilePage() {
                             <span className="font-medium">{name}</span>
                             <span className="text-fg-muted">
                               {" "}
-                              · {row.type || "—"} · {row.profile || "—"}
+                              · {row.type || "n/a"} · {row.profile || "n/a"}
                               {row.role === "partner" ? ` ${t("chart.people.partnerSuffix")}` : ""}
                             </span>
                             <span className="mt-0.5 block type-caption leading-snug text-fg-secondary">
                               {[row.birth_city, row.birth_date].filter(Boolean).join(" · ") ||
-                                "—"}
+                                "n/a"}
                             </span>
                           </button>
                           <button
@@ -1658,7 +1658,7 @@ function ProfilePage() {
                             </span>
                             <span className="mt-0.5 block type-caption leading-snug">
                               {[row.birth_city, row.birth_date].filter(Boolean).join(" · ") ||
-                                "—"}
+                                "n/a"}
                             </span>
                           </button>
                           <button
@@ -2163,7 +2163,7 @@ function ProfilePage() {
                     <span className="font-medium">{name}</span>
                     <span className="text-fg-muted">
                       {" "}
-                      · {row.type || "—"} · {row.profile || "—"}
+                      · {row.type || "n/a"} · {row.profile || "n/a"}
                       {row.role === "partner" ? ` ${t("chart.people.partnerSuffix")}` : ""}
                     </span>
                   </li>
@@ -2496,7 +2496,7 @@ function ProfilePage() {
                     {watch.map((w) => (
                       <li key={w.center} className="type-body text-fg-secondary">
                         <span className="font-medium text-fg">{displayCenter(w.center)}</span>
-                        {" — "}
+                        {": "}
                         {(snapshotPersonName && snapshotCenterOtherTip(w.center, locale, snapshotPersonName)) || w.tip}
                       </li>
                     ))}

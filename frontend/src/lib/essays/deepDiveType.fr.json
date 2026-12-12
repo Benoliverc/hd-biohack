@@ -3,7 +3,7 @@
     "Generator": [
       {
         "heading": "Sens vécu",
-        "body": "Tu es Generator : ton énergie de travail s’éveille quand quelque chose dans la vie mérite une réponse. Tu es là pour construire, créer et soutenir ce qui t’anime vraiment — pas pour inventer mentalement un chemin et l’imposer au monde. Type décrit cette énergie et ce rôle. Ce n’est ni un verdict sur ta personnalité, ni ta Strategy ou ton Authority : ces deux lignes Core expliquent comment décider et avancer."
+        "body": "Tu es Generator : ton énergie de travail s’éveille quand quelque chose dans la vie mérite une réponse. Tu es là pour construire, créer et soutenir ce qui t’anime vraiment, pas pour inventer mentalement un chemin et l’imposer au monde. Type décrit cette énergie et ce rôle. Ce n’est ni un verdict sur ta personnalité, ni ta Strategy ou ton Authority : ces deux lignes Core expliquent comment décider et avancer."
       },
       {
         "heading": "Énergie et rôle",
@@ -51,7 +51,7 @@
       },
       {
         "heading": "Pièges",
-        "body": "La colère monte souvent quand les autres essaient de contrôler ton rythme ou quand tu disparais dans l’action en laissant chacun deviner. Invoquer Type pour ne pas informer, ignorer Authority ou rester constamment « en marche » épuise. Tu n’as pas à justifier chaque élan devant tout le monde — mais les personnes réellement touchées par ton mouvement n’ont pas non plus à en être surprises."
+        "body": "La colère monte souvent quand les autres essaient de contrôler ton rythme ou quand tu disparais dans l’action en laissant chacun deviner. Invoquer Type pour ne pas informer, ignorer Authority ou rester constamment « en marche » épuise. Tu n’as pas à justifier chaque élan devant tout le monde, mais les personnes réellement touchées par ton mouvement n’ont pas non plus à en être surprises."
       }
     ],
     "Projector": [
@@ -83,7 +83,7 @@
       },
       {
         "heading": "Approche pratique",
-        "body": "Donne du temps aux grandes décisions — souvent environ un mois lunaire à travers différents jours, personnes et lieux — et laisse ton Authority, lunaire pour ce Type, faire ce travail. Observe l’effet d’une pièce, d’une équipe ou d’un foyer après y avoir passé du temps, pas seulement la première heure. Les lieux et les personnes qui semblent sains comptent. Tu n’as pas à accélérer une réponse finale pour suivre le rythme d’autrui."
+        "body": "Donne du temps aux grandes décisions (souvent environ un mois lunaire à travers différents jours, personnes et lieux), et laisse ton Authority, lunaire pour ce Type, faire ce travail. Observe l’effet d’une pièce, d’une équipe ou d’un foyer après y avoir passé du temps, pas seulement la première heure. Les lieux et les personnes qui semblent sains comptent. Tu n’as pas à accélérer une réponse finale pour suivre le rythme d’autrui."
       },
       {
         "heading": "Pièges",
@@ -95,7 +95,7 @@
     "Generator": [
       {
         "heading": "Sens vécu",
-        "body": "{name} est Generator : son énergie de travail s’éveille quand quelque chose dans la vie mérite une réponse. Cette personne est là pour construire, créer et soutenir ce qui l’anime vraiment — pas pour inventer mentalement un chemin et l’imposer au monde. Type décrit cette énergie et ce rôle. Ce n’est ni un verdict sur sa personnalité, ni sa Strategy ou son Authority : ces deux lignes Core expliquent comment décider et avancer."
+        "body": "{name} est Generator : son énergie de travail s’éveille quand quelque chose dans la vie mérite une réponse. Cette personne est là pour construire, créer et soutenir ce qui l’anime vraiment, pas pour inventer mentalement un chemin et l’imposer au monde. Type décrit cette énergie et ce rôle. Ce n’est ni un verdict sur sa personnalité, ni sa Strategy ou son Authority : ces deux lignes Core expliquent comment décider et avancer."
       },
       {
         "heading": "Énergie et rôle",
@@ -143,7 +143,7 @@
       },
       {
         "heading": "Pièges",
-        "body": "La colère monte souvent quand les autres essaient de contrôler son rythme ou quand {name} disparaît dans l’action en laissant chacun deviner. Invoquer Type pour ne pas informer, ignorer Authority ou rester constamment « en marche » épuise. {name} n’a pas à justifier chaque élan devant tout le monde — mais les personnes réellement touchées par son mouvement n’ont pas non plus à en être surprises."
+        "body": "La colère monte souvent quand les autres essaient de contrôler son rythme ou quand {name} disparaît dans l’action en laissant chacun deviner. Invoquer Type pour ne pas informer, ignorer Authority ou rester constamment « en marche » épuise. {name} n’a pas à justifier chaque élan devant tout le monde, mais les personnes réellement touchées par son mouvement n’ont pas non plus à en être surprises."
       }
     ],
     "Projector": [
@@ -175,7 +175,7 @@
       },
       {
         "heading": "Approche pratique",
-        "body": "Il importe de donner du temps aux grandes décisions — souvent environ un mois lunaire à travers différents jours, personnes et lieux — et son Authority, lunaire pour ce Type, fait ce travail. Le repère est d’observer l’effet d’une pièce, d’une équipe ou d’un foyer après y avoir passé du temps, pas seulement la première heure. Les lieux et les personnes qui semblent sains comptent. {name} n’a pas à accélérer une réponse finale pour suivre le rythme d’autrui."
+        "body": "Il importe de donner du temps aux grandes décisions (souvent environ un mois lunaire à travers différents jours, personnes et lieux), et son Authority, lunaire pour ce Type, fait ce travail. Le repère est d’observer l’effet d’une pièce, d’une équipe ou d’un foyer après y avoir passé du temps, pas seulement la première heure. Les lieux et les personnes qui semblent sains comptent. {name} n’a pas à accélérer une réponse finale pour suivre le rythme d’autrui."
       },
       {
         "heading": "Pièges",

@@ -442,14 +442,14 @@ def pick_kit_fact(
         "supplement": str(pick.get("supplement") or ""),
         "body": body,
         "source_id": str(pick.get("id") or ""),
-        "foot": str(_load_facts().get("fact_foot") or "Informational — not medical advice"),
+        "foot": str(_load_facts().get("fact_foot") or "Informational, not medical advice"),
     }
 
 
 def empty_kit_fact_cta() -> str:
     return str(
         _load_facts().get("empty_kit_cta")
-        or "Add what you own — Move can prefer your shelf"
+        or "Add what you own. Move can prefer your shelf"
     )
 
 

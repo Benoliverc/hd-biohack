@@ -175,7 +175,7 @@ export function MobileBridge() {
         <div className="flex min-w-0 items-center gap-2.5">
           <WifiOff className="h-4 w-4 shrink-0 text-energy-ink" aria-hidden />
           <p className="min-w-0 leading-snug text-fg">
-            You&apos;re offline. Saved protocol ticks stay on this device — reconnect to sync.
+            You&apos;re offline. Saved protocol ticks stay on this device. Reconnect to sync.
           </p>
         </div>
         <button

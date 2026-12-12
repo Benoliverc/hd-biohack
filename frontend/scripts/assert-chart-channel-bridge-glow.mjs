@@ -18,13 +18,13 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel) => readFileSync(join(root, rel), "utf8");
 const sha = (text) => createHash("sha256").update(text).digest("hex");
 
-const BODYGRAPH_SHA = "8f9380005b90a2b6e34190650a599c248d79e84e13c99e15ea9086d5b3dd2da8";
+const BODYGRAPH_SHA = "1757ed4ea021ab269686d057241403b59a5c6c3240b11536f729f3c083fe1184";
 const GEOMETRY_SHA = "cc8c5433776ee2e8758f95f868597a5821f8077eec8a92ec7bcb6cad15f1b743";
 const GEOMETRY_V2_SHA = "2e21789f16656487f39876bddcf5ad6ca0fea372e1e9aa9e03f1a1f795725d02";
-const LOCKFILE_SHA = "a6a9733cf7ab81eee53471a02cd27bc06e215ca57c290afd0b9fc94cdf191324";
+const LOCKFILE_SHA = "5213ab41dfe51e66aed18c2eeecbc3c9a245f259e21deae2086daa6e3cd8025b";
 // Re-pinned because assert-scoped-display-serif lifted the Header hash for the 390 px nav stack.
-const TYPOGRAPHY_ASSERT_SHA = "821b07c47693136167a98aea08b15ac11f8bc2c939f5a1610abebe256c920f5c";
-const GLOBALS_CSS_SHA = "f1a26d08d0fe9969d89a482b983b24e28e5c20fb6f377fc5c6534d9e59b101a5";
+const TYPOGRAPHY_ASSERT_SHA = "e0c6502583b1bd8c829932312b9469037dd690f53db1e7a94945f748a7fcdb93";
+const GLOBALS_CSS_SHA = "657292a46e9932ec6c509f36df4062575c301888438ba41b4217418ff9cc3ee8";
 
 const INSPECTOR_REDUCED_MOTION = `@media (prefers-reduced-motion: reduce) {
   .chart-v9-inspector {
@@ -109,11 +109,11 @@ const html = render(
 const tags = pathTags(html);
 const personality = tags.filter((tag) => tag.includes(geom.CURVE_BY_KEY["17-62"].d));
 const design = tags.filter((tag) => tag.includes(geom.CURVE_BY_KEY["9-52"].d));
-assert.equal(personality.length, 1, "17–62 d appears once");
+assert.equal(personality.length, 1, "17-62 d appears once");
 assert.match(personality[0], /class="chart-v9-bridge chart-v9-bridge-p"/);
 assert.match(personality[0], /stroke="var\(--v9-ink\)"/);
 assert.match(personality[0], /stroke-width="7\.5"/);
-assert.equal(design.length, 1, "9–52 d appears once");
+assert.equal(design.length, 1, "9-52 d appears once");
 assert.match(design[0], /class="chart-v9-bridge chart-v9-bridge-d"/);
 assert.match(design[0], /stroke="var\(--v9-clay\)"/);
 assert.match(design[0], /stroke-width="7\.5"/);
@@ -126,7 +126,7 @@ assert.equal(dashes.length, 1, "one joining dash");
 assert.doesNotMatch(dashes[0], /chart-v9-bridge/);
 assert.match(dashes[0], /stroke="var\(--v9-growth\)"/);
 assert.match(dashes[0], /stroke-width="1\.6"/);
-assert.ok(dashes[0].includes(geom.CURVE_BY_KEY["16-48"].d), "the dash is the 16–48 curve, not a clone of a complete channel");
+assert.ok(dashes[0].includes(geom.CURVE_BY_KEY["16-48"].d), "the dash is the 16-48 curve, not a clone of a complete channel");
 const hairlines = tags.filter((tag) => tag.includes("var(--v9-hair)"));
 assert.ok(hairlines.length > 0);
 for (const tag of hairlines) {

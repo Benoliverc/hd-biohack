@@ -227,7 +227,7 @@ const NEW_KEYS = [
 const EN_LOCKED = {
   "page.today.skyDetails": "Sky details",
   "page.today.sunEarthLead":
-    "The week's broader theme, and the ground under it. It moves slowly — a chapter, not an hourly report.",
+    "The week's broader theme, and the ground under it. It moves slowly: a chapter, not an hourly report.",
   "page.today.bridgesLead":
     "Temporary bridges the sky is completing for a window, not the always-on channels in your chart. They can feel vivid. They are not a change of Type.",
   "page.today.newlyDefinedLead":

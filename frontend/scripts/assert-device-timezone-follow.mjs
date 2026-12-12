@@ -234,7 +234,7 @@ assert.ok(biohack.includes("user?.preferred_timezone"), "Protocols can refetch a
 // --- i18n: picker copy retired; new line locked in all locales ---
 const apos = "\u2019";
 const locked = {
-  "settings.timezoneHelp": `Used for Protocols days, Show-up, and when Today${apos}s Move resets \u2014 07:00 in your device timezone.`,
+  "settings.timezoneHelp": `Used for Protocols days, Show-up, and when Today${apos}s Move resets: 07:00 in your device timezone.`,
   "settings.deviceTimezone": "Using your device timezone: {tz}.",
 };
 const retired = [

@@ -143,7 +143,7 @@ assert.doesNotMatch(listBlock, /displayCenter/, "centers are not in the bridged 
 assert.doesNotMatch(
   listBlock,
   /\(c\.gates[\s\S]{0,80}—[\s\S]{0,80}c\.name/,
-  "old 10–20 — Name (centers) title pattern is gone"
+  "old 10-20: Name (centers) title pattern is gone"
 );
 
 // --- Locked English lead + empty state unchanged ---
@@ -196,7 +196,7 @@ assert.equal(
 );
 assert.equal(
   bridgeMeaningText(hanging, t),
-  "A borrowed pull to be yourself out loud, in the moment — presence, not a new personality."
+  "A borrowed pull to be yourself out loud, in the moment: presence, not a new personality."
 );
 assert.equal(
   bridgeOwnershipText(hanging, t),
@@ -278,42 +278,42 @@ assert.doesNotMatch(en + meanings.en + soul.en, /day 204 of 398/i, "no day 204 o
 
 // --- Locked meaning library ---
 const LOCKED_MEANINGS = {
-  "1-8": "A borrowed stretch of creative voice — offer what only you see; it is not a new identity as an artist.",
-  "2-14": "A borrowed sense of where your energy wants to go — follow it for this window, not as a new life path.",
-  "3-60": "A borrowed pressure to change an old pattern when the timing is right — restlessness, not a new temperament.",
-  "4-63": "A borrowed need to prove a pattern — doubt that wants a trustworthy answer, not a new mental baseline.",
-  "5-15": "A borrowed feel for your natural tempo — how the day wants to move, not a new pace for life.",
-  "6-59": "A borrowed closeness chemistry — let the body say yes or no; it is not a new relationship nature.",
-  "7-31": "A borrowed pull toward leadership that works when others choose you — influence for this window, not a new role.",
-  "9-52": "A borrowed capacity to sit still under pressure and finish — focus for the window, not a new work style.",
-  "10-20": "A borrowed pull to be yourself out loud, in the moment — presence, not a new personality.",
-  "10-34": "A borrowed conviction to follow your own behavior with real power — movement for this window, not a new personality of force.",
-  "10-57": "A borrowed body-knowing of how to survive as yourself — intuition that protects your shape for now, not a new instinctive type.",
-  "11-56": "A borrowed hunger to turn ideas into stories — tell what you found; it is not a new calling as a seeker.",
-  "12-22": "A borrowed mood for emotional expression — eloquence that waits for the right feeling, not a new social nature.",
-  "13-33": "A borrowed witness energy — leave, learn, and bring the story back; it is not a new life pattern of departure.",
-  "16-48": "A borrowed meeting of talent and depth — skillful expression for this window, not a new gift profile.",
-  "17-62": "A borrowed urge to organize what you see into usable detail — naming the pattern, not a new mental identity.",
-  "18-58": "A borrowed drive to correct and improve — joy through making things better, not a new critic identity.",
-  "19-49": "A borrowed sensitivity around needs, belonging, and fair deals — feel it for this window, not as a new value system.",
-  "20-34": "A borrowed busy power in the now — energy that can speak and act while it is alive, not a new type of force.",
-  "20-57": "A borrowed intuitive knowing that wants a voice in the moment — a quiet hit, not a new way of being.",
-  "21-45": "A borrowed will to steward resources and say how they move — material voice for this window, not a new money nature.",
-  "23-43": "A borrowed insight that needs the right timing and words — genius when it lands, noise when it is forced; not a new mind.",
-  "24-61": "A borrowed pressure to know the mystery — listen; it cannot be forced, and it is not a new mental baseline.",
+  "1-8": "A borrowed stretch of creative voice: offer what only you see; it is not a new identity as an artist.",
+  "2-14": "A borrowed sense of where your energy wants to go: follow it for this window, not as a new life path.",
+  "3-60": "A borrowed pressure to change an old pattern when the timing is right: restlessness, not a new temperament.",
+  "4-63": "A borrowed need to prove a pattern: doubt that wants a trustworthy answer, not a new mental baseline.",
+  "5-15": "A borrowed feel for your natural tempo: how the day wants to move, not a new pace for life.",
+  "6-59": "A borrowed closeness chemistry: let the body say yes or no; it is not a new relationship nature.",
+  "7-31": "A borrowed pull toward leadership that works when others choose you: influence for this window, not a new role.",
+  "9-52": "A borrowed capacity to sit still under pressure and finish: focus for the window, not a new work style.",
+  "10-20": "A borrowed pull to be yourself out loud, in the moment: presence, not a new personality.",
+  "10-34": "A borrowed conviction to follow your own behavior with real power: movement for this window, not a new personality of force.",
+  "10-57": "A borrowed body-knowing of how to survive as yourself: intuition that protects your shape for now, not a new instinctive type.",
+  "11-56": "A borrowed hunger to turn ideas into stories: tell what you found; it is not a new calling as a seeker.",
+  "12-22": "A borrowed mood for emotional expression: eloquence that waits for the right feeling, not a new social nature.",
+  "13-33": "A borrowed witness energy: leave, learn, and bring the story back; it is not a new life pattern of departure.",
+  "16-48": "A borrowed meeting of talent and depth: skillful expression for this window, not a new gift profile.",
+  "17-62": "A borrowed urge to organize what you see into usable detail: naming the pattern, not a new mental identity.",
+  "18-58": "A borrowed drive to correct and improve: joy through making things better, not a new critic identity.",
+  "19-49": "A borrowed sensitivity around needs, belonging, and fair deals: feel it for this window, not as a new value system.",
+  "20-34": "A borrowed busy power in the now: energy that can speak and act while it is alive, not a new type of force.",
+  "20-57": "A borrowed intuitive knowing that wants a voice in the moment: a quiet hit, not a new way of being.",
+  "21-45": "A borrowed will to steward resources and say how they move: material voice for this window, not a new money nature.",
+  "23-43": "A borrowed insight that needs the right timing and words: genius when it lands, noise when it is forced; not a new mind.",
+  "24-61": "A borrowed pressure to know the mystery: listen; it cannot be forced, and it is not a new mental baseline.",
   "25-51": "A borrowed jolt of courage to start something untried. Use it once; it is not a new willpower baseline.",
-  "26-44": "A borrowed instinct for what to offer and when to let go — salesmanship and memory for this window, not a new persona.",
-  "27-50": "A borrowed caretaker energy — nourish and protect what matters now, not a new identity as the one who holds everything.",
-  "28-38": "A borrowed search for meaning through challenge — know which fight is worth it; it is not a new life of struggle.",
-  "29-46": "A borrowed yes to the experience — commitment that lets the body find out by living it, not a new yes-to-everything nature.",
+  "26-44": "A borrowed instinct for what to offer and when to let go: salesmanship and memory for this window, not a new persona.",
+  "27-50": "A borrowed caretaker energy: nourish and protect what matters now, not a new identity as the one who holds everything.",
+  "28-38": "A borrowed search for meaning through challenge: know which fight is worth it; it is not a new life of struggle.",
+  "29-46": "A borrowed yes to the experience: commitment that lets the body find out by living it, not a new yes-to-everything nature.",
   "30-41": "A borrowed wave of feeling and appetite for a new story. Let the wave move; it is not a life verdict.",
   "32-54": "A borrowed drive to climb, tempered by a gut sense of what will last. Ambition for this window, not a new career identity.",
-  "34-57": "A borrowed vital, intuitive strength — power that knows when to act and when to hold, not a new type.",
-  "35-36": "A borrowed craving to live and tell the experience — a chapter, not a new restless identity.",
-  "37-40": "A borrowed feel for the tribe's bargain — loyalty and deals made plain for this window, not a new tribal nature.",
-  "39-55": "A borrowed mood as fuel — pressure that tests spirit; ride the wave, it is not a new emotional baseline.",
-  "42-53": "A borrowed sense of a cycle to begin, stay with, or finish — timing for this window, not a new life rhythm.",
-  "47-64": "A borrowed mental pressure to make sense of confusion — meaning after the fog, not a new mind.",
+  "34-57": "A borrowed vital, intuitive strength: power that knows when to act and when to hold, not a new type.",
+  "35-36": "A borrowed craving to live and tell the experience: a chapter, not a new restless identity.",
+  "37-40": "A borrowed feel for the tribe's bargain: loyalty and deals made plain for this window, not a new tribal nature.",
+  "39-55": "A borrowed mood as fuel: pressure that tests spirit; ride the wave, it is not a new emotional baseline.",
+  "42-53": "A borrowed sense of a cycle to begin, stay with, or finish: timing for this window, not a new life rhythm.",
+  "47-64": "A borrowed mental pressure to make sense of confusion: meaning after the fog, not a new mind.",
 };
 
 assert.equal(Object.keys(BRIDGE_MEANING_KEYS).length, 36, "36 meaning keys");

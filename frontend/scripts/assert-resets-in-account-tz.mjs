@@ -122,7 +122,7 @@ assert.ok(!settings.includes('settings-tz-save'), "Settings save timezone button
 
 const apos = "\u2019";
 const locked = {
-  "settings.timezoneHelp": `Used for Protocols days, Show-up, and when Today${apos}s Move resets \u2014 07:00 in your device timezone.`,
+  "settings.timezoneHelp": `Used for Protocols days, Show-up, and when Today${apos}s Move resets: 07:00 in your device timezone.`,
   "today.resetsSoon": "Resets soon",
   "today.resetsInOneMinute": "Resets in ~1 minute",
   "today.resetsInMinutes": "Resets in ~{n} minutes",

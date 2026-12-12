@@ -15,24 +15,24 @@ const sha = (text) => createHash("sha256").update(text).digest("hex");
 const DATA = {
   "OTHER": {
     "en": {
-      "page.chart.h1.other": "Chart — {name}’s energy map",
+      "page.chart.h1.other": "Chart: {name}’s energy map",
       "chart.literacy.howToReadTitle.other": "How to read {name}’s chart",
-      "chart.literacy.definedOpen.body.other": "Colored shapes are Defined — always-on for {name}. Pale shapes are Open — {name} picks up the room there and can tire if they stay plugged in too long.",
+      "chart.literacy.definedOpen.body.other": "Colored shapes are Defined: always-on for {name}. Pale shapes are Open. {name} picks up the room there and can tire if they stay plugged in too long.",
       "chart.literacy.channelsHanging.body.other": "A channel is a full wire: both ends of a path between two centers are lit, so that theme runs reliably in {name}. A hanging gate means {name} holds one end of a wire. Certain people (or certain days) can feel magnetic because they bring the other end.",
-      "chart.literacy.legend.body.other": "The legend under {name}’s Bodygraph splits how each activation shows up. Darker chips are Conscious — what the mind notices and can talk about (Personality). Warmer chips are Somatic — what the body knows before words (Design). A ringed or dual mark means Integrated: both stories light the same place. You don’t need to memorize jargon; just match the colors to the legend.",
-      "chart.literacy.typeStrategy.body.other": "These three are {name}’s operating loop. Type is the kind of energy engine {name} runs (how they move through a day). Strategy is the low-friction way life tends to invite {name} — following it usually means less push-and-resist. Authority is the body’s yes for {name}: the quiet signal that a choice is right for {name}, before the mind stacks pros and cons. Snapshot puts all three in one place.",
+      "chart.literacy.legend.body.other": "The legend under {name}’s Bodygraph splits how each activation shows up. Darker chips are Conscious: what the mind notices and can talk about (Personality). Warmer chips are Somatic: what the body knows before words (Design). A ringed or dual mark means Integrated: both stories light the same place. You don’t need to memorize jargon; just match the colors to the legend.",
+      "chart.literacy.typeStrategy.body.other": "These three are {name}’s operating loop. Type is the kind of energy engine {name} runs (how they move through a day). Strategy is the low-friction way life tends to invite {name}: following it usually means less push-and-resist. Authority is the body’s yes for {name}: the quiet signal that a choice is right for {name}, before the mind stacks pros and cons. Snapshot puts all three in one place.",
       "chart.literacy.centersWatch.body.other": "Open centers are where other people and places can pull {name}’s baseline off-center first. Snapshot lists the ones that matter most for {name} so the pull can be noticed early instead of fighting symptoms later. Treat them as early-warning dials, not flaws.",
       "chart.literacy.incarnationCross.body.other": "Incarnation Cross is the life theme of the Personality Sun, Personality Earth, Design Sun, and Design Earth of {name}. Snapshot shows the Cross name, the angle (Right Angle, Juxtaposition, or Left Angle), and those four gates. Open it there for the short reading. The longer reading is in Deep dive, under Core.",
       "chart.literacy.variables.body.other": "Digestion, Perspective, Motivation, and Environment are the four Variables. Digestion is how {name} takes the day in. Perspective is how {name} sees. Motivation is what moves {name}. Environment is the kind of place that suits {name}. Snapshot lists them under Incarnation Cross. If birth time is unknown, a Variable can be marked approximate.",
       "chart.literacy.deepDive.body.other": "When the summary isn’t enough, Deep dive opens the same map in finer grain: Core, Centers, Channels, and Planets. Core includes Incarnation Cross. For most Crosses, that reading is the quarter of the Cross, then the four gates. Same language as above, just the exact gates and lines under {name}’s Snapshot. Open it when you’re curious; skip it when you only need the headline."
     },
     "nl": {
-      "page.chart.h1.other": "Chart — de energiekaart van {name}",
+      "page.chart.h1.other": "Chart: de energiekaart van {name}",
       "chart.literacy.howToReadTitle.other": "How to read {name}’s Chart",
-      "chart.literacy.definedOpen.body.other": "Gekleurde vormen zijn Defined — bij {name} altijd aan. Bleke vormen zijn Open — daar neemt {name} de ruimte op en kan moe worden als deze persoon te lang in andermans veld blijft.",
+      "chart.literacy.definedOpen.body.other": "Gekleurde vormen zijn Defined: bij {name} altijd aan. Bleke vormen zijn Open: daar neemt {name} de ruimte op en kan moe worden als deze persoon te lang in andermans veld blijft.",
       "chart.literacy.channelsHanging.body.other": "Een kanaal is een volle draad: beide einden van een pad tussen twee centra branden, dus dat thema loopt betrouwbaar in {name}. Een hanging gate betekent dat {name} één eind van een draad vasthoudt. Bepaalde mensen (of bepaalde dagen) kunnen magnetisch aanvoelen omdat zij het andere eind meebrengen.",
-      "chart.literacy.legend.body.other": "De legenda onder de Bodygraph van {name} splitst hoe elke activatie verschijnt. Donkerder chips zijn Conscious — wat de geest opmerkt en kan benoemen (Personality). Warmere chips zijn Somatic — wat het lichaam weet vóór woorden (Design). Een omringd of dubbel merkteken betekent Integrated: beide verhalen verlichten dezelfde plek. Je hoeft geen jargon te stampen; match gewoon de kleuren met de legenda.",
-      "chart.literacy.typeStrategy.body.other": "Deze drie zijn de operationele lus van {name}. Type is het soort energiomotor dat {name} draait (hoe {name} door een dag beweegt). Strategy is de lage-wrijvingmanier waarop het leven {name} meestal uitnodigt — die volgen betekent meestal minder duwen en weerstand. Authority is het ja van het lichaam van {name}: het stille signaal dat een keuze klopt voor {name}, voordat de geest voor- en nadelen stapelt. Snapshot zet alle drie op één plek.",
+      "chart.literacy.legend.body.other": "De legenda onder de Bodygraph van {name} splitst hoe elke activatie verschijnt. Donkerder chips zijn Conscious: wat de geest opmerkt en kan benoemen (Personality). Warmere chips zijn Somatic: wat het lichaam weet vóór woorden (Design). Een omringd of dubbel merkteken betekent Integrated: beide verhalen verlichten dezelfde plek. Je hoeft geen jargon te stampen; match gewoon de kleuren met de legenda.",
+      "chart.literacy.typeStrategy.body.other": "Deze drie zijn de operationele lus van {name}. Type is het soort energiomotor dat {name} draait (hoe {name} door een dag beweegt). Strategy is de lage-wrijvingmanier waarop het leven {name} meestal uitnodigt: die volgen betekent meestal minder duwen en weerstand. Authority is het ja van het lichaam van {name}: het stille signaal dat een keuze klopt voor {name}, voordat de geest voor- en nadelen stapelt. Snapshot zet alle drie op één plek.",
       "chart.literacy.centersWatch.body.other": "Open centra zijn waar andere mensen en plekken de baseline van {name} het eerst uit het midden kunnen trekken. Snapshot somt de belangrijkste voor {name} op, zodat de trek vroeg zichtbaar is in plaats van later tegen symptomen te vechten. Behandel ze als vroegtijdige waarschuwingsmeters, niet als gebreken.",
       "chart.literacy.incarnationCross.body.other": "Incarnation Cross is het levensthema van de Personality Sun, Personality Earth, Design Sun en Design Earth van {name}. Snapshot toont de naam van de Cross, de angle (Right Angle, Juxtaposition of Left Angle) en die vier gates. Open het daar voor de korte uitleg. De langere uitleg staat in Deep dive, onder Core.",
       "chart.literacy.variables.body.other": "Digestion, Perspective, Motivation en Environment zijn de vier Variables. Digestion is hoe {name} de dag opneemt. Perspective is hoe {name} kijkt. Motivation is wat {name} beweegt. Environment is het soort plek dat bij {name} past. Snapshot somt ze op onder Incarnation Cross. Als de geboortetijd onbekend is, kan een Variable als approximate gemarkeerd zijn.",
@@ -43,7 +43,7 @@ const DATA = {
     "en": {
       "strategy": {
         "To Inform": "{name} is designed to start from an inner urge, not to wait for the world to ask first.",
-        "Wait a Lunar Cycle": "For major decisions, {name}’s strategy is to sample across a full lunar cycle — about twenty-eight days — instead of locking in on one charged day.",
+        "Wait a Lunar Cycle": "For major decisions, {name}’s strategy is to sample across a full lunar cycle (about twenty-eight days) instead of locking in on one charged day.",
         "To Respond (then inform)": "{name} still waits to respond before moving."
       },
       "authority": {
@@ -54,7 +54,7 @@ const DATA = {
     "nl": {
       "strategy": {
         "To Inform": "{name} is ontworpen om te beginnen vanuit een innerlijke aandrang, niet om te wachten tot de wereld het eerst vraagt.",
-        "Wait a Lunar Cycle": "Voor grote beslissingen is de strategy van {name} om een volle maancyclus te proeven — ongeveer achtentwintig dagen — in plaats van vast te zetten op één geladen dag.",
+        "Wait a Lunar Cycle": "Voor grote beslissingen is de strategy van {name} om een volle maancyclus te proeven (ongeveer achtentwintig dagen) in plaats van vast te zetten op één geladen dag.",
         "To Respond (then inform)": "{name} wacht nog steeds om te antwoorden voordat deze persoon beweegt."
       },
       "authority": {
@@ -65,12 +65,12 @@ const DATA = {
   },
   "SELF": {
     "en": {
-      "page.chart.h1": "Chart — your energy map",
+      "page.chart.h1": "Chart: your energy map",
       "chart.literacy.howToReadTitle": "How to read your chart",
-      "chart.literacy.definedOpen.body": "Colored shapes are Defined — always-on for you. Pale shapes are Open — you pick up the room there and can tire if you stay plugged in too long.",
+      "chart.literacy.definedOpen.body": "Colored shapes are Defined: always-on for you. Pale shapes are Open: you pick up the room there and can tire if you stay plugged in too long.",
       "chart.literacy.channelsHanging.body": "A channel is a full wire: both ends of a path between two centers are lit, so that theme runs reliably in you. A hanging gate means you hold one end of a wire. Certain people (or certain days) can feel magnetic because they bring the other end.",
-      "chart.literacy.legend.body": "The legend under your Bodygraph splits how each activation shows up. Darker chips are Conscious — what your mind notices and can talk about (Personality). Warmer chips are Somatic — what your body knows before words (Design). A ringed or dual mark means Integrated: both stories light the same place. You don’t need to memorize jargon; just match the colors to the legend.",
-      "chart.literacy.typeStrategy.body": "These three are your operating loop. Type is the kind of energy engine you run (how you move through a day). Strategy is the low-friction way life tends to invite you — following it usually means less push-and-resist. Authority is your body’s yes: the quiet signal that a choice is right for you, before the mind stacks pros and cons. Snapshot puts all three in one place.",
+      "chart.literacy.legend.body": "The legend under your Bodygraph splits how each activation shows up. Darker chips are Conscious: what your mind notices and can talk about (Personality). Warmer chips are Somatic: what your body knows before words (Design). A ringed or dual mark means Integrated: both stories light the same place. You don’t need to memorize jargon; just match the colors to the legend.",
+      "chart.literacy.typeStrategy.body": "These three are your operating loop. Type is the kind of energy engine you run (how you move through a day). Strategy is the low-friction way life tends to invite you: following it usually means less push-and-resist. Authority is your body’s yes: the quiet signal that a choice is right for you, before the mind stacks pros and cons. Snapshot puts all three in one place.",
       "chart.literacy.centersWatch.body": "Open centers are where other people and places can pull your baseline off-center first. Snapshot lists the ones that matter most for you so you can notice the pull early instead of fighting symptoms later. Treat them as early-warning dials, not flaws.",
       "chart.literacy.incarnationCross.body": "Incarnation Cross is the life theme of your Personality Sun, Personality Earth, Design Sun, and Design Earth. Snapshot shows the Cross name, the angle (Right Angle, Juxtaposition, or Left Angle), and those four gates. Open it there for the short reading. The longer reading is in Deep dive, under Core.",
       "chart.literacy.variables.body": "Digestion, Perspective, Motivation, and Environment are the four Variables. Digestion is how you take the day in. Perspective is how you see. Motivation is what moves you. Environment is the kind of place that suits you. Snapshot lists them under Incarnation Cross. If birth time is unknown, a Variable can be marked approximate.",
@@ -78,12 +78,12 @@ const DATA = {
       "chart.deepDive.otherPersonNote": "You’re reading {name}’s chart. Where these notes say “you”, they mean {name}."
     },
     "nl": {
-      "page.chart.h1": "Chart — jouw energiekaart",
+      "page.chart.h1": "Chart: jouw energiekaart",
       "chart.literacy.howToReadTitle": "How to read your Chart",
-      "chart.literacy.definedOpen.body": "Gekleurde vormen zijn Defined — bij jou altijd aan. Bleke vormen zijn Open — daar neem je de ruimte op en je kunt moe worden als je te lang in andermans veld blijft.",
+      "chart.literacy.definedOpen.body": "Gekleurde vormen zijn Defined: bij jou altijd aan. Bleke vormen zijn Open: daar neem je de ruimte op en je kunt moe worden als je te lang in andermans veld blijft.",
       "chart.literacy.channelsHanging.body": "Een kanaal is een volle draad: beide einden van een pad tussen twee centra branden, dus dat thema loopt betrouwbaar in jou. Een hanging gate betekent dat jij één eind van een draad vasthoudt. Bepaalde mensen (of bepaalde dagen) kunnen magnetisch aanvoelen omdat zij het andere eind meebrengen.",
-      "chart.literacy.legend.body": "De legenda onder je Bodygraph splitst hoe elke activatie verschijnt. Donkerder chips zijn Conscious — wat je geest opmerkt en kan benoemen (Personality). Warmere chips zijn Somatic — wat je lichaam weet vóór woorden (Design). Een omringd of dubbel merkteken betekent Integrated: beide verhalen verlichten dezelfde plek. Je hoeft geen jargon te stampen; match gewoon de kleuren met de legenda.",
-      "chart.literacy.typeStrategy.body": "Deze drie zijn je operationele lus. Type is het soort energiomotor dat je draait (hoe je door een dag beweegt). Strategy is de lage-wrijvingmanier waarop het leven je meestal uitnodigt — die volgen betekent meestal minder duwen en weerstand. Authority is het ja van je lichaam: het stille signaal dat een keuze klopt voor jou, voordat de geest voor- en nadelen stapelt. Snapshot zet alle drie op één plek.",
+      "chart.literacy.legend.body": "De legenda onder je Bodygraph splitst hoe elke activatie verschijnt. Donkerder chips zijn Conscious: wat je geest opmerkt en kan benoemen (Personality). Warmere chips zijn Somatic: wat je lichaam weet vóór woorden (Design). Een omringd of dubbel merkteken betekent Integrated: beide verhalen verlichten dezelfde plek. Je hoeft geen jargon te stampen; match gewoon de kleuren met de legenda.",
+      "chart.literacy.typeStrategy.body": "Deze drie zijn je operationele lus. Type is het soort energiomotor dat je draait (hoe je door een dag beweegt). Strategy is de lage-wrijvingmanier waarop het leven je meestal uitnodigt: die volgen betekent meestal minder duwen en weerstand. Authority is het ja van je lichaam: het stille signaal dat een keuze klopt voor jou, voordat de geest voor- en nadelen stapelt. Snapshot zet alle drie op één plek.",
       "chart.literacy.centersWatch.body": "Open centra zijn waar andere mensen en plekken je baseline het eerst uit het midden kunnen trekken. Snapshot somt de belangrijkste voor jou op, zodat je de trek vroeg merkt in plaats van later tegen symptomen te vechten. Behandel ze als vroegtijdige waarschuwingsmeters, niet als gebreken.",
       "chart.literacy.incarnationCross.body": "Incarnation Cross is het levensthema van je Personality Sun, Personality Earth, Design Sun en Design Earth. Snapshot toont de naam van de Cross, de angle (Right Angle, Juxtaposition of Left Angle) en die vier gates. Open het daar voor de korte uitleg. De langere uitleg staat in Deep dive, onder Core.",
       "chart.literacy.variables.body": "Digestion, Perspective, Motivation en Environment zijn de vier Variables. Digestion is hoe je de dag opneemt. Perspective is hoe je kijkt. Motivation is wat je beweegt. Environment is het soort plek dat bij je past. Snapshot somt ze op onder Incarnation Cross. Als de geboortetijd onbekend is, kan een Variable als approximate gemarkeerd zijn.",
@@ -234,12 +234,12 @@ assert.doesNotMatch(dd, /AUTHORITY_COPY\[authority\]/);
 
 assert.equal(
   sha(read("src/lib/hdCopy.ts")),
-  "b3b8a5ab7c90696cfb9e15e7368da5b8259693434362b3dfc353bde36af219bb",
+  "83bb3486188aa6fd2ccbfb320b241c49b95b62e05ef020d4d2690b528b14de71",
   "hdCopy re-pinned: Chart How to read only, essay bundle unchanged",
 );
 assert.equal(
   sha(read("src/lib/essays/hdCopy.nl.ts")),
-  "c0138885da6a987f3388e885fdf7e96b4526bcafcf0d62e5fff858e792b323fa",
+  "2d23271752e5cd7e897fe0361c8bbae57d4629bf5f08d298952e7dfc78f04332",
   "self NL hdCopy bundle untouched",
 );
 assert.ok(
@@ -256,17 +256,17 @@ const LABEL_OTHER = {
     "chart.v9.hangingHint.other": "{name} holds one end; the sky or another person completes it.",
     "chart.v9.joiningHint.other": "Would join {name}\u2019s split",
     "chart.people.pageLead.other":
-      "Calculate a chart, see the bodygraph, and save up to {max} people (you + others). Plain language — how {name}\u2019s battery and decisions work.",
+      "Calculate a chart, see the bodygraph, and save up to {max} people (you + others). Plain language: how {name}\u2019s battery and decisions work.",
     "chart.deepDive.activeChannels.other": "Always on in {name}\u2019s chart · {n} defined. Tap each to expand.",
     "chart.deepDive.hangingHelp.other":
       "{name} holds one end of a channel. That is not a full channel in {name}\u2019s chart. The sky or another person can complete it for a while. If the sky is completing one now, Today and Sky details will say so, including how long it has been on.",
     "chart.deepDive.definedOpenHelp.other":
-      "These are the centers that stay consistent in this chart — what they reliably power in {name}\u2019s energy, thinking, or behavior. Tap a center to read more.",
+      "These are the centers that stay consistent in this chart: what they reliably power in {name}\u2019s energy, thinking, or behavior. Tap a center to read more.",
     "chart.deepDive.noDefinedCenters.other":
       "This chart has no centers that stay consistent on their own. Energy and mood shift with the people and places around {name}, so this breakdown stays empty on purpose.",
     "chart.deepDive.definitionBlurb.other": "How {name}\u2019s defined centers connect into one or more circuits.",
     "chart.deepDive.strategyBlurb.other": "How {name} correctly engages opportunities so resistance drops.",
-    "chart.deepDive.authorityBlurb.other": "{name}\u2019s body\u2019s decision-making process — this comes before mental urgency.",
+    "chart.deepDive.authorityBlurb.other": "{name}\u2019s body\u2019s decision-making process: this comes before mental urgency.",
     "chart.deepDive.footer.other": "Human Design here is for understanding {name}, not medical advice.",
     "chart.timeUnknownDisclosure.other": "We\u2019ll use noon in {name}\u2019s birth city. How {name} decides may be a little less precise.",
     "chart.timeUnknownCaveat.other": "Birth time is unknown, so how {name} decides may be a little less precise.",
@@ -277,17 +277,17 @@ const LABEL_OTHER = {
     "chart.v9.hangingHint.other": "{name} houdt één uiteinde vast; de hemel of een ander persoon maakt het af.",
     "chart.v9.joiningHint.other": "Zou de splitsing van {name} verbinden",
     "chart.people.pageLead.other":
-      "Bereken een chart, bekijk de bodygraph, en sla tot {max} mensen op (jij + anderen). Heldere taal — hoe de batterij en beslissingen van {name} werken.",
+      "Bereken een chart, bekijk de bodygraph, en sla tot {max} mensen op (jij + anderen). Heldere taal: hoe de batterij en beslissingen van {name} werken.",
     "chart.deepDive.activeChannels.other": "Altijd aan in de chart van {name} · {n} gedefinieerd. Tik er een open.",
     "chart.deepDive.hangingHelp.other":
       "{name} houdt één uiteinde van een kanaal vast. Dat is geen vol kanaal in de chart van {name}. De hemel of een ander persoon kan het een tijdje compleet maken. Als de hemel er nu een compleet maakt, zeggen Today en Sky details dat, inclusief hoe lang het al aanstaat.",
     "chart.deepDive.definedOpenHelp.other":
-      "Dit zijn de centra die in deze chart consistent aanwezig zijn — wat ze betrouwbaar voeden in de energie, het denken of het gedrag van {name}. Tik op een centrum om meer te lezen.",
+      "Dit zijn de centra die in deze chart consistent aanwezig zijn: wat ze betrouwbaar voeden in de energie, het denken of het gedrag van {name}. Tik op een centrum om meer te lezen.",
     "chart.deepDive.noDefinedCenters.other":
       "Deze chart heeft geen centra die uit zichzelf consistent blijven. Energie en stemming schuiven mee met de mensen en plekken om {name} heen, daarom blijft dit overzicht expres leeg.",
     "chart.deepDive.definitionBlurb.other": "Hoe de gedefinieerde centra van {name} verbinden tot een of meer circuits.",
     "chart.deepDive.strategyBlurb.other": "Hoe {name} kansen op de juiste manier aangaat, zodat weerstand afneemt.",
-    "chart.deepDive.authorityBlurb.other": "Het besluitvormingsproces van het lichaam van {name} — dit gaat vóór mentale haast.",
+    "chart.deepDive.authorityBlurb.other": "Het besluitvormingsproces van het lichaam van {name}: dit gaat vóór mentale haast.",
     "chart.deepDive.footer.other": "Human Design is hier bedoeld om {name} beter te begrijpen, niet als medisch advies.",
     "chart.timeUnknownDisclosure.other": "We gebruiken 12:00 in de geboortestad van {name}. Hoe {name} besluit kan iets minder precies zijn.",
     "chart.timeUnknownCaveat.other": "De geboortetijd is onbekend, dus hoe {name} besluit kan iets minder precies zijn.",
@@ -297,13 +297,13 @@ const SELF_STILL = {
   en: {
     "chart.people.howYouDecide": "How you decide",
     "chart.people.pageLead":
-      "Calculate a chart, see the bodygraph, and save up to {max} people (you + others). Plain language — how your battery and decisions work.",
+      "Calculate a chart, see the bodygraph, and save up to {max} people (you + others). Plain language: how your battery and decisions work.",
     "chart.v9.yourGates": "Your gates",
     "chart.v9.hangingHint": "You hold one end; the sky or another person completes it.",
     "chart.v9.joiningHint": "Would join your split",
     "chart.deepDive.activeChannels": "Always on in your chart · {n} defined. Tap each to expand.",
     "chart.deepDive.definedOpenHelp":
-      "These are the centers that stay consistent in this chart — what they reliably power in your energy, thinking, or behavior. Tap a center to read more.",
+      "These are the centers that stay consistent in this chart: what they reliably power in your energy, thinking, or behavior. Tap a center to read more.",
     "chart.deepDive.noDefinedCenters":
       "This chart has no centers that stay consistent on their own. Energy and mood shift with the people and places around you, so this breakdown stays empty on purpose.",
     "chart.deepDive.footer": "Human Design here is for self-understanding, not medical advice.",
@@ -313,7 +313,7 @@ const SELF_STILL = {
   nl: {
     "chart.people.howYouDecide": "Hoe je besluit",
     "chart.people.pageLead":
-      "Bereken een chart, bekijk de bodygraph, en sla tot {max} mensen op (jij + anderen). Heldere taal — hoe je batterij en beslissingen werken.",
+      "Bereken een chart, bekijk de bodygraph, en sla tot {max} mensen op (jij + anderen). Heldere taal: hoe je batterij en beslissingen werken.",
     "chart.v9.yourGates": "Je gates",
     "chart.v9.hangingHint": "Je houdt één uiteinde vast; de hemel of een ander persoon maakt het af.",
     "chart.v9.joiningHint": "Zou je splitsing verbinden",
@@ -365,11 +365,11 @@ assert.doesNotMatch(dd, /OTHER_COPY|snapshotPersonName|\bCENTER_COPY\b/);
 const profileOpen = {
   en: {
     "1/3": "{name} researches first, then learns by trying things out. A bump in the road is information, not a verdict.",
-    "6/2": "{name} grows through chapters toward becoming a living example, with a natural gift that other people call out — and {name} still needs time alone.",
+    "6/2": "{name} grows through chapters toward becoming a living example, with a natural gift that other people call out, and {name} still needs time alone.",
   },
   nl: {
     "1/3": "{name} onderzoekt eerst, en leert daarna door dingen uit te proberen. Een hobbel op de weg is informatie, geen vonnis.",
-    "6/2": "{name} groeit via hoofdstukken richting een levend voorbeeld, met een natuurlijke gave die anderen aanwijzen — en {name} heeft nog steeds tijd alleen nodig.",
+    "6/2": "{name} groeit via hoofdstukken richting een levend voorbeeld, met een natuurlijke gave die anderen aanwijzen, en {name} heeft nog steeds tijd alleen nodig.",
   },
 };
 for (const locale of ["en", "nl"]) {

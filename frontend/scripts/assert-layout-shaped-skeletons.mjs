@@ -210,15 +210,15 @@ assert.doesNotMatch(
 // biohack/page.tsx re-pinned for protocols stack snappiness.
 // Protocols PR 1 re-pins biohack/page.tsx plus en/nl for the Shelf usual-time caption. ---
 const FROZEN = {
-  "src/lib/i18n/messages/en.ts": "2ac82ebad8f48cb8c68d3cd8f2586712faf5212885a41dd7c4da50d804374cc7",
-  "src/lib/i18n/messages/nl.ts": "832b00f43d21804c3c4a139a7d2a4fdd8920906f1f9f8df4a5e0428fa1bfedfb",
-  "src/lib/i18n/messages/todaySoul.en.ts": "29be88ce722b51da317f31d487b85eaae3444cbd1757bad17d3b1aeaa6424eb7",
-  "src/lib/i18n/messages/todaySoul.nl.ts": "3f8629b9612c331f6677999c046b99ce8fba92ced269f4ac62863a92dce66eab",
+  "src/lib/i18n/messages/en.ts": "d8358a11fda49dc5c63ebedd04c082959747c9a4ff81d43f47aaae5305b01d2c",
+  "src/lib/i18n/messages/nl.ts": "0e65951579e8d3d44aa0792d74e9537c04935ca79d08c0cba371d6f4dcec6347",
+  "src/lib/i18n/messages/todaySoul.en.ts": "61a8607f320a1e7997a7982f85bb9f777238c227814a948e95c1eee4b2b1e7d4",
+  "src/lib/i18n/messages/todaySoul.nl.ts": "8d201b7bb5ca850e9573261a20f867155931230357bc5768fbcde10e756f4bf2",
   "src/app/page.tsx": "450d61cdb9eed668db056262396d0e22a142ccb503bd35e455e8738a80ff1b58",
-  "src/app/biohack/page.tsx": "2373df383c969af437292822fd07377fe686a2571f3619530c3d14f05a25afed",
-  "src/app/globals.css": "f1a26d08d0fe9969d89a482b983b24e28e5c20fb6f377fc5c6534d9e59b101a5",
+  "src/app/biohack/page.tsx": "4297c5f78510a2818238574b721e92137a3b6abd6db83914e811307646bbf146",
+  "src/app/globals.css": "657292a46e9932ec6c509f36df4062575c301888438ba41b4217418ff9cc3ee8",
   "src/app/login/page.tsx": "854d24bc9e2161de26bbc7b667166c46034f3c9fd41e5b2adab2273ba16c0576",
-  "src/app/layout.tsx": "62913d0a4dded828b641d0fcf5d03bb0b269051cf5d5035ab0b2e045d5df9274",
+  "src/app/layout.tsx": "e41e2165dafe4412e7c4f24b6f7301c68db51465f54fb5f8855b10165c843c2b",
 };
 for (const [rel, digest] of Object.entries(FROZEN)) {
   assert.equal(sha(read(rel)), digest, `${rel} pin`);

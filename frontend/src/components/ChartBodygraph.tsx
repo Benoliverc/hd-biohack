@@ -401,7 +401,7 @@ export function ChartBodygraph({
     }
     if (onA && onB) {
       const own = ownerOf([a, b]);
-      const label = title ? `${a}–${b} ${title}` : `${a}–${b}`;
+      const label = title ? `${a}-${b} ${title}` : `${a}-${b}`;
       if (own === "both") {
         bridges.push(
           <path

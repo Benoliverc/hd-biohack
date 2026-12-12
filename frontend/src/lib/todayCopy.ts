@@ -48,10 +48,20 @@ function formatSunMoon(t: TFn, params?: Record<string, string | number>): string
   return parts.join(" / ");
 }
 
+/** Stored move text can still contain an em dash or en dash. */
+function scrubStoredDashes(text: string): string {
+  return String(text || "")
+    .replace(/(\d)\s*[—–]\s*(\d)/g, "$1-$2")
+    .replace(/\s*[—–]\s*/g, ", ")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
 export function localizeMove(indication: TodayIndicationPayload, t: TFn): string {
   const key = indication.main_action_key;
-  // Cached protocol text is not a catalog sentence — keep the API wording.
-  if (key === "today.move.steady.cached") return indication.main_action_text;
+  // Cached protocol text is not a catalog sentence. Keep the API wording, but
+  // do not show an em dash or en dash from an older stored line.
+  if (key === "today.move.steady.cached") return scrubStoredDashes(indication.main_action_text);
   return resolveKey(t, key, indication.main_action_params, indication.main_action_text);
 }
 

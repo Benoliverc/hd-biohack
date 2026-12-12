@@ -74,7 +74,7 @@ assert.match(hdCopy, /id: "protocols-shelf-intention"/);
 const shelfBody =
   "Shelf is what you own and what can feed today’s kit line. It is the one place on Protocols to add or manage that cupboard. It does not replace the Move.";
 const natalBody =
-  "Natal baseline is the starting protocol for this chart — just under Today’s Move, collapsed by default, with the overview on the closed row. This week is a single line at the bottom of Protocols that you can expand.";
+  "Natal baseline is the starting protocol for this chart: just under Today’s Move, collapsed by default, with the overview on the closed row. This week is a single line at the bottom of Protocols that you can expand.";
 assert.equal(valueFor(en, "protocols.literacy.shelfIntention.title"), "Shelf");
 assert.equal(valueFor(en, "protocols.literacy.shelfIntention.jump"), "Shelf");
 assert.equal(valueFor(en, "protocols.literacy.shelfIntention.body"), shelfBody);

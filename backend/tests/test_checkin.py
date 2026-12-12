@@ -873,7 +873,7 @@ def test_gate_cue_library_complete():
         assert "colour the day without forcing it" not in _cue_for_gate(gate, "Moon")
     fallback = _cue_for_gate(None, "Moon")
     assert "Moon" in fallback
-    print("PASS: GATE_CUE 1–64 preferred over center fallback")
+    print("PASS: GATE_CUE 1-64 preferred over center fallback")
 
 
 def test_daily_signal_additive_fields_moon_gate():
@@ -1101,19 +1101,19 @@ def test_type_fallback_move_headlines():
         "today.move.recover.Projector": "Rest and wait. Don't chase work, and don't offer advice unless someone asks.",
         "today.move.recover.Reflector": "Change rooms before you try to get a lot done today.",
         "today.move.recover.generic": "Go easy today. Fewer inputs, a slower pace, and real rest.",
-        "today.move.steady.Generator": "Answer what actually shows up — one clear focus, then stop.",
+        "today.move.steady.Generator": "Answer what actually shows up: one clear focus, then stop.",
         "today.move.steady.ManifestingGenerator": "Wait for a clear yes, tell the people it affects, then do one thing and stop.",
         "today.move.steady.Manifestor": "Tell the people it will affect, then start one clear thing.",
         "today.move.steady.Projector": "Wait until someone truly invites you in before you lean in.",
         "today.move.steady.Reflector": "Spend time in a place that feels right. Don't lock big decisions today.",
-        "today.move.steady.generic": "Keep the day simple — one clear focus, then stop.",
+        "today.move.steady.generic": "Keep the day simple: one clear focus, then stop.",
         "today.move.steady.skyCue": "Follow today's one cue. Give it one clear focus, then stop.",
-        "today.move.surplus.Generator": "Use the extra energy on one clear yes — not a longer list.",
+        "today.move.surplus.Generator": "Use the extra energy on one clear yes, not a longer list.",
         "today.move.surplus.ManifestingGenerator": "Put the extra energy into one clear yes, then tell the people it affects.",
         "today.move.surplus.Manifestor": "Use the extra energy to start one thing you've already mentioned, then leave margin.",
         "today.move.surplus.Projector": "Help only where you've been asked. Don't take on more just because you have energy.",
-        "today.move.surplus.Reflector": "Use a high-energy day to be in the right place — don't rush a big decision.",
-        "today.move.surplus.generic": "Use the extra energy on one deliberate thing — then rest.",
+        "today.move.surplus.Reflector": "Use a high-energy day to be in the right place: don't rush a big decision.",
+        "today.move.surplus.generic": "Use the extra energy on one deliberate thing, then rest.",
         "today.move.hyper": "Skip the extra coffee or stimulants. Put that energy into one deliberate thing.",
     }
     tables = {

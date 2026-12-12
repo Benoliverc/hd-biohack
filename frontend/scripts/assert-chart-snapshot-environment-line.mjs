@@ -27,7 +27,7 @@ const { ChartDisclosure } = await import("../src/components/ChartDisclosure.tsx"
 const words = (s) => s.trim().split(/\s+/).length;
 
 // --- Values: six Colors in order, Color 3 = Workshops (traditional 'Kitchens'), never Kitchens/Studios ---
-assert.deepEqual([...env.ENVIRONMENT_NAMES], NAMES, "Color 1–6 display names");
+assert.deepEqual([...env.ENVIRONMENT_NAMES], NAMES, "Color 1-6 display names");
 assert.deepEqual(Object.keys(env.SNAPSHOT_ENVIRONMENT_COPY), NAMES, "one short copy per Color");
 assert.equal(env.SNAPSHOT_COPY_MAX_WORDS, short.SNAPSHOT_COPY_MAX_WORDS, "reuses the clarity-pass budget");
 assert.equal(env.SNAPSHOT_COPY_MAX_CHARS, short.SNAPSHOT_COPY_MAX_CHARS);
@@ -64,19 +64,19 @@ assert.deepEqual(env.SNAPSHOT_ENVIRONMENT_APPROX_MARKER, { en: "approximate", de
 // Re-locked 2026-11-25 for the Snapshot panel fixes brief (sha db2c99ba…): Valleys you-voice rewrite only.
 assert.equal(
   sha(JSON.stringify([env.SNAPSHOT_ENVIRONMENT_COPY, env.SNAPSHOT_ENVIRONMENT_APPROX_CAVEAT, env.SNAPSHOT_ENVIRONMENT_APPROX_MARKER])),
-  "26ac33e2b672cf7c192fa8fd221db963ee2c4744585957286a3104eb56270a7a",
+  "e89374ef1dc7d5c59317600e9390dc1cb0b97ac5af7c25edf94fc23e5d323e03",
   "locked Environment copy unchanged",
 );
 // Other-person Environment map (Snapshot panel fixes): locked, six Colors × five locales.
 assert.equal(
   sha(JSON.stringify(env.SNAPSHOT_ENVIRONMENT_OTHER_COPY)),
-  "f7940aac236226554deca3eea164bdec9598298ba780d8051839ac0804b56e32",
+  "391a8cda7b450d296d867c1a14bc689983b9a9cdf00a5888497228749744266c",
   "locked other-person Environment copy unchanged",
 );
 // The clarity-pass locked maps are untouched (same digest as assert-chart-snapshot-clarity-pass).
 assert.equal(
   sha(JSON.stringify([short.SNAPSHOT_STRATEGY_COPY, short.SNAPSHOT_DEFINITION_COPY, short.SNAPSHOT_EMOTIONAL_RESPOND_CONNECTOR])),
-  "0f9cf0b7dfc94cab35e4d56ca081dcb15e18dafd4e30a3abbaa1247aab955143",
+  "264ae16e82005ab26945a9ef772efe4b5d43df52db6ee095bb5e1809a3025ae6",
 );
 
 // --- Catalog: one new key, English in every locale; the How you decide caveat is not reworded ---

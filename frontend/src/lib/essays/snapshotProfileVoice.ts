@@ -18,7 +18,7 @@ export const PROFILE_LEAD_SELF: Record<LeadLocale, Record<LineNo, string>> = {
     3: "You learn by trying, including when something does not work, and you update the plan from what actually happened.",
     4: "Doors open through people you already know. Your influence travels through friends and colleagues, not cold outreach.",
     5: "People often come to you for a practical fix. Be clear about which problems are actually yours to take on.",
-    6: "You grow in chapters: try, step back, then live what you have learned — and become an example over time.",
+    6: "You grow in chapters: try, step back, then live what you have learned, and become an example over time.",
   },
   nl: {
     1: "Je houdt van een stevige basis: je onderzoekt, studeert, en voelt je zeker voordat je de grond vertrouwt.",
@@ -26,7 +26,7 @@ export const PROFILE_LEAD_SELF: Record<LeadLocale, Record<LineNo, string>> = {
     3: "Je leert door te proberen, ook als iets niet lukt, en je past het plan aan op wat er echt gebeurde.",
     4: "Deuren gaan open via mensen die je al kent. Je invloed reist via vrienden en collega’s, niet via koud benaderen.",
     5: "Mensen komen vaak naar je toe voor een praktische oplossing. Wees helder over welke problemen echt van jou zijn om op te pakken.",
-    6: "Je groeit in hoofdstukken: proberen, een stap terug, en dan leven wat je hebt geleerd — en met de tijd een voorbeeld worden.",
+    6: "Je groeit in hoofdstukken: proberen, een stap terug, en dan leven wat je hebt geleerd, en met de tijd een voorbeeld worden.",
   },
 };
 
@@ -38,7 +38,7 @@ export const PROFILE_LEAD_OTHER: Record<LeadLocale, Record<LineNo, string>> = {
     3: "{name} learns by trying, including when something does not work, and updates the plan from what actually happened.",
     4: "Doors open for {name} through people they already know. Influence travels through friends and colleagues, not cold outreach.",
     5: "People often come to {name} for a practical fix. It helps to be clear about which problems are actually theirs to take on.",
-    6: "{name} grows in chapters: try, step back, then live what has been learned — and becomes an example over time.",
+    6: "{name} grows in chapters: try, step back, then live what has been learned, and becomes an example over time.",
   },
   nl: {
     1: "{name} houdt van een stevige basis: onderzoeken, studeren, en zich zeker voelen voordat de grond wordt vertrouwd.",
@@ -46,7 +46,7 @@ export const PROFILE_LEAD_OTHER: Record<LeadLocale, Record<LineNo, string>> = {
     3: "{name} leert door te proberen, ook als iets niet lukt, en past het plan aan op wat er echt gebeurde.",
     4: "Voor {name} gaan deuren open via mensen die {name} al kent. Invloed reist via vrienden en collega’s, niet via koud benaderen.",
     5: "Mensen komen vaak naar {name} voor een praktische oplossing. Het helpt om helder te zijn over welke problemen echt van {name} zijn om op te pakken.",
-    6: "{name} groeit in hoofdstukken: proberen, een stap terug, en dan leven wat is geleerd — en wordt met de tijd een voorbeeld.",
+    6: "{name} groeit in hoofdstukken: proberen, een stap terug, en dan leven wat is geleerd, en wordt met de tijd een voorbeeld.",
   },
 };
 

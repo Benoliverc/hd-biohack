@@ -45,12 +45,12 @@ assert.deepEqual([...variables.MOTIVATION_NAMES], backendNames.motivation);
 assert.deepEqual([...env.ENVIRONMENT_NAMES], ["Caves", "Markets", "Workshops", "Mountains", "Valleys", "Shores"]);
 assert.equal(
   sha(JSON.stringify([env.SNAPSHOT_ENVIRONMENT_COPY, env.SNAPSHOT_ENVIRONMENT_APPROX_CAVEAT, env.SNAPSHOT_ENVIRONMENT_APPROX_MARKER])),
-  "26ac33e2b672cf7c192fa8fd221db963ee2c4744585957286a3104eb56270a7a",
+  "e89374ef1dc7d5c59317600e9390dc1cb0b97ac5af7c25edf94fc23e5d323e03",
   "Environment copy stays IDENT",
 );
 assert.equal(
   sha(JSON.stringify(env.SNAPSHOT_ENVIRONMENT_OTHER_COPY)),
-  "f7940aac236226554deca3eea164bdec9598298ba780d8051839ac0804b56e32",
+  "391a8cda7b450d296d867c1a14bc689983b9a9cdf00a5888497228749744266c",
 );
 
 const words = (s) => s.trim().split(/\s+/).length;
@@ -771,7 +771,7 @@ assert.match(profile, /variableArrows=\{variableArrowsFromChart\(chart\)/);
 
 assert.equal(
   sha(read("src/components/ChartDeepDive.tsx")),
-  "edf73590cd56e5f2c37390c4fe9ba615da34ac3b7f1401725e8b23a8781cf658",
+  "5170e251aa0fd04679a82e36e26f8b170ba5979000bb1e20a4cd3c835195dc0a",
   "ChartDeepDive.tsx re-pinned",
 );
 assert.equal(

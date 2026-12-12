@@ -175,7 +175,7 @@ def _norm_official_type(raw: str | None) -> str | None:
 # These third-person lines are the partner column (nameless "They" or a first name).
 _HOW_THEY_LOVE: dict[str, str] = {
     "Generator": (
-        "{name} love by putting real energy where a yes lives — showing up and staying "
+        "{name} love by putting real energy where a yes lives: showing up and staying "
         "with what lights them. You feel that love when their yes and their no are equally honest."
     ),
     "Manifesting Generator": (
@@ -187,7 +187,7 @@ _HOW_THEY_LOVE: dict[str, str] = {
         "You feel that love when a new move lands as care instead of surprise."
     ),
     "Projector": (
-        "{name} love by seeing you clearly, and by pointing your energy at the right thing — when you have asked. "
+        "{name} love by seeing you clearly, and by pointing your energy at the right thing, when you have asked. "
         "You feel that love when they are invited to share what they see, not asked to keep up a pace that is not theirs."
     ),
     "Reflector": (

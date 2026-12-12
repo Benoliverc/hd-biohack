@@ -29,15 +29,15 @@ const render = (node, locale = "en") =>
 // ShareBaselineButton is re-pinned for the Chart eyebrow appearance. The pill path stays.
 const FROZEN = {
   "src/lib/bodygraphGeometry.ts": "cc8c5433776ee2e8758f95f868597a5821f8077eec8a92ec7bcb6cad15f1b743",
-  "src/components/share/ShareBaselineCard.tsx": "4f67fe000e9a0749e8b7197296d8426c399ea8cf98185e76526f0cbf8206ee55",
+  "src/components/share/ShareBaselineCard.tsx": "c1343243e0998a71905a82001036e8d53fb25a566e7ad1b7f61dcc7ea3adccf3",
   "src/components/share/ShareBaselineButton.tsx": "d6063a452df53449a8fcfabf80a84c51e933fbe9e610f619fa631db090ec31bb",
-  "src/components/AppShell.tsx": "7afd199dfefa8a0250585390505d61a40cc19012bcf6775ca96d263d4d1431cc",
+  "src/components/AppShell.tsx": "7572ee1d0cd5aa45142abc7bc1076d1699a60d19980d325556c4f680f0c4e89a",
 };
 for (const [rel, digest] of Object.entries(FROZEN))
   assert.equal(sha(read(rel)), digest, `${rel} stays byte-identical to f0d542d`);
 assert.equal(
   sha(read("src/components/Header.tsx")),
-  "cf1f89643c364a685c88bf75dd7d7fa8ed9a618af76b8df83b696b2ffd52bef9",
+  "3ada0995442db7341404dabff46ffc6699ddf6c1052ef8018137fbb8348d2266",
   "Header pin lifted for the shared account-row chip language",
 );
 // Other-person Chart How to read switches on personName. This is the only lifted pin.
@@ -59,7 +59,7 @@ const withoutSlot = bodyGraph
   .replace("      {!compact ? afterSvg : null}\n\n", "");
 assert.equal(
   sha(withoutSlot),
-  "f1f25d1e30c611454baf9aa5d10334fd5726225b9e223fe80ccc21aff4c7fae9",
+  "46fcd7df65a6dccb6da59209e81fbd46d4f1abdd4e6fa23483a4523d12b193d1",
   "BodyGraph differs from f0d542d only by the afterSvg slot",
 );
 

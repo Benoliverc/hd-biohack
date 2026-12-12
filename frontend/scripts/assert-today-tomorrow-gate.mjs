@@ -197,7 +197,7 @@ for (const [key, en, nl] of OLD_KEYS) {
 const todayInd = read("src/components/TodayIndication.tsx");
 assert.equal(
   sha(todayInd),
-  "9f10ac6e2f2e03c36e74c74291256883471b7626417083e0e51bd22e23bc81e8",
+  "c4f277a59a49bdf8569552b5b3b5344fcebb457d218d6f9c41659d6bdc4b21f3",
   "TodayIndication.tsx pin lifted: fact aside !mt-4 !mb-4",
 );
 assert.match(todayInd, /localizeTomorrow\(indication, t\)/);

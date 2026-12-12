@@ -62,17 +62,17 @@ const LOCKED_EN = {
   "login.pillar.soul.body": `How you connect with someone whose chart you${AP}ve saved, in one short reading.`,
   "home.blurb.pro":
     "One clear Move for today's sky, plus a short stack you can check off. Start on Today, or jump straight to your tools below.",
-  "home.blurb.free": `Today stays open. Protocols and Soul unlock with Pro — the checkable stack plus your shelf, and Soul between people whose charts you${AP}ve saved.`,
-  "gate.kitAware": `Today${AP}s Move uses your shelf — it prefers what you already own`,
+  "home.blurb.free": `Today stays open. Protocols and Soul unlock with Pro: the checkable stack plus your shelf, and Soul between people whose charts you${AP}ve saved.`,
+  "gate.kitAware": `Today${AP}s Move uses your shelf: it prefers what you already own`,
   "page.soul.subtitle": `How you connect with someone whose chart you${AP}ve saved. · Pro`,
-  "gate.comingSoon": "Coming soon — not a live checkout. Chart and Today stay free.",
+  "gate.comingSoon": "Coming soon, not a live checkout. Chart and Today stay free.",
   "page.today.skyDetails": "Sky details",
   "home.cta.openChart": "Open Chart",
   "page.today.openChart": "Open Chart",
   "protocols.moveProgress": `Today${AP}s Move progress`,
-  "protocols.moveComplete": `Today${AP}s Move complete — nice work.`,
-  "page.today.noSpike": `No strong personal overlay today — skim today${AP}s planetary gates below.`,
-  "today.disclaimerFallback": `Chart weather from your design and today${AP}s sky — not biometric or medical advice.`,
+  "protocols.moveComplete": `Today${AP}s Move complete: nice work.`,
+  "page.today.noSpike": `No strong personal overlay today: skim today${AP}s planetary gates below.`,
+  "today.disclaimerFallback": `Chart weather from your design and today${AP}s sky, not biometric or medical advice.`,
   "settings.languageHelp":
     "This language covers navigation, Settings, login, labels, Today, and the Chart, Soul, and Protocols page text. In Dutch, Chart Deep Dive essays, Chart short blurbs, and Soul readings are translated too. HD Type, Authority, and Center names, and feature names such as Today, Protocols, Chart, Soul, Move, Today’s Move, How to read, and Shelf, stay in English.",
   "chart.city.findCity": "Find city",
@@ -86,7 +86,7 @@ for (const [key, value] of Object.entries(LOCKED_EN)) {
 const layout = read("src/app/layout.tsx");
 assert.match(
   layout,
-  /Protocols that use what you already own, and Soul — informational, not medical advice/,
+  /Protocols that use what you already own, and Soul: informational, not medical advice/,
   "layout description uses locked Protocols/Soul wording",
 );
 assert.doesNotMatch(layout, /kit-aware Protocols/);

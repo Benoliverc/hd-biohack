@@ -93,7 +93,7 @@ async def lifespan(_: FastAPI):
 app = FastAPI(
     title="Baseline API",
     version="1.0.0",
-    description="Baseline — Human Design chart, transit overlay, and protocol engine (V1)",
+    description="Baseline: Human Design chart, transit overlay, and protocol engine (V1)",
     lifespan=lifespan,
 )
 
