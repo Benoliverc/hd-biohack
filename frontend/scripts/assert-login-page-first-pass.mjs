@@ -162,6 +162,23 @@ for (const [key, expected] of Object.entries(lockedNl)) {
   assert.equal(valueFor(nl, key), expected, `NL ${key}`);
 }
 const loginLocale = read("src/app/login/loginLocale.tsx");
+const es = locales.find((item) => item.id === "es").src;
+assert.match(
+  loginLocale,
+  /"login\.headline": "Chart\. Today\. Protocols\. Soul\."/,
+  "Español login.headline stays Chart. Today. Protocols. Soul.",
+);
+assert.doesNotMatch(loginLocale, /"login\.subhead":/, "Español subhead is not overridden");
+assert.equal(
+  valueFor(es, "login.headline"),
+  "Chart. Hoy. Protocolos. Soul.",
+  "retired es.ts headline stays on disk",
+);
+assert.equal(
+  valueFor(es, "login.subhead"),
+  "Human Design que se convierte en un día que puedes seguir.",
+  "retired es.ts subhead stays the Spanish sentence",
+);
 const lockedEsPillars = [
   "Cómo funciona normalmente tu energía, desde Type y Strategy hasta los detalles más pequeños.",
   "Lo que el cielo está iluminando ahora, y qué puedes hacer con ello.",

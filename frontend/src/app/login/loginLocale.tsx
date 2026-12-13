@@ -27,8 +27,9 @@ export const LOGIN_LOCALE_LABELS: Record<LoginLocale, string> = {
 
 const STORAGE_KEY = "hd-biohack:login-display-locale";
 
-/** Spanish pillar titles stay the English feature names. Bodies are the locked copy. */
+/** Spanish login keeps the English hero headline and English pillar titles. Pillar bodies are the locked copy. The Spanish subhead stays in the retired catalog. */
 const ES_LOGIN_OVERRIDES: Partial<Record<MessageKey, string>> = {
+  "login.headline": "Chart. Today. Protocols. Soul.",
   "login.pillar.chart.title": "Chart",
   "login.pillar.today.title": "Today",
   "login.pillar.protocols.title": "Protocols",
