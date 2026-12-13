@@ -72,6 +72,7 @@
     "assert:language-dutch-readings": "npx tsx scripts/assert-language-dutch-readings.mjs",
     "assert:favicon-b": "npx tsx scripts/assert-favicon-b.mjs",
     "assert:login-marketing-first-pass": "npx tsx scripts/assert-login-marketing-first-pass.mjs",
+    "assert:login-hd-guide": "npx tsx scripts/assert-login-hd-guide.mjs",
     "assert:day1-next3-labels-kit-disclosure": "npx tsx scripts/assert-day1-next3-labels-kit-disclosure.mjs",
     "assert:day2-top-weather-kit": "npx tsx scripts/assert-day2-top-weather-kit.mjs",
     "assert:your-usual-shelf-cadence": "npx tsx scripts/assert-your-usual-shelf-cadence.mjs",
