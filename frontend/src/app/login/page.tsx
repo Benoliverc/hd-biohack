@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Activity, FlaskConical, Orbit, Eye, EyeOff, Sparkles } from "lucide-react";
 import { api } from "@/lib/api";
 import { useApp } from "@/lib/store";
-import { useI18n } from "@/lib/i18n";
+import { useLoginLocale } from "./loginLocale";
 import { writeSessionToken } from "@/lib/session";
 import { postSignInPath } from "@/lib/youChart";
 import Link from "next/link";
@@ -17,7 +17,7 @@ type Mode = "signin" | "create" | "forgot";
 export default function LoginPage() {
   const router = useRouter();
   const { setSessionUser } = useApp();
-  const { t, locale, setLocale, locales, labels } = useI18n();
+  const { t, locale, setLocale, locales, labels } = useLoginLocale();
   const pillars = [
     { icon: Orbit, title: t("login.pillar.chart.title"), body: t("login.pillar.chart.body") },
     { icon: Activity, title: t("login.pillar.today.title"), body: t("login.pillar.today.body") },

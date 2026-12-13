@@ -228,7 +228,7 @@ assert.ok(
 assert.match(page, /setLocale/);
 assert.match(page, /locales\.map/);
 assert.match(page, /labels\[code\]/);
-assert.match(page, /const \{ t, locale, setLocale, locales, labels \} = useI18n\(\)/);
+assert.match(page, /const \{ t, locale, setLocale, locales, labels \} = useLoginLocale\(\)/);
 
 const localeStart = page.indexOf('data-testid="login-locale"');
 const localeOpen = page.lastIndexOf("<div", localeStart);

@@ -6,7 +6,12 @@ export const LOCALE_NATIVE_LABELS: Record<Locale, string> = {
   nl: "Nederlands",
 };
 
-/** Retired 27 Nov 2026: not selectable; resolve to en; content files kept on disk, not loaded. */
+/**
+ * de and fr stay retired: not selectable, and they resolve to English.
+ * es stays in this list so Settings, Today, Chart, Protocols, and Soul do not
+ * switch to Spanish. The login page loads Español on its own.
+ * resolveLocale("es") is still English.
+ */
 export const RETIRED_LOCALES = ["de", "fr", "es"] as const;
 export type RetiredLocale = (typeof RETIRED_LOCALES)[number];
 export type LocaleCopy<T = string> = Record<Locale, T> & Partial<Record<RetiredLocale, T>>;

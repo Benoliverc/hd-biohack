@@ -237,7 +237,7 @@ assert.ok(login.includes('t("login.pillar.protocols.body")'), "login still wires
 // --- Copy keys in all five locale files ---
 const locked = {
   "login.pillar.protocols.body":
-    "A checkable morning, midday, and evening list, preferring what you already own.",
+    "Steps for morning, midday, and evening that you can check off, starting with what you already have.",
   "home.title.hasChart": "Start with Today’s Move.",
   "home.title.noChart": "Know your chart. Start today with it.",
   "home.blurb.pro":
