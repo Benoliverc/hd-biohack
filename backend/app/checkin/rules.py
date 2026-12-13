@@ -379,7 +379,10 @@ def compute_main_action(
         if sky:
             primary = "Follow today's one cue. Give it one clear focus, then stop."
             action_key = "today.move.steady.skyCue"
-            _front("Follow today's sky cue as your OS guide.", "today.why.followSkyCue")
+            if strategy:
+                _front(f"Strategy: {strategy}.", "today.why.strategy", strategy=strategy)
+            else:
+                _front("Follow today's sky cue as your OS guide.", "today.why.followSkyCue")
         elif cached_top_action:
             # Keep cached focus plain; mechanics stay in Why.
             cached = cached_top_action.strip().rstrip(".")

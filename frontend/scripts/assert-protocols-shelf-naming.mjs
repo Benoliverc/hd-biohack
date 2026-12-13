@@ -95,7 +95,7 @@ assert.doesNotMatch(biohack, /Added \$\{res\.name\} to your kit/);
 assert.doesNotMatch(biohack, /\(from your kit\)/);
 
 const lockedEn = {
-  "protocols.shelfHelp": "Items on your shelf are preferred in today\u2019s timed supports.",
+  "protocols.shelfHelp": "Usual items are preferred in today\u2019s timed supports.",
   "protocols.addToShelf": "Add to shelf",
   "protocols.loadingShelf": "Loading shelf\u2026",
   "protocols.editShelf": "Edit shelf",
