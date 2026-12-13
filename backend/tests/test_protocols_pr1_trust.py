@@ -42,6 +42,7 @@ def test_timed_lead_excluded_names_three_cases():
     every = _Row("Vitamin C", True, "morning", None)
     every_blank = _Row("Vitamin C", True, "morning", [])
     not_usual = _Row("Vitamin C", False, None, ["mon", "tue"])
+    not_usual_blank = _Row("Vitamin C", False, None, None)
     on_friday = _Row("Northglass tonic", True, "evening", ["fri"])
 
     # Off weekday: usual item with a custom set that excludes today.
@@ -51,8 +52,10 @@ def test_timed_lead_excluded_names_three_cases():
     # Every day (null or empty) is not skipped.
     assert timed_lead_excluded_names([every], FRIDAY) == set()
     assert timed_lead_excluded_names([every_blank], FRIDAY) == set()
-    # Not usual keeps today's owned-item behavior.
-    assert timed_lead_excluded_names([not_usual], FRIDAY) == set()
+    # Not usual is excluded, including when today is in a stored day list or days are unset.
+    assert timed_lead_excluded_names([not_usual], FRIDAY) == {"vitamin c"}
+    assert timed_lead_excluded_names([not_usual], MONDAY) == {"vitamin c"}
+    assert timed_lead_excluded_names([not_usual_blank], FRIDAY) == {"vitamin c"}
     # A custom set that includes today is not skipped. Other names stay.
     assert timed_lead_excluded_names([custom, on_friday], FRIDAY) == {"vitamin c"}
 
@@ -63,7 +66,7 @@ def test_timed_lead_excluded_names_three_cases():
     assert names_fri.count("Vitamin C") == 1
     names_mon, _when_mon = usual_kit_facts([custom], MONDAY)
     assert names_mon == ["Vitamin C"]
-    print("PASS: timed-lead exclusion is custom off-weekday usual only")
+    print("PASS: timed-lead exclusion skips not usual and off-weekday usual")
 
 
 def _spleen_steady(day: str, energy: str = "Steady"):
@@ -138,7 +141,7 @@ def test_off_weekday_usual_skips_timed_leads_on_day_and_every_day_do_not():
     assert _lead_items(without) == blocked_items
 
     # On a day the weekday set includes, the name is not excluded, so the
-    # placed lead stands. Every day and not usual are the same call.
+    # placed lead stands. Every day stays eligible. Not usual is excluded.
     monday_names = timed_lead_excluded_names(
         [_Row("Vitamin C", True, "morning", ["mon", "tue"])],
         MONDAY,
@@ -182,13 +185,15 @@ def test_off_weekday_usual_skips_timed_leads_on_day_and_every_day_do_not():
         yesterday_lead_fingerprint=None,
         skip_timed_lead_names=not_usual_names,
     )
-    assert _lead_items(ad_hoc) == placed_items
+    assert not_usual_names == {"vitamin c"}
+    assert _lead_items(ad_hoc) == blocked_items
+    assert all("vitamin c" not in text.lower() for text in _lead_items(ad_hoc).values())
 
     # Ownership for the kit fact stays. Skipping a timed lead does not drop it.
     assert placed.get("kit_fact") is not None
     assert blocked.get("kit_fact") is not None
     assert "vitamin c" in str(blocked["kit_fact"].get("supplement") or "").lower()
-    print("PASS: off-weekday usual is skipped; on-day, every day, not usual stay")
+    print("PASS: off-weekday usual and not usual are skipped; on-day and every day stay")
 
 
 def test_skipped_usual_does_not_leave_baseline_ownership():

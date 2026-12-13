@@ -365,7 +365,7 @@ export const messages = {
   'protocols.addItems': 'Add items',
   'protocols.edit': 'Edit',
   'protocols.kitEmptyHint': 'Add what you own: timed supports prefer your shelf',
-  'protocols.shelfHelp': 'Items on your shelf are preferred in today’s timed supports.',
+  'protocols.shelfHelp': 'Usual items are preferred in today’s timed supports.',
   'protocols.addToShelf': 'Add to shelf',
   'protocols.loadingShelf': 'Loading shelf…',
   'protocols.editShelf': 'Edit shelf',

@@ -365,7 +365,7 @@ export const messages = {
   'protocols.addItems': 'Items toevoegen',
   'protocols.edit': 'Bewerken',
   'protocols.kitEmptyHint': 'Voeg toe wat je hebt: supports per moment geven voorrang aan je Shelf',
-  'protocols.shelfHelp': 'Wat in je Shelf staat, krijgt voorrang in de supports van vandaag.',
+  'protocols.shelfHelp': 'Usual items krijgen voorrang in de supports van vandaag.',
   'protocols.addToShelf': 'Toevoegen aan Shelf',
   'protocols.loadingShelf': 'Shelf laden…',
   'protocols.editShelf': 'Shelf bewerken',

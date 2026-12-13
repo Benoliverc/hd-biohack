@@ -72,16 +72,22 @@ def counts_as_usual_on(is_usual: bool, usual_days: object, day: date) -> bool:
 def timed_lead_excluded_names(rows, day: date) -> set[str]:
     """Lowercased shelf names that must not take today's timed leads.
 
-    A usual item whose usual_days is a custom set that does not include
-    `day`'s weekday. `day` is the account-timezone novelty day, the same
+    A shelf row with is_usual false is excluded. A usual item whose
+    usual_days is a custom set that does not include `day`'s weekday is
+    also excluded. `day` is the account-timezone novelty day, the same
     day usual_kit_facts uses. Null or empty usual_days means every day, so
-    those names stay eligible. Not-usual items stay eligible. Corrupt
-    tokens are not a custom set, so they are not excluded.
+    those usual names stay eligible. Corrupt tokens are not a custom set,
+    so a usual item with corrupt tokens is not excluded. Exclusion only
+    skips timed leads. The row stays on the shelf.
     """
     today = WEEKDAY_TOKENS[day.weekday()]
     excluded: set[str] = set()
     for row in rows:
+        name = str(getattr(row, "name", "") or "").strip().lower()
+        if not name:
+            continue
         if not bool(getattr(row, "is_usual", False)):
+            excluded.add(name)
             continue
         try:
             tokens = normalize_usual_days(getattr(row, "usual_days", None))
@@ -89,9 +95,7 @@ def timed_lead_excluded_names(rows, day: date) -> set[str]:
             continue
         if not tokens or today in tokens:
             continue
-        name = str(getattr(row, "name", "") or "").strip().lower()
-        if name:
-            excluded.add(name)
+        excluded.add(name)
     return excluded
 
 
