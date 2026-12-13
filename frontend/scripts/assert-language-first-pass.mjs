@@ -59,7 +59,7 @@ const LOCKED_EN = {
   "page.protocols.subtitle": `Your stack. Tick today${AP}s stack. · Pro`,
   "home.title.noChart": "Know your chart. Start today with it.",
   "home.outcome.chart.b2": "Deep dive and How to read are here.",
-  "login.pillar.soul.body": `How you connect with someone whose chart you${AP}ve saved, in one short reading.`,
+  "login.pillar.soul.body": "A short reading of how you connect with someone whose chart you have saved.",
   "home.blurb.pro":
     "One clear Move for today's sky, plus a short stack you can check off. Start on Today, or jump straight to your tools below.",
   "home.blurb.free": `Today stays open. Protocols and Soul unlock with Pro: the checkable stack plus your shelf, and Soul between people whose charts you${AP}ve saved.`,

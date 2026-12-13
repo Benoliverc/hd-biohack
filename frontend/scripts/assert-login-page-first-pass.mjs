@@ -134,20 +134,62 @@ const lockedEn = {
   "login.intro":
     "Calculate your chart, see what the sky is doing today, and get grounded protocols. No mysticism, just next steps.",
   "login.pillar.chart.body":
-    "Your chart, in plain language: how your energy typically works.",
+    "How your energy typically works, from Type and Strategy to the smaller details.",
   "login.pillar.protocols.body":
-    "A checkable morning, midday, and evening list, preferring what you already own.",
+    "Steps for morning, midday, and evening that you can check off, starting with what you already have.",
   "login.pillar.soul.body":
-    "How you connect with someone whose chart you\u2019ve saved, in one short reading.",
+    "A short reading of how you connect with someone whose chart you have saved.",
 };
 for (const [key, expected] of Object.entries(lockedEn)) {
   assert.equal(valueFor(en, key), expected, `EN ${key}`);
 }
 assert.equal(
   valueFor(en, "login.pillar.today.body"),
-  "What the sky is lighting up now, in plain language you can act on.",
-  "Today pillar body stays unchanged",
+  "What the sky is lighting up now, and what you can do with it.",
+  "Today pillar body is the locked login copy",
 );
+const nl = locales.find((item) => item.id === "nl").src;
+const lockedNl = {
+  "login.pillar.chart.body":
+    "Hoe je energie doorgaans werkt, van Type en Strategy tot de kleinere details.",
+  "login.pillar.today.body": "Wat de hemel nu belicht, en wat je ermee kunt doen.",
+  "login.pillar.protocols.body":
+    "Stappen voor ochtend, middag en avond die je kunt afvinken, te beginnen met wat je al hebt.",
+  "login.pillar.soul.body":
+    "Een korte reading van hoe je verbindt met iemand wiens chart je hebt opgeslagen.",
+};
+for (const [key, expected] of Object.entries(lockedNl)) {
+  assert.equal(valueFor(nl, key), expected, `NL ${key}`);
+}
+const loginLocale = read("src/app/login/loginLocale.tsx");
+const es = locales.find((item) => item.id === "es").src;
+assert.match(
+  loginLocale,
+  /"login\.headline": "Chart\. Today\. Protocols\. Soul\."/,
+  "Español login.headline stays Chart. Today. Protocols. Soul.",
+);
+assert.doesNotMatch(loginLocale, /"login\.subhead":/, "Español subhead is not overridden");
+assert.equal(
+  valueFor(es, "login.headline"),
+  "Chart. Hoy. Protocolos. Soul.",
+  "retired es.ts headline stays on disk",
+);
+assert.equal(
+  valueFor(es, "login.subhead"),
+  "Human Design que se convierte en un día que puedes seguir.",
+  "retired es.ts subhead stays the Spanish sentence",
+);
+const lockedEsPillars = [
+  "Cómo funciona normalmente tu energía, desde Type y Strategy hasta los detalles más pequeños.",
+  "Lo que el cielo está iluminando ahora, y qué puedes hacer con ello.",
+  "Pasos para la mañana, el mediodía y la noche que puedes ir marcando, empezando por lo que ya tienes.",
+  "Una lectura breve de cómo te conectas con alguien cuyo chart has guardado.",
+  '"login.pillar.today.title": "Today"',
+  '"login.pillar.protocols.title": "Protocols"',
+];
+for (const line of lockedEsPillars) {
+  assert.ok(loginLocale.includes(line), `login Español pillar copy missing: ${line}`);
+}
 assert.ok(
   !valueFor(en, "login.betaNote").includes("People"),
   "beta note has no People clause",
@@ -171,12 +213,13 @@ for (const { id, src } of locales) {
   assert.ok(!note.includes("Protocols"), `${id} login.betaNote must drop the temporary-access clause`);
 }
 
-// typographic apostrophe / em dash where locked
-assert.ok(valueFor(en, "login.pillar.soul.body").includes("\u2019"), "soul body uses U+2019");
+// em dash stays out of the locked login pillar bodies
 assert.ok(valueFor(en, "login.intro").includes(". No mysticism"), "intro uses a sentence break");
 assert.ok(!valueFor(en, "login.intro").includes("\u2014") && !valueFor(en, "login.intro").includes("\u2013"), "intro has no em dash or en dash");
-assert.ok(valueFor(en, "login.pillar.chart.body").includes(": how your energy"), "chart body uses a colon");
-assert.ok(!valueFor(en, "login.pillar.chart.body").includes("\u2014") && !valueFor(en, "login.pillar.chart.body").includes("\u2013"), "chart body has no em dash or en dash");
+assert.ok(valueFor(en, "login.pillar.chart.body").includes("from Type and Strategy"), "chart body names Type and Strategy");
+for (const key of ["login.pillar.chart.body", "login.pillar.today.body", "login.pillar.protocols.body", "login.pillar.soul.body"]) {
+  assert.ok(!valueFor(en, key).includes("\u2014") && !valueFor(en, key).includes("\u2013"), `${key} has no em dash or en dash`);
+}
 assert.ok(
   !valueFor(en, "login.betaNote").includes("\u2014"),
   "short beta note has no em dash / temporary-access clause",

@@ -973,6 +973,15 @@ html:has(.login-hd-wrap) {
   color: var(--fg-inverse);
 }
 
+.login-hd-wrap .trust-line {
+  margin: 1.5rem auto 0;
+  max-width: 40rem;
+  text-align: center;
+  font-size: 0.95rem;
+  color: var(--fg-secondary);
+  line-height: 1.5;
+}
+
 .login-hd-wrap .footer-note {
   margin: 2rem 0 0;
   text-align: center;

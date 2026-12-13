@@ -1,50 +1,33 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode, type SVGProps } from "react";
+import { HD_GUIDE_COPY } from "./hdGuideCopy";
+import { useLoginLocale } from "./loginLocale";
 import "./login-hd-guide.css";
 
 /**
- * English-only Human Design guide from review mockup v5.
- * Dutch for this section is a later review. It does not change sign-in.
+ * Human Design guide under the login hero.
+ * English, Dutch, and Spanish. It does not change sign-in.
  */
 
 const CHAPTERS = [
-  { id: "loop", n: "01", label: "Type, Strategy, Authority" },
-  { id: "types", n: "02", label: "The five types" },
-  { id: "profile", n: "03", label: "Profile and Incarnation Cross" },
-  { id: "gates", n: "04", label: "Gates, channels, and day weather" },
-  { id: "protocols", n: "05", label: "From day weather to Protocols" },
+  { id: "loop", n: "01", labelKey: "tab1" },
+  { id: "types", n: "02", labelKey: "tab2" },
+  { id: "profile", n: "03", labelKey: "tab3" },
+  { id: "gates", n: "04", labelKey: "tab4" },
+  { id: "protocols", n: "05", labelKey: "tab5" },
 ] as const;
 
 type ChapterId = (typeof CHAPTERS)[number]["id"];
 
-const SKY_LABEL = "today\u2019s sky";
-const SKY_TITLE = "Today\u2019s sky";
-
-const LINES = [
-  { n: "1", hl: true, name: "Investigator (researcher):", body: "Builds solid ground before moving." },
-  { n: "2", hl: false, name: "Hermit (natural):", body: "Develops gifts in quiet solitude before being called out." },
-  { n: "3", hl: true, name: "Martyr (experimenter):", body: "Learns fastest through real-world trial and error." },
-  { n: "4", hl: false, name: "Opportunist (networker):", body: "Finds momentum through trusted friends and familiar circles." },
-  { n: "5", hl: false, name: "Heretic (problem solver):", body: "Looked to by others for practical answers." },
-  { n: "6", hl: false, name: "Role Model (example):", body: "Gathers lived experience early, then leads by example." },
+const LINE_ROWS = [
+  { n: "1", hl: true, name: "line1", body: "line1b" },
+  { n: "2", hl: false, name: "line2", body: "line2b" },
+  { n: "3", hl: true, name: "line3", body: "line3b" },
+  { n: "4", hl: false, name: "line4", body: "line4b" },
+  { n: "5", hl: false, name: "line5", body: "line5b" },
+  { n: "6", hl: false, name: "line6", body: "line6b" },
 ] as const;
-
-const PROTOCOLS: { lead?: string; body: string }[] = [
-  {
-    lead: "Anchor to your Strategy and Authority:",
-    body: "Use them as your steady baseline on both quiet days and busy ones.",
-  },
-  {
-    lead: "Pace around active themes:",
-    body: "Adjust focus, meetings, and rest when transits complete your hanging gates or add pressure to open centers.",
-  },
-  { body: "Protocols start with small, timed supports already in your home." },
-  {
-    lead: "Read how two charts connect:",
-    body: "Save another person's chart in Soul for a short reading of how your two charts connect.",
-  },
-];
 
 function motion(): ScrollBehavior {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
@@ -105,6 +88,8 @@ function openCreateAccount() {
 }
 
 export function HumanDesignGuide() {
+  const { locale } = useLoginLocale();
+  const copy = HD_GUIDE_COPY[locale];
   const [chapter, setChapter] = useState<ChapterId>("loop");
   const railRef = useRef<HTMLElement>(null);
   const splitRef = useRef<HTMLDivElement>(null);
@@ -175,30 +160,32 @@ export function HumanDesignGuide() {
     return () => cards.forEach((card) => card.removeEventListener("toggle", onToggle));
   }, []);
 
+  const protocols: { lead?: string; body: string }[] = [
+    { lead: copy.proto1a, body: copy.proto1b },
+    { lead: copy.proto2a, body: copy.proto2b },
+    { body: copy.proto3 },
+    { lead: copy.proto4a, body: copy.proto4b },
+  ];
+
   return (
-    <div className="login-hd-wrap" lang="en" data-testid="login-hd-guide">
+    <div className="login-hd-wrap" lang={locale} data-testid="login-hd-guide">
       <p className="scroll-cue" data-testid="login-hd-cue">
-        New to Human Design? <a href="#what-is-hd">Start with the five ideas below.</a>
+        {copy.scrollCueBefore}{" "}
+        <a href="#what-is-hd">{copy.scrollCueLink}</a>
       </p>
 
       <section className="hd" id="what-is-hd" aria-labelledby="hd-title" data-testid="login-hd-section">
         <div className="hd-inner">
           <div className="hd-intro">
             <div>
-              <p className="hd-kicker">New to Human Design</p>
+              <p className="hd-kicker">{copy.kicker}</p>
               <h2 className="hd-title" id="hd-title">
-                What is Human Design?
+                {copy.title}
               </h2>
               <p className="hd-lede">
-                Why does one person run on steady, all-day energy while another works best in focused bursts? Why does
-                advice that works for a friend leave you flat? <strong>Human Design offers a map for questions like these.</strong>{" "}
-                Using your birth date, time, and place, it draws a bodygraph: nine centers joined by channels, with 64
-                gates along the way.
+                {copy.lede1a} <strong>{copy.lede1b}</strong> {copy.lede1c}
               </p>
-              <p className="hd-lede">
-                A bodygraph shows where your energy runs steadily and where you stay open to the world around you.
-                Baseline calculates your map and translates it into a practical daily guide.
-              </p>
+              <p className="hd-lede">{copy.lede2}</p>
             </div>
             <figure className="bg-figure" aria-label="Abstract bodygraph">
               {/* Editorial plate from the locked PNG. next/image's wrapper would fight the 4:5 crop. */}
@@ -214,30 +201,30 @@ export function HumanDesignGuide() {
                 <li>
                   <span className="swatch filled" aria-hidden="true" />
                   <span>
-                    <strong>Defined centers (filled):</strong> Energy that runs consistently in you.
+                    <strong>{copy.keyDefined}</strong> {copy.keyDefinedBody}
                   </span>
                 </li>
                 <li>
                   <span className="swatch open" aria-hidden="true" />
                   <span>
-                    <strong>Open centers (outline):</strong> Areas that take in and amplify what is around you.
+                    <strong>{copy.keyOpen}</strong> {copy.keyOpenBody}
                   </span>
                 </li>
                 <li>
                   <span className="swatch gate" aria-hidden="true" />
                   <span>
-                    <strong>Gates (gold dots):</strong> Specific themes that sit at each end of a channel.
+                    <strong>{copy.keyGates}</strong> {copy.keyGatesBody}
                   </span>
                 </li>
               </ul>
-              <figcaption>Illustrative bodygraph. Your own will look different.</figcaption>
+              <figcaption>{copy.caption}</figcaption>
             </figure>
           </div>
 
           <div className="split" ref={splitRef}>
             <div className="rail-wrap">
               <p className="rail-label" id="rail-label">
-                Five chapters
+                {copy.railLabel}
               </p>
               <nav className="rail" role="tablist" aria-labelledby="rail-label" ref={railRef} data-testid="login-hd-rail">
                 {CHAPTERS.map((item, index) => {
@@ -255,7 +242,7 @@ export function HumanDesignGuide() {
                       onKeyDown={(event) => onTabKeyDown(event, index)}
                     >
                       <span className="n">{item.n}</span>
-                      <span className="lbl">{item.label}</span>
+                      <span className="lbl">{copy[item.labelKey]}</span>
                     </button>
                   );
                 })}
@@ -263,23 +250,16 @@ export function HumanDesignGuide() {
             </div>
 
             <div>
-              <Panel id="loop" chapter={chapter} step="01 of 05" title="Three questions every chart answers">
-                <p className="lead">
-                  Before any smaller detail, a chart answers three core questions: what kind of energy you carry, how to
-                  engage with life with less friction, and how to recognize a reliable yes or no. In Human Design these
-                  are your Type, your Strategy, and your Authority.
-                </p>
+              <Panel id="loop" chapter={chapter} step={copy.p1step} title={copy.p1h}>
+                <p className="lead">{copy.p1lead}</p>
                 <ol className="seq3">
                   <li>
                     <span className="step-n" aria-hidden="true">
                       1
                     </span>
                     <div>
-                      <h4>Type</h4>
-                      <p>
-                        Your baseline energy pattern: steady and responsive, fast and responsive, initiating, guiding, or
-                        reflective. The next chapter opens all five.
-                      </p>
+                      <h4>{copy.typeH}</h4>
+                      <p>{copy.typeP}</p>
                     </div>
                   </li>
                   <li>
@@ -287,8 +267,8 @@ export function HumanDesignGuide() {
                       2
                     </span>
                     <div>
-                      <h4>Strategy</h4>
-                      <p>The way of engaging with life that creates the least friction for your type. Each type has its own.</p>
+                      <h4>{copy.stratH}</h4>
+                      <p>{copy.stratP}</p>
                     </div>
                   </li>
                   <li>
@@ -296,126 +276,91 @@ export function HumanDesignGuide() {
                       3
                     </span>
                     <div>
-                      <h4>Authority</h4>
-                      <p>
-                        Your personal decision filter. Rather than deciding from the mind alone, Authority points to where
-                        a trustworthy answer shows up for you, such as a gut response, an emotional wave that clears with
-                        time, or a quick intuitive hit.
-                      </p>
+                      <h4>{copy.authH}</h4>
+                      <p>{copy.authP}</p>
                     </div>
                   </li>
                 </ol>
                 <div className="drift-note">
-                  <h4>When the three drift apart</h4>{" "}
-                  <p>
-                    Pushing from willpower alone leaves a familiar feeling behind: frustration, anger, bitterness, or
-                    disappointment. Human Design treats those feelings as signals, not flaws.
-                  </p>
+                  <h4>{copy.driftH}</h4> <p>{copy.driftP}</p>
                 </div>
-                <Hook label="Where Baseline starts">
-                  Save your chart and these three sit together at the top of Snapshot, before anything else. If you take
-                  only one thing from this guide, start here.
-                </Hook>
+                <Hook label={copy.whereH}>{copy.whereP}</Hook>
                 <nav className="panel-nav">
                   <span className="spacer" />
                   <button type="button" onClick={() => go("types")}>
-                    Next: The five types
+                    {copy.nextTypes}
                   </button>
                 </nav>
               </Panel>
 
-              <Panel id="types" chapter={chapter} step="02 of 05" title="The five types">
-                <p className="lead">
-                  Every chart belongs to one of five types. Open a card to see how that type operates at its best, and
-                  what signals it is working against the grain.
-                </p>
+              <Panel id="types" chapter={chapter} step={copy.p2step} title={copy.p2h}>
+                <p className="lead">{copy.p2lead}</p>
                 <div className="cards types">
                   <TypeCard
                     mark={<GeneratorMark />}
                     name="Generator"
-                    one="Builds best when something real draws out a gut yes."
+                    one={copy.genOne}
                     pills={[
-                      { text: "Strategy: To Respond", growth: true },
-                      { text: "Most common type", growth: false },
+                      { text: copy.genStrat, growth: true },
+                      { text: copy.genMeta, growth: false },
                     ]}
                   >
-                    Steady work energy that switches on when life gives you something concrete to answer. Human Design
-                    calls this motor the Sacral. At its best, the work feels satisfying. Frustration is the sign that you
-                    started from pressure or said yes to please someone.
+                    {copy.genBody}
                   </TypeCard>
                   <TypeCard
                     mark={<ManifestingGeneratorMark />}
                     name="Manifesting Generator"
-                    one="Moves fast after a real yes, and lets others know before changing course."
-                    pills={[{ text: "Strategy: To Respond (then inform)", growth: true }]}
+                    one={copy.mgOne}
+                    pills={[{ text: copy.mgStrat, growth: true }]}
                   >
-                    Sacral energy with a direct route to the Throat, the center of expression and action. Once something
-                    is a true yes, you can move quickly, skip steps, and keep several tracks going at once. The speed
-                    comes after the response, not in place of it. Things go well when the work satisfies you and the
-                    people around you are not caught off guard.
+                    {copy.mgBody}
                   </TypeCard>
                   <TypeCard
                     mark={<ManifestorMark />}
                     name="Manifestor"
-                    one="Built to start things, and to let the people affected know first."
-                    pills={[{ text: "Strategy: To Inform", growth: true }]}
+                    one={copy.manOne}
+                    pills={[{ text: copy.manStrat, growth: true }]}
                   >
-                    An inner urge, then action. People sense you coming, which is why informing matters: it is a courtesy
-                    that clears resistance, not a request for permission. Peace is the sign of a Manifestor on track.
-                    Anger shows up when others control your pace, or when you act without a word.
+                    {copy.manBody}
                   </TypeCard>
                   <TypeCard
                     mark={<ProjectorMark />}
                     name="Projector"
-                    one="Sees how people and systems work, and shares that insight where it is invited."
-                    pills={[{ text: "Strategy: Wait for the Invitation", growth: true }]}
+                    one={copy.projOne}
+                    pills={[{ text: copy.projStrat, growth: true }]}
                   >
-                    Here to guide rather than grind. Without a consistent Sacral motor, Projectors are not built for the
-                    all-day doing of Generators. Energy returns through recognition and real rest. Success is guidance
-                    that lands with people who asked for it. Bitterness follows when you push to be heard where no one
-                    invited you in. For a Projector, &quot;not yet&quot; can be a complete answer.
+                    {copy.projBody}
                   </TypeCard>
                   <TypeCard
                     span
                     mark={<ReflectorMark />}
                     name="Reflector"
-                    one="Takes in people and places, and gives big decisions about a month."
+                    one={copy.refOne}
                     pills={[
-                      { text: "Strategy: Wait a Lunar Cycle", growth: true },
-                      { text: "Rarest type", growth: false },
+                      { text: copy.refStrat, growth: true },
+                      { text: copy.refMeta, growth: false },
                     ]}
                   >
-                    With no defined centers, Reflectors sample and mirror their surroundings. Where you are, and who you
-                    are with, matters more than for any other type. The right community leaves you feeling surprisingly
-                    like yourself. Surprise and delight mark a Reflector in a healthy place. Disappointment arrives when
-                    a choice is rushed or the setting does not suit you.
+                    {copy.refBody}
                   </TypeCard>
                 </div>
-                <Hook label="Curious which one is yours?">
-                  Your type comes from how your centers connect, so a quiz cannot guess it. Create your chart and
-                  Baseline names your Type, Strategy, and Authority.
-                </Hook>
+                <Hook label={copy.curiousH}>{copy.curiousP}</Hook>
                 <nav className="panel-nav">
                   <button type="button" onClick={() => go("loop")}>
-                    Previous: Type, Strategy, Authority
+                    {copy.prevLoop}
                   </button>
                   <span className="spacer" />
                   <button type="button" onClick={() => go("profile")}>
-                    Next: Profile and Incarnation Cross
+                    {copy.nextProfile}
                   </button>
                 </nav>
               </Panel>
 
-              <Panel id="profile" chapter={chapter} step="03 of 05" title="Profile and Incarnation Cross">
-                <p className="lead">
-                  Type shows how your energy moves. Profile shows how you learn and move through life, and your
-                  Incarnation Cross names the broader theme running through what you do and care about.
-                </p>
-                <p className="sub-h">Profile: two numbers, six lines</p>
+              <Panel id="profile" chapter={chapter} step={copy.p3step} title={copy.p3h}>
+                <p className="lead">{copy.p3lead}</p>
+                <p className="sub-h">{copy.profileSub}</p>
                 <p className="lead" style={{ marginTop: 0 }}>
-                  A profile pairs two numbers, such as 1/3 or 4/6. The first line comes from the Personality side of your
-                  chart, the conscious style you usually recognize in yourself. The second comes from the Design side,
-                  which runs more quietly underneath.
+                  {copy.profileLead}
                 </p>
                 <div
                   className="profile-pair"
@@ -428,7 +373,7 @@ export function HumanDesignGuide() {
                       1
                     </span>
                     <span className="side-label" aria-hidden="true">
-                      Personality
+                      {copy.personality}
                     </span>
                   </div>
                   <div className="slash" aria-hidden="true">
@@ -439,66 +384,56 @@ export function HumanDesignGuide() {
                       3
                     </span>
                     <span className="side-label" aria-hidden="true">
-                      Design
+                      {copy.design}
                     </span>
                   </div>
                 </div>
                 <ul className="lines-six">
-                  {LINES.map((line) => (
+                  {LINE_ROWS.map((line) => (
                     <li key={line.n} className={line.hl ? "hl" : undefined}>
                       <span className="ln" aria-hidden="true">
                         {line.n}
                       </span>
                       <div>
-                        <b>{line.name}</b> {line.body}
+                        <b>{copy[line.name]}</b> {copy[line.body]}
                       </div>
                     </li>
                   ))}
                 </ul>
-                <p className="sub-h">Incarnation Cross: your life theme</p>
+                <p className="sub-h">{copy.crossSub}</p>
                 <p className="lead" style={{ marginTop: 0 }}>
-                  Four primary gates form your Incarnation Cross: your conscious Personality Sun and Earth, and your
-                  unconscious Design Sun and Earth. Together they describe a recurring life theme. Each Cross also
-                  carries an angle showing where that theme plays out: Right Angle (focused on your personal path),
-                  Juxtaposition (a fixed, singular focus), or Left Angle (worked out through other people).
+                  {copy.crossP}
                 </p>
-                <Hook label="Often the moment it clicks">
-                  Many people arrive curious about their Type and stay when they read their Profile and Cross. Your full
-                  profile reading and Cross breakdown wait inside Chart, under Deep dive, once your chart is saved.
-                </Hook>
+                <Hook label={copy.clickH}>{copy.clickP}</Hook>
                 <nav className="panel-nav">
                   <button type="button" onClick={() => go("types")}>
-                    Previous: The five types
+                    {copy.prevTypes}
                   </button>
                   <span className="spacer" />
                   <button type="button" onClick={() => go("gates")}>
-                    Next: Gates, channels, and day weather
+                    {copy.nextGates}
                   </button>
                 </nav>
               </Panel>
 
-              <Panel id="gates" chapter={chapter} step="04 of 05" title="Gates, channels, and day weather">
-                <p className="lead">
-                  Look closely at a bodygraph and you will see lines linking the centers. Each line is a channel with a
-                  gate at both ends, and those 64 gates hold the specific themes of your chart. This is also where your
-                  fixed birth chart meets the moving sky.
-                </p>
-                <p className="sub-h">Three states on the chart</p>
+              <Panel id="gates" chapter={chapter} step={copy.p4step} title={copy.p4h}>
+                <p className="lead">{copy.p4lead}</p>
+                <p className="sub-h">{copy.statesH}</p>
                 <div className="states">
                   <figure className="state">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img className="state-img" src="/login/state-defined.png" alt="" width={640} height={400} />
                     <figcaption className="state-cap">
-                      <b>Defined channel:</b>
-                      <span>You hold both gates from birth, so that theme runs steadily in you every day.</span>
+                      <b>{copy.definedH}</b>
+                      <span>{copy.definedP}</span>
                     </figcaption>
                   </figure>
                   <figure className="state">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img className="state-img" src="/login/state-hanging.png" alt="" width={640} height={400} />
                     <figcaption className="state-cap">
-                      <b>Hanging gate:</b>
-                      <span>You hold one gate, while the other end stays open.</span>
+                      <b>{copy.hangingH}</b>
+                      <span>{copy.hangingP}</span>
                     </figcaption>
                   </figure>
                   <figure className="state bridge">
@@ -506,76 +441,63 @@ export function HumanDesignGuide() {
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img className="state-img" src="/login/state-bridge.png" alt="" width={640} height={400} />
                       <span className="sky-tag" aria-hidden="true" data-testid="login-hd-sky-tag">
-                        {SKY_LABEL}
+                        {copy.skyLabel}
                       </span>
                     </div>
                     <figcaption className="state-cap">
-                      <b>Temporary bridge:</b>
-                      <span>
-                        As the Sun, Moon, and planets move, they activate gates across the board. When a transit lands
-                        on the missing end of your hanging gate, it completes the channel for a few hours or days.
-                      </span>
+                      <b>{copy.bridgeH}</b>
+                      <span>{copy.bridgeP}</span>
                     </figcaption>
                   </figure>
                 </div>
-                <p className="sub-h">How day weather works</p>
+                <p className="sub-h">{copy.weatherH}</p>
                 <p className="lead" style={{ marginTop: 0 }}>
-                  Your birth chart stays fixed for life. Above it, the planets keep moving. Baseline calls the daily mix
-                  of your chart and today&apos;s transits chart weather, and it lives on your Today screen.
+                  {copy.weatherP}
                 </p>
                 <div className="day-pair">
                   <div className="day-card">
                     <YourChartSvg />
                     <div className="cap">
-                      <h4>Your chart</h4>
-                      <p>Set at birth. The same centers, channels, and gates every day.</p>
+                      <h4>{copy.yourChartH}</h4>
+                      <p>{copy.yourChartP}</p>
                     </div>
                   </div>
                   <div className="day-card">
                     <TodaysSkySvg />
                     <div className="cap">
-                      <h4>{SKY_TITLE}</h4>
-                      <p>Sun, Moon, and planets on the move, lighting up gates as they go.</p>
+                      <h4>{copy.todaySkyH}</h4>
+                      <p>{copy.todaySkyP}</p>
                     </div>
                   </div>
                 </div>
                 <ul className="meet">
                   <li>
-                    <b>Bridges:</b> A passing transit can complete a hanging gate for a stretch, making a theme you only
-                    half carry feel suddenly whole.
+                    <b>{copy.bridgesH}</b> {copy.bridgesP}
                   </li>
                   <li>
-                    <b>Open centers:</b> Transits can add temporary pressure or pull through the centers that absorb what
-                    is around you.
+                    <b>{copy.openH}</b> {copy.openP}
                   </li>
                   <li>
-                    <b>Passing themes:</b> Some topics feel louder for a few days, then fade as the planets move on.
+                    <b>{copy.passingH}</b> {copy.passingP}
                   </li>
                   <li>
-                    <b>The room you are in:</b> People and places also condition open centers. Reflectors notice this
-                    most because every center is open for them.
+                    <b>{copy.roomH}</b> {copy.roomP}
                   </li>
                 </ul>
-                <Hook label="Where the two layers meet">
-                  Today lists the bridges active for you right now and how long they last. They are passing weather, not
-                  a permanent change in who you are.
-                </Hook>
+                <Hook label={copy.layersH}>{copy.layersP}</Hook>
                 <nav className="panel-nav">
                   <button type="button" onClick={() => go("profile")}>
-                    Previous: Profile and Incarnation Cross
+                    {copy.prevProfile}
                   </button>
                   <span className="spacer" />
                   <button type="button" onClick={() => go("protocols")}>
-                    Next: From day weather to Protocols
+                    {copy.nextProto}
                   </button>
                 </nav>
               </Panel>
 
-              <Panel id="protocols" chapter={chapter} step="05 of 05" title="From day weather to Protocols">
-                <p className="lead">
-                  You cannot change the sky, and you do not need to memorize 64 gates to use your chart. Baseline turns
-                  your design and today&apos;s weather into a short, checkable list for morning, midday, and evening.
-                </p>
+              <Panel id="protocols" chapter={chapter} step={copy.p5step} title={copy.p5h}>
+                <p className="lead">{copy.p5lead}</p>
                 <div className="proto-sheet">
                   <div className="rhythm has-art" aria-hidden="true">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -586,12 +508,12 @@ export function HumanDesignGuide() {
                       width={1532}
                       height={241}
                     />
-                    <span className="morn">Morning</span>
-                    <span className="mid">Midday</span>
-                    <span className="eve">Evening</span>
+                    <span className="morn">{copy.morning}</span>
+                    <span className="mid">{copy.midday}</span>
+                    <span className="eve">{copy.evening}</span>
                   </div>
                   <ul className="proto-list" data-testid="login-hd-protocols">
-                    {PROTOCOLS.map((item) => (
+                    {protocols.map((item) => (
                       <li key={item.body}>
                         <div>
                           {item.lead ? <b>{item.lead}</b> : null}
@@ -604,7 +526,7 @@ export function HumanDesignGuide() {
                 </div>
                 <nav className="panel-nav">
                   <button type="button" onClick={() => go("gates")}>
-                    Previous: Gates, channels, and day weather
+                    {copy.prevGates}
                   </button>
                   <span className="spacer" />
                 </nav>
@@ -614,34 +536,37 @@ export function HumanDesignGuide() {
 
           <div className="cta-band">
             <div>
-              <h3>What happens after you create an account</h3>
+              <h3>{copy.ctaH}</h3>
               <ol className="path steps3">
                 <li>
-                  <b>Enter your birth details</b>
-                  {"Add your birth date, time, and place. Even an approximate time is enough to start."}
+                  <b>{copy.cta1a}</b>
+                  {copy.cta1b}
                 </li>
                 <li>
-                  <b>Read your Snapshot</b>
-                  {"Your Type, Strategy, Authority, Profile, and Incarnation Cross appear together at the top of Chart, with Deep dive ready when you want more."}
+                  <b>{copy.cta2a}</b>
+                  {copy.cta2b}
                 </li>
                 <li>
-                  <b>Open Today and Protocols</b>
-                  {"See today's active bridges and open your daily protocol list."}
+                  <b>{copy.cta3a}</b>
+                  {copy.cta3b}
                 </li>
               </ol>
             </div>
             <div className="cta-actions">
               <button type="button" className="chip solid" data-testid="login-hd-create" onClick={openCreateAccount}>
-                Create account
+                {copy.create}
               </button>
               <button type="button" className="chip" data-testid="login-hd-signin" onClick={scrollToHero}>
-                Sign in
+                {copy.signin}
               </button>
             </div>
           </div>
 
+          <p className="trust-line" data-testid="login-hd-trust">
+            {copy.trust}
+          </p>
           <p className="footer-note" data-testid="login-hd-footer">
-            Informational only, not medical advice.
+            {copy.disclaimer}
           </p>
         </div>
       </section>

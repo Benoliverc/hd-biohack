@@ -1,8 +1,9 @@
 /**
- * Login homepage Human Design guide (mockup v5).
+ * Login homepage Human Design guide.
  * Run: npx tsx scripts/assert-login-hd-guide.mjs
  *
- * The live hero file stays byte-identical. The guide is English only.
+ * English section stays the v5 structure. Dutch and Spanish use the locked
+ * additions copy. The hero still, headline keys, and sign-in behavior stay.
  */
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -14,7 +15,6 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel) => readFileSync(resolve(root, rel), "utf8");
 const sha = (rel) => createHash("sha256").update(readFileSync(resolve(root, rel))).digest("hex");
 
-const PAGE_SHA = "854d24bc9e2161de26bbc7b667166c46034f3c9fd41e5b2adab2273ba16c0576";
 const EDITORIAL_CSS_SHA = "83f3a5d00d175a56e3a4b63c1de9befef5c00ddebd2d50b6d4cb41b358640c99";
 
 const ASSETS = {
@@ -26,18 +26,22 @@ const ASSETS = {
 };
 
 const guide = read("src/app/login/HumanDesignGuide.tsx");
+const guideCopy = read("src/app/login/hdGuideCopy.ts");
 const css = read("src/app/login/login-hd-guide.css");
 const layout = read("src/app/login/layout.tsx");
 const page = read("src/app/login/page.tsx");
 const pkg = read("package.json");
-const copy = guide + "\n" + css;
+const copy = guide + "\n" + guideCopy + "\n" + css;
 
-assert.equal(sha("src/app/login/page.tsx"), PAGE_SHA, "login hero page.tsx stays byte-identical");
 assert.equal(
   sha("src/app/login/login-editorial-paper.css"),
   EDITORIAL_CSS_SHA,
   "login editorial paper CSS stays byte-identical",
 );
+assert.match(page, /\/login\/today-after-chart\.png/);
+assert.match(page, /useLoginLocale\(\)/);
+assert.match(page, /className="order-1 /);
+assert.match(page, /className="order-2 /);
 assert.match(page, /t\("login\.headline"\)/);
 assert.match(page, /t\("login\.subhead"\)/);
 assert.match(page, /useState<Mode>\("signin"\)/);
@@ -56,9 +60,9 @@ for (const [rel, digest] of Object.entries(ASSETS)) {
 }
 
 assert.doesNotMatch(copy, /\u2014|\u2013/, "new guide copy has no em dash or en dash");
-assert.doesNotMatch(guide, /Draft v5|not live|for review/i, "review banner is not product copy");
+assert.doesNotMatch(copy, /Draft v5|not live|for review|Review note|stillNote|draftBanner/i, "review banner is not product copy");
 assert.doesNotMatch(guide, /Back to sign in/, "the retired bar above the title stays out");
-assert.doesNotMatch(guide, /useI18n|messages\/nl|from \"@\/lib\/i18n\"/, "this section does not invent a Dutch catalog");
+assert.doesNotMatch(guide, /from \"@\/lib\/i18n\"/, "the guide reads the login locale, not a new app catalog");
 assert.doesNotMatch(guide, /<input|type="checkbox"|type='checkbox'/, "protocol marks are not working checkboxes");
 assert.doesNotMatch(guide, /hd-profile-pair\.png|profile-pair circle/, "chapter 03 does not use the profile-pair image");
 assert.match(guide, /data-testid="login-hd-profile-pair"/);
@@ -66,51 +70,84 @@ assert.match(guide, /aria-hidden="true">\s*1\s*</);
 assert.match(guide, /aria-hidden="true">\s*3\s*</);
 assert.match(guide, /Personality/);
 assert.match(guide, /Design/);
-assert.match(guide, /today\\u2019s sky/, "temporary bridge keeps the HTML sky label");
+assert.match(guideCopy, /today\\u2019s sky/, "English sky label keeps the v5 apostrophe");
 assert.match(css, /\.sky-tag/);
-assert.match(guide, />Morning</);
-assert.match(guide, />Midday</);
-assert.match(guide, />Evening</);
+assert.match(css, /\.trust-line/);
+assert.match(guide, /copy\.morning/);
+assert.match(guide, /copy\.midday/);
+assert.match(guide, /copy\.evening/);
 assert.match(guide, /login-tab-create/, "Create account uses the existing tab");
-assert.match(guide, /What is Human Design\?/);
-assert.match(guide, /Illustrative bodygraph\. Your own will look different\./);
-assert.match(guide, /Informational only, not medical advice\./);
-assert.match(guide, /What happens after you create an account/);
-assert.match(guide, /Type, Strategy, Authority/);
-assert.match(guide, /The five types/);
-assert.match(guide, /Profile and Incarnation Cross/);
-assert.match(guide, /Gates, channels, and day weather/);
-assert.match(guide, /From day weather to Protocols/);
-assert.match(guide, /lang="en"/);
+assert.match(guide, /data-testid="login-hd-trust"/);
+assert.match(guide, /data-testid="login-hd-footer"/);
+assert.match(guide, /lang=\{locale\}/);
 
-const locked = [
-  "Human Design offers a map for questions like these.",
-  "Defined centers (filled):",
-  "Open centers (outline):",
-  "Gates (gold dots):",
-  "Three questions every chart answers",
-  "When the three drift apart",
-  "Where Baseline starts",
-  "Strategy: To Respond",
-  "Strategy: Wait a Lunar Cycle",
-  "Profile: two numbers, six lines",
-  "Incarnation Cross: your life theme",
-  "Defined channel:",
-  "Hanging gate:",
-  "Temporary bridge:",
-  "How day weather works",
-  "Anchor to your Strategy and Authority:",
-  "Pace around active themes:",
-  "Protocols start with small, timed supports already in your home.",
-  "Read how two charts connect:",
-  "Enter your birth details",
-  "Read your Snapshot",
-  "Open Today and Protocols",
-  "New to Human Design? ",
-  "Start with the five ideas below.",
-];
-for (const line of locked) {
-  assert.ok(guide.includes(line), `missing locked copy: ${line}`);
+const { HD_GUIDE_COPY } = await import("../src/app/login/hdGuideCopy.ts");
+
+const lockedEn = {
+  lede1b: "Human Design offers a map for questions like these.",
+  keyDefined: "Defined centers (filled):",
+  keyOpen: "Open centers (outline):",
+  keyGates: "Gates (gold dots):",
+  p1h: "Three questions every chart answers",
+  driftH: "When the three drift apart",
+  whereH: "Where Baseline starts",
+  genStrat: "Strategy: To Respond",
+  refStrat: "Strategy: Wait a Lunar Cycle",
+  profileSub: "Profile: two numbers, six lines",
+  crossSub: "Incarnation Cross: your life theme",
+  definedH: "Defined channel:",
+  hangingH: "Hanging gate:",
+  bridgeH: "Temporary bridge:",
+  weatherH: "How day weather works",
+  proto1a: "Anchor to your Strategy and Authority:",
+  proto2a: "Pace around active themes:",
+  proto3: "Protocols start with small, timed supports already in your home.",
+  proto4a: "Read how two charts connect:",
+  cta1a: "Enter your birth details",
+  cta2a: "Read your Snapshot",
+  cta3a: "Open Today and Protocols",
+  scrollCueBefore: "New to Human Design?",
+  scrollCueLink: "Start with the five ideas below.",
+  title: "What is Human Design?",
+  caption: "Illustrative bodygraph. Your own will look different.",
+  tab1: "Type, Strategy, Authority",
+  tab2: "The five types",
+  tab3: "Profile and Incarnation Cross",
+  tab4: "Gates, channels, and day weather",
+  tab5: "From day weather to Protocols",
+  morning: "Morning",
+  midday: "Midday",
+  evening: "Evening",
+  trust: "Chart calculation runs on our own Swiss Ephemeris engine. Your birth data stays yours, under your account.",
+  disclaimer: "Informational only, not medical advice.",
+  skyLabel: "today\u2019s sky",
+  todaySkyH: "Today\u2019s sky",
+};
+for (const [key, line] of Object.entries(lockedEn)) {
+  assert.equal(HD_GUIDE_COPY.en[key], line, `missing locked English copy: ${key}`);
+}
+
+assert.equal(HD_GUIDE_COPY.nl.title, "Wat is Human Design?");
+assert.equal(HD_GUIDE_COPY.nl.morning, "Ochtend");
+assert.equal(
+  HD_GUIDE_COPY.nl.trust,
+  "De chartberekening draait op onze eigen Swiss Ephemeris-engine. Je geboortegegevens blijven van jou, onder jouw account.",
+);
+assert.equal(HD_GUIDE_COPY.nl.disclaimer, "Alleen informatief, geen medisch advies.");
+assert.equal(HD_GUIDE_COPY.es.title, "¿Qué es Human Design?");
+assert.equal(HD_GUIDE_COPY.es.morning, "Mañana");
+assert.equal(HD_GUIDE_COPY.es.hangingH, "Puerta colgante:");
+assert.equal(
+  HD_GUIDE_COPY.es.trust,
+  "El cálculo del chart corre en nuestro propio motor Swiss Ephemeris. Tus datos de nacimiento se quedan tuyos, bajo tu cuenta.",
+);
+assert.equal(HD_GUIDE_COPY.es.disclaimer, "Solo informativo, no es consejo médico.");
+
+for (const locale of ["en", "nl", "es"]) {
+  for (const [key, value] of Object.entries(HD_GUIDE_COPY[locale])) {
+    assert.equal(typeof value, "string", `${locale}.${key}`);
+    assert.doesNotMatch(value, /\u2014|\u2013/, `${locale}.${key} has no em dash or en dash`);
+  }
 }
 
 console.log("assert-login-hd-guide PASS");

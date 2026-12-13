@@ -1,5 +1,7 @@
 /**
- * English + Nederlands only. de/fr/es stay on disk, unloaded, and resolve to English.
+ * App locales stay English and Nederlands. de and fr stay retired and resolve to English.
+ * es still resolves to English for Settings, Today, Chart, Protocols, and Soul.
+ * The login page adds Español on its own and may load messages/es.
  * Run: npx tsx scripts/assert-locales-en-nl-only.mjs
  */
 import assert from "node:assert/strict";
@@ -96,11 +98,22 @@ function isRetiredImport(spec) {
   );
 }
 
+const LOGIN_ES_LOADER = "src/app/login/loginLocale.tsx";
 const retiredSrc = new Set(Object.keys(RETIRED_FILES).filter((rel) => rel.endsWith(".ts")));
 for (const abs of walk(join(root, "src"))) {
   const rel = relative(root, abs).split("\\").join("/");
   if (retiredSrc.has(rel)) continue;
   const src = readFileSync(abs, "utf8");
+  if (rel === LOGIN_ES_LOADER) {
+    for (const spec of importSpecifiers(src)) {
+      assert.ok(
+        !/(?:^|\/)messages\/(?:de|fr)(?:\.ts)?$/.test(spec) && !/todaySoul\.(?:de|fr)/.test(spec),
+        `${rel} imports retired de/fr content: ${spec}`,
+      );
+    }
+    assert.doesNotMatch(src, /locale\s*===\s*["'](?:de|fr)["']/, `${rel} compares de or fr`);
+    continue;
+  }
   for (const spec of importSpecifiers(src)) {
     assert.ok(!isRetiredImport(spec), `${rel} imports retired content: ${spec}`);
   }
@@ -108,15 +121,19 @@ for (const abs of walk(join(root, "src"))) {
 }
 
 const login = read("src/app/login/page.tsx");
+const loginLocale = read("src/app/login/loginLocale.tsx");
 const settings = read("src/app/settings/page.tsx");
 assert.match(login, /locales\.map/);
+assert.match(login, /useLoginLocale\(\)/);
 assert.match(settings, /locales\.map/);
-for (const [label, src] of [
-  ["login", login],
-  ["settings", settings],
-]) {
-  assert.doesNotMatch(src, /Deutsch|Français|Español/, `${label} has no retired language names`);
-}
+assert.match(settings, /useI18n\(\)/);
+assert.match(loginLocale, /export const LOGIN_LOCALES = \["en", "nl", "es"\] as const;/);
+assert.match(loginLocale, /es: "Español"/);
+assert.match(loginLocale, /messages\/es/);
+assert.doesNotMatch(login, /Deutsch|Français/);
+assert.doesNotMatch(loginLocale, /Deutsch|Français/);
+assert.doesNotMatch(settings, /Deutsch|Français|Español/, "settings has no retired language names");
+assert.doesNotMatch(settings, /useLoginLocale/, "settings does not use the login locale list");
 
 const provider = read("src/lib/i18n/I18nProvider.tsx");
 assert.match(provider, /resolveLocale\(accountLocale\)/);
