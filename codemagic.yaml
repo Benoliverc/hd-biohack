@@ -6,9 +6,6 @@ workflows:
     integrations:
       app_store_connect: codemagic_asc
     environment:
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: com.hdbaseline.app
       node: 20
       xcode: latest
     scripts:
@@ -18,8 +15,13 @@ workflows:
           npm ci
           BUILD_TARGET=mobile npm run build
           npx cap sync ios
-      - name: Set up code signing settings on Xcode project
+      - name: Create/fetch iOS signing files and apply to Xcode
         script: |
+          keychain initialize
+          app-store-connect fetch-signing-files "com.hdbaseline.app" \
+            --type IOS_APP_STORE \
+            --create
+          keychain add-certificates
           xcode-project use-profiles --project frontend/ios/App/App.xcodeproj
       - name: Build IPA for distribution
         script: |
