@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
@@ -10,6 +10,15 @@ import { ChevronLeft, Eye, EyeOff } from "lucide-react";
 import { accountApiMessage } from "../accountApiMessage";
 import { SettingsSkeleton } from "@/components/PageSkeleton";
 import { triggerHaptic, triggerNotificationHaptic } from "@/lib/haptics";
+
+function focusableInDialog(root: HTMLElement): HTMLElement[] {
+  const nodes = root.querySelectorAll<HTMLElement>(
+    'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  );
+  return Array.from(nodes).filter(
+    (el) => el.getAttribute("aria-hidden") !== "true" && !el.hasAttribute("inert")
+  );
+}
 
 export default function SettingsDeleteAccountPage() {
   const router = useRouter();
@@ -22,16 +31,61 @@ export default function SettingsDeleteAccountPage() {
   const [showDeletePassword, setShowDeletePassword] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const deleteSubmitRef = useRef<HTMLButtonElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const restoreFocusOnClose = useRef(false);
+
+  useLayoutEffect(() => {
+    if (!confirmOpen) return;
+    restoreFocusOnClose.current = true;
+    cancelRef.current?.focus();
+  }, [confirmOpen]);
+
+  useEffect(() => {
+    if (confirmOpen) return;
+    if (!restoreFocusOnClose.current) return;
+    restoreFocusOnClose.current = false;
+    deleteSubmitRef.current?.focus();
+  }, [confirmOpen]);
+
+  useEffect(() => {
+    if (!confirmOpen || !savingDelete) return;
+    const root = dialogRef.current;
+    if (!root) return;
+    if (!root.contains(document.activeElement)) root.focus();
+  }, [confirmOpen, savingDelete]);
 
   useEffect(() => {
     if (!confirmOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !savingDelete) {
+        event.preventDefault();
         setConfirmOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const root = dialogRef.current;
+      if (!root) return;
+      const list = focusableInDialog(root);
+      if (list.length === 0) {
+        event.preventDefault();
+        root.focus();
+        return;
+      }
+      const first = list[0];
+      const last = list[list.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || !root.contains(active))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || !root.contains(active))) {
+        event.preventDefault();
+        first.focus();
       }
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
   }, [confirmOpen, savingDelete]);
 
   const onRequestDelete = useCallback(
@@ -45,7 +99,7 @@ export default function SettingsDeleteAccountPage() {
         return;
       }
       if (!deletePassword) {
-        setError(t("login.genericAuthError"));
+        setError(t("settings.deletePasswordRequired"));
         return;
       }
       setConfirmOpen(true);
@@ -61,6 +115,7 @@ export default function SettingsDeleteAccountPage() {
     try {
       await api.deleteAccount(deletePassword, deleteEmail.trim());
       void triggerNotificationHaptic("warning");
+      restoreFocusOnClose.current = false;
       setConfirmOpen(false);
       signOut();
       router.replace("/login");
@@ -159,10 +214,10 @@ export default function SettingsDeleteAccountPage() {
           />
           <button
             type="button"
-            className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-fg"
+            className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-sunken"
             onClick={() => setShowDeletePassword((v) => !v)}
             aria-label={showDeletePassword ? t("login.hidePassword") : t("login.showPassword")}
-            tabIndex={-1}
+            data-testid="settings-delete-password-toggle"
           >
             {showDeletePassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
@@ -170,6 +225,7 @@ export default function SettingsDeleteAccountPage() {
 
         <button
           type="submit"
+          ref={deleteSubmitRef}
           disabled={savingDelete}
           data-testid="settings-delete-submit"
           className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-danger bg-transparent px-4 py-2.5 text-sm font-semibold text-danger hover:bg-danger/5 disabled:opacity-50 sm:w-auto"
@@ -180,7 +236,9 @@ export default function SettingsDeleteAccountPage() {
 
       {confirmOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-fg/40 p-4 backdrop-blur-sm"
+          ref={dialogRef}
+          tabIndex={-1}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-fg/40 p-4 backdrop-blur-sm focus-visible:outline-none"
           role="dialog"
           aria-modal="true"
           aria-labelledby="delete-account-confirm-title"
@@ -199,15 +257,16 @@ export default function SettingsDeleteAccountPage() {
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <button
                 type="button"
+                ref={cancelRef}
                 disabled={savingDelete}
                 data-testid="settings-delete-confirm-cancel"
                 onClick={() => {
                   void triggerHaptic("light");
                   setConfirmOpen(false);
                 }}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-canvas px-4 py-2.5 text-sm font-medium text-fg hover:border-growth disabled:opacity-50"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-canvas px-4 py-2.5 text-sm font-medium text-fg hover:border-growth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50"
               >
-                {t("literacy.chrome.close")}
+                {t("settings.cancel")}
               </button>
               <button
                 type="button"

@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
@@ -23,6 +23,7 @@ function SettingsList() {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [deviceTz, setDeviceTz] = useState<string | null>(null);
+  const langSaveGen = useRef(0);
 
   const passwordUpdated = searchParams.get("password") === "updated";
   const displayFeedback = feedback ?? (passwordUpdated ? t("settings.passwordUpdated") : null);
@@ -72,38 +73,17 @@ function SettingsList() {
       setFeedback(
         next ? t("settings.savedName", { name: next }) : t("settings.savedNameCleared")
       );
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+    } catch {
+      setError(t("settings.saveFailed"));
     } finally {
       setSavingName(false);
     }
   }, [user, firstName, setSessionUser, t]);
 
-  const saveLanguage = useCallback(async () => {
-    if (!user) return;
-    setSavingLang(true);
-    setError(null);
-    setFeedback(null);
-    try {
-      // Apply immediately so chrome switches without waiting on the round-trip.
-      setLocale(langSelect);
-      const updated = await api.patchUserSettings(user.id, {
-        preferred_locale: langSelect,
-      });
-      setSessionUser(updated);
-      // Use explicit locale so toast matches the language just applied (not stale `t`).
-      setFeedback(
-        translate(langSelect, "settings.savedLanguage", { label: labels[langSelect] })
-      );
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setSavingLang(false);
-    }
-  }, [user, langSelect, setLocale, setSessionUser, labels]);
-
   const onLanguageChange = useCallback(
     async (next: Locale) => {
+      const previous = locale;
+      const gen = ++langSaveGen.current;
       setLangSelect(next);
       // Soft apply on change (same UX as immediate chrome switch).
       setLocale(next);
@@ -115,17 +95,21 @@ function SettingsList() {
         const updated = await api.patchUserSettings(user.id, {
           preferred_locale: next,
         });
+        if (gen !== langSaveGen.current) return;
         setSessionUser(updated);
         setFeedback(
           translate(next, "settings.savedLanguage", { label: labels[next] })
         );
-      } catch (e) {
-        setError(e instanceof Error ? e.message : String(e));
+      } catch {
+        if (gen !== langSaveGen.current) return;
+        setLangSelect(previous);
+        setLocale(previous);
+        setError(translate(previous, "settings.saveFailed"));
       } finally {
-        setSavingLang(false);
+        if (gen === langSaveGen.current) setSavingLang(false);
       }
     },
-    [user, setLocale, setSessionUser, labels]
+    [user, locale, setLocale, setSessionUser, labels]
   );
 
   const displayTz =
@@ -151,6 +135,9 @@ function SettingsList() {
       <div>
         <h1 className="type-title text-fg">{t("settings.title")}</h1>
         <p className="mt-1 text-sm text-fg-secondary">{t("settings.subtitle")}</p>
+        <p className="mt-1 text-sm text-fg" data-testid="settings-signed-in">
+          {t("settings.signedInAs", { email: user.email })}
+        </p>
       </div>
 
       {(displayFeedback || error) && (
@@ -177,7 +164,7 @@ function SettingsList() {
             <UserRound className="h-4 w-4 shrink-0 text-growth" aria-hidden />
             {t("settings.nameTitle")}
           </h2>
-          <p className="mt-1 text-xs text-fg-muted">{t("settings.nameHelp")}</p>
+          <p className="mt-1 text-sm text-fg">{t("settings.nameHelp")}</p>
         </div>
 
         <label className="block text-sm text-fg-secondary" htmlFor="first-name">
@@ -216,7 +203,7 @@ function SettingsList() {
             <Languages className="h-4 w-4 shrink-0 text-growth" aria-hidden />
             {t("settings.languageTitle")}
           </h2>
-          <p className="mt-1 text-xs text-fg-muted">{t("settings.languageHelp")}</p>
+          <p className="mt-1 text-sm text-fg">{t("settings.languageHelp")}</p>
         </div>
 
         <label className="block text-sm text-fg-secondary" htmlFor="lang-select">
@@ -236,18 +223,6 @@ function SettingsList() {
             </option>
           ))}
         </select>
-
-        <p className="text-xs text-fg-muted">{t("gloss.hdTerms")}</p>
-
-        <button
-          type="button"
-          disabled={savingLang}
-          data-testid="settings-lang-save"
-          onClick={() => void saveLanguage()}
-          className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-border bg-canvas px-4 py-2.5 text-sm font-semibold text-fg hover:border-growth disabled:opacity-50 sm:w-auto"
-        >
-          {savingLang ? t("common.saving") : t("settings.saveLanguage")}
-        </button>
       </section>
 
       <section
@@ -305,10 +280,10 @@ function SettingsList() {
         >
           {t("privacy.link")}
         </Link>
-        <span aria-hidden className="mx-1.5">
+        <span aria-hidden className="mx-1.5 text-fg-secondary">
           ·
         </span>
-        <span>{t("privacy.copyrightShort")}</span>
+        <span className="text-fg-secondary">{t("privacy.copyrightShort")}</span>
       </p>
     </div>
   );

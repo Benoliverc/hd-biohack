@@ -124,18 +124,23 @@ export default function SettingsPasswordPage() {
           />
           <button
             type="button"
-            className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-fg"
+            className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-sunken"
             onClick={() => setShowCurrentPassword((v) => !v)}
             aria-label={showCurrentPassword ? t("login.hidePassword") : t("login.showPassword")}
-            tabIndex={-1}
+            data-testid="settings-change-password-current-toggle"
           >
             {showCurrentPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
         </div>
 
-        <label className="block text-sm text-fg" htmlFor="new-password">
-          {t("settings.newPassword")}
-        </label>
+        <div className="space-y-1">
+          <label className="block text-sm text-fg" htmlFor="new-password">
+            {t("settings.newPassword")}
+          </label>
+          <p id="new-password-rule" className="text-sm text-fg" data-testid="settings-password-rule">
+            {t("settings.passwordRuleHint")}
+          </p>
+        </div>
         <div className="relative">
           <input
             id="new-password"
@@ -143,16 +148,17 @@ export default function SettingsPasswordPage() {
             autoComplete="new-password"
             value={newPassword}
             disabled={savingPassword}
+            aria-describedby="new-password-rule"
             data-testid="settings-change-password-new"
             className="min-h-11 w-full rounded-xl border border-border bg-sunken px-3 py-2.5 pr-12 text-sm text-fg placeholder:text-fg-muted disabled:opacity-60"
             onChange={(e) => setNewPassword(e.target.value)}
           />
           <button
             type="button"
-            className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-fg"
+            className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-sunken"
             onClick={() => setShowNewPassword((v) => !v)}
             aria-label={showNewPassword ? t("login.hidePassword") : t("login.showPassword")}
-            tabIndex={-1}
+            data-testid="settings-change-password-new-toggle"
           >
             {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
@@ -174,10 +180,10 @@ export default function SettingsPasswordPage() {
           />
           <button
             type="button"
-            className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-fg"
+            className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-sunken"
             onClick={() => setShowConfirmPassword((v) => !v)}
             aria-label={showConfirmPassword ? t("login.hidePassword") : t("login.showPassword")}
-            tabIndex={-1}
+            data-testid="settings-change-password-confirm-toggle"
           >
             {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>

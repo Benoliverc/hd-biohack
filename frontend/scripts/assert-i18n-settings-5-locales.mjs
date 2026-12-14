@@ -41,6 +41,10 @@ const provider = read("src/lib/i18n/I18nProvider.tsx");
 
 if (!/data-testid="settings-language"/.test(settings)) fail("settings-language missing");
 if (!/data-testid="settings-lang-select"/.test(settings)) fail("settings-lang-select missing");
+if (/settings-lang-save|saveLanguage/.test(settings)) fail("language card must not keep a Save language button");
+if (/gloss\.hdTerms/.test(settings)) fail("language card must not repeat gloss.hdTerms");
+if (!/setLocale\(previous\)/.test(settings)) fail("failed language save must restore the previous locale");
+if (!/setLangSelect\(previous\)/.test(settings)) fail("failed language save must restore the select");
 if (!/preferred_locale/.test(api)) fail("api User missing preferred_locale");
 if (!/LOCALES = \["en", "nl"\] as const/.test(types)) fail('LOCALES must be exactly ["en", "nl"]');
 
