@@ -297,6 +297,9 @@ def _sky_why_bits(
         else:
             bits.append(sky)
             parts.append(sky_part)
+            if sky_part.get("key") == "today.why.bridgeActive":
+                bits.append("Then decide with your Authority.")
+                parts.append(_part("today.why.decideWithAuthority"))
     return bits, parts
 
 
@@ -375,28 +378,24 @@ def compute_main_action(
         if recover_mech:
             _append(recover_mech, f"today.why.recover.{slug}{recover_key_suffix}")
     elif energy_level == 3:
-        sky = sky_bullet_one(transit, overlay)
-        if sky:
-            primary = "Follow today's one cue. Give it one clear focus, then stop."
-            action_key = "today.move.steady.skyCue"
+        # Known Type keeps its Steady line. A sky bullet stays in Why as colour.
+        # Unknown type uses the generic Steady line, not the sky cue and not a
+        # cached protocol focus. No Strategy uses the simple Steady Why.
+        if hd_type in TYPE_STEADY_TEXT:
+            primary = TYPE_STEADY_TEXT[hd_type]
+            action_key = f"today.move.steady.{slug}"
             if strategy:
-                _front(f"Strategy: {strategy}.", "today.why.strategy", strategy=strategy)
+                _front(
+                    f"Run your {hd_type} operating system. Strategy: {strategy}.",
+                    "today.why.runTypeStrategy",
+                    type=hd_type,
+                    strategy=strategy,
+                )
             else:
-                _front("Follow today's sky cue as your OS guide.", "today.why.followSkyCue")
-        elif cached_top_action:
-            # Keep cached focus plain; mechanics stay in Why.
-            cached = cached_top_action.strip().rstrip(".")
-            words = cached.split()
-            primary = (
-                " ".join(words[:MAIN_ACTION_MAX_WORDS]).rstrip(".,;") + "."
-                if len(words) > MAIN_ACTION_MAX_WORDS
-                else cached + "."
-            )
-            action_key = "today.move.steady.cached"
-            _front("Lean on your last protocol focus (read-only).", "today.why.cachedFocus")
+                _front("Keep the day simple, no natal overlay yet.", "today.why.simpleNoNatal")
         elif strategy:
-            primary = TYPE_STEADY_TEXT.get(hd_type, GENERIC_STEADY)
-            action_key = f"today.move.steady.{slug}" if hd_type in TYPE_STEADY_TEXT else "today.move.steady.generic"
+            primary = GENERIC_STEADY
+            action_key = "today.move.steady.generic"
             _front(
                 f"Run your {hd_type or 'chart'} operating system. Strategy: {strategy}.",
                 "today.why.runTypeStrategy",

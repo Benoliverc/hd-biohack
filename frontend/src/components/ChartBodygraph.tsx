@@ -1083,7 +1083,7 @@ function JoiningGateLink({
 }
 
 /** Each gate number is its own link. Visible wording stays chart.v9.splitWouldJoin. */
-function WouldJoinSentence({ gates, onOpen }: { gates: number[]; onOpen?: () => void }) {
+export function WouldJoinSentence({ gates, onOpen }: { gates: number[]; onOpen?: () => void }) {
   const { t } = useI18n();
   const parts = t("chart.v9.splitWouldJoin", { gates: "\u0000" }).split("\u0000");
   const before = parts[0] ?? "";

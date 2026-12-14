@@ -114,7 +114,7 @@ assert.match(page,/<SnapshotProfileBody\s+profile=\{profileStr\}/);
 // Chart How to read re-pins hdCopy, en, and nl. Essay bundles in the frozen list stay put.
 // Protocols PR 1 re-pins en/nl for the Shelf usual-time caption only. de/es/fr stay.
 const frozen = {
-  "src/lib/hdCopy.ts": "83bb3486188aa6fd2ccbfb320b241c49b95b62e05ef020d4d2690b528b14de71",
+  "src/lib/hdCopy.ts": "289f8e142d960cb93ac39d9ca92fa349be90f7ee9bbf46431b4e5c5c45320979",
   "src/lib/essays/hdCopy.es.ts": "6a3ef4a98a66e5a12349814c5a217675bd864281eb4ac7d63d09379d5fee1e9b",
   "src/lib/essays/hdCopy.nl.ts": "2d23271752e5cd7e897fe0361c8bbae57d4629bf5f08d298952e7dfc78f04332",
   "src/lib/hdProfileCombos.ts": "76775452924593bd587c3b4aefd3e668b6dc5d8d7bc57db2d8803ed14506d5f5",
@@ -124,11 +124,11 @@ const frozen = {
   "src/components/BodyGraph.tsx": "1757ed4ea021ab269686d057241403b59a5c6c3240b11536f729f3c083fe1184",
   "src/lib/essays/snapshotOtherPersonCopy.ts": "d8ad8587e84b53485684abd151ec3a0ec7ac6d153e922608fe5159148d69282e",
   "src/lib/essays/resolveHdCopy.ts": "4570dee7e789fc7d0b26435eee19b95ae9985153e7cda64e9e3d5d3a53adac05",
-  "src/lib/i18n/messages/en.ts": "d8358a11fda49dc5c63ebedd04c082959747c9a4ff81d43f47aaae5305b01d2c",
+  "src/lib/i18n/messages/en.ts": "cb468dbd2e620f780827d292c75e75fde365f1f1f44017f8ebc1ab86aa461e3a",
   "src/lib/i18n/messages/de.ts": "ccc13ba7e87381b66580ba20dd26a84ba7d255c2dbf6d6483fc7c2c3b192703b",
   "src/lib/i18n/messages/es.ts": "5aa67622e8577f4e1425ca6a3aa847a474864bbd98b3d500fee8e23b69b96160",
   "src/lib/i18n/messages/fr.ts": "ecd437456c90388fb61550c9c900d816012530b5fb664f8bd826ceed0a7f807d",
-  "src/lib/i18n/messages/nl.ts": "cbb7468fb3c8004d4c050dc14ce0e1e688e1ac565d16cd39b9579f855138cb9f"
+  "src/lib/i18n/messages/nl.ts": "ac689899d2ed6c87db370bca97c2088af4436ee54db292142cbcb78bcbcbe61a"
 };
 for(const [path,hash] of Object.entries(frozen)) assert.equal(sha(read(path)),hash,`${path} frozen`);
 const essayHashes = {

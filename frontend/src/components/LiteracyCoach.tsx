@@ -46,6 +46,8 @@ function chartOtherBodyKey(bodyKey: MessageKey): MessageKey {
       return "chart.literacy.definedOpen.body.other";
     case "chart.literacy.channelsHanging.body":
       return "chart.literacy.channelsHanging.body.other";
+    case "chart.literacy.definition.body":
+      return "chart.literacy.definition.body.other";
     case "chart.literacy.legend.body":
       return "chart.literacy.legend.body.other";
     case "chart.literacy.typeStrategy.body":

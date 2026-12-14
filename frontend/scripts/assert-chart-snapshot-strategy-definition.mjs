@@ -73,7 +73,11 @@ const order = ["snapshot-profile", "snapshot-how-you-decide", "snapshot-centers"
 assert.ok(order.every((i) => i > 0) && order.every((i, n) => n === 0 || i > order[n - 1]), "Definition after Centers to watch; Environment after Definition");
 const tail = snapshot.slice(snapshot.indexOf('testId="snapshot-centers"'));
 assert.doesNotMatch(tail, /sm:grid-cols-2/, "Definition and Environment are full width (no one-sided 2-col row)");
-assert.match(snapshot, /testId="snapshot-definition"\s+value=\{definitionStr\}\s+label=\{t\("chart\.people\.definition"\)\}/);
+assert.match(
+  snapshot,
+  /id="snapshot-definition"\s+testId="snapshot-definition"\s+openOnHash\s+value=\{definitionStr\}\s+label=\{t\("chart\.people\.definition"\)\}/,
+  "Definition disclosure is the How to read jump target",
+);
 assert.doesNotMatch(snapshot, /ChartSummaryLearnMore|learnMore/, "Snapshot no longer renders summary + learnMore");
 // Default 1 (#147, extended): collapsed How you decide shows authority and strategy, for every authority.
 assert.match(snapshot, /testId="snapshot-how-you-decide"\s+value=\{`\$\{authorityStr\} · \$\{strategyStr\}`\}/);

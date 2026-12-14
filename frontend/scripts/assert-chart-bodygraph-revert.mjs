@@ -43,7 +43,7 @@ assert.equal(
 // Other-person Chart How to read switches on personName. This is the only lifted pin.
 assert.equal(
   sha(read("src/components/LiteracyCoach.tsx")),
-  "600be98fe4977bb810b8cfd835f953215d588bd37f34d5619091e2d29aa4f740",
+  "7bb2d484bba57c2f7d17d562a369195d257e8e46acbd72c9f5736eb34c38d6fc",
   "LiteracyCoach pin lifted: Chart How to read other-person bodies for Incarnation Cross and Variables",
 );
 

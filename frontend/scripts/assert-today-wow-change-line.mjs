@@ -158,6 +158,8 @@ const EN_NL_ONLY = new Set([
   "today.skyStory.sunNewLine",
   "today.skyBridgeHighlight.line",
   "today.skyBridgeHighlight.justForToday",
+  "today.why.decideWithAuthority",
+  "today.bridge.joinsSplit",
 ]);
 assert.ok(NEW_KEYS.length >= 64 + 10, `expected a full soul key set, got ${NEW_KEYS.length}`);
 for (let g = 1; g <= 64; g++) {

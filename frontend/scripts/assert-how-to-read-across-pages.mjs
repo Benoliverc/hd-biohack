@@ -153,6 +153,7 @@ const chartOtherKeys = [
   "chart.literacy.howToReadTitle.other",
   "chart.literacy.definedOpen.body.other",
   "chart.literacy.channelsHanging.body.other",
+  "chart.literacy.definition.body.other",
   "chart.literacy.legend.body.other",
   "chart.literacy.typeStrategy.body.other",
   "chart.literacy.centersWatch.body.other",
@@ -166,7 +167,7 @@ for (const key of chartOtherKeys) {
 }
 assert.match(catalogValue(en, "chart.literacy.definedOpen.body"), /always-on for you/);
 assert.match(catalogValue(en, "chart.literacy.legend.body"), /under your Bodygraph/);
-assert.match(catalogValue(en, "chart.literacy.typeStrategy.body"), new RegExp(`your body${apo}s yes`));
+assert.match(catalogValue(en, "chart.literacy.typeStrategy.body"), /how your Type meets the day/);
 assert.match(catalogValue(en, "chart.literacy.deepDive.body"), new RegExp(`when you${apo}re curious`));
 assert.match(catalogValue(en, "chart.literacy.legend.body"), new RegExp(`You don${apo}t need to memorize jargon`));
 assert.ok(coach.includes('variant === "chart" && Boolean(personName)'), "Chart voice switches only with personName");
@@ -176,12 +177,13 @@ assert.doesNotMatch(coach, /today\.literacy\.[A-Za-z.]+\.other/);
 assert.doesNotMatch(coach, /protocols\.literacy\.[A-Za-z.]+\.other/);
 
 const chartSteps = stepBlocks(bankRegion(hdCopy, "export const CHART_LITERACY_I18N", "export const SOUL_LITERACY_I18N"));
-assert.equal(chartSteps.length, 8, "eight Chart steps");
+assert.equal(chartSteps.length, 9, "nine Chart steps");
 assert.deepEqual(
   chartSteps.map((s) => catalogValue(en, s.titleKey)),
   [
     "Defined vs Open centers",
     "Channels & hanging gates",
+    "Definition",
     "The legend",
     "Type → Strategy → Authority",
     "Open centers",
@@ -195,6 +197,7 @@ assert.deepEqual(
   [
     "bodygraph",
     "bodygraph",
+    "snapshot-definition",
     "bodygraph-legend",
     "snapshot",
     "snapshot-centers",

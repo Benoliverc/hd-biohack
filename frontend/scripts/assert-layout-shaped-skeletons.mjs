@@ -210,10 +210,10 @@ assert.doesNotMatch(
 // biohack/page.tsx re-pinned for protocols stack snappiness.
 // Protocols PR 1 re-pins biohack/page.tsx plus en/nl for the Shelf usual-time caption. ---
 const FROZEN = {
-  "src/lib/i18n/messages/en.ts": "d8358a11fda49dc5c63ebedd04c082959747c9a4ff81d43f47aaae5305b01d2c",
-  "src/lib/i18n/messages/nl.ts": "cbb7468fb3c8004d4c050dc14ce0e1e688e1ac565d16cd39b9579f855138cb9f",
-  "src/lib/i18n/messages/todaySoul.en.ts": "61a8607f320a1e7997a7982f85bb9f777238c227814a948e95c1eee4b2b1e7d4",
-  "src/lib/i18n/messages/todaySoul.nl.ts": "9d40e009931aeeb1ed38b89f7d32c019343707161d4d1394fcb29605cf08add4",
+  "src/lib/i18n/messages/en.ts": "cb468dbd2e620f780827d292c75e75fde365f1f1f44017f8ebc1ab86aa461e3a",
+  "src/lib/i18n/messages/nl.ts": "ac689899d2ed6c87db370bca97c2088af4436ee54db292142cbcb78bcbcbe61a",
+  "src/lib/i18n/messages/todaySoul.en.ts": "ab4adcf114b6530b8cf46d3d5593b9699d59b1d66ec9c4b92f17da3d1658849e",
+  "src/lib/i18n/messages/todaySoul.nl.ts": "439f338eba7d30625dfd6acb99442218b7037f5677da20798c28ad39c3435687",
   "src/app/page.tsx": "450d61cdb9eed668db056262396d0e22a142ccb503bd35e455e8738a80ff1b58",
   "src/app/biohack/page.tsx": "0eeb3d5a84f5408dfefa74178234ff9ee468c0a114d74f51887c9f893b1d2ba9",
   "src/app/globals.css": "657292a46e9932ec6c509f36df4062575c301888438ba41b4217418ff9cc3ee8",

@@ -872,7 +872,7 @@ assert.equal(
 // ChartBodygraph pin moved for the merge of official #205 Incarnation Cross / Variable arrows with Today's sky marks.
 assert.equal(
   sha(read("src/components/ChartBodygraph.tsx")),
-  "5a2e68cd634860ce32d2d26f48b0e8d863571f7fe9a2f08fe13c807624b63ac0"
+  "03b79f23686034485208a3b99abcf990b90c94845143bae8d59554749d5eafa1"
 );
 // Pin lifted for completion_counts_for_novelty (midnight–07:00 uniqueness). Sky copy is unchanged.
 assert.equal(
