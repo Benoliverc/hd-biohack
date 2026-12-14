@@ -13,7 +13,9 @@ import { FirstRunChartForm, type FirstRunBirth } from "@/components/FirstRunChar
 import type { DeepDiveDomain } from "@/components/ChartDeepDive";
 import { SnapshotProfileBody } from "@/components/SnapshotProfileBody";
 import { profilePresentation } from "@/lib/profilePresentation";
-import { ChartBodygraph } from "@/components/ChartBodygraph";
+import { ChartBodygraph, WouldJoinSentence } from "@/components/ChartBodygraph";
+import { joiningGates } from "@/lib/bodygraphGeometryV2";
+import { openCenterQuestionKey } from "@/lib/openCenterQuestions";
 import "./chart-field-notes.css";
 import { ChartTypeBox } from "@/components/ChartTypeBox";
 import { ChartDisclosure, SnapshotExclusiveGroup } from "@/components/ChartDisclosure";
@@ -1414,6 +1416,10 @@ function ProfilePage() {
   const authorityStr = String(chart?.authority || "");
   const strategyStr = String(chart?.strategy || "");
   const definitionStr = String(chart?.definition || "");
+  const definitionJoins =
+    definitionStr === "Split" || definitionStr === "Triple Split" || definitionStr === "Quadruple Split"
+      ? joiningGates(defined, channels, activatedGates)
+      : [];
   // Environment (Color of the Design Nodes) from the API; omitted when the backend could not derive it.
   const environmentName = isEnvironmentName(chart?.environment) ? chart.environment : null;
   const environmentApprox =
@@ -2493,19 +2499,29 @@ function ProfilePage() {
                       : t("chart.people.openCentersHelp")}
                   </p>
                   <ul className="space-y-2">
-                    {watch.map((w) => (
-                      <li key={w.center} className="type-body text-fg-secondary">
-                        <span className="font-medium text-fg">{displayCenter(w.center)}</span>
-                        {": "}
-                        {(snapshotPersonName && snapshotCenterOtherTip(w.center, locale, snapshotPersonName)) || w.tip}
-                      </li>
-                    ))}
+                    {watch.map((w) => {
+                      const questionKey = openCenterQuestionKey(w.center);
+                      return (
+                        <li key={w.center} className="type-body text-fg-secondary">
+                          <span className="font-medium text-fg">{displayCenter(w.center)}</span>
+                          {": "}
+                          {(snapshotPersonName && snapshotCenterOtherTip(w.center, locale, snapshotPersonName)) || w.tip}
+                          {questionKey ? (
+                            <p className="mt-1" data-testid={`snapshot-open-center-question-${w.center}`}>
+                              {t(questionKey)}
+                            </p>
+                          ) : null}
+                        </li>
+                      );
+                    })}
                   </ul>
                 </ChartDisclosure>
               )}
 
               <ChartDisclosure
+                id="snapshot-definition"
                 testId="snapshot-definition"
+                openOnHash
                 value={definitionStr}
                 label={t("chart.people.definition")}
               >
@@ -2514,6 +2530,20 @@ function ProfilePage() {
                     ? snapshotDefinitionOtherCopy(definitionStr, locale, snapshotPersonName)
                     : snapshotDefinitionCopy(definitionStr, locale)) ?? definitionStr}
                 </p>
+                {definitionJoins.length > 0 ? (
+                  <p className="mt-2 type-body text-fg-secondary" data-testid="snapshot-definition-would-join">
+                    <WouldJoinSentence
+                      gates={definitionJoins.map((join) => join.gate)}
+                      onOpen={() => {
+                        if (selectedCenter) {
+                          setSelectedCenter(null);
+                          replaceCenterParam(null);
+                        }
+                        jumpToSection("deep-dive-definition");
+                      }}
+                    />
+                  </p>
+                ) : null}
                 <ReadMoreInDeepDive
                   label={t("chart.people.readMoreInDeepDive")}
                   ariaLabel={t("chart.people.readMoreAboutDefinitionInDeepDive")}

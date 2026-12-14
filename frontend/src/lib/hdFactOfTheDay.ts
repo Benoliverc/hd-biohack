@@ -28,13 +28,13 @@ export const SKY_FACT_KEYS = {
 
 export const HD_FACTS_OF_THE_DAY: readonly string[] = [
   "Your Type describes how your energy engages the world, not a personality quiz.",
-  "Authority is how decisions land for you; strategy is how you meet invitations.",
+  "Authority is how a decision lands for you. Strategy is how your Type meets the day.",
   "Defined centers are consistent in you; open centers take in others and amplify.",
   "A channel is two gates talking: a reliable theme when both ends are defined.",
   "Hanging gates wait for someone (or the sky) to complete the channel.",
   "The sky's transits temporarily light gates: today's weather on your chart.",
   "Generators wait for a sacral response; Manifestors inform before they initiate.",
-  "Projectors wait for recognition; Reflectors wait a lunar cycle on big decisions.",
+  "Projectors wait for the invitation. Reflectors wait a lunar cycle on big decisions.",
   "Profile lines colour how your Type shows up: the costume, not the engine.",
   "Conditioning isn't failure; it's open centers sampling life until you choose.",
   "Not-self themes are pressure to act out of open centers: pause and check Authority.",

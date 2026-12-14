@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
 import { Hexagon } from "lucide-react";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, type BridgedChannel, type SavedChartRow, type TransitResponse } from "@/lib/api";
 import {
   bridgeChannelSlug,
@@ -20,6 +20,8 @@ import {
   type NatalChartSummary,
 } from "@/lib/store";
 import { displayCenter, formatGateLine } from "@/lib/hdCopy";
+import { joiningGates } from "@/lib/bodygraphGeometryV2";
+import { bridgeUsesJoiningGate, openCenterQuestionKey } from "@/lib/openCenterQuestions";
 import { formatResetsIn } from "@/lib/timezone";
 import TodayIndication from "@/components/TodayIndication";
 import LiteracyCoach from "@/components/LiteracyCoach";
@@ -331,6 +333,14 @@ export default function TransitsPage() {
     | undefined;
   const overlay = data?.overlay;
   const bridgedChannels: BridgedChannel[] = overlay?.bridged_channels ?? [];
+  const joiningGateNumbers = useMemo(() => {
+    const definedCenters = (youChartPayload?.defined_centers as string[]) || [];
+    const channels =
+      (youChartPayload?.channels as Array<{ gates?: number[]; name?: string; centers?: string[] }>) || [];
+    const activated = (youChartPayload?.activated_gates as number[]) || [];
+    return new Set(joiningGates(definedCenters, channels, activated).map((join) => join.gate));
+  }, [youChartPayload]);
+  const newlyDefinedCenters = (overlay?.newly_defined_centers as string[]) || [];
   const noveltyDay = overlay?.novelty_day ?? null;
   const noveltyYear = noveltyDay && /^\d{4}-/.test(noveltyDay)
     ? Number(noveltyDay.slice(0, 4))
@@ -520,6 +530,11 @@ export default function TransitsPage() {
                         {caption ? (
                           <p className="type-caption text-fg-secondary">{caption}</p>
                         ) : null}
+                        {bridgeUsesJoiningGate(c, joiningGateNumbers) ? (
+                          <p className="text-sm text-fg" data-testid="today-bridge-joins-split">
+                            {t("today.bridge.joinsSplit")}
+                          </p>
+                        ) : null}
                       </li>
                     );
                   })}
@@ -534,19 +549,26 @@ export default function TransitsPage() {
                   {t("page.today.newlyDefined")}
                 </h2>
                 <p className="mb-2 text-sm text-fg">{t("page.today.newlyDefinedLead")}</p>
-                <div className="flex flex-wrap gap-2">
-                  {((overlay?.newly_defined_centers as string[]) || []).length === 0 && (
+                <div className="flex flex-col gap-2">
+                  {newlyDefinedCenters.length === 0 && (
                     <span className="text-sm text-fg">{t("page.today.newlyDefinedNone")}</span>
                   )}
-                  {((overlay?.newly_defined_centers as string[]) || []).map((c) => (
-                    <span
-                      key={c}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-energy/30 bg-energy/15 px-3 py-1.5 text-xs font-medium text-energy-ink"
-                    >
-                      <Hexagon className="h-3 w-3 shrink-0 opacity-80" aria-hidden />
-                      {displayCenter(c)}
-                    </span>
-                  ))}
+                  {newlyDefinedCenters.map((c) => {
+                    const questionKey = openCenterQuestionKey(c);
+                    return (
+                      <div key={c} className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-energy/30 bg-energy/15 px-3 py-1.5 text-xs font-medium text-energy-ink">
+                          <Hexagon className="h-3 w-3 shrink-0 opacity-80" aria-hidden />
+                          {displayCenter(c)}
+                        </span>
+                        {questionKey ? (
+                          <span className="text-sm text-fg" data-testid={`today-open-center-question-${c}`}>
+                            {t(questionKey)}
+                          </span>
+                        ) : null}
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </div>

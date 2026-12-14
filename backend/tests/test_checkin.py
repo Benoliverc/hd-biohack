@@ -1155,8 +1155,9 @@ def test_type_fallback_move_headlines():
         transit=_transit(sun_g=12, sun_l=3, moon_g=44, moon_l=2),
         overlay={"newly_defined_centers": [], "bridged_channels": []},
     )
-    assert sky.text == locked["today.move.steady.skyCue"]
-    assert sky.action_key == "today.move.steady.skyCue"
+    assert sky.text == locked["today.move.steady.Generator"]
+    assert sky.action_key == "today.move.steady.Generator"
+    assert "Follow today's one cue" not in sky.text
     surplus = compute_main_action(4, "focus", natal=natal)
     assert surplus.text == locked["today.move.surplus.Generator"]
     hyper = compute_main_action(5, "focus", natal=natal)
@@ -1168,7 +1169,9 @@ def test_type_fallback_move_headlines():
 
 
 def test_steady_sky_cue_fronts_stored_strategy():
-    """Steady + sky cue fronts the stored Strategy string; empty strategy keeps the opener."""
+    """Steady with a Sun theme keeps the type Steady line and names Strategy in Why."""
+    from app.checkin.rules import TYPE_SLUG, TYPE_STEADY_TEXT
+
     notice = "Notice Sun 26.5 / Moon 41.2: colour the day without forcing it."
     transit = _transit(sun_g=26, sun_l=5, moon_g=41, moon_l=2)
     overlay = {"newly_defined_centers": [], "bridged_channels": []}
@@ -1182,15 +1185,18 @@ def test_steady_sky_cue_fronts_stored_strategy():
         natal = {"type": hd_type, "strategy": strategy}
         action = compute_main_action(3, "focus", natal=natal, transit=transit, overlay=overlay)
         keys = [part.get("key") for part in action.why_parts]
-        strategy_parts = [part for part in action.why_parts if part.get("key") == "today.why.strategy"]
-        assert strategy_parts, keys
-        assert strategy_parts[0].get("params", {}).get("strategy") == strategy
-        assert keys[0] == "today.why.strategy"
+        assert keys[0] == "today.why.runTypeStrategy"
+        assert action.why_parts[0].get("params", {}).get("strategy") == strategy
+        assert action.why_parts[0].get("params", {}).get("type") == hd_type
         assert "today.why.followSkyCue" not in keys
+        assert "today.why.strategy" not in keys
         assert "Follow today's sky cue as your OS guide." not in action.why
-        assert action.why == f"Strategy: {strategy}. {notice}"
-        assert action.text == "Follow today's one cue. Give it one clear focus, then stop."
-        assert action.action_key == "today.move.steady.skyCue"
+        assert action.why == (
+            f"Run your {hd_type} operating system. Strategy: {strategy}. {notice}"
+        )
+        assert action.text == TYPE_STEADY_TEXT[hd_type]
+        assert action.action_key == f"today.move.steady.{TYPE_SLUG[hd_type]}"
+        assert "Follow today's one cue" not in action.text
 
     maya = {"type": "Manifesting Generator", "strategy": "To Respond (then inform)"}
     empty = compute_main_action(
@@ -1200,12 +1206,33 @@ def test_steady_sky_cue_fronts_stored_strategy():
         transit=transit,
         overlay=overlay,
     )
-    assert empty.why_parts[0].get("key") == "today.why.followSkyCue"
-    assert empty.why.startswith("Follow today's sky cue as your OS guide.")
+    assert empty.why_parts[0].get("key") == "today.why.simpleNoNatal"
+    assert empty.why.startswith("Keep the day simple, no natal overlay yet.")
+    assert "today.why.followSkyCue" not in [part.get("key") for part in empty.why_parts]
     assert "today.why.strategy" not in [part.get("key") for part in empty.why_parts]
-    assert empty.why == f"Follow today's sky cue as your OS guide. {notice}"
-    assert empty.text == "Follow today's one cue. Give it one clear focus, then stop."
-    assert empty.action_key == "today.move.steady.skyCue"
+    assert empty.why == f"Keep the day simple, no natal overlay yet. {notice}"
+    assert empty.text == TYPE_STEADY_TEXT["Manifesting Generator"]
+    assert empty.action_key == "today.move.steady.ManifestingGenerator"
+    assert "Follow today's one cue" not in empty.text
+
+    cached = compute_main_action(
+        3,
+        "focus",
+        natal=maya,
+        transit=transit,
+        overlay=overlay,
+        cached_top_action="Finish the old protocol focus today",
+    )
+    assert cached.action_key == "today.move.steady.ManifestingGenerator"
+    assert cached.text == TYPE_STEADY_TEXT["Manifesting Generator"]
+    assert "today.why.cachedFocus" not in [part.get("key") for part in cached.why_parts]
+
+    unknown = compute_main_action(3, "focus", natal=None, transit=transit, overlay=overlay)
+    assert unknown.action_key == "today.move.steady.generic"
+    assert unknown.text == "Keep the day simple: one clear focus, then stop."
+    assert unknown.why_parts[0].get("key") == "today.why.simpleNoNatal"
+    assert "today.why.followSkyCue" not in [part.get("key") for part in unknown.why_parts]
+    assert "Follow today's one cue" not in unknown.text
 
     surplus = compute_main_action(4, "focus", natal=maya, transit=transit, overlay=overlay)
     assert surplus.why_parts[-1].get("key") == "today.why.strategy"
@@ -1226,7 +1253,35 @@ def test_steady_sky_cue_fronts_stored_strategy():
     assert "Follow today's sky cue as your OS guide." not in hyper.why
     assert hyper.text == "Skip the extra coffee or stimulants. Put that energy into one deliberate thing."
     assert hyper.action_key == "today.move.hyper"
-    print("PASS: Steady sky cue fronts stored Strategy; empty keeps opener; surplus and hyper append")
+    print("PASS: Steady type line holds with a Sun theme; empty Strategy uses the simple Why; surplus and hyper append")
+
+
+def test_bridge_why_adds_authority_sentence():
+    """A Why that names a bridge adds the Authority sentence. A Sun theme does not."""
+    bridge = {
+        "newly_defined_centers": [],
+        "bridged_channels": [{"name": "Awakening", "gates": [10, 20]}],
+    }
+    natal = {"type": "Projector", "strategy": "Wait for the Invitation"}
+    action = compute_main_action(3, "focus", natal=natal, transit={}, overlay=bridge)
+    keys = [part.get("key") for part in action.why_parts]
+    assert "today.why.bridgeActive" in keys
+    assert keys.index("today.why.decideWithAuthority") == keys.index("today.why.bridgeActive") + 1
+    assert "Then decide with your Authority." in action.why
+    assert action.action_key == "today.move.steady.Projector"
+
+    sun = compute_main_action(
+        3,
+        "focus",
+        natal=natal,
+        transit=_transit(sun_g=26, sun_l=5, moon_g=41, moon_l=2),
+        overlay=bridge,
+    )
+    sun_keys = [part.get("key") for part in sun.why_parts]
+    assert "today.why.decideWithAuthority" not in sun_keys
+    assert "today.why.bridgeActive" not in sun_keys
+    assert sun.action_key == "today.move.steady.Projector"
+    print("PASS: bridge Why adds Authority; Sun theme does not")
 
 
 def test_line_only_sun_does_not_emit_sun_turned_and_earth_pill():
@@ -1429,6 +1484,7 @@ if __name__ == "__main__":
     test_missing_authority_keeps_type_only_why()
     test_type_fallback_move_headlines()
     test_steady_sky_cue_fronts_stored_strategy()
+    test_bridge_why_adds_authority_sentence()
     test_line_only_sun_does_not_emit_sun_turned_and_earth_pill()
     test_sun_gate_change_still_emits_sun_turned()
     test_earth_pill_omitted_when_earth_unchanged()

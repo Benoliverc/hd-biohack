@@ -73,7 +73,7 @@ const FROZEN_6085A38 = {
   "src/components/ChartTypeBox.tsx":
     "f7996a40bd54c6c64efe5ddab4be725111c1ef7b496f91c500f0480f160baea4",
   "src/app/transits/page.tsx":
-    "8105d81ea1c500e77e45d8a8e1938fd12de67146b41586e6a903643f8f05f100",
+    "f1485e6bef3377e570857fd83cc87544631e6e0c461ac50c92ff4db6058ab1a8",
 };
 
 // Core row order is Type, Profile, Strategy, Inner Authority, Definition, plus joining-gate inside Definition and this PR’s third-person Strategy/Authority copy.

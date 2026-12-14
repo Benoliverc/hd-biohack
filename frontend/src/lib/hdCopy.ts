@@ -471,6 +471,13 @@ export const CHART_LITERACY_I18N: LiteracyStepI18n[] = [
     targetId: "bodygraph",
   },
   {
+    id: "definition",
+    titleKey: "chart.literacy.definition.title",
+    bodyKey: "chart.literacy.definition.body",
+    jumpKey: "chart.literacy.definition.jump",
+    targetId: "snapshot-definition",
+  },
+  {
     id: "conscious-somatic",
     titleKey: "chart.literacy.legend.title",
     bodyKey: "chart.literacy.legend.body",

@@ -323,6 +323,19 @@ const EN_NL_ONLY_CHART_OTHER = [
   "chart.deepDive.footer.other",
   "chart.timeUnknownDisclosure.other",
   "chart.timeUnknownCaveat.other",
+  "chart.literacy.definition.title",
+  "chart.literacy.definition.jump",
+  "chart.literacy.definition.body",
+  "chart.literacy.definition.body.other",
+  "chart.openCenter.question.Head",
+  "chart.openCenter.question.Ajna",
+  "chart.openCenter.question.Throat",
+  "chart.openCenter.question.G",
+  "chart.openCenter.question.Heart",
+  "chart.openCenter.question.Solar_Plexus",
+  "chart.openCenter.question.Sacral",
+  "chart.openCenter.question.Spleen",
+  "chart.openCenter.question.Root",
 ];
 // Love guidance complementary center counts: EN/NL only. de/es/fr catalogs stay frozen.
 const EN_NL_ONLY_LOVE_GUIDANCE = [
