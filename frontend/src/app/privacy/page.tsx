@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useI18n, type MessageKey } from "@/lib/i18n";
 
 const SECTIONS: { title: MessageKey; body: MessageKey }[] = [
@@ -21,6 +22,17 @@ export default function PrivacyPage() {
         <section key={title} className="space-y-1.5">
           <h2 className="type-body font-medium text-fg">{t(title)}</h2>
           <p className="type-body text-fg-secondary">{t(body)}</p>
+          {title === "privacy.choicesTitle" ? (
+            <p className="type-body">
+              <Link
+                href="/delete-account"
+                data-testid="privacy-delete-account-link"
+                className="text-fg underline underline-offset-2 hover:underline"
+              >
+                {t("privacy.deleteAccountLink")}
+              </Link>
+            </p>
+          ) : null}
         </section>
       ))}
 

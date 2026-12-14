@@ -248,9 +248,10 @@ assert.doesNotMatch(api, /\/auth\/delete-account\/\$\{/, "delete-account path ha
 
 assert.match(
   authGate,
-  /PUBLIC_PATHS = new Set\(\["\/login", "\/reset-password", "\/privacy"\]\)/,
-  "new settings routes stay session-gated (not in AuthGate PUBLIC_PATHS)",
+  /PUBLIC_PATHS = new Set\(\["\/login", "\/reset-password", "\/privacy", "\/delete-account"\]\)/,
+  "public delete-account stays signed-out; settings routes stay session-gated",
 );
+assert.doesNotMatch(authGate, /\/settings/, "settings routes stay out of AuthGate PUBLIC_PATHS");
 
 const tokenIdx = passwordPage.indexOf("writeSessionToken(session.access_token)");
 const userIdx = passwordPage.indexOf("setSessionUser(session.user)");
