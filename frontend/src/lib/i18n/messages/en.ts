@@ -458,6 +458,7 @@ export const messages = {
   'today.eveningClose.saved': 'Noted: that is enough for today.',
   'history.earlierWeeks': 'Earlier weeks',
   'history.empty': 'Nothing earlier than this week yet.',
+  'history.noMoveThisWeek': 'No Move marked done this week.',
   'history.waiting': 'Looking up earlier weeks…',
   'history.error': 'Couldn’t load earlier weeks.',
   'history.retry': 'Try again',

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { createPortal } from "react-dom";
 import { BatteryMedium, MapPin, Check } from "lucide-react";
 import {
   api,
@@ -202,7 +201,6 @@ export default function TodayIndication({
   const [kitAddError, setKitAddError] = useState(false);
   const [upcomingOpen, setUpcomingOpen] = useState(false);
   const [moreSkyOpenLocal, setMoreSkyOpenLocal] = useState(false);
-  const [factSlot, setFactSlot] = useState<HTMLDivElement | null>(null);
   const moreSkyOpen = skyFoldOpen ?? moreSkyOpenLocal;
   const setMoreSkyOpen = (open: boolean | ((current: boolean) => boolean)) => {
     const next = typeof open === "function" ? open(moreSkyOpen) : open;
@@ -1080,7 +1078,6 @@ export default function TodayIndication({
               </div>
             </details>
           ) : null}
-          <div ref={setFactSlot} />
             </div>
           </details>
         </div>
@@ -1133,7 +1130,39 @@ export default function TodayIndication({
         </div>
       ) : null}
 
-
+      <div className="px-4">
+        {(() => {
+          const fallback = contextualHdFact({
+            vsYesterday: vs,
+            dailySignal: daily,
+            timeZone: preferredTimezone,
+            // Logged-in with no server key: monotonic bank fact for this novelty day.
+            // Anonymous keeps bankFirst false and the sky-preferring picker.
+            bankFirst: userId != null,
+          });
+          const fromServer = indication.hd_fact_key
+            ? hdFactByKey(indication.hd_fact_key, fallback.dayKey)
+            : null;
+          const pulse = fromServer ?? fallback;
+          return (
+            <aside
+              id="hd-fact-of-the-day"
+              className="today-hd-fact scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] !mt-4 !mb-4 rounded-lg border px-3 py-3"
+              data-testid="hd-fact-of-the-day"
+              data-day-key={pulse.dayKey}
+              data-sky-keyed={pulse.skyKeyed ? "true" : "false"}
+              data-literacy-field={pulse.field || undefined}
+            >
+              <p className="mb-1 type-chip tracking-wide text-fg-secondary">
+                {t("today.hdFactLabel")}
+              </p>
+              <p className="type-body text-fg display-serif" data-testid="hd-fact-text">
+                {t(pulse.factKey)}
+              </p>
+            </aside>
+          );
+        })()}
+      </div>
 
             {(() => {
               void showUpRevision; // recompute when completions / week hydrate
@@ -1596,43 +1625,6 @@ export default function TodayIndication({
         }
         </div>
       ) : null}
-
-      {factSlot
-        ? createPortal(
-            (() => {
-              const fallback = contextualHdFact({
-                vsYesterday: vs,
-                dailySignal: daily,
-                timeZone: preferredTimezone,
-                // Logged-in with no server key: monotonic bank fact for this novelty day.
-                // Anonymous keeps bankFirst false and the sky-preferring picker.
-                bankFirst: userId != null,
-              });
-              const fromServer = indication.hd_fact_key
-                ? hdFactByKey(indication.hd_fact_key, fallback.dayKey)
-                : null;
-              const pulse = fromServer ?? fallback;
-              return (
-                <aside
-                  id="hd-fact-of-the-day"
-                  className="today-hd-fact !mt-4 !mb-4 rounded-lg border px-3 py-3"
-                  data-testid="hd-fact-of-the-day"
-                  data-day-key={pulse.dayKey}
-                  data-sky-keyed={pulse.skyKeyed ? "true" : "false"}
-                  data-literacy-field={pulse.field || undefined}
-                >
-                  <p className="mb-1 type-chip tracking-wide text-fg-secondary">
-                    {t("today.hdFactLabel")}
-                  </p>
-                  <p className="type-body text-fg display-serif" data-testid="hd-fact-text">
-                    {t(pulse.factKey)}
-                  </p>
-                </aside>
-              );
-            })(),
-            factSlot
-          )
-        : null}
 
       {/* Quiet disclaimer, centered under Block 4. */}
       <p

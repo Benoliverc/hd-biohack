@@ -304,6 +304,32 @@ assert.ok(
   "cue sits under the Move and before the literacy coach mount",
 );
 assert.ok(factIdx > slotIdx && factTextIdx > factIdx, "Today coach mount stays before the fact block");
+function detailsCloseFrom(src, markerAt) {
+  const openAt = src.lastIndexOf("<details", markerAt);
+  let depth = 0;
+  const re = /<details\b|<\/details>/g;
+  re.lastIndex = openAt;
+  let match;
+  while ((match = re.exec(src))) {
+    if (match[0] === "</details>") {
+      depth -= 1;
+      if (depth === 0) return match.index;
+    } else {
+      depth += 1;
+    }
+  }
+  return -1;
+}
+assert.ok(
+  detailsCloseFrom(todayInd, todayInd.indexOf('data-testid="today-more-sky"')) < factIdx &&
+    factIdx < todayInd.indexOf('data-testid="today-show-up"'),
+  "fact sits outside More sky and above Show-up"
+);
+assert.equal(
+  transits.includes('"hd-fact-of-the-day"'),
+  false,
+  "How to read jump to the fact does not open More sky"
+);
 assert.equal(todayInd.includes('data-testid="hd-fact-how-to-read"'), false, "bottom How to read is gone");
 assert.ok(todayInd.includes('data-testid="today-first-filled-invite"'), "first-filled invite stays");
 assert.ok(header.includes('data-testid="nav-how-to-read"'), "account-row How to read stays");

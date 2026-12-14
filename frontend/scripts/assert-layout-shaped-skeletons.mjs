@@ -210,8 +210,8 @@ assert.doesNotMatch(
 // biohack/page.tsx re-pinned for protocols stack snappiness.
 // Protocols PR 1 re-pins biohack/page.tsx plus en/nl for the Shelf usual-time caption. ---
 const FROZEN = {
-  "src/lib/i18n/messages/en.ts": "cb468dbd2e620f780827d292c75e75fde365f1f1f44017f8ebc1ab86aa461e3a",
-  "src/lib/i18n/messages/nl.ts": "ac689899d2ed6c87db370bca97c2088af4436ee54db292142cbcb78bcbcbe61a",
+  "src/lib/i18n/messages/en.ts": "694fd40baaca6d87f445c98f6a062a20564cde03443a973b9c2c7b1ad4f1d37d",
+  "src/lib/i18n/messages/nl.ts": "936bf73fea3d41f8a101f4d7b5ff52fdda16386bec9bec043bd30c5690341806",
   "src/lib/i18n/messages/todaySoul.en.ts": "ab4adcf114b6530b8cf46d3d5593b9699d59b1d66ec9c4b92f17da3d1658849e",
   "src/lib/i18n/messages/todaySoul.nl.ts": "439f338eba7d30625dfd6acb99442218b7037f5677da20798c28ad39c3435687",
   "src/app/page.tsx": "450d61cdb9eed668db056262396d0e22a142ccb503bd35e455e8738a80ff1b58",

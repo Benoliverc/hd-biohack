@@ -179,11 +179,35 @@ for (const banned of ["bg-elevated", "bg-sunken", "bg-growth", "today-move-achie
   assert.equal(factAsideClass[1].includes(banned), false, `fact aside has no ${banned}`);
 }
 assert.doesNotMatch(factTextTag, /text-sm|text-fg-secondary/, "fact sentence is not muted caption ink");
-const factBlock = todayInd.slice(
-  todayInd.indexOf('data-testid="hd-fact-of-the-day"'),
-  todayInd.indexOf('data-testid="indication-disclaimer"'),
-);
+const factBlockStart = todayInd.indexOf('data-testid="hd-fact-of-the-day"');
+const factBlock = todayInd.slice(factBlockStart, todayInd.indexOf("</aside>", factBlockStart));
 assert.doesNotMatch(factBlock, /<button|href=/, "fact block does not paint a How to read link");
+function detailsCloseFrom(src, markerAt) {
+  const openAt = src.lastIndexOf("<details", markerAt);
+  let depth = 0;
+  const re = /<details\b|<\/details>/g;
+  re.lastIndex = openAt;
+  let match;
+  while ((match = re.exec(src))) {
+    if (match[0] === "</details>") {
+      depth -= 1;
+      if (depth === 0) return match.index;
+    } else {
+      depth += 1;
+    }
+  }
+  return -1;
+}
+assert.ok(
+  detailsCloseFrom(todayInd, todayInd.indexOf('data-testid="today-more-sky"')) < factBlockStart &&
+    factBlockStart < todayInd.indexOf('data-testid="today-show-up"'),
+  "fact sits outside More sky, above Show-up"
+);
+assert.equal(
+  read("src/app/transits/page.tsx").includes('"hd-fact-of-the-day"'),
+  false,
+  "How to read jump to the fact does not open More sky"
+);
 assert.ok(todayInd.includes("onHowToRead"), "TodayIndication still calls onHowToRead from the first-filled invite");
 assert.ok(transits.includes("onHowToRead="), "transits page opens the Today reader from the remaining entry points");
 assert.ok(

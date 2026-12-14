@@ -76,7 +76,6 @@ const MORE_SKY_JUMP_IDS = new Set([
   "today-sky-completes",
   "today-in-your-chart",
   "today-also-today",
-  "hd-fact-of-the-day",
   "today-sky-block",
 ]);
 

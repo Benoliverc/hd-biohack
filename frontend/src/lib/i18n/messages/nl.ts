@@ -458,6 +458,7 @@ export const messages = {
   'today.eveningClose.saved': 'Genoteerd, dat is genoeg voor vandaag.',
   'history.earlierWeeks': 'Eerdere weken',
   'history.empty': 'Nog niets van eerder dan deze week.',
+  'history.noMoveThisWeek': 'Geen Move als gedaan gemarkeerd deze week.',
   'history.waiting': 'Eerdere weken opzoeken…',
   'history.error': 'Kon eerdere weken niet laden.',
   'history.retry': 'Probeer opnieuw',

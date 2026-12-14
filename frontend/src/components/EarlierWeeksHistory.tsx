@@ -17,8 +17,10 @@ import {
   filterHistoryRows,
   groupHistoryByWeek,
   historyWeekHeading,
+  includeJustEndedWeek,
   isTodayKitItemId,
   priorHistoryRange,
+  type HistoryItem,
   type HistoryScope,
   type HistorySourceRow,
   type HistoryWeekGroup,
@@ -109,6 +111,11 @@ const EarlierWeeksHistory = forwardRef(function EarlierWeeksHistory(
 
   const load = useCallback(async () => {
     const range = priorHistoryRange(timeZone);
+    const weeksForScope = (items: HistoryItem[]) => {
+      const grouped = groupHistoryByWeek(items);
+      if (scope !== "today") return grouped;
+      return includeJustEndedWeek(grouped, range.weeks);
+    };
     const currentWeekKeys = new Set(weekDayKeysInZone(resolveProtocolsTz(timeZone)));
     const weekKeys = range.weeks.flat();
     const localRows = collectWindowRows({
@@ -121,7 +128,7 @@ const EarlierWeeksHistory = forwardRef(function EarlierWeeksHistory(
       serverItems: [],
       persist: false,
     });
-    const localWeeks = groupHistoryByWeek(
+    const localWeeks = weeksForScope(
       filterHistoryRows(localRows, {
         scope,
         includeEveningClose,
@@ -147,7 +154,7 @@ const EarlierWeeksHistory = forwardRef(function EarlierWeeksHistory(
         persist: true,
       });
       setWeeks(
-        groupHistoryByWeek(
+        weeksForScope(
           filterHistoryRows(mergedRows, {
             scope,
             includeEveningClose,
@@ -203,6 +210,14 @@ const EarlierWeeksHistory = forwardRef(function EarlierWeeksHistory(
               <h3 className="type-caption font-medium text-fg-secondary">
                 {historyWeekHeading(week.weekKeys)}
               </h3>
+              {week.days.length === 0 && scope === "today" ? (
+                <p
+                  className="mt-1.5 type-body text-fg-secondary"
+                  data-testid={`${testId}-week-empty`}
+                >
+                  {t("history.noMoveThisWeek")}
+                </p>
+              ) : (
               <ul className="mt-1.5 space-y-1.5">
                 {week.days.map((day) =>
                   day.items.map((item) => {
@@ -252,6 +267,7 @@ const EarlierWeeksHistory = forwardRef(function EarlierWeeksHistory(
                   })
                 )}
               </ul>
+              )}
             </section>
           ))}
         </div>

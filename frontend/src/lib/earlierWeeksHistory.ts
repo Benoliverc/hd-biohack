@@ -197,6 +197,23 @@ export function groupHistoryByWeek(items: HistoryItem[]): HistoryWeekGroup[] {
   return weeks;
 }
 
+/**
+ * Today lookback only. When any earlier week has a done row, keep the week
+ * that just ended even if it has no done Move. Older empty weeks stay omitted.
+ * A window with no done rows at all stays empty.
+ */
+export function includeJustEndedWeek(
+  weeks: HistoryWeekGroup[],
+  priorWeeks: string[][]
+): HistoryWeekGroup[] {
+  if (weeks.length === 0) return weeks;
+  const justEnded = priorWeeks[priorWeeks.length - 1];
+  if (!justEnded?.length) return weeks;
+  const weekStart = justEnded[0];
+  if (!weekStart || weeks.some((week) => week.weekStart === weekStart)) return weeks;
+  return [{ weekStart, weekKeys: justEnded.slice(), days: [] }, ...weeks];
+}
+
 export function historyWeekHeading(weekKeys: string[]): string {
   if (weekKeys.length < 2) return weekKeys[0] || "";
   const start = weekKeys[0];

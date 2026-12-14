@@ -183,8 +183,9 @@ for (const banned of ["bg-elevated", "bg-sunken", "bg-growth", "today-move-achie
   assert.equal(factAsideClass[1].includes(banned), false, `fact aside has no ${banned}`);
 }
 assert.ok(todayInd.includes("onHowToRead"), "first-filled invite still calls onHowToRead");
-const factBlock = todayInd.slice(factIdx, disclaimerIdx);
+const factBlock = todayInd.slice(factIdx, todayInd.indexOf("</aside>", factIdx));
 assert.doesNotMatch(factBlock, /<button|href=/, "fact block does not paint a How to read link");
+assert.ok(disclaimerIdx > factIdx, "disclaimer stays after the fact");
 
 // Sky facts stay shorter than a typical Sky Story chapter (soft length guard)
 for (const fact of Object.values(SKY_LITERACY_FACTS)) {

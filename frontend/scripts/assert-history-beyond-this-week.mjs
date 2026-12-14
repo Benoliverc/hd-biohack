@@ -18,6 +18,7 @@ const {
   priorWeekKeysInZone,
   filterHistoryRows,
   groupHistoryByWeek,
+  includeJustEndedWeek,
   isLifestyleMoveItemId,
   isTodayKitItemId,
 } = await import("../src/lib/earlierWeeksHistory.ts");
@@ -214,6 +215,33 @@ assert.ok(
   "does not invent the empty middle week",
 );
 
+// A done row in the week that just ended is left as grouped. No second copy.
+const alreadyPresent = includeJustEndedWeek(grouped, range.weeks);
+assert.equal(alreadyPresent.length, grouped.length);
+assert.equal(alreadyPresent[0].days.length, 1, "done rows in the just-ended week stay");
+assert.ok(
+  !alreadyPresent.some((w) => w.weekStart === "2026-10-26"),
+  "older empty weeks stay omitted",
+);
+// Today shows that week when only an older week has a done Move.
+const olderOnly = groupHistoryByWeek([
+  { id: "today-move:focus", day: "2026-10-21", kind: "move", label: "Focus walk" },
+]);
+const withJustEnded = includeJustEndedWeek(olderOnly, range.weeks);
+assert.deepEqual(
+  withJustEnded.map((w) => w.weekStart),
+  ["2026-11-02", "2026-10-19"],
+);
+assert.equal(withJustEnded[0].days.length, 0, "empty just-ended week invents no days");
+assert.deepEqual(withJustEnded[0].weekKeys[0], "2026-11-02");
+assert.deepEqual(withJustEnded[0].weekKeys[6], "2026-11-08");
+assert.deepEqual(includeJustEndedWeek([], range.weeks), [], "no history at all stays empty");
+assert.equal(olderOnly.length, 1, "grouping still drops an empty just-ended week");
+assert.match(ui, /scope !== "today"/);
+assert.match(ui, /includeJustEndedWeek/);
+assert.match(ui, /history\.noMoveThisWeek/);
+assert.match(ui, /history\.empty/);
+
 // --- Evening close is decoded via shared helper, never raw Type|answer ---
 const parsed = parseEveningCloseLabel("Generator|yes");
 assert.equal(parsed?.answer, "yes");
@@ -369,6 +397,16 @@ for (const { id, src } of locales) {
 }
 assert.match(ui, /history\.earlierWeeks/);
 assert.match(ui, /history\.empty/);
+assert.ok(
+  en.includes("'history.noMoveThisWeek': 'No Move marked done this week.'"),
+  "en empty just-ended week line",
+);
+assert.ok(
+  locales.find((row) => row.id === "nl").src.includes(
+    "'history.noMoveThisWeek': 'Geen Move als gedaan gemarkeerd deze week.'",
+  ),
+  "nl empty just-ended week line",
+);
 assert.match(ui, /history\.waiting/);
 assert.match(ui, /history\.error/);
 assert.match(ui, /history\.retry/);

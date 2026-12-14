@@ -73,7 +73,7 @@ const FROZEN_6085A38 = {
   "src/components/ChartTypeBox.tsx":
     "f7996a40bd54c6c64efe5ddab4be725111c1ef7b496f91c500f0480f160baea4",
   "src/app/transits/page.tsx":
-    "f1485e6bef3377e570857fd83cc87544631e6e0c461ac50c92ff4db6058ab1a8",
+    "7725a282c56f920fd5c7becd4307a6c0ea1a563e60e9da92aa09d339e2de8aaf",
 };
 
 // Core row order is Type, Profile, Strategy, Inner Authority, Definition, plus joining-gate inside Definition and this PR’s third-person Strategy/Authority copy.
@@ -209,8 +209,8 @@ for (const [rel, hash] of Object.entries(FROZEN_6085A38)) {
 }
 assert.equal(
   sha(read("src/components/TodayIndication.tsx")),
-  "5d040aa231169b7e6178d5eeebccde4f7a35dd43aa894dfb94e191e5e3f6218b",
-  "check 6: TodayIndication pin lifted: fact aside !mt-4 !mb-4",
+  "dc90d49266d7a508e1bfc1f79f2a2fb921e55e29d73ed7fa432242fe5a3c8253",
+  "check 6: TodayIndication pin lifted: fact row is outside More sky",
 );
 assert.equal(
   sha(read("src/components/ChartDeepDive.tsx")),

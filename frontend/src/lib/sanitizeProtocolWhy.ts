@@ -9,7 +9,14 @@ export function sanitizeProtocolWhy(
 ): string | undefined {
   if (!why) return undefined;
   const cleaned = why
-    .replace(/\s*You already own something like this\.?/gi, " ")
+    // Whole ownership clause, including the ": prioritize it." tail and a
+    // leading middle dot. The same English clause can sit on a Dutch note.
+    .replace(
+      /(?:\s*·\s*)?You already own something like this(?:\s*:\s*prioritize it)?\.?/gi,
+      " "
+    )
+    .replace(/\s*·\s*:\s*prioritize it\.?/gi, " ")
+    .replace(/^\s*:\s*prioritize it\.?\s*/i, "")
     .replace(/\s*[Pp]refer what you already own\.?/gi, " ")
     .replace(/\s*From your kit\.?/gi, " ")
     // Orphan punctuation left beside an em/en dash after stripping a clause.
@@ -24,6 +31,10 @@ export function sanitizeProtocolWhy(
     .replace(/\s*[—–]\s*/g, ", ")
     // Trailing husk punctuation (dash / semicolon) with no remainder.
     .replace(/\s*[—–;,\-]+\s*$/g, "")
+    // No why line may keep an empty "· :" slot or open with a colon.
+    .replace(/\s*·\s*:/g, " ")
+    .replace(/^\s*:\s*/, "")
+    .replace(/\s{2,}/g, " ")
     .trim();
   if (!cleaned || /^Baseline kit\s*[:—–\-]?\s*$/i.test(cleaned)) return undefined;
   if (!inInventory) return cleaned;
