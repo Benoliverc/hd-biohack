@@ -22,8 +22,8 @@ const BODYGRAPH_SHA = "1757ed4ea021ab269686d057241403b59a5c6c3240b11536f729f3c08
 const GEOMETRY_SHA = "cc8c5433776ee2e8758f95f868597a5821f8077eec8a92ec7bcb6cad15f1b743";
 const GEOMETRY_V2_SHA = "2e21789f16656487f39876bddcf5ad6ca0fea372e1e9aa9e03f1a1f795725d02";
 const LOCKFILE_SHA = "5213ab41dfe51e66aed18c2eeecbc3c9a245f259e21deae2086daa6e3cd8025b";
-// Re-pinned because assert-scoped-display-serif lifted the Header hash for the 390 px nav stack.
-const TYPOGRAPHY_ASSERT_SHA = "e0c6502583b1bd8c829932312b9469037dd690f53db1e7a94945f748a7fcdb93";
+// Re-pinned because the public delete account page allowlists /delete-account on AuthGate.
+const TYPOGRAPHY_ASSERT_SHA = "a9b5849b6e55e9be011f9f25e164e41ff878d4f9f5e4cb8b13ea1729f362e99f";
 const GLOBALS_CSS_SHA = "657292a46e9932ec6c509f36df4062575c301888438ba41b4217418ff9cc3ee8";
 
 const INSPECTOR_REDUCED_MOTION = `@media (prefers-reduced-motion: reduce) {

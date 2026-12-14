@@ -9,7 +9,7 @@ import { RouteSkeleton } from "@/components/PageSkeleton";
 import { displaySerif } from "@/lib/fonts/displaySerif";
 import { normalizePathname } from "@/lib/pathname";
 
-const PUBLIC_PATHS = new Set(["/login", "/reset-password", "/privacy"]);
+const PUBLIC_PATHS = new Set(["/login", "/reset-password", "/privacy", "/delete-account"]);
 
 /**
  * Soft client gate: no session → /login.

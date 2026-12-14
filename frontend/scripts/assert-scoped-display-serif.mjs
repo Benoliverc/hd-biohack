@@ -7,7 +7,7 @@
  * and globals.css (with the locked block removed) are main d06aa158.
  * package.json dependencies, devDependencies, and the lockfile stay pinned.
  * The scripts block is not pinned, so a later assert:* line can land.
- * AuthGate itself is byte-identical to tip 6cacac09.
+ * AuthGate allowlists /delete-account. The hash below is the current AuthGate file.
  */
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -20,7 +20,7 @@ const read = (rel) => readFileSync(join(root, rel), "utf8");
 const sha = (text) => createHash("sha256").update(text).digest("hex");
 
 const AUTHGATE_TIP_6CACAC09 =
-  "46173794de792f9fe6d64f0141e41f3e05f245d722186edecabef7cbc9d79d31";
+  "5b0ed039075f10cce7404e5251cf2c102713c83773b29cf9726a00b03ee4a730";
 const MOVE_SENTENCE_TAG_6085A38 = `<p
                       className="type-title text-fg"
                       data-testid="main-action-text"
@@ -34,7 +34,7 @@ const PINS_6085A38 = {
   "src/components/AppShell.tsx": "7572ee1d0cd5aa45142abc7bc1076d1699a60d19980d325556c4f680f0c4e89a",
   "tailwind.config.ts": "20a202ad9b8457cf998112ba8efdc3e84e6e1b2b686cc1ff06ed4ac9923ad172",
   "package-lock.json": "a6a9733cf7ab81eee53471a02cd27bc06e215ca57c290afd0b9fc94cdf191324",
-  "src/components/AuthGate.tsx": "195ca1728564510e584de4e4abcc825b6d410721882c57a02137ac6842e54568",
+  "src/components/AuthGate.tsx": "5dfee9c76d33522556f9e07631a938adf24d44a85345909345ed109a1bebcbd3",
   "src/app/page.tsx": "0355ae50495f7608b6422f9afb1256df2010565df97bfcf4c63aa613f2983f78",
   "src/app/globals.css": "0a27aa7d1ad10cd33ca2dfaffdd32a811ec07ac094ddfb0c01e6e9017c1b1f7c",
 };
@@ -175,7 +175,7 @@ assert.equal(
 
 // --- 4. AuthGate is the tip, with both imports and the protected scope ---
 const gate = read("src/components/AuthGate.tsx");
-assert.equal(sha(gate), AUTHGATE_TIP_6CACAC09, "check 4: AuthGate is byte-identical to tip 6cacac09");
+assert.equal(sha(gate), AUTHGATE_TIP_6CACAC09, "check 4: AuthGate hash includes the public /delete-account path");
 assert.equal(
   gate.split('import { RouteSkeleton } from "@/components/PageSkeleton";\n').length - 1,
   1,
@@ -231,7 +231,7 @@ const restoredGate = gate
 assert.equal(
   sha(restoredGate),
   PINS_6085A38["src/components/AuthGate.tsx"],
-  "check 4: AuthGate outside the protected return is byte-identical to main d06aa158"
+  "check 4: AuthGate outside the protected return keeps the public path allowlist"
 );
 
 // --- 5. globals.css locked block; type size and weight unchanged; Tailwind untouched ---
