@@ -640,9 +640,9 @@ const order = [
   'data-testid="sky-story-tomorrow"',
   'data-testid="today-upcoming-toggle"',
   'data-testid="vs-yesterday"',
-  'data-testid="today-show-up"',
   'data-testid="hd-fact-of-the-day"',
   'data-testid="hd-fact-text"',
+  'data-testid="today-show-up"',
   'data-testid="indication-disclaimer"',
 ];
 let cursor = -1;
@@ -746,6 +746,56 @@ assert.equal(
 for (const banned of ["bg-elevated", "bg-sunken", "bg-growth", "today-move-achieved", "danger"]) {
   assert.equal(factAsideClass[1].includes(banned), false, `fact aside has no ${banned}`);
 }
+function detailsCloseFrom(src, markerAt) {
+  const openAt = src.lastIndexOf("<details", markerAt);
+  let depth = 0;
+  const re = /<details\b|<\/details>/g;
+  re.lastIndex = openAt;
+  let match;
+  while ((match = re.exec(src))) {
+    if (match[0] === "</details>") {
+      depth -= 1;
+      if (depth === 0) return match.index;
+    } else {
+      depth += 1;
+    }
+  }
+  return -1;
+}
+const moreSkyAt = todayInd.indexOf('data-testid="today-more-sky"');
+const factAt = todayInd.indexOf('data-testid="hd-fact-of-the-day"');
+const showUpAt = todayInd.indexOf('data-testid="today-show-up"');
+const moreSkyClose = detailsCloseFrom(todayInd, moreSkyAt);
+assert.ok(
+  moreSkyAt > 0 && moreSkyClose > moreSkyAt && moreSkyClose < factAt && factAt < showUpAt,
+  "fact row sits below the More sky details and above Show-up"
+);
+assert.equal(
+  (todayInd.match(/data-testid="hd-fact-of-the-day"/g) || []).length,
+  1,
+  "fact is shown once"
+);
+assert.match(
+  todayInd.slice(todayInd.lastIndexOf("<div", factAt), factAt),
+  /px-4/,
+  "fact row uses the card horizontal padding"
+);
+assert.equal(todayInd.includes("createPortal"), false, "fact is not portaled into More sky");
+assert.equal(todayInd.includes("factSlot"), false, "fact slot is gone from More sky");
+const transitsPage = read("src/app/transits/page.tsx");
+assert.equal(
+  transitsPage.includes('"hd-fact-of-the-day"'),
+  false,
+  "a How to read jump to the fact does not open More sky"
+);
+const primarySkyGate = todayInd.indexOf(
+  "daily || indication.sky_story || skyPick || vs.length > 0"
+);
+const olderSkyGate = todayInd.indexOf(": vs.length > 0 ?", primarySkyGate);
+assert.ok(
+  primarySkyGate > 0 && olderSkyGate > primarySkyGate,
+  "older More sky branch cannot render: vs.length is already in the primary gate"
+);
 assert.equal(todayInd.includes('data-testid="hd-fact-how-to-read"'), false, "bottom How to read is gone");
 assert.equal(todayInd.includes("today.howToReadJump"), false, "today.howToReadJump is not rendered");
 assert.equal(todayInd.includes("today-literacy-coach"), false, "Today in-page literacy chip is not painted");

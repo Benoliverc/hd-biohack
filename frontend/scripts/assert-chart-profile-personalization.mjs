@@ -382,7 +382,7 @@ assert.equal(sha(read("src/lib/bodygraphGeometry.ts")), "cc8c5433776ee2e8758f95f
 assert.equal(sha(read("src/components/ChartBodygraph.tsx")), "03b79f23686034485208a3b99abcf990b90c94845143bae8d59554749d5eafa1");
 assert.equal(sha(read("src/app/profile/chart-field-notes.css")), "f0b11079ff6cb566cafa6f77ed90e31fc310e45f9904208d274e78fff0d5d23c");
 // Today page pin moved: Share my Baseline button removed from the Today header only.
-assert.equal(sha(read("src/app/transits/page.tsx")), "f1485e6bef3377e570857fd83cc87544631e6e0c461ac50c92ff4db6058ab1a8");
+assert.equal(sha(read("src/app/transits/page.tsx")), "7725a282c56f920fd5c7becd4307a6c0ea1a563e60e9da92aa09d339e2de8aaf");
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.en.ts")), "ab4adcf114b6530b8cf46d3d5593b9699d59b1d66ec9c4b92f17da3d1658849e");
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.de.ts")), "c2f8322e3b41edf717ffeef82f7f313dd02fc0736a8db73391ce078bc0b6f0e1");
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.es.ts")), "901e42b9a8325c6243c565c476e78c093d5770fdc7037bf30f3c100dfdcd6dff");
@@ -390,8 +390,8 @@ assert.equal(sha(read("src/lib/i18n/messages/todaySoul.fr.ts")), "ac343f7cdda05e
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.nl.ts")), "439f338eba7d30625dfd6acb99442218b7037f5677da20798c28ad39c3435687");
 assert.equal(
   sha(read("src/components/TodayIndication.tsx")),
-  "5d040aa231169b7e6178d5eeebccde4f7a35dd43aa894dfb94e191e5e3f6218b",
-  "TodayIndication pin lifted: fact aside !mt-4 !mb-4",
+  "dc90d49266d7a508e1bfc1f79f2a2fb921e55e29d73ed7fa432242fe5a3c8253",
+  "TodayIndication pin lifted: fact row is outside More sky",
 );
 assert.equal(sha(read("src/lib/bridgedChannels.ts")), "47f910725bbd36f203d635757ca6d129bf49e39abe881cdd2bd834ef8f88202f");
 assert.equal(sha(read("src/lib/todayYourWay.ts")), "26977fb88989466a0496a1c59f55f1f20764721de134c40f16e666bc0e9c4c34");

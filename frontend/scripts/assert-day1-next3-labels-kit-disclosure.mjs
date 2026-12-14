@@ -107,6 +107,28 @@ assert.equal(
   "Keep the dose steady."
 );
 
+const ownedWhy = "Neuroprotection · You already own something like this: prioritize it.";
+const ownedOut = sanitizeProtocolWhy(ownedWhy, true);
+assert.equal(ownedOut, "Neuroprotection");
+const dutchOwned = "Neuroprotectie · You already own something like this: prioritize it.";
+assert.equal(sanitizeProtocolWhy(dutchOwned, true), "Neuroprotectie");
+const brokenSlot = sanitizeProtocolWhy("Neuroprotection · : prioritize it.", true);
+assert.equal(brokenSlot, "Neuroprotection");
+for (const sample of [
+  ownedWhy,
+  dutchOwned,
+  "Neuroprotection · : prioritize it.",
+  ": prioritize it.",
+  live,
+  missingPeriod,
+  "You already own something like this. Keep the dose steady.",
+]) {
+  const line = sanitizeProtocolWhy(sample, true);
+  if (!line) continue;
+  assert.equal(line.includes("· :"), false, `why line contains an empty slot: ${line}`);
+  assert.equal(line.startsWith(":"), false, `why line starts with a colon: ${line}`);
+}
+
 // Source must not use the old [^.]* ownership swallow
 const sanitizeSrc = read("src/lib/sanitizeProtocolWhy.ts");
 assert.doesNotMatch(sanitizeSrc, /prefer what you already own\[\^\.\]\*/);
