@@ -208,10 +208,11 @@ assert.doesNotMatch(
 // en/nl pins moved again for chart.firstRun.writing only.
 // Chart How to read re-pins en/nl for Incarnation Cross, Variables, and the Deep dive body.
 // biohack/page.tsx re-pinned for protocols stack snappiness.
-// Protocols PR 1 re-pins biohack/page.tsx plus en/nl for the Shelf usual-time caption. ---
+// Protocols PR 1 re-pins biohack/page.tsx plus en/nl for the Shelf usual-time caption.
+// Baseline Settings re-pins en/nl for the settings page copy only. ---
 const FROZEN = {
-  "src/lib/i18n/messages/en.ts": "694fd40baaca6d87f445c98f6a062a20564cde03443a973b9c2c7b1ad4f1d37d",
-  "src/lib/i18n/messages/nl.ts": "936bf73fea3d41f8a101f4d7b5ff52fdda16386bec9bec043bd30c5690341806",
+  "src/lib/i18n/messages/en.ts": "87c84496c085ff28b60e2dd1e7877bc2a46b793084cbb6d469e7669f6fd525b7",
+  "src/lib/i18n/messages/nl.ts": "de6f26023ff87176b66b873f0acd57461ada27f192bbcdc93bc0734d4dded734",
   "src/lib/i18n/messages/todaySoul.en.ts": "ab4adcf114b6530b8cf46d3d5593b9699d59b1d66ec9c4b92f17da3d1658849e",
   "src/lib/i18n/messages/todaySoul.nl.ts": "439f338eba7d30625dfd6acb99442218b7037f5677da20798c28ad39c3435687",
   "src/app/page.tsx": "450d61cdb9eed668db056262396d0e22a142ccb503bd35e455e8738a80ff1b58",

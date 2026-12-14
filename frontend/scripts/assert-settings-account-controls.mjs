@@ -367,4 +367,125 @@ assert.ok(
 );
 void linenRatios;
 
+const nl = locales.find(([name]) => name === "nl")[1];
+const settingsCopy = {
+  en: {
+    "settings.subtitle": "Your name, language, time zone, and account.",
+    "settings.signedInAs": "Signed in as {email}",
+    "settings.nameHelp": "Optional. Shown in a greeting on Home, only if you add it.",
+    "settings.savedName": "Saved · Home will greet you as {name}",
+    "settings.savedNameCleared": "Saved · Home greeting cleared",
+    "settings.saveFailed": "Could not save. Check your connection and try again.",
+    "settings.deletePasswordRequired": "Enter your current password.",
+    "settings.cancel": "Cancel",
+    "settings.passwordRuleHint": "At least 8 characters.",
+  },
+  nl: {
+    "settings.subtitle": "Je naam, taal, tijdzone en account.",
+    "settings.signedInAs": "Ingelogd als {email}",
+    "settings.nameHelp": "Optioneel. Verschijnt in een begroeting op Start, alleen als je hem invult.",
+    "settings.savedName": "Opgeslagen · Start begroet je als {name}",
+    "settings.savedNameCleared": "Opgeslagen · begroeting op Start gewist",
+    "settings.saveFailed": "Opslaan is niet gelukt. Controleer je verbinding en probeer het opnieuw.",
+    "settings.deletePasswordRequired": "Vul je huidige wachtwoord in.",
+    "settings.cancel": "Annuleren",
+    "settings.passwordRuleHint": "Minstens 8 tekens.",
+  },
+};
+for (const [name, src] of [
+  ["en", en],
+  ["nl", nl],
+]) {
+  for (const [key, value] of Object.entries(settingsCopy[name])) {
+    assert.equal(valueFor(src, key), value, `${name} ${key}`);
+  }
+}
+assert.equal(
+  valueFor(en, "settings.savedName"),
+  "Saved · Home will greet you as {name}",
+  "en settings.savedName stays unchanged",
+);
+assert.equal(
+  valueFor(en, "settings.savedNameCleared"),
+  "Saved · Home greeting cleared",
+  "en settings.savedNameCleared stays unchanged",
+);
+
+assert.match(settings, /data-testid="settings-signed-in"/, "signed-in email line");
+assert.match(settings, /text-sm text-fg" data-testid="settings-signed-in"/, "signed-in line is text-sm text-fg");
+assert.match(settings, /t\("settings\.signedInAs", \{ email: user\.email \}\)/, "signed-in line uses user.email");
+assert.match(settings, /t\("settings\.saveFailed"\)/, "name save uses settings.saveFailed");
+assert.doesNotMatch(settings, /e\.message|NETWORK_HINT/, "settings page does not show raw errors");
+
+const langStart = settings.indexOf('data-testid="settings-language"');
+const langSection = settings.slice(
+  settings.lastIndexOf("<section", langStart),
+  settings.indexOf("</section>", langStart),
+);
+assert.doesNotMatch(langSection, /settings-lang-save|saveLanguage|gloss\.hdTerms/, "language card has no save button or repeated HD terms line");
+assert.match(langSection, /text-sm text-fg">\{t\("settings\.languageHelp"\)\}/, "language help is text-sm text-fg");
+assert.match(langSection, /onLanguageChange/, "language still saves when the select changes");
+assert.match(settings, /setLangSelect\(previous\)/, "failed language save restores the select");
+assert.match(settings, /setLocale\(previous\)/, "failed language save restores the app language");
+assert.match(settings, /translate\(previous, "settings\.saveFailed"\)/, "failed language save uses the translated save error");
+assert.match(settings, /translate\(next, "settings\.savedLanguage"/, "saved language confirmation stays");
+
+const nameStart = settings.indexOf('data-testid="settings-first-name"');
+const nameSection = settings.slice(
+  settings.lastIndexOf("<section", nameStart),
+  settings.indexOf("</section>", nameStart),
+);
+assert.match(nameSection, /text-sm text-fg">\{t\("settings\.nameHelp"\)\}/, "name help is text-sm text-fg");
+
+const footerIdx = settings.indexOf('data-testid="settings-privacy-footer"');
+const footer = settings.slice(footerIdx, settings.indexOf("</p>", footerIdx));
+assert.match(
+  footer,
+  /<span className="text-fg-secondary">\{t\("privacy\.copyrightShort"\)\}<\/span>/,
+  "copyright text uses text-fg-secondary",
+);
+
+assert.match(deletePage, /t\("settings\.deletePasswordRequired"\)/, "empty delete password uses the password-required message");
+assert.doesNotMatch(deletePage, /login\.genericAuthError/, "empty delete password is not the generic auth error");
+assert.match(deletePage, /t\("settings\.deleteConfirmMismatch"\)/, "email mismatch check stays");
+assert.match(deletePage, /t\("settings\.cancel"\)/, "delete confirm cancel uses settings.cancel");
+assert.doesNotMatch(deletePage, /literacy\.chrome\.close/, "delete confirm cancel is not Close");
+assert.match(deletePage, /cancelRef\.current\?\.focus\(\)/, "delete confirm focuses Cancel on open");
+assert.match(deletePage, /deleteSubmitRef\.current\?\.focus\(\)/, "closing the dialog returns focus to delete submit");
+assert.match(deletePage, /restoreFocusOnClose\.current = false/, "a completed delete does not restore focus");
+assert.match(deletePage, /event\.key !== "Tab"/, "Tab stays inside the delete confirm dialog");
+assert.match(deletePage, /api\.deleteAccount\(deletePassword, deleteEmail\.trim\(\)\)/, "typed email plus password confirmation stays");
+
+assert.match(passwordPage, /id="new-password-rule"/, "new password rule hint id");
+assert.match(passwordPage, /aria-describedby="new-password-rule"/, "new password input describes the rule hint");
+assert.match(passwordPage, /t\("settings\.passwordRuleHint"\)/, "password rule hint is keyed");
+assert.match(
+  passwordPage,
+  /<p id="new-password-rule" className="text-sm text-fg"/,
+  "password rule hint is text-sm text-fg under the label",
+);
+assert.doesNotMatch(passwordPage, /tabIndex=\{-1\}/, "password screen show-password toggles are in the tab order");
+
+function eyeButton(src, testId) {
+  const i = src.indexOf(`data-testid="${testId}"`);
+  assert.ok(i >= 0, `${testId} present`);
+  const start = src.lastIndexOf("<button", i);
+  const end = src.indexOf("</button>", i);
+  return src.slice(start, end);
+}
+for (const [src, testId] of [
+  [passwordPage, "settings-change-password-current-toggle"],
+  [passwordPage, "settings-change-password-new-toggle"],
+  [passwordPage, "settings-change-password-confirm-toggle"],
+  [deletePage, "settings-delete-password-toggle"],
+]) {
+  const button = eyeButton(src, testId);
+  assert.doesNotMatch(button, /tabIndex=\{-1\}/, `${testId} is reachable by Tab`);
+  assert.match(button, /focus-visible:ring-2/, `${testId} keeps a visible focus ring`);
+  assert.match(button, /focus-visible:ring-focus/, `${testId} focus ring uses the focus token`);
+}
+
+const resetPage = read("src/app/reset-password/page.tsx");
+assert.match(resetPage, /tabIndex=\{-1\}/, "reset-password show-password toggle stays as it was");
+
 console.log("assert-settings-account-controls PASS");

@@ -6,6 +6,7 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { messages as en, type MessageKey } from "./messages/en";
@@ -128,6 +129,7 @@ export function I18nProvider({
   accountLocale?: string | null;
 }) {
   const [locale, setLocaleState] = useState<Locale>(DEFAULT_LOCALE);
+  const localeRequest = useRef(0);
 
   // Hydrate from account → localStorage → en once we know account preference.
   // Dutch strings wait until that catalog has loaded.
@@ -151,8 +153,12 @@ export function I18nProvider({
   }, [locale]);
 
   const setLocale = useCallback((next: Locale) => {
+    const request = ++localeRequest.current;
     void ensureLocaleCatalog(next)
       .then(() => {
+        // A later setLocale (for example reverting a failed Settings save)
+        // must win over a catalog load that resolves afterwards.
+        if (request !== localeRequest.current) return;
         setLocaleState(next);
         writeStoredLocale(next);
       })
