@@ -1234,6 +1234,22 @@ def test_steady_sky_cue_fronts_stored_strategy():
     assert "today.why.followSkyCue" not in [part.get("key") for part in unknown.why_parts]
     assert "Follow today's one cue" not in unknown.text
 
+    unknown_cached = compute_main_action(
+        3,
+        "focus",
+        natal={"type": "", "strategy": ""},
+        transit=transit,
+        overlay=overlay,
+        cached_top_action="Finish the old protocol focus today",
+    )
+    assert unknown_cached.action_key == "today.move.steady.generic"
+    assert unknown_cached.text == "Keep the day simple: one clear focus, then stop."
+    assert unknown_cached.why_parts[0].get("key") == "today.why.simpleNoNatal"
+    assert "today.why.cachedFocus" not in [part.get("key") for part in unknown_cached.why_parts]
+    assert "today.move.steady.cached" != unknown_cached.action_key
+    assert "Finish the old protocol focus today" not in unknown_cached.text
+    assert "Follow today's one cue" not in unknown_cached.text
+
     surplus = compute_main_action(4, "focus", natal=maya, transit=transit, overlay=overlay)
     assert surplus.why_parts[-1].get("key") == "today.why.strategy"
     assert surplus.why_parts[-1].get("params", {}).get("strategy") == "To Respond (then inform)"

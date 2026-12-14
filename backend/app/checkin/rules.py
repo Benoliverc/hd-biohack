@@ -378,10 +378,9 @@ def compute_main_action(
         if recover_mech:
             _append(recover_mech, f"today.why.recover.{slug}{recover_key_suffix}")
     elif energy_level == 3:
-        # Known Type keeps its Steady line. A sky bullet stays in Why as colour,
-        # and a cached protocol focus does not replace that type line.
-        # Unknown type uses the generic Steady line, not the sky cue.
-        # No Strategy uses the simple Steady Why, never followSkyCue.
+        # Known Type keeps its Steady line. A sky bullet stays in Why as colour.
+        # Unknown type uses the generic Steady line, not the sky cue and not a
+        # cached protocol focus. No Strategy uses the simple Steady Why.
         if hd_type in TYPE_STEADY_TEXT:
             primary = TYPE_STEADY_TEXT[hd_type]
             action_key = f"today.move.steady.{slug}"
@@ -394,17 +393,6 @@ def compute_main_action(
                 )
             else:
                 _front("Keep the day simple, no natal overlay yet.", "today.why.simpleNoNatal")
-        elif cached_top_action:
-            # Unknown type only. A known type never reaches this branch.
-            cached = cached_top_action.strip().rstrip(".")
-            words = cached.split()
-            primary = (
-                " ".join(words[:MAIN_ACTION_MAX_WORDS]).rstrip(".,;") + "."
-                if len(words) > MAIN_ACTION_MAX_WORDS
-                else cached + "."
-            )
-            action_key = "today.move.steady.cached"
-            _front("Lean on your last protocol focus (read-only).", "today.why.cachedFocus")
         elif strategy:
             primary = GENERIC_STEADY
             action_key = "today.move.steady.generic"
