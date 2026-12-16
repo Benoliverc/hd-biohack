@@ -8,6 +8,12 @@ const config: CapacitorConfig = {
     androidScheme: "https",
     iosScheme: "https",
   },
+  plugins: {
+    LocalNotifications: {
+      smallIcon: "ic_stat_baseline",
+      iconColor: "#3a5642",
+    },
+  },
 };
 
 export default config;

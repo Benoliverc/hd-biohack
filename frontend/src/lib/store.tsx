@@ -18,6 +18,7 @@ import {
   syncDeviceTimezoneForUser,
 } from "./deviceTimezone";
 import { useDeviceTimezoneSync } from "./useDeviceTimezoneSync";
+import { cancelMorningReminderForSignOut } from "./morningReminder";
 
 export type NatalChartSummary = {
   id: number;
@@ -370,6 +371,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         },
         sessionReady,
         signOut: () => {
+          void cancelMorningReminderForSignOut();
           clearChartsCache();
           const token = readSessionToken();
           if (token) {
