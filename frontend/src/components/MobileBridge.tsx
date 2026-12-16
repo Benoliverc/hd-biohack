@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Capacitor, type PluginListenerHandle } from "@capacitor/core";
 import { App } from "@capacitor/app";
@@ -10,6 +10,10 @@ import { StatusBar, Style } from "@capacitor/status-bar";
 import { RefreshCw, WifiOff } from "lucide-react";
 import { normalizePathname } from "@/lib/pathname";
 import { triggerHaptic } from "@/lib/haptics";
+import { useApp } from "@/lib/store";
+import { useI18n } from "@/lib/i18n";
+import { readSessionToken } from "@/lib/session";
+import { listenForMorningReminderTap, syncMorningReminder } from "@/lib/morningReminder";
 
 const CANVAS_LIGHT = "#f7f6f2";
 const CANVAS_DARK = "#121513";
@@ -44,11 +48,20 @@ async function syncStatusBarWithTheme(): Promise<void> {
  * - Edge-to-edge StatusBar color/style matching Baseline's Linen/Basalt theme
  * - Android hardware back button (dismiss open dialog -> history back -> minimize/exit on home)
  * - Native Network offline detection with a branded retry banner
+ * - Morning Move reminder: reschedule on open and foreground, and open Today on tap
  */
 export function MobileBridge() {
   const router = useRouter();
+  const { user, sessionReady } = useApp();
+  const { locale } = useI18n();
   const [offline, setOffline] = useState(false);
   const [retrying, setRetrying] = useState(false);
+  const sessionReadyRef = useRef(sessionReady);
+  const signedInRef = useRef(Boolean(user));
+  const localeRef = useRef(locale);
+  sessionReadyRef.current = sessionReady;
+  signedInRef.current = Boolean(user);
+  localeRef.current = locale;
 
   // 1. Status bar theme sync + splash screen dismiss
   useEffect(() => {
@@ -143,6 +156,63 @@ export function MobileBridge() {
       if (handle) void handle.remove();
     };
   }, []);
+
+  // Morning Move reminder: reschedule on open and when the app returns to the foreground.
+  const signedIn = Boolean(user);
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    if (!sessionReady) return;
+    void syncMorningReminder({ locale, signedIn: signedIn && Boolean(readSessionToken()) });
+  }, [sessionReady, signedIn, locale]);
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+
+    let active = true;
+    let stateHandle: PluginListenerHandle | null = null;
+    let tapHandle: PluginListenerHandle | null = null;
+
+    const reschedule = () => {
+      if (!sessionReadyRef.current) return;
+      void syncMorningReminder({
+        locale: localeRef.current,
+        signedIn: signedInRef.current && Boolean(readSessionToken()),
+      });
+    };
+
+    void App.addListener("appStateChange", ({ isActive }) => {
+      if (isActive) reschedule();
+    }).then((listener) => {
+      if (!active) {
+        void listener.remove();
+      } else {
+        stateHandle = listener;
+      }
+    });
+
+    void listenForMorningReminderTap(() => {
+      router.push("/transits");
+    }).then((listener) => {
+      if (!listener) return;
+      if (!active) {
+        void listener.remove();
+      } else {
+        tapHandle = listener;
+      }
+    });
+
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") reschedule();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      active = false;
+      document.removeEventListener("visibilitychange", onVisibility);
+      if (stateHandle) void stateHandle.remove();
+      if (tapHandle) void tapHandle.remove();
+    };
+  }, [router]);
 
   const onRetryConnection = useCallback(async () => {
     if (!Capacitor.isNativePlatform()) return;

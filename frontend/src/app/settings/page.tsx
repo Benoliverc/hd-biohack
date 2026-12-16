@@ -3,12 +3,21 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { Capacitor } from "@capacitor/core";
 import { api } from "@/lib/api";
 import { useApp } from "@/lib/store";
 import { DEFAULT_PROTOCOLS_TZ } from "@/lib/protocolCompletions";
 import { detectDeviceTimezone } from "@/lib/deviceTimezone";
 import { useI18n, translate, type Locale } from "@/lib/i18n";
-import { Languages, Clock, UserRound, KeyRound, ChevronRight } from "lucide-react";
+import {
+  disableMorningReminder,
+  enableMorningReminder,
+  morningReminderShowsDenied,
+  morningReminderToggleOn,
+  readMorningReminderUi,
+  syncMorningReminder,
+} from "@/lib/morningReminder";
+import { Bell, Languages, Clock, UserRound, KeyRound, ChevronRight } from "lucide-react";
 import { SettingsSkeleton } from "@/components/PageSkeleton";
 
 function SettingsList() {
@@ -23,6 +32,10 @@ function SettingsList() {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [deviceTz, setDeviceTz] = useState<string | null>(null);
+  const [showMorningReminder, setShowMorningReminder] = useState(false);
+  const [reminderOn, setReminderOn] = useState(false);
+  const [reminderDenied, setReminderDenied] = useState(false);
+  const [reminderPending, setReminderPending] = useState(false);
   const langSaveGen = useRef(0);
 
   const passwordUpdated = searchParams.get("password") === "updated";
@@ -39,6 +52,30 @@ function SettingsList() {
     return () => {
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("focus", read);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    setShowMorningReminder(true);
+    let active = true;
+    const refresh = () => {
+      void readMorningReminderUi().then((next) => {
+        if (!active) return;
+        setReminderOn(morningReminderToggleOn(next.preferenceOn, next.permission));
+        setReminderDenied(morningReminderShowsDenied(next.permission));
+      });
+    };
+    refresh();
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("focus", refresh);
+    return () => {
+      active = false;
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("focus", refresh);
     };
   }, []);
 
@@ -87,6 +124,7 @@ function SettingsList() {
       setLangSelect(next);
       // Soft apply on change (same UX as immediate chrome switch).
       setLocale(next);
+      if (user) void syncMorningReminder({ locale: next, signedIn: true });
       if (!user) return;
       setSavingLang(true);
       setError(null);
@@ -104,6 +142,7 @@ function SettingsList() {
         if (gen !== langSaveGen.current) return;
         setLangSelect(previous);
         setLocale(previous);
+        void syncMorningReminder({ locale: previous, signedIn: true });
         setError(translate(previous, "settings.saveFailed"));
       } finally {
         if (gen === langSaveGen.current) setSavingLang(false);
@@ -111,6 +150,20 @@ function SettingsList() {
     },
     [user, locale, setLocale, setSessionUser, labels]
   );
+
+  const onMorningReminderToggle = useCallback(async () => {
+    if (!showMorningReminder || reminderPending) return;
+    setReminderPending(true);
+    try {
+      if (reminderOn) await disableMorningReminder();
+      else await enableMorningReminder(locale);
+    } finally {
+      const next = await readMorningReminderUi();
+      setReminderOn(morningReminderToggleOn(next.preferenceOn, next.permission));
+      setReminderDenied(morningReminderShowsDenied(next.permission));
+      setReminderPending(false);
+    }
+  }, [showMorningReminder, reminderPending, reminderOn, locale]);
 
   const displayTz =
     deviceTz || user?.preferred_timezone?.trim() || DEFAULT_PROTOCOLS_TZ;
@@ -241,6 +294,49 @@ function SettingsList() {
           {t("settings.deviceTimezone", { tz: displayTz })}
         </p>
       </section>
+
+      {showMorningReminder && (
+        <section
+          className="space-y-3 rounded-2xl border border-border bg-elevated p-5 shadow-soft"
+          data-testid="settings-morning-reminder"
+        >
+          <div>
+            <h2 className="flex items-center gap-2 text-base font-semibold text-fg">
+              <Bell className="h-4 w-4 shrink-0 text-growth" aria-hidden />
+              {t("settings.morningReminderTitle")}
+            </h2>
+            <p className="mt-1 text-sm text-fg" data-testid="settings-morning-reminder-help">
+              {t("settings.morningReminderHelp")}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            role="switch"
+            aria-checked={reminderOn}
+            disabled={reminderPending}
+            data-testid="settings-morning-reminder-toggle"
+            onClick={() => void onMorningReminderToggle()}
+            className="flex min-h-11 w-full items-center justify-between gap-3 text-left disabled:opacity-60"
+          >
+            <span className="text-sm font-medium text-fg">{t("settings.morningReminderToggle")}</span>
+            <span
+              aria-hidden
+              className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border border-border ${reminderOn ? "bg-growth" : "bg-sunken"}`}
+            >
+              <span
+                className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-soft ${reminderOn ? "translate-x-5" : "translate-x-0.5"}`}
+              />
+            </span>
+          </button>
+
+          {reminderDenied && (
+            <p className="text-sm text-fg" role="status" data-testid="settings-morning-reminder-denied">
+              {t("settings.morningReminderDenied")}
+            </p>
+          )}
+        </section>
+      )}
 
       <section
         className="space-y-1 rounded-2xl border border-border bg-elevated p-5 shadow-soft"
