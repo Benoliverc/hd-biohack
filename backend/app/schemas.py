@@ -122,6 +122,21 @@ class TodayKitItem(BaseModel):
     when: Literal["morning", "midday", "evening"] | None = None
 
 
+class MoveReflectionRecall(BaseModel):
+    """Last matching weather / open-center reflection plus experiment progress."""
+
+    total_reflections: int = 0
+    match_kind: Literal["moment", "center"] | None = None
+    match_moment: str | None = None
+    match_center: str | None = None
+    last_day: str | None = None
+    last_reflection: Literal["aligned", "stretched"] | None = None
+    last_note: str | None = None
+    matched_total: int = 0
+    matched_aligned: int = 0
+    matched_stretched: int = 0
+
+
 class TodayIndication(BaseModel):
     energy_level: int = Field(..., ge=1, le=5)
     energy_label: str
@@ -155,6 +170,7 @@ class TodayIndication(BaseModel):
     # Fact key picked on the server (today.fact.* or today.skyFact.*). Anonymous
     # clients without this field fall back to the same deterministic picker.
     hd_fact_key: str | None = None
+    reflection_recall: MoveReflectionRecall | None = None
 
 
 class TransitResponse(BaseModel):
@@ -305,6 +321,8 @@ class ProtocolCompletionIn(BaseModel):
     label: str = Field("", max_length=255)
     done: bool = False
     note: str | None = Field(None, max_length=120)
+    reflection: Literal["aligned", "stretched"] | None = None
+    context_json: dict[str, Any] | None = None
 
 
 class ProtocolCompletionOut(BaseModel):
@@ -315,6 +333,8 @@ class ProtocolCompletionOut(BaseModel):
     label: str
     done: bool
     note: str | None = None
+    reflection: str | None = None
+    context_json: dict[str, Any] | None = None
     updated_at: datetime | None = None
 
     class Config:

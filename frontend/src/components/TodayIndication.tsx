@@ -27,12 +27,23 @@ import {
   readShowUpDayMemory,
   saveDayCompletions,
   setCompletionNote,
+  setCompletionReflection,
   showUpStartDayFromCreatedAt,
   toggleCompletion,
   weekDayKeysInZone,
   type DayCompletions,
+  type MoveContextSnapshot,
+  type MoveReflection,
   type ShowUpStatus,
 } from "@/lib/protocolCompletions";
+import {
+  buildRecallLine,
+  countWeekReflections,
+  formatReflectionCounts,
+  reflectionLabelKey,
+  reflectionMicroEchoKey,
+} from "@/lib/moveReflection";
+import { displayCenter } from "@/lib/hdCopy";
 import { buildUpcomingRows, weekdayOf, type UpcomingChangeKind } from "@/lib/upcomingSky";
 import EarlierWeeksHistory from "@/components/EarlierWeeksHistory";
 import {
@@ -144,6 +155,9 @@ type Props = {
   definedCenters?: string[] | null;
   /** Overlay centers defined by today's sky, already on GET /transits/today. */
   newlyDefinedCenters?: string[] | null;
+  /** Transit Sun and Moon gate numbers for reflection context snapshots. */
+  sunGate?: number | null;
+  moonGate?: number | null;
   /** Opens Sky details and scrolls to a section (page owns the disclosure). */
   onOpenSkyDetails?: (targetId: string) => void;
   /** Block 4 More sky drawer. The page opens it for How to read sky anchors. */
@@ -182,6 +196,8 @@ export default function TodayIndication({
   noveltyDay = null,
   definedCenters = [],
   newlyDefinedCenters = [],
+  sunGate = null,
+  moonGate = null,
   onOpenSkyDetails,
   skyFoldOpen,
   onSkyFoldOpenChange,
@@ -358,12 +374,41 @@ export default function TodayIndication({
     };
   }, [userId, chartId, dayKey, weekKeysSig]);
 
+  const moveContextSnapshot = useMemo<MoveContextSnapshot | undefined>(() => {
+    if (!indication) return undefined;
+    const ctx: MoveContextSnapshot = {};
+    if (indication.moment) ctx.moment = indication.moment;
+    if (indication.energy_level != null) ctx.energy_level = indication.energy_level;
+    if (indication.preferred_space) ctx.preferred_space = indication.preferred_space;
+    if (newlyDefinedCenters && newlyDefinedCenters.length > 0) {
+      ctx.newly_defined_centers = newlyDefinedCenters.slice(0, 9);
+    }
+    if (bridgedChannels && bridgedChannels.length > 0) {
+      const slugs = bridgedChannels
+        .map((c) => bridgeChannelSlug(c.gates))
+        .filter(Boolean)
+        .slice(0, 12);
+      if (slugs.length > 0) ctx.bridged_channels = slugs;
+    }
+    if (sunGate != null) ctx.sun_gate = sunGate;
+    if (moonGate != null) ctx.moon_gate = moonGate;
+    return Object.keys(ctx).length > 0 ? ctx : undefined;
+  }, [indication, newlyDefinedCenters, bridgedChannels, sunGate, moonGate]);
+
+  const initialTodayReflectedRef = useRef<boolean | null>(null);
+  useEffect(() => {
+    initialTodayReflectedRef.current = null;
+  }, [userId, chartId, dayKey, indication]);
+
   const persistToggle = useCallback(
     (itemId: string, label: string, kind: "move" | "baseline" | "evening" | "kit" = "move") => {
       if (!userId || !chartId || !itemId) return;
       void triggerHaptic("light");
       setCompletions((prev) => {
         const next = toggleCompletion(prev, itemId, { label, kind });
+        if (next[itemId]?.done && moveContextSnapshot) {
+          next[itemId] = { ...next[itemId], context: moveContextSnapshot };
+        }
         saveDayCompletions(userId, chartId, dayKey, next);
         const row = next[itemId];
         void api
@@ -375,6 +420,8 @@ export default function TodayIndication({
             label: row?.label || label,
             done: Boolean(row?.done),
             note: row?.note ?? null,
+            reflection: row?.done ? (row?.reflection ?? null) : null,
+            context_json: row?.context ?? moveContextSnapshot ?? null,
           })
           .catch(() => {
             /* offline — local cache keeps the tap */
@@ -383,7 +430,41 @@ export default function TodayIndication({
       });
       setShowUpRevision((n) => n + 1);
     },
-    [userId, chartId, dayKey]
+    [userId, chartId, dayKey, moveContextSnapshot]
+  );
+
+  const persistReflection = useCallback(
+    (itemId: string, reflection: MoveReflection | null) => {
+      if (!userId || !chartId || !itemId) return;
+      void triggerHaptic("light");
+      setCompletions((prev) => {
+        if (initialTodayReflectedRef.current === null) {
+          initialTodayReflectedRef.current = Boolean(prev[itemId]?.reflection);
+        }
+        const next = setCompletionReflection(prev, itemId, reflection, moveContextSnapshot);
+        saveDayCompletions(userId, chartId, dayKey, next);
+        const row = next[itemId];
+        if (!row) return next;
+        void api
+          .putProtocolCompletion(userId, {
+            chart_id: chartId,
+            day: dayKey,
+            item_id: itemId,
+            kind: row.kind,
+            label: row.label,
+            done: Boolean(row.done),
+            note: row.note ?? null,
+            reflection: row.reflection ?? null,
+            context_json: row.context ?? moveContextSnapshot ?? null,
+          })
+          .catch(() => {
+            /* offline — local cache keeps the reflection */
+          });
+        return next;
+      });
+      setShowUpRevision((n) => n + 1);
+    },
+    [userId, chartId, dayKey, moveContextSnapshot]
   );
 
   const persistNote = useCallback(
@@ -403,6 +484,8 @@ export default function TodayIndication({
             label: row.label,
             done: Boolean(row.done),
             note: row.note ?? null,
+            reflection: row.reflection ?? null,
+            context_json: row.context ?? moveContextSnapshot ?? null,
           })
           .catch(() => {
             /* offline — local cache keeps the note */
@@ -410,7 +493,7 @@ export default function TodayIndication({
         return next;
       });
     },
-    [userId, chartId, dayKey]
+    [userId, chartId, dayKey, moveContextSnapshot]
   );
 
   if (bindingLoading || loading) {
@@ -498,6 +581,22 @@ export default function TodayIndication({
   const moveId = indication.move_item_id || "today-move";
   const moveDone = Boolean(completions[moveId]?.done);
   const moveNote = completions[moveId]?.note || "";
+  const moveReflection = completions[moveId]?.reflection ?? null;
+  const recallCopy = buildRecallLine({
+    recall: indication.reflection_recall,
+    locale,
+    t,
+    displayCenter,
+  });
+  const baseTotalReflections = indication.reflection_recall?.total_reflections ?? 0;
+  const reflectionDelta =
+    initialTodayReflectedRef.current === null
+      ? 0
+      : (moveReflection ? 1 : 0) - (initialTodayReflectedRef.current ? 1 : 0);
+  const effectiveTotalReflections = Math.max(
+    moveReflection ? 1 : 0,
+    baseTotalReflections + reflectionDelta
+  );
   const showUpStartDay = showUpStartDayFromCreatedAt(createdAt, protocolsTz);
   const firstShowUpWeek = Boolean(
     showUpStartDay && weekKeys[0] && showUpStartDay >= weekKeys[0]
@@ -593,7 +692,7 @@ export default function TodayIndication({
                   </div>
                   </div>
 
-                  {moveText || cueBody || skyBridgeHighlights.length > 0 ? (
+                  {moveText || cueBody || skyBridgeHighlights.length > 0 || recallCopy ? (
                     <div
                       className="col-span-2 row-start-3 min-h-[1.625rem]"
                       data-testid="today-change-line"
@@ -652,6 +751,30 @@ export default function TodayIndication({
                               </button>
                             );
                           })}
+                        </div>
+                      ) : null}
+                      {recallCopy ? (
+                        <div
+                          className="mt-2.5 border-l-2 border-growth/40 pl-3 py-0.5"
+                          data-testid="today-reflection-recall"
+                        >
+                          <p className="type-chip uppercase tracking-wide text-fg-muted">
+                            {t("today.reflection.recallLabel")}
+                          </p>
+                          <p
+                            className="mt-0.5 text-xs leading-relaxed text-fg-secondary"
+                            data-testid="today-reflection-recall-line"
+                          >
+                            {recallCopy.headline}
+                          </p>
+                          {recallCopy.quote ? (
+                            <p
+                              className="mt-0.5 text-xs italic text-fg-muted"
+                              data-testid="today-reflection-recall-quote"
+                            >
+                              {recallCopy.quote}
+                            </p>
+                          ) : null}
                         </div>
                       ) : null}
                     </div>
@@ -732,10 +855,68 @@ export default function TodayIndication({
                           className="type-body font-medium text-growth-ink"
                           data-testid="today-move-receipt"
                         >
-                          {t("today.moveComplete")}
+                          {moveReflection
+                            ? t(
+                                reflectionMicroEchoKey({
+                                  reflection: moveReflection,
+                                  natalType,
+                                  natalAuthority,
+                                  moment: indication.moment,
+                                })
+                              )
+                            : t("today.moveComplete")}
                         </p>
+                        <div className="mt-2.5" data-testid="today-move-reflection">
+                          <p className="type-caption text-fg-secondary">
+                            {t("today.reflection.prompt")}
+                          </p>
+                          <div
+                            className="mt-1.5 flex flex-wrap gap-2"
+                            role="group"
+                            aria-label={t("today.reflection.prompt")}
+                          >
+                            <button
+                              type="button"
+                              disabled={!canTap}
+                              aria-pressed={moveReflection === "aligned"}
+                              data-testid="today-move-reflect-aligned"
+                              onClick={() =>
+                                persistReflection(
+                                  moveId,
+                                  moveReflection === "aligned" ? null : "aligned"
+                                )
+                              }
+                              className={`inline-flex min-h-11 items-center rounded-full border px-3.5 py-1.5 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-growth/40 disabled:opacity-50 ${
+                                moveReflection === "aligned"
+                                  ? "border-growth/50 bg-growth-soft text-growth-ink"
+                                  : "border-border bg-elevated text-fg-secondary hover:border-growth/40"
+                              }`}
+                            >
+                              {t("today.reflection.aligned")}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={!canTap}
+                              aria-pressed={moveReflection === "stretched"}
+                              data-testid="today-move-reflect-stretched"
+                              onClick={() =>
+                                persistReflection(
+                                  moveId,
+                                  moveReflection === "stretched" ? null : "stretched"
+                                )
+                              }
+                              className={`inline-flex min-h-11 items-center rounded-full border px-3.5 py-1.5 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-energy/40 disabled:opacity-50 ${
+                                moveReflection === "stretched"
+                                  ? "border-energy/50 bg-energy-soft text-energy-ink"
+                                  : "border-border bg-elevated text-fg-secondary hover:border-energy/40"
+                              }`}
+                            >
+                              {t("today.reflection.stretched")}
+                            </button>
+                          </div>
+                        </div>
                         <label
-                          className="mt-2 block type-caption text-fg-secondary"
+                          className="mt-2.5 block type-caption text-fg-secondary"
                           htmlFor={`today-move-note-${moveId}`}
                         >
                           {t("today.moveNoteLabel")}
@@ -1174,6 +1355,17 @@ export default function TodayIndication({
                 todayKey: dayKey,
                 todayMap: completions,
               });
+              const weekRhythm = countWeekReflections({
+                userId,
+                chartId,
+                weekKeys,
+                todayKey: dayKey,
+                todayMap: completions,
+              });
+              const weekRhythmSummary =
+                weekRhythm.total >= 3
+                  ? formatReflectionCounts(weekRhythm.aligned, weekRhythm.stretched, t)
+                  : null;
               const startDay = showUpStartDayFromCreatedAt(createdAt, protocolsTz);
               const { days: showUpDays, hadMiss } = computeMoveShowUpWeek({
                 weekKeys,
@@ -1244,6 +1436,14 @@ export default function TodayIndication({
                       data-testid="today-show-up-kind"
                     >
                       {t("today.showUpStill")}
+                    </p>
+                  ) : null}
+                  {weekRhythmSummary ? (
+                    <p
+                      className="mt-1 text-xs text-fg-secondary"
+                      data-testid="today-show-up-rhythm"
+                    >
+                      {t("today.reflection.thisWeek", { summary: weekRhythmSummary })}
                     </p>
                   ) : null}
                   <button
@@ -1342,6 +1542,28 @@ export default function TodayIndication({
                           {memory.moveLabel}
                         </p>
                       ) : null}
+                      {memory.reflection ? (
+                        <p className="mt-1.5">
+                          <span
+                            data-testid="today-show-up-memory-reflection"
+                            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${
+                              memory.reflection === "aligned"
+                                ? "border-growth/40 bg-growth-soft text-growth-ink"
+                                : "border-energy/40 bg-energy-soft text-energy-ink"
+                            }`}
+                          >
+                            {t(reflectionLabelKey(memory.reflection))}
+                          </span>
+                        </p>
+                      ) : null}
+                      {memory.note ? (
+                        <p
+                          className="mt-1.5 type-caption italic text-fg-secondary"
+                          data-testid="today-show-up-memory-note"
+                        >
+                          {memory.note}
+                        </p>
+                      ) : null}
                       <button
                         type="button"
                         data-testid="today-show-up-memory-close"
@@ -1368,6 +1590,7 @@ export default function TodayIndication({
                   includeEveningClose={false}
                   open={historyOpen}
                   regionId="today-earlier-weeks"
+                  totalReflections={effectiveTotalReflections}
                 />
               </div>
             ) : null}

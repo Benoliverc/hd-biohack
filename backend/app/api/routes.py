@@ -736,6 +736,161 @@ def list_protocol_completions(
     return ProtocolCompletionsOut(items=rows)
 
 
+REFLECTION_RECALL_WINDOW_DAYS = 90
+VALID_REFLECTIONS = frozenset({"aligned", "stretched"})
+
+
+def _sanitize_completion_context(raw: dict | None) -> dict | None:
+    """Keep only bounded transit/day context fields on ProtocolCompletion."""
+    if not isinstance(raw, dict):
+        return None
+    out: dict = {}
+    moment = raw.get("moment")
+    if isinstance(moment, str) and moment.strip():
+        out["moment"] = moment.strip()[:48]
+    energy = raw.get("energy_level")
+    if isinstance(energy, int) and not isinstance(energy, bool) and 1 <= energy <= 5:
+        out["energy_level"] = energy
+    space = raw.get("preferred_space")
+    if isinstance(space, str) and space.strip():
+        out["preferred_space"] = space.strip()[:32]
+    centers = raw.get("newly_defined_centers")
+    if isinstance(centers, list):
+        clean_centers = [
+            str(c).strip()[:32]
+            for c in centers
+            if isinstance(c, str) and c.strip()
+        ][:9]
+        if clean_centers:
+            out["newly_defined_centers"] = clean_centers
+    bridges = raw.get("bridged_channels")
+    if isinstance(bridges, list):
+        clean_bridges = [
+            str(b).strip()[:24]
+            for b in bridges
+            if isinstance(b, str) and b.strip()
+        ][:12]
+        if clean_bridges:
+            out["bridged_channels"] = clean_bridges
+    for gate_key in ("sun_gate", "moon_gate"):
+        g = raw.get(gate_key)
+        if isinstance(g, int) and not isinstance(g, bool) and 1 <= g <= 64:
+            out[gate_key] = g
+    return out or None
+
+
+def _row_moment(row: ProtocolCompletion) -> str | None:
+    ctx = row.context_json if isinstance(row.context_json, dict) else None
+    if ctx and isinstance(ctx.get("moment"), str) and ctx["moment"].strip():
+        return ctx["moment"].strip()
+    item_id = str(row.item_id or "")
+    if item_id.startswith("today-move:"):
+        part = item_id.split(":", 1)[1].strip()
+        return part or None
+    return None
+
+
+def _row_newly_defined_centers(row: ProtocolCompletion) -> list[str]:
+    ctx = row.context_json if isinstance(row.context_json, dict) else None
+    if not ctx:
+        return []
+    raw = ctx.get("newly_defined_centers")
+    if not isinstance(raw, list):
+        return []
+    return [str(c).strip() for c in raw if isinstance(c, str) and c.strip()]
+
+
+def _build_reflection_recall(
+    db: Session,
+    *,
+    user_id: int,
+    chart_id: int,
+    today_day: date,
+    moment: str | None,
+    newly_defined_centers: list[str] | None,
+) -> dict | None:
+    """Summarize prior Move reflections matching today's moment or open center."""
+    floor = today_day - timedelta(days=REFLECTION_RECALL_WINDOW_DAYS)
+    rows = (
+        db.query(ProtocolCompletion)
+        .filter(
+            ProtocolCompletion.user_id == user_id,
+            ProtocolCompletion.chart_id == chart_id,
+            ProtocolCompletion.day >= floor,
+            ProtocolCompletion.day <= today_day,
+            ProtocolCompletion.done.is_(True),
+            ProtocolCompletion.reflection.in_(tuple(VALID_REFLECTIONS)),
+            or_(
+                ProtocolCompletion.item_id == "today-move",
+                ProtocolCompletion.item_id.like("today-move:%"),
+            ),
+        )
+        .order_by(ProtocolCompletion.day.desc(), ProtocolCompletion.id.desc())
+        .all()
+    )
+    if not rows:
+        return None
+
+    total_reflections = len(rows)
+    prior_rows = [r for r in rows if r.day < today_day]
+    matched: list[ProtocolCompletion] = []
+    match_kind: str | None = None
+    match_moment: str | None = None
+    match_center: str | None = None
+
+    clean_moment = (moment or "").strip() or None
+    if clean_moment and prior_rows:
+        by_moment = [r for r in prior_rows if _row_moment(r) == clean_moment]
+        if by_moment:
+            matched = by_moment
+            match_kind = "moment"
+            match_moment = clean_moment
+
+    if not matched and newly_defined_centers and prior_rows:
+        for center in newly_defined_centers:
+            c_clean = str(center or "").strip()
+            if not c_clean:
+                continue
+            by_center = [
+                r for r in prior_rows if c_clean in _row_newly_defined_centers(r)
+            ]
+            if by_center:
+                matched = by_center
+                match_kind = "center"
+                match_center = c_clean
+                break
+
+    if not matched:
+        return {
+            "total_reflections": total_reflections,
+            "match_kind": None,
+            "match_moment": None,
+            "match_center": None,
+            "last_day": None,
+            "last_reflection": None,
+            "last_note": None,
+            "matched_total": 0,
+            "matched_aligned": 0,
+            "matched_stretched": 0,
+        }
+
+    latest = matched[0]
+    aligned_count = sum(1 for r in matched if r.reflection == "aligned")
+    stretched_count = sum(1 for r in matched if r.reflection == "stretched")
+    return {
+        "total_reflections": total_reflections,
+        "match_kind": match_kind,
+        "match_moment": match_moment,
+        "match_center": match_center,
+        "last_day": latest.day.isoformat(),
+        "last_reflection": latest.reflection,
+        "last_note": (latest.note or "").strip() or None,
+        "matched_total": len(matched),
+        "matched_aligned": aligned_count,
+        "matched_stretched": stretched_count,
+    }
+
+
 @router.put(
     "/users/{user_id}/protocol-completions", response_model=ProtocolCompletionOut
 )
@@ -761,6 +916,13 @@ def upsert_protocol_completion(
     if body.note is not None:
         trimmed = body.note.strip()[:120]
         note = trimmed or None
+    reflection = (
+        body.reflection
+        if body.reflection in VALID_REFLECTIONS
+        else None
+    )
+    context_json = _sanitize_completion_context(body.context_json)
+    fields_set = body.model_fields_set
     row = (
         db.query(ProtocolCompletion)
         .filter(
@@ -776,6 +938,12 @@ def upsert_protocol_completion(
         row.label = label
         row.done = bool(body.done)
         row.note = note if body.done else None
+        if not body.done:
+            row.reflection = None
+        elif "reflection" in fields_set:
+            row.reflection = reflection
+        if "context_json" in fields_set and context_json is not None:
+            row.context_json = context_json
         row.updated_at = datetime.utcnow()
     else:
         row = ProtocolCompletion(
@@ -787,6 +955,8 @@ def upsert_protocol_completion(
             label=label,
             done=bool(body.done),
             note=note if body.done else None,
+            reflection=reflection if body.done else None,
+            context_json=context_json,
         )
         db.add(row)
     db.commit()
@@ -1199,6 +1369,16 @@ def transits_today(
                 ) or seeded
         if seeded:
             db.commit()
+        recall = _build_reflection_recall(
+            db,
+            user_id=user_id,
+            chart_id=natal_chart_id,
+            today_day=completion_day,
+            moment=indication.get("moment"),
+            newly_defined_centers=(overlay or {}).get("newly_defined_centers") or [],
+        )
+        if recall is not None:
+            indication["reflection_recall"] = recall
 
     return TransitResponse(transit=transit, overlay=overlay, indication=indication)
 

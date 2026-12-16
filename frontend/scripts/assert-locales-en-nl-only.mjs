@@ -202,6 +202,7 @@ const allowedBackend = new Set([
   "backend/tests/test_new_users_pro_admin_switch.py",
   "backend/tests/test_partner_names.py",
   "backend/tests/test_sky_rotation.py",
+  "backend/tests/test_move_reflection.py",
 ]);
 const backendPaths = execSync(`git diff --name-only ${base} -- backend`, {
   cwd: repo,

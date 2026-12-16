@@ -330,6 +330,13 @@ export default function TransitsPage() {
   const sunEarth = data?.transit?.sun_earth as
     | { sun: Record<string, unknown>; earth: Record<string, unknown> }
     | undefined;
+  const sunGate =
+    typeof sunEarth?.sun?.gate === "number" ? sunEarth.sun.gate : null;
+  const moonActivation = activations.find(
+    (a) => String(a.planet || "").toLowerCase() === "moon"
+  );
+  const moonGate =
+    typeof moonActivation?.gate === "number" ? moonActivation.gate : null;
   const overlay = data?.overlay;
   const bridgedChannels: BridgedChannel[] = overlay?.bridged_channels ?? [];
   const joiningGateNumbers = useMemo(() => {
@@ -438,6 +445,8 @@ export default function TransitsPage() {
           noveltyDay={noveltyDay}
           definedCenters={((youChartPayload?.defined_centers as string[]) || [])}
           newlyDefinedCenters={((overlay?.newly_defined_centers as string[]) || [])}
+          sunGate={sunGate}
+          moonGate={moonGate}
           onOpenSkyDetails={jumpToTodaySection}
           skyFoldOpen={moreSkyOpen}
           onSkyFoldOpenChange={setMoreSkyOpen}

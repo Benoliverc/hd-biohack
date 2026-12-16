@@ -9,9 +9,11 @@
 import { EVENING_CLOSE_ITEM_ID } from "@/lib/eveningSignatureClose";
 import {
   isLifestyleMoveItemId,
+  normalizeMoveReflection,
   resolveProtocolsTz,
   weekDayKeysInZone,
   type CompletionKind,
+  type MoveReflection,
 } from "@/lib/protocolCompletions";
 
 export { isLifestyleMoveItemId };
@@ -25,6 +27,7 @@ export type HistorySourceRow = {
   label?: string;
   done: boolean;
   note?: string | null;
+  reflection?: string | null;
 };
 
 export type HistoryItem = {
@@ -33,6 +36,7 @@ export type HistoryItem = {
   kind: CompletionKind;
   label: string;
   note?: string;
+  reflection?: MoveReflection;
 };
 
 export type HistoryDayGroup = {
@@ -148,12 +152,14 @@ export function filterHistoryRows(
     }
     const note =
       typeof row.note === "string" && row.note.trim() ? row.note.trim() : undefined;
+    const reflection = normalizeMoveReflection(row.reflection);
     out.push({
       id,
       day,
       kind: normalizeKind(row.kind, id),
       label: String(row.label || id),
       note,
+      ...(reflection ? { reflection } : {}),
     });
   }
   return out;
@@ -233,4 +239,25 @@ export function historyWeekHeading(weekKeys: string[]): string {
     }
   };
   return `${fmt(start)}-${fmt(end)}`;
+}
+
+export type WeekReflectionSummary = {
+  moves: number;
+  aligned: number;
+  stretched: number;
+};
+
+export function summarizeWeekReflections(week: HistoryWeekGroup): WeekReflectionSummary {
+  let moves = 0;
+  let aligned = 0;
+  let stretched = 0;
+  for (const day of week.days) {
+    for (const item of day.items) {
+      if (!isLifestyleMoveItemId(item.id)) continue;
+      moves += 1;
+      if (item.reflection === "aligned") aligned += 1;
+      else if (item.reflection === "stretched") stretched += 1;
+    }
+  }
+  return { moves, aligned, stretched };
 }
