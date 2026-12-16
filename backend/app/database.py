@@ -40,6 +40,7 @@ def init_db() -> None:
     _ensure_user_settings_columns()
     _ensure_user_last_login_column()
     _ensure_inventory_usual_columns()
+    _ensure_protocol_completion_columns()
     upgrade_existing_free_users_to_pro()
 
 
@@ -147,6 +148,31 @@ def _ensure_inventory_usual_columns() -> None:
                 text(
                     "ALTER TABLE user_supplement_inventory "
                     "ADD COLUMN usual_days JSON"
+                )
+            )
+
+
+def _ensure_protocol_completion_columns() -> None:
+    """SQLite/Postgres-friendly ALTER for reflection / context_json on existing DBs."""
+    from sqlalchemy import inspect, text
+
+    insp = inspect(engine)
+    if "protocol_completions" not in insp.get_table_names():
+        return
+    cols = {c["name"] for c in insp.get_columns("protocol_completions")}
+    with engine.begin() as conn:
+        if "reflection" not in cols:
+            conn.execute(
+                text(
+                    "ALTER TABLE protocol_completions "
+                    "ADD COLUMN reflection VARCHAR(32)"
+                )
+            )
+        if "context_json" not in cols:
+            conn.execute(
+                text(
+                    "ALTER TABLE protocol_completions "
+                    "ADD COLUMN context_json JSON"
                 )
             )
 

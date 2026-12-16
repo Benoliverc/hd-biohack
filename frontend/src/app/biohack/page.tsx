@@ -10,6 +10,7 @@ import {
   eveningCloseDisplay,
   isEveningCloseCompletion,
 } from "@/lib/eveningSignatureClose";
+import { reflectionLabelKey } from "@/lib/moveReflection";
 import { sanitizeProtocolWhy } from "@/lib/sanitizeProtocolWhy";
 import {
   api,
@@ -1674,6 +1675,18 @@ function WeekSkyCard({
                         {(r.kind === "kit" || r.id.startsWith("today-kit:")) && (
                           <span className="rounded-full bg-sunken px-1.5 py-0.5 type-caption text-fg-secondary">
                             kit
+                          </span>
+                        )}
+                        {r.reflection && (
+                          <span
+                            data-testid="week-completed-reflection"
+                            className={`rounded-full border px-2 py-0.5 type-caption ${
+                              r.reflection === "aligned"
+                                ? "border-growth/40 bg-growth-soft text-growth-ink"
+                                : "border-energy/40 bg-energy-soft text-energy-ink"
+                            }`}
+                          >
+                            {t(reflectionLabelKey(r.reflection))}
                           </span>
                         )}
                         {r.note && (

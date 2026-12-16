@@ -20,11 +20,17 @@ import {
   includeJustEndedWeek,
   isTodayKitItemId,
   priorHistoryRange,
+  summarizeWeekReflections,
   type HistoryItem,
   type HistoryScope,
   type HistorySourceRow,
   type HistoryWeekGroup,
 } from "@/lib/earlierWeeksHistory";
+import {
+  formatReflectionCounts,
+  REFLECTION_PATTERN_THRESHOLD,
+  reflectionLabelKey,
+} from "@/lib/moveReflection";
 import {
   formatWeekDayLabel,
   loadDayCompletions,
@@ -49,6 +55,8 @@ type Props = {
   open?: boolean;
   /** DOM id for the controlled region (pair with the outer control's aria-controls). */
   regionId?: string;
+  /** Total reflections logged in the active 90-day experiment window (Today scope). */
+  totalReflections?: number;
 };
 
 function rowsFromDayMap(day: string, map: DayCompletions): HistorySourceRow[] {
@@ -59,6 +67,7 @@ function rowsFromDayMap(day: string, map: DayCompletions): HistorySourceRow[] {
     label: item.label,
     done: item.done,
     note: item.note,
+    reflection: item.reflection,
   }));
 }
 
@@ -102,6 +111,7 @@ const EarlierWeeksHistory = forwardRef(function EarlierWeeksHistory(
     includeEveningClose = true,
     open,
     regionId,
+    totalReflections,
   }: Props,
   ref: Ref<HTMLElement>
 ) {
@@ -175,8 +185,26 @@ const EarlierWeeksHistory = forwardRef(function EarlierWeeksHistory(
   }, [load]);
 
   const isControlled = open !== undefined;
+  const reflectionTotal = typeof totalReflections === "number" ? totalReflections : 0;
   const body = (
     <div className={isControlled ? "" : "mt-2"}>
+      {scope === "today" && reflectionTotal > 0 ? (
+        <p
+          className="mb-2.5 type-caption text-fg-secondary"
+          data-testid={
+            reflectionTotal < REFLECTION_PATTERN_THRESHOLD
+              ? `${testId}-reflection-progress`
+              : `${testId}-reflection-ready`
+          }
+        >
+          {reflectionTotal < REFLECTION_PATTERN_THRESHOLD
+            ? t("history.reflectionProgress", {
+                count: reflectionTotal,
+                target: REFLECTION_PATTERN_THRESHOLD,
+              })
+            : t("history.reflectionReady", { count: reflectionTotal })}
+        </p>
+      ) : null}
       {status === "loading" && weeks.length === 0 ? (
         <p className="type-body text-fg-secondary" data-testid={`${testId}-wait`}>
           {t("history.waiting")}
@@ -205,10 +233,25 @@ const EarlierWeeksHistory = forwardRef(function EarlierWeeksHistory(
       ) : null}
       {weeks.length > 0 ? (
         <div className="space-y-3" data-testid={`${testId}-list`}>
-          {weeks.map((week) => (
+          {weeks.map((week) => {
+            const weekSummary =
+              scope === "today" ? summarizeWeekReflections(week) : null;
+            const weekSummaryText = weekSummary
+              ? formatReflectionCounts(weekSummary.aligned, weekSummary.stretched, t)
+              : null;
+            return (
             <section key={week.weekStart} data-testid={`${testId}-week`} data-week={week.weekStart}>
               <h3 className="type-caption font-medium text-fg-secondary">
                 {historyWeekHeading(week.weekKeys)}
+                {weekSummaryText ? (
+                  <span
+                    className="font-normal text-fg-muted"
+                    data-testid={`${testId}-week-reflections`}
+                  >
+                    {" "}
+                    · {weekSummaryText}
+                  </span>
+                ) : null}
               </h3>
               {week.days.length === 0 && scope === "today" ? (
                 <p
@@ -257,6 +300,18 @@ const EarlierWeeksHistory = forwardRef(function EarlierWeeksHistory(
                             kit
                           </span>
                         ) : null}
+                        {item.reflection ? (
+                          <span
+                            data-testid={`${testId}-reflection`}
+                            className={`rounded-full border px-2 py-0.5 type-caption ${
+                              item.reflection === "aligned"
+                                ? "border-growth/40 bg-growth-soft text-growth-ink"
+                                : "border-energy/40 bg-energy-soft text-energy-ink"
+                            }`}
+                          >
+                            {t(reflectionLabelKey(item.reflection))}
+                          </span>
+                        ) : null}
                         {item.note ? (
                           <span className="w-full type-caption italic text-fg-secondary sm:w-auto">
                             : {item.note}
@@ -269,7 +324,8 @@ const EarlierWeeksHistory = forwardRef(function EarlierWeeksHistory(
               </ul>
               )}
             </section>
-          ))}
+            );
+          })}
         </div>
       ) : null}
     </div>

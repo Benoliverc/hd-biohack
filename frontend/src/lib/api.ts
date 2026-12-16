@@ -146,6 +146,8 @@ export type AuthSession = {
 };
 
 
+export type MoveReflection = "aligned" | "stretched";
+
 export type ProtocolCompletionRow = {
   chart_id: number;
   day: string;
@@ -154,6 +156,8 @@ export type ProtocolCompletionRow = {
   label: string;
   done: boolean;
   note?: string | null;
+  reflection?: MoveReflection | null;
+  context_json?: Record<string, unknown> | null;
   updated_at?: string | null;
 };
 
@@ -360,6 +364,19 @@ export type InventoryItem = {
 export type TodayMomentNoun = "calm" | "focus" | "recovery";
 export type TodayWhenSlot = "morning" | "midday" | "evening";
 
+export type MoveReflectionRecall = {
+  total_reflections: number;
+  match_kind?: "moment" | "center" | null;
+  match_moment?: string | null;
+  match_center?: string | null;
+  last_day?: string | null;
+  last_reflection?: MoveReflection | null;
+  last_note?: string | null;
+  matched_total: number;
+  matched_aligned: number;
+  matched_stretched: number;
+};
+
 export type TodayIndicationPayload = {
   energy_level: number;
   energy_label: string;
@@ -397,6 +414,7 @@ export type TodayIndicationPayload = {
   /** True when a usual list exists and no ad-hoc kit pick matched. */
   kit_usual_applies?: boolean;
   usual_delta?: UsualDelta | null;
+  reflection_recall?: MoveReflectionRecall | null;
 };
 
 export type TransitResponse = {
@@ -1083,6 +1101,8 @@ export const api = {
       label: string;
       done: boolean;
       note?: string | null;
+      reflection?: MoveReflection | null;
+      context_json?: Record<string, unknown> | null;
     }
   ) =>
     req<ProtocolCompletionRow>(`/users/${userId}/protocol-completions`, {

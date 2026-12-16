@@ -13,11 +13,30 @@
 
 export type CompletionKind = "move" | "baseline" | "evening" | "kit";
 
+export type MoveReflection = "aligned" | "stretched";
+
+export type MoveContextSnapshot = {
+  moment?: string | null;
+  energy_level?: number | null;
+  preferred_space?: string | null;
+  newly_defined_centers?: string[];
+  bridged_channels?: string[];
+  sun_gate?: number | null;
+  moon_gate?: number | null;
+};
+
+export function normalizeMoveReflection(raw: unknown): MoveReflection | undefined {
+  if (raw === "aligned" || raw === "stretched") return raw;
+  return undefined;
+}
+
 export type CompletionItem = {
   done: boolean;
   label: string;
   kind: CompletionKind;
   note?: string;
+  reflection?: MoveReflection;
+  context?: MoveContextSnapshot;
 };
 
 export type DayCompletions = Record<string, CompletionItem>;
@@ -27,6 +46,7 @@ export type WeekCompletedRow = {
   label: string;
   kind: CompletionKind;
   note?: string;
+  reflection?: MoveReflection;
   day: string; // YYYY-MM-DD in account TZ
 };
 
@@ -167,11 +187,19 @@ export function parseDayCompletions(raw: string | null): DayCompletions {
           kind: id.startsWith("baseline:") ? "baseline" : "move",
         };
       } else if (isCompletionItem(val)) {
+        const reflection = normalizeMoveReflection((val as Record<string, unknown>).reflection);
+        const rawCtx = (val as Record<string, unknown>).context;
+        const context =
+          rawCtx && typeof rawCtx === "object" && !Array.isArray(rawCtx)
+            ? (rawCtx as MoveContextSnapshot)
+            : undefined;
         out[id] = {
           done: Boolean(val.done),
           label: String(val.label || id),
           kind: normalizeCompletionKind(val.kind),
           note: typeof val.note === "string" && val.note.trim() ? val.note.trim() : undefined,
+          ...(reflection ? { reflection } : {}),
+          ...(context ? { context } : {}),
         };
       }
     }
@@ -228,17 +256,26 @@ export function mergeServerCompletions(
     label?: string;
     done: boolean;
     note?: string | null;
+    reflection?: string | null;
+    context_json?: Record<string, unknown> | null;
   }>
 ): DayCompletions {
   const next: DayCompletions = { ...local };
   for (const row of serverItems) {
     if (isFactUniquenessRow(row.item_id, row.kind)) continue;
+    const reflection = normalizeMoveReflection(row.reflection);
+    const context =
+      row.context_json && typeof row.context_json === "object" && !Array.isArray(row.context_json)
+        ? (row.context_json as MoveContextSnapshot)
+        : next[row.item_id]?.context;
     next[row.item_id] = {
       done: Boolean(row.done),
       label: String(row.label || row.item_id),
       kind: normalizeCompletionKind(row.kind),
       note:
         typeof row.note === "string" && row.note.trim() ? row.note.trim() : undefined,
+      ...(reflection ? { reflection } : {}),
+      ...(context ? { context } : {}),
     };
   }
   return next;
@@ -299,7 +336,29 @@ export function toggleCompletion(
     kind: meta.kind,
   };
   if (nextDone && prev?.note) next.note = prev.note;
+  if (nextDone && prev?.reflection) next.reflection = prev.reflection;
+  if (prev?.context) next.context = prev.context;
   return { ...map, [id]: next };
+}
+
+export function setCompletionReflection(
+  map: DayCompletions,
+  id: string,
+  reflection: MoveReflection | null,
+  context?: MoveContextSnapshot
+): DayCompletions {
+  const prev = map[id];
+  if (!prev) return map;
+  const nextItem: CompletionItem = {
+    ...prev,
+    reflection: reflection ?? undefined,
+    ...(context ? { context } : {}),
+  };
+  if (!nextItem.reflection) delete nextItem.reflection;
+  return {
+    ...map,
+    [id]: nextItem,
+  };
 }
 
 export function setCompletionNote(
@@ -364,6 +423,7 @@ export function loadWeekCompleted(
         label: item.label || id,
         kind: item.kind,
         note: item.note,
+        reflection: item.reflection,
         day,
       });
     }
@@ -425,20 +485,26 @@ export function dayHasDoneLifestyleMove(map: DayCompletions): boolean {
 
 export type ShowUpDayMemory = {
   moveLabel: string | null;
+  reflection: MoveReflection | null;
+  note: string | null;
   eveningNoted: boolean;
 };
 
 /**
  * Calm this-week memory for one past day.
  * Move sentence = first done lifestyle Move label in stable item_id order.
- * Evening noted = done today-evening-close or kind evening. Notes / Type|answer omitted.
+ * Evening noted = done today-evening-close or kind evening. Type|answer omitted.
  */
 export function readShowUpDayMemory(map: DayCompletions): ShowUpDayMemory {
   const moveIds = Object.keys(map)
     .filter((id) => isLifestyleMoveItemId(id) && map[id]?.done)
     .sort();
-  const moveLabel =
-    moveIds.length > 0 ? String(map[moveIds[0]]?.label || "").trim() || null : null;
+  const leadMove = moveIds.length > 0 ? map[moveIds[0]] : undefined;
+  const moveLabel = leadMove ? String(leadMove.label || "").trim() || null : null;
+  const reflection = leadMove ? normalizeMoveReflection(leadMove.reflection) ?? null : null;
+  const note = leadMove && typeof leadMove.note === "string" && leadMove.note.trim()
+    ? leadMove.note.trim()
+    : null;
   let eveningNoted = false;
   for (const [id, item] of Object.entries(map)) {
     if (!item?.done) continue;
@@ -447,7 +513,7 @@ export function readShowUpDayMemory(map: DayCompletions): ShowUpDayMemory {
       break;
     }
   }
-  return { moveLabel, eveningNoted };
+  return { moveLabel, reflection, note, eveningNoted };
 }
 
 /**

@@ -190,6 +190,8 @@ class ProtocolCompletion(Base):
     label: Mapped[str] = mapped_column(String(255), default="")
     done: Mapped[bool] = mapped_column(Boolean, default=False)
     note: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    reflection: Mapped[str | None] = mapped_column(String(32), nullable=True)  # aligned | stretched
+    context_json: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
     user: Mapped[User] = relationship(back_populates="protocol_completions")
