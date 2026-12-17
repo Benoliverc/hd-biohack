@@ -130,7 +130,7 @@ const singleMoment = reflect.buildRecallLine({
 });
 assert.ok(singleMoment);
 assert.match(singleMoment.headline, /emotional-wave/);
-assert.match(singleMoment.headline, /Felt stretched/);
+assert.match(singleMoment.headline, /It didn't fit/);
 assert.equal(singleMoment.quote, '"heated call"');
 
 const patternRecall = reflect.buildRecallLine({
@@ -152,7 +152,7 @@ const patternRecall = reflect.buildRecallLine({
 assert.ok(patternRecall);
 assert.equal(
   patternRecall.headline,
-  "On your last 4 quiet-sky days, you felt aligned 3 of 4 times."
+  "On your last 4 quiet-sky days, it fit 3 of 4 times."
 );
 assert.match(patternRecall.quote || "", /no extra calls/);
 
@@ -174,7 +174,7 @@ const centerRecall = reflect.buildRecallLine({
 });
 assert.ok(centerRecall);
 assert.match(centerRecall.headline, /Solar Plexus/);
-assert.match(centerRecall.headline, /Voelde opgerekt/);
+assert.match(centerRecall.headline, /Het klopte niet/);
 assert.equal(centerRecall.quote, null);
 
 // 5. Earlier weeks history passes reflection & summarizes weekly tally
@@ -208,7 +208,7 @@ const summary = history.summarizeWeekReflections(weeks[0]);
 assert.deepEqual(summary, { moves: 2, aligned: 1, stretched: 1 });
 assert.equal(
   reflect.formatReflectionCounts(summary.aligned, summary.stretched, tEn),
-  "1 aligned, 1 stretched"
+  "1 fit, 1 did not fit"
 );
 
 // 6. All new EN + NL keys exist, non-empty, no em/en dashes, informal NL
