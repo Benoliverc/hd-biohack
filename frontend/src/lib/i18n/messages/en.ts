@@ -425,6 +425,7 @@ export const messages = {
   'today.reflection.prompt': 'How did that land?',
   'today.reflection.aligned': 'Felt aligned',
   'today.reflection.stretched': 'Felt stretched',
+  'today.reflection.syncOffline': 'Saved on this device. Will sync when back online.',
   'today.reflection.echo.aligned.sacral': 'That ease is your Sacral signature. Worth noticing what you said yes to.',
   'today.reflection.echo.aligned.emotional': 'Noted. Waiting for clarity paid off in how that landed.',
   'today.reflection.echo.aligned.splenic': 'Noted. That clean yes is what your Splenic instinct feels like.',

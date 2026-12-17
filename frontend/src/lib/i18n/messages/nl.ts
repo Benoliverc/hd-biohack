@@ -425,6 +425,7 @@ export const messages = {
   'today.reflection.prompt': 'Hoe viel dat?',
   'today.reflection.aligned': 'Voelde kloppend',
   'today.reflection.stretched': 'Voelde opgerekt',
+  'today.reflection.syncOffline': 'Op dit apparaat opgeslagen. Synchroniseert zodra je weer online bent.',
   'today.reflection.echo.aligned.sacral': 'Die lichtheid is je Sacral-signatuur. Mooi om te merken waar je ja tegen zei.',
   'today.reflection.echo.aligned.emotional': 'Genoteerd. Wachten op helderheid merk je aan hoe dit landde.',
   'today.reflection.echo.aligned.splenic': 'Genoteerd. Dat heldere ja is hoe je Splenic-instinct voelt.',

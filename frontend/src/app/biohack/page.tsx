@@ -1682,8 +1682,8 @@ function WeekSkyCard({
                             data-testid="week-completed-reflection"
                             className={`rounded-full border px-2 py-0.5 type-caption ${
                               r.reflection === "aligned"
-                                ? "border-growth/40 bg-growth-soft text-growth-ink"
-                                : "border-energy/40 bg-energy-soft text-energy-ink"
+                                ? "border-growth bg-growth-soft text-growth-ink"
+                                : "border-energy bg-energy-soft text-energy-ink"
                             }`}
                           >
                             {t(reflectionLabelKey(r.reflection))}

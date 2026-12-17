@@ -233,10 +233,22 @@ const transits = read("src/app/transits/page.tsx");
 assert.match(todayInd, /data-testid="today-move-reflection"/);
 assert.match(todayInd, /data-testid="today-move-reflect-aligned"/);
 assert.match(todayInd, /data-testid="today-move-reflect-stretched"/);
+assert.match(todayInd, /data-testid="today-move-reflection-echo"/);
 assert.match(todayInd, /data-testid="today-reflection-recall"/);
 assert.match(todayInd, /data-testid="today-show-up-rhythm"/);
 assert.match(todayInd, /data-testid="today-show-up-memory-reflection"/);
 assert.match(todayInd, /data-testid="today-show-up-memory-note"/);
+assert.match(todayInd, /border-growth bg-growth text-fg-inverse/);
+assert.match(todayInd, /border-energy bg-energy text-\[#1c201d\]/);
+assert.match(todayInd, /dirtyItemsRef/);
+// Guardrail: Tailwind v3 cannot apply /40 or /50 alpha modifiers to raw var(--energy/--growth)
+for (const [name, src] of [
+  ["TodayIndication reflection", todayInd.slice(todayInd.indexOf('data-testid="today-move-reflection"'), todayInd.indexOf('data-testid="today-move-note"'))],
+  ["EarlierWeeksHistory", earlier],
+  ["biohack reflection", biohack.slice(biohack.indexOf('data-testid="week-completed-reflection"') - 20, biohack.indexOf('data-testid="week-completed-reflection"') + 320)],
+]) {
+  assert.doesNotMatch(src, /border-(?:energy|growth)\/\d+/, `${name} must not use Tailwind v3 alpha modifier on var() border color`);
+}
 assert.match(earlier, /reflection-progress/);
 assert.match(earlier, /week-reflections/);
 assert.match(earlier, /summarizeWeekReflections/);
