@@ -8,6 +8,8 @@ import { LiteracyHowToReadProvider } from "@/components/LiteracyHowToReadContext
 import { AppShell } from "@/components/AppShell";
 import { PageViewTracker } from "@/components/PageViewTracker";
 import { MobileBridge } from "@/components/MobileBridge";
+import { ThemeProvider } from "@/components/ThemeProvider";
+import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -60,19 +62,24 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className={`${inter.className} min-h-screen bg-canvas text-fg antialiased`}>
+        <Script id="baseline-theme-boot" strategy="beforeInteractive">
+          {THEME_BOOT_SCRIPT}
+        </Script>
         <Script id="baseline-session-presence-boot" strategy="beforeInteractive">
           {`try{if(localStorage.getItem("hd-biohack:session-token")){document.documentElement.setAttribute("data-baseline-session-pending","1")}}catch(e){}`}
         </Script>
-        <AppProvider>
-          <LiteracyHowToReadProvider>
-            <MobileBridge />
-            <Header />
-            <PageViewTracker />
-            <AppShell>{children}</AppShell>
-          </LiteracyHowToReadProvider>
-        </AppProvider>
+        <ThemeProvider>
+          <AppProvider>
+            <LiteracyHowToReadProvider>
+              <MobileBridge />
+              <Header />
+              <PageViewTracker />
+              <AppShell>{children}</AppShell>
+            </LiteracyHowToReadProvider>
+          </AppProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

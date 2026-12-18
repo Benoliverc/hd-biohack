@@ -51,7 +51,7 @@ function installAssertCatalogs() {
 
 installAssertCatalogs();
 
-function ensureLocaleCatalog(locale: Locale): Promise<void> {
+export function ensureLocaleCatalog(locale: Locale): Promise<void> {
   if (locale !== "nl" || tables.nl) return Promise.resolve();
   if (!nlCatalogPromise) {
     nlCatalogPromise = import(/* webpackMode: "lazy" */ "./messages/nl")

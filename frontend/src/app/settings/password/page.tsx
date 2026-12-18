@@ -1,13 +1,13 @@
 "use client";
 
-import { FormEvent, useCallback, useState } from "react";
+import { FormEvent, useCallback, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { api } from "@/lib/api";
+import { api, isApiError } from "@/lib/api";
 import { useApp } from "@/lib/store";
 import { writeSessionToken } from "@/lib/session";
 import { useI18n } from "@/lib/i18n";
-import { ChevronLeft, Eye, EyeOff } from "lucide-react";
+import { AlertCircle, ChevronLeft, Eye, EyeOff, X } from "lucide-react";
 import { accountApiMessage } from "../accountApiMessage";
 import { SettingsSkeleton } from "@/components/PageSkeleton";
 
@@ -22,21 +22,34 @@ export default function SettingsPasswordPage() {
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const currentRef = useRef<HTMLInputElement>(null);
+  const newRef = useRef<HTMLInputElement>(null);
+  const confirmRef = useRef<HTMLInputElement>(null);
 
   const onChangePassword = useCallback(
     async (e: FormEvent) => {
       e.preventDefault();
       if (!user) return;
       setError(null);
-      setFeedback(null);
+      if (!currentPassword) {
+        setError(t("settings.deletePasswordRequired"));
+        currentRef.current?.focus();
+        return;
+      }
       if (newPassword.length < 8) {
         setError(t("login.passwordTooShort"));
+        newRef.current?.focus();
+        return;
+      }
+      if (newPassword === currentPassword) {
+        setError(t("settings.chooseDifferentPassword"));
+        newRef.current?.focus();
         return;
       }
       if (newPassword !== confirmPassword) {
         setError(t("settings.passwordMismatch"));
+        confirmRef.current?.focus();
         return;
       }
       setSavingPassword(true);
@@ -50,7 +63,8 @@ export default function SettingsPasswordPage() {
         router.replace("/settings?password=updated");
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        setError(accountApiMessage(message, t));
+        const status = isApiError(err) ? err.status : undefined;
+        setError(accountApiMessage(message, t, status));
       } finally {
         setSavingPassword(false);
       }
@@ -79,7 +93,7 @@ export default function SettingsPasswordPage() {
         <Link
           href="/settings"
           data-testid="settings-password-back"
-          className="inline-flex min-h-11 items-center gap-1 text-sm text-fg"
+          className="inline-flex min-h-11 items-center gap-1 text-sm text-fg hover:underline underline-offset-2"
         >
           <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden />
           {t("settings.backToSettings")}
@@ -87,18 +101,26 @@ export default function SettingsPasswordPage() {
         <h1 className="type-title text-fg">{t("settings.changePasswordTitle")}</h1>
       </div>
 
-      {(feedback || error) && (
+      {error && (
         <div className="space-y-1" data-testid="settings-feedback-banner">
-          {feedback && (
-            <p className="text-sm text-growth-ink" role="status" data-testid="settings-feedback">
-              {feedback}
-            </p>
-          )}
-          {error && (
-            <p className="text-sm text-danger" role="alert" data-testid="settings-error">
-              {error}
-            </p>
-          )}
+          <div
+            role="alert"
+            data-testid="settings-error"
+            className="flex items-start justify-between gap-3 rounded-xl border border-danger bg-elevated px-4 py-3 text-sm text-danger"
+          >
+            <div className="flex min-w-0 items-start gap-2.5">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden />
+              <p className="min-w-0 leading-snug">{error}</p>
+            </div>
+            <button
+              type="button"
+              aria-label={t("settings.dismissNotice")}
+              onClick={() => setError(null)}
+              className="-my-2 -mr-2 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-danger hover:bg-sunken"
+            >
+              <X className="h-4 w-4" aria-hidden />
+            </button>
+          </div>
         </div>
       )}
 
@@ -113,6 +135,7 @@ export default function SettingsPasswordPage() {
         </label>
         <div className="relative">
           <input
+            ref={currentRef}
             id="current-password"
             type={showCurrentPassword ? "text" : "password"}
             autoComplete="current-password"
@@ -120,7 +143,10 @@ export default function SettingsPasswordPage() {
             disabled={savingPassword}
             data-testid="settings-change-password-current"
             className="min-h-11 w-full rounded-xl border border-border bg-sunken px-3 py-2.5 pr-12 text-sm text-fg placeholder:text-fg-muted disabled:opacity-60"
-            onChange={(e) => setCurrentPassword(e.target.value)}
+            onChange={(e) => {
+              setCurrentPassword(e.target.value);
+              if (error) setError(null);
+            }}
           />
           <button
             type="button"
@@ -143,6 +169,7 @@ export default function SettingsPasswordPage() {
         </div>
         <div className="relative">
           <input
+            ref={newRef}
             id="new-password"
             type={showNewPassword ? "text" : "password"}
             autoComplete="new-password"
@@ -151,7 +178,10 @@ export default function SettingsPasswordPage() {
             aria-describedby="new-password-rule"
             data-testid="settings-change-password-new"
             className="min-h-11 w-full rounded-xl border border-border bg-sunken px-3 py-2.5 pr-12 text-sm text-fg placeholder:text-fg-muted disabled:opacity-60"
-            onChange={(e) => setNewPassword(e.target.value)}
+            onChange={(e) => {
+              setNewPassword(e.target.value);
+              if (error) setError(null);
+            }}
           />
           <button
             type="button"
@@ -169,6 +199,7 @@ export default function SettingsPasswordPage() {
         </label>
         <div className="relative">
           <input
+            ref={confirmRef}
             id="confirm-password"
             type={showConfirmPassword ? "text" : "password"}
             autoComplete="new-password"
@@ -176,7 +207,10 @@ export default function SettingsPasswordPage() {
             disabled={savingPassword}
             data-testid="settings-change-password-confirm"
             className="min-h-11 w-full rounded-xl border border-border bg-sunken px-3 py-2.5 pr-12 text-sm text-fg placeholder:text-fg-muted disabled:opacity-60"
-            onChange={(e) => setConfirmPassword(e.target.value)}
+            onChange={(e) => {
+              setConfirmPassword(e.target.value);
+              if (error) setError(null);
+            }}
           />
           <button
             type="button"

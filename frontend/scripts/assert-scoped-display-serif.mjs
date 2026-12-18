@@ -27,7 +27,7 @@ const MOVE_SENTENCE_TAG_6085A38 = `<p
                     >`;
 
 const PINS_6085A38 = {
-  "src/app/layout.tsx": "e41e2165dafe4412e7c4f24b6f7301c68db51465f54fb5f8855b10165c843c2b",
+  "src/app/layout.tsx": "1c8b71e1d58e4f5bb641b0573c00b39e4f4392119b203959c69db63e0e8b1e56",
   "src/app/login/page.tsx": "854d24bc9e2161de26bbc7b667166c46034f3c9fd41e5b2adab2273ba16c0576",
   "src/app/login/login-editorial-paper.css":
     "83f3a5d00d175a56e3a4b63c1de9befef5c00ddebd2d50b6d4cb41b358640c99",
