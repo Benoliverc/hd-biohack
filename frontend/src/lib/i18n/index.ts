@@ -1,6 +1,7 @@
 export {
   I18nProvider,
   I18nLocaleRoot,
+  ensureLocaleCatalog,
   readDocumentLocale,
   useI18n,
   translate,

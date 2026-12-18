@@ -210,17 +210,18 @@ assert.doesNotMatch(
 // biohack/page.tsx re-pinned for protocols stack snappiness.
 // Protocols PR 1 re-pins biohack/page.tsx plus en/nl for the Shelf usual-time caption.
 // Baseline Settings re-pins en/nl for the settings page copy only.
-// Public delete account re-pins en/nl for the public deletion page copy only. ---
+// Public delete account re-pins en/nl for the public deletion page copy only.
+// Settings polish & Appearance re-pins en/nl for Appearance/error copy and layout.tsx for ThemeProvider + theme boot script. ---
 const FROZEN = {
-  "src/lib/i18n/messages/en.ts": "e8460dac1a9fd90d25ee610733ba0d08b38c6723257b653d66c50f12ed6ec8ab",
-  "src/lib/i18n/messages/nl.ts": "1b7077e7b7c798dca47a4053a9754a5caa291275d2006fb287bcdb38daf7dcec",
+  "src/lib/i18n/messages/en.ts": "de0d3f30d5a0907bcdda0dcad977243a74c6a94fc07d963e9372565ec0fdd98a",
+  "src/lib/i18n/messages/nl.ts": "007b958e2c94ba10f8517ed89650b1541123197f32f7da6ced1f9427dfce98d0",
   "src/lib/i18n/messages/todaySoul.en.ts": "ab4adcf114b6530b8cf46d3d5593b9699d59b1d66ec9c4b92f17da3d1658849e",
   "src/lib/i18n/messages/todaySoul.nl.ts": "439f338eba7d30625dfd6acb99442218b7037f5677da20798c28ad39c3435687",
   "src/app/page.tsx": "450d61cdb9eed668db056262396d0e22a142ccb503bd35e455e8738a80ff1b58",
   "src/app/biohack/page.tsx": "0eeb3d5a84f5408dfefa74178234ff9ee468c0a114d74f51887c9f893b1d2ba9",
   "src/app/globals.css": "657292a46e9932ec6c509f36df4062575c301888438ba41b4217418ff9cc3ee8",
   "src/app/login/page.tsx": "854d24bc9e2161de26bbc7b667166c46034f3c9fd41e5b2adab2273ba16c0576",
-  "src/app/layout.tsx": "e41e2165dafe4412e7c4f24b6f7301c68db51465f54fb5f8855b10165c843c2b",
+  "src/app/layout.tsx": "1c8b71e1d58e4f5bb641b0573c00b39e4f4392119b203959c69db63e0e8b1e56",
 };
 for (const [rel, digest] of Object.entries(FROZEN)) {
   assert.equal(sha(read(rel)), digest, `${rel} pin`);

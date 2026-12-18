@@ -1,6 +1,16 @@
 import type { MessageKey } from "@/lib/i18n";
 
-export function accountApiMessage(message: string, t: (key: MessageKey) => string) {
+export function accountApiMessage(
+  message: string,
+  t: (key: MessageKey) => string,
+  status?: number
+) {
+  if (status === 429 || /too many|rate.?limit/i.test(message)) {
+    return t("settings.rateLimited");
+  }
+  if (/can['’]t reach the api|failed to fetch|networkerror|network request failed|load failed/i.test(message)) {
+    return t("settings.networkError");
+  }
   if (message === "Choose a different password.") return t("settings.chooseDifferentPassword");
   if (message === "Type your account email to confirm.") return t("settings.deleteConfirmMismatch");
   if (

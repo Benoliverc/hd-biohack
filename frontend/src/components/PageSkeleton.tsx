@@ -178,13 +178,32 @@ export function SettingsSkeleton({ label }: { label?: string }) {
       label={text}
       className="mx-auto max-w-lg space-y-6"
     >
-      <div>
+      <div className="space-y-1.5">
         <SkeletonBlock className="h-7 w-32 rounded-lg" />
-        <SkeletonBlock className="mt-1 h-4 w-56 max-w-full rounded" />
+        <SkeletonBlock className="h-4 w-64 max-w-full rounded" />
+        <SkeletonBlock className="h-4 w-48 max-w-full rounded" />
       </div>
-      <SkeletonBlock className="h-14 rounded-xl" />
-      <SkeletonBlock className="h-14 rounded-xl" />
-      <SkeletonBlock className="h-14 rounded-xl" />
+      <div className="space-y-3 rounded-2xl border border-border bg-elevated p-5 shadow-soft">
+        <SkeletonBlock className="h-5 w-28 rounded" />
+        <SkeletonBlock className="h-4 w-5/6 rounded" />
+        <SkeletonBlock className="h-11 w-full rounded-xl" />
+        <SkeletonBlock className="h-11 w-32 rounded-xl" />
+      </div>
+      <div className="space-y-3 rounded-2xl border border-border bg-elevated p-5 shadow-soft">
+        <SkeletonBlock className="h-5 w-24 rounded" />
+        <SkeletonBlock className="h-4 w-full rounded" />
+        <SkeletonBlock className="h-11 w-full rounded-xl" />
+      </div>
+      <div className="space-y-3 rounded-2xl border border-border bg-elevated p-5 shadow-soft">
+        <SkeletonBlock className="h-5 w-28 rounded" />
+        <SkeletonBlock className="h-4 w-3/4 rounded" />
+        <SkeletonBlock className="h-11 w-full rounded-xl" />
+      </div>
+      <div className="space-y-2 rounded-2xl border border-border bg-elevated p-5 shadow-soft">
+        <SkeletonBlock className="h-5 w-24 rounded" />
+        <SkeletonBlock className="h-10 w-full rounded-lg" />
+        <SkeletonBlock className="h-10 w-full rounded-lg" />
+      </div>
     </SkeletonStatus>
   );
 }

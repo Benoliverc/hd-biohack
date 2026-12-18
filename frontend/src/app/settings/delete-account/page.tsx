@@ -3,10 +3,10 @@
 import { FormEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { api } from "@/lib/api";
+import { api, isApiError } from "@/lib/api";
 import { useApp } from "@/lib/store";
 import { useI18n } from "@/lib/i18n";
-import { ChevronLeft, Eye, EyeOff } from "lucide-react";
+import { AlertCircle, ChevronLeft, Eye, EyeOff, X } from "lucide-react";
 import { accountApiMessage } from "../accountApiMessage";
 import { SettingsSkeleton } from "@/components/PageSkeleton";
 import { triggerHaptic, triggerNotificationHaptic } from "@/lib/haptics";
@@ -29,8 +29,9 @@ export default function SettingsDeleteAccountPage() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [savingDelete, setSavingDelete] = useState(false);
   const [showDeletePassword, setShowDeletePassword] = useState(false);
-  const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
   const deleteSubmitRef = useRef<HTMLButtonElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -40,6 +41,15 @@ export default function SettingsDeleteAccountPage() {
     if (!confirmOpen) return;
     restoreFocusOnClose.current = true;
     cancelRef.current?.focus();
+  }, [confirmOpen]);
+
+  useEffect(() => {
+    if (!confirmOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
   }, [confirmOpen]);
 
   useEffect(() => {
@@ -93,13 +103,14 @@ export default function SettingsDeleteAccountPage() {
       e.preventDefault();
       if (!user) return;
       setError(null);
-      setFeedback(null);
       if (deleteEmail.trim().toLowerCase() !== user.email.trim().toLowerCase()) {
         setError(t("settings.deleteConfirmMismatch"));
+        emailRef.current?.focus();
         return;
       }
       if (!deletePassword) {
         setError(t("settings.deletePasswordRequired"));
+        passwordRef.current?.focus();
         return;
       }
       setConfirmOpen(true);
@@ -110,7 +121,6 @@ export default function SettingsDeleteAccountPage() {
   const onConfirmDelete = useCallback(async () => {
     if (!user || savingDelete) return;
     setError(null);
-    setFeedback(null);
     setSavingDelete(true);
     try {
       await api.deleteAccount(deletePassword, deleteEmail.trim());
@@ -121,7 +131,8 @@ export default function SettingsDeleteAccountPage() {
       router.replace("/login");
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
-      setError(accountApiMessage(message, t));
+      const status = isApiError(err) ? err.status : undefined;
+      setError(accountApiMessage(message, t, status));
       setConfirmOpen(false);
       setSavingDelete(false);
     }
@@ -148,7 +159,7 @@ export default function SettingsDeleteAccountPage() {
         <Link
           href="/settings"
           data-testid="settings-delete-back"
-          className="inline-flex min-h-11 items-center gap-1 text-sm text-fg"
+          className="inline-flex min-h-11 items-center gap-1 text-sm text-fg hover:underline underline-offset-2"
         >
           <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden />
           {t("settings.backToSettings")}
@@ -156,18 +167,26 @@ export default function SettingsDeleteAccountPage() {
         <h1 className="type-title text-fg">{t("settings.deleteAccountTitle")}</h1>
       </div>
 
-      {(feedback || error) && (
+      {error && (
         <div className="space-y-1" data-testid="settings-feedback-banner">
-          {feedback && (
-            <p className="text-sm text-growth-ink" role="status" data-testid="settings-feedback">
-              {feedback}
-            </p>
-          )}
-          {error && (
-            <p className="text-sm text-danger" role="alert" data-testid="settings-error">
-              {error}
-            </p>
-          )}
+          <div
+            role="alert"
+            data-testid="settings-error"
+            className="flex items-start justify-between gap-3 rounded-xl border border-danger bg-elevated px-4 py-3 text-sm text-danger"
+          >
+            <div className="flex min-w-0 items-start gap-2.5">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden />
+              <p className="min-w-0 leading-snug">{error}</p>
+            </div>
+            <button
+              type="button"
+              aria-label={t("settings.dismissNotice")}
+              onClick={() => setError(null)}
+              className="-my-2 -mr-2 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-danger hover:bg-sunken"
+            >
+              <X className="h-4 w-4" aria-hidden />
+            </button>
+          </div>
         </div>
       )}
 
@@ -180,7 +199,7 @@ export default function SettingsDeleteAccountPage() {
         <p className="text-sm text-fg" data-testid="settings-delete-help">
           {t("settings.deleteAccountHelp")}
         </p>
-        <p className="text-sm text-fg" data-testid="settings-delete-email-current">
+        <p className="text-sm font-medium text-fg" data-testid="settings-delete-email-current">
           {user.email}
         </p>
 
@@ -188,6 +207,7 @@ export default function SettingsDeleteAccountPage() {
           {t("settings.deleteConfirmLabel")}
         </label>
         <input
+          ref={emailRef}
           id="delete-email"
           type="email"
           autoComplete="off"
@@ -195,7 +215,10 @@ export default function SettingsDeleteAccountPage() {
           disabled={savingDelete}
           data-testid="settings-delete-email"
           className="min-h-11 w-full rounded-xl border border-border bg-sunken px-3 py-2.5 text-sm text-fg placeholder:text-fg-muted disabled:opacity-60"
-          onChange={(e) => setDeleteEmail(e.target.value)}
+          onChange={(e) => {
+            setDeleteEmail(e.target.value);
+            if (error) setError(null);
+          }}
         />
 
         <label className="block text-sm text-fg" htmlFor="delete-password">
@@ -203,6 +226,7 @@ export default function SettingsDeleteAccountPage() {
         </label>
         <div className="relative">
           <input
+            ref={passwordRef}
             id="delete-password"
             type={showDeletePassword ? "text" : "password"}
             autoComplete="current-password"
@@ -210,7 +234,10 @@ export default function SettingsDeleteAccountPage() {
             disabled={savingDelete}
             data-testid="settings-delete-password"
             className="min-h-11 w-full rounded-xl border border-border bg-sunken px-3 py-2.5 pr-12 text-sm text-fg placeholder:text-fg-muted disabled:opacity-60"
-            onChange={(e) => setDeletePassword(e.target.value)}
+            onChange={(e) => {
+              setDeletePassword(e.target.value);
+              if (error) setError(null);
+            }}
           />
           <button
             type="button"

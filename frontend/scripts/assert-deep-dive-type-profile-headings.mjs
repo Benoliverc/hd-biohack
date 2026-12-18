@@ -115,6 +115,7 @@ assert.match(page,/<SnapshotProfileBody\s+profile=\{profileStr\}/);
 // Protocols PR 1 re-pins en/nl for the Shelf usual-time caption only. de/es/fr stay.
 // Baseline Settings re-pins en/nl for the settings page copy only. de/es/fr stay.
 // Public delete account re-pins en/nl for the public deletion page copy only. de/es/fr stay.
+// Settings polish & Appearance re-pins en/nl for Appearance/error copy only. de/es/fr stay.
 const frozen = {
   "src/lib/hdCopy.ts": "289f8e142d960cb93ac39d9ca92fa349be90f7ee9bbf46431b4e5c5c45320979",
   "src/lib/essays/hdCopy.es.ts": "6a3ef4a98a66e5a12349814c5a217675bd864281eb4ac7d63d09379d5fee1e9b",
@@ -126,11 +127,11 @@ const frozen = {
   "src/components/BodyGraph.tsx": "1757ed4ea021ab269686d057241403b59a5c6c3240b11536f729f3c083fe1184",
   "src/lib/essays/snapshotOtherPersonCopy.ts": "d8ad8587e84b53485684abd151ec3a0ec7ac6d153e922608fe5159148d69282e",
   "src/lib/essays/resolveHdCopy.ts": "4570dee7e789fc7d0b26435eee19b95ae9985153e7cda64e9e3d5d3a53adac05",
-  "src/lib/i18n/messages/en.ts": "e8460dac1a9fd90d25ee610733ba0d08b38c6723257b653d66c50f12ed6ec8ab",
+  "src/lib/i18n/messages/en.ts": "de0d3f30d5a0907bcdda0dcad977243a74c6a94fc07d963e9372565ec0fdd98a",
   "src/lib/i18n/messages/de.ts": "ccc13ba7e87381b66580ba20dd26a84ba7d255c2dbf6d6483fc7c2c3b192703b",
   "src/lib/i18n/messages/es.ts": "5aa67622e8577f4e1425ca6a3aa847a474864bbd98b3d500fee8e23b69b96160",
   "src/lib/i18n/messages/fr.ts": "ecd437456c90388fb61550c9c900d816012530b5fb664f8bd826ceed0a7f807d",
-  "src/lib/i18n/messages/nl.ts": "1b7077e7b7c798dca47a4053a9754a5caa291275d2006fb287bcdb38daf7dcec"
+  "src/lib/i18n/messages/nl.ts": "007b958e2c94ba10f8517ed89650b1541123197f32f7da6ced1f9427dfce98d0"
 };
 for(const [path,hash] of Object.entries(frozen)) assert.equal(sha(read(path)),hash,`${path} frozen`);
 const essayHashes = {
