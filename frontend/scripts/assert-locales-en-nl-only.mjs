@@ -203,6 +203,10 @@ const allowedBackend = new Set([
   "backend/tests/test_partner_names.py",
   "backend/tests/test_sky_rotation.py",
   "backend/tests/test_move_reflection.py",
+  // Experiment recall redesign: deterministic recall builder and exclusions.
+  "backend/app/checkin/__init__.py",
+  "backend/app/checkin/recall.py",
+  "backend/tests/test_reflection_recall.py",
 ]);
 const backendPaths = execSync(`git diff --name-only ${base} -- backend`, {
   cwd: repo,

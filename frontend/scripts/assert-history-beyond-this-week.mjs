@@ -1,5 +1,5 @@
 /**
- * History beyond this week — source ACs (FE).
+ * History beyond this week, source ACs (FE).
  * Run: npx tsx scripts/assert-history-beyond-this-week.mjs
  */
 import assert from "node:assert/strict";
@@ -47,7 +47,7 @@ assert.ok(
   "package.json wires assert:history-beyond-this-week",
 );
 
-// --- Bounded window: three weeks before the current Mon–Sun ---
+// --- Bounded window: three weeks before the current Mon-Sun ---
 const now = new Date("2026-11-11T04:00:00.000Z"); // Wed 11 Nov 2026 12:00 HKT
 const current = weekDayKeysInZone(DEFAULT_PROTOCOLS_TZ, now);
 assert.deepEqual(current, [
@@ -80,7 +80,7 @@ assert.ok(
   "three full weeks",
 );
 
-// Mon 9 Nov 12:00 HKT is still Sun 8 Nov in New York — different current weeks.
+// Mon 9 Nov 12:00 HKT is still Sun 8 Nov in New York, different current weeks.
 const boundary = new Date("2026-11-09T04:00:00.000Z");
 const ny = priorHistoryRange("America/New_York", boundary);
 const hkt = priorHistoryRange(DEFAULT_PROTOCOLS_TZ, boundary);
@@ -162,6 +162,7 @@ const withFact = [
   { item_id: "today-fact:today.skyFact.moon", day: "2026-11-03", kind: "fact", label: "today.skyFact.moon", done: true },
   { item_id: "today-fact:today.fact.1", day: "2026-11-04", kind: "fact", label: "today.fact.1", done: false },
   { item_id: "today-kit:offered", day: "2026-11-03", kind: "kit", label: "Offered kit", done: false },
+  { item_id: "recall:spell_drift", day: "2026-11-03", kind: "recall", label: "recall:spell_drift", done: false },
 ];
 for (const scope of ["today", "protocols"]) {
   const rows = filterHistoryRows(withFact, {
@@ -170,6 +171,7 @@ for (const scope of ["today", "protocols"]) {
     to: "2026-11-08",
   });
   assert.ok(!rows.some((r) => r.id.startsWith("today-fact:") || r.kind === "fact"), `${scope} ignores fact seeds`);
+  assert.ok(!rows.some((r) => r.id.startsWith("recall:") || r.kind === "recall"), `${scope} ignores recall seeds`);
   assert.ok(!rows.some((r) => r.id === "today-kit:offered"), `${scope} ignores offered kit seeds`);
 }
 assert.equal(
@@ -190,7 +192,7 @@ const merged = mergeServerCompletions(
 assert.equal(merged["today-fact:today.fact.0"], undefined, "fact seeds do not enter the checklist map");
 assert.equal(merged["today-move:calm"].done, true);
 
-// Past Moves must accept any today-move:* — not only today's moment id
+// Past Moves must accept any today-move:*, not only today's moment id
 assert.ok(todayRows.some((r) => r.id === "today-move:calm"));
 
 // --- Grouping: newest week first; no invented empty weeks/days ---

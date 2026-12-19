@@ -158,59 +158,84 @@ export function buildRecallLine(args: {
   locale: Locale;
   t: (key: MessageKey, vars?: Record<string, string | number>) => string;
   displayCenter: (center: string) => string;
-}): { headline: string; quote: string | null } | null {
+}): { headline: string; quote: string | null; noteLabel: string | null } | null {
   const { recall, locale, t, displayCenter } = args;
-  if (!recall || !recall.last_day || !recall.last_reflection) return null;
+  if (!recall || !recall.state) return null;
 
-  const dayText = formatRecallDay(recall.last_day, locale);
-  const reflText = t(reflectionLabelKey(recall.last_reflection));
+  const dayText = recall.last_day ? formatRecallDay(recall.last_day, locale) : "";
   const note = recall.last_note?.trim() || null;
+  const center = recall.match_center ? displayCenter(recall.match_center) : "";
 
-  // Pattern recall when 3+ matching prior reflections exist.
-  if (recall.matched_total >= 3 && recall.match_kind === "moment") {
-    const momentKey = reflectionMomentLabelKey(recall.match_moment);
-    if (momentKey) {
-      const momentLabel = t(momentKey);
-      const useAligned = recall.matched_aligned >= recall.matched_stretched;
-      const headline = useAligned
-        ? t("today.reflection.recallPatternAligned", {
-            total: recall.matched_total,
-            moment: momentLabel,
-            count: recall.matched_aligned,
-          })
-        : t("today.reflection.recallPatternStretched", {
-            total: recall.matched_total,
-            moment: momentLabel,
-            count: recall.matched_stretched,
-          });
-      const quote = note
-        ? t("today.reflection.recallQuote", { day: dayText, note })
-        : null;
-      return { headline, quote };
-    }
+  switch (recall.state) {
+    case "spell_drift":
+      return {
+        headline: t("today.reflection.state.spellDrift"),
+        quote: null,
+        noteLabel: null,
+      };
+    case "note_recall":
+      if (!dayText || !note) return null;
+      return {
+        headline: t("today.reflection.state.noteRecall", { day: dayText }),
+        quote: note,
+        noteLabel: t("today.reflection.recallNoteLabel"),
+      };
+    case "contrast_friction":
+      return {
+        headline: t("today.reflection.state.contrastFriction"),
+        quote: null,
+        noteLabel: null,
+      };
+    case "center_pattern":
+      if (!center) return null;
+      return {
+        headline: t(
+          recall.direction === "aligned"
+            ? "today.reflection.state.centerAligned"
+            : "today.reflection.state.centerStretched",
+          { center }
+        ),
+        quote: null,
+        noteLabel: null,
+      };
+    case "contrast_sweet_spot":
+      return {
+        headline: t("today.reflection.state.contrastSweetSpot"),
+        quote: null,
+        noteLabel: null,
+      };
+    case "early_echo":
+      if (!dayText) return null;
+      return {
+        headline: t(
+          recall.direction === "stretched"
+            ? "today.reflection.state.earlyEchoStretched"
+            : "today.reflection.state.earlyEchoAligned",
+          { day: dayText }
+        ),
+        quote: null,
+        noteLabel: null,
+      };
+    default:
+      return null;
   }
+}
 
-  if (recall.match_kind === "moment") {
-    const momentKey = reflectionMomentLabelKey(recall.match_moment);
-    if (!momentKey) return null;
-    const headline = t("today.reflection.recallMoment", {
-      moment: t(momentKey),
-      day: dayText,
-      reflection: reflText,
-    });
-    const quote = note ? t("today.reflection.recallNoteOnly", { note }) : null;
-    return { headline, quote };
+/** Post-tap override for the existing micro-echo slot. Null keeps the HD echo. */
+export function reflectionPostEchoKey(args: {
+  reflection: MoveReflection;
+  note?: string | null;
+  recall?: MoveReflectionRecall | null;
+}): MessageKey | null {
+  if (args.reflection === "aligned" && args.recall?.flip_if_aligned) {
+    return "today.reflection.post.patternFlip";
   }
-
-  if (recall.match_kind === "center" && recall.match_center) {
-    const headline = t("today.reflection.recallCenter", {
-      center: displayCenter(recall.match_center),
-      day: dayText,
-      reflection: reflText,
-    });
-    const quote = note ? t("today.reflection.recallNoteOnly", { note }) : null;
-    return { headline, quote };
+  if (
+    args.reflection === "stretched" &&
+    !(args.note || "").trim() &&
+    args.recall?.nudge_note_if_stretched
+  ) {
+    return "today.reflection.post.noteNudge";
   }
-
   return null;
 }

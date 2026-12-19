@@ -21,9 +21,11 @@ from ..checkin.hd_fact import FACT_ITEM_PREFIX, fact_label_for_key
 from ..checkin.novelty import (
     completion_counts_for_novelty,
     compute_upcoming_horizon,
+    gate_line,
     hkt_bucket_instant,
     hkt_today,
 )
+from ..checkin.recall import RECALL_KIND, build_reflection_recall
 from ..checkin.prescription import RECENT_MOVE_WINDOW_DAYS
 from ..database import get_db
 from ..geocode import geocode_city, suggest_cities, list_seed_cities
@@ -198,7 +200,7 @@ def register(body: RegisterIn, request: Request, db: Session = Depends(get_db)):
         raise HTTPException(400, "Password must be at least 8 characters")
     existing = db.query(User).filter(func.lower(User.email) == email).first()
     if existing:
-        # Generic — do not reveal that the email exists
+        # Generic, do not reveal that the email exists
         raise HTTPException(401, GENERIC_AUTH_ERROR)
     first = (body.first_name or "").strip() or None
     if first and len(first) > 64:
@@ -350,7 +352,7 @@ def list_users(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    """Admin-only user list (was public — locked for signup beta)."""
+    """Admin-only user list (was public, locked for signup beta)."""
     from ..usage import is_admin_email
 
     if not is_admin_email(user.email):
@@ -360,7 +362,7 @@ def list_users(
 
 @router.post("/users", response_model=UserOut)
 def create_user_legacy(_: UserCreate, db: Session = Depends(get_db)):
-    """Locked — use POST /auth/register. Caller must not pick tier."""
+    """Locked, use POST /auth/register. Caller must not pick tier."""
     raise HTTPException(403, "Use POST /auth/register to create an account")
 
 
@@ -437,7 +439,7 @@ def _account_tz_name(user: User | None) -> str:
 
 
 def _account_today(user: User | None) -> date:
-    """Calendar day for Protocols / I-did-it completions — preferred TZ, else HKT (midnight, not 07:00)."""
+    """Calendar day for Protocols / I-did-it completions, preferred TZ, else HKT (midnight, not 07:00)."""
     from datetime import datetime as _dt
 
     return _dt.now(ZoneInfo(_account_tz_name(user))).date()
@@ -733,10 +735,14 @@ def list_protocol_completions(
         if day_to is not None:
             q = q.filter(ProtocolCompletion.day <= day_to)
     rows = q.order_by(ProtocolCompletion.day, ProtocolCompletion.item_id).all()
-    return ProtocolCompletionsOut(items=rows)
+    items = [
+        r
+        for r in rows
+        if r.kind != RECALL_KIND and not str(r.item_id or "").startswith("recall:")
+    ]
+    return ProtocolCompletionsOut(items=items)
 
 
-REFLECTION_RECALL_WINDOW_DAYS = 90
 VALID_REFLECTIONS = frozenset({"aligned", "stretched"})
 
 
@@ -779,118 +785,6 @@ def _sanitize_completion_context(raw: dict | None) -> dict | None:
     return out or None
 
 
-def _row_moment(row: ProtocolCompletion) -> str | None:
-    ctx = row.context_json if isinstance(row.context_json, dict) else None
-    if ctx and isinstance(ctx.get("moment"), str) and ctx["moment"].strip():
-        return ctx["moment"].strip()
-    item_id = str(row.item_id or "")
-    if item_id.startswith("today-move:"):
-        part = item_id.split(":", 1)[1].strip()
-        return part or None
-    return None
-
-
-def _row_newly_defined_centers(row: ProtocolCompletion) -> list[str]:
-    ctx = row.context_json if isinstance(row.context_json, dict) else None
-    if not ctx:
-        return []
-    raw = ctx.get("newly_defined_centers")
-    if not isinstance(raw, list):
-        return []
-    return [str(c).strip() for c in raw if isinstance(c, str) and c.strip()]
-
-
-def _build_reflection_recall(
-    db: Session,
-    *,
-    user_id: int,
-    chart_id: int,
-    today_day: date,
-    moment: str | None,
-    newly_defined_centers: list[str] | None,
-) -> dict | None:
-    """Summarize prior Move reflections matching today's moment or open center."""
-    floor = today_day - timedelta(days=REFLECTION_RECALL_WINDOW_DAYS)
-    rows = (
-        db.query(ProtocolCompletion)
-        .filter(
-            ProtocolCompletion.user_id == user_id,
-            ProtocolCompletion.chart_id == chart_id,
-            ProtocolCompletion.day >= floor,
-            ProtocolCompletion.day <= today_day,
-            ProtocolCompletion.done.is_(True),
-            ProtocolCompletion.reflection.in_(tuple(VALID_REFLECTIONS)),
-            or_(
-                ProtocolCompletion.item_id == "today-move",
-                ProtocolCompletion.item_id.like("today-move:%"),
-            ),
-        )
-        .order_by(ProtocolCompletion.day.desc(), ProtocolCompletion.id.desc())
-        .all()
-    )
-    if not rows:
-        return None
-
-    total_reflections = len(rows)
-    prior_rows = [r for r in rows if r.day < today_day]
-    matched: list[ProtocolCompletion] = []
-    match_kind: str | None = None
-    match_moment: str | None = None
-    match_center: str | None = None
-
-    clean_moment = (moment or "").strip() or None
-    if clean_moment and prior_rows:
-        by_moment = [r for r in prior_rows if _row_moment(r) == clean_moment]
-        if by_moment:
-            matched = by_moment
-            match_kind = "moment"
-            match_moment = clean_moment
-
-    if not matched and newly_defined_centers and prior_rows:
-        for center in newly_defined_centers:
-            c_clean = str(center or "").strip()
-            if not c_clean:
-                continue
-            by_center = [
-                r for r in prior_rows if c_clean in _row_newly_defined_centers(r)
-            ]
-            if by_center:
-                matched = by_center
-                match_kind = "center"
-                match_center = c_clean
-                break
-
-    if not matched:
-        return {
-            "total_reflections": total_reflections,
-            "match_kind": None,
-            "match_moment": None,
-            "match_center": None,
-            "last_day": None,
-            "last_reflection": None,
-            "last_note": None,
-            "matched_total": 0,
-            "matched_aligned": 0,
-            "matched_stretched": 0,
-        }
-
-    latest = matched[0]
-    aligned_count = sum(1 for r in matched if r.reflection == "aligned")
-    stretched_count = sum(1 for r in matched if r.reflection == "stretched")
-    return {
-        "total_reflections": total_reflections,
-        "match_kind": match_kind,
-        "match_moment": match_moment,
-        "match_center": match_center,
-        "last_day": latest.day.isoformat(),
-        "last_reflection": latest.reflection,
-        "last_note": (latest.note or "").strip() or None,
-        "matched_total": len(matched),
-        "matched_aligned": aligned_count,
-        "matched_stretched": stretched_count,
-    }
-
-
 @router.put(
     "/users/{user_id}/protocol-completions", response_model=ProtocolCompletionOut
 )
@@ -909,6 +803,7 @@ def upsert_protocol_completion(
         raise HTTPException(404, "Chart not found")
     # ("move", "baseline", "evening", "kit") stay the practice kinds. fact is offered
     # history for the literacy aside, not a tappable checklist item.
+    # recall is backend-seeded only and never accepted from this upsert.
     _completion_kinds = ("move", "baseline", "evening", "kit") + ("fact",)
     kind = body.kind if body.kind in _completion_kinds else "move"
     label = (body.label or "").strip()[:255] or body.item_id
@@ -1018,7 +913,7 @@ def calc_chart(
     if body.save:
         if current is None:
             raise HTTPException(401, "Not authenticated")
-        # Ignore client-supplied user_id — act as the session user only.
+        # Ignore client-supplied user_id, act as the session user only.
         user = current
         owner_id = current.id
         label = (body.label or "").strip() or ("Me" if body.slot_kind == "self" else "Friend")
@@ -1029,7 +924,7 @@ def calc_chart(
             row = db.get(NatalChart, body.natal_chart_id)
             if not row or row.user_id != owner_id:
                 raise HTTPException(404, "Chart not found")
-            # Freeze role on update — FE must create a new row to change Me ↔ Friend.
+            # Freeze role on update, FE must create a new row to change Me ↔ Friend.
             if slot_kind != (row.slot_kind or "self"):
                 raise HTTPException(
                     400,
@@ -1369,16 +1264,21 @@ def transits_today(
                 ) or seeded
         if seeded:
             db.commit()
-        recall = _build_reflection_recall(
+        today_sun_gate, _today_sun_line = gate_line(transit, "Sun")
+        yesterday_sun_gate, _yest_sun_line = gate_line(prev_transit, "Sun")
+        recall = build_reflection_recall(
             db,
             user_id=user_id,
             chart_id=natal_chart_id,
             today_day=completion_day,
-            moment=indication.get("moment"),
-            newly_defined_centers=(overlay or {}).get("newly_defined_centers") or [],
+            today_moment=indication.get("moment"),
+            yesterday_moment=(prev_indication or {}).get("moment"),
+            today_centers=(overlay or {}).get("newly_defined_centers") or [],
+            yesterday_centers=(prev_overlay or {}).get("newly_defined_centers") or [],
+            today_sun_gate=today_sun_gate,
+            yesterday_sun_gate=yesterday_sun_gate,
         )
-        if recall is not None:
-            indication["reflection_recall"] = recall
+        indication["reflection_recall"] = recall
 
     return TransitResponse(transit=transit, overlay=overlay, indication=indication)
 
@@ -1394,7 +1294,7 @@ def transits_upcoming(
     db: Session = Depends(get_db),
 ):
     """Next 7 novelty days (tomorrow through day+7) at the same bucket as /transits/today."""
-    # Same novelty day + bucket helper as GET /transits/today — not midnight completions,
+    # Same novelty day + bucket helper as GET /transits/today, not midnight completions,
     # and not a hardcoded timezone call of its own. Item 12 rebase follows automatically.
     day = hkt_today()
     natal = None
@@ -1438,7 +1338,7 @@ def add_inventory(
     db: Session = Depends(get_db),
     current: User = Depends(get_current_user),
 ):
-    # Ignore client-supplied user_id — act as the session user only.
+    # Ignore client-supplied user_id, act as the session user only.
     user = current
     owner_id = current.id
     name = body.name.strip()
@@ -1455,7 +1355,7 @@ def add_inventory(
         elif raw_when != "":
             raise HTTPException(400, "usual_when must be morning, midday, evening, or empty")
 
-    # Case-insensitive dedupe among active items — return existing (no duplicate row).
+    # Case-insensitive dedupe among active items, return existing (no duplicate row).
     existing = (
         db.query(SupplementInventory)
         .filter(
@@ -1628,7 +1528,7 @@ def protocol(
     db: Session = Depends(get_db),
     current: User = Depends(get_current_user),
 ):
-    # Ignore client-supplied user_id — act as the session user only.
+    # Ignore client-supplied user_id, act as the session user only.
     user = current
     owner_id = current.id
 
@@ -1948,7 +1848,7 @@ def soul_sync(
     if body.context not in CONTEXT_IDS:
         raise HTTPException(400, "Invalid context")
 
-    # Ignore client-supplied user_id — act as the session user only.
+    # Ignore client-supplied user_id, act as the session user only.
     user = current
     owner_id = current.id
     # Soft Pro gate (same truth as Protocols FE): Free cannot run Soul sync.

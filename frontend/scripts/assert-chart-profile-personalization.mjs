@@ -390,7 +390,7 @@ assert.equal(sha(read("src/lib/i18n/messages/todaySoul.fr.ts")), "ac343f7cdda05e
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.nl.ts")), "439f338eba7d30625dfd6acb99442218b7037f5677da20798c28ad39c3435687");
 assert.equal(
   sha(read("src/components/TodayIndication.tsx")),
-  "a9e0e50e0e9b5e7f28d96374ed2ac4c718fb06e5db047d6ae481c80d6cd5110d",
+  "479b583bd92614ee535cb82685edbf80fc8aa6738d1949a7411079179092e187",
   "TodayIndication pin lifted: fact row is outside More sky",
 );
 assert.equal(sha(read("src/lib/bridgedChannels.ts")), "47f910725bbd36f203d635757ca6d129bf49e39abe881cdd2bd834ef8f88202f");
