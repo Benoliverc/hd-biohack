@@ -191,12 +191,12 @@ function assertSurface(theme, name) {
 const linenRatios = assertSurface(linen, "Linen");
 const basaltRatios = assertSurface(basalt, "Basalt");
 assert.ok(
-  basaltRatios.secOnElev < 4.5,
-  `guard: text-fg-secondary on elevated still fails Basalt (${basaltRatios.secOnElev.toFixed(2)}:1)`,
+  basaltRatios.secOnElev >= 4.5,
+  `text-fg-secondary on elevated must be AA in Basalt (${basaltRatios.secOnElev.toFixed(2)}:1)`,
 );
 assert.ok(
-  basaltRatios.secOnMix < 4.5,
-  `guard: text-fg-secondary on elevated/80 still fails Basalt (${basaltRatios.secOnMix.toFixed(2)}:1)`,
+  basaltRatios.secOnMix >= 4.5,
+  `text-fg-secondary on elevated/80 must be AA in Basalt (${basaltRatios.secOnMix.toFixed(2)}:1)`,
 );
 void linenRatios;
 

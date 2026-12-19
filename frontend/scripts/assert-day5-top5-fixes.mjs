@@ -153,10 +153,11 @@ const lookingUpHits = [...transits.matchAll(/page\.today\.lookingUp/g)];
 assert.equal(lookingUpHits.length, 1, `Today lookingUp should appear once, found ${lookingUpHits.length}`);
 assert.match(transits, /if \(!youChart\) setYouReady\(false\)/);
 
-// (p) After I did it, the control is not left visibly pressed beside the success line.
-assert.match(todayInd, /\{\s*!moveDone \?\s*\(/);
+// (p) After I did it, the round check stays visible as a filled done state.
+assert.match(todayInd, /data-testid="today-move-done"/);
 assert.match(todayInd, /today-move-closure/);
-assert.doesNotMatch(todayInd, /aria-pressed=\{moveDone\}/);
+assert.match(todayInd, /aria-pressed=\{moveDone\}/);
+assert.match(todayInd, /today-move-done-btn/);
 
 // (q) Disclosure chevrons match open vs closed, including already-expanded first paint.
 assert.match(globals, /details\.disclosure\[open\] > summary \[data-disclosure-chevron\]/);

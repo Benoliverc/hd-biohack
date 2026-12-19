@@ -359,8 +359,8 @@ function assertElevatedContrast(theme, name) {
 const linenRatios = assertElevatedContrast(linen, "Linen");
 const basaltRatios = assertElevatedContrast(basalt, "Basalt");
 assert.ok(
-  basaltRatios.secOnElev < 4.5,
-  `guard: text-fg-secondary on elevated still fails Basalt (${basaltRatios.secOnElev.toFixed(2)}:1)`,
+  basaltRatios.secOnElev >= 4.5,
+  `text-fg-secondary on elevated must be AA in Basalt (${basaltRatios.secOnElev.toFixed(2)}:1)`,
 );
 assert.ok(
   basaltRatios.dangerWhite < 4.5,

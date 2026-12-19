@@ -515,7 +515,7 @@ assert.deepEqual(factDecls, [
 ]);
 assert.equal(
   sha(globals),
-  "657292a46e9932ec6c509f36df4062575c301888438ba41b4217418ff9cc3ee8"
+  "7537d04645340878094dfc781d0088009ddf87557bd884d373f6cafd2906bcd7"
 );
 // biohack/page.tsx re-pinned for protocols stack snappiness, then again for
 // Protocols PR 1 (tick follows the shown label, Shelf usual-time caption).

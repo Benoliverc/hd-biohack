@@ -88,9 +88,10 @@ assert.ok(
 );
 assert.doesNotMatch(tickTag, /h-7 w-7/, "tick is no longer h-7 w-7");
 assert.match(tickTag, /rounded-full/, "tick stays a circle");
-assert.match(todayInd, /\{\s*!moveDone \?\s*\(/, "I did it is hidden when the move is done");
-assert.doesNotMatch(tickTag, /aria-pressed=\{moveDone\}/, "aria-pressed is not bound to moveDone");
+assert.match(todayInd, /data-testid="today-move-done"/, "I did it stays visible when the move is done");
+assert.match(tickTag, /aria-pressed=\{moveDone\}/, "aria-pressed follows the saved done state");
 assert.match(tickTag, /aria-label=\{t\("today\.iDidIt"\)\}/, "aria-label stays today.iDidIt");
+assert.match(tickTag, /today-move-done-btn/, "tick uses the filled done button class");
 assert.match(todayInd, /today-move-achieved/, "settled wash remains");
 assert.match(todayInd, /today-move-closure/, "settled receipt remains");
 

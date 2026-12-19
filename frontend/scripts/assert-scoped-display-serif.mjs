@@ -36,7 +36,7 @@ const PINS_6085A38 = {
   "package-lock.json": "a6a9733cf7ab81eee53471a02cd27bc06e215ca57c290afd0b9fc94cdf191324",
   "src/components/AuthGate.tsx": "5dfee9c76d33522556f9e07631a938adf24d44a85345909345ed109a1bebcbd3",
   "src/app/page.tsx": "0355ae50495f7608b6422f9afb1256df2010565df97bfcf4c63aa613f2983f78",
-  "src/app/globals.css": "0a27aa7d1ad10cd33ca2dfaffdd32a811ec07ac094ddfb0c01e6e9017c1b1f7c",
+  "src/app/globals.css": "982016242b0d5c35468655e6d98a650561b2c3fb7901625779e4a68e5716d53e",
 };
 
 function stripComments(src) {

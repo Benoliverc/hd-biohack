@@ -59,7 +59,13 @@ export default function SoulChapterCard({
       >
         <span className="min-w-0 flex-1">
           {open && hideTitleWhenOpen ? null : (
-            <span className="block type-meta font-semibold text-fg">{title}</span>
+            <span
+              className={`block type-meta font-semibold ${
+                accent === "energy" ? "soul-love-guidance-title" : "text-fg"
+              }`}
+            >
+              {title}
+            </span>
           )}
           {!open && tease ? (
             <span

@@ -111,7 +111,8 @@
     "assert:protocols-tick-follows-item": "npx tsx scripts/assert-protocols-tick-follows-item.mjs",
     "assert:public-delete-account": "npx tsx scripts/assert-public-delete-account.mjs",
     "assert:move-reflection": "npx tsx scripts/assert-move-reflection.mjs",
-    "assert:settings-polish-and-theme": "npx tsx scripts/assert-settings-polish-and-theme.mjs"
+    "assert:settings-polish-and-theme": "npx tsx scripts/assert-settings-polish-and-theme.mjs",
+    "assert:dark-theme-contrast": "npx tsx scripts/assert-dark-theme-contrast.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.7.1",

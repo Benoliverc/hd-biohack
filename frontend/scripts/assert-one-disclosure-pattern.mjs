@@ -62,7 +62,7 @@ const LOCKFILE_SHA_6085A38 =
 // globals.css stays.
 const RESOLVED_SHA = {
   "src/app/globals.css":
-    "657292a46e9932ec6c509f36df4062575c301888438ba41b4217418ff9cc3ee8",
+    "7537d04645340878094dfc781d0088009ddf87557bd884d373f6cafd2906bcd7",
   "src/app/biohack/page.tsx":
     "0eeb3d5a84f5408dfefa74178234ff9ee468c0a114d74f51887c9f893b1d2ba9",
 };
@@ -71,7 +71,7 @@ const FROZEN_6085A38 = {
   "src/components/ChartDisclosure.tsx":
     "ef4ff692ed470ae3cc32a6c3d1dcf3e633c62f1c6d1a7d77b1fe67f57b044eff",
   "src/components/ChartTypeBox.tsx":
-    "f7996a40bd54c6c64efe5ddab4be725111c1ef7b496f91c500f0480f160baea4",
+    "8bbacbc2b98414fbc8e649b91ff35c753d2d90a2b722081a5e4f874e7f80ba44",
   "src/app/transits/page.tsx":
     "7725a282c56f920fd5c7becd4307a6c0ea1a563e60e9da92aa09d339e2de8aaf",
 };
@@ -209,7 +209,7 @@ for (const [rel, hash] of Object.entries(FROZEN_6085A38)) {
 }
 assert.equal(
   sha(read("src/components/TodayIndication.tsx")),
-  "dc90d49266d7a508e1bfc1f79f2a2fb921e55e29d73ed7fa432242fe5a3c8253",
+  "980a42c169922fcc83d10b43795662e6cecb847e97e352fd4ee5a426fc237b81",
   "check 6: TodayIndication pin lifted: fact row is outside More sky",
 );
 assert.equal(
