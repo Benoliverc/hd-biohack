@@ -123,7 +123,7 @@ const frozen = {
   "src/lib/hdProfileCombos.ts": "76775452924593bd587c3b4aefd3e668b6dc5d8d7bc57db2d8803ed14506d5f5",
   "src/lib/essays/hdProfileCombos.es.ts": "ce6620e9b919611bfa4490f491defb5df907f11ad5faf9a620f83be57daddf01",
   "src/lib/essays/hdProfileCombos.nl.ts": "886c64e5ba64c46544162c25689af8543bb06bdb223aedb5daa61c228116b6b9",
-  "src/components/ChartTypeBox.tsx": "41ed28ae96c68812db3596d2da36f419510941b662d7c582b6083c11cbf57251",
+  "src/components/ChartTypeBox.tsx": "8bbacbc2b98414fbc8e649b91ff35c753d2d90a2b722081a5e4f874e7f80ba44",
   "src/components/BodyGraph.tsx": "1757ed4ea021ab269686d057241403b59a5c6c3240b11536f729f3c083fe1184",
   "src/lib/essays/snapshotOtherPersonCopy.ts": "d8ad8587e84b53485684abd151ec3a0ec7ac6d153e922608fe5159148d69282e",
   "src/lib/essays/resolveHdCopy.ts": "4570dee7e789fc7d0b26435eee19b95ae9985153e7cda64e9e3d5d3a53adac05",

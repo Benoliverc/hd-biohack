@@ -15,11 +15,11 @@ const TYPES = [
 ] as const;
 type TypeName = (typeof TYPES)[number];
 const ACCENTS = {
-  Projector: ["#4a6b53", "#dce5de"],
+  Projector: ["#4a6b53", "var(--growth-soft)"],
   Generator: ["#cbad80", "var(--energy-soft)"],
   "Manifesting Generator": ["#6d4f2c", "var(--energy-soft)"],
-  Manifestor: ["#8f4a3a", "#efece4"],
-  Reflector: ["#5e645c", "#e8e4da"],
+  Manifestor: ["#8f4a3a", "var(--elevated)"],
+  Reflector: ["#5e645c", "var(--sunken)"],
 } satisfies Record<TypeName, [string, string]>;
 
 function typeName(value: string): TypeName | null {

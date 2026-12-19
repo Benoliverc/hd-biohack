@@ -122,12 +122,16 @@ assert.match(todayInd, /today\.reflection\.prompt/);
 assert.match(moveCard, /today-move-achieved/);
 
 assert.match(typeBox, /var\(--energy-soft\)/);
-assert.doesNotMatch(typeBox, /#f2ece3/);
+assert.match(typeBox, /var\(--growth-soft\)/);
+assert.doesNotMatch(typeBox, /#f2ece3|#dce5de|#efece4|#e8e4da/);
 assert.match(typeBox, /font-medium text-growth/);
 
-const typeBoxDark = mix(dark.energySoft, dark.elevated, 35);
-assert.ok(ratio(dark.growthText, typeBoxDark) >= 4.5, "dark Type name on Type box AA");
-assert.notEqual(typeBoxDark, mix("#f2ece3", dark.elevated, 35), "dark Type box no longer mixes light cream");
+const typeBoxDarkCream = mix(dark.energySoft, dark.elevated, 35);
+const typeBoxDarkSage = mix(dark.growthSoft, dark.elevated, 35);
+assert.ok(ratio(dark.growthText, typeBoxDarkCream) >= 4.5, "dark Type name on cream Type mix AA");
+assert.ok(ratio(dark.growthText, typeBoxDarkSage) >= 4.5, "dark Type name on sage Type mix AA");
+assert.notEqual(typeBoxDarkCream, mix("#f2ece3", dark.elevated, 35), "dark Type box no longer mixes light cream");
+assert.notEqual(typeBoxDarkSage, mix("#dce5de", dark.elevated, 35), "dark Type box no longer mixes light sage");
 
 assert.match(chapterCard, /soul-love-guidance-title/);
 const loveSurface = mix(dark.energySoft, dark.energy, 68);
