@@ -219,7 +219,7 @@ const FROZEN = {
   "src/lib/i18n/messages/todaySoul.nl.ts": "439f338eba7d30625dfd6acb99442218b7037f5677da20798c28ad39c3435687",
   "src/app/page.tsx": "450d61cdb9eed668db056262396d0e22a142ccb503bd35e455e8738a80ff1b58",
   "src/app/biohack/page.tsx": "0eeb3d5a84f5408dfefa74178234ff9ee468c0a114d74f51887c9f893b1d2ba9",
-  "src/app/globals.css": "657292a46e9932ec6c509f36df4062575c301888438ba41b4217418ff9cc3ee8",
+  "src/app/globals.css": "7537d04645340878094dfc781d0088009ddf87557bd884d373f6cafd2906bcd7",
   "src/app/login/page.tsx": "854d24bc9e2161de26bbc7b667166c46034f3c9fd41e5b2adab2273ba16c0576",
   "src/app/layout.tsx": "1c8b71e1d58e4f5bb641b0573c00b39e4f4392119b203959c69db63e0e8b1e56",
 };

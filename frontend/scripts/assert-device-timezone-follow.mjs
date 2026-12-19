@@ -204,7 +204,7 @@ const linenSec = contrastRatio(linen.fgSecondary, linen.elevated);
 const basaltSec = contrastRatio(basalt.fgSecondary, basalt.elevated);
 assert.ok(linenFg >= 4.5, `text-fg on elevated must be AA in Linen (got ${linenFg.toFixed(2)}:1)`);
 assert.ok(basaltFg >= 4.5, `text-fg on elevated must be AA in Basalt (got ${basaltFg.toFixed(2)}:1)`);
-assert.ok(basaltSec < 4.5, `guard: text-fg-secondary on elevated still fails Basalt (${basaltSec.toFixed(2)}:1), so the assert would catch a revert`);
+assert.ok(basaltSec >= 4.5, `text-fg-secondary on elevated must be AA in Basalt (${basaltSec.toFixed(2)}:1)`);
 void linenSec;
 
 // --- Source: sync wiring ---

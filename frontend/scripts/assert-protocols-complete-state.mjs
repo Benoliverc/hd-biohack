@@ -42,9 +42,10 @@ assert.match(move, /protocolsMoveCardState/);
 assert.match(move, /state === "complete"/);
 assert.doesNotMatch(move, /\|\| todayMoveLogged\)/);
 
-// Reuse the existing CSS class; do not duplicate it
-const washMatches = globals.match(/\.today-move-achieved\s*\{/g) || [];
-assert.equal(washMatches.length, 1, "today-move-achieved must remain a single CSS class");
+// Reuse the existing CSS class; dark mode may override the same class
+assert.match(globals, /\.today-move-achieved\s*\{/);
+assert.match(globals, /html\.dark \.today-move-achieved/);
+assert.match(globals, /#333e36/);
 assert.match(globals, /--growth-soft/);
 
 // Top Refresh button removed from Protocols; do not replace with a quieter reload control

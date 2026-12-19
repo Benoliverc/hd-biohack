@@ -194,8 +194,8 @@ const basaltSec = contrastRatio(basalt.fgSecondary, basalt.elevated);
 assert.ok(linenFg >= 4.5, `text-fg on elevated must be AA in Linen (got ${linenFg.toFixed(2)}:1)`);
 assert.ok(basaltFg >= 4.5, `text-fg on elevated must be AA in Basalt (got ${basaltFg.toFixed(2)}:1)`);
 assert.ok(
-  basaltSec < 4.5,
-  `documented: type-caption/text-fg-secondary on elevated fails Basalt (${basaltSec.toFixed(2)}:1); meaning and quiet lines use text-fg`,
+  basaltSec >= 4.5,
+  `text-fg-secondary on elevated must be AA in Basalt (${basaltSec.toFixed(2)}:1); meaning and quiet lines still use text-fg`,
 );
 void linenSec;
 

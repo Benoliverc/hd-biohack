@@ -21,6 +21,7 @@
   --fg-inverse: #f7f6f2;
 
   --growth: #4a6b53;
+  --growth-text: #4a6b53;
   --growth-ink: #2f4636;
   --growth-deep: #3a5642;
   --growth-soft: #dce5de;
@@ -46,11 +47,12 @@ html.dark,
   --border: #2c322e;
 
   --fg: #f7f6f2;
-  --fg-secondary: #82877e;
-  --fg-muted: #5e645c;
+  --fg-secondary: #a3a99f;
+  --fg-muted: #959a91;
   --fg-inverse: #f7f6f2;
 
   --growth: #4a6b53;
+  --growth-text: #8fb398;
   --growth-ink: #dce5de;
   --growth-deep: #3a5642;
   --growth-soft: #1a241e;
@@ -251,6 +253,63 @@ body > * {
   transition: background-color 250ms ease, background-image 250ms ease;
 }
 
+/* Dark done wash is lighter than the card so the achieved Move is visible. */
+html.dark .today-move-achieved,
+.dark .today-move-achieved {
+  background-color: #333e36;
+}
+
+/* Today round check: idle, pressed, and filled done states. */
+.today-move-done-btn {
+  border-color: var(--border);
+  background-color: var(--elevated);
+  color: var(--fg-muted);
+}
+.today-move-done-btn:hover:not(:disabled):not([aria-pressed="true"]) {
+  border-color: color-mix(in srgb, var(--growth) 50%, var(--border));
+}
+.today-move-done-btn:active:not(:disabled):not([aria-pressed="true"]) {
+  background-color: color-mix(in srgb, var(--growth) 32%, var(--elevated));
+  border-color: var(--growth);
+  color: var(--growth);
+}
+.today-move-done-btn[aria-pressed="true"] {
+  background-color: #4a6b53;
+  border-color: #4a6b53;
+  color: #f7f6f2;
+}
+html.dark .today-move-done-btn,
+.dark .today-move-done-btn {
+  color: var(--fg-secondary);
+  border-color: #7a847c;
+}
+html.dark .today-move-done-btn:hover:not(:disabled):not([aria-pressed="true"]),
+.dark .today-move-done-btn:hover:not(:disabled):not([aria-pressed="true"]) {
+  border-color: #8fb398;
+}
+html.dark .today-move-done-btn:active:not(:disabled):not([aria-pressed="true"]),
+.dark .today-move-done-btn:active:not(:disabled):not([aria-pressed="true"]) {
+  background-color: color-mix(in srgb, #7fa088 28%, var(--elevated));
+  border-color: #7fa088;
+  color: var(--fg-secondary);
+}
+html.dark .today-move-done-btn[aria-pressed="true"],
+.dark .today-move-done-btn[aria-pressed="true"] {
+  background-color: #7fa088;
+  border-color: #7fa088;
+  color: #121513;
+}
+
+/* Dark mode uses --growth as fill. Text that used that fill color is lightened. */
+html.dark .text-growth,
+.dark .text-growth {
+  color: var(--growth-text);
+}
+html.dark .text-growth\/90,
+.dark .text-growth\/90 {
+  color: color-mix(in srgb, var(--growth-text) 90%, transparent);
+}
+
 /* Today fact box — parchment fill and border only. */
 .today-hd-fact {
   background-color: var(--fact-soft);
@@ -329,6 +388,10 @@ body > * {
   font-weight: 500;
   line-height: 1.5;
   color: var(--fg-secondary);
+}
+/* Love guidance closed title uses main ink so it stays readable on the copper wash. */
+.type-meta.soul-love-guidance-title {
+  color: var(--fg);
 }
 .type-caption {
   font-size: 0.75rem; /* 12px */

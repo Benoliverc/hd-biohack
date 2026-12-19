@@ -687,21 +687,20 @@ export default function TodayIndication({
                     {t("today.move")}
                   </h3>
                   <div className="flex items-start gap-3">
-                    {!moveDone ? (
                     <button
                       type="button"
                       disabled={!canTap}
-                      aria-pressed={false}
+                      aria-pressed={moveDone}
                       aria-label={t("today.iDidIt")}
                       data-testid="today-move-done"
+                      data-done={moveDone ? "true" : "false"}
                       onClick={() =>
                         persistToggle(moveId, moveText || t("today.move"))
                       }
-                      className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-growth/40 border-border bg-elevated text-fg-muted hover:border-growth/50 ${!canTap ? "opacity-50" : ""}`}
+                      className={`today-move-done-btn inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-growth/40 ${!canTap ? "opacity-50" : ""}`}
                     >
                       <Check className="h-5 w-5" aria-hidden />
                     </button>
-                    ) : null}
                     <p
                       className="text-2xl sm:text-[26px] leading-snug text-fg"
                       data-testid="main-action-text"

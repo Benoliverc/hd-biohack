@@ -258,11 +258,11 @@ const frozen = {
   "src/app/profile/chart-field-notes.css": "f0b11079ff6cb566cafa6f77ed90e31fc310e45f9904208d274e78fff0d5d23c",
   // ChartDeepDive pin moved for the quarter essays.
   "src/components/ChartDeepDive.tsx": "5170e251aa0fd04679a82e36e26f8b170ba5979000bb1e20a4cd3c835195dc0a",
-  "src/components/TodayIndication.tsx": "dc90d49266d7a508e1bfc1f79f2a2fb921e55e29d73ed7fa432242fe5a3c8253",
+  "src/components/TodayIndication.tsx": "980a42c169922fcc83d10b43795662e6cecb847e97e352fd4ee5a426fc237b81",
   "src/components/share/ShareBaselineButton.tsx": "d6063a452df53449a8fcfabf80a84c51e933fbe9e610f619fa631db090ec31bb",
   "package-lock.json": "5213ab41dfe51e66aed18c2eeecbc3c9a245f259e21deae2086daa6e3cd8025b",
-  "src/app/globals.css": "657292a46e9932ec6c509f36df4062575c301888438ba41b4217418ff9cc3ee8",
-  "scripts/assert-scoped-display-serif.mjs": "a9b5849b6e55e9be011f9f25e164e41ff878d4f9f5e4cb8b13ea1729f362e99f",
+  "src/app/globals.css": "7537d04645340878094dfc781d0088009ddf87557bd884d373f6cafd2906bcd7",
+  "scripts/assert-scoped-display-serif.mjs": "20d69e352a36b1e56247c89f13caea41216ea1f74e104aa4e94a8616910fdd75",
   "src/lib/i18n/messages/de.ts": "ccc13ba7e87381b66580ba20dd26a84ba7d255c2dbf6d6483fc7c2c3b192703b",
   "src/lib/i18n/messages/es.ts": "5aa67622e8577f4e1425ca6a3aa847a474864bbd98b3d500fee8e23b69b96160",
   "src/lib/i18n/messages/fr.ts": "ecd437456c90388fb61550c9c900d816012530b5fb664f8bd826ceed0a7f807d",
@@ -270,7 +270,7 @@ const frozen = {
   "src/app/soul/page.tsx": "b98561c1ee20577e827ade380948627a5271474219d54eb4095acacec69e8abf",
   // Share assert pin moved: Today no longer mounts ShareBaselineButton. Chart mount stays.
   "scripts/assert-share-baseline.mjs": "e261e777d26a7dcfc251fd35c596fccb58d27701703a2de74779e8583d3c66c7",
-  "scripts/assert-chart-channel-bridge-glow.mjs": "716c92122f03af463729b21cac82e60aa8d11fa3e265123beb5980898602df64",
+  "scripts/assert-chart-channel-bridge-glow.mjs": "6bded5eede57812e07cc7eb69c342da875a92d9815670ac4a94021e74597d677",
   "scripts/assert-partner-love-guidance-center-counts.mjs": "90393e85eaf3f0b193c34397eff7f52e0207651cd37f30fe1f00754785c9ec3a",
 };
 for (const [rel, digest] of Object.entries(frozen)) {

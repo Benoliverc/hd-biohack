@@ -16,8 +16,8 @@ const TYPES = [
 type TypeName = (typeof TYPES)[number];
 const ACCENTS = {
   Projector: ["#4a6b53", "#dce5de"],
-  Generator: ["#cbad80", "#f2ece3"],
-  "Manifesting Generator": ["#6d4f2c", "#f2ece3"],
+  Generator: ["#cbad80", "var(--energy-soft)"],
+  "Manifesting Generator": ["#6d4f2c", "var(--energy-soft)"],
   Manifestor: ["#8f4a3a", "#efece4"],
   Reflector: ["#5e645c", "#e8e4da"],
 } satisfies Record<TypeName, [string, string]>;
