@@ -20,10 +20,14 @@ assert.match(todayInd, /data-testid="today-move-done"/);
 assert.match(todayInd, /data-testid="today-move-closure"/);
 assert.match(todayInd, /data-testid="today-move-receipt"/);
 assert.match(todayInd, /data-testid="today-move-note"/);
+assert.match(todayInd, /data-testid="today-move-note-add"/);
+assert.match(todayInd, /today\.moveNoteAdd/);
 assert.match(todayInd, /setCompletionNote/);
 assert.match(todayInd, /persistNote/);
 assert.match(todayInd, /today\.moveComplete/);
 assert.match(todayInd, /maxLength=\{120\}/);
+assert.match(todayInd, /showMoveNoteField/);
+assert.match(todayInd, /savedMoveNote/);
 
 // Receipt only when moveDone
 const closureIdx = todayInd.indexOf('data-testid="today-move-closure"');

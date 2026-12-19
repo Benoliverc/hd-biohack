@@ -80,6 +80,16 @@ assert.match(
 );
 
 assert.match(settings, /data-testid="settings-account"/, "Account section testid");
+assert.match(settings, /data-testid="settings-plan"/, "Plan row testid");
+assert.match(settings, /data-testid="settings-plan-badge"/, "Plan badge testid");
+assert.match(settings, /data-testid="settings-sign-out"/, "Settings Sign out testid");
+assert.match(settings, /t\("settings\.plan"\)/, "Plan row uses settings.plan");
+assert.match(settings, /previewAsFree/, "Plan badge uses previewAsFree");
+assert.match(settings, /biohacking_unlocked/, "Plan badge uses biohacking_unlocked");
+assert.match(settings, /biohacking_enabled/, "Plan badge uses biohacking_enabled");
+assert.match(settings, /subscription_tier/, "Plan badge uses subscription_tier");
+assert.match(settings, /signOut\(\)/, "Settings Sign out uses store signOut");
+assert.match(settings, /router\.replace\("\/login"\)/, "Settings Sign out lands on /login");
 assert.match(
   settings,
   /rounded-2xl border border-border bg-elevated p-5 shadow-soft/,
@@ -196,6 +206,14 @@ const accountEnd = settings.indexOf("</section>", accountStart);
 const accountChunk = settings.slice(accountSectionOpen, accountEnd + "</section>".length);
 
 assert.doesNotMatch(accountChunk, /text-fg-secondary/, "account list rows must not use text-fg-secondary");
+const planAt = accountChunk.indexOf('data-testid="settings-plan"');
+const passwordAt = accountChunk.indexOf('data-testid="settings-change-password-link"');
+const deleteAt = accountChunk.indexOf('data-testid="settings-delete-account-link"');
+const signOutAt = accountChunk.indexOf('data-testid="settings-sign-out"');
+assert.ok(planAt >= 0 && passwordAt > planAt, "Plan row sits at the top of Account");
+assert.ok(deleteAt > passwordAt && signOutAt > deleteAt, "Sign out sits below delete account");
+assert.doesNotMatch(accountChunk, /<button[^>]*settings-plan/, "Plan row is display only");
+assert.match(accountChunk, /settings-plan-badge[\s\S]{0,220}rounded-full px-2 py-1/);
 const accountMutedHits = [...accountChunk.matchAll(/[\w-:]*text-fg-muted/g)].map((m) => m[0]);
 assert.ok(
   accountMutedHits.every((h) => h === "placeholder:text-fg-muted"),

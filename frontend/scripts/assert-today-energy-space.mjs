@@ -194,10 +194,13 @@ const basaltSec = contrastRatio(basalt.fgSecondary, basalt.elevated);
 assert.ok(linenFg >= 4.5, `text-fg on elevated must be AA in Linen (got ${linenFg.toFixed(2)}:1)`);
 assert.ok(basaltFg >= 4.5, `text-fg on elevated must be AA in Basalt (got ${basaltFg.toFixed(2)}:1)`);
 assert.ok(
-  basaltSec >= 4.5,
-  `text-fg-secondary on elevated must be AA in Basalt (${basaltSec.toFixed(2)}:1); meaning and quiet lines still use text-fg`,
+  linenSec >= 4.5,
+  `text-fg-secondary on elevated must be AA in Linen (${linenSec.toFixed(2)}:1)`,
 );
-void linenSec;
+assert.ok(
+  basaltSec >= 4.5,
+  `text-fg-secondary on elevated must be AA in Basalt (${basaltSec.toFixed(2)}:1)`,
+);
 
 const meaningClassChunk = aside.slice(meaningAt - 220, meaningAt);
 const sameAt = aside.indexOf('data-testid="main-action-weather-same"');
@@ -207,11 +210,12 @@ for (const [name, chunk] of [
   ["quiet", sameClassChunk],
 ]) {
   assert.match(chunk, /text-sm/, `${name} line is 14px (text-sm)`);
-  assert.match(chunk, /font-normal/, `${name} line is regular weight`);
-  assert.match(chunk, /text-fg/, `${name} line uses text-fg on elevated`);
-  assert.doesNotMatch(chunk, /text-fg-secondary/, `${name} line must not use text-fg-secondary`);
+  assert.match(chunk, /text-fg-secondary/, `${name} line uses quieter text-fg-secondary`);
+  assert.doesNotMatch(chunk, /font-normal text-fg(?!-)/, `${name} line is no longer text-sm font-normal text-fg`);
   assert.doesNotMatch(chunk, /type-caption/, `${name} line is not type-caption (12px)`);
 }
+assert.match(todayInd, /hideBottomAside/);
+assert.match(todayInd, /bottomAsideText\.trim\(\) === moveText\.trim\(\)/);
 
 // --- i18n: all five locales, locked English, real translations ---
 for (const [locale, src] of Object.entries(catalogs)) {
@@ -654,5 +658,5 @@ for (const locale of ["de", "es", "fr", "nl"]) {
 }
 
 console.log(
-  `assert-today-energy-space PASS (text-fg on elevated Linen ${linenFg.toFixed(2)}:1, Basalt ${basaltFg.toFixed(2)}:1; fg-secondary on elevated Basalt ${basaltSec.toFixed(2)}:1, not used)`,
+  `assert-today-energy-space PASS (text-fg on elevated Linen ${linenFg.toFixed(2)}:1, Basalt ${basaltFg.toFixed(2)}:1; fg-secondary on elevated Linen ${linenSec.toFixed(2)}:1, Basalt ${basaltSec.toFixed(2)}:1)`,
 );

@@ -53,7 +53,7 @@ function scrollBannerIntoViewIfOffscreen(el: HTMLElement | null) {
 function SettingsList() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { user, setSessionUser, sessionReady } = useApp();
+  const { user, setSessionUser, sessionReady, previewAsFree, signOut } = useApp();
   const { t, locale, setLocale, locales, labels } = useI18n();
   const { preference: themePreference, setPreference: setThemePreference } = useTheme();
   const [langSelect, setLangSelect] = useState<Locale>(locale);
@@ -251,6 +251,16 @@ function SettingsList() {
 
   const displayTz =
     deviceTz || user?.preferred_timezone?.trim() || DEFAULT_PROTOCOLS_TZ;
+
+  // Badge follows effective entitlement (BETA_FULL_ACCESS → unlocked) and Preview as Free.
+  const tierIsPro =
+    !previewAsFree &&
+    Boolean(
+      user?.biohacking_unlocked === true ||
+        user?.biohacking_enabled ||
+        user?.subscription_tier === "biohacker_pro"
+    );
+  const tierBadge = tierIsPro ? t("tier.pro") : t("tier.free");
 
   const themeOptions: { value: ThemePreference; label: string; icon: typeof Monitor }[] = [
     { value: "system", label: t("settings.appearanceSystem"), icon: Monitor },
@@ -521,6 +531,23 @@ function SettingsList() {
         </h2>
 
         <div className="divide-y divide-border">
+          <div
+            className="flex min-h-11 items-center justify-between gap-3 py-0.5 text-sm font-medium text-fg"
+            data-testid="settings-plan"
+          >
+            <span>{t("settings.plan")}</span>
+            <span
+              data-testid="settings-plan-badge"
+              className={`rounded-full px-2 py-1 ${
+                tierIsPro
+                  ? "bg-growth-soft text-growth-ink"
+                  : "bg-energy/15 text-energy-ink"
+              }`}
+            >
+              {tierBadge}
+            </span>
+          </div>
+
           <div className="py-0.5">
             <Link
               href="/settings/password"
@@ -541,6 +568,20 @@ function SettingsList() {
               <span>{t("settings.deleteAccountTitle")}</span>
               <ChevronRight className="h-4 w-4 shrink-0 text-danger" aria-hidden />
             </Link>
+          </div>
+
+          <div className="py-0.5">
+            <button
+              type="button"
+              data-testid="settings-sign-out"
+              className="-mx-2 flex min-h-11 w-[calc(100%+1rem)] items-center justify-between gap-3 rounded-xl px-2 text-sm font-medium text-fg hover:bg-sunken motion-safe:transition-colors"
+              onClick={() => {
+                signOut();
+                router.replace("/login");
+              }}
+            >
+              <span>{t("nav.signOut")}</span>
+            </button>
           </div>
         </div>
       </section>

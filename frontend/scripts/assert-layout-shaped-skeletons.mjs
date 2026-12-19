@@ -213,8 +213,8 @@ assert.doesNotMatch(
 // Public delete account re-pins en/nl for the public deletion page copy only.
 // Settings polish & Appearance re-pins en/nl for Appearance/error copy and layout.tsx for ThemeProvider + theme boot script. ---
 const FROZEN = {
-  "src/lib/i18n/messages/en.ts": "de0d3f30d5a0907bcdda0dcad977243a74c6a94fc07d963e9372565ec0fdd98a",
-  "src/lib/i18n/messages/nl.ts": "007b958e2c94ba10f8517ed89650b1541123197f32f7da6ced1f9427dfce98d0",
+  "src/lib/i18n/messages/en.ts": "29ad3e6324c257e3cdb4152f459c7ffaf01596b4f3903c99744da707d970212d",
+  "src/lib/i18n/messages/nl.ts": "ca40bb696e85b5e7280efc20c086d6291edf07ed7e1dd726dda73fe53bbc31a0",
   "src/lib/i18n/messages/todaySoul.en.ts": "ab4adcf114b6530b8cf46d3d5593b9699d59b1d66ec9c4b92f17da3d1658849e",
   "src/lib/i18n/messages/todaySoul.nl.ts": "439f338eba7d30625dfd6acb99442218b7037f5677da20798c28ad39c3435687",
   "src/app/page.tsx": "450d61cdb9eed668db056262396d0e22a142ccb503bd35e455e8738a80ff1b58",

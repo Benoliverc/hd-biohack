@@ -89,14 +89,27 @@ export function Header() {
     protocolsHowToUse;
   const showHowToRead = Boolean(literacyRoute && howToRead?.available);
   const literacyHeaderKey = protocolsHowToUse ? "nav.howToUse" : "nav.howToRead";
+  const howToReadLabel = t(literacyHeaderKey);
   const howToReadControl = showHowToRead ? (
     <button
       type="button"
       data-testid="nav-how-to-read"
+      aria-label={user ? howToReadLabel : undefined}
       onClick={(e) => howToRead?.open({ returnFocus: e.currentTarget })}
-      className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg border border-border px-2 py-2 text-xs font-medium text-fg hover:bg-sunken hover:text-growth-ink sm:text-sm"
+      className={`inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg border border-border px-2 py-2 text-xs font-medium text-fg hover:bg-sunken hover:text-growth-ink sm:text-sm${
+        user ? " min-w-11 sm:min-w-0" : ""
+      }`}
     >
-      {t(literacyHeaderKey)}
+      {user ? (
+        <>
+          <span className="sm:hidden" aria-hidden>
+            ?
+          </span>
+          <span className="hidden sm:inline">{howToReadLabel}</span>
+        </>
+      ) : (
+        howToReadLabel
+      )}
     </button>
   ) : null;
 
@@ -204,7 +217,7 @@ export function Header() {
                 <button
                   type="button"
                   data-testid="sign-out"
-                  className="inline-flex min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-border px-2 py-2 text-fg-secondary hover:border-growth hover:text-fg"
+                  className="hidden min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-border px-2 py-2 text-fg-secondary hover:border-growth hover:text-fg sm:inline-flex"
                   onClick={() => {
                     signOut();
                     router.replace("/login");
@@ -236,7 +249,7 @@ export function Header() {
               </>
             )}
             {user && (
-              <span className="inline-flex min-h-11 items-center">
+              <span className="hidden min-h-11 items-center sm:inline-flex">
                 <span
                   data-testid="tier-badge"
                   className={`rounded-full px-2 py-1 ${
