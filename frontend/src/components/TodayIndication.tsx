@@ -232,6 +232,8 @@ export default function TodayIndication({
   const upcomingReq = useRef(0);
   const [historyOpen, setHistoryOpen] = useState(false);
   const historyLinkRef = useRef<HTMLButtonElement>(null);
+  const [noteFieldOpen, setNoteFieldOpen] = useState(false);
+  const noteFieldRef = useRef<HTMLInputElement>(null);
   const [showUpMemoryDay, setShowUpMemoryDay] = useState<string | null>(null);
   const showUpRef = useRef<HTMLDivElement>(null);
 
@@ -245,7 +247,13 @@ export default function TodayIndication({
 
   useEffect(() => {
     setShowUpMemoryDay(null);
+    setNoteFieldOpen(false);
   }, [dayKey]);
+
+  useEffect(() => {
+    if (!noteFieldOpen) return;
+    noteFieldRef.current?.focus();
+  }, [noteFieldOpen]);
 
   useEffect(() => {
     if (!showUpMemoryDay) return;
@@ -429,6 +437,7 @@ export default function TodayIndication({
       completionsRef.current = next;
       setCompletions(next);
       saveDayCompletions(userId, chartId, dayKey, next);
+      if (kind === "move" && !next[itemId]?.done) setNoteFieldOpen(false);
       setShowUpRevision((n) => n + 1);
       const row = next[itemId];
       void api
@@ -661,6 +670,13 @@ export default function TodayIndication({
     moveHeadline: moveText,
     visibleSkyLines,
   });
+  const bottomAsideText =
+    showSameWeather && asideMeaning.kind === "same"
+      ? t("today.weatherSame")
+      : asideMeaning.text;
+  const hideBottomAside = bottomAsideText.trim() === moveText.trim();
+  const savedMoveNote = (moveNote || "").trim();
+  const showMoveNoteField = noteFieldOpen || Boolean(savedMoveNote);
   const skyBridgeHighlights = skyBridgeHighlightChannels(bridgedChannels, noveltyDay);
   const yourWay = yourWayKeys(natalType, natalAuthority);
 
@@ -716,6 +732,7 @@ export default function TodayIndication({
                       data-testid="today-change-line"
                       data-change-source={changeLine?.source || "reserved"}
                     >
+                      <div className="flex flex-col">
                       {moveText && changeLine ? (
                         <>
                           <p
@@ -748,6 +765,7 @@ export default function TodayIndication({
                           </p>
                         </div>
                       ) : null}
+                      </div>
                       {skyBridgeHighlights.length > 0 ? (
                         <div
                           className={`${(moveText && changeLine) || cueBody ? "mt-2 " : ""}flex flex-col items-start gap-2`}
@@ -824,24 +842,26 @@ export default function TodayIndication({
                           {t("today.space")}: {spaceLabel}
                         </span>
                         </div>
+                        {hideBottomAside ? null : (
                         <p
-                          className="col-span-2 row-start-4 w-full text-sm font-normal text-fg"
+                          className="col-span-2 row-start-4 w-full text-sm text-fg-secondary"
                           data-testid="main-action-weather-meaning"
                         >
                           {asideMeaning.text}
                         </p>
+                        )}
                       </>
                     ) : showSameWeather ? (
-                      asideMeaning.kind === "same" ? (
+                      hideBottomAside ? null : asideMeaning.kind === "same" ? (
                       <p
-                        className="col-span-2 row-start-4 w-full text-sm font-normal text-fg"
+                        className="col-span-2 row-start-4 w-full text-sm text-fg-secondary"
                         data-testid="main-action-weather-same"
                       >
                         {t("today.weatherSame")}
                       </p>
                       ) : (
                       <p
-                        className="col-span-2 row-start-4 w-full text-sm font-normal text-fg"
+                        className="col-span-2 row-start-4 w-full text-sm text-fg-secondary"
                         data-testid="main-action-weather-meaning"
                       >
                         {asideMeaning.text}
@@ -862,10 +882,10 @@ export default function TodayIndication({
                       </span>
                     </p>
                   ) : null}
-                  <div className="col-span-2 row-start-5 flex flex-wrap items-start justify-between gap-3 border-t border-border pt-4 mt-5">
+                  <div className="col-span-2 row-start-5 flex flex-col gap-3 border-t border-border pt-4 mt-5">
                     {moveDone ? (
                       <div
-                        className="order-2 min-w-[12rem] max-w-full flex-1"
+                        className="w-full"
                         data-testid="today-move-closure"
                         role="status"
                       >
@@ -880,7 +900,7 @@ export default function TodayIndication({
                             {t("today.reflection.prompt")}
                           </p>
                           <div
-                            className="mt-1.5 flex flex-wrap gap-2"
+                            className="mt-1.5 flex flex-nowrap gap-2"
                             role="group"
                             aria-label={t("today.reflection.prompt")}
                           >
@@ -895,7 +915,7 @@ export default function TodayIndication({
                                   moveReflection === "aligned" ? null : "aligned"
                                 )
                               }
-                              className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50 ${
+                              className={`inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50 ${
                                 moveReflection === "aligned"
                                   ? "border-growth bg-growth text-fg-inverse font-semibold shadow-sm"
                                   : "border-border bg-elevated text-fg-secondary font-medium hover:border-growth hover:text-fg"
@@ -917,7 +937,7 @@ export default function TodayIndication({
                                   moveReflection === "stretched" ? null : "stretched"
                                 )
                               }
-                              className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50 ${
+                              className={`inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50 ${
                                 moveReflection === "stretched"
                                   ? "border-energy bg-energy text-[#1c201d] font-semibold shadow-sm"
                                   : "border-border bg-elevated text-fg-secondary font-medium hover:border-energy hover:text-fg"
@@ -957,6 +977,8 @@ export default function TodayIndication({
                             </p>
                           ) : null}
                         </div>
+                        {showMoveNoteField ? (
+                          <>
                         <label
                           className="mt-2.5 block type-caption text-fg-secondary"
                           htmlFor={`today-move-note-${moveId}`}
@@ -964,6 +986,7 @@ export default function TodayIndication({
                           {t("today.moveNoteLabel")}
                         </label>
                         <input
+                          ref={noteFieldRef}
                           key={`${moveId}:${moveNote}`}
                           id={`today-move-note-${moveId}`}
                           type="text"
@@ -984,9 +1007,20 @@ export default function TodayIndication({
                             }
                           }}
                         />
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            data-testid="today-move-note-add"
+                            className="mt-2.5 inline-flex min-h-11 items-center text-sm text-fg-secondary underline-offset-2 hover:underline"
+                            onClick={() => setNoteFieldOpen(true)}
+                          >
+                            {t("today.moveNoteAdd")}
+                          </button>
+                        )}
                       </div>
                     ) : null}
-                    <div className="order-1 min-w-0 flex-1">
+                    <div className="w-full">
                       {whyText || spaceMicroLead || driverLines.length ? (
                         <details className="disclosure group" data-testid="main-action-why-details">
                           <summary className="inline-flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-lg px-0 py-1 text-xs font-semibold text-fg marker:content-none [&::-webkit-details-marker]:hidden">

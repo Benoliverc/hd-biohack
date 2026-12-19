@@ -76,6 +76,7 @@ assert.ok(!headerFn.includes("px-px"), "account row chips do not use px-px");
 const signOut = blockAfter(headerFn, 'data-testid="sign-out"');
 assert.ok(/text-fg-secondary/.test(signOut), "Sign out has passing ink on the control");
 assert.ok(/min-h-11/.test(signOut), "Sign out is min-h-11");
+assert.ok(/hidden/.test(signOut) && /sm:inline-flex/.test(signOut), "Sign out hides below sm and stays from sm up");
 assert.ok(!/text-fg-muted/.test(signOut), "Sign out is not text-fg-muted");
 assert.ok(!hasRawGrowthInk(signOut), "Sign out hover is not raw text-growth");
 
@@ -136,10 +137,14 @@ assert.deepEqual(
 const howTo = blockAfter(headerFn, 'data-testid="nav-how-to-read"');
 assert.ok(/text-fg hover:bg-sunken hover:text-growth-ink/.test(howTo), "How to read inks are unchanged");
 assert.ok(/min-h-11/.test(howTo), "How to read is min-h-11");
+assert.ok(/min-w-11/.test(howTo), "signed-in How to read is a 44 px target below sm");
 assert.ok(/border-border/.test(howTo), "How to read uses a visible border-border");
 assert.ok(!/border-transparent/.test(howTo), "How to read is not a ghost button");
 assert.ok(/px-2/.test(howTo) && !/px-px/.test(howTo), "How to read uses px-2 horizontal padding");
 assert.ok(/text-xs font-medium/.test(howTo) && /sm:text-sm/.test(howTo), "How to read type is not enlarged");
+assert.ok(/aria-label=\{user \? howToReadLabel/.test(headerFn), "signed-in How to read keeps an accessible name");
+assert.ok(/\?/.test(howTo), "signed-in How to read uses a ? mark below sm");
+assert.ok(/hidden sm:inline/.test(howTo), "How to read label stays from sm up");
 assert.ok(
   !headerFn.includes("pointer-events-none invisible inline-flex min-h-11"),
   "the invisible min-h-11 How to read spacer is gone",
@@ -172,6 +177,10 @@ assert.ok(/bg-energy\/15 text-energy-ink/.test(badge), "Free badge inks are unch
 assert.ok(!/bg-growth\/20/.test(badge), "Pro badge is not the failing growth/20 surface");
 assert.ok(!hasRawGrowthInk(badge), "Pro badge is not raw text-growth");
 assert.ok(!/min-h-11/.test(badge), "Pro badge is not treated as a tap target");
+assert.ok(
+  /hidden min-h-11 items-center sm:inline-flex/.test(headerFn),
+  "Pro or Free badge hides below sm and stays from sm up",
+);
 
 // --- Header padding and 113px height model (0 inset, no beta) ---
 const inner = blockAfter(headerFn, "app-header-pad-x mx-auto max-w-6xl", 80);

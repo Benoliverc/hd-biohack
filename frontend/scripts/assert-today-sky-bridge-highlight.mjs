@@ -79,7 +79,7 @@ assert.match(
   "missing change-line content still keeps the slot before the weather line"
 );
 assert.equal(
-  (todayInd.match(/className="col-span-2 row-start-4 w-full text-sm font-normal text-fg"/g) || []).length,
+  (todayInd.match(/className="col-span-2 row-start-4 w-full text-sm text-fg-secondary"/g) || []).length,
   3,
   "weather line markup stays on row 4"
 );

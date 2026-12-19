@@ -139,6 +139,9 @@ assert.match(settings, /onMorningReminderToggle[\s\S]{0,600}catch\s*\{/);
 const accountStart = settings.indexOf('data-testid="settings-account"');
 const accountSection = settings.slice(accountStart, settings.indexOf("</section>", accountStart));
 assert.match(accountSection, /divide-y divide-border(?![/])/);
+assert.match(accountSection, /data-testid="settings-plan"/);
+assert.match(accountSection, /data-testid="settings-sign-out"/);
+assert.doesNotMatch(settings, /nav-how-to-read|How to read/, "How to read is not added to Settings");
 for (const [name, src] of [
   ["settings/page.tsx", settings],
   ["settings/password/page.tsx", passwordPage],

@@ -390,12 +390,12 @@ assert.equal(sha(read("src/lib/i18n/messages/todaySoul.fr.ts")), "ac343f7cdda05e
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.nl.ts")), "439f338eba7d30625dfd6acb99442218b7037f5677da20798c28ad39c3435687");
 assert.equal(
   sha(read("src/components/TodayIndication.tsx")),
-  "980a42c169922fcc83d10b43795662e6cecb847e97e352fd4ee5a426fc237b81",
+  "a9e0e50e0e9b5e7f28d96374ed2ac4c718fb06e5db047d6ae481c80d6cd5110d",
   "TodayIndication pin lifted: fact row is outside More sky",
 );
 assert.equal(sha(read("src/lib/bridgedChannels.ts")), "47f910725bbd36f203d635757ca6d129bf49e39abe881cdd2bd834ef8f88202f");
 assert.equal(sha(read("src/lib/todayYourWay.ts")), "26977fb88989466a0496a1c59f55f1f20764721de134c40f16e666bc0e9c4c34");
 // Fact spacing lifts TodayIndication.tsx and assert-today-calm-pass.mjs.
-assert.equal(sha(read("scripts/assert-today-calm-pass.mjs")), "bb2f4a8c3608b7323e3204863d8cf2b9381fc5753a6ea2419eb4eecdefc81104");
+assert.equal(sha(read("scripts/assert-today-calm-pass.mjs")), "6681d68b69b05cd3f650380ca40bd6b3fcb05fbc5da584f4e35a346e819ceb92");
 
 console.log("PASS assert-chart-profile-personalization");

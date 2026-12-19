@@ -169,7 +169,7 @@ for (const rel of [
 }
 assert.equal(
   sha(read("src/components/Header.tsx")),
-  "3ada0995442db7341404dabff46ffc6699ddf6c1052ef8018137fbb8348d2266",
+  "5c5f7741cb9a6f429a32f38fd8308cff8eec573105eff674eece04a3d32b62ef",
   "check 3: Header pin lifted for the shared account-row chip language",
 );
 

@@ -233,6 +233,8 @@ const transits = read("src/app/transits/page.tsx");
 assert.match(todayInd, /data-testid="today-move-reflection"/);
 assert.match(todayInd, /data-testid="today-move-reflect-aligned"/);
 assert.match(todayInd, /data-testid="today-move-reflect-stretched"/);
+assert.match(todayInd, /flex flex-nowrap gap-2/);
+assert.match(todayInd, /min-h-11 flex-1 items-center justify-center/);
 assert.match(todayInd, /data-testid="today-move-reflection-echo"/);
 assert.match(todayInd, /data-testid="today-reflection-recall"/);
 assert.match(todayInd, /data-testid="today-show-up-rhythm"/);

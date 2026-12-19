@@ -106,6 +106,7 @@ assert.match(
 );
 const howBtn = headerFn.slice(howAt, howAt + 700);
 assert.match(howBtn, /min-h-11/);
+assert.match(howBtn, /min-w-11/);
 assert.match(howBtn, /text-xs font-medium/);
 assert.match(howBtn, /sm:text-sm/);
 assert.match(howBtn, /text-fg hover:bg-sunken hover:text-growth-ink/);
@@ -114,6 +115,11 @@ assert.match(howBtn, /border border-border/);
 assert.match(howBtn, /px-2/);
 assert.doesNotMatch(howBtn, /border-transparent/);
 assert.doesNotMatch(howBtn, /px-px/);
+assert.match(howBtn, /aria-label=\{user \? howToReadLabel/);
+assert.match(howBtn, /\?/);
+assert.match(howBtn, /hidden sm:inline/);
+assert.match(headerFn, /data-testid="sign-out"[\s\S]{0,220}hidden[\s\S]{0,180}sm:inline-flex/);
+assert.match(headerFn, /hidden min-h-11 items-center sm:inline-flex/);
 
 assert.match(headerFn, /min-h-11 shrink-0 snap-start/);
 assert.match(headerFn, /max-sm:grow/);
