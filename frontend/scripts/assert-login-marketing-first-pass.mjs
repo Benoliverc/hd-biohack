@@ -1,5 +1,5 @@
 /**
- * Login marketing first pass — source ACs (FE).
+ * Login marketing first pass, source ACs (FE).
  * Run: npx tsx scripts/assert-login-marketing-first-pass.mjs
  *
  * Locked brief: /workspace/reports/baseline-login-marketing-first-pass-build-brief-2026-11-18.md
@@ -391,6 +391,20 @@ const EN_NL_ONLY_FIRST_CHART_DRAWING = [
 const EN_NL_ONLY_EARLIER_WEEK = [
   "history.noMoveThisWeek",
 ];
+// Experiment recall redesign. EN/NL only. de/es/fr catalogs stay frozen.
+const EN_NL_ONLY_REFLECTION_RECALL = [
+  "today.reflection.recallNoteLabel",
+  "today.reflection.state.spellDrift",
+  "today.reflection.state.noteRecall",
+  "today.reflection.state.contrastFriction",
+  "today.reflection.state.centerStretched",
+  "today.reflection.state.centerAligned",
+  "today.reflection.state.contrastSweetSpot",
+  "today.reflection.state.earlyEchoAligned",
+  "today.reflection.state.earlyEchoStretched",
+  "today.reflection.post.patternFlip",
+  "today.reflection.post.noteNudge",
+];
 // Energy and Space rotation contrasts. EN/NL only. de/es/fr catalogs stay frozen.
 const EN_NL_ONLY_ENERGY_SPACE_ROTATION = [
   "today.weatherAlt",
@@ -407,7 +421,7 @@ for (const id of ["de", "es", "fr", "nl"]) {
   for (const need of ["login.productStillCaption", "login.productStillAlt"]) {
     assert.ok(keys.has(need), `${id} has ${need}`);
   }
-  const allowed = id === "nl" ? [] : [...EN_NL_ONLY_ARIA, ...EN_NL_ONLY_DEEP_DIVE, ...EN_NL_ONLY_CHART_OTHER, ...EN_NL_ONLY_CHART_UPDATES, ...EN_NL_ONLY_VS_EARTH, ...EN_NL_ONLY_SHELF_DAYS, ...EN_NL_ONLY_ENERGY_SPACE_ROTATION, ...EN_NL_ONLY_LOVE_GUIDANCE, ...EN_NL_ONLY_FIRST_CHART_DRAWING, ...EN_NL_ONLY_EARLIER_WEEK];
+  const allowed = id === "nl" ? [] : [...EN_NL_ONLY_ARIA, ...EN_NL_ONLY_DEEP_DIVE, ...EN_NL_ONLY_CHART_OTHER, ...EN_NL_ONLY_CHART_UPDATES, ...EN_NL_ONLY_VS_EARTH, ...EN_NL_ONLY_SHELF_DAYS, ...EN_NL_ONLY_ENERGY_SPACE_ROTATION, ...EN_NL_ONLY_REFLECTION_RECALL, ...EN_NL_ONLY_LOVE_GUIDANCE, ...EN_NL_ONLY_FIRST_CHART_DRAWING, ...EN_NL_ONLY_EARLIER_WEEK];
   const missing = [...enKeys].filter((k) => !keys.has(k) && !allowed.includes(k));
   const extra = [...keys].filter((k) => !enKeys.has(k));
   const notOmitted = allowed.filter((k) => keys.has(k));

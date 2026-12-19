@@ -42,6 +42,7 @@ import {
   formatReflectionCounts,
   reflectionLabelKey,
   reflectionMicroEchoKey,
+  reflectionPostEchoKey,
 } from "@/lib/moveReflection";
 import { displayCenter } from "@/lib/hdCopy";
 import { buildUpcomingRows, weekdayOf, type UpcomingChangeKind } from "@/lib/upcomingSky";
@@ -130,13 +131,13 @@ type Props = {
   natalType?: string | null;
   /** Natal Authority of Me only. Authority-aware copy. */
   natalAuthority?: string | null;
-  /** Natal Strategy of Me only — visible on the default Today scan. */
+  /** Natal Strategy of Me only, visible on the default Today scan. */
   natalStrategy?: string | null;
   /** True when the loaded You natal was saved with an unknown birth time. */
   timeUnknown?: boolean;
   /** Protocols unlocked (Pro or beta full access). Omit the stack handoff when locked. */
   protocolsUnlocked?: boolean;
-  /** GET /inventory status — unknown while the first fetch is in flight. */
+  /** GET /inventory status, unknown while the first fetch is in flight. */
   inventoryStatus?: "unknown" | "ready" | "error";
   /** Active inventory length from GET /inventory (not kit_placeholder). */
   inventoryCount?: number;
@@ -453,7 +454,7 @@ export default function TodayIndication({
           context_json: row?.context ?? moveContextSnapshot ?? null,
         })
         .catch(() => {
-          /* offline — local cache keeps the tap */
+          /* offline, local cache keeps the tap */
         });
     },
     [userId, chartId, dayKey, moveContextSnapshot]
@@ -518,7 +519,7 @@ export default function TodayIndication({
           context_json: row.context ?? moveContextSnapshot ?? null,
         })
         .catch(() => {
-          /* offline — local cache keeps the note */
+          /* offline, local cache keeps the note */
         });
     },
     [userId, chartId, dayKey, moveContextSnapshot]
@@ -789,7 +790,7 @@ export default function TodayIndication({
                           })}
                         </div>
                       ) : null}
-                      {recallCopy ? (
+                      {recallCopy && !moveReflection ? (
                         <div
                           className="mt-2.5 border-l-2 border-growth pl-3 py-0.5"
                           data-testid="today-reflection-recall"
@@ -804,12 +805,19 @@ export default function TodayIndication({
                             {recallCopy.headline}
                           </p>
                           {recallCopy.quote ? (
-                            <p
-                              className="mt-0.5 text-xs italic text-fg-muted"
-                              data-testid="today-reflection-recall-quote"
-                            >
-                              {recallCopy.quote}
-                            </p>
+                            <>
+                              {recallCopy.noteLabel ? (
+                                <p className="mt-0.5 type-chip uppercase tracking-wide text-fg-muted">
+                                  {recallCopy.noteLabel}
+                                </p>
+                              ) : null}
+                              <p
+                                className="mt-0.5 text-xs italic text-fg-muted"
+                                data-testid="today-reflection-recall-quote"
+                              >
+                                {recallCopy.quote}
+                              </p>
+                            </>
                           ) : null}
                         </div>
                       ) : null}
@@ -959,12 +967,17 @@ export default function TodayIndication({
                               }`}
                             >
                               {t(
-                                reflectionMicroEchoKey({
+                                reflectionPostEchoKey({
                                   reflection: moveReflection,
-                                  natalType,
-                                  natalAuthority,
-                                  moment: indication.moment,
-                                })
+                                  note: moveNote,
+                                  recall: indication.reflection_recall,
+                                }) ||
+                                  reflectionMicroEchoKey({
+                                    reflection: moveReflection,
+                                    natalType,
+                                    natalAuthority,
+                                    moment: indication.moment,
+                                  })
                               )}
                             </p>
                           ) : null}

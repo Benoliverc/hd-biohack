@@ -123,18 +123,24 @@ class TodayKitItem(BaseModel):
 
 
 class MoveReflectionRecall(BaseModel):
-    """Last matching weather / open-center reflection plus experiment progress."""
+    """Deterministic experiment recall plus post-tap flags."""
 
     total_reflections: int = 0
-    match_kind: Literal["moment", "center"] | None = None
+    state: Literal[
+        "note_recall",
+        "spell_drift",
+        "contrast_friction",
+        "center_pattern",
+        "contrast_sweet_spot",
+        "early_echo",
+    ] | None = None
+    direction: Literal["aligned", "stretched"] | None = None
     match_moment: str | None = None
     match_center: str | None = None
     last_day: str | None = None
-    last_reflection: Literal["aligned", "stretched"] | None = None
     last_note: str | None = None
-    matched_total: int = 0
-    matched_aligned: int = 0
-    matched_stretched: int = 0
+    flip_if_aligned: bool = False
+    nudge_note_if_stretched: bool = False
 
 
 class TodayIndication(BaseModel):
@@ -212,7 +218,7 @@ class UpcomingDay(BaseModel):
 
 
 class UpcomingSkyResponse(BaseModel):
-    """GET /transits/upcoming — next 7 novelty days after the /transits/today bucket."""
+    """GET /transits/upcoming, next 7 novelty days after the /transits/today bucket."""
 
     today: str
     horizon_days: int = 7
@@ -513,7 +519,7 @@ class SoulSyncIn(BaseModel):
     self_chart_id: int
     friend_chart_id: int
     context: Literal["work", "life", "play"] = "life"
-    # Ignored — Fit-era co-reg toggles removed; kept optional for one release.
+    # Ignored, Fit-era co-reg toggles removed; kept optional for one release.
     protocols: list[str] = Field(default_factory=list)
 
 
@@ -654,7 +660,7 @@ class SoulPartnerOverviewOut(BaseModel):
     core_dynamic_part: CopyPart | None = None
     mutual_growth_part: CopyPart | None = None
     relationship_challenges_part: CopyPart | None = None
-    # Love dynamics (partner role) — nested on the overview hero object.
+    # Love dynamics (partner role), nested on the overview hero object.
     harmonies: list[SoulLoveGuidanceItemOut] = Field(default_factory=list)
     frictions: list[SoulLoveGuidanceItemOut] = Field(default_factory=list)
     how_you_decide: SoulLoveGuidanceSectionOut | None = None

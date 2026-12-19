@@ -11,7 +11,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from app.api.routes import _build_reflection_recall, _sanitize_completion_context
+from app.api.routes import _sanitize_completion_context
+from app.checkin.recall import build_reflection_recall
 from app.auth import hash_password
 from app.database import SessionLocal, init_db
 from app.main import app
@@ -19,9 +20,28 @@ from app.models import NatalChart, ProtocolCompletion, User
 
 client = TestClient(app)
 
+PASSWORD = "test123"
+EMAIL = "move-reflection@test.hd-biohack.local"
+USERNAME = "MoveReflection"
+
 
 def _db() -> Session:
     return SessionLocal()
+
+
+_AUTH_HEADERS: dict[str, str] | None = None
+
+
+def _headers_for() -> dict[str, str]:
+    global _AUTH_HEADERS
+    if _AUTH_HEADERS is not None:
+        return _AUTH_HEADERS
+    r = client.post("/auth/login", json={"username": EMAIL, "password": PASSWORD})
+    if r.status_code != 200:
+        r = client.post("/auth/login", json={"username": USERNAME, "password": PASSWORD})
+    assert r.status_code == 200, r.text
+    _AUTH_HEADERS = {"Authorization": f"Bearer {r.json()['access_token']}"}
+    return _AUTH_HEADERS
 
 
 def _ensure_user() -> User:
@@ -30,15 +50,15 @@ def _ensure_user() -> User:
     try:
         user = (
             db.query(User)
-            .filter(User.email == "move-reflection@test.hd-biohack.local")
+            .filter(User.email == EMAIL)
             .first()
         )
         if not user:
             user = User(
-                email="move-reflection@test.hd-biohack.local",
-                username="MoveReflection",
+                email=EMAIL,
+                username=USERNAME,
                 display_name="Move Reflection",
-                password_hash=hash_password("test123"),
+                password_hash=hash_password(PASSWORD),
                 auth_provider="password",
                 subscription_tier="free",
                 biohacking_enabled=False,
@@ -76,14 +96,27 @@ def _ensure_chart(user_id: int) -> int:
                 "birth_city": "Amsterdam",
                 "lat": 52.3676,
                 "lon": 4.9041,
-                "user_id": user_id,
-                "save": True,
-                "label": "Me",
-                "slot_kind": "self",
+                "save": False,
             },
         )
         assert create.status_code == 200, create.text
-        return int(create.json()["natal_chart_id"])
+        row = NatalChart(
+            user_id=user_id,
+            label="Me",
+            slot_kind="self",
+            role="self",
+            birth_date="1991-08-22",
+            birth_time="09:15:00",
+            birth_city="Amsterdam",
+            lat=52.3676,
+            lon=4.9041,
+            timezone="Europe/Amsterdam",
+            chart_json=create.json()["chart"],
+        )
+        db.add(row)
+        db.commit()
+        db.refresh(row)
+        return int(row.id)
     finally:
         db.close()
 
@@ -103,12 +136,14 @@ def _clear_completions(user_id: int, chart_id: int) -> None:
 def test_reflection_and_context_persist_and_preserve():
     user = _ensure_user()
     chart_id = _ensure_chart(user.id)
+    headers = _headers_for()
     _clear_completions(user.id, chart_id)
     day = date(2026, 11, 10).isoformat()
 
     # 1. Tick + reflect + context snapshot
     res = client.put(
         f"/users/{user.id}/protocol-completions",
+        headers=headers,
         json={
             "chart_id": chart_id,
             "day": day,
@@ -137,6 +172,7 @@ def test_reflection_and_context_persist_and_preserve():
     # 2. Note-only update (reflection omitted) preserves existing reflection + context
     res2 = client.put(
         f"/users/{user.id}/protocol-completions",
+        headers=headers,
         json={
             "chart_id": chart_id,
             "day": day,
@@ -156,6 +192,7 @@ def test_reflection_and_context_persist_and_preserve():
     # 3. Explicit reflection=None clears reflection while keeping note + context
     res3 = client.put(
         f"/users/{user.id}/protocol-completions",
+        headers=headers,
         json={
             "chart_id": chart_id,
             "day": day,
@@ -174,6 +211,7 @@ def test_reflection_and_context_persist_and_preserve():
     # 4. Unchecking clears note and reflection
     res4 = client.put(
         f"/users/{user.id}/protocol-completions",
+        headers=headers,
         json={
             "chart_id": chart_id,
             "day": day,
@@ -189,6 +227,7 @@ def test_reflection_and_context_persist_and_preserve():
 
     res5 = client.put(
         f"/users/{user.id}/protocol-completions",
+        headers=headers,
         json={
             "chart_id": chart_id,
             "day": day,
@@ -278,41 +317,40 @@ def test_reflection_recall_moment_and_center_fallback():
         db.add_all(rows)
         db.commit()
 
-        # Moment match: 3 prior quiet_sky rows (2 aligned, 1 stretched); latest is day-2
-        recall_moment = _build_reflection_recall(
+        # Same-sky plateau stays silent unless spell_drift fires.
+        recall_moment = build_reflection_recall(
             db,
             user_id=user.id,
             chart_id=chart_id,
             today_day=today_day,
-            moment="quiet_sky",
-            newly_defined_centers=[],
+            today_moment="quiet_sky",
+            yesterday_moment="quiet_sky",
+            today_centers=[],
+            yesterday_centers=[],
+            today_sun_gate=11,
+            yesterday_sun_gate=11,
         )
         assert recall_moment is not None
         assert recall_moment["total_reflections"] == 5
-        assert recall_moment["match_kind"] == "moment"
-        assert recall_moment["match_moment"] == "quiet_sky"
-        assert recall_moment["last_day"] == (today_day - timedelta(days=2)).isoformat()
-        assert recall_moment["last_reflection"] == "stretched"
-        assert recall_moment["last_note"] == "packed afternoon"
-        assert recall_moment["matched_total"] == 3
-        assert recall_moment["matched_aligned"] == 2
-        assert recall_moment["matched_stretched"] == 1
+        assert recall_moment["state"] is None
 
-        # Open-center fallback when moment has no prior match
-        recall_center = _build_reflection_recall(
+        # Transition can surface a later state; total_reflections stays compatible.
+        recall_center = build_reflection_recall(
             db,
             user_id=user.id,
             chart_id=chart_id,
             today_day=today_day,
-            moment="surplus",
-            newly_defined_centers=["Root"],
+            today_moment="surplus",
+            yesterday_moment="quiet_sky",
+            today_centers=["Root"],
+            yesterday_centers=[],
+            today_sun_gate=12,
+            yesterday_sun_gate=11,
         )
         assert recall_center is not None
-        assert recall_center["match_kind"] == "center"
-        assert recall_center["match_center"] == "Root"
-        assert recall_center["last_reflection"] == "stretched"
-        assert recall_center["last_note"] == "rushed after lunch"
-        assert recall_center["matched_total"] == 1
+        assert recall_center["total_reflections"] == 5
+        assert "flip_if_aligned" in recall_center
+        assert "nudge_note_if_stretched" in recall_center
     finally:
         db.close()
 

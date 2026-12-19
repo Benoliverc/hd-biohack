@@ -1,14 +1,15 @@
 /**
  * Earlier-weeks review (Executive Brief item 10).
  *
- * Bounded lookback of the three Monday–Sunday weeks before the current one.
- * Day keys use the account timezone (fallback Asia/Hong_Kong) — not the novelty clock.
+ * Bounded lookback of the three Monday-Sunday weeks before the current one.
+ * Day keys use the account timezone (fallback Asia/Hong_Kong), not the novelty clock.
  * Past Moves are any done today-move:* row on that stored day, not today's moment id.
  */
 
 import { EVENING_CLOSE_ITEM_ID } from "@/lib/eveningSignatureClose";
 import {
   isLifestyleMoveItemId,
+  isNonPracticeSeedRow,
   normalizeMoveReflection,
   resolveProtocolsTz,
   weekDayKeysInZone,
@@ -65,7 +66,7 @@ function normalizeKind(kind: unknown, id: string): CompletionKind {
   return "move";
 }
 
-/** Three Mon–Sun weeks before the week containing `now`. Oldest week first. */
+/** Three Mon-Sun weeks before the week containing `now`. Oldest week first. */
 export function priorWeekKeysInZone(
   timeZone?: string | null,
   now = new Date()
@@ -138,7 +139,7 @@ export function filterHistoryRows(
     if (opts.to && day > opts.to) continue;
     const id = row.item_id;
     if (!id) continue;
-    if (row.kind === "fact" || id.startsWith("today-fact:")) continue;
+    if (isNonPracticeSeedRow(id, row.kind)) continue;
     if (opts.scope === "today") {
       const isMove = isLifestyleMoveItemId(id);
       const isEvening = isEveningCloseItemId(id) || row.kind === "evening";
@@ -166,7 +167,7 @@ export function filterHistoryRows(
 }
 
 /**
- * Group done rows by stored day, then by that day's Monday–Sunday week.
+ * Group done rows by stored day, then by that day's Monday-Sunday week.
  * Newest week first; days newest first. Empty weeks and days are omitted
  * (no invented misses before the first done row).
  */

@@ -186,7 +186,7 @@ class ProtocolCompletion(Base):
     chart_id: Mapped[int] = mapped_column(ForeignKey("natal_charts.id"), index=True)
     day: Mapped[date] = mapped_column(Date)
     item_id: Mapped[str] = mapped_column(String(128))
-    kind: Mapped[str] = mapped_column(String(32), default="move")  # move | baseline | evening
+    kind: Mapped[str] = mapped_column(String(32), default="move")  # move | baseline | evening | kit | fact | recall
     label: Mapped[str] = mapped_column(String(255), default="")
     done: Mapped[bool] = mapped_column(Boolean, default=False)
     note: Mapped[str | None] = mapped_column(String(120), nullable=True)
@@ -198,7 +198,7 @@ class ProtocolCompletion(Base):
 
 
 class AuthSession(Base):
-    """Opaque bearer session — raw token never stored; only sha256 hash."""
+    """Opaque bearer session, raw token never stored; only sha256 hash."""
 
     __tablename__ = "auth_sessions"
 

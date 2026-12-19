@@ -1,5 +1,5 @@
 /**
- * Name tomorrow's gate — localizeTomorrow uses moon/sun gate numbers.
+ * Name tomorrow's gate. localizeTomorrow uses moon/sun gate numbers.
  * Run: npx tsx scripts/assert-today-tomorrow-gate.mjs
  */
 import assert from "node:assert/strict";
@@ -197,7 +197,7 @@ for (const [key, en, nl] of OLD_KEYS) {
 const todayInd = read("src/components/TodayIndication.tsx");
 assert.equal(
   sha(todayInd),
-  "a9e0e50e0e9b5e7f28d96374ed2ac4c718fb06e5db047d6ae481c80d6cd5110d",
+  "479b583bd92614ee535cb82685edbf80fc8aa6738d1949a7411079179092e187",
   "TodayIndication.tsx pin lifted: fact row is outside More sky",
 );
 assert.match(todayInd, /localizeTomorrow\(indication, t\)/);

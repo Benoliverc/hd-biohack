@@ -111,71 +111,169 @@ assert.equal(
   "today.reflection.echo.stretched.projector"
 );
 
-// 4. Weather recall copy (1-2 matches + 3+ pattern + center fallback)
-const singleMoment = reflect.buildRecallLine({
-  recall: {
-    total_reflections: 2,
-    match_kind: "moment",
-    match_moment: "emotional_wave",
-    last_day: "2026-11-12",
-    last_reflection: "stretched",
-    last_note: "heated call",
-    matched_total: 1,
-    matched_aligned: 0,
-    matched_stretched: 1,
-  },
-  locale: "en",
-  t: tEn,
-  displayCenter: (c) => c,
-});
-assert.ok(singleMoment);
-assert.match(singleMoment.headline, /emotional-wave/);
-assert.match(singleMoment.headline, /Missed a bit/);
-assert.equal(singleMoment.quote, '"heated call"');
+// 4. Pre-Move recall copy for all 6 states in EN and NL
+assert.equal(reflect.buildRecallLine({ recall: { total_reflections: 4, state: null }, locale: "en", t: tEn, displayCenter: (c) => c }), null);
 
-const patternRecall = reflect.buildRecallLine({
+const recallCases = [
+  {
+    state: "spell_drift",
+    recall: { total_reflections: 6, state: "spell_drift", direction: "stretched", match_moment: "borrowed_fuel" },
+    en: "Two stretched days in a row under this sky. Worth holding today's Move a little lighter.",
+    nl: "Twee stroeve dagen op rij onder deze hemel. Houd de Move van vandaag gerust wat lichter.",
+  },
+  {
+    state: "note_recall",
+    recall: {
+      total_reflections: 6,
+      state: "note_recall",
+      direction: "stretched",
+      last_day: "2026-11-12",
+      last_note: "paced too late",
+    },
+    enIncludes: "On a day like this (",
+    nlIncludes: "Op een dag als deze (",
+    quote: "paced too late",
+  },
+  {
+    state: "contrast_friction",
+    recall: { total_reflections: 9, state: "contrast_friction", direction: "stretched", match_moment: "borrowed_fuel" },
+    en: "Most of your month has landed smoothly, while days like this have been your main friction spot. Good day to pace yourself early.",
+    nl: "Het grootste deel van je maand liep soepel, maar dagen als deze schuren het vaakst. Goed moment om vroeg je tempo te bewaken.",
+  },
+  {
+    state: "center_pattern",
+    recall: {
+      total_reflections: 9,
+      state: "center_pattern",
+      direction: "stretched",
+      match_center: "Root",
+    },
+    en: "When your open Root is temporarily lit up like today, things tend to feel more stretched than usual. Worth giving reactions extra room.",
+    nl: "Als je open Root tijdelijk aanstaat zoals vandaag, voelt het vaak stroever dan normaal. Geef je reacties vandaag wat extra ruimte.",
+  },
+  {
+    state: "contrast_sweet_spot",
+    recall: { total_reflections: 9, state: "contrast_sweet_spot", direction: "aligned", match_moment: "borrowed_fuel" },
+    en: "Even in a mixed month, days like this have landed well for you almost every time.",
+    nl: "Zelfs in een wisselende maand voelden dagen als deze bijna elke keer goed voor je.",
+  },
+  {
+    state: "early_echo",
+    recall: {
+      total_reflections: 4,
+      state: "early_echo",
+      direction: "aligned",
+      last_day: "2026-11-12",
+      match_moment: "borrowed_fuel",
+    },
+    enIncludes: "The last time a day like this came around (",
+    nlIncludes: "De vorige keer dat zo'n dag voorbijkwam (",
+  },
+];
+
+for (const cse of recallCases) {
+  const enLine = reflect.buildRecallLine({
+    recall: cse.recall,
+    locale: "en",
+    t: tEn,
+    displayCenter: (c) => c,
+  });
+  const nlLine = reflect.buildRecallLine({
+    recall: cse.recall,
+    locale: "nl",
+    t: tNl,
+    displayCenter: (c) => c,
+  });
+  assert.ok(enLine, `en recall missing for ${cse.state}`);
+  assert.ok(nlLine, `nl recall missing for ${cse.state}`);
+  if (cse.en) assert.equal(enLine.headline, cse.en);
+  if (cse.nl) assert.equal(nlLine.headline, cse.nl);
+  if (cse.enIncludes) assert.match(enLine.headline, new RegExp(cse.enIncludes.replace(/[()]/g, "\\$&")));
+  if (cse.nlIncludes) assert.match(nlLine.headline, new RegExp(cse.nlIncludes.replace(/[()]/g, "\\$&")));
+  if (cse.quote) {
+    assert.equal(enLine.quote, cse.quote);
+    assert.equal(nlLine.quote, cse.quote);
+    assert.equal(enLine.noteLabel, "Note from last time");
+    assert.equal(nlLine.noteLabel, "Notitie van vorige keer");
+  }
+  assert.doesNotMatch(enLine.headline, /[\u2013\u2014]/);
+  assert.doesNotMatch(nlLine.headline, /[\u2013\u2014]/);
+  assert.doesNotMatch(enLine.headline, /\d+\s*\/\s*\d+/);
+  assert.doesNotMatch(nlLine.headline, /\d+\s*\/\s*\d+/);
+}
+
+const alignedCenter = reflect.buildRecallLine({
   recall: {
-    total_reflections: 5,
-    match_kind: "moment",
-    match_moment: "quiet_sky",
-    last_day: "2026-11-18",
-    last_reflection: "aligned",
-    last_note: "no extra calls",
-    matched_total: 4,
-    matched_aligned: 3,
-    matched_stretched: 1,
+    total_reflections: 9,
+    state: "center_pattern",
+    direction: "aligned",
+    match_center: "Root",
   },
   locale: "en",
   t: tEn,
   displayCenter: (c) => c,
 });
-assert.ok(patternRecall);
 assert.equal(
-  patternRecall.headline,
-  "On your last 4 quiet-sky days, it landed well 3 of 4 times."
+  alignedCenter.headline,
+  "When your open Root is temporarily lit up like today, days have tended to land well for you. Trust that steadiness today."
 );
-assert.match(patternRecall.quote || "", /no extra calls/);
 
-const centerRecall = reflect.buildRecallLine({
+const stretchedEcho = reflect.buildRecallLine({
   recall: {
-    total_reflections: 2,
-    match_kind: "center",
-    match_center: "Solar Plexus",
+    total_reflections: 4,
+    state: "early_echo",
+    direction: "stretched",
     last_day: "2026-11-12",
-    last_reflection: "stretched",
-    last_note: null,
-    matched_total: 1,
-    matched_aligned: 0,
-    matched_stretched: 1,
   },
   locale: "nl",
   t: tNl,
   displayCenter: (c) => c,
 });
-assert.ok(centerRecall);
-assert.match(centerRecall.headline, /Solar Plexus/);
-assert.match(centerRecall.headline, /Voelde niet goed/);
-assert.equal(centerRecall.quote, null);
+assert.match(stretchedEcho.headline, /voelde het niet goed/);
+
+// Post-tap overrides and HD fallback
+assert.equal(
+  reflect.reflectionPostEchoKey({
+    reflection: "aligned",
+    recall: { total_reflections: 4, flip_if_aligned: true },
+  }),
+  "today.reflection.post.patternFlip"
+);
+assert.equal(
+  reflect.reflectionPostEchoKey({
+    reflection: "stretched",
+    note: "",
+    recall: { total_reflections: 4, nudge_note_if_stretched: true },
+  }),
+  "today.reflection.post.noteNudge"
+);
+assert.equal(
+  reflect.reflectionPostEchoKey({
+    reflection: "stretched",
+    note: "already wrote",
+    recall: { total_reflections: 4, nudge_note_if_stretched: true },
+  }),
+  null
+);
+assert.equal(
+  reflect.reflectionPostEchoKey({
+    reflection: "aligned",
+    recall: { total_reflections: 4, flip_if_aligned: false },
+  }),
+  null
+);
+assert.equal(en["today.reflection.post.patternFlip"], "A quiet shift. Days like this have been bumpy lately, and today landed well.");
+assert.equal(nl["today.reflection.post.patternFlip"], "Een stille verschuiving. Dagen als deze waren laatst wat hobbelig, en vandaag voelde het goed.");
+assert.equal(en["today.reflection.post.noteNudge"], "Noted. Want to leave one line for your future self next time this sky comes back?");
+assert.equal(nl["today.reflection.post.noteNudge"], "Genoteerd. Wil je een korte regel achterlaten voor de volgende keer dat deze hemel terugkomt?");
+assert.equal(
+  reflect.reflectionMicroEchoKey({
+    reflection: "aligned",
+    natalType: "Generator",
+    natalAuthority: "Sacral",
+  }),
+  "today.reflection.echo.aligned.sacral"
+);
 
 // 5. Earlier weeks history passes reflection & summarizes weekly tally
 const filtered = history.filterHistoryRows(
@@ -237,6 +335,20 @@ assert.match(todayInd, /flex flex-nowrap gap-2/);
 assert.match(todayInd, /min-h-11 flex-1 items-center justify-center/);
 assert.match(todayInd, /data-testid="today-move-reflection-echo"/);
 assert.match(todayInd, /data-testid="today-reflection-recall"/);
+assert.match(todayInd, /recallCopy && !moveReflection/);
+assert.match(todayInd, /reflectionPostEchoKey/);
+assert.match(todayInd, /today-move-note-add/);
+assert.equal(completions.isRecallSeedRow("recall:spell_drift", "recall"), true);
+assert.equal(completions.isNonPracticeSeedRow("recall:moment:borrowed_fuel", "recall"), true);
+const mergedRecall = completions.mergeServerCompletions({}, [
+  {
+    item_id: "recall:spell_drift",
+    kind: "recall",
+    label: "recall:spell_drift",
+    done: false,
+  },
+]);
+assert.equal(mergedRecall["recall:spell_drift"], undefined, "recall seeds do not enter the checklist map");
 assert.match(todayInd, /data-testid="today-show-up-rhythm"/);
 assert.match(todayInd, /data-testid="today-show-up-memory-reflection"/);
 assert.match(todayInd, /data-testid="today-show-up-memory-note"/);

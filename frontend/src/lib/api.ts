@@ -364,17 +364,24 @@ export type InventoryItem = {
 export type TodayMomentNoun = "calm" | "focus" | "recovery";
 export type TodayWhenSlot = "morning" | "midday" | "evening";
 
+export type MoveReflectionRecallState =
+  | "note_recall"
+  | "spell_drift"
+  | "contrast_friction"
+  | "center_pattern"
+  | "contrast_sweet_spot"
+  | "early_echo";
+
 export type MoveReflectionRecall = {
   total_reflections: number;
-  match_kind?: "moment" | "center" | null;
+  state?: MoveReflectionRecallState | null;
+  direction?: MoveReflection | null;
   match_moment?: string | null;
   match_center?: string | null;
   last_day?: string | null;
-  last_reflection?: MoveReflection | null;
   last_note?: string | null;
-  matched_total: number;
-  matched_aligned: number;
-  matched_stretched: number;
+  flip_if_aligned?: boolean;
+  nudge_note_if_stretched?: boolean;
 };
 
 export type TodayIndicationPayload = {
@@ -682,11 +689,11 @@ export type SoulPartnerOverview = {
   core_dynamic_part?: CopyPart | null;
   mutual_growth_part?: CopyPart | null;
   relationship_challenges_part?: CopyPart | null;
-  /** Legacy aliases — same strings as the new chapter fields. */
+  /** Legacy aliases, same strings as the new chapter fields. */
   core_dynamic: string;
   mutual_growth: string;
   relationship_challenges: string;
-  /** Partner Love dynamics — omitted / empty for non-partner. */
+  /** Partner Love dynamics, omitted / empty for non-partner. */
   harmonies?: SoulLoveGuidanceItem[];
   frictions?: SoulLoveGuidanceItem[];
   how_you_decide?: SoulLoveGuidanceSection | null;
@@ -813,7 +820,7 @@ export type SoulSyncResult = {
   };
   disclaimer: string;
   disclaimer_part?: CopyPart | null;
-  /** Legacy Fit fields — if present, FE shows API-lag empty state. */
+  /** Legacy Fit fields, if present, FE shows API-lag empty state. */
   natural_fit?: number;
 };
 

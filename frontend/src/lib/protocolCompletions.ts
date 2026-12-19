@@ -1,14 +1,14 @@
 /**
- * Protocols completion store — local cache + server sync.
+ * Protocols completion store, local cache + server sync.
  *
  * Day/week boundaries use the account preferred timezone (fallback Asia/Hong_Kong).
- * Daily Novelty buckets use the same account timezone at 07:00 — see timezone.ts.
+ * Daily Novelty buckets use the same account timezone at 07:00, see timezone.ts.
  *
  * Day key (v2): hd-biohack:protocol-done:v2:{userId}:{chartId}:{YYYY-MM-DD}
  * Migrates boolean maps from v1 keys on first read.
  *
  * Note: existing v2 keys written under HKT may orphan mid-day when the user
- * switches timezone — acceptable for v1 (no migration).
+ * switches timezone, acceptable for v1 (no migration).
  */
 
 export type CompletionKind = "move" | "baseline" | "evening" | "kit";
@@ -53,7 +53,7 @@ export type WeekCompletedRow = {
 const V1_PREFIX = "hd-biohack:protocol-done:v1:";
 const V2_PREFIX = "hd-biohack:protocol-done:v2:";
 
-/** Fallback when preferred_timezone is unset — matches prior HKT behaviour. */
+/** Fallback when preferred_timezone is unset, matches prior HKT behaviour. */
 export const DEFAULT_PROTOCOLS_TZ = "Asia/Hong_Kong";
 
 export function resolveProtocolsTz(tz?: string | null): string {
@@ -108,7 +108,7 @@ function weekdayInZone(timeZone: string, d: Date): number {
   }
 }
 
-/** Monday–Sunday date keys for the calendar week containing `d` in `timeZone`. */
+/** Monday-Sunday date keys for the calendar week containing `d` in `timeZone`. */
 export function weekDayKeysInZone(timeZone: string, d = new Date()): string[] {
   const zone = resolveProtocolsTz(timeZone);
   const weekday = weekdayInZone(zone, d);
@@ -126,7 +126,7 @@ export function hkWeekDayKeys(d = new Date()): string[] {
   return weekDayKeysInZone(DEFAULT_PROTOCOLS_TZ, d);
 }
 
-/** Week rollup label — never claims HKT when account TZ ≠ HKT. */
+/** Week rollup label, never claims HKT when account TZ ≠ HKT. */
 export function weekRangeLabel(timeZone?: string | null): string {
   const zone = resolveProtocolsTz(timeZone);
   if (zone === DEFAULT_PROTOCOLS_TZ) return "Mon-Sun HKT";
@@ -177,7 +177,7 @@ export function parseDayCompletions(raw: string | null): DayCompletions {
         : (parsed as Record<string, unknown>);
     const out: DayCompletions = {};
     for (const [id, val] of Object.entries(source)) {
-      if (isFactUniquenessRow(id, val && typeof val === "object" ? (val as { kind?: string }).kind : null)) {
+      if (isNonPracticeSeedRow(id, val && typeof val === "object" ? (val as { kind?: string }).kind : null)) {
         continue;
       }
       if (typeof val === "boolean") {
@@ -262,7 +262,7 @@ export function mergeServerCompletions(
 ): DayCompletions {
   const next: DayCompletions = { ...local };
   for (const row of serverItems) {
-    if (isFactUniquenessRow(row.item_id, row.kind)) continue;
+    if (isNonPracticeSeedRow(row.item_id, row.kind)) continue;
     const reflection = normalizeMoveReflection(row.reflection);
     const context =
       row.context_json && typeof row.context_json === "object" && !Array.isArray(row.context_json)
@@ -417,7 +417,7 @@ export function loadWeekCompleted(
     const map = loadDayCompletions(userId, chartId, day);
     for (const [id, item] of Object.entries(map)) {
       if (!item.done) continue;
-      if (isFactUniquenessRow(id, item.kind)) continue;
+      if (isNonPracticeSeedRow(id, item.kind)) continue;
       rows.push({
         id,
         label: item.label || id,
@@ -469,6 +469,19 @@ export function isFactUniquenessRow(id: string, kind?: string | null): boolean {
   return kind === "fact" || isFactUniquenessItemId(id);
 }
 
+/** Backend-seeded recall cooldown rows. Not a tappable practice item. */
+export function isRecallSeedItemId(id: string): boolean {
+  return id.startsWith("recall:");
+}
+
+export function isRecallSeedRow(id: string, kind?: string | null): boolean {
+  return kind === "recall" || isRecallSeedItemId(id);
+}
+
+export function isNonPracticeSeedRow(id: string, kind?: string | null): boolean {
+  return isFactUniquenessRow(id, kind) || isRecallSeedRow(id, kind);
+}
+
 /** Lifestyle Move ids: exact `today-move` or any `today-move:*` moment. */
 export function isLifestyleMoveItemId(id: string): boolean {
   return id === "today-move" || id.startsWith("today-move:");
@@ -477,7 +490,7 @@ export function isLifestyleMoveItemId(id: string): boolean {
 /** True when the day map has any done lifestyle Move (not kit / evening / baseline / seeds). */
 export function dayHasDoneLifestyleMove(map: DayCompletions): boolean {
   for (const [id, item] of Object.entries(map)) {
-    if (isFactUniquenessRow(id, item?.kind)) continue;
+    if (isNonPracticeSeedRow(id, item?.kind)) continue;
     if (item?.done && isLifestyleMoveItemId(id)) return true;
   }
   return false;
@@ -533,9 +546,9 @@ export function showUpStartDayFromCreatedAt(
 
 /**
  * Mon-Sun lifestyle-Move show-up for Today.
- * Counts any done lifestyle Move (`today-move` / `today-move:*`) — never kit/baseline/evening.
+ * Counts any done lifestyle Move (`today-move` / `today-move:*`), never kit/baseline/evening.
  * One past miss may be grace; remaining past misses are muted (not danger).
- * Optional startDay: days strictly before it (unfilled) are beforeStart — no hadMiss / grace.
+ * Optional startDay: days strictly before it (unfilled) are beforeStart, no hadMiss / grace.
  */
 export function computeMoveShowUpWeek(args: {
   weekKeys: string[];
