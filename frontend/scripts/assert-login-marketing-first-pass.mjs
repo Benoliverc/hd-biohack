@@ -415,13 +415,29 @@ const EN_NL_ONLY_ENERGY_SPACE_ROTATION = [
   "today.weatherContrast.typeDefaultSpace",
   "today.weatherContrast.mildOverlay",
 ];
+// Your patterns in Earlier weeks. EN/NL only. de/es/fr catalogs stay frozen.
+const EN_NL_ONLY_YOUR_PATTERNS = [
+  "history.patterns.title",
+  "history.patterns.notesTitle",
+  "history.patterns.moment.quietSky",
+  "history.patterns.moment.emotionalWave",
+  "history.patterns.moment.borrowedFuel",
+  "history.patterns.moment.mentalPressure",
+  "history.patterns.moment.surplus",
+  "history.patterns.moment.recover",
+  "history.patterns.momentAligned",
+  "history.patterns.momentStretched",
+  "history.patterns.centerStretched",
+  "history.patterns.centerAligned",
+  "history.patterns.noteMeta",
+];
 const enKeys = new Set(keysOf(en));
 for (const id of ["de", "es", "fr", "nl"]) {
   const keys = new Set(keysOf(catalogs[id]));
   for (const need of ["login.productStillCaption", "login.productStillAlt"]) {
     assert.ok(keys.has(need), `${id} has ${need}`);
   }
-  const allowed = id === "nl" ? [] : [...EN_NL_ONLY_ARIA, ...EN_NL_ONLY_DEEP_DIVE, ...EN_NL_ONLY_CHART_OTHER, ...EN_NL_ONLY_CHART_UPDATES, ...EN_NL_ONLY_VS_EARTH, ...EN_NL_ONLY_SHELF_DAYS, ...EN_NL_ONLY_ENERGY_SPACE_ROTATION, ...EN_NL_ONLY_REFLECTION_RECALL, ...EN_NL_ONLY_LOVE_GUIDANCE, ...EN_NL_ONLY_FIRST_CHART_DRAWING, ...EN_NL_ONLY_EARLIER_WEEK];
+  const allowed = id === "nl" ? [] : [...EN_NL_ONLY_ARIA, ...EN_NL_ONLY_DEEP_DIVE, ...EN_NL_ONLY_CHART_OTHER, ...EN_NL_ONLY_CHART_UPDATES, ...EN_NL_ONLY_VS_EARTH, ...EN_NL_ONLY_SHELF_DAYS, ...EN_NL_ONLY_ENERGY_SPACE_ROTATION, ...EN_NL_ONLY_REFLECTION_RECALL, ...EN_NL_ONLY_LOVE_GUIDANCE, ...EN_NL_ONLY_FIRST_CHART_DRAWING, ...EN_NL_ONLY_EARLIER_WEEK, ...EN_NL_ONLY_YOUR_PATTERNS];
   const missing = [...enKeys].filter((k) => !keys.has(k) && !allowed.includes(k));
   const extra = [...keys].filter((k) => !enKeys.has(k));
   const notOmitted = allowed.filter((k) => keys.has(k));

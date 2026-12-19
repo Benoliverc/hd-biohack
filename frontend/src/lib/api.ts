@@ -161,6 +161,31 @@ export type ProtocolCompletionRow = {
   updated_at?: string | null;
 };
 
+export type ExperimentPatternKind =
+  | "moment_stretched"
+  | "moment_aligned"
+  | "center_stretched"
+  | "center_aligned";
+
+export type ExperimentPattern = {
+  kind: ExperimentPatternKind;
+  moment?: string | null;
+  center?: string | null;
+};
+
+export type ExperimentPatternNote = {
+  day: string;
+  note: string;
+  moment?: string | null;
+  centers?: string[];
+};
+
+export type ExperimentPatterns = {
+  as_of: string;
+  patterns: ExperimentPattern[];
+  notes: ExperimentPatternNote[];
+};
+
 export type GeoPlace = {
   display_name: string;
   lat: number;
@@ -1116,6 +1141,12 @@ export const api = {
       method: "PUT",
       body: JSON.stringify(body),
     }),
+  getExperimentPatterns: (userId: number, chartId: number) => {
+    const q = new URLSearchParams({ chart_id: String(chartId) });
+    return req<ExperimentPatterns>(
+      `/users/${userId}/experiment-patterns?${q}`
+    );
+  },
 };
 
 export { API_BASE };

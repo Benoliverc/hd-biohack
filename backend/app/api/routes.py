@@ -25,6 +25,7 @@ from ..checkin.novelty import (
     hkt_bucket_instant,
     hkt_today,
 )
+from ..checkin.patterns import build_experiment_patterns
 from ..checkin.recall import RECALL_KIND, build_reflection_recall
 from ..checkin.prescription import RECENT_MOVE_WINDOW_DAYS
 from ..database import get_db
@@ -88,6 +89,7 @@ from ..schemas import (
     InventoryItemIn,
     InventoryItemPatch,
     LoginIn,
+    ExperimentPatternsOut,
     ProtocolCompletionIn,
     ProtocolCompletionOut,
     ProtocolCompletionsOut,
@@ -741,6 +743,32 @@ def list_protocol_completions(
         if r.kind != RECALL_KIND and not str(r.item_id or "").startswith("recall:")
     ]
     return ProtocolCompletionsOut(items=items)
+
+
+@router.get(
+    "/users/{user_id}/experiment-patterns", response_model=ExperimentPatternsOut
+)
+def get_experiment_patterns(
+    user_id: int,
+    chart_id: int = Query(...),
+    db: Session = Depends(get_db),
+    current: User = Depends(get_current_user),
+):
+    require_self(current, user_id)
+    user = db.get(User, user_id)
+    if not user:
+        raise HTTPException(404, "User not found")
+    chart = db.get(NatalChart, chart_id)
+    if not chart or chart.user_id != user_id:
+        raise HTTPException(404, "Chart not found")
+    today_day = _account_today(user)
+    payload = build_experiment_patterns(
+        db,
+        user_id=user_id,
+        chart_id=chart_id,
+        today_day=today_day,
+    )
+    return payload
 
 
 VALID_REFLECTIONS = frozenset({"aligned", "stretched"})

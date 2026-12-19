@@ -7,7 +7,8 @@ import {
   useState,
   type Ref,
 } from "react";
-import { api, type ProtocolCompletionRow } from "@/lib/api";
+import { api, type ExperimentPatterns, type ProtocolCompletionRow } from "@/lib/api";
+import { displayCenter } from "@/lib/hdCopy";
 import {
   eveningCloseDisplay,
   isEveningCloseCompletion,
@@ -31,6 +32,7 @@ import {
   REFLECTION_PATTERN_THRESHOLD,
   reflectionLabelKey,
 } from "@/lib/moveReflection";
+import { buildPatternLine, buildPatternNoteMeta } from "@/lib/yourPatterns";
 import {
   formatWeekDayLabel,
   loadDayCompletions,
@@ -115,9 +117,11 @@ const EarlierWeeksHistory = forwardRef(function EarlierWeeksHistory(
   }: Props,
   ref: Ref<HTMLElement>
 ) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [weeks, setWeeks] = useState<HistoryWeekGroup[]>([]);
+  const [patternsPayload, setPatternsPayload] = useState<ExperimentPatterns | null>(null);
+  const [patternsStatus, setPatternsStatus] = useState<"idle" | "ready" | "failed">("idle");
 
   const load = useCallback(async () => {
     const range = priorHistoryRange(timeZone);
@@ -148,6 +152,26 @@ const EarlierWeeksHistory = forwardRef(function EarlierWeeksHistory(
     );
     if (localWeeks.length > 0) setWeeks(localWeeks);
     setStatus("loading");
+    const patternsTask =
+      scope === "today"
+        ? api.getExperimentPatterns(userId, chartId).then(
+            (payload) => {
+              setPatternsPayload(payload);
+              setPatternsStatus("ready");
+            },
+            () => {
+              setPatternsPayload(null);
+              setPatternsStatus("failed");
+            }
+          )
+        : Promise.resolve().then(() => {
+            setPatternsPayload(null);
+            setPatternsStatus("idle");
+          });
+    if (scope === "today") {
+      setPatternsPayload(null);
+      setPatternsStatus("idle");
+    }
     try {
       const res = await api.listProtocolCompletions(userId, chartId, {
         from: range.from,
@@ -178,6 +202,7 @@ const EarlierWeeksHistory = forwardRef(function EarlierWeeksHistory(
       setWeeks(localWeeks);
       setStatus("error");
     }
+    await patternsTask;
   }, [userId, chartId, timeZone, scope, includeEveningClose]);
 
   useEffect(() => {
@@ -186,8 +211,69 @@ const EarlierWeeksHistory = forwardRef(function EarlierWeeksHistory(
 
   const isControlled = open !== undefined;
   const reflectionTotal = typeof totalReflections === "number" ? totalReflections : 0;
+  const patternLines =
+    patternsPayload?.patterns
+      .map((pattern) => {
+        const line = buildPatternLine(pattern, t, displayCenter);
+        return line ? { pattern, line } : null;
+      })
+      .filter((row): row is { pattern: ExperimentPatterns["patterns"][number]; line: string } => row != null) || [];
+  const patternNotes = patternsPayload?.notes || [];
+  const showPatternsBlock =
+    scope === "today" &&
+    patternsStatus === "ready" &&
+    (patternLines.length > 0 || patternNotes.length > 0);
   const body = (
     <div className={isControlled ? "" : "mt-2"}>
+      {showPatternsBlock ? (
+        <div className="mb-3" data-testid="today-history-patterns">
+          {patternLines.length > 0 ? (
+            <div>
+              <h3 className="type-caption font-medium text-fg-secondary">
+                {t("history.patterns.title")}
+              </h3>
+              <ul className="mt-1 space-y-1">
+                {patternLines.map(({ pattern, line }) => (
+                  <li
+                    key={`${pattern.kind}:${pattern.moment || ""}:${pattern.center || ""}`}
+                    className="type-body text-fg"
+                    data-testid="today-history-pattern-line"
+                    data-kind={pattern.kind}
+                  >
+                    {line}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          {patternNotes.length > 0 ? (
+            <div className={patternLines.length > 0 ? "mt-2.5" : undefined}>
+              <h3 className="type-caption font-medium text-fg-secondary">
+                {t("history.patterns.notesTitle")}
+              </h3>
+              <ul className="mt-1 space-y-1">
+                {patternNotes.map((note) => {
+                  const meta = buildPatternNoteMeta(note, locale, t, displayCenter);
+                  return (
+                    <li
+                      key={`${note.day}:${note.note}`}
+                      className="min-w-0"
+                      data-testid="today-history-pattern-note"
+                    >
+                      {meta ? (
+                        <p className="type-caption text-fg-muted break-words">{meta}</p>
+                      ) : null}
+                      <p className="type-caption italic text-fg-secondary break-words">
+                        {note.note}
+                      </p>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
       {scope === "today" && reflectionTotal > 0 ? (
         <p
           className="mb-2.5 type-caption text-fg-secondary"
