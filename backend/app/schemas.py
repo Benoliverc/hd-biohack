@@ -351,6 +351,30 @@ class ProtocolCompletionsOut(BaseModel):
     items: list[ProtocolCompletionOut] = Field(default_factory=list)
 
 
+class ExperimentPatternOut(BaseModel):
+    kind: Literal[
+        "moment_stretched",
+        "moment_aligned",
+        "center_stretched",
+        "center_aligned",
+    ]
+    moment: str | None = None
+    center: str | None = None
+
+
+class ExperimentPatternNoteOut(BaseModel):
+    day: str
+    note: str
+    moment: str | None = None
+    centers: list[str] = Field(default_factory=list)
+
+
+class ExperimentPatternsOut(BaseModel):
+    as_of: str
+    patterns: list[ExperimentPatternOut] = Field(default_factory=list)
+    notes: list[ExperimentPatternNoteOut] = Field(default_factory=list)
+
+
 class LoginIn(BaseModel):
     """`username` accepts email or username during the overlap period."""
     username: str = Field(..., min_length=1, max_length=255)

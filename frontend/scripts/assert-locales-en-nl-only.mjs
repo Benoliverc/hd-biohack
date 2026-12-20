@@ -207,6 +207,9 @@ const allowedBackend = new Set([
   "backend/app/checkin/__init__.py",
   "backend/app/checkin/recall.py",
   "backend/tests/test_reflection_recall.py",
+  // Your patterns V1: read-only experiment review from existing completions.
+  "backend/app/checkin/patterns.py",
+  "backend/tests/test_experiment_patterns.py",
 ]);
 const backendPaths = execSync(`git diff --name-only ${base} -- backend`, {
   cwd: repo,
