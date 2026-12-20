@@ -65,6 +65,7 @@ import {
   localizeTomorrow,
   localizeWhy,
   termSecondCaption,
+  whyPlainLayers,
 } from "@/lib/todayCopy";
 import {
   changeLineIsSkyChange,
@@ -237,6 +238,7 @@ export default function TodayIndication({
   const noteFieldRef = useRef<HTMLInputElement>(null);
   const [showUpMemoryDay, setShowUpMemoryDay] = useState<string | null>(null);
   const showUpRef = useRef<HTMLDivElement>(null);
+  const whyChartTermsRef = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
     if (userId == null) {
@@ -249,7 +251,8 @@ export default function TodayIndication({
   useEffect(() => {
     setShowUpMemoryDay(null);
     setNoteFieldOpen(false);
-  }, [dayKey]);
+    if (whyChartTermsRef.current) whyChartTermsRef.current.open = false;
+  }, [dayKey, chartId, userId]);
 
   useEffect(() => {
     if (!noteFieldOpen) return;
@@ -589,6 +592,8 @@ export default function TodayIndication({
   const energySpaceHighlight = indication.energy_space_slot !== "quiet";
   const moveText = localizeMove(indication, t);
   const whyText = localizeWhy(indication, t);
+  const whyLayers = whyPlainLayers(indication, t);
+  const whyLead = whyLayers.lead;
   // When the Space action is already the Move headline, Why this keeps only the rationale.
   // A leftover Space micro that is not today's Move is not a Why this lead either.
   // Both branches withhold the lead: do not reprint today's hero to fill the slot.
@@ -1034,8 +1039,13 @@ export default function TodayIndication({
                       </div>
                     ) : null}
                     <div className="w-full">
-                      {whyText || spaceMicroLead || driverLines.length ? (
-                        <details className="disclosure group" data-testid="main-action-why-details">
+                      {whyLead || whyText || spaceMicroLead || driverLines.length || whyLayers.chartLines.length ? (
+                        <details className="disclosure group" data-testid="main-action-why-details" onToggle={(event) => {
+                          if (event.target !== event.currentTarget) return;
+                          if (!event.currentTarget.open && whyChartTermsRef.current) {
+                            whyChartTermsRef.current.open = false;
+                          }
+                        }}>
                           <summary className="inline-flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-lg px-0 py-1 text-xs font-semibold text-fg marker:content-none [&::-webkit-details-marker]:hidden">
                             <span
                               aria-hidden
@@ -1050,22 +1060,62 @@ export default function TodayIndication({
                             </span>
                           </summary>
                           {/* data-testid="main-action-micro" stays in this disclosure for a later render path. */}
-                          {whyText ? (
+                          {whyLead ? (
                             <p className="mt-2 text-sm text-fg" data-testid="main-action-why">
-                              {whyText}
+                              {whyLead}
                             </p>
                           ) : null}
-                          {driverLines.length ? (
-                            <div className="mt-2" data-testid="indication-drivers">
-                              <p className="text-xs font-medium uppercase tracking-wide text-fg-secondary">
-                                {t("today.chartNotes")}
-                              </p>
-                              <ul className="mt-1 list-disc space-y-0.5 pl-4 text-sm text-fg">
-                                {driverLines.map((d) => (
-                                  <li key={d}>{d}</li>
+                          {whyLayers.sky ? (
+                            <p className="mt-2 text-sm text-fg" data-testid="main-action-why-sky">
+                              {whyLayers.sky}
+                            </p>
+                          ) : null}
+                          {whyLayers.extras.map((line) => (
+                            <p key={line} className="mt-2 text-sm text-fg" data-testid="main-action-why-extra">
+                              {line}
+                            </p>
+                          ))}
+                          {whyLayers.strategyLine ? (
+                            <p className="mt-2 text-xs text-fg-secondary" data-testid="main-action-why-strategy">
+                              {whyLayers.strategyLine}
+                            </p>
+                          ) : null}
+                          {whyLayers.chartLines.length || driverLines.length ? (
+                            <details
+                              ref={whyChartTermsRef}
+                              className="disclosure group mt-2"
+                              data-testid="main-action-why-chart-terms"
+                            >
+                              <summary className="inline-flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-lg px-0 py-1 text-xs font-semibold text-fg-secondary marker:content-none [&::-webkit-details-marker]:hidden">
+                                <span
+                                  aria-hidden
+                                  data-disclosure-chevron
+                                  className="inline-block text-fg-muted transition-transform group-open:rotate-90"
+                                >
+                                  ▸
+                                </span>
+                                <span>{t("today.whyChartTerms")}</span>
+                              </summary>
+                              <div className="mt-3.5 rounded-[10px] border border-[rgba(74,107,83,0.16)] bg-canvas/55 px-3 py-2.5 dark:border-border dark:bg-sunken">
+                                {whyLayers.chartLines.map((line, index) => (
+                                  <p
+                                    key={`${index}:${line}`}
+                                    className="text-xs leading-relaxed text-fg-secondary"
+                                  >
+                                    {line}
+                                  </p>
                                 ))}
-                              </ul>
-                            </div>
+                                {driverLines.length ? (
+                                  <div data-testid="indication-drivers">
+                                    {driverLines.map((d) => (
+                                      <p key={d} className="text-xs leading-relaxed text-fg-secondary">
+                                        {d}
+                                      </p>
+                                    ))}
+                                  </div>
+                                ) : null}
+                              </div>
+                            </details>
                           ) : null}
                         </details>
                       ) : null}
