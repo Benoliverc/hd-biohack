@@ -1,5 +1,5 @@
 /**
- * Today “Edit on Chart” handoff — source pins (a)–(i).
+ * Today “Edit on Chart” handoff: source pins (a)-(i).
  * Today’s Edit on Chart opens the existing You birth editor on Chart via
  * /profile?edit=me#people-form; it must not collapse once a chart appears,
  * and must not start a new person. Open Chart ?person= still wins if both
@@ -19,7 +19,11 @@ function read(rel) {
 
 const indication = read("src/components/TodayIndication.tsx");
 const profile = read("src/app/profile/page.tsx");
-const soul = read("src/app/soul/page.tsx");
+const soul = [
+  read("src/app/soul/page.tsx"),
+  read("src/components/soul/SoulPairCard.tsx"),
+  read("src/components/soul/SoulConnectSheet.tsx"),
+].join("\n");
 const pkg = read("package.json");
 
 function sliceTestIdHref(src, testId) {

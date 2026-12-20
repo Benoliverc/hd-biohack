@@ -1,5 +1,5 @@
 /**
- * Pin (h) — primary-tab scroll reset at the shared Header + AppShell.
+ * Pin (h): primary-tab scroll reset at the shared Header + AppShell.
  * Changing Today / Protocols / Chart / Soul opens the new page at the top.
  * In-page hashes, Open Chart ?person=, and the Add a person #people-form
  * handoff must still be honored.
@@ -23,7 +23,11 @@ function read(rel) {
 const header = read("src/components/Header.tsx");
 const shell = read("src/components/AppShell.tsx");
 const helper = read("src/lib/primaryTabScroll.ts");
-const soul = read("src/app/soul/page.tsx");
+const soul = [
+  read("src/app/soul/page.tsx"),
+  read("src/components/soul/SoulPairCard.tsx"),
+  read("src/components/soul/SoulConnectSheet.tsx"),
+].join("\n");
 const profile = read("src/app/profile/page.tsx");
 const pkg = read("package.json");
 
@@ -143,7 +147,7 @@ assert.equal(
 assert.match(soul, /\/profile\?person=\$\{selectedFriend\.id\}/);
 assert.equal(
   [...soul.matchAll(/data-testid="soul-open-chart"/g)].length,
-  2
+  1
 );
 assert.match(profile, /const startNewPerson = useCallback\(/);
 assert.match(profile, /scrollChartSectionIntoView\("people-form"/);

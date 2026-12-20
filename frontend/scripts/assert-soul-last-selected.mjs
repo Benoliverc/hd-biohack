@@ -1,5 +1,5 @@
 /**
- * Soul last-selected person open — source + pure helper ACs (FE-only).
+ * Soul last-selected person open: source + pure helper ACs (FE-only).
  * Run: npx tsx scripts/assert-soul-last-selected.mjs
  */
 import assert from "node:assert/strict";
@@ -8,7 +8,10 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const page = readFileSync(resolve(root, "src/app/soul/page.tsx"), "utf8");
+const pageFile = readFileSync(resolve(root, "src/app/soul/page.tsx"), "utf8");
+const pair = readFileSync(resolve(root, "src/components/soul/SoulPairCard.tsx"), "utf8");
+const sheet = readFileSync(resolve(root, "src/components/soul/SoulConnectSheet.tsx"), "utf8");
+const page = `${pair}\n${sheet}\n${pageFile}`;
 const helper = readFileSync(
   resolve(root, "src/lib/soulLastSelected.ts"),
   "utf8",
@@ -22,8 +25,8 @@ assert.ok(page.includes("writeSoulLastPersonId"), "page writes on change");
 assert.ok(page.includes("writeSoulLastPersonId(user.id, next)"), "write keyed by user.id");
 assert.ok(page.includes('data-testid="soul-friend-select"'), "picker unchanged testid");
 assert.ok(
-  /personOptions\.map\(\(r\) =>/.test(page),
-  "dropdown still maps personOptions in place (no reorder)",
+  /personOptions\.map\(\(row\) =>/.test(page) || /personOptions\.map\(\(r\) =>/.test(page),
+  "sheet still maps personOptions in place (no reorder)",
 );
 
 // Account switch must not keep the prior account's in-session id
@@ -162,7 +165,7 @@ assert.equal(pickPartnerId([alex, casey]), null);
 assert.equal(pickDefaultFriend(options, 1), alex.id);
 assert.equal(pickDefaultFriend([], 1), null);
 
-// Storage is keyed by user id — no cross-account leak
+// Storage is keyed by user id, no cross-account leak
 assert.equal(soulLastPersonKey(7), `${SOUL_LAST_PERSON_KEY_PREFIX}7`);
 writeSoulLastPersonId(7, casey.id);
 writeSoulLastPersonId(8, alex.id);

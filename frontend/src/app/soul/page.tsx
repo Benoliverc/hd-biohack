@@ -33,8 +33,10 @@ import {
   readSoulLastPersonId,
   writeSoulLastPersonId,
 } from "@/lib/soulLastSelected";
+import { partnerFirstNameFromLabel } from "@/lib/soulPairNames";
+import SoulPairCard from "@/components/soul/SoulPairCard";
 
-/** Default playbook context (tabs removed — single Playbook view). */
+/** Default playbook context (tabs removed, single Playbook view). */
 const PLAYBOOK_CONTEXT: SoulContext = "life";
 
 /** Fallback card order for life context when API omits playbook.card_order. */
@@ -104,18 +106,6 @@ function asPartnerNuance(raw: unknown): SoulPartnerNuance | null {
     gift_in_love: gift,
     tender_spot: tender,
   };
-}
-
-/** First token of chart label for Love guidance headings (never full name dump). */
-function partnerFirstNameFromLabel(label: string | null | undefined): string | null {
-  const raw = (label || "").trim();
-  if (!raw) return null;
-  const lowered = raw.toLowerCase();
-  if (lowered === "friend" || lowered === "partner" || lowered === "person" || lowered === "me") {
-    return null;
-  }
-  const first = raw.split(/\s+/)[0] || "";
-  return first || null;
 }
 
 function InsightCard({
@@ -269,18 +259,13 @@ function isSelfSlot(row: SavedChartRow): boolean {
   return row.slot_kind !== "friend";
 }
 
-/** You = Me only — prefer store natal when that row is self. */
+/** You = Me only: prefer store natal when that row is self. */
 function pickMeRow(rows: SavedChartRow[], natalId: number | null): SavedChartRow | null {
   if (natalId != null) {
     const bound = rows.find((r) => r.id === natalId && isSelfSlot(r));
     if (bound) return bound;
   }
   return rows.find((r) => r.slot_kind === "self") ?? rows.find((r) => isSelfSlot(r)) ?? null;
-}
-
-function chartOptionLabel(r: SavedChartRow, fallback: string, partnerSuffix: string): string {
-  const base = `${r.label || fallback} · ${r.type || "n/a"} · ${r.profile || "n/a"}`;
-  return r.role === "partner" ? `${base} ${partnerSuffix}` : base;
 }
 
 function waitTwoFrames(): Promise<void> {
@@ -513,7 +498,7 @@ function SoulUnlockedContent() {
     setRemovingPartner(true);
     setRemovePartnerError(null);
     try {
-      // Clear the Partner tag only — same label, existing rename API, person stays selected.
+      // Clear the Partner tag only: same label, existing rename API, person stays selected.
       await api.renameChart(selectedFriend.id, selectedFriend.label || "", "person");
       if (user?.id) {
         const rows = await api.charts(user.id);
@@ -666,161 +651,26 @@ function SoulUnlockedContent() {
         </div>
       ) : (
         <>
-          <div
-            className={
-              isPartnerSelected
-                ? "flex flex-col gap-3 rounded-2xl border border-energy/25 bg-energy-soft/30 p-4 sm:flex-row sm:items-end sm:gap-4"
-                : "flex flex-col gap-3 rounded-2xl border border-border bg-elevated p-4 sm:flex-row sm:items-end sm:gap-4"
-            }
-            id="soul-pickers"
-            data-testid="soul-pickers"
-          >
-            <div className="flex min-w-0 flex-1 flex-col gap-1 type-caption text-fg-secondary">
-              {t("soul.chrome.youLabel")}
-              <div
-                className="flex min-h-11 items-center rounded-lg border border-border bg-sunken/60 px-3 text-sm text-fg"
-                data-testid="soul-self-select"
-                aria-readonly="true"
-                title={t("soul.chrome.youLocked")}
-              >
-                <span className="truncate font-medium">
-                  {meRow ? chartOptionLabel(meRow, t("common.me"), t("chart.people.partnerSuffix")) : t("common.me")}
-                </span>
-                <span className="type-chip ml-2 shrink-0 rounded-full border border-growth/40 bg-growth/15 px-2 py-0.5 uppercase tracking-wide text-growth">
-                  {t("common.me")}
-                </span>
-              </div>
-            </div>
-            <label className="flex min-w-0 flex-1 flex-col gap-1 type-caption text-fg-secondary">
-              <span className="flex flex-wrap items-center gap-2">
-                {isPartnerSelected ? t("soul.chrome.partnerLabel") : t("soul.chrome.personLabel")}
-                {isPartnerSelected ? (
-                  <span
-                    className="type-chip inline-flex items-center rounded-full border border-energy/25 bg-energy/5 px-2 py-0.5 tracking-wide text-energy-ink"
-                    data-testid="soul-love-guidance-chip"
-                  >
-                    {t("soul.chrome.partnerLoveChip")}
-                  </span>
-                ) : null}
-                <Link
-                  href="/profile?new=person#people-form"
-                  className="ml-auto text-xs font-medium text-growth underline-offset-2 hover:underline"
-                  data-testid="soul-add-person"
-                >
-                  {t("soul.chrome.addPerson")}
-                </Link>
-              </span>
-              <select
-                className="min-h-11 rounded-lg border border-border bg-canvas px-3 text-sm text-fg"
-                value={friendId ?? ""}
-                onChange={(e) => {
-                  const next = Number(e.target.value);
-                  if (!Number.isFinite(next)) return;
-                  setFriendId(next);
-                  if (user?.id != null) writeSoulLastPersonId(user.id, next);
-                }}
-                data-testid="soul-friend-select"
-              >
-                {personOptions.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {chartOptionLabel(r, t("soul.chrome.personLabel"), t("chart.people.partnerSuffix"))}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-
-          <div className="space-y-2" data-testid="soul-person-role-row">
-            <div
-              className="flex gap-1 rounded-xl border border-border bg-sunken/80 p-1 w-fit"
-              data-testid="person-role-control"
-              title={t("chart.people.relationshipLabel")}
-            >
-              <button
-                type="button"
-                disabled={markingPartner || removingPartner || !selectedFriend}
-                onClick={() => {
-                  if (isPartnerSelected) return;
-                }}
-                className={`min-h-10 rounded-lg px-3 py-2 text-sm ${
-                  !isPartnerSelected
-                    ? "bg-elevated text-fg"
-                    : "text-fg-muted"
-                }`}
-                data-testid="person-role-person"
-              >
-                {t("chart.people.personFallback")}
-              </button>
-              <button
-                type="button"
-                disabled={markingPartner || removingPartner || !selectedFriend}
-                onClick={() => {
-                  if (!isPartnerSelected) void handleMarkAsPartner();
-                }}
-                className={`min-h-10 rounded-lg px-3 py-2 text-sm ${
-                  isPartnerSelected
-                    ? "bg-elevated text-fg"
-                    : "text-fg-muted"
-                }`}
-                data-testid="person-role-partner"
-              >
-                {isPartnerSelected && removingPartner
-                  ? t("soul.chrome.removing")
-                  : !isPartnerSelected && markingPartner
-                    ? t("soul.chrome.marking")
-                    : t("chart.people.partnerRole")}
-              </button>
-            </div>
-            {isPartnerSelected ? (
-              <div data-testid="soul-partner-reason-row">
-                <p
-                  className="type-caption text-fg-secondary"
-                  data-testid="soul-love-guidance-reason"
-                >
-                  {t("soul.chrome.loveGuidanceOnNeutral", {
-                    name: partnerFirstNameFromLabel(selectedFriend?.label) || t("soul.chrome.them"),
-                  })}{" "}
-                  <Link
-                    href={selectedFriend ? `/profile?person=${selectedFriend.id}` : "/profile"}
-                    className="font-medium text-growth underline-offset-2 hover:underline"
-                    data-testid="soul-open-chart"
-                  >
-                    {t("page.today.openChart")}
-                  </Link>
-                </p>
-                <button
-                  type="button"
-                  disabled={removingPartner || !selectedFriend}
-                  onClick={() => void handleRemoveAsPartner()}
-                  className="inline-flex min-h-11 items-center text-sm font-medium text-fg-secondary underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:opacity-60"
-                  data-testid="soul-remove-as-partner"
-                >
-                  {removingPartner ? t("soul.chrome.removing") : t("soul.chrome.removePartner")}
-                </button>
-              </div>
-            ) : null}
-            <div data-testid="soul-mark-partner-row">
-              {!isPartnerSelected ? (
-                <Link
-                  href={selectedFriend ? `/profile?person=${selectedFriend.id}` : "/profile"}
-                  className="text-sm font-medium text-growth underline-offset-2 hover:underline"
-                  data-testid="soul-open-chart"
-                >
-                  {t("page.today.openChart")}
-                </Link>
-              ) : null}
-            </div>
-            {markPartnerError ? (
-              <p className="mt-2 text-sm text-danger" data-testid="soul-mark-partner-error">
-                {markPartnerError}
-              </p>
-            ) : null}
-            {removePartnerError ? (
-              <p className="mt-2 text-sm text-danger" data-testid="soul-remove-partner-error">
-                {removePartnerError}
-              </p>
-            ) : null}
-          </div>
+          <SoulPairCard
+            meRow={meRow}
+            personOptions={personOptions}
+            selectedFriend={selectedFriend}
+            isPartnerSelected={Boolean(isPartnerSelected)}
+            markingPartner={markingPartner}
+            removingPartner={removingPartner}
+            markPartnerError={markPartnerError}
+            removePartnerError={removePartnerError}
+            onSelectPerson={(next) => {
+              setFriendId(next);
+              if (user?.id != null) writeSoulLastPersonId(user.id, next);
+            }}
+            onMarkAsPartner={() => {
+              void handleMarkAsPartner();
+            }}
+            onRemoveAsPartner={() => {
+              void handleRemoveAsPartner();
+            }}
+          />
 
           <div data-testid="soul-playbook" className="space-y-6">
           {(apiMissing || schemaLag) && (

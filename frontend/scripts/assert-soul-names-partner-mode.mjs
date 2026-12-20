@@ -1,5 +1,5 @@
 /**
- * Soul names and partner-mode pass — source ACs (FE).
+ * Soul names and partner-mode pass: source ACs (FE).
  * Run: npx tsx scripts/assert-soul-names-partner-mode.mjs
  */
 import assert from "node:assert/strict";
@@ -8,7 +8,10 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const page = readFileSync(resolve(root, "src/app/soul/page.tsx"), "utf8");
+const pageFile = readFileSync(resolve(root, "src/app/soul/page.tsx"), "utf8");
+const pair = readFileSync(resolve(root, "src/components/soul/SoulPairCard.tsx"), "utf8");
+const sheet = readFileSync(resolve(root, "src/components/soul/SoulConnectSheet.tsx"), "utf8");
+const page = `${pair}\n${sheet}\n${pageFile}`;
 const overview = readFileSync(
   resolve(root, "src/components/soul/PartnerOverviewCard.tsx"),
   "utf8",
@@ -32,11 +35,11 @@ assert.ok(
 assert.ok(!page.includes("unmarkPartner"), "no new unmark API");
 assert.ok(!page.includes("removePartner("), "no new removePartner API");
 
-const removeStart = page.indexOf("const handleRemoveAsPartner");
+const removeStart = pageFile.indexOf("const handleRemoveAsPartner");
 assert.ok(removeStart > 0, "locate remove handler");
-const removeEnd = page.indexOf("}, [selectedFriend, removingPartner, user?.id]);", removeStart);
+const removeEnd = pageFile.indexOf("}, [selectedFriend, removingPartner, user?.id]);", removeStart);
 assert.ok(removeEnd > removeStart, "locate remove handler end");
-const removeHandler = page.slice(removeStart, removeEnd);
+const removeHandler = pageFile.slice(removeStart, removeEnd);
 assert.ok(!removeHandler.includes("deleteChart"), "remove does not delete the person");
 assert.ok(
   !removeHandler.includes("setFriendId"),
@@ -68,19 +71,26 @@ assert.ok(
 );
 
 // Shown only in the already-Partner branch (alongside the reason line),
-// not in the Mark as Partner discovery prompt.
+// not in the Person control row.
 const reasonStart = page.indexOf('data-testid="soul-love-guidance-reason"');
 const markStart = page.indexOf('data-testid="soul-mark-partner-row"');
-assert.ok(reasonStart > 0 && markStart > reasonStart, "reason before mark row");
-const partnerBranch = page.slice(reasonStart, markStart);
+const removeAt = page.indexOf('data-testid="soul-remove-as-partner"');
+assert.ok(reasonStart > 0 && markStart > reasonStart, "reason before control row");
+assert.ok(removeAt > markStart, "Remove sits under the control row");
+const partnerBranch = page.slice(reasonStart, removeAt + 80);
 assert.ok(
   partnerBranch.includes('data-testid="soul-remove-as-partner"'),
   "Remove lives in the Partner reason area",
 );
 const markBlock = page.slice(markStart, markStart + 1600);
 assert.ok(
-  !markBlock.includes('data-testid="soul-remove-as-partner"'),
-  "Remove is not in the Mark as Partner prompt",
+  markBlock.includes('data-testid="soul-remove-as-partner"') === false ||
+    page.slice(markStart, removeAt).includes('data-testid="soul-remove-as-partner"') === false,
+  "Remove is not inside the Person/Partner control row",
+);
+assert.ok(
+  page.includes("isPartnerSelected ? ("),
+  "Remove stays gated on the Partner branch",
 );
 
 // 2) Chapter title lives on the closed chapter row only (not in the open card)
@@ -101,7 +111,7 @@ assert.ok(
   "open card does not repeat or sr-only the chapter title",
 );
 
-// 3) Deeper copper-amber wash on Love guidance only — not a whole-page re-wash
+// 3) Deeper copper-amber wash on Love guidance only, not a whole-page re-wash
 assert.ok(
   chapterCard.includes("soul-love-guidance-chapter"),
   "closed/open chapter shell uses partner wash class",

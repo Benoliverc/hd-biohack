@@ -1,5 +1,5 @@
 /**
- * Add a person flow — source pins (a)–(g).
+ * Add a person flow: source pins (a)-(g).
  * Soul Add person / Add a person on Chart land on Chart in new-person mode;
  * Add new person stays visible outside the collapsed Edit / switch person panel;
  * startNewPerson() is the single new-person path; Open Chart ?person= still works;
@@ -16,7 +16,11 @@ function read(rel) {
   return readFileSync(resolve(root, rel), "utf8");
 }
 
-const soul = read("src/app/soul/page.tsx");
+const soul = [
+  read("src/app/soul/page.tsx"),
+  read("src/components/soul/SoulPairCard.tsx"),
+  read("src/components/soul/SoulConnectSheet.tsx"),
+].join("\n");
 const profile = read("src/app/profile/page.tsx");
 const pkg = read("package.json");
 
@@ -119,8 +123,8 @@ assert.doesNotMatch(soul, /startNewPerson/);
 assert.match(soul, /\/profile\?person=\$\{selectedFriend\.id\}/);
 assert.equal(
   [...soul.matchAll(/data-testid="soul-open-chart"/g)].length,
-  2,
-  "both Open Chart links must remain",
+  1,
+  "the pair card Open chart link must remain",
 );
 for (const match of soul.matchAll(/data-testid="soul-open-chart"/g)) {
   const start = soul.lastIndexOf("<Link", match.index);
