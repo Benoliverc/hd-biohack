@@ -184,8 +184,8 @@ assert.ok(asideStart >= 0 && asideEnd > asideStart, "Energy/Space aside block fo
 const aside = todayInd.slice(asideStart, asideEnd + "</aside>".length);
 assert.equal(
   sha(aside),
-  "66626d02a47af6bd45540ba01fa3a5bad0534e7e27577748db4d618945cb5bba",
-  "main-action-status aside keeps the quieter Energy and Space line"
+  "a786fe1fe223da2a9fbceb2fdc225f21e4888a62bcee969f29b18dd5b4ef4e8d",
+  "main-action-status aside keeps the Moon gate supporting line"
 );
 assert.match(
   openingTag(todayInd, 'data-testid="today-kit-line"'),

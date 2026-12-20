@@ -35,11 +35,12 @@ function valueOf(src, key) {
 }
 
 // --- (a) quiet Energy/Space + Moon/sky change → no today.weatherSame ---
-assert.match(todayInd, /showSameWeather/);
-assert.match(todayInd, /skyWeatherChanged/);
-assert.match(todayInd, /vsYesterdayHasSkyChange/);
-assert.match(todayInd, /changeLineIsSkyChange/);
-assert.match(todayInd, /supportingIsSame/);
+assert.match(todayInd, /moonMoveCopy\(moonGate, locale\)/);
+assert.match(todayInd, /moonMove\?\.support \|\| ""/);
+assert.doesNotMatch(todayInd, /today\.weatherSame/);
+assert.doesNotMatch(todayInd, /Same weather as yesterday/);
+assert.match(read("src/components/TodaySkyAhead.tsx"), /vsYesterdayHasSkyChange/);
+assert.match(read("src/components/TodaySkyAhead.tsx"), /changeLineIsSkyChange/);
 assert.ok(
   vsYesterdayHasSkyChange([{ field: "moon", from: "63.3", to: "36.4" }]),
   "moon delta is a sky change"

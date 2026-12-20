@@ -86,39 +86,31 @@ const aside = todayInd.slice(asideStart, asideEnd + "</aside>".length);
 
 // --- Move face keeps one supporting line; Energy and Space chips leave the Move ---
 assert.match(aside, /data-testid="main-action-weather-meaning"/);
-assert.match(todayInd, /weatherMeaningLine/);
+assert.match(todayInd, /moonMoveCopy\(moonGate, locale\)/);
+assert.match(todayInd, /moonMove\?\.headline \|\| localizeMove/);
+assert.match(todayInd, /moonMove\?\.support \|\| ""/);
+assert.doesNotMatch(todayInd, /today\.weatherSame/);
+assert.doesNotMatch(todayInd, /weatherMeaningLine/);
+assert.doesNotMatch(aside, /data-testid="main-action-weather-same"/);
 assert.doesNotMatch(todayInd, /BatteryMedium/);
 assert.doesNotMatch(todayInd, /MapPin/);
 assert.doesNotMatch(todayInd, /data-testid="today-when"/);
 const meaningAt = aside.indexOf('data-testid="main-action-weather-meaning"');
-assert.ok(meaningAt > 0, "standing supporting line stays on the Move");
-
-// --- Quiet: same-weather line; aria uses the supporting string ---
-assert.match(aside, /data-testid="main-action-weather-same"/);
-assert.match(todayInd, /today\.weatherSame/);
+assert.ok(meaningAt > 0, "Moon gate supporting line stays on the Move");
 assert.match(aside, /aria-label=\{/);
-const quietStart = aside.indexOf('data-testid="main-action-weather-same"');
-assert.ok(quietStart > 0, "quiet/same-weather line present in source");
-assert.match(todayInd, /supportingIsSame/);
 const quietBranch = aside;
 assert.doesNotMatch(quietBranch, /BatteryMedium/);
 assert.doesNotMatch(quietBranch, /MapPin/);
 assert.doesNotMatch(quietBranch, /localizeEnergyLabel/);
 assert.doesNotMatch(quietBranch, /energyLabel/);
+assert.doesNotMatch(quietBranch, /Same weather as yesterday/);
 
-// --- Quiet + sky change: omit same-weather (do not claim same when Moon/bridges moved) ---
-assert.match(todayInd, /showSameWeather/);
-assert.match(todayInd, /skyWeatherChanged/);
-assert.match(todayInd, /vsYesterdayHasSkyChange/);
-assert.match(todayInd, /changeLineIsSkyChange/);
-assert.match(todayInd, /supportingIsSame/);
-
-// --- Meaning line composed from i18n keys, not Move / SPACE_MICRO / main_action_micro ---
+// --- Meaning line stays available for Sky deep dive contrast, not the Move face ---
 assert.match(localize, /export function weatherMeaningLine/);
 assert.match(localize, /today\.weatherStance\.(drained|low|steady|charged|hyper)/);
 assert.match(localize, /today\.weatherSpace\.(nature|people|alone|focus|out)/);
 assert.match(rotation, /weatherMeaningLine\(t, energy, space, natalType\)/);
-assert.match(todayInd, /energySpaceAsideLine\(/);
+assert.match(read("src/components/TodaySkyAhead.tsx"), /energySpaceAsideLine\(/);
 assert.match(read("src/components/TodaySkyAhead.tsx"), /today-sky-contrast/);
 assert.doesNotMatch(todayInd, /SPACE_MICRO/);
 assert.doesNotMatch(todayInd, /TYPE_SURPLUS_TEXT|TYPE_RECOVER_TEXT/);
@@ -192,19 +184,12 @@ assert.ok(
 );
 
 const meaningClassChunk = aside.slice(meaningAt - 220, meaningAt);
-const sameAt = aside.indexOf('data-testid="main-action-weather-same"');
-const sameClassChunk = aside.slice(sameAt - 220, sameAt);
-for (const [name, chunk] of [
-  ["meaning", meaningClassChunk],
-  ["quiet", sameClassChunk],
-]) {
-  assert.match(chunk, /text-sm/, `${name} line is 14px (text-sm)`);
-  assert.match(chunk, /text-fg-secondary/, `${name} line uses quieter text-fg-secondary`);
-  assert.doesNotMatch(chunk, /font-normal text-fg(?!-)/, `${name} line is no longer text-sm font-normal text-fg`);
-  assert.doesNotMatch(chunk, /type-caption/, `${name} line is not type-caption (12px)`);
-}
+assert.match(meaningClassChunk, /text-sm/, "meaning line is 14px (text-sm)");
+assert.match(meaningClassChunk, /text-fg-secondary/, "meaning line uses quieter text-fg-secondary");
+assert.doesNotMatch(meaningClassChunk, /font-normal text-fg(?!-)/, "meaning line is no longer text-sm font-normal text-fg");
+assert.doesNotMatch(meaningClassChunk, /type-caption/, "meaning line is not type-caption (12px)");
 assert.match(todayInd, /hideBottomAside/);
-assert.match(todayInd, /supportingText\.trim\(\) === moveText\.trim\(\)/);
+assert.match(todayInd, /const hideBottomAside = !supportingText\.trim\(\)/);
 
 // --- i18n: all five locales, locked English, real translations ---
 for (const [locale, src] of Object.entries(catalogs)) {
@@ -224,9 +209,8 @@ assert.doesNotMatch(valueOf(nl, "today.weatherSpace.people"), /gesprek|eerder/i)
 // --- Supporting line stays the standing sentence; sky contrast moves to Sky deep dive ---
 assert.match(aside, /\{supportingText\}/);
 assert.doesNotMatch(aside, /asideMeaning\.text/);
-assert.match(todayInd, /supportingIsSame/);
+assert.match(todayInd, /persistToggle\(moveId, moveText/);
 assert.match(read("src/components/TodaySkyAhead.tsx"), /SKY_CONTRAST_KINDS/);
-assert.match(transits, /definedCenters=\{\(\(youChartPayload\?\.defined_centers/);
 assert.match(transits, /newlyDefinedCenters=\{\(\(overlay\?\.newly_defined_centers/);
 assert.doesNotMatch(rotation, /Date\.now\(/);
 assert.doesNotMatch(rotation, /Math\.random\(/);

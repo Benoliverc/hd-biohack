@@ -447,7 +447,6 @@ export default function TransitsPage() {
           }
           bridgedChannels={bridgedChannels}
           noveltyDay={noveltyDay}
-          definedCenters={((youChartPayload?.defined_centers as string[]) || [])}
           newlyDefinedCenters={((overlay?.newly_defined_centers as string[]) || [])}
           sunGate={sunGate}
           moonGate={moonGate}

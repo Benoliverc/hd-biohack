@@ -681,10 +681,6 @@ assert.equal(todayInd.includes('data-testid="conditioning-caption"'), false);
 assert.equal(todayInd.includes("conditioningCaptionFallback"), false);
 assert.equal(todayInd.includes("conditioning_caption"), false);
 assert.match(
-  todayInd,
-  /completesLeadGate: skyPick\?\.lead\.transit_gates\?\.\[0\] \?\? null/
-);
-assert.match(
   skyAhead,
   /completesLeadGate: skyPick\?\.lead\.transit_gates\?\.\[0\] \?\? null/
 );
@@ -842,7 +838,7 @@ assert.match(skyAhead, /t\("today\.alsoToday"\)/);
 assert.doesNotMatch(todayInd, /aria-label=\{t\("today\.skyStory"\)\}/);
 assert.match(read("src/lib/i18n/messages/en.ts"), /'today\.skyStory': 'Sky story'/);
 assert.match(todayInd, /onHowToRead/);
-assert.match(todayInd, /energy_space_slot/);
+assert.match(todayInd, /moonMoveCopy\(moonGate, locale\)/);
 assert.match(todayInd, /localizeMove\(/);
 assert.match(skyAhead, /localizeTomorrow\(/);
 assert.equal(

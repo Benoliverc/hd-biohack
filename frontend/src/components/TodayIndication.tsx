@@ -38,13 +38,10 @@ import {
 import { displayCenter } from "@/lib/hdCopy";
 import {
   useI18n,
-  weatherMeaningLine,
   type MessageKey,
 } from "@/lib/i18n";
-import { energySpaceAsideLine } from "@/lib/energySpaceRotation";
+import { moonMoveCopy } from "@/lib/todayMoonMoveCopy";
 import {
-  alsoTodayLines,
-  changeLineLead,
   localizeDisclaimer,
   localizeDrivers,
   localizeMicro,
@@ -52,10 +49,6 @@ import {
   localizeWhy,
   whyPlainLayers,
 } from "@/lib/todayCopy";
-import {
-  changeLineIsSkyChange,
-  vsYesterdayHasSkyChange,
-} from "@/lib/vsYesterdayDisplay";
 import {
   bridgeChannelSlug,
   bridgeChannelTestId,
@@ -102,8 +95,6 @@ type Props = {
   bridgedChannels?: BridgedChannel[];
   /** Account 07:00 novelty day. Used to prefer a channel that completes today. */
   noveltyDay?: string | null;
-  /** Natal defined centers from the You chart already loaded on Today. */
-  definedCenters?: string[] | null;
   /** Overlay centers defined by today's sky, already on GET /transits/today. */
   newlyDefinedCenters?: string[] | null;
   /** Transit Sun and Moon gate numbers for reflection context snapshots. */
@@ -147,7 +138,6 @@ export default function TodayIndication({
   literacyCoach,
   bridgedChannels = [],
   noveltyDay = null,
-  definedCenters = [],
   newlyDefinedCenters = [],
   sunGate = null,
   moonGate = null,
@@ -452,12 +442,11 @@ export default function TodayIndication({
     );
   }
 
-  const energy = indication.energy_level as 1 | 2 | 3 | 4 | 5;
-  const space = indication.preferred_space;
   const daily = indication.daily_signal;
   const vs = indication.vs_yesterday || [];
-  const energySpaceHighlight = indication.energy_space_slot !== "quiet";
-  const moveText = localizeMove(indication, t);
+  const moonMove = moonMoveCopy(moonGate, locale);
+  // Moon gate copy is the Move. The daily signal can switch to the Sun, so it is not the headline.
+  const moveText = moonMove?.headline || localizeMove(indication, t);
   const whyText = localizeWhy(indication, t);
   const whyLayers = whyPlainLayers(indication, t);
   const whyLead = whyLayers.lead;
@@ -467,13 +456,6 @@ export default function TodayIndication({
   const spaceMicro = localizeMicro(indication, t);
   const spaceMicroLead = spaceMicro && spaceMicro.trim() === moveText.trim() ? "" : "";
   const driverLines = localizeDrivers(indication, t);
-  const changeLine = changeLineLead(indication, t);
-  // Quiet Energy/Space must not claim "same weather" when sky (Moon/Sun/bridges/centers) moved.
-  const skyWeatherChanged =
-    vsYesterdayHasSkyChange(vs) ||
-    (changeLine != null && !changeLine.quiet && changeLineIsSkyChange(changeLine.source));
-  const showSameWeather = !energySpaceHighlight && !skyWeatherChanged;
-  const hasEnergySpaceValues = energy != null && Boolean(space);
   const moveId = indication.move_item_id || "today-move";
   const moveDone = Boolean(completions[moveId]?.done);
   const moveNote = completions[moveId]?.note || "";
@@ -496,36 +478,9 @@ export default function TodayIndication({
   const skyParts = skyPick
     ? skyCompletesParts(skyPick.lead, t, noveltyDay, locale, noveltyYear)
     : null;
-  const alsoLines = alsoTodayLines(indication, t, {
-    hasCompletes: skyPick != null,
-    bridgedChannels,
-    noveltyDay,
-    completesLeadGate: skyPick?.lead.transit_gates?.[0] ?? null,
-  });
-  const visibleSkyLines = [skyParts?.line, ...alsoLines].filter(
-    (line): line is string => typeof line === "string" && line.trim().length > 0
-  );
-  const asideMeaning = energySpaceAsideLine({
-    t,
-    energy,
-    space,
-    energyLabel: indication.energy_label,
-    spaceLabel: indication.preferred_space_label,
-    natalType,
-    hasNatal: indication.has_natal,
-    noveltyDay,
-    chipsShown: Boolean(energySpaceHighlight || (hasEnergySpaceValues && skyWeatherChanged)),
-    definedCenters,
-    newlyDefinedCenters,
-    bridgedChannels,
-    driverParts: indication.driver_parts,
-    moveHeadline: moveText,
-    visibleSkyLines,
-  });
-  const standingLine = weatherMeaningLine(t, energy, space, natalType);
-  const supportingIsSame = showSameWeather && asideMeaning.kind === "same";
-  const supportingText = supportingIsSame ? t("today.weatherSame") : standingLine;
-  const hideBottomAside = supportingText.trim() === moveText.trim() || !supportingText.trim();
+  // Missing Moon gate keeps the current headline and hides the supporting line.
+  const supportingText = moonMove?.support || "";
+  const hideBottomAside = !supportingText.trim();
   const savedMoveNote = (moveNote || "").trim();
   const showMoveNoteField = noteFieldOpen || Boolean(savedMoveNote);
   const skyBridgeHighlights = skyBridgeHighlightChannels(bridgedChannels, noveltyDay);
@@ -642,21 +597,12 @@ export default function TodayIndication({
                     data-testid="main-action-status"
                     aria-label={supportingText}
                   >
-                      {supportingIsSame ? (
-                      <p
-                        className="w-full text-sm text-fg-secondary"
-                        data-testid="main-action-weather-same"
-                      >
-                        {supportingText}
-                      </p>
-                      ) : (
                       <p
                         className="w-full text-sm text-fg-secondary"
                         data-testid="main-action-weather-meaning"
                       >
                         {supportingText}
                       </p>
-                      )}
                   </aside>
                   )}
                   <div className="col-span-2 flex flex-col gap-3 border-t border-border pt-4 mt-5">

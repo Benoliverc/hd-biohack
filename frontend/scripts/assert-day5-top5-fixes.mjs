@@ -128,7 +128,7 @@ assert.match(
   /weatherMeaningLine\(t, energy, space, natalType\)/,
   "even-lane composer stays weatherMeaningLine"
 );
-assert.match(todayInd, /energySpaceAsideLine\(/, "TodayIndication asks the rotation picker");
+assert.match(read("src/components/TodaySkyAhead.tsx"), /energySpaceAsideLine\(/, "Sky deep dive asks the rotation picker");
 assert.match(todayInd, /data-testid="main-action-weather-meaning"/, "weather meaning testid stays");
 assert.match(localize, /Manifestor:[\s\S]*charged\.manifestor/);
 assert.match(localize, /Reflector:[\s\S]*hyper\.reflector/);

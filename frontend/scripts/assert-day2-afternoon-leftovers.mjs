@@ -171,10 +171,9 @@ assert.equal(
 assert.equal(formatVsYesterdayValue("bridge", "10-20|28-38"), "10-20, 28-38");
 
 // --- (g) Energy · Space visible when values exist; no empty landmark ---
-assert.match(todayInd, /showSameWeather/);
-assert.match(todayInd, /hasEnergySpaceValues/);
+assert.match(todayInd, /moonMoveCopy\(moonGate, locale\)/);
 assert.match(todayInd, /hideBottomAside \? null/);
-assert.match(todayInd, /energySpaceHighlight \|\| \(hasEnergySpaceValues && skyWeatherChanged\)/);
+assert.doesNotMatch(todayInd, /today\.weatherSame/);
 
 // Leave-alone named keys stay byte-identical
 assert.equal(valueOf(en, "today.weatherSame"), "Same weather as yesterday.");

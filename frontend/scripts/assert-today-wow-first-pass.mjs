@@ -108,10 +108,9 @@ assert.doesNotMatch(
 
 // --- Energy/Space aside stays in TodayIndication, not in Sky details ---
 assert.match(todayInd, /data-testid="main-action-status"/);
-assert.match(todayInd, /energy_space_slot/, "highlight/quiet slot still in TodayIndication");
-assert.match(todayInd, /weatherSame|weatherStance|weatherMeaning/, "weather meaning stays in TodayIndication");
+assert.match(todayInd, /moonMoveCopy\(moonGate, locale\)/, "Move headline follows the Moon gate");
 assert.match(todayInd, /data-testid="main-action-weather-meaning"/, "weather meaning testid stays");
-assert.match(todayInd, /energySpaceAsideLine\(/, "TodayIndication asks the rotation picker");
+assert.match(read("src/components/TodaySkyAhead.tsx"), /energySpaceAsideLine\(/, "Sky deep dive asks the rotation picker");
 assert.match(
   read("src/lib/energySpaceRotation.ts"),
   /weatherMeaningLine\(t, energy, space, natalType\)/,
