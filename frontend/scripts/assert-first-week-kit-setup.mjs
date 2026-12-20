@@ -161,18 +161,16 @@ assert.ok(
 assert.ok(/kitSetupLead[\s\S]{0,80}type-body text-fg/.test(setup), "lead is body-first primary ink");
 
 // Placement: after Show-up, before When / Why, still in the kit-line slot
-const showIdx = todayInd.indexOf('data-testid="today-show-up"');
 const setupIdx = todayInd.indexOf('data-testid="today-kit-setup"');
 const placeholderIdx = todayInd.indexOf('data-testid="today-kit-placeholder"');
 const kitLineIdx = todayInd.indexOf('data-testid="today-kit-line"');
-const whenIdx = todayInd.indexOf('data-testid="today-when"');
 const whyIdx = todayInd.indexOf('data-testid="main-action-why-details"');
-assert.ok(showIdx > 0 && setupIdx > showIdx, "setup sits after Show-up");
-assert.ok(placeholderIdx > showIdx, "placeholder sits after Show-up");
-assert.ok(kitLineIdx > showIdx, "Kit Pick source sits under Earlier weeks; order-2 paints it as Block 2");
-assert.ok(whenIdx > 0 && whenIdx < showIdx, "When stays on the Move hero before Show-up");
+assert.ok(setupIdx > whyIdx, "setup sits after Why this");
+assert.ok(placeholderIdx > whyIdx, "placeholder sits after Why this");
+assert.ok(kitLineIdx > whyIdx, "Kit Pick sits after Why this");
+assert.equal(todayInd.includes('data-testid="today-when"'), false, "When leaves the Move face");
+assert.equal(todayInd.includes('data-testid="today-show-up"'), false, "Show-up leaves Today");
 assert.ok(whyIdx > 0 && whyIdx < kitLineIdx, "Why this stays in the Hero footer, before Kit Pick");
-assert.ok(setupIdx > whyIdx, "empty starter setup sits after Why this");
 assert.ok(
   !todayInd.includes("step 1 of 3") && !todayInd.includes("Step 1 of 3"),
   "not a wizard",
@@ -301,10 +299,8 @@ assert.ok(
 );
 
 // --- Tick the stack stays on bare /biohack ---
-const handoff = extractHandoff(todayInd);
-assert.ok(handoff.includes('href="/biohack"'), "open-protocols-secondary is bare /biohack");
-assert.ok(!handoff.includes("#shelf"), "tick-the-stack handoff is not a Shelf deep-link");
-assert.ok(handoff.includes('t("today.tickStack")'), "Tick the stack on Protocols copy stays");
+assert.equal(todayInd.includes('data-testid="open-protocols-secondary"'), false, "Tick the stack link is removed");
+assert.equal(todayInd.includes('t("today.tickStack")'), false, "Tick the stack copy is not rendered");
 
 // --- Locales: locked EN copy in all five catalogs ---
 const locked = {

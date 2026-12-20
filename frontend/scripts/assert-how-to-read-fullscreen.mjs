@@ -165,17 +165,15 @@ const factAsideTag = todayInd.slice(factAsideOpen, todayInd.indexOf(">", factAsi
 const factAsideClass = factAsideTag.match(/className="([^"]*)"/);
 assert.ok(factAsideClass, "fact aside has a className");
 const factAsideTokens = factAsideClass[1].split(/\s+/);
-for (const token of ["today-hd-fact", "rounded-lg", "border", "!mt-4", "!mb-4"]) {
+for (const token of ["today-hd-fact", "rounded-2xl", "border", "bg-elevated"]) {
   assert.ok(factAsideTokens.includes(token), `fact aside includes ${token}`);
 }
-assert.equal(factAsideTokens.includes("mt-4"), false, "fact aside has no non-important mt-4");
-assert.equal(factAsideTokens.includes("mb-4"), false, "fact aside has no non-important mb-4");
 assert.equal(
   factAsideClass[1].includes("border-t border-border"),
   false,
   "fact aside is not a hairline section",
 );
-for (const banned of ["bg-elevated", "bg-sunken", "bg-growth", "today-move-achieved", "danger"]) {
+for (const banned of ["bg-sunken", "bg-growth", "today-move-achieved", "danger"]) {
   assert.equal(factAsideClass[1].includes(banned), false, `fact aside has no ${banned}`);
 }
 assert.doesNotMatch(factTextTag, /text-sm|text-fg-secondary/, "fact sentence is not muted caption ink");
@@ -199,10 +197,10 @@ function detailsCloseFrom(src, markerAt) {
   return -1;
 }
 assert.ok(
-  detailsCloseFrom(todayInd, todayInd.indexOf('data-testid="today-more-sky"')) < factBlockStart &&
-    factBlockStart < todayInd.indexOf('data-testid="today-show-up"'),
-  "fact sits outside More sky, above Show-up"
+  todayInd.indexOf('data-testid="main-action-why-details"') < factBlockStart,
+  "fact sits below Why this"
 );
+assert.equal(todayInd.includes('data-testid="today-more-sky"'), false, "More sky is gone");
 assert.equal(
   read("src/app/transits/page.tsx").includes('"hd-fact-of-the-day"'),
   false,
@@ -225,7 +223,7 @@ assert.ok(!fact.includes('"today-sun-earth"') || !/sun:\s*"today-sun-earth"/.tes
 
 // Direct live hashes still exist as page section ids (do not rename)
 for (const id of ["today-new-signal", "today-sun-earth", "today-bridged-channels", "today-newly-defined"]) {
-  assert.ok(transits.includes(`id="${id}"`) || todayInd.includes(`id="${id}"`), `live id ${id} remains`);
+  assert.ok(transits.includes(`id="${id}"`) || todayInd.includes(`id="${id}"`) || read("src/components/TodaySkyAhead.tsx").includes(`id="${id}"`), `live id ${id} remains`);
 }
 
 // --- Full-viewport dialog covering the top bar ---
@@ -345,7 +343,7 @@ assert.ok(transits.includes("literacyCoach="), "transits page passes the Today c
 assert.ok(transits.includes('<LiteracyCoach variant="today"'), "Today LiteracyCoach still lives on the transits page tree");
 
 // Existing shipped Today slots were not moved
-assert.ok(todayInd.includes('data-testid="today-upcoming-toggle"'), "Next 7 days fold stays");
-assert.ok(todayInd.includes("EarlierWeeksHistory") || transits.includes("EarlierWeeksHistory") || todayInd.includes("earlier"), "Earlier weeks stays in tree");
+assert.ok(read("src/components/TodaySkyAhead.tsx").includes('data-testid="today-upcoming-toggle"'), "Next 7 days fold stays in Sky deep dive");
+assert.equal(todayInd.includes("EarlierWeeksHistory"), false, "Earlier weeks leaves Today");
 
 console.log("assert-how-to-read-fullscreen: ok");

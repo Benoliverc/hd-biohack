@@ -14,7 +14,7 @@ function read(rel) {
   return readFileSync(resolve(root, rel), "utf8");
 }
 
-const todayInd = read("src/components/TodayIndication.tsx");
+const todayInd = read("src/components/TodaySkyAhead.tsx");
 const transits = read("src/app/transits/page.tsx");
 const api = read("src/lib/api.ts");
 const lib = read("src/lib/upcomingSky.ts");
@@ -98,7 +98,8 @@ assert.ok(
 // Fetch on fold open, not on Today's first paint
 assert.match(todayInd, /api\.transitsUpcoming/);
 assert.match(todayInd, /upcomingOpen && upcomingStatus === "idle"/);
-assert.doesNotMatch(transits, /transitsUpcoming/);
+assert.doesNotMatch(transits, /api\.transitsUpcoming/);
+assert.match(transits, /TodaySkyAhead/);
 assert.ok(
   /const todayPromise = api\.transitsToday/.test(transits),
   "Today first paint stays on /transits/today",
@@ -116,23 +117,17 @@ const panelIdx = todayInd.indexOf('data-testid="today-upcoming"');
 const moveIdx = todayInd.indexOf('data-testid="main-action"');
 const signalIdx = todayInd.indexOf('data-testid="daily-signal"');
 const vsIdx = todayInd.indexOf('data-testid="vs-yesterday"');
-const factIdx = todayInd.indexOf('data-testid="hd-fact-of-the-day"');
-
 assert.ok(skyIdx >= 0 && teaseIdx > skyIdx, "tease stays in the sky block");
 assert.ok(toggleIdx > teaseIdx, "toggle is under the tomorrow tease");
 assert.ok(panelIdx > toggleIdx, "list sits with the toggle under the tease");
-assert.ok(moveIdx >= 0 && moveIdx < skyIdx, "fold is not in the Move hero");
-assert.ok(signalIdx > moveIdx && toggleIdx > signalIdx, "fold is after the signal");
+assert.ok(signalIdx >= 0 && toggleIdx > signalIdx, "fold is after the signal");
 assert.ok(vsIdx > toggleIdx, "Vs yesterday follows Next 7 days");
-assert.ok(factIdx > panelIdx, "fold is before the lower literacy / tables stack");
+assert.doesNotMatch(read("src/components/TodayIndication.tsx"), /today-upcoming-toggle/);
 
 // Tease stays mounted while the fold is open. The list itself still opens on demand.
 assert.doesNotMatch(todayInd, /tomorrowText && !upcomingOpen/);
-const teaseGateAt = todayInd.lastIndexOf("tomorrowText", teaseIdx);
-assert.ok(teaseGateAt >= 0, "tomorrow tease is gated on tomorrowText");
-const teaseGate = todayInd.slice(teaseGateAt, teaseGateAt + 24);
-assert.match(teaseGate, /^tomorrowText \? \(/, "tease render gate is tomorrowText only");
-assert.doesNotMatch(teaseGate, /upcomingOpen/, "opening the fold does not unmount the tease");
+assert.match(todayInd, /showComing \? \(/, "tease render gate is tomorrowText only");
+assert.doesNotMatch(todayInd, /upcomingOpen \?[\s\S]{0,40}sky-story-tomorrow/, "opening the fold does not unmount the tease");
 assert.ok(
   todayInd.indexOf("{upcomingOpen ? (", teaseIdx) > teaseIdx,
   "fold opens after the tease, so the tease node stays present",
@@ -141,7 +136,7 @@ assert.match(todayInd, /\{upcomingOpen \? \(/);
 assert.doesNotMatch(todayInd, /week-ahead|weekAhead|WeatherStrip/);
 
 // No future Move in the tease or the list
-const foldChunk = todayInd.slice(teaseIdx, factIdx);
+const foldChunk = todayInd.slice(teaseIdx);
 assert.doesNotMatch(foldChunk, /move_item_id|main_action_text|today\.move[^A-Za-z]/);
 assert.match(lib, /buildUpcomingRows/);
 assert.doesNotMatch(lib, /move_item_id|main_action/);

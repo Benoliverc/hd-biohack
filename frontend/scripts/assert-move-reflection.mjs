@@ -349,9 +349,8 @@ const mergedRecall = completions.mergeServerCompletions({}, [
   },
 ]);
 assert.equal(mergedRecall["recall:spell_drift"], undefined, "recall seeds do not enter the checklist map");
-assert.match(todayInd, /data-testid="today-show-up-rhythm"/);
-assert.match(todayInd, /data-testid="today-show-up-memory-reflection"/);
-assert.match(todayInd, /data-testid="today-show-up-memory-note"/);
+assert.doesNotMatch(todayInd, /data-testid="today-show-up-rhythm"/);
+assert.doesNotMatch(todayInd, /data-testid="today-show-up-memory-reflection"/);
 assert.match(todayInd, /border-growth bg-growth text-fg-inverse/);
 assert.match(todayInd, /border-energy bg-energy text-\[#1c201d\]/);
 assert.match(todayInd, /dirtyItemsRef/);

@@ -169,17 +169,15 @@ const factAsideTag = todayInd.slice(factAsideOpen, todayInd.indexOf(">", factIdx
 const factAsideClass = factAsideTag.match(/className="([^"]*)"/);
 assert.ok(factAsideClass, "fact aside has a className");
 const factAsideTokens = factAsideClass[1].split(/\s+/);
-for (const token of ["today-hd-fact", "rounded-lg", "border", "!mt-4", "!mb-4"]) {
+for (const token of ["today-hd-fact", "rounded-2xl", "border", "bg-elevated"]) {
   assert.ok(factAsideTokens.includes(token), `fact aside includes ${token}`);
 }
-assert.equal(factAsideTokens.includes("mt-4"), false, "fact aside has no non-important mt-4");
-assert.equal(factAsideTokens.includes("mb-4"), false, "fact aside has no non-important mb-4");
 assert.equal(
   factAsideClass[1].includes("border-t border-border"),
   false,
   "fact aside is not a hairline section",
 );
-for (const banned of ["bg-elevated", "bg-sunken", "bg-growth", "today-move-achieved", "danger"]) {
+for (const banned of ["bg-sunken", "bg-growth", "today-move-achieved", "danger"]) {
   assert.equal(factAsideClass[1].includes(banned), false, `fact aside has no ${banned}`);
 }
 assert.ok(todayInd.includes("onHowToRead"), "first-filled invite still calls onHowToRead");

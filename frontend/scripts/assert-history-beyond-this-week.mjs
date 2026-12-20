@@ -273,55 +273,26 @@ assert.doesNotMatch(helper + ui, /unpaginated|all-time|allTime/);
 assert.match(ui, /priorHistoryRange/);
 assert.doesNotMatch(ui, /loadMoveCompletedDaysInWeek/);
 
-// This week's Show-up hydration is unchanged (current week only)
-assert.match(todayInd, /loadMoveCompletedDaysInWeek/);
-assert.match(todayInd, /computeMoveShowUpWeek/);
+// This week's completion hydration stays; Show-up and Earlier weeks left Today.
 assert.match(todayInd, /const from = weekKeys\[0\]/);
 assert.match(todayInd, /listProtocolCompletions\(userId, chartId, \{ from, to \}\)/);
 assert.match(todayInd, /listProtocolCompletions\(userId, chartId, \{ day: dayKey \}\)/);
 
 // --- Today placement ---
-assert.match(todayInd, /data-testid="today-history-link"/);
-assert.match(todayInd, /testId="today-history"/);
+assert.doesNotMatch(todayInd, /data-testid="today-history-link"/);
+assert.doesNotMatch(todayInd, /testId="today-history"/);
+assert.doesNotMatch(todayInd, /today-earlier-weeks-slot/);
 // Day 7 item 5: the same control opens and closes Earlier weeks and is only scrolled
 // (itself, not the list) when it sits under the sticky header.
-assert.match(todayInd, /historyLinkRef/);
-assert.match(todayInd, /setHistoryOpen\(\(v\) => !v\)/);
-
-const showIdx = todayInd.indexOf('data-testid="today-show-up"');
-const linkIdx = todayInd.indexOf('data-testid="today-history-link"');
+assert.doesNotMatch(todayInd, /historyLinkRef/);
+assert.doesNotMatch(todayInd, /setHistoryOpen/);
 const setupIdx = todayInd.indexOf('data-testid="today-kit-setup"');
-const whenIdx = todayInd.indexOf('data-testid="today-when"');
 const whyIdx = todayInd.indexOf('data-testid="main-action-why-details"');
-const historyIdx = todayInd.indexOf('testId="today-history"');
-const skyIdx = todayInd.indexOf('data-testid="today-sky-block"');
-assert.ok(showIdx > 0 && linkIdx > showIdx, "link sits on the Show-up row");
-assert.ok(setupIdx > linkIdx, "link stays in Show-up, before kit/setup");
-assert.ok(whyIdx > 0 && whyIdx < linkIdx, "Why this is in the Hero footer, before the Show-up link");
-const whenOpen = todayInd.lastIndexOf("<p", whenIdx);
-const whenClose = todayInd.indexOf("</p>", whenIdx);
-const whenMarkup = todayInd.slice(whenOpen, whenClose);
-assert.ok(
-  whenOpen >= 0 && whenClose > whenOpen && !whenMarkup.includes("today-history-link"),
-  "link is not inside When"
-);
-const whyClose = todayInd.indexOf("</details>", whyIdx);
-const whyMarkup = todayInd.slice(whyIdx, whyClose);
-assert.ok(
-  whyClose > whyIdx &&
-    !whyMarkup.includes("today-history-link") &&
-    !whyMarkup.includes('testId="today-history"'),
-  "link is not inside Why"
-);
-assert.ok(whenIdx > 0 && linkIdx > whenIdx, "history link sits after When");
-assert.ok(historyIdx > linkIdx, "today-history expands under the Show-up control");
-assert.ok(setupIdx < 0 || historyIdx < setupIdx, "today-history is not below the kit-pick / setup card");
-assert.ok(skyIdx > 0 && skyIdx < historyIdx, "sky briefing is before Show-up history");
-assert.match(todayInd, /includeEveningClose=\{false\}/);
+assert.ok(whyIdx > 0 && setupIdx > whyIdx, "kit setup stays after Why this");
 assert.doesNotMatch(todayInd, /today\.showUpMemory\.eveningNoted/);
 assert.match(biohack, /includeEveningClose=\{false\}/);
 assert.match(biohack, /shownRows = weekRows\.filter/);
-assert.match(todayInd, /scope="today"/);
+assert.doesNotMatch(todayInd, /scope="today"/);
 
 // --- Protocols placement ---
 const weekFnStart = biohack.indexOf("function WeekSkyCard");
@@ -424,9 +395,6 @@ assert.doesNotMatch(ui, /previewAsFree|biohackingUnlocked|tier\.pro|isPro/);
 assert.doesNotMatch(helper, /intention|WeeklyProtocol|biometric|usage_events/);
 assert.ok(!todayInd.includes("today.historyLink") || todayInd.includes("history.earlierWeeks"));
 
-// Link is a quiet text control, not a primary CTA
-const linkBlock = todayInd.slice(linkIdx - 80, linkIdx + 600);
-assert.match(linkBlock, /type-caption text-fg-secondary/);
-assert.doesNotMatch(linkBlock, /bg-growth/);
+assert.doesNotMatch(todayInd, /today-history-link/);
 
 console.log("assert-history-beyond-this-week PASS");

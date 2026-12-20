@@ -70,7 +70,7 @@ const moveLabel = sliceAround(todayInd, '{t("today.move")}', 250, 40);
 assert.match(moveLabel, /text-xs font-semibold uppercase tracking-wide text-growth/, "quiet Move label unchanged");
 
 // Supporting lines must not match the sentence size
-for (const id of ["today-show-up", "today-when", "main-action-why-details"]) {
+for (const id of ["main-action-why-details"]) {
   const block = sliceAround(todayInd, `data-testid="${id}"`, 0, 500);
   assert.doesNotMatch(block, /type-title/, `${id} must not use type-title`);
   assert.doesNotMatch(block, /type-statement/, `${id} must not use type-statement`);
@@ -108,10 +108,9 @@ assert.doesNotMatch(
 
 // --- Energy/Space aside stays in TodayIndication, not in Sky details ---
 assert.match(todayInd, /data-testid="main-action-status"/);
-assert.match(todayInd, /energy_space_slot/, "highlight/quiet slot still in TodayIndication");
-assert.match(todayInd, /weatherSame|weatherStance|weatherMeaning/, "weather meaning stays in TodayIndication");
+assert.match(todayInd, /moonMoveCopy\(moonGate, locale\)/, "Move headline follows the Moon gate");
 assert.match(todayInd, /data-testid="main-action-weather-meaning"/, "weather meaning testid stays");
-assert.match(todayInd, /energySpaceAsideLine\(/, "TodayIndication asks the rotation picker");
+assert.match(read("src/components/TodaySkyAhead.tsx"), /energySpaceAsideLine\(/, "Sky deep dive asks the rotation picker");
 assert.match(
   read("src/lib/energySpaceRotation.ts"),
   /weatherMeaningLine\(t, energy, space, natalType\)/,
@@ -125,7 +124,21 @@ assert.match(transits, /data-testid="today-sky-details"/);
 assert.match(transits, /<details/, "Sky details is a disclosure");
 const detailsIdx = transits.indexOf('data-testid="today-sky-details"');
 const detailsOpen = transits.lastIndexOf("<details", detailsIdx);
-const detailsClose = transits.indexOf("</details>", detailsIdx);
+const detailsClose = (() => {
+  let depth = 0;
+  const re = /<details\b|<\/details>/g;
+  re.lastIndex = detailsOpen;
+  let match;
+  while ((match = re.exec(transits))) {
+    if (match[0] === "</details>") {
+      depth -= 1;
+      if (depth === 0) return match.index;
+    } else {
+      depth += 1;
+    }
+  }
+  return -1;
+})();
 assert.ok(detailsOpen >= 0 && detailsClose > detailsOpen, "Sky details details block found");
 const detailsBlock = transits.slice(detailsOpen, detailsClose + "</details>".length);
 assert.match(detailsBlock, /open=\{skyDetailsOpen\}/, "disclosure open state is controlled");
@@ -156,10 +169,13 @@ assert.match(transits, /onJump=\{jumpToTodaySection\}/, "Today LiteracyCoach is 
 // How to read jump expands the disclosure before scrolling
 const jumpFnIdx = transits.indexOf("const jumpToTodaySection");
 assert.ok(jumpFnIdx > 0, "jumpToTodaySection is real source");
-const jumpFn = transits.slice(jumpFnIdx, transits.indexOf("},", jumpFnIdx) + 2);
+const jumpFn = transits.slice(jumpFnIdx, transits.indexOf("[persistSkyDetailsOpen]", jumpFnIdx));
 assert.match(jumpFn, /SKY_DETAILS_JUMP_IDS\.has\(targetId\)/, "jump detects Sky details ids");
-const persistIdx = jumpFn.search(/persistSkyDetailsOpen\(true\)|skyDetailsRef[\s\S]{0,80}\.open = true/);
-const scrollIdx = jumpFn.search(/scrollToTodaySection\(|scrollIntoView/);
+assert.match(jumpFn, /WHY_THIS_JUMP_IDS\.has\(targetId\)/, "jump opens Why this for completes anchors");
+assert.doesNotMatch(jumpFn, /MORE_SKY_JUMP_IDS|setMoreSkyOpen/, "jump no longer opens More sky");
+const skyJump = jumpFn.slice(jumpFn.indexOf("SKY_DETAILS_JUMP_IDS.has(targetId)"));
+const persistIdx = skyJump.search(/persistSkyDetailsOpen\(true\)|skyDetailsRef[\s\S]{0,80}\.open = true/);
+const scrollIdx = skyJump.search(/scrollToTodaySection\(|scrollIntoView/);
 assert.ok(persistIdx >= 0, "jump expands Sky details in source");
 assert.ok(scrollIdx > persistIdx, "jump expands the disclosure before scrolling");
 
@@ -201,8 +217,7 @@ for (const lead of [
   "page.today.gatesLead",
 ]) {
   const chunk = sliceAround(transits, `t("${lead}")`, 120, 20);
-  assert.match(chunk, /text-sm text-fg/, `${lead} is 14px regular text-fg`);
-  assert.doesNotMatch(chunk, /text-fg-secondary/, `${lead} does not use fg-secondary on elevated`);
+  assert.match(chunk, /text-xs text-fg-secondary/, `${lead} is smaller secondary text`);
 }
 const inviteClass = sliceAround(todayInd, 'data-testid="today-first-filled-invite"', 0, 250);
 assert.match(inviteClass, /text-sm text-fg/, "first-filled invite is 14px regular text-fg");
@@ -226,7 +241,7 @@ const NEW_KEYS = [
 ];
 
 const EN_LOCKED = {
-  "page.today.skyDetails": "Sky details",
+  "page.today.skyDetails": "Sky deep dive",
   "page.today.sunEarthLead":
     "The week's broader theme, and the ground under it. It moves slowly: a chapter, not an hourly report.",
   "page.today.bridgesLead":
@@ -259,6 +274,7 @@ for (const [key, expected] of Object.entries(EN_LOCKED)) {
 // "Planet" is also the German word; every other new string must differ from EN.
 const IDENTICAL_COGNATES = new Set([
   "de:page.today.gatesPlanet",
+  "nl:page.today.skyDetails",
 ]);
 
 for (const loc of ["de", "es", "fr", "nl"]) {
