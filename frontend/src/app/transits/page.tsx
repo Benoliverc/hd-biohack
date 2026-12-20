@@ -24,6 +24,7 @@ import { joiningGates } from "@/lib/bodygraphGeometryV2";
 import { bridgeUsesJoiningGate, openCenterQuestionKey } from "@/lib/openCenterQuestions";
 import { formatResetsIn } from "@/lib/timezone";
 import TodayIndication from "@/components/TodayIndication";
+import TodaySkyAhead from "@/components/TodaySkyAhead";
 import LiteracyCoach from "@/components/LiteracyCoach";
 import { useLiteracyHowToReadOptional } from "@/components/LiteracyHowToReadContext";
 import { youChipLabel } from "@/lib/youChipLabel";
@@ -66,17 +67,16 @@ const SKY_DETAILS_JUMP_IDS = new Set([
   "today-bridged-channels",
   "today-newly-defined",
   "today-planetary-gates",
-]);
-const MORE_SKY_JUMP_IDS = new Set([
-  "today-sky-details",
-  "today-sun-earth",
-  "today-bridged-channels",
-  "today-newly-defined",
-  "today-planetary-gates",
-  "today-sky-completes",
-  "today-in-your-chart",
   "today-also-today",
   "today-sky-block",
+  "today-coming-up",
+  "today-change-line",
+  "today-new-signal",
+  "today-vs-yesterday",
+]);
+const WHY_THIS_JUMP_IDS = new Set([
+  "today-sky-completes",
+  "today-in-your-chart",
 ]);
 
 function skyDetailsOpenKey(userId: number): string {
@@ -130,7 +130,6 @@ export default function TransitsPage() {
   inventoryStatusRef.current = inventoryStatus;
   const skyDetailsRef = useRef<HTMLDetailsElement>(null);
   const [skyDetailsOpen, setSkyDetailsOpen] = useState(false);
-  const [moreSkyOpen, setMoreSkyOpen] = useState(false);
 
   useEffect(() => {
     if (user?.id == null) {
@@ -150,8 +149,13 @@ export default function TransitsPage() {
 
   const jumpToTodaySection = useCallback(
     (targetId: string) => {
-      if (MORE_SKY_JUMP_IDS.has(targetId)) {
-        setMoreSkyOpen(true);
+      if (WHY_THIS_JUMP_IDS.has(targetId)) {
+        const why = document.querySelector('[data-testid="main-action-why-details"]');
+        if (why instanceof HTMLDetailsElement) why.open = true;
+        requestAnimationFrame(() => {
+          scrollToTodaySection(targetId);
+        });
+        return;
       }
       if (SKY_DETAILS_JUMP_IDS.has(targetId) || isBridgedChannelRowTarget(targetId)) {
         if (skyDetailsRef.current && !skyDetailsRef.current.open) {
@@ -443,13 +447,10 @@ export default function TransitsPage() {
           }
           bridgedChannels={bridgedChannels}
           noveltyDay={noveltyDay}
-          definedCenters={((youChartPayload?.defined_centers as string[]) || [])}
           newlyDefinedCenters={((overlay?.newly_defined_centers as string[]) || [])}
           sunGate={sunGate}
           moonGate={moonGate}
           onOpenSkyDetails={jumpToTodaySection}
-          skyFoldOpen={moreSkyOpen}
-          onSkyFoldOpenChange={setMoreSkyOpen}
           literacyCoach={
             <LiteracyCoach variant="today" onJump={jumpToTodaySection} />
           }
@@ -483,14 +484,28 @@ export default function TransitsPage() {
             <p className="type-caption text-fg-secondary" data-testid="conditioning-caption">
               {t("today.conditioningCaptionFallback")}
             </p>
+            {data?.indication ? (
+              <div className="rounded-2xl border border-border bg-elevated p-5">
+                <TodaySkyAhead
+                  indication={data.indication}
+                  chartId={youChart?.id ?? null}
+                  userId={user?.id ?? null}
+                  natalType={typeFromChart(youChartPayload)}
+                  definedCenters={((youChartPayload?.defined_centers as string[]) || [])}
+                  newlyDefinedCenters={newlyDefinedCenters}
+                  bridgedChannels={bridgedChannels}
+                  noveltyDay={noveltyDay}
+                />
+              </div>
+            ) : null}
             <div
               id="today-sun-earth"
-              className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)]"
+              className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] rounded-2xl border border-border bg-elevated p-5"
             >
               <h2 className="mb-1 text-sm uppercase tracking-wide text-energy-ink">
                 {t("page.today.sunEarth")}
               </h2>
-              <p className="mb-2 text-sm text-fg">{t("page.today.sunEarthLead")}</p>
+              <p className="mb-2 text-xs text-fg-secondary">{t("page.today.sunEarthLead")}</p>
               {sunEarth ? (
                 <p className="text-lg text-fg">
                   Sun{" "}
@@ -509,86 +524,83 @@ export default function TransitsPage() {
               ) : null}
             </div>
 
-            <div className="grid gap-6 border-t border-border pt-4 md:grid-cols-2">
-              <div
-                id="today-bridged-channels"
-                className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)]"
-              >
-                <h2 className="mb-2 font-semibold text-fg">{t("page.today.bridgedChannels")}</h2>
-                <p className="mb-2 text-sm text-fg">{t("page.today.bridgesLead")}</p>
-                <ul className="space-y-3">
-                  {bridgedChannels.length === 0 && (
-                    <li className="text-sm text-fg">{t("page.today.bridgesNone")}</li>
-                  )}
-                  {bridgedChannels.map((c) => {
-                    const caption = bridgeWindowCaption(c, noveltyDay, t);
-                    return (
-                      <li
-                        key={bridgeChannelTestId(c.gates)}
-                        id={bridgeChannelTestId(c.gates)}
-                        data-testid={bridgeChannelTestId(c.gates)}
-                        className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] space-y-1"
-                      >
-                        <p className="font-semibold text-fg">{c.name} (Bridge {bridgeChannelSlug(c.gates)})</p>
-                        <p className="text-sm text-fg">{bridgeMeaningText(c, t)}</p>
-                        <p className="text-sm text-fg-secondary">{bridgeOwnershipText(c, t)}</p>
-                        <p className="text-sm text-fg-secondary">
-                          {bridgeWindowText(c, t, locale, noveltyYear)}
+            <div
+              id="today-bridged-channels"
+              className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] rounded-2xl border border-border bg-elevated p-5"
+            >
+              <h2 className="mb-2 text-sm uppercase tracking-wide text-energy-ink">{t("page.today.bridgedChannels")}</h2>
+              <p className="mb-2 text-xs text-fg-secondary">{t("page.today.bridgesLead")}</p>
+              <ul className="space-y-3">
+                {bridgedChannels.length === 0 && (
+                  <li className="text-sm text-fg">{t("page.today.bridgesNone")}</li>
+                )}
+                {bridgedChannels.map((c) => {
+                  const caption = bridgeWindowCaption(c, noveltyDay, t);
+                  return (
+                    <li
+                      key={bridgeChannelTestId(c.gates)}
+                      id={bridgeChannelTestId(c.gates)}
+                      data-testid={bridgeChannelTestId(c.gates)}
+                      className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] space-y-1 rounded-xl border border-border px-3 py-3"
+                    >
+                      <p className="font-semibold text-fg">{c.name} (Bridge {bridgeChannelSlug(c.gates)})</p>
+                      <p className="text-sm text-fg">{bridgeMeaningText(c, t)}</p>
+                      <p className="text-sm text-fg-secondary">{bridgeOwnershipText(c, t)}</p>
+                      <p className="text-sm text-fg-secondary">
+                        {bridgeWindowText(c, t, locale, noveltyYear)}
+                      </p>
+                      {caption ? (
+                        <p className="type-caption text-fg-secondary">{caption}</p>
+                      ) : null}
+                      {bridgeUsesJoiningGate(c, joiningGateNumbers) ? (
+                        <p className="text-sm text-fg" data-testid="today-bridge-joins-split">
+                          {t("today.bridge.joinsSplit")}
                         </p>
-                        {caption ? (
-                          <p className="type-caption text-fg-secondary">{caption}</p>
-                        ) : null}
-                        {bridgeUsesJoiningGate(c, joiningGateNumbers) ? (
-                          <p className="text-sm text-fg" data-testid="today-bridge-joins-split">
-                            {t("today.bridge.joinsSplit")}
-                          </p>
-                        ) : null}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-              <div
-                id="today-newly-defined"
-                className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)]"
-              >
-                <h2 className="mb-2 inline-flex items-center gap-1.5 font-semibold text-fg">
-                  <Hexagon className="h-4 w-4 shrink-0 text-energy-ink" aria-hidden />
-                  {t("page.today.newlyDefined")}
-                </h2>
-                <p className="mb-2 text-sm text-fg">{t("page.today.newlyDefinedLead")}</p>
-                <div className="flex flex-col gap-2">
-                  {newlyDefinedCenters.length === 0 && (
-                    <span className="text-sm text-fg">{t("page.today.newlyDefinedNone")}</span>
-                  )}
-                  {newlyDefinedCenters.map((c) => {
-                    const questionKey = openCenterQuestionKey(c);
-                    return (
-                      <div key={c} className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-energy/30 bg-energy/15 px-3 py-1.5 text-xs font-medium text-energy-ink">
-                          <Hexagon className="h-3 w-3 shrink-0 opacity-80" aria-hidden />
-                          {displayCenter(c)}
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+            <div
+              id="today-newly-defined"
+              className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] rounded-2xl border border-border bg-elevated p-5"
+            >
+              <h2 className="mb-2 text-sm uppercase tracking-wide text-energy-ink">
+                {t("page.today.newlyDefined")}
+              </h2>
+              <p className="mb-2 text-xs text-fg-secondary">{t("page.today.newlyDefinedLead")}</p>
+              <div className="flex flex-col gap-2">
+                {newlyDefinedCenters.length === 0 && (
+                  <span className="text-sm text-fg">{t("page.today.newlyDefinedNone")}</span>
+                )}
+                {newlyDefinedCenters.map((c) => {
+                  const questionKey = openCenterQuestionKey(c);
+                  return (
+                    <div key={c} className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-energy/30 bg-energy/15 px-3 py-1.5 text-xs font-medium text-energy-ink">
+                        <Hexagon className="h-3 w-3 shrink-0 opacity-80" aria-hidden />
+                        {displayCenter(c)}
+                      </span>
+                      {questionKey ? (
+                        <span className="text-sm text-fg" data-testid={`today-open-center-question-${c}`}>
+                          {t(questionKey)}
                         </span>
-                        {questionKey ? (
-                          <span className="text-sm text-fg" data-testid={`today-open-center-question-${c}`}>
-                            {t(questionKey)}
-                          </span>
-                        ) : null}
-                      </div>
-                    );
-                  })}
-                </div>
+                      ) : null}
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
             <div
               id="today-planetary-gates"
-              className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] border-t border-border pt-4"
+              className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] rounded-2xl border border-border bg-elevated p-5"
             >
-              <div className="pb-1 text-sm font-semibold text-fg">
+              <h2 className="mb-1 text-sm uppercase tracking-wide text-energy-ink">
                 {t("page.today.planetaryGates")}
-              </div>
-              <p className="pb-2 text-sm text-fg">{t("page.today.gatesLead")}</p>
+              </h2>
+              <p className="mb-2 text-xs text-fg-secondary">{t("page.today.gatesLead")}</p>
               <table className="w-full text-left text-sm">
                 <thead className="text-xs text-fg-muted">
                   <tr>

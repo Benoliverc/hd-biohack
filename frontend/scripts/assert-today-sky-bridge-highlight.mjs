@@ -60,29 +60,22 @@ const deSoul = read("src/lib/i18n/messages/todaySoul.de.ts");
 const esSoul = read("src/lib/i18n/messages/todaySoul.es.ts");
 const frSoul = read("src/lib/i18n/messages/todaySoul.fr.ts");
 
-const changeIdx = todayInd.indexOf('data-testid="today-change-line"');
 const highlightIdx = todayInd.indexOf('data-testid="today-sky-bridge-highlights"');
-const cueIdx = todayInd.indexOf('data-testid="daily-signal"');
 const weatherIdx = todayInd.indexOf('data-testid="main-action-weather-meaning"');
 const whyIdx = todayInd.indexOf('data-testid="main-action-why-details"');
 const statusIdx = todayInd.indexOf('data-testid="main-action-status"');
 const moveIdx = todayInd.indexOf('data-testid="main-action-text"');
-assert.ok(moveIdx > 0 && changeIdx > moveIdx, "change line stays after the Move");
-assert.ok(highlightIdx > changeIdx, "highlight is after the change-line opener");
-assert.ok(highlightIdx > cueIdx, "highlight is after the pattern cue");
-assert.ok(highlightIdx < statusIdx, "highlight is before the Energy/Space aside");
-assert.ok(highlightIdx < weatherIdx, "highlight is before the temporary-center weather line");
+assert.ok(moveIdx > 0 && highlightIdx > moveIdx, "bridge highlight stays on the Move");
+assert.equal(todayInd.includes('data-testid="today-change-line"'), false, "change line leaves the Move face");
+assert.ok(highlightIdx < statusIdx, "highlight is before the supporting line");
+assert.ok(highlightIdx < weatherIdx, "highlight is before the standing weather line");
 assert.ok(highlightIdx < whyIdx, "highlight is before Why this");
 assert.match(
   todayInd,
-  /moveText \|\| cueBody \|\| skyBridgeHighlights\.length > 0/,
-  "missing change-line content still keeps the slot before the weather line"
+  /skyBridgeHighlights\.length > 0 \|\| recallCopy/,
+  "bridge highlight stays a link on the Move"
 );
-assert.equal(
-  (todayInd.match(/className="col-span-2 row-start-4 w-full text-sm text-fg-secondary"/g) || []).length,
-  3,
-  "weather line markup stays on row 4"
-);
+assert.match(todayInd, /text-sm text-fg-secondary/, "standing weather line stays smaller secondary text");
 assert.match(todayInd, /skyBridgeHighlightChannels\(/, "highlight uses the start-today Completes set");
 const highlightBlock = sliceAround(todayInd, 'data-testid="today-sky-bridge-highlights"', 0, 1600);
 assert.match(highlightBlock, /min-h-11/, "highlight hit target is min-h-11");
@@ -230,7 +223,7 @@ assert.doesNotMatch(skyBridgeHighlightLabel(justToday, day, tEn), /[\u2010-\u201
 assert.match(
   transitsPage,
   /SKY_DETAILS_JUMP_IDS\.has\(targetId\) \|\| isBridgedChannelRowTarget\(targetId\)/,
-  "row target opens Sky details"
+  "row target opens Sky deep dive"
 );
 assert.match(transitsPage, /persistSkyDetailsOpen\(true\)/, "open state persists the same way");
 assert.match(transitsPage, /hd-biohack:today-sky-details-open:/, "same open-state storage key");

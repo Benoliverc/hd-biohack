@@ -56,6 +56,7 @@ function channel(partial) {
 }
 
 const todayInd = read("src/components/TodayIndication.tsx");
+const skyAhead = read("src/components/TodaySkyAhead.tsx");
 const todayCopy = read("src/lib/todayCopy.ts");
 const bridged = read("src/lib/bridgedChannels.ts");
 const transits = read("src/app/transits/page.tsx");
@@ -137,9 +138,9 @@ assert.equal(read("src/lib/i18n/messages/todaySoul.de.ts").includes(OLD_FULL), t
 
 // --- 2. Completes block and everyday centers ---
 const pickAt = todayInd.indexOf("{skyPick && skyParts ? (");
-const storyAt = todayInd.indexOf('data-testid="sky-story"');
-assert.ok(pickAt > 0 && storyAt > pickAt, "completes block is gated on skyPick before sky-story");
-const completesBlock = todayInd.slice(pickAt, storyAt);
+const chartAt = todayInd.indexOf('data-testid="main-action-why-chart-terms"');
+assert.ok(pickAt > 0 && chartAt > pickAt, "completes block is gated on skyPick before In chart terms");
+const completesBlock = todayInd.slice(pickAt, chartAt);
 assert.match(completesBlock, /data-testid="today-sky-completes"/);
 assert.match(completesBlock, /data-testid="today-in-your-chart"/);
 assert.match(completesBlock, /skyParts\.heading/);
@@ -280,12 +281,12 @@ assert.equal(
 );
 
 // --- 3. CTA ---
-assert.equal(translate("en", "today.skyCompletes.more"), "See {k} more in Sky details");
-assert.equal(translate("nl", "today.skyCompletes.more"), "Zie {k} meer in Hemeldetails");
-assert.equal(translate("en", "today.skyCompletes.open"), "See it in Sky details");
-assert.equal(translate("nl", "today.skyCompletes.open"), "Zie het in Hemeldetails");
-assert.equal(translate("en", "today.skyCompletes.more", { k: 2 }), "See 2 more in Sky details");
-assert.equal(translate("nl", "today.skyCompletes.more", { k: 2 }), "Zie 2 meer in Hemeldetails");
+assert.equal(translate("en", "today.skyCompletes.more"), "See {k} more in Sky deep dive");
+assert.equal(translate("nl", "today.skyCompletes.more"), "Zie {k} meer in Sky deep dive");
+assert.equal(translate("en", "today.skyCompletes.open"), "See it in Sky deep dive");
+assert.equal(translate("nl", "today.skyCompletes.open"), "Zie het in Sky deep dive");
+assert.equal(translate("en", "today.skyCompletes.more", { k: 2 }), "See 2 more in Sky deep dive");
+assert.equal(translate("nl", "today.skyCompletes.more", { k: 2 }), "Zie 2 meer in Sky deep dive");
 assert.match(completesBlock, /onOpenSkyDetails\("today-bridged-channels"\)/);
 assert.match(completesBlock, /min-h-11/);
 assert.match(completesBlock, /skyPick\.more > 0/);
@@ -630,36 +631,44 @@ assert.deepEqual(
 );
 
 // --- 6. Block order and untouched wiring ---
-const order = [
+const moveOrder = [
   'data-testid="main-action"',
-  'data-testid="daily-signal"',
-  'data-testid="today-sky-block"',
   'data-testid="today-sky-completes"',
+  'data-testid="hd-fact-of-the-day"',
+  'data-testid="hd-fact-text"',
+  'data-testid="indication-disclaimer"',
+];
+let cursor = -1;
+for (const id of moveOrder) {
+  const at = todayInd.indexOf(id);
+  assert.ok(at > cursor, `${id} stays in order`);
+  cursor = at;
+}
+const skyOrder = [
+  'data-testid="today-sky-block"',
+  'data-testid="daily-signal"',
   'data-testid="sky-story"',
   'data-testid="today-coming-up"',
   'data-testid="sky-story-tomorrow"',
   'data-testid="today-upcoming-toggle"',
   'data-testid="vs-yesterday"',
-  'data-testid="hd-fact-of-the-day"',
-  'data-testid="hd-fact-text"',
-  'data-testid="today-show-up"',
-  'data-testid="indication-disclaimer"',
 ];
-let cursor = -1;
-for (const id of order) {
-  const at = todayInd.indexOf(id);
-  assert.ok(at > cursor, `${id} stays in order`);
+cursor = -1;
+for (const id of skyOrder) {
+  const at = skyAhead.indexOf(id);
+  assert.ok(at > cursor, `${id} stays in Sky deep dive order`);
   cursor = at;
 }
+assert.doesNotMatch(todayInd, /today-more-sky|today-show-up|today-when/);
 assert.equal(todayInd.includes('data-testid="today-evening-close"'), false);
-const comingAt = todayInd.indexOf('data-testid="today-coming-up"');
-const tomorrowAt = todayInd.indexOf('data-testid="sky-story-tomorrow"');
+const comingAt = skyAhead.indexOf('data-testid="today-coming-up"');
+const tomorrowAt = skyAhead.indexOf('data-testid="sky-story-tomorrow"');
 assert.equal(
-  (todayInd.slice(comingAt, tomorrowAt).match(/data-testid=/g) || []).length,
+  (skyAhead.slice(comingAt, tomorrowAt).match(/data-testid=/g) || []).length,
   1,
   "today-coming-up is immediately before sky-story-tomorrow"
 );
-const comingTag = openingTag(todayInd, 'data-testid="today-coming-up"');
+const comingTag = openingTag(skyAhead, 'data-testid="today-coming-up"');
 const comingTokens = classTokens(comingTag);
 assert.deepEqual(
   comingTokens.filter((token) => token !== "mb-1"),
@@ -667,12 +676,12 @@ assert.deepEqual(
 );
 assert.equal(comingTokens.includes("uppercase"), false);
 assert.equal(comingTokens.includes("mb-1"), true);
-assert.match(todayInd, /t\("today\.comingUp"\)/);
+assert.match(skyAhead, /t\("today\.comingUp"\)/);
 assert.equal(todayInd.includes('data-testid="conditioning-caption"'), false);
 assert.equal(todayInd.includes("conditioningCaptionFallback"), false);
 assert.equal(todayInd.includes("conditioning_caption"), false);
 assert.match(
-  todayInd,
+  skyAhead,
   /completesLeadGate: skyPick\?\.lead\.transit_gates\?\.\[0\] \?\? null/
 );
 
@@ -687,31 +696,34 @@ const captionAt = transits.indexOf('data-testid="conditioning-caption"', bodyAt)
 const sunAt = transits.indexOf('id="today-sun-earth"', bodyAt);
 assert.ok(
   detailsAt > 0 && bodyAt > detailsAt && captionAt > bodyAt && sunAt > captionAt,
-  "conditioning-caption is the first quiet line inside today-sky-details, before Sun / Earth"
+  "conditioning-caption stays inside today-sky-details, before Sun / Earth"
 );
-const quiet = transits.slice(bodyAt, sunAt);
+assert.ok(
+  transits.indexOf("<TodaySkyAhead") > captionAt && transits.indexOf("<TodaySkyAhead") < sunAt,
+  "today and the days ahead card sits after the update note and before Sun / Earth"
+);
+const quiet = transits.slice(Math.max(0, captionAt - 120), captionAt + 160);
 assert.match(quiet, /type-caption text-fg-secondary/);
 assert.match(quiet, /t\("today\.conditioningCaptionFallback"\)/);
-assert.equal((quiet.match(/data-testid=/g) || []).length, 1);
 
 let vsFrom = 0;
 const vsSummaries = [];
 while (true) {
-  const at = todayInd.indexOf('data-testid="vs-yesterday"', vsFrom);
+  const at = skyAhead.indexOf('data-testid="vs-yesterday"', vsFrom);
   if (at < 0) break;
-  const summaryAt = todayInd.indexOf("<summary", at);
+  const summaryAt = skyAhead.indexOf("<summary", at);
   assert.ok(summaryAt > at, "Vs yesterday summary follows its details");
-  vsSummaries.push(classTokens(todayInd.slice(summaryAt, todayInd.indexOf(">", summaryAt) + 1)));
+  vsSummaries.push(classTokens(skyAhead.slice(summaryAt, skyAhead.indexOf(">", summaryAt) + 1)));
   vsFrom = at + 1;
 }
-assert.equal(vsSummaries.length, 2, "both Vs yesterday summaries");
+assert.equal(vsSummaries.length, 1, "one Vs yesterday summary in Sky deep dive");
 for (const tokens of vsSummaries) {
   assert.equal(tokens.includes("uppercase"), false, "Vs yesterday summary has no uppercase");
   for (const token of ["text-xs", "font-semibold", "tracking-wide", "text-fg-muted"]) {
     assert.ok(tokens.includes(token), `Vs yesterday summary keeps ${token}`);
   }
 }
-const toggleTokens = classTokens(openingTag(todayInd, 'data-testid="today-upcoming-toggle"'));
+const toggleTokens = classTokens(openingTag(skyAhead, 'data-testid="today-upcoming-toggle"'));
 assert.equal(toggleTokens.includes("uppercase"), false, "Next 7 days toggle has no uppercase");
 for (const token of ["text-xs", "font-semibold", "tracking-wide", "text-fg-muted"]) {
   assert.ok(toggleTokens.includes(token), `Next 7 days toggle keeps ${token}`);
@@ -733,17 +745,15 @@ const factAsideTag = openingTag(todayInd, 'data-testid="hd-fact-of-the-day"');
 const factAsideClass = factAsideTag.match(/className="([^"]*)"/);
 assert.ok(factAsideClass, "fact aside has a className");
 const factAsideTokens = factAsideClass[1].split(/\s+/);
-for (const token of ["today-hd-fact", "rounded-lg", "border", "!mt-4", "!mb-4"]) {
+for (const token of ["today-hd-fact", "rounded-2xl", "border", "bg-elevated"]) {
   assert.ok(factAsideTokens.includes(token), `fact aside includes ${token}`);
 }
-assert.equal(factAsideTokens.includes("mt-4"), false, "fact aside has no non-important mt-4");
-assert.equal(factAsideTokens.includes("mb-4"), false, "fact aside has no non-important mb-4");
 assert.equal(
   factAsideClass[1].includes("border-t border-border"),
   false,
   "fact aside is not a hairline section",
 );
-for (const banned of ["bg-elevated", "bg-sunken", "bg-growth", "today-move-achieved", "danger"]) {
+for (const banned of ["bg-sunken", "bg-growth", "today-move-achieved", "danger"]) {
   assert.equal(factAsideClass[1].includes(banned), false, `fact aside has no ${banned}`);
 }
 function detailsCloseFrom(src, markerAt) {
@@ -762,22 +772,19 @@ function detailsCloseFrom(src, markerAt) {
   }
   return -1;
 }
-const moreSkyAt = todayInd.indexOf('data-testid="today-more-sky"');
 const factAt = todayInd.indexOf('data-testid="hd-fact-of-the-day"');
-const showUpAt = todayInd.indexOf('data-testid="today-show-up"');
-const moreSkyClose = detailsCloseFrom(todayInd, moreSkyAt);
-assert.ok(
-  moreSkyAt > 0 && moreSkyClose > moreSkyAt && moreSkyClose < factAt && factAt < showUpAt,
-  "fact row sits below the More sky details and above Show-up"
-);
+const whyAtFact = todayInd.indexOf('data-testid="main-action-why-details"');
+assert.ok(whyAtFact > 0 && factAt > whyAtFact, "fact row sits below Why this");
+assert.equal(todayInd.includes('data-testid="today-more-sky"'), false, "More sky is gone");
+assert.equal(todayInd.includes('data-testid="today-show-up"'), false, "Show-up is gone from Today");
 assert.equal(
   (todayInd.match(/data-testid="hd-fact-of-the-day"/g) || []).length,
   1,
   "fact is shown once"
 );
 assert.match(
-  todayInd.slice(todayInd.lastIndexOf("<div", factAt), factAt),
-  /px-4/,
+  todayInd.slice(todayInd.lastIndexOf("<aside", factAt), factAt),
+  /px-5/,
   "fact row uses the card horizontal padding"
 );
 assert.equal(todayInd.includes("createPortal"), false, "fact is not portaled into More sky");
@@ -788,14 +795,8 @@ assert.equal(
   false,
   "a How to read jump to the fact does not open More sky"
 );
-const primarySkyGate = todayInd.indexOf(
-  "daily || indication.sky_story || skyPick || vs.length > 0"
-);
-const olderSkyGate = todayInd.indexOf(": vs.length > 0 ?", primarySkyGate);
-assert.ok(
-  primarySkyGate > 0 && olderSkyGate > primarySkyGate,
-  "older More sky branch cannot render: vs.length is already in the primary gate"
-);
+assert.equal(todayInd.includes("today-more-sky"), false, "More sky branch is gone");
+assert.equal(todayInd.includes(": vs.length > 0 ?"), false, "Vs yesterday fallback branch is gone");
 assert.equal(todayInd.includes('data-testid="hd-fact-how-to-read"'), false, "bottom How to read is gone");
 assert.equal(todayInd.includes("today.howToReadJump"), false, "today.howToReadJump is not rendered");
 assert.equal(todayInd.includes("today-literacy-coach"), false, "Today in-page literacy chip is not painted");
@@ -821,25 +822,25 @@ assert.match(todayInd.slice(moveOpen, todayInd.indexOf(">", moveCall) + 1), /\bu
 assert.equal(todayInd.includes('{t("today.newSignal")}'), false, "today.newSignal is not rendered");
 assert.equal(todayInd.includes('data-testid="daily-signal-headline"'), false, "no repeated change-terms headline");
 assert.equal(todayInd.includes("<Zap"), false, "no Zap beside a mid-page new-signal heading");
-const signalAt = todayInd.indexOf('id="today-new-signal"');
+const signalAt = skyAhead.indexOf('id="today-new-signal"');
 assert.ok(signalAt > 0, "cue wrapper keeps id=today-new-signal");
-const signalTag = todayInd.slice(todayInd.lastIndexOf("<div", signalAt), todayInd.indexOf(">", signalAt) + 1);
+const signalTag = skyAhead.slice(skyAhead.lastIndexOf("<div", signalAt), skyAhead.indexOf(">", signalAt) + 1);
 assert.match(signalTag, /data-testid="daily-signal"/, "cue wrapper keeps data-testid=daily-signal");
-const bodyTag = openingTag(todayInd, 'data-testid="daily-signal-body"');
+const bodyTag = openingTag(skyAhead, 'data-testid="daily-signal-body"');
 assert.match(bodyTag, /\btext-sm\b/, "cue stays text-sm");
 assert.match(bodyTag, /\btext-fg\b/, "cue stays text-fg");
 assert.doesNotMatch(bodyTag, /type-statement|type-title|type-display/, "cue is not a Move-sentence style");
-assert.match(todayInd, /data-testid="daily-signal-body"[\s\S]{0,40}\{cueBody\}/, "daily-signal-body carries the cue");
-assert.match(todayInd, /alsoTodayLines\(/);
-assert.match(todayInd, /aria-labelledby="today-also-today"/);
-assert.match(todayInd, /data-testid="today-also-today"/);
-assert.match(todayInd, /t\("today\.alsoToday"\)/);
+assert.match(skyAhead, /data-testid="daily-signal-body"[\s\S]{0,40}\{cueBody\}/, "daily-signal-body carries the cue");
+assert.match(skyAhead, /alsoTodayLines\(/);
+assert.match(skyAhead, /aria-labelledby="today-also-today"/);
+assert.match(skyAhead, /data-testid="today-also-today"/);
+assert.match(skyAhead, /t\("today\.alsoToday"\)/);
 assert.doesNotMatch(todayInd, /aria-label=\{t\("today\.skyStory"\)\}/);
 assert.match(read("src/lib/i18n/messages/en.ts"), /'today\.skyStory': 'Sky story'/);
 assert.match(todayInd, /onHowToRead/);
-assert.match(todayInd, /energy_space_slot/);
+assert.match(todayInd, /moonMoveCopy\(moonGate, locale\)/);
 assert.match(todayInd, /localizeMove\(/);
-assert.match(todayInd, /localizeTomorrow\(/);
+assert.match(skyAhead, /localizeTomorrow\(/);
 assert.equal(
   todayInd.split('className="text-2xl sm:text-[26px] leading-snug text-fg"').length - 1,
   1,
@@ -901,7 +902,7 @@ assert.deepEqual(
   "a true Sun gate turn still renders sunTurned"
 );
 assert.match(novelty, /"field": "earth"/);
-assert.match(todayInd, /d\.field === "earth"/);
+assert.match(skyAhead, /d\.field === "earth"/);
 assert.match(read("src/lib/vsYesterdayDisplay.ts"), /"earth"/);
 assert.equal(translate("en", "vs.earth", { from: "16.2", to: "16.3" }), "Earth 16.2 → 16.3");
 assert.equal(translate("nl", "vs.earth", { from: "16.2", to: "16.3" }), "Aarde 16.2 → 16.3");

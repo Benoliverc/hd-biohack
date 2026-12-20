@@ -303,106 +303,19 @@ const todayInd = read("src/components/TodayIndication.tsx");
 const completionsSrc = read("src/lib/protocolCompletions.ts");
 const historySrc = read("src/lib/earlierWeeksHistory.ts");
 
-assert.match(todayInd, /data-testid="today-show-up"/);
-assert.match(todayInd, /data-testid="today-show-up-dots"/);
-assert.match(todayInd, /data-testid="today-show-up-kind"/);
-assert.match(todayInd, /computeMoveShowUpWeek/);
-assert.match(todayInd, /loadMoveCompletedDaysInWeek/);
+assert.doesNotMatch(todayInd, /data-testid="today-show-up"/);
+assert.doesNotMatch(todayInd, /data-testid="today-show-up-dots"/);
+assert.doesNotMatch(todayInd, /today-earlier-weeks-slot/);
 assert.match(todayInd, /weekDayKeysInZone/);
-assert.match(todayInd, /readShowUpDayMemory/);
 
 const moveIdx = todayInd.indexOf('data-testid="main-action"');
-const showIdx = todayInd.indexOf('data-testid="today-show-up"');
-assert.ok(showIdx > moveIdx, "show-up under Move hero");
+assert.ok(moveIdx > 0, "Move hero stays");
 
-// Live Move tick still uses today's move_item_id; Show-up loader does not take moveItemId
+// Show-up UI left Today; library checks stay.
 assert.match(todayInd, /move_item_id \|\| "today-move"/);
-const showCallStart = todayInd.indexOf("loadMoveCompletedDaysInWeek({");
-assert.ok(showCallStart > 0, "loader call exists");
-const showCall = todayInd.slice(showCallStart, showCallStart + 280);
-assert.doesNotMatch(showCall, /moveItemId/);
-assert.doesNotMatch(showCall, /move_item_id/);
 assert.match(completionsSrc, /dayHasDoneLifestyleMove\(map\)/);
-assert.doesNotMatch(
-  completionsSrc.slice(
-    completionsSrc.indexOf("export function loadMoveCompletedDaysInWeek"),
-    completionsSrc.indexOf("export function loadMoveCompletedDaysInWeek") + 500,
-  ),
-  /moveItemId/,
-);
-
-assert.doesNotMatch(
-  todayInd.slice(showIdx, showIdx + 2200),
-  /kitId|today-kit/
-);
-
-// Missed styling must not use warning/danger tokens
-const showBlock = todayInd.slice(Math.max(0, showIdx - 1200), showIdx + 4200);
-assert.doesNotMatch(showBlock, /--danger|text-danger|bg-danger|border-danger|text-red-|bg-red-|border-red-/);
-assert.match(showBlock, /bg-fg-muted\/30/);
-assert.match(todayInd, /data-status=\{d\.status\}/);
-assert.match(completionsSrc, /status: "missed"/);
-
-// Kind copy after miss; no streak shame
-assert.match(todayInd, /today\.showUpStill/);
-assert.doesNotMatch(todayInd, /broke your streak|freeze-out|fire/i);
-assert.doesNotMatch(todayInd, /streakCount|streak-count|numeric streak/i);
-
-// Memory disclosure UI
-assert.match(todayInd, /data-testid=\{`today-show-up-open-\$\{d\.day\}`\}/);
-assert.match(todayInd, /data-testid="today-show-up-memory"/);
-assert.match(todayInd, /data-testid="today-show-up-memory-move"/);
-assert.doesNotMatch(todayInd, /data-testid="today-show-up-memory-evening"/);
-assert.match(todayInd, /data-testid="today-show-up-memory-close"/);
-// Day cells and openers stay 44px tall at every width.
-// Minimum width stays 44px from sm up. Below sm the week row shares width,
-// so the unconditional min-w-11 pair is no longer the pin.
-function openTagContaining(src, marker) {
-  const idx = src.indexOf(marker);
-  assert.ok(idx > 0, `missing ${marker}`);
-  const start = src.lastIndexOf("<", idx);
-  const end = src.indexOf(">", idx);
-  assert.ok(start >= 0 && end > idx, `tag for ${marker}`);
-  return src.slice(start, end + 1);
-}
-const dayLiTag = openTagContaining(
-  todayInd,
-  "data-testid={`today-show-up-day-${d.day}`}",
-);
-assert.match(dayLiTag, /min-h-11/, "day cell keeps 44px height");
-assert.match(dayLiTag, /sm:min-w-11/, "day cell keeps 44px min width from sm");
-assert.equal(
-  (dayLiTag.match(/min-w-11/g) || []).length,
-  1,
-  "day cell min width is only the sm floor",
-);
-const dayOpenTag = openTagContaining(
-  todayInd,
-  "data-testid={`today-show-up-open-${d.day}`}",
-);
-assert.match(dayOpenTag, /min-h-11/, "day opener keeps 44px height");
-assert.match(dayOpenTag, /sm:min-w-11/, "day opener keeps 44px min width from sm");
-assert.equal(
-  (dayOpenTag.match(/min-w-11/g) || []).length,
-  1,
-  "day opener min width is only the sm floor",
-);
-assert.match(todayInd, /aria-expanded=\{expanded\}/);
-assert.match(todayInd, /aria-controls="today-show-up-memory"/);
-assert.match(todayInd, /literacy\.chrome\.close/);
-assert.doesNotMatch(todayInd, /today\.showUpMemory\.eveningNoted/);
-assert.doesNotMatch(todayInd, /today-show-up-memory-evening/);
-// Today / future are not disclosure openers — open buttons only on past days
-assert.match(todayInd, /isPastShowUpDay/);
-assert.match(todayInd, /day < dayKey/);
-assert.doesNotMatch(todayInd, /today-show-up-open-\$\{dayKey\}/);
-
-// history link under Show-up, 44px target
-assert.match(todayInd, /data-testid="today-history-link"/);
-const linkIdx = todayInd.indexOf('data-testid="today-history-link"');
-assert.ok(linkIdx > showIdx, "history link after show-up");
-const linkSlice = todayInd.slice(linkIdx - 180, linkIdx + 220);
-assert.match(linkSlice, /min-h-11/);
+assert.doesNotMatch(todayInd, /today-show-up/);
+assert.doesNotMatch(todayInd, /today-history-link/);
 
 // Move remains tappable regardless of week
 assert.match(todayInd, /data-testid="today-move-done"/);
@@ -447,20 +360,8 @@ assert.equal(hkt.length, 7);
 assert.match(completionsSrc, /"beforeStart"/);
 assert.match(completionsSrc, /showUpStartDayFromCreatedAt/);
 assert.match(todayInd, /showUpStartDayFromCreatedAt/);
-assert.match(todayInd, /startDay/);
-assert.match(todayInd, /beforeStart/);
-assert.match(todayInd, /status === "future" \|\| status === "beforeStart"/);
-assert.doesNotMatch(
-  todayInd.slice(
-    todayInd.indexOf("const isPastShowUpDay"),
-    todayInd.indexOf("const isPastShowUpDay") + 280,
-  ),
-  /beforeStart/,
-  "beforeStart must not be treated as a past tappable memory day",
-);
-// Caption still only when hadMiss; wording key unchanged
-assert.match(todayInd, /\{hadMiss \? \(/);
-assert.match(todayInd, /today\.showUpStill/);
+assert.doesNotMatch(todayInd, /today-show-up/);
+assert.doesNotMatch(todayInd, /today\.showUpStill/);
 assert.doesNotMatch(todayInd, /today\.eveningClose\.label\s*=/);
 
 const localesShowUp = ["en", "de", "es", "fr", "nl"].map((id) => ({

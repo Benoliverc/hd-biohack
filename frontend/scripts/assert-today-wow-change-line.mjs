@@ -38,6 +38,7 @@ function sliceAround(src, needle, before = 0, after = 800) {
 }
 
 const todayInd = read("src/components/TodayIndication.tsx");
+const skyAhead = read("src/components/TodaySkyAhead.tsx");
 const todayCopy = read("src/lib/todayCopy.ts");
 const api = read("src/lib/api.ts");
 const schemas = read("../backend/app/schemas.py");
@@ -59,27 +60,26 @@ assert.ok(
 
 // --- Placement: in Move hero, under sentence, before Show-up and Settled Day receipt ---
 const actionIdx = todayInd.indexOf('data-testid="main-action-text"');
-const changeIdx = todayInd.indexOf('data-testid="today-change-line"');
+const changeIdx = skyAhead.indexOf('data-testid="today-change-line"');
 const receiptIdx = todayInd.indexOf('data-testid="today-move-closure"');
-const showUpIdx = todayInd.indexOf('data-testid="today-show-up"');
 const asideIdx = todayInd.indexOf('data-testid="main-action-status"');
-assert.ok(actionIdx > 0 && changeIdx > actionIdx, "change line is after the Move sentence");
-assert.ok(receiptIdx > changeIdx, "change line is before the Settled Day receipt");
-assert.ok(showUpIdx > changeIdx, "change line is before Show-up");
-assert.ok(asideIdx > 0 && changeIdx < asideIdx, "change line is not in the Energy/Space aside");
+assert.ok(actionIdx > 0 && changeIdx >= 0, "change line stays after the Move");
+assert.ok(receiptIdx > 0, "Settled Day receipt stays on the Move");
+assert.equal(todayInd.includes('data-testid="today-change-line"'), false, "change line leaves the Move face");
+assert.ok(asideIdx > 0, "supporting line stays on the Move");
 assert.doesNotMatch(
   sliceAround(todayInd, 'data-testid="main-action-status"', 0, 2000),
   /today-change-line/,
-  "Energy/Space aside does not contain the change line"
+  "supporting line does not contain the change line"
 );
-assert.match(todayInd, /min-h-\[1\.625rem\]/, "change line slot reserves height");
+assert.match(skyAhead, /min-h-\[1\.625rem\]/, "change line slot reserves height");
 
 // Typography
-const changeBlock = sliceAround(todayInd, 'data-testid="today-change-line"', 0, 900);
+const changeBlock = sliceAround(skyAhead, 'data-testid="today-change-line"', 0, 900);
 assert.match(changeBlock, /type-body text-fg/, "change mornings use type-body text-fg");
 assert.match(changeBlock, /type-meta text-fg/, "continuity uses type-meta with passing text-fg ink");
-assert.match(todayInd, /data-testid="today-change-line-terms"/, "term-second caption test id");
-assert.match(todayInd, /type-caption text-fg/, "term caption uses type-caption text-fg");
+assert.match(skyAhead, /data-testid="today-change-line-terms"/, "term-second caption test id");
+assert.match(skyAhead, /type-caption text-fg/, "term caption uses type-caption text-fg");
 
 // First-filled precedence lives in changeLineLead, not inferred from sky story / vs_yesterday
 const leadFn = sliceAround(todayCopy, "export function changeLineLead", 0, 1600);
@@ -113,7 +113,7 @@ assert.doesNotMatch(
 );
 
 // Lower headline does not repeat the hero lead
-const signalBlock = sliceAround(todayInd, 'id="today-new-signal"', 0, 1600);
+const signalBlock = sliceAround(skyAhead, 'id="today-new-signal"', 0, 1600);
 assert.match(signalBlock, /id="today-new-signal"/, "How to read jump id stays");
 assert.doesNotMatch(signalBlock, /changeLine\.text/, "sky block does not repeat the hero lead");
 assert.doesNotMatch(signalBlock, /daily\.headline/, "sky block does not display baked English headline as the lead");

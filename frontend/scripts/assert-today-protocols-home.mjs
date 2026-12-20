@@ -102,10 +102,10 @@ assert.ok(
 assert.ok(!header.includes("{t(\"nav.home\")}</"), "no visible Home label beside the wordmark");
 
 // --- 3. Today handoff: text link under the indication, not a growth primary in the hero ---
-assert.ok(todayInd.includes('data-testid="open-protocols-secondary"'), "Protocols handoff keeps a test id");
-assert.ok(todayInd.includes('t("today.tickStack")'), "handoff label is Tick the stack on Protocols");
-assert.ok(todayInd.includes('href="/biohack"'), "handoff goes to /biohack");
-assert.ok(todayInd.includes("protocolsUnlocked"), "handoff is gated on Protocols entitlement");
+assert.equal(todayInd.includes('data-testid="open-protocols-secondary"'), false, "Tick the stack link is removed");
+assert.equal(todayInd.includes('t("today.tickStack")'), false, "Tick the stack copy is not rendered");
+assert.ok(todayInd.includes('href="/biohack#shelf"') || todayInd.includes('href="/biohack"'), "kit pick still reaches Protocols");
+assert.ok(todayInd.includes("protocolsUnlocked"), "kit states stay gated on Protocols entitlement");
 assert.ok(
   transits.includes("protocolsUnlocked={biohackingUnlocked}"),
   "Today passes Pro/beta unlock into the indication",
@@ -115,12 +115,10 @@ const heroStart = todayInd.indexOf('data-testid="main-action"');
 const statusAt = todayInd.indexOf('data-testid="main-action-status"');
 const handoffAtHero = todayInd.indexOf('data-testid="open-protocols-secondary"');
 const emptyKitAt = todayInd.indexOf('data-testid="today-empty-kit-slot"');
-assert.ok(heroStart >= 0 && statusAt > heroStart, "Move hero includes the Energy / Space aside");
+assert.ok(heroStart >= 0 && statusAt > heroStart, "Move hero keeps the supporting line");
 assert.doesNotMatch(todayInd, /Evening Close|today-evening-close/);
-assert.ok(
-  handoffAtHero > statusAt && emptyKitAt > handoffAtHero,
-  "handoff sits after the Energy / Space aside and before the empty kit slot, outside the Move hero",
-);
+assert.ok(emptyKitAt > statusAt, "empty kit slot sits after the Move");
+assert.equal(handoffAtHero, -1, "Tick the stack handoff is gone");
 const hero = todayInd.slice(heroStart, statusAt);
 assert.ok(!hero.includes("open-protocols-secondary"), "handoff is not inside the Move hero before the aside");
 assert.ok(
@@ -128,26 +126,14 @@ assert.ok(
     !/bg-growth[\s\S]{0,200}open-protocols-secondary/.test(todayInd),
   "handoff is not a filled growth button",
 );
-assert.ok(
-  /data-testid="open-protocols-secondary"[\s\S]{0,180}type-body text-fg underline-offset-2 hover:underline/.test(
-    todayInd,
-  ),
-  "handoff is a primary-ink text link with hover underline",
-);
-assert.ok(
-  /data-testid="open-protocols-secondary"[\s\S]{0,160}min-h-10/.test(todayInd),
-  "handoff meets min-h-10",
-);
+assert.equal(todayInd.includes("open-protocols-secondary"), false, "Tick the stack handoff stays removed");
 
-const handoffAt = todayInd.indexOf('data-testid="open-protocols-secondary"');
-const skyAt = todayInd.indexOf("today-sky-block");
 const emptyAt = todayInd.indexOf("today-indication-needs-natal");
 const loadAt = todayInd.indexOf("today-indication-loading");
 const errAt = todayInd.indexOf("today-indication-error");
-assert.ok(handoffAt > 0 && skyAt > 0 && skyAt < handoffAt, "sky briefing is above the Protocols handoff");
-assert.ok(emptyAt >= 0 && handoffAt > emptyAt, "empty-state branch returns before the handoff");
-assert.ok(loadAt >= 0 && handoffAt > loadAt, "loading branch returns before the handoff");
-assert.ok(errAt >= 0 && handoffAt > errAt, "error branch returns before the handoff");
+assert.ok(emptyAt >= 0, "empty-state branch stays");
+assert.ok(loadAt >= 0, "loading branch stays");
+assert.ok(errAt >= 0, "error branch stays");
 assert.ok(
   transits.includes('data-testid="today-empty-no-you"') && transits.includes('data-testid="today-empty-open-chart"'),
   "no-You empty state keeps the save-natal growth button as the only primary",

@@ -113,9 +113,9 @@ assert.match(transits, /skyDetailsSummaryKey\(bridgedChannels\.length\)/, "colla
 assert.equal(skyDetailsSummaryKey(0), "page.today.skyDetails");
 assert.equal(skyDetailsSummaryKey(1), "page.today.skyDetailsBorrowedOne");
 assert.equal(skyDetailsSummaryKey(2), "page.today.skyDetailsBorrowedMany");
-assert.equal(valueOf(en, "page.today.skyDetails"), "Sky details");
-assert.equal(valueOf(en, "page.today.skyDetailsBorrowedOne"), "Sky details · 1 temporary bridge");
-assert.equal(valueOf(en, "page.today.skyDetailsBorrowedMany"), "Sky details · {n} temporary bridges");
+assert.equal(valueOf(en, "page.today.skyDetails"), "Sky deep dive");
+assert.equal(valueOf(en, "page.today.skyDetailsBorrowedOne"), "Sky deep dive · 1 temporary bridge");
+assert.equal(valueOf(en, "page.today.skyDetailsBorrowedMany"), "Sky deep dive · {n} temporary bridges");
 
 // --- Row stack replaces jargon title ---
 const listIdx = transits.indexOf('id="today-bridged-channels"');
@@ -167,7 +167,7 @@ assert.equal(valueOf(en, "page.today.bridgesNone"), "None right now.");
 assert.match(listBlock, /t\("page\.today\.bridgesLead"\)/);
 assert.match(listBlock, /t\("page\.today\.bridgesNone"\)/);
 const leadChunk = sliceAround(transits, 't("page.today.bridgesLead")', 80, 10);
-assert.match(leadChunk, /text-sm text-fg/, "lead stays 14px text-fg");
+assert.match(leadChunk, /text-xs text-fg-secondary/, "lead is smaller secondary text");
 
 // --- Runtime copy for hanging / transit-transit / windows ---
 function t(key, vars) {
@@ -358,11 +358,11 @@ for (const loc of ["de", "es", "fr", "nl"]) {
 
 // --- How to read Today: Sky details step (Move-first rewrite) ---
 const SKY_DETAILS_TITLES = {
-  en: "Sky details",
+  en: "Sky deep dive",
   de: "Himmelsdetails",
   es: "Detalles del cielo",
   fr: "Détails du ciel",
-  nl: "Hemeldetails",
+  nl: "Sky deep dive",
 };
 for (const loc of ["en", "de", "es", "fr", "nl"]) {
   const src = soul[loc];

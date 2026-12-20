@@ -2,13 +2,11 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { BatteryMedium, MapPin, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import {
   api,
   type BridgedChannel,
   type TodayIndicationPayload,
-  type UpcomingSkyPayload,
-  type VsYesterdayDelta,
 } from "@/lib/api";
 import { contextualHdFact, hdFactByKey } from "@/lib/hdFactOfTheDay";
 import { STARTER_SUPPLEMENTS, starterSlug } from "@/components/protocols/constants";
@@ -18,13 +16,10 @@ import {
 } from "@/lib/kitSetupDismiss";
 import { triggerHaptic } from "@/lib/haptics";
 import {
-  computeMoveShowUpWeek,
   dayKeyInZone,
   DEFAULT_PROTOCOLS_TZ,
   loadDayCompletions,
-  loadMoveCompletedDaysInWeek,
   mergeServerCompletions,
-  readShowUpDayMemory,
   saveDayCompletions,
   setCompletionNote,
   setCompletionReflection,
@@ -34,44 +29,26 @@ import {
   type DayCompletions,
   type MoveContextSnapshot,
   type MoveReflection,
-  type ShowUpStatus,
 } from "@/lib/protocolCompletions";
 import {
   buildRecallLine,
-  countWeekReflections,
-  formatReflectionCounts,
-  reflectionLabelKey,
   reflectionMicroEchoKey,
   reflectionPostEchoKey,
 } from "@/lib/moveReflection";
 import { displayCenter } from "@/lib/hdCopy";
-import { buildUpcomingRows, weekdayOf, type UpcomingChangeKind } from "@/lib/upcomingSky";
-import EarlierWeeksHistory from "@/components/EarlierWeeksHistory";
 import {
   useI18n,
-  localizeEnergyLabel,
-  localizeSpaceLabel,
   type MessageKey,
 } from "@/lib/i18n";
-import { energySpaceAsideLine } from "@/lib/energySpaceRotation";
+import { moonMoveCopy } from "@/lib/todayMoonMoveCopy";
 import {
-  alsoTodayLines,
-  changeLineLead,
-  localizeCueBody,
   localizeDisclaimer,
   localizeDrivers,
   localizeMicro,
   localizeMove,
-  localizeTomorrow,
   localizeWhy,
-  termSecondCaption,
   whyPlainLayers,
 } from "@/lib/todayCopy";
-import {
-  changeLineIsSkyChange,
-  formatVsYesterdayValue,
-  vsYesterdayHasSkyChange,
-} from "@/lib/vsYesterdayDisplay";
 import {
   bridgeChannelSlug,
   bridgeChannelTestId,
@@ -80,42 +57,7 @@ import {
   skyCompletesParts,
   skyCompletesPick,
 } from "@/lib/bridgedChannels";
-import { yourWayKeys } from "@/lib/todayYourWay";
-import { moreSkyLabel, typeCompassLabel } from "@/lib/todayMorningBriefCopy";
-
 type TFn = (key: MessageKey, vars?: Record<string, string | number>) => string;
-
-function vsPillLabel(d: VsYesterdayDelta, t: TFn): string {
-  if (d.field === "moon" && d.from === "same conditioning") {
-    return t("today.vs.sameConditioning");
-  }
-  const from = formatVsYesterdayValue(d.field, d.from);
-  const to = formatVsYesterdayValue(d.field, d.to);
-  const vars = { from, to };
-  if (d.field === "moon") return t("vs.moon", vars);
-  if (d.field === "sun") return t("vs.sun", vars);
-  if (d.field === "earth") return t("vs.earth", vars);
-  if (d.field === "hanging_pressure") return t("vs.hanging", vars);
-  if (d.field === "bridge") return t("vs.bridge", vars);
-  if (d.field === "newly_defined") return t("vs.centers", vars);
-  if (d.field === "energy") return t("vs.energy", vars);
-  if (d.field === "space") return t("vs.space", vars);
-  return `${from} → ${to}`;
-}
-
-function upcomingLeadSentence(
-  kind: UpcomingChangeKind,
-  weekday: string,
-  t: TFn,
-  gate?: number | null,
-): string {
-  if (kind === "sun_theme_turns") return t("today.upcoming.sunThemeTurns", { weekday });
-  if (kind === "bridge_on") return t("today.upcoming.bridgeOn", { weekday });
-  if (kind === "bridge_clears") return t("today.upcoming.bridgeClears", { weekday });
-  const vars: Record<string, string | number> = { weekday };
-  if (gate != null) vars.gate = gate;
-  return t("today.upcoming.moonLeaves", vars);
-}
 
 type Props = {
   indication: TodayIndicationPayload | null | undefined;
@@ -153,18 +95,13 @@ type Props = {
   bridgedChannels?: BridgedChannel[];
   /** Account 07:00 novelty day. Used to prefer a channel that completes today. */
   noveltyDay?: string | null;
-  /** Natal defined centers from the You chart already loaded on Today. */
-  definedCenters?: string[] | null;
   /** Overlay centers defined by today's sky, already on GET /transits/today. */
   newlyDefinedCenters?: string[] | null;
   /** Transit Sun and Moon gate numbers for reflection context snapshots. */
   sunGate?: number | null;
   moonGate?: number | null;
-  /** Opens Sky details and scrolls to a section (page owns the disclosure). */
+  /** Opens Sky deep dive and scrolls to a section (page owns the disclosure). */
   onOpenSkyDetails?: (targetId: string) => void;
-  /** Block 4 More sky drawer. The page opens it for How to read sky anchors. */
-  skyFoldOpen?: boolean;
-  onSkyFoldOpenChange?: (open: boolean) => void;
 };
 
 function whenLabel(slot: string | null | undefined, t: TFn): string {
@@ -173,6 +110,12 @@ function whenLabel(slot: string | null | undefined, t: TFn): string {
   if (slot === "evening") return t("today.when.evening");
   return t("today.when.morning");
 }
+
+const KIT_CARD =
+  "rounded-2xl border border-border bg-elevated p-5";
+const KIT_CTA =
+  "mt-3 inline-flex min-h-11 items-center rounded-xl border border-border bg-elevated px-4 py-2 text-sm text-fg transition hover:border-growth/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg/30";
+
 
 export default function TodayIndication({
   indication,
@@ -185,7 +128,6 @@ export default function TodayIndication({
   createdAt = null,
   natalType = null,
   natalAuthority = null,
-  natalStrategy = null,
   timeUnknown = false,
   protocolsUnlocked = false,
   inventoryStatus = "unknown",
@@ -196,13 +138,10 @@ export default function TodayIndication({
   literacyCoach,
   bridgedChannels = [],
   noveltyDay = null,
-  definedCenters = [],
   newlyDefinedCenters = [],
   sunGate = null,
   moonGate = null,
   onOpenSkyDetails,
-  skyFoldOpen,
-  onSkyFoldOpenChange,
 }: Props) {
   const { t, locale } = useI18n();
   const dayKey = dayKeyInZone(preferredTimezone || DEFAULT_PROTOCOLS_TZ);
@@ -215,29 +154,13 @@ export default function TodayIndication({
   const protocolsTz = preferredTimezone || DEFAULT_PROTOCOLS_TZ;
   const weekKeys = weekDayKeysInZone(protocolsTz);
   const weekKeysSig = weekKeys.join("|");
-  const [showUpRevision, setShowUpRevision] = useState(0);
   const [kitSetupDismissed, setKitSetupDismissed] = useState(false);
   const [kitName, setKitName] = useState("");
   const [kitAdding, setKitAdding] = useState(false);
   const [kitFeedback, setKitFeedback] = useState<string | null>(null);
   const [kitAddError, setKitAddError] = useState(false);
-  const [upcomingOpen, setUpcomingOpen] = useState(false);
-  const [moreSkyOpenLocal, setMoreSkyOpenLocal] = useState(false);
-  const moreSkyOpen = skyFoldOpen ?? moreSkyOpenLocal;
-  const setMoreSkyOpen = (open: boolean | ((current: boolean) => boolean)) => {
-    const next = typeof open === "function" ? open(moreSkyOpen) : open;
-    setMoreSkyOpenLocal(next);
-    onSkyFoldOpenChange?.(next);
-  };
-  const [upcomingStatus, setUpcomingStatus] = useState<"idle" | "loading" | "error" | "ready">("idle");
-  const [upcomingPayload, setUpcomingPayload] = useState<UpcomingSkyPayload | null>(null);
-  const upcomingReq = useRef(0);
-  const [historyOpen, setHistoryOpen] = useState(false);
-  const historyLinkRef = useRef<HTMLButtonElement>(null);
   const [noteFieldOpen, setNoteFieldOpen] = useState(false);
   const noteFieldRef = useRef<HTMLInputElement>(null);
-  const [showUpMemoryDay, setShowUpMemoryDay] = useState<string | null>(null);
-  const showUpRef = useRef<HTMLDivElement>(null);
   const whyChartTermsRef = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
@@ -249,7 +172,6 @@ export default function TodayIndication({
   }, [userId]);
 
   useEffect(() => {
-    setShowUpMemoryDay(null);
     setNoteFieldOpen(false);
     if (whyChartTermsRef.current) whyChartTermsRef.current.open = false;
   }, [dayKey, chartId, userId]);
@@ -258,28 +180,6 @@ export default function TodayIndication({
     if (!noteFieldOpen) return;
     noteFieldRef.current?.focus();
   }, [noteFieldOpen]);
-
-  useEffect(() => {
-    if (!showUpMemoryDay) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setShowUpMemoryDay(null);
-    };
-    const onPointer = (e: MouseEvent | PointerEvent) => {
-      const root = showUpRef.current;
-      if (!root) return;
-      const target = e.target as Element | null;
-      if (!target) return;
-      if (target.closest?.('[data-testid="today-show-up-memory"]')) return;
-      if (target.closest?.('[data-testid^="today-show-up-open-"]')) return;
-      setShowUpMemoryDay(null);
-    };
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("mousedown", onPointer);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("mousedown", onPointer);
-    };
-  }, [showUpMemoryDay]);
 
   const addKitItem = useCallback(
     async (name: string) => {
@@ -309,44 +209,6 @@ export default function TodayIndication({
     if (userId != null) writeKitSetupDismissed(userId);
     setKitSetupDismissed(true);
   }, [userId]);
-
-  const loadUpcoming = useCallback(async () => {
-    const req = ++upcomingReq.current;
-    setUpcomingStatus("loading");
-    try {
-      const res = await api.transitsUpcoming(chartId ?? undefined, {
-        userId: userId ?? undefined,
-      });
-      if (req !== upcomingReq.current) return;
-      setUpcomingPayload(res);
-      setUpcomingStatus("ready");
-    } catch {
-      if (req !== upcomingReq.current) return;
-      setUpcomingStatus("error");
-    }
-  }, [chartId, userId]);
-
-  const toggleUpcoming = useCallback(() => {
-    setUpcomingOpen((open) => !open);
-  }, []);
-
-  useEffect(() => {
-    if (upcomingOpen && upcomingStatus === "idle") {
-      void loadUpcoming();
-    }
-  }, [upcomingOpen, upcomingStatus, loadUpcoming]);
-
-  useEffect(() => {
-    upcomingReq.current += 1;
-    setUpcomingPayload(null);
-    setUpcomingStatus("idle");
-    setUpcomingOpen(false);
-  }, [chartId, userId]);
-
-  const upcomingRows = useMemo(() => {
-    if (!upcomingPayload?.days?.length) return [];
-    return buildUpcomingRows(upcomingPayload.days, (iso) => weekdayOf(iso, locale));
-  }, [upcomingPayload, locale]);
 
   useEffect(() => {
     if (!userId || !chartId) {
@@ -393,7 +255,6 @@ export default function TodayIndication({
           const m = mergeServerCompletions(base, safeRows);
           saveDayCompletions(userId, chartId, d, m);
         }
-        setShowUpRevision((n) => n + 1);
       } catch {
         /* local cache still valid */
       }
@@ -442,7 +303,6 @@ export default function TodayIndication({
       setCompletions(next);
       saveDayCompletions(userId, chartId, dayKey, next);
       if (kind === "move" && !next[itemId]?.done) setNoteFieldOpen(false);
-      setShowUpRevision((n) => n + 1);
       const row = next[itemId];
       void api
         .putProtocolCompletion(userId, {
@@ -479,7 +339,6 @@ export default function TodayIndication({
       setCompletions(next);
       saveDayCompletions(userId, chartId, dayKey, next);
       setReflectionSyncOffline(false);
-      setShowUpRevision((n) => n + 1);
       void api
         .putProtocolCompletion(userId, {
           chart_id: chartId,
@@ -583,14 +442,11 @@ export default function TodayIndication({
     );
   }
 
-  const energy = indication.energy_level as 1 | 2 | 3 | 4 | 5;
-  const space = indication.preferred_space;
   const daily = indication.daily_signal;
   const vs = indication.vs_yesterday || [];
-  const energyLabel = localizeEnergyLabel(t, energy, indication.energy_label);
-  const spaceLabel = localizeSpaceLabel(t, space, indication.preferred_space_label);
-  const energySpaceHighlight = indication.energy_space_slot !== "quiet";
-  const moveText = localizeMove(indication, t);
+  const moonMove = moonMoveCopy(moonGate, locale);
+  // Moon gate copy is the Move. The daily signal can switch to the Sun, so it is not the headline.
+  const moveText = moonMove?.headline || localizeMove(indication, t);
   const whyText = localizeWhy(indication, t);
   const whyLayers = whyPlainLayers(indication, t);
   const whyLead = whyLayers.lead;
@@ -600,18 +456,6 @@ export default function TodayIndication({
   const spaceMicro = localizeMicro(indication, t);
   const spaceMicroLead = spaceMicro && spaceMicro.trim() === moveText.trim() ? "" : "";
   const driverLines = localizeDrivers(indication, t);
-  const changeLine = changeLineLead(indication, t);
-  // Quiet Energy/Space must not claim "same weather" when sky (Moon/Sun/bridges/centers) moved.
-  const skyWeatherChanged =
-    vsYesterdayHasSkyChange(vs) ||
-    (changeLine != null && !changeLine.quiet && changeLineIsSkyChange(changeLine.source));
-  const showSameWeather = !energySpaceHighlight && !skyWeatherChanged;
-  const hasEnergySpaceValues = energy != null && Boolean(space);
-  const showEnergySpace =
-    hasEnergySpaceValues && (energySpaceHighlight || skyWeatherChanged);
-  const changeTerms = changeLine?.namesGateAndLine ? "" : termSecondCaption(daily, t);
-  const cueBody = localizeCueBody(daily, t);
-  const tomorrowText = localizeTomorrow(indication, t);
   const moveId = indication.move_item_id || "today-move";
   const moveDone = Boolean(completions[moveId]?.done);
   const moveNote = completions[moveId]?.note || "";
@@ -622,26 +466,10 @@ export default function TodayIndication({
     t,
     displayCenter,
   });
-  const baseTotalReflections = indication.reflection_recall?.total_reflections ?? 0;
-  const reflectionDelta =
-    initialTodayReflectedRef.current === null
-      ? 0
-      : (moveReflection ? 1 : 0) - (initialTodayReflectedRef.current ? 1 : 0);
-  const effectiveTotalReflections = Math.max(
-    moveReflection ? 1 : 0,
-    baseTotalReflections + reflectionDelta
-  );
   const showUpStartDay = showUpStartDayFromCreatedAt(createdAt, protocolsTz);
   const firstShowUpWeek = Boolean(
     showUpStartDay && weekKeys[0] && showUpStartDay >= weekKeys[0]
   );
-  const hasFilledKitTease = Boolean(indication.kit_item && !indication.kit_placeholder);
-  const hasKitStackHandoff =
-    hasFilledKitTease ||
-    (protocolsUnlocked &&
-      !hasFilledKitTease &&
-      inventoryStatus === "ready" &&
-      inventoryCount > 0);
   const noveltyYear =
     noveltyDay && /^\d{4}-/.test(noveltyDay)
       ? Number(noveltyDay.slice(0, 4))
@@ -650,41 +478,12 @@ export default function TodayIndication({
   const skyParts = skyPick
     ? skyCompletesParts(skyPick.lead, t, noveltyDay, locale, noveltyYear)
     : null;
-  const alsoLines = alsoTodayLines(indication, t, {
-    hasCompletes: skyPick != null,
-    bridgedChannels,
-    noveltyDay,
-    completesLeadGate: skyPick?.lead.transit_gates?.[0] ?? null,
-  });
-  const visibleSkyLines = [skyParts?.line, ...alsoLines].filter(
-    (line): line is string => typeof line === "string" && line.trim().length > 0
-  );
-  const asideMeaning = energySpaceAsideLine({
-    t,
-    energy,
-    space,
-    energyLabel: indication.energy_label,
-    spaceLabel: indication.preferred_space_label,
-    natalType,
-    hasNatal: indication.has_natal,
-    noveltyDay,
-    chipsShown: Boolean(energySpaceHighlight || (hasEnergySpaceValues && skyWeatherChanged)),
-    definedCenters,
-    newlyDefinedCenters,
-    bridgedChannels,
-    driverParts: indication.driver_parts,
-    moveHeadline: moveText,
-    visibleSkyLines,
-  });
-  const bottomAsideText =
-    showSameWeather && asideMeaning.kind === "same"
-      ? t("today.weatherSame")
-      : asideMeaning.text;
-  const hideBottomAside = bottomAsideText.trim() === moveText.trim();
+  // Missing Moon gate keeps the current headline and hides the supporting line.
+  const supportingText = moonMove?.support || "";
+  const hideBottomAside = !supportingText.trim();
   const savedMoveNote = (moveNote || "").trim();
   const showMoveNoteField = noteFieldOpen || Boolean(savedMoveNote);
   const skyBridgeHighlights = skyBridgeHighlightChannels(bridgedChannels, noveltyDay);
-  const yourWay = yourWayKeys(natalType, natalAuthority);
 
   return (
     <div
@@ -694,7 +493,7 @@ export default function TodayIndication({
       {/* Move content. The achieved wash ends before the sky and Show-up. */}
       <div
         id="main-action"
-        className={`order-1 scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] rounded-2xl border border-border bg-elevated p-5 transition-[background-color,background-image] duration-300 ease-out sm:p-6 ${
+        className={`scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] rounded-2xl border border-border bg-elevated p-5 transition-[background-color,background-image] duration-300 ease-out sm:p-6 ${
           moveDone ? "today-move-achieved" : ""
         }`}
         data-testid="main-action"
@@ -704,7 +503,7 @@ export default function TodayIndication({
               const canTap = Boolean(userId && chartId);
               return (
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-3">
-                  <div className="col-span-2 row-start-2">
+                  <div className="col-span-2">
                   <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-growth">
                     {t("today.move")}
                   </h3>
@@ -732,49 +531,11 @@ export default function TodayIndication({
                   </div>
                   </div>
 
-                  {moveText || cueBody || skyBridgeHighlights.length > 0 || recallCopy ? (
-                    <div
-                      className="col-span-2 row-start-3 min-h-[1.625rem]"
-                      data-testid="today-change-line"
-                      data-change-source={changeLine?.source || "reserved"}
-                    >
-                      <div className="flex flex-col">
-                      {moveText && changeLine ? (
-                        <>
-                          <p
-                            className={
-                              changeLine.quiet
-                                ? "type-meta text-fg"
-                                : "type-body text-fg"
-                            }
-                          >
-                            {changeLine.text}
-                          </p>
-                          {changeTerms ? (
-                            <p
-                              className="mt-0.5 type-caption text-fg"
-                              data-testid="today-change-line-terms"
-                            >
-                              {changeTerms}
-                            </p>
-                          ) : null}
-                        </>
-                      ) : null}
-                      {cueBody ? (
-                        <div
-                          id="today-new-signal"
-                          className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)]"
-                          data-testid="daily-signal"
-                        >
-                          <p className="text-sm text-fg" data-testid="daily-signal-body">
-                            {cueBody}
-                          </p>
-                        </div>
-                      ) : null}
-                      </div>
+                  {skyBridgeHighlights.length > 0 || recallCopy ? (
+                    <div className="col-span-2">
                       {skyBridgeHighlights.length > 0 ? (
                         <div
-                          className={`${(moveText && changeLine) || cueBody ? "mt-2 " : ""}flex flex-col items-start gap-2`}
+                          className="flex flex-col items-start gap-2"
                           data-testid="today-sky-bridge-highlights"
                         >
                           {skyBridgeHighlights.map((channel) => {
@@ -829,73 +590,22 @@ export default function TodayIndication({
                     </div>
                   ) : null}
 
-                  {(showEnergySpace || showSameWeather) ? (
+                  {hideBottomAside ? null : (
                   <aside
                     id="main-action-status"
-                    style={{ display: "contents" }}
-                    className="flex w-full flex-row flex-wrap items-center gap-2"
+                    className="col-span-2"
                     data-testid="main-action-status"
-                    aria-label={
-                      showEnergySpace
-                        ? `${t("today.energy")} · ${t("today.space")}`
-                        : asideMeaning.kind === "same"
-                          ? t("today.weatherSame")
-                          : asideMeaning.text
-                    }
+                    aria-label={supportingText}
                   >
-                    {energySpaceHighlight || (hasEnergySpaceValues && skyWeatherChanged) ? (
-                      <>
-                        <div className="col-start-1 row-start-1 flex min-w-0 flex-wrap gap-2">
-                        <span className="inline-flex items-center gap-1 rounded-full border border-border bg-growth-soft px-2.5 py-1 text-xs text-fg">
-                          <BatteryMedium className="h-3 w-3" aria-hidden />
-                          {t("today.energy")}: {energyLabel}
-                        </span>
-                        <span className="inline-flex items-center gap-1 rounded-full border border-border bg-energy-soft px-2.5 py-1 text-xs text-fg">
-                          <MapPin className="h-3 w-3" aria-hidden />
-                          {t("today.space")}: {spaceLabel}
-                        </span>
-                        </div>
-                        {hideBottomAside ? null : (
-                        <p
-                          className="col-span-2 row-start-4 w-full text-sm text-fg-secondary"
-                          data-testid="main-action-weather-meaning"
-                        >
-                          {asideMeaning.text}
-                        </p>
-                        )}
-                      </>
-                    ) : showSameWeather ? (
-                      hideBottomAside ? null : asideMeaning.kind === "same" ? (
                       <p
-                        className="col-span-2 row-start-4 w-full text-sm text-fg-secondary"
-                        data-testid="main-action-weather-same"
-                      >
-                        {t("today.weatherSame")}
-                      </p>
-                      ) : (
-                      <p
-                        className="col-span-2 row-start-4 w-full text-sm text-fg-secondary"
+                        className="w-full text-sm text-fg-secondary"
                         data-testid="main-action-weather-meaning"
                       >
-                        {asideMeaning.text}
+                        {supportingText}
                       </p>
-                      )
-                    ) : null}
                   </aside>
-                  ) : null}
-
-                  {indication.when_slot ? (
-                    <p
-                      className="col-start-2 row-start-1 text-xs font-medium uppercase tracking-wide text-fg-muted"
-                      data-testid="today-when"
-                    >
-                      {t("today.when")}:{" "}
-                      <span className="text-fg-secondary normal-case tracking-normal">
-                        {whenLabel(indication.when_slot, t)}
-                      </span>
-                    </p>
-                  ) : null}
-                  <div className="col-span-2 row-start-5 flex flex-col gap-3 border-t border-border pt-4 mt-5">
+                  )}
+                  <div className="col-span-2 flex flex-col gap-3 border-t border-border pt-4 mt-5">
                     {moveDone ? (
                       <div
                         className="w-full"
@@ -1039,7 +749,7 @@ export default function TodayIndication({
                       </div>
                     ) : null}
                     <div className="w-full">
-                      {whyLead || whyText || spaceMicroLead || driverLines.length || whyLayers.chartLines.length ? (
+                      {whyLead || whyText || spaceMicroLead || driverLines.length || whyLayers.chartLines.length || (skyPick && skyParts) ? (
                         <details className="disclosure group" data-testid="main-action-why-details" onToggle={(event) => {
                           if (event.target !== event.currentTarget) return;
                           if (!event.currentTarget.open && whyChartTermsRef.current) {
@@ -1080,6 +790,52 @@ export default function TodayIndication({
                               {whyLayers.strategyLine}
                             </p>
                           ) : null}
+          {skyPick && skyParts ? (
+            <div
+              id="today-sky-completes"
+              className="mt-3 border-t border-border pt-3"
+              data-testid="today-sky-completes"
+              data-gates={bridgeChannelSlug(skyPick.lead.gates)}
+            >
+              <p
+                id="today-in-your-chart"
+                className="mb-1 text-xs font-semibold tracking-wide text-fg-muted"
+                data-testid="today-in-your-chart"
+              >
+                {skyParts.heading}
+              </p>
+              <p className="type-caption text-fg-muted" data-testid="today-sky-completes-caption">
+                {skyParts.caption}
+              </p>
+              <p className="mt-1 text-sm text-fg" data-testid="today-sky-completes-line">
+                {skyParts.lead}
+                <strong className="font-semibold">{skyParts.emphasis}</strong>
+                {skyParts.trail}
+              </p>
+              {skyParts.windowLine ? (
+                <p className="mt-1 text-sm text-fg" data-testid="today-sky-completes-window">
+                  {skyParts.windowLine}
+                </p>
+              ) : null}
+              {skyParts.lastDay ? (
+                <p className="mt-1 type-caption text-fg-secondary" data-testid="today-sky-completes-last-day">
+                  {skyParts.lastDay}
+                </p>
+              ) : null}
+              {onOpenSkyDetails ? (
+                <button
+                  type="button"
+                  data-testid="today-sky-completes-open"
+                  onClick={() => onOpenSkyDetails("today-bridged-channels")}
+                  className="inline-flex min-h-11 items-center type-caption text-fg underline underline-offset-2 hover:underline"
+                >
+                  {skyPick.more > 0
+                    ? t("today.skyCompletes.more", { k: skyPick.more })
+                    : t("today.skyCompletes.open")}
+                </button>
+              ) : null}
+            </div>
+          ) : null}
                           {whyLayers.chartLines.length || driverLines.length ? (
                             <details
                               ref={whyChartTermsRef}
@@ -1138,7 +894,7 @@ export default function TodayIndication({
             })()}
       </div>
 
-      <div className="order-2 space-y-3">
+      <div className="space-y-3">
             {timeUnknown ? (
               <p
                 className="mt-3 type-body text-fg-secondary"
@@ -1164,834 +920,212 @@ export default function TodayIndication({
             ) : null}
       </div>
 
-      <div className="order-2">{literacyCoach}</div>
+      <div>{literacyCoach}</div>
 
-      <div className="order-4 overflow-hidden rounded-xl border border-border bg-elevated divide-y divide-border">
-      {/* Block 4. Sky drawer, fact, then the always-visible Show-up row. */}
-      {daily || indication.sky_story || skyPick || vs.length > 0 ? (
-        <div
-          className="min-w-0"
-          data-testid="today-sky-block"
-        >
-          <details
-            className="disclosure group"
-            open={moreSkyOpen}
-            onToggle={(e) => {
-              if (e.currentTarget.open !== moreSkyOpen) setMoreSkyOpen(e.currentTarget.open);
-            }}
+      {(() => {
+        const fallback = contextualHdFact({
+          vsYesterday: vs,
+          dailySignal: daily,
+          timeZone: preferredTimezone,
+          bankFirst: userId != null,
+        });
+        const fromServer = indication.hd_fact_key
+          ? hdFactByKey(indication.hd_fact_key, fallback.dayKey)
+          : null;
+        const pulse = fromServer ?? fallback;
+        return (
+          <aside
+            id="hd-fact-of-the-day"
+            className="today-hd-fact scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] rounded-2xl border border-border bg-elevated px-5 py-4"
+            data-testid="hd-fact-of-the-day"
+            data-day-key={pulse.dayKey}
+            data-sky-keyed={pulse.skyKeyed ? "true" : "false"}
+            data-literacy-field={pulse.field || undefined}
           >
-            <summary
-              className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-semibold text-fg marker:content-none [&::-webkit-details-marker]:hidden"
-              data-testid="today-more-sky"
-            >
-              <span
-                aria-hidden
-                data-disclosure-chevron
-                className="inline-block text-fg-muted transition-transform group-open:rotate-90"
-              >
-                ▸
-              </span>
-              <span>{moreSkyLabel(locale)}</span>
-              {bridgedChannels.length > 0 ? (
-                <span className="inline-flex min-h-6 items-center rounded-full bg-energy-soft px-2 text-xs font-semibold text-energy-ink">
-                  {bridgedChannels.length}
-                </span>
+            <p className="mb-1 type-chip tracking-wide text-fg-secondary">
+              {t("today.hdFactLabel")}
+            </p>
+            <p className="type-body text-fg display-serif" data-testid="hd-fact-text">
+              {t(pulse.factKey)}
+            </p>
+          </aside>
+        );
+      })()}
+
+      {indication.kit_item && !indication.kit_placeholder ? (
+        (() => {
+          const kit = indication.kit_item;
+          return (
+            <div className={KIT_CARD} data-testid="today-kit-line">
+              <p className="type-chip uppercase tracking-wide text-fg">{t("today.kitPick")}</p>
+              <p className="mt-1 type-body text-fg">
+                {kit.name}
+                {kit.dose ? <span className="ml-1.5 font-normal text-fg">· {kit.dose}</span> : null}
+              </p>
+              {kitFeedback ? (
+                <p className="mt-1 type-caption text-fg" role="status">{kitFeedback}</p>
               ) : null}
-            </summary>
-            <div className="space-y-3 px-4 pb-4">
-          {skyPick && skyParts ? (
-            <div
-              id="today-sky-completes"
-              data-testid="today-sky-completes"
-              data-gates={bridgeChannelSlug(skyPick.lead.gates)}
-            >
-              <p
-                id="today-in-your-chart"
-                className="mb-1 text-xs font-semibold tracking-wide text-fg-muted"
-                data-testid="today-in-your-chart"
-              >
-                {skyParts.heading}
-              </p>
-              <p className="type-caption text-fg-muted" data-testid="today-sky-completes-caption">
-                {skyParts.caption}
-              </p>
-              <p className="mt-1 text-sm text-fg" data-testid="today-sky-completes-line">
-                {skyParts.lead}
-                <strong className="font-semibold">{skyParts.emphasis}</strong>
-                {skyParts.trail}
-              </p>
-              {skyParts.windowLine ? (
-                <p className="mt-1 text-sm text-fg" data-testid="today-sky-completes-window">
-                  {skyParts.windowLine}
+              <Link href="/biohack#stack" className={`${KIT_CTA} min-h-11`}>
+                {t("today.kitPickCta")}
+              </Link>
+              {indication.usual_delta?.kind === "ease" ? (
+                <p className="mt-1.5 type-caption text-fg-secondary" data-testid="today-usual-ease">
+                  {t("today.usualEase", { name: indication.usual_delta.name })}
                 </p>
               ) : null}
-              {skyParts.lastDay ? (
-                <p className="mt-1 type-caption text-fg-secondary" data-testid="today-sky-completes-last-day">
-                  {skyParts.lastDay}
+              {indication.usual_delta?.kind === "time_shift" &&
+              indication.usual_delta.from_when &&
+              indication.usual_delta.to_when ? (
+                <p className="mt-1.5 type-caption text-fg-secondary" data-testid="today-usual-time-shift">
+                  {t("today.usualTimeShift", {
+                    name: indication.usual_delta.name,
+                    from: whenLabel(indication.usual_delta.from_when, t),
+                    to: whenLabel(indication.usual_delta.to_when, t),
+                  })}
                 </p>
               ) : null}
-              {onOpenSkyDetails ? (
+            </div>
+          );
+        })()
+      ) : indication.kit_usual_applies ? (
+        <div className={KIT_CARD} data-testid="today-usual-applies">
+          <p className="type-chip uppercase tracking-wide text-fg">{t("today.kitPick")}</p>
+          <p className="mt-1 type-body text-fg">{t("today.usualStillApplies")}</p>
+          {indication.usual_delta?.kind === "ease" ? (
+            <p className="mt-1 type-caption text-fg-secondary" data-testid="today-usual-ease">
+              {t("today.usualEase", { name: indication.usual_delta.name })}
+            </p>
+          ) : null}
+          {indication.usual_delta?.kind === "time_shift" &&
+          indication.usual_delta.from_when &&
+          indication.usual_delta.to_when ? (
+            <p className="mt-1 type-caption text-fg-secondary" data-testid="today-usual-time-shift">
+              {t("today.usualTimeShift", {
+                name: indication.usual_delta.name,
+                from: whenLabel(indication.usual_delta.from_when, t),
+                to: whenLabel(indication.usual_delta.to_when, t),
+              })}
+            </p>
+          ) : null}
+          <Link href="/biohack#stack" className={KIT_CTA}>
+            {t("today.kitPickCta")}
+          </Link>
+        </div>
+      ) : (
+        <div data-testid="today-empty-kit-slot">
+          {!protocolsUnlocked ? (
+            <div className={KIT_CARD}>
+              <p className="type-chip uppercase tracking-wide text-fg">{t("today.kitPick")}</p>
+              <p className="mt-1 type-body text-fg">{t("today.kitSetupEmpty")}</p>
+              <Link href="/biohack" className={`${KIT_CTA} min-h-11`} data-testid="today-kit-placeholder">
+                {t("today.kitPickCta")}
+              </Link>
+            </div>
+          ) : inventoryStatus === "unknown" ? (
+            <div className={KIT_CARD} data-testid="today-kit-setup-wait">
+              <p className="type-chip uppercase tracking-wide text-fg">{t("today.kitPick")}</p>
+              <p className="mt-1 type-body text-fg">{t("today.kitSetupWait")}</p>
+            </div>
+          ) : inventoryStatus === "error" ? (
+            <div className={KIT_CARD} data-testid="today-kit-setup-error">
+              <p className="type-chip uppercase tracking-wide text-fg">{t("today.kitPick")}</p>
+              <p className="mt-1 type-body text-fg">{t("today.kitSetupLoadError")}</p>
+              {onRetryInventory ? (
                 <button
                   type="button"
-                  data-testid="today-sky-completes-open"
-                  onClick={() => onOpenSkyDetails("today-bridged-channels")}
-                  className="inline-flex min-h-11 items-center type-caption text-fg underline underline-offset-2 hover:underline"
+                  onClick={onRetryInventory}
+                  className={KIT_CTA}
+                  data-testid="today-kit-setup-retry"
                 >
-                  {skyPick.more > 0
-                    ? t("today.skyCompletes.more", { k: skyPick.more })
-                    : t("today.skyCompletes.open")}
+                  {t("today.kitSetupRetry")}
                 </button>
               ) : null}
             </div>
-          ) : null}
-          {alsoLines.length ? (
-            <div
-              className="mt-3"
-              data-testid="sky-story"
-              aria-labelledby="today-also-today"
-            >
-              <p
-                id="today-also-today"
-                className="mb-1 text-xs font-semibold tracking-wide text-fg-muted"
-                data-testid="today-also-today"
-              >
-                {t("today.alsoToday")}
-              </p>
-              <div className="space-y-1.5">
-                {alsoLines.map((line, i) => (
-                  <p
-                    key={`${i}-${line.slice(0, 24)}`}
-                    className="text-sm text-fg"
-                    data-testid="sky-story-line"
-                  >
-                    {line}
-                  </p>
-                ))}
-              </div>
-            </div>
-          ) : null}
-
-          {tomorrowText ? (
-            <div className="mt-3">
-              <p
-                className="mb-1 text-xs font-semibold tracking-wide text-fg-muted"
-                data-testid="today-coming-up"
-              >
-                {t("today.comingUp")}
-              </p>
-              <p
-                className="type-caption text-fg"
-                data-testid="sky-story-tomorrow"
-              >
-                {tomorrowText}
-              </p>
-            </div>
-          ) : null}
-
-          <div className={tomorrowText ? "mt-1" : "mt-3"}>
-            <button
-              type="button"
-              aria-expanded={upcomingOpen}
-              onClick={toggleUpcoming}
-              className="inline-flex min-h-9 items-center gap-2 rounded-lg px-0 py-1 text-xs font-semibold tracking-wide text-fg-muted transition hover:text-fg"
-              data-testid="today-upcoming-toggle"
-            >
-              <span
-                aria-hidden
-                className={`inline-block text-fg-muted transition-transform ${upcomingOpen ? "rotate-90" : ""}`}
-              >
-                ▸
-              </span>
-              <span>{t("today.upcoming.toggle")}</span>
-            </button>
-            {upcomingOpen ? (
-              <div className="mt-2 space-y-1.5" data-testid="today-upcoming">
-                {upcomingStatus === "loading" || upcomingStatus === "idle" ? (
-                  <p className="text-xs text-fg-muted" data-testid="today-upcoming-loading">
-                    {t("today.upcoming.loading")}
-                  </p>
-                ) : upcomingStatus === "error" ? (
-                  <div data-testid="today-upcoming-error">
-                    <p className="text-xs text-fg-muted">{t("today.upcoming.error")}</p>
-                    <button
-                      type="button"
-                      onClick={() => void loadUpcoming()}
-                      className="mt-1 inline-flex min-h-9 items-center text-xs text-fg underline-offset-2 hover:underline"
-                      data-testid="today-upcoming-retry"
-                    >
-                      {t("today.upcoming.retry")}
-                    </button>
-                  </div>
-                ) : upcomingRows.length === 0 ? (
-                  <p className="text-xs text-fg-muted">{t("today.upcoming.empty")}</p>
-                ) : (
-                  upcomingRows.map((row) =>
-                    row.type === "hold" ? (
-                      <p
-                        key={`hold-${row.throughDay}`}
-                        className="text-sm leading-relaxed text-fg-secondary"
-                        data-testid="today-upcoming-row"
-                      >
-                        {t("today.upcoming.sunThemeHoldsThrough", { weekday: row.weekday })}
-                      </p>
-                    ) : (
-                      <div
-                        key={row.day}
-                        className="space-y-0.5"
-                        data-testid="today-upcoming-row"
-                      >
-                        {row.leads.map((lead, i) => {
-                          const sentence = upcomingLeadSentence(
-                            lead.kind,
-                            lead.weekday,
-                            t,
-                            lead.gate,
-                          );
-                          const leadNamesGate =
-                            lead.gate != null && sentence.includes(String(lead.gate));
-                          const showOfficialLabel = Boolean(lead.label) && !leadNamesGate;
-                          return (
-                            <div key={`${row.day}-${lead.kind}-${i}`}>
-                              <p className="text-sm leading-relaxed text-fg-secondary">
-                                {sentence}
-                              </p>
-                              {showOfficialLabel ? (
-                                <p className="text-xs text-fg-muted">{lead.label}</p>
-                              ) : null}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )
-                  )
-                )}
-              </div>
-            ) : null}
-          </div>
-
-          {vs.length > 0 ? (
-            <details className="disclosure mt-3 group" data-testid="vs-yesterday">
-              <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-2 rounded-lg px-0 py-1 text-xs font-semibold tracking-wide text-fg-muted transition hover:text-fg marker:content-none [&::-webkit-details-marker]:hidden">
-                <span
-                  aria-hidden
-                  data-disclosure-chevron
-                  className="inline-block text-fg-muted transition-transform group-open:rotate-90"
-                >
-                  ▸
-                </span>
-                <span>{t("today.vsYesterday")}</span>
-              </summary>
-              <div
-                className="mt-2 flex flex-wrap gap-2"
-                role="list"
-                aria-label={t("today.vsYesterday")}
-              >
-                {vs.map((d) => (
-                  <span
-                    key={`${d.field}-${d.from}-${d.to}`}
-                    role="listitem"
-                    className="inline-flex min-h-9 items-center rounded-full border border-border bg-sunken px-3 py-1.5 text-xs text-fg-secondary"
-                    data-testid={`vs-${d.field}`}
-                  >
-                    {vsPillLabel(d, t)}
-                  </span>
-                ))}
-              </div>
-            </details>
-          ) : null}
-            </div>
-          </details>
-        </div>
-      ) : vs.length > 0 ? (
-        <div className="mb-3">
-          <button
-            type="button"
-            aria-expanded={moreSkyOpen}
-            onClick={() => setMoreSkyOpen((open) => !open)}
-            className="inline-flex min-h-9 items-center gap-2 rounded-lg px-0 py-1 text-xs font-semibold tracking-wide text-fg-muted transition hover:text-fg"
-            data-testid="today-more-sky"
-          >
-            <span
-              aria-hidden
-              className={`inline-block text-fg-muted transition-transform ${moreSkyOpen ? "rotate-90" : ""}`}
-            >
-              ▸
-            </span>
-            <span>{moreSkyLabel(locale)}</span>
-          </button>
-          {moreSkyOpen ? (
-        <details className="disclosure mb-3 group" data-testid="vs-yesterday">
-          <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-2 rounded-lg px-0 py-1 text-xs font-semibold tracking-wide text-fg-muted transition hover:text-fg marker:content-none [&::-webkit-details-marker]:hidden">
-            <span
-              aria-hidden
-              className="inline-block text-fg-muted transition-transform group-open:rotate-90"
-            >
-              ▸
-            </span>
-            <span>{t("today.vsYesterday")}</span>
-          </summary>
-          <div
-            className="mt-2 flex flex-wrap gap-2"
-            role="list"
-            aria-label={t("today.vsYesterday")}
-          >
-            {vs.map((d) => (
-              <span
-                key={`${d.field}-${d.from}-${d.to}`}
-                role="listitem"
-                className="inline-flex min-h-9 items-center rounded-full border border-border bg-sunken px-3 py-1.5 text-xs text-fg-secondary"
-                data-testid={`vs-${d.field}`}
-              >
-                {vsPillLabel(d, t)}
-              </span>
-            ))}
-          </div>
-        </details>
-          ) : null}
-        </div>
-      ) : null}
-
-      <div className="px-4">
-        {(() => {
-          const fallback = contextualHdFact({
-            vsYesterday: vs,
-            dailySignal: daily,
-            timeZone: preferredTimezone,
-            // Logged-in with no server key: monotonic bank fact for this novelty day.
-            // Anonymous keeps bankFirst false and the sky-preferring picker.
-            bankFirst: userId != null,
-          });
-          const fromServer = indication.hd_fact_key
-            ? hdFactByKey(indication.hd_fact_key, fallback.dayKey)
-            : null;
-          const pulse = fromServer ?? fallback;
-          return (
-            <aside
-              id="hd-fact-of-the-day"
-              className="today-hd-fact scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] !mt-4 !mb-4 rounded-lg border px-3 py-3"
-              data-testid="hd-fact-of-the-day"
-              data-day-key={pulse.dayKey}
-              data-sky-keyed={pulse.skyKeyed ? "true" : "false"}
-              data-literacy-field={pulse.field || undefined}
-            >
-              <p className="mb-1 type-chip tracking-wide text-fg-secondary">
-                {t("today.hdFactLabel")}
-              </p>
-              <p className="type-body text-fg display-serif" data-testid="hd-fact-text">
-                {t(pulse.factKey)}
-              </p>
-            </aside>
-          );
-        })()}
-      </div>
-
-            {(() => {
-              void showUpRevision; // recompute when completions / week hydrate
-              if (!userId || !chartId) return null;
-              const completedMoveDays = loadMoveCompletedDaysInWeek({
-                userId,
-                chartId,
-                weekKeys,
-                todayKey: dayKey,
-                todayMap: completions,
-              });
-              const weekRhythm = countWeekReflections({
-                userId,
-                chartId,
-                weekKeys,
-                todayKey: dayKey,
-                todayMap: completions,
-              });
-              const weekRhythmSummary =
-                weekRhythm.total >= 3
-                  ? formatReflectionCounts(weekRhythm.aligned, weekRhythm.stretched, t)
-                  : null;
-              const startDay = showUpStartDayFromCreatedAt(createdAt, protocolsTz);
-              const { days: showUpDays, hadMiss } = computeMoveShowUpWeek({
-                weekKeys,
-                todayKey: dayKey,
-                completedMoveDays,
-                allowGrace: true,
-                startDay,
-              });
-              const weekdayLabel = (day: string) => {
-                const [y, m, d] = day.split("-").map(Number);
-                if (!y || !m || !d) return day;
-                const utc = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
-                try {
-                  return new Intl.DateTimeFormat(locale === "nl" ? "nl" : "en", {
-                    timeZone: "UTC",
-                    weekday: "short",
-                  }).format(utc);
-                } catch {
-                  return day.slice(5);
-                }
-              };
-              const dotClass = (status: ShowUpStatus) => {
-                if (status === "filled") {
-                  return "border-growth bg-growth";
-                }
-                if (status === "empty") {
-                  return "border-border bg-elevated";
-                }
-                if (status === "future" || status === "beforeStart") {
-                  // beforeStart paints like future: muted, unfilled, not tappable
-                  return "border-border/50 bg-transparent opacity-50";
-                }
-                // missed + grace: muted only (not warning colors)
-                return "border-border bg-fg-muted/30";
-              };
-              const isPastShowUpDay = (status: ShowUpStatus, day: string) =>
-                day < dayKey &&
-                (status === "filled" || status === "grace" || status === "missed");
-              const openDay = showUpMemoryDay;
-              const openStatus =
-                openDay != null
-                  ? showUpDays.find((d) => d.day === openDay)?.status ?? null
-                  : null;
-              const openIsPast =
-                openDay != null &&
-                openStatus != null &&
-                isPastShowUpDay(openStatus, openDay);
-              const memory =
-                openIsPast && openDay != null
-                  ? readShowUpDayMemory(loadDayCompletions(userId, chartId, openDay))
-                  : null;
-              const memoryMuted =
-                openStatus === "missed" || openStatus === "grace";
-              return (
-                <div
-                  ref={showUpRef}
-                  className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 py-3"
-                  data-testid="today-show-up"
-                  aria-label={t("today.showUpLabel")}
-                >
-                  <div className="w-full min-w-0 basis-full sm:w-auto sm:min-w-[12rem] sm:basis-0 sm:grow">
-                  <p className="mb-1 whitespace-nowrap type-caption text-fg-secondary">
-                    {t("today.showUpLabel")}
-                  </p>
-                  {hadMiss ? (
-                    <p
-                      className="mt-1 text-xs text-fg-muted"
-                      data-testid="today-show-up-kind"
-                    >
-                      {t("today.showUpStill")}
-                    </p>
-                  ) : null}
-                  {weekRhythmSummary ? (
-                    <p
-                      className="mt-1 text-xs text-fg-secondary"
-                      data-testid="today-show-up-rhythm"
-                    >
-                      {t("today.reflection.thisWeek", { summary: weekRhythmSummary })}
-                    </p>
-                  ) : null}
+          ) : inventoryCount === 0 && userId && !kitSetupDismissed && onAddToKit && firstShowUpWeek ? (
+            <div className={KIT_CARD} data-testid="today-kit-setup">
+              <p className="type-chip uppercase tracking-wide text-fg">{t("today.kitPick")}</p>
+              <p className="mt-1 type-body text-fg">{t("today.kitSetupLead")}</p>
+              <p className="mt-1.5 type-body text-fg">{t("today.kitSetupHint")}</p>
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {STARTER_SUPPLEMENTS.map((name) => (
                   <button
-                    ref={historyLinkRef}
+                    key={name}
                     type="button"
-                    data-testid="today-history-link"
-                    aria-expanded={historyOpen}
-                    aria-controls="today-earlier-weeks"
-                    className="mt-1 inline-flex min-h-11 scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] items-center gap-1.5 type-caption text-fg-secondary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg/30"
-                    onClick={() => {
-                      setHistoryOpen((v) => !v);
-                      requestAnimationFrame(() => {
-                        const el = historyLinkRef.current;
-                        if (!el) return;
-                        const headerH =
-                          document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
-                        if (el.getBoundingClientRect().top < headerH) {
-                          el.scrollIntoView({ behavior: "smooth", block: "start" });
-                        }
-                      });
-                    }}
+                    disabled={kitAdding}
+                    onClick={() => void addKitItem(name)}
+                    className="type-chip rounded-full border border-border bg-sunken px-2.5 py-1 text-fg hover:border-fg-muted disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg/30"
+                    data-testid={`today-kit-starter-${starterSlug(name)}`}
                   >
-                    <span
-                      aria-hidden
-                      className={`inline-block text-fg-muted transition-transform ${historyOpen ? "rotate-90" : ""}`}
-                    >
-                      ▸
-                    </span>
-                    {t("history.earlierWeeks")}
+                    + {name}
                   </button>
-                  </div>
-                  <ol className="grid w-full basis-full grid-cols-7 sm:flex sm:w-auto sm:shrink-0 sm:basis-auto sm:flex-nowrap sm:items-center sm:justify-end sm:gap-1.5" data-testid="today-show-up-dots">
-                    {showUpDays.map((d) => {
-                      const past = isPastShowUpDay(d.status, d.day);
-                      const expanded = past && openDay === d.day;
-                      const cellInner = (
-                        <>
-                          <span
-                            className={`inline-block h-2.5 w-2.5 rounded-full border ${dotClass(d.status)}`}
-                            aria-hidden
-                          />
-                          <span className="whitespace-nowrap type-caption text-fg-secondary">
-                            {weekdayLabel(d.day)}
-                          </span>
-                          <span className="sr-only">
-                            {d.day}: {d.status}
-                          </span>
-                        </>
-                      );
-                      return (
-                        <li
-                          key={d.day}
-                          className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 sm:min-w-11"
-                          data-testid={`today-show-up-day-${d.day}`}
-                          data-status={d.status}
-                        >
-                          {past ? (
-                            <button
-                              type="button"
-                              data-testid={`today-show-up-open-${d.day}`}
-                              className="flex min-h-11 w-full min-w-0 flex-col items-center justify-center gap-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg/30 sm:min-w-11"
-                              aria-expanded={expanded}
-                              aria-controls="today-show-up-memory"
-                              onClick={() => {
-                                setShowUpMemoryDay((cur) =>
-                                  cur === d.day ? null : d.day
-                                );
-                              }}
-                            >
-                              {cellInner}
-                            </button>
-                          ) : (
-                            cellInner
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ol>
-                  {openIsPast && openDay && memory ? (
-                    <div
-                      id="today-show-up-memory"
-                      className={`mt-2 w-full basis-full rounded-lg border border-border bg-elevated/60 px-3 py-2 ${
-                        memoryMuted ? "text-fg-muted" : "text-fg"
-                      }`}
-                      data-testid="today-show-up-memory"
-                      data-day={openDay}
-                    >
-                      <p className="type-caption text-fg-secondary">
-                        {weekdayLabel(openDay)}
-                      </p>
-                      {memory.moveLabel ? (
-                        <p
-                          className="mt-1 type-body"
-                          data-testid="today-show-up-memory-move"
-                        >
-                          {memory.moveLabel}
-                        </p>
-                      ) : null}
-                      {memory.reflection ? (
-                        <p className="mt-1.5">
-                          <span
-                            data-testid="today-show-up-memory-reflection"
-                            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${
-                              memory.reflection === "aligned"
-                                ? "border-growth bg-growth-soft text-growth-ink"
-                                : "border-energy bg-energy-soft text-energy-ink"
-                            }`}
-                          >
-                            {t(reflectionLabelKey(memory.reflection))}
-                          </span>
-                        </p>
-                      ) : null}
-                      {memory.note ? (
-                        <p
-                          className="mt-1.5 type-caption italic text-fg-secondary"
-                          data-testid="today-show-up-memory-note"
-                        >
-                          {memory.note}
-                        </p>
-                      ) : null}
-                      <button
-                        type="button"
-                        data-testid="today-show-up-memory-close"
-                        className="mt-2 inline-flex min-h-11 items-center type-caption text-fg-secondary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg/30"
-                        onClick={() => setShowUpMemoryDay(null)}
-                      >
-                        {t("literacy.chrome.close")}
-                      </button>
-                    </div>
-                  ) : null}
-                </div>
-              );
-            })()}
-
-
-            {userId && chartId ? (
-              <div className={historyOpen ? "mb-4" : "hidden"} data-testid="today-earlier-weeks-slot">
-                <EarlierWeeksHistory
-                  testId="today-history"
-                  userId={userId}
-                  chartId={chartId}
-                  timeZone={protocolsTz}
-                  scope="today"
-                  includeEveningClose={false}
-                  open={historyOpen}
-                  regionId="today-earlier-weeks"
-                  totalReflections={effectiveTotalReflections}
+                ))}
+              </div>
+              <form
+                className="mt-1.5 flex flex-wrap items-center gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!kitName.trim()) return;
+                  void addKitItem(kitName);
+                }}
+              >
+                <input
+                  type="text"
+                  value={kitName}
+                  onChange={(e) => setKitName(e.target.value)}
+                  placeholder={t("today.kitSetupInputPlaceholder")}
+                  disabled={kitAdding}
+                  autoComplete="off"
+                  data-testid="today-kit-setup-input"
+                  className="min-h-9 min-w-[12rem] flex-1 rounded-lg border border-border bg-sunken px-2.5 py-1.5 type-body text-fg placeholder:text-fg-muted disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg/30"
                 />
-              </div>
-            ) : null}
-      </div>
-
-      <div className="order-2 grid grid-cols-1 items-stretch gap-3.5 sm:grid-cols-2">
-        <div className="flex min-w-0 flex-col justify-between rounded-xl border border-border bg-elevated p-4">
-            {/* Filled kit / usual stay in the hero; empty starter is after the next action. */}
-            {indication.kit_item && !indication.kit_placeholder ? (
-              (() => {
-                const kit = indication.kit_item;
-                return (
-                  <>
-                  <Link
-                    href="/biohack#stack"
-                    className="mt-3 flex min-h-11 items-start rounded-lg border border-border bg-elevated/80 px-3 py-2 text-fg transition hover:border-growth/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg/30"
-                    data-testid="today-kit-line"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <p className="type-chip uppercase tracking-wide text-fg">
-                        {t("today.kitPick")}
-                      </p>
-                      <p className="type-body font-medium text-fg">
-                        {kit.name}
-                        {kit.dose ? (
-                          <span className="ml-1.5 font-normal text-fg">· {kit.dose}</span>
-                        ) : null}
-                      </p>
-                      <p className="mt-0.5 type-body text-fg">{t("today.kitPickCta")}</p>
-                      {kitFeedback ? (
-                        <p className="mt-1 type-caption text-fg" role="status">
-                          {kitFeedback}
-                        </p>
-                      ) : null}
-                    </div>
-                  </Link>
-                  {indication.usual_delta?.kind === "ease" ? (
-                    <p className="mt-1.5 type-caption text-fg-secondary" data-testid="today-usual-ease">
-                      {t("today.usualEase", { name: indication.usual_delta.name })}
-                    </p>
-                  ) : null}
-                  {indication.usual_delta?.kind === "time_shift" &&
-                  indication.usual_delta.from_when &&
-                  indication.usual_delta.to_when ? (
-                    <p className="mt-1.5 type-caption text-fg-secondary" data-testid="today-usual-time-shift">
-                      {t("today.usualTimeShift", {
-                        name: indication.usual_delta.name,
-                        from: whenLabel(indication.usual_delta.from_when, t),
-                        to: whenLabel(indication.usual_delta.to_when, t),
-                      })}
-                    </p>
-                  ) : null}
-                  </>
-                );
-              })()
-            ) : indication.kit_usual_applies ? (
-              <div
-                className="mt-3 rounded-lg border border-border/70 bg-elevated/60 px-3 py-2"
-                data-testid="today-usual-applies"
+                <button
+                  type="submit"
+                  disabled={kitAdding || !kitName.trim()}
+                  data-testid="today-kit-setup-add"
+                  className="inline-flex min-h-9 items-center rounded-lg border border-border bg-sunken px-3 py-1.5 type-body text-fg hover:border-fg-muted disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg/30"
+                >
+                  {kitAdding ? t("today.kitSetupAdding") : t("today.kitSetupAdd")}
+                </button>
+              </form>
+              {kitFeedback ? (
+                <p className="mt-1.5 type-caption text-fg" role="status">{kitFeedback}</p>
+              ) : null}
+              {kitAddError ? (
+                <p className="mt-1.5 type-body text-fg" role="alert">{t("today.kitSetupAddError")}</p>
+              ) : null}
+              <button
+                type="button"
+                onClick={skipKitSetup}
+                data-testid="today-kit-setup-skip"
+                className="mt-1.5 inline-flex min-h-9 items-center type-body text-fg underline-offset-2 hover:underline"
               >
-                <p className="type-chip uppercase tracking-wide text-fg">{t("usual.title")}</p>
-                <p className="mt-1 type-body text-fg">{t("today.usualStillApplies")}</p>
-                {indication.usual_delta?.kind === "ease" ? (
-                  <p className="mt-1 type-caption text-fg-secondary" data-testid="today-usual-ease">
-                    {t("today.usualEase", { name: indication.usual_delta.name })}
-                  </p>
-                ) : null}
-                {indication.usual_delta?.kind === "time_shift" &&
-                indication.usual_delta.from_when &&
-                indication.usual_delta.to_when ? (
-                  <p className="mt-1 type-caption text-fg-secondary" data-testid="today-usual-time-shift">
-                    {t("today.usualTimeShift", {
-                      name: indication.usual_delta.name,
-                      from: whenLabel(indication.usual_delta.from_when, t),
-                      to: whenLabel(indication.usual_delta.to_when, t),
-                    })}
-                  </p>
-                ) : null}
-              </div>
-            ) : null}
-        </div>
-        <div className="flex min-w-0 flex-col justify-between rounded-xl border border-border bg-elevated p-4">
-            <p className="type-chip uppercase tracking-wide text-fg">{typeCompassLabel()}</p>
-            {yourWay ? (
-              <p
-                className="mt-3 text-sm text-fg"
-                data-testid="today-type-strategy"
-                data-your-way="sentence"
-              >
-                {t(yourWay.typeKey, { authority: yourWay.authorityKey ? ` ${t(yourWay.authorityKey)}` : "" })}
+                {t("today.kitSetupSkip")}
+              </button>
+            </div>
+          ) : (
+            <div className={KIT_CARD} data-testid="today-kit-placeholder-wrap">
+              {kitFeedback ? (
+                <p className="mb-1.5 type-caption text-fg" role="status">{kitFeedback}</p>
+              ) : null}
+              <p className="type-chip uppercase tracking-wide text-fg">{t("today.kitPick")}</p>
+              <p className="mt-1 type-body text-fg">
+                {inventoryCount > 0 ? t("today.kitSetupNoMatch") : t("today.kitSetupEmpty")}
               </p>
-            ) : natalType || natalStrategy ? (
-              <p
-                className="mt-3 text-sm text-fg"
-                data-testid="today-type-strategy"
-                data-your-way="fallback"
-              >
-                {natalType ? (
-                  <span data-testid="today-natal-type">
-                    {t("today.natalType")}: {natalType}
-                  </span>
-                ) : null}
-                {natalType && natalStrategy ? (
-                  <span className="text-fg-muted"> · </span>
-                ) : null}
-                {natalStrategy ? (
-                  <span data-testid="today-natal-strategy">
-                    {t("today.natalStrategy")}: {natalStrategy}
-                  </span>
-                ) : null}
-              </p>
-            ) : null}
-        </div>
-      </div>
-
-      {protocolsUnlocked && !hasKitStackHandoff ? (
-        <p className="order-3">
-          <Link
-            href="/biohack"
-            data-testid="open-protocols-secondary"
-            className="inline-flex min-h-10 items-center type-body text-fg underline-offset-2 hover:underline"
-          >
-            {t("today.tickStack")}
-          </Link>
-        </p>
-      ) : null}
-
-      {!(indication.kit_item && !indication.kit_placeholder) && !indication.kit_usual_applies ? (
-        <div className="order-7" data-testid="today-empty-kit-slot">
-            {!protocolsUnlocked ? (
               <Link
-                href="/biohack"
-                className="mt-3 flex min-h-11 items-start gap-2 rounded-lg border border-dashed border-border/80 bg-sunken/40 px-3 py-2 text-sm text-fg transition hover:border-growth/30 hover:text-fg-secondary"
+                href={inventoryCount > 0 ? "/biohack#stack" : "/biohack#shelf"}
+                className={`${KIT_CTA} min-h-11`}
                 data-testid="today-kit-placeholder"
               >
-                <span className="font-medium text-fg">{t("today.kitPick")}:</span>
-                <span className="type-body text-fg">{t("today.kitSetupEmpty")}</span>
+                {t("today.kitPickCta")}
               </Link>
-            ) : inventoryStatus === "unknown" ? (
-              <div
-                className="mt-3 rounded-lg border border-border bg-elevated/80 px-3 py-2"
-                data-testid="today-kit-setup-wait"
-              >
-                <p className="type-chip uppercase tracking-wide text-fg">{t("today.kitPick")}</p>
-                <p className="mt-1 type-body text-fg">{t("today.kitSetupWait")}</p>
-              </div>
-            ) : inventoryStatus === "error" ? (
-              <div
-                className="mt-3 rounded-lg border border-border bg-elevated/80 px-3 py-2"
-                data-testid="today-kit-setup-error"
-              >
-                <p className="type-chip uppercase tracking-wide text-fg">{t("today.kitPick")}</p>
-                <p className="mt-1 type-body text-fg">{t("today.kitSetupLoadError")}</p>
-                {onRetryInventory ? (
-                  <button
-                    type="button"
-                    onClick={onRetryInventory}
-                    className="mt-2 inline-flex min-h-9 items-center type-body text-fg underline-offset-2 hover:underline"
-                    data-testid="today-kit-setup-retry"
-                  >
-                    {t("today.kitSetupRetry")}
-                  </button>
-                ) : null}
-              </div>
-            ) : inventoryCount === 0 && userId && !kitSetupDismissed && onAddToKit && firstShowUpWeek ? (
-              <div
-                className="mt-3 rounded-lg border border-border bg-elevated/80 px-3 py-2"
-                data-testid="today-kit-setup"
-              >
-                <p className="type-chip uppercase tracking-wide text-fg">{t("today.kitPick")}</p>
-                <p className="mt-1 type-body text-fg">{t("today.kitSetupLead")}</p>
-                <p className="mt-1.5 type-body text-fg">{t("today.kitSetupHint")}</p>
-                <div className="mt-1.5 flex flex-wrap gap-1.5">
-                  {STARTER_SUPPLEMENTS.map((name) => (
-                    <button
-                      key={name}
-                      type="button"
-                      disabled={kitAdding}
-                      onClick={() => void addKitItem(name)}
-                      className="type-chip rounded-full border border-border bg-sunken px-2.5 py-1 text-fg hover:border-fg-muted disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg/30"
-                      data-testid={`today-kit-starter-${starterSlug(name)}`}
-                    >
-                      + {name}
-                    </button>
-                  ))}
-                </div>
-                <form
-                  className="mt-1.5 flex flex-wrap items-center gap-2"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (!kitName.trim()) return;
-                    void addKitItem(kitName);
-                  }}
-                >
-                  <input
-                    type="text"
-                    value={kitName}
-                    onChange={(e) => setKitName(e.target.value)}
-                    placeholder={t("today.kitSetupInputPlaceholder")}
-                    disabled={kitAdding}
-                    autoComplete="off"
-                    data-testid="today-kit-setup-input"
-                    className="min-h-9 min-w-[12rem] flex-1 rounded-lg border border-border bg-sunken px-2.5 py-1.5 type-body text-fg placeholder:text-fg-muted disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg/30"
-                  />
-                  <button
-                    type="submit"
-                    disabled={kitAdding || !kitName.trim()}
-                    data-testid="today-kit-setup-add"
-                    className="inline-flex min-h-9 items-center rounded-lg border border-border bg-sunken px-3 py-1.5 type-body text-fg hover:border-fg-muted disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg/30"
-                  >
-                    {kitAdding ? t("today.kitSetupAdding") : t("today.kitSetupAdd")}
-                  </button>
-                </form>
-                {kitFeedback ? (
-                  <p className="mt-1.5 type-caption text-fg" role="status">
-                    {kitFeedback}
-                  </p>
-                ) : null}
-                {kitAddError ? (
-                  <p className="mt-1.5 type-body text-fg" role="alert">
-                    {t("today.kitSetupAddError")}
-                  </p>
-                ) : null}
-                <button
-                  type="button"
-                  onClick={skipKitSetup}
-                  data-testid="today-kit-setup-skip"
-                  className="mt-1.5 inline-flex min-h-9 items-center type-body text-fg underline-offset-2 hover:underline"
-                >
-                  {t("today.kitSetupSkip")}
-                </button>
-              </div>
-            ) : (
-              <div
-                className="mt-3"
-                data-testid="today-kit-placeholder-wrap"
-              >
-                {kitFeedback ? (
-                  <p className="mb-1.5 type-caption text-fg" role="status">
-                    {kitFeedback}
-                  </p>
-                ) : null}
-                <Link
-                  href={inventoryCount > 0 ? "/biohack#stack" : "/biohack#shelf"}
-                  className="flex min-h-11 items-start gap-2 rounded-lg border border-dashed border-border/80 bg-sunken/40 px-3 py-2 text-sm text-fg transition hover:border-growth/30 hover:text-fg-secondary"
-                  data-testid="today-kit-placeholder"
-                >
-                  <span className="font-medium text-fg">{t("today.kitPick")}:</span>
-                  <span className="type-body text-fg">
-                    {inventoryCount > 0 ? t("today.kitSetupNoMatch") : t("today.kitSetupEmpty")}
-                  </span>
-                </Link>
-              </div>
-            )
-        }
+            </div>
+          )}
         </div>
-      ) : null}
+      )}
 
       {/* Quiet disclaimer, centered under Block 4. */}
       <p
-        className="order-8 mt-6 border-t border-border/40 pt-4 text-center type-caption leading-relaxed text-fg-secondary"
+        className="mt-6 border-t border-border/40 pt-4 text-center type-caption leading-relaxed text-fg-secondary"
         data-testid="indication-disclaimer"
       >
         {localizeDisclaimer(indication, t)}

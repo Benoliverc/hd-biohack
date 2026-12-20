@@ -114,8 +114,8 @@ if (!/t\("page\.protocols\.h1"\)/.test(biohack)) fail("Protocols page must wire 
 // Shelf naming pass: catalogs keep protocols.yourKit, but KitStrip no longer
 // titles the inventory list with it. The Shelf fold is the only inventory title.
 if (/t\("protocols\.yourKit"\)/.test(kit)) fail("KitStrip must not retitle inventory as yourKit");
-if (!/t\("today\.vsYesterday"\)/.test(indication)) fail("TodayIndication must wire vsYesterday");
-if (!/localizeEnergyLabel/.test(indication)) fail("TodayIndication must localize energy");
+if (!/t\("today\.vsYesterday"\)/.test(read("src/components/TodaySkyAhead.tsx"))) fail("Sky deep dive must wire vsYesterday");
+if (!/moonMoveCopy\(moonGate, locale\)/.test(indication)) fail("TodayIndication must use the Moon gate Move copy");
 
 // Settings toast + feedback placement
 if (!/translate\(/.test(settings)) fail("Settings must use translate() for language toast");
