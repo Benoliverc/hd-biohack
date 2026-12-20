@@ -85,10 +85,8 @@ for (const l of locales) {
 }
 
 // 5. Earlier weeks: one control opens and closes; it stays clear of the sticky header.
-assert.match(todayInd, /setHistoryOpen\(\(v\) => !v\)/);
-assert.match(todayInd, /aria-expanded=\{historyOpen\}/);
-assert.match(todayInd, /aria-controls="today-earlier-weeks"/);
-assert.match(todayInd, /regionId="today-earlier-weeks"/);
+assert.doesNotMatch(todayInd, /setHistoryOpen/);
+assert.doesNotMatch(todayInd, /today-earlier-weeks/);
 assert.doesNotMatch(todayInd, /historyRef\.current\?\.scrollIntoView/);
 assert.doesNotMatch(todayInd, /onOpenChange=\{setHistoryOpen\}/);
 assert.match(earlier, /hidden=\{!open\}/);

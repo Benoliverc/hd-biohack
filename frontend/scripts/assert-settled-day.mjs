@@ -19,7 +19,8 @@ const moveIdx = todayInd.indexOf('data-testid="main-action"');
 const moveDoneIdx = todayInd.indexOf('data-testid="today-move-done"');
 const kitPlaceholderIdx = todayInd.indexOf('data-testid="today-kit-placeholder"');
 const kitLineIdx = todayInd.indexOf('data-testid="today-kit-line"');
-const skyIdx = todayInd.indexOf('data-testid="today-sky-block"');
+const skyIdx = read("src/components/TodaySkyAhead.tsx").indexOf('data-testid="today-sky-block"');
+const transits = read("src/app/transits/page.tsx");
 
 assert.ok(moveIdx > 0, "main-action present");
 assert.doesNotMatch(todayInd, /data-testid="today-evening-close"/);
@@ -27,8 +28,9 @@ assert.ok(skyIdx > 0, "today-sky-block present");
 assert.ok(kitPlaceholderIdx > 0, "kit placeholder present");
 assert.ok(kitLineIdx > 0, "kit line present");
 
-// Placement: sky under the Move. Empty starter stays after the filled kit line.
-assert.ok(skyIdx > moveIdx && skyIdx > moveDoneIdx, "sky sits under the Move");
+// Placement: sky deep dive stays after TodayIndication. Empty starter stays after the filled kit line.
+assert.ok(transits.indexOf("<TodaySkyAhead") > transits.indexOf("<TodayIndication"), "sky sits under the Move");
+assert.ok(moveDoneIdx > moveIdx, "move tick stays on the Move");
 assert.ok(kitPlaceholderIdx > kitLineIdx, "empty kit placeholder stays after the filled kit line");
 
 // Achieved wash on main-action driven by moveDone
@@ -52,21 +54,13 @@ assert.doesNotMatch(todayInd, /isEveningCloseVisible/);
 
 // No gamification in new chrome (hero wash)
 assert.doesNotMatch(todayInd, /confetti|animate-confetti/i);
-const heroSlice = todayInd.slice(moveIdx, skyIdx + 80);
+const heroSlice = todayInd.slice(moveIdx, moveIdx + 2500);
 assert.doesNotMatch(
   heroSlice,
   /\bpoints\b|\bbadge\b|broke your streak|freeze-out|progressbar/i
 );
 
-// Quieter Show-up still inside hero (before kit)
-const showIdx = todayInd.indexOf('data-testid="today-show-up"');
-assert.ok(showIdx > moveIdx && showIdx < kitPlaceholderIdx, "show-up inside hero before kit");
-assert.match(todayInd, /data-testid="today-show-up-dots"/);
-// No shouting uppercase section label on Show-up
-const showBlock = todayInd.slice(showIdx, showIdx + 350);
-assert.doesNotMatch(
-  showBlock,
-  /uppercase tracking-wide text-fg-muted">\s*\{t\("today\.showUpLabel"\)\}/
-);
+assert.equal(todayInd.includes('data-testid="today-show-up"'), false, "Show-up leaves Today");
+assert.ok(kitPlaceholderIdx > moveIdx, "kit stays after the Move");
 
 console.log("assert-settled-day PASS");

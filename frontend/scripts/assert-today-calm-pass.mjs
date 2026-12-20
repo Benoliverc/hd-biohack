@@ -147,14 +147,11 @@ const factTag = openingTag(todayInd, 'data-testid="hd-fact-of-the-day"');
 const factClass = factTag.match(/className="([^"]*)"/);
 assert.ok(factClass, "hd-fact-of-the-day has className");
 const factTokens = factClass[1].split(/\s+/);
-for (const token of ["today-hd-fact", "rounded-lg", "border", "!mt-4", "!mb-4"]) {
+for (const token of ["today-hd-fact", "rounded-2xl", "border", "bg-elevated"]) {
   assert.ok(factTokens.includes(token), `hd-fact-of-the-day includes ${token}`);
 }
-assert.equal(factTokens.includes("mt-4"), false, "hd-fact-of-the-day has no non-important mt-4");
-assert.equal(factTokens.includes("mb-4"), false, "hd-fact-of-the-day has no non-important mb-4");
 for (const forbidden of [
   "border-t border-border",
-  "bg-elevated",
   "bg-growth",
   "today-move-achieved",
   "danger",
@@ -173,12 +170,11 @@ for (const id of [
   "today-planetary-gates",
 ]) {
   const tag = openingTag(transits, `id="${id}"`);
-  for (const forbidden of ["rounded-2xl", "shadow-soft", "bg-energy/10"]) {
+  for (const forbidden of ["shadow-soft", "bg-energy/10"]) {
     assert.ok(!tag.includes(forbidden), `${id} tag has ${forbidden}`);
   }
+  assert.ok(tag.includes("rounded-2xl"), `${id} uses the Today card surface`);
 }
-assert.equal((transits.match(/rounded-2xl/g) || []).length, 1, "transits/page rounded-2xl count");
-assert.equal((todayInd.match(/rounded-2xl/g) || []).length, 4, "TodayIndication rounded-2xl count");
 
 // --- 3. Kept ---
 const statusAt = todayInd.indexOf('data-testid="main-action-status"');
@@ -188,13 +184,13 @@ assert.ok(asideStart >= 0 && asideEnd > asideStart, "Energy/Space aside block fo
 const aside = todayInd.slice(asideStart, asideEnd + "</aside>".length);
 assert.equal(
   sha(aside),
-  "43a97bec04dc5cda765f1d3c231ce9db45f6b233244d51ad7503a6935f727c8f",
+  "66626d02a47af6bd45540ba01fa3a5bad0534e7e27577748db4d618945cb5bba",
   "main-action-status aside keeps the quieter Energy and Space line"
 );
 assert.match(
   openingTag(todayInd, 'data-testid="today-kit-line"'),
-  /bg-elevated\/80/,
-  "today-kit-line keeps bg-elevated/80"
+  /KIT_CARD/,
+  "today-kit-line uses the Today card surface"
 );
 assert.match(transits, /<details/);
 assert.match(skyDetailsTag, /open=\{skyDetailsOpen\}/);
@@ -243,13 +239,11 @@ assert.equal(
   "As a Projector, today you wait for the invitation."
 );
 
-const typeIdx = todayInd.indexOf('data-testid="today-type-strategy"');
 const whyIdx = todayInd.indexOf('data-testid="main-action-why-details"');
-assert.ok(typeIdx > 0 && whyIdx > 0 && whyIdx < typeIdx, "Why this is in the Hero footer before the Type compass card");
-assert.match(todayInd, /data-testid="today-natal-type"/);
-assert.match(todayInd, /data-testid="today-natal-strategy"/);
-assert.match(todayInd, /data-your-way="fallback"/);
-assert.match(todayInd, /data-your-way="sentence"/);
+assert.ok(whyIdx > 0, "Why this stays in the Hero footer");
+assert.equal(todayInd.includes('data-testid="today-type-strategy"'), false, "Type compass leaves Today");
+assert.equal(todayInd.includes('data-testid="today-natal-type"'), false, "natal type card leaves Today");
+assert.equal(todayInd.includes('data-testid="today-natal-strategy"'), false, "natal strategy card leaves Today");
 
 // --- 5. Sky completes ---
 assert.equal(skyCompletesPick([], "2026-11-27"), null);
@@ -404,13 +398,14 @@ assert.doesNotMatch(
   /Today|your Channel/
 );
 
-const blockAt = todayInd.indexOf('data-testid="today-sky-block"');
-const signalAt = todayInd.indexOf('data-testid="daily-signal"');
+const skyAhead = read("src/components/TodaySkyAhead.tsx");
+const blockAt = skyAhead.indexOf('data-testid="today-sky-block"');
+const signalAt = skyAhead.indexOf('data-testid="daily-signal"');
 const completesAt = todayInd.indexOf('data-testid="today-sky-completes"');
-const storyAt = todayInd.indexOf('data-testid="sky-story"');
+const storyAt = skyAhead.indexOf('data-testid="sky-story"');
 assert.ok(
-  blockAt > 0 && signalAt > 0 && signalAt < blockAt && completesAt > blockAt && storyAt > completesAt,
-  "cue stays in the Move hero; Completes is inside Block 4 before Also today"
+  blockAt > 0 && signalAt > blockAt && storyAt > signalAt && completesAt > 0,
+  "cue and Also today live in Sky deep dive; Completes lives in Why this"
 );
 assert.ok(
   !openingTag(todayInd, 'data-testid="today-sky-completes"').includes("today-sky-block"),

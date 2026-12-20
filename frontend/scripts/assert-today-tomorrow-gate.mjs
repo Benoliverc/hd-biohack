@@ -197,10 +197,10 @@ for (const [key, en, nl] of OLD_KEYS) {
 const todayInd = read("src/components/TodayIndication.tsx");
 assert.equal(
   sha(todayInd),
-  "422b534568855e6caadc3f4c61c34cf16b2ffcbb380b50f9a01097f656a6f486",
+  "e0b06d6f1eba8a2de81c1ab2a6a8310beaf0efa534861045d201ec24eba57a82",
   "TodayIndication.tsx pin lifted: fact row is outside More sky",
 );
-assert.match(todayInd, /localizeTomorrow\(indication, t\)/);
+assert.match(read("src/components/TodaySkyAhead.tsx"), /localizeTomorrow\(indication, t\)/);
 
 for (const retired of ["fr", "de", "es"]) {
   assert.equal(resolveLocale(retired), "en", `${retired} resolves to en`);

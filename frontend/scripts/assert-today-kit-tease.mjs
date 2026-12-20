@@ -88,21 +88,18 @@ const setup = todayInd.slice(todayInd.lastIndexOf("<div", setupStart), todayInd.
 assert.doesNotMatch(setup, /bg-growth/);
 assert.doesNotMatch(setup, /text-growth/);
 
-const showIdx = todayInd.indexOf('data-testid="today-show-up"');
 const setupIdx = todayInd.indexOf('data-testid="today-kit-setup"');
 const kitLineIdx = todayInd.indexOf('data-testid="today-kit-line"');
-const whenIdx = todayInd.indexOf('data-testid="today-when"');
 const whyIdx = todayInd.indexOf('data-testid="main-action-why-details"');
 const heroStart = todayInd.indexOf('data-testid="main-action"');
 const statusIdx = todayInd.indexOf('data-testid="main-action-status"');
-const vsIdx = todayInd.indexOf('data-testid="vs-yesterday"');
 assert.doesNotMatch(todayInd, /data-testid="today-evening-close"/);
-assert.ok(heroStart > 0 && statusIdx > heroStart && whenIdx > statusIdx, "Energy, Space, and When sit in the Move card");
-assert.ok(whenIdx < showIdx, "When is on the Move hero, before Show-up");
-assert.ok(vsIdx > 0 && showIdx > vsIdx, "Show-up stays after Vs yesterday in Block 4");
-assert.ok(kitLineIdx > showIdx, "Kit Pick source sits under Earlier weeks; order-2 paints it as Block 2");
+assert.ok(heroStart > 0 && statusIdx > heroStart, "supporting line sits in the Move card");
+assert.equal(todayInd.includes('data-testid="today-when"'), false, "When leaves the Move");
+assert.equal(todayInd.includes('data-testid="today-show-up"'), false, "Show-up leaves Today");
+assert.ok(kitLineIdx > whyIdx, "Kit Pick sits after Why this");
 assert.ok(whyIdx > 0 && whyIdx < kitLineIdx, "Why this stays in the Hero footer, before Kit Pick");
-assert.ok(setupIdx > kitLineIdx && setupIdx > showIdx, "empty starter setup sits after the Kit Pick card");
+assert.ok(setupIdx > kitLineIdx, "empty starter setup sits after the Kit Pick card");
 
 // --- Protocols hosts today-kit row above the trio, not in checkItems / flash ---
 assert.match(moveCard, /data-testid="protocol-today-kit-pick"/);
@@ -225,7 +222,7 @@ function elevatedKitChunk(src, testId) {
 
 for (const testId of ["today-kit-line", "today-kit-setup", "today-kit-setup-wait", "today-kit-setup-error"]) {
   const chunk = elevatedKitChunk(todayInd, testId);
-  assert.match(chunk, /bg-elevated\/80/);
+  assert.match(chunk, /KIT_CARD|bg-elevated/);
   assert.doesNotMatch(chunk, /text-fg-secondary/);
   const mutedHits = [...chunk.matchAll(/[\w-:]*text-fg-muted/g)].map((m) => m[0]);
   assert.ok(
@@ -253,11 +250,8 @@ assert.match(biohack, /get\("shelf"\) === "1"/);
 assert.match(biohack, /setShelfOpen\(true\)/);
 
 // Recede generic tick-the-stack when the kit line already hands off to #stack
-assert.match(todayInd, /hasKitStackHandoff/);
-assert.match(todayInd, /protocolsUnlocked && !hasKitStackHandoff/);
-const handoff = todayInd.slice(todayInd.indexOf('data-testid="open-protocols-secondary"') - 120, todayInd.indexOf('data-testid="open-protocols-secondary"') + 280);
-assert.match(handoff, /href="\/biohack"/);
-assert.doesNotMatch(handoff, /#shelf|#stack/);
+assert.equal(todayInd.includes("open-protocols-secondary"), false, "Tick the stack link is removed");
+assert.equal(todayInd.includes('t("today.tickStack")'), false, "Tick the stack copy is not rendered");
 
 // --- i18n: changed keys present in all five locales; non-EN tickStack / lead translated ---
 const requiredKeys = [

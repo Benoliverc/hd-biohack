@@ -92,7 +92,7 @@ assert.deepEqual(
 );
 assert.deepEqual(
   todaySteps.map((s) => catalogValue(en, s.titleKey)),
-  ["The Move", "Energy and Space", "Sky details"],
+  ["The Move", "Energy and Space", "Sky deep dive"],
   "Today titles are the locked English titles",
 );
 assert.deepEqual(
@@ -297,12 +297,10 @@ const factIdx = todayInd.indexOf('data-testid="hd-fact-of-the-day"');
 const factTextIdx = todayInd.indexOf('data-testid="hd-fact-text"');
 assert.ok(heroStatus > 0 && slotIdx > heroStatus, "Today coach stays mounted under the Move + Energy/Space hero");
 assert.doesNotMatch(todayInd, /Evening Close|today-evening-close/);
-const newSignalIdx = todayInd.indexOf('id="today-new-signal"');
+const newSignalIdx = read("src/components/TodaySkyAhead.tsx").indexOf('id="today-new-signal"');
 const moveIdx = todayInd.indexOf('data-testid="main-action"');
-assert.ok(
-  newSignalIdx > moveIdx && newSignalIdx < slotIdx,
-  "cue sits under the Move and before the literacy coach mount",
-);
+assert.ok(moveIdx > 0 && newSignalIdx > 0, "cue moves into Sky deep dive");
+assert.equal(todayInd.includes('id="today-new-signal"'), false, "cue leaves the Move face");
 assert.ok(factIdx > slotIdx && factTextIdx > factIdx, "Today coach mount stays before the fact block");
 function detailsCloseFrom(src, markerAt) {
   const openAt = src.lastIndexOf("<details", markerAt);
@@ -321,10 +319,10 @@ function detailsCloseFrom(src, markerAt) {
   return -1;
 }
 assert.ok(
-  detailsCloseFrom(todayInd, todayInd.indexOf('data-testid="today-more-sky"')) < factIdx &&
-    factIdx < todayInd.indexOf('data-testid="today-show-up"'),
-  "fact sits outside More sky and above Show-up"
+  todayInd.indexOf('data-testid="main-action-why-details"') < factIdx,
+  "fact sits below Why this"
 );
+assert.equal(todayInd.includes('data-testid="today-more-sky"'), false, "More sky is gone");
 assert.equal(
   transits.includes('"hd-fact-of-the-day"'),
   false,

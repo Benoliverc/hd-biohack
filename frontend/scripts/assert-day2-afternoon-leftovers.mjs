@@ -145,17 +145,15 @@ const typeIdx = todayInd.indexOf('data-testid="today-type-strategy"');
 const whyIdx = todayInd.indexOf('data-testid="main-action-why-details"');
 const linkIdx = todayInd.indexOf('data-testid="today-history-link"');
 const historyIdx = todayInd.indexOf('testId="today-history"');
-assert.ok(typeIdx > 0, "type/strategy visible on default scan");
-assert.ok(whyIdx > 0 && whyIdx < typeIdx, "Why this is in the Hero footer, before the Type compass card");
-const whyEnd = todayInd.indexOf("</details>", whyIdx);
-assert.ok(whyEnd > whyIdx && (typeIdx < whyIdx || typeIdx > whyEnd), "type/strategy is not hidden inside Why this");
-assert.match(todayInd, /data-testid="today-natal-type"/);
-assert.match(todayInd, /data-testid="today-natal-strategy"/);
-assert.match(todayInd, /natalStrategy/);
-assert.ok(emptyKitIdx > typeIdx, "empty starter stays after the Type compass card");
-assert.ok(setupIdx > typeIdx, "kit setup stays after the Type compass card");
-assert.match(todayInd, /historyOpen \? "mb-4" : "hidden"/);
-assert.ok(linkIdx > 0 && historyIdx > linkIdx, "single visible trigger plus hidden review");
+assert.equal(typeIdx, -1, "Type compass leaves Today");
+assert.ok(whyIdx > 0, "Why this stays");
+assert.equal(todayInd.includes('data-testid="today-natal-type"'), false, "natal type card leaves Today");
+assert.equal(todayInd.includes('data-testid="today-natal-strategy"'), false, "natal strategy card leaves Today");
+assert.ok(emptyKitIdx > whyIdx, "empty starter stays after Why this");
+assert.ok(setupIdx > whyIdx, "kit setup stays after Why this");
+assert.equal(todayInd.includes("today-history-link"), false, "Earlier weeks leaves Today");
+assert.equal(linkIdx, -1, "Earlier weeks toggle leaves Today");
+assert.equal(historyIdx, -1, "Earlier weeks history leaves Today");
 
 // --- (f) Planetary gates human labels; do not regress #137 Vs yesterday ---
 assert.match(helper, /export function formatPlanetLabel/);
@@ -173,9 +171,9 @@ assert.equal(
 assert.equal(formatVsYesterdayValue("bridge", "10-20|28-38"), "10-20, 28-38");
 
 // --- (g) Energy · Space visible when values exist; no empty landmark ---
-assert.match(todayInd, /showEnergySpace/);
+assert.match(todayInd, /showSameWeather/);
 assert.match(todayInd, /hasEnergySpaceValues/);
-assert.match(todayInd, /\{\(showEnergySpace \|\| showSameWeather\) \? \(/);
+assert.match(todayInd, /hideBottomAside \? null/);
 assert.match(todayInd, /energySpaceHighlight \|\| \(hasEnergySpaceValues && skyWeatherChanged\)/);
 
 // Leave-alone named keys stay byte-identical

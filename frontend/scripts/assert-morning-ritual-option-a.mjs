@@ -57,7 +57,8 @@ if (/main-action[\s\S]{0,120}bg-growth-soft/.test(todayInd)) {
   fail("Main action still growth-soft wash");
 }
 if (!/main-action-why-details/.test(todayInd)) fail("Why disclosure missing");
-if (!/open-protocols-secondary/.test(todayInd)) fail("Open Protocols secondary test id missing");
+if (/open-protocols-secondary/.test(todayInd)) fail("Tick the stack on Protocols is removed from Today");
+if (!/today-kit-placeholder/.test(todayInd)) fail("kit pick still links to Protocols");
 // micro should appear inside why-details block
 const whyBlock = todayInd.slice(
   todayInd.indexOf("main-action-why-details"),

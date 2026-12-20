@@ -84,31 +84,23 @@ const asideEnd = todayInd.indexOf("</aside>", statusAt);
 assert.ok(asideStart >= 0 && asideEnd > asideStart, "aside block found");
 const aside = todayInd.slice(asideStart, asideEnd + "</aside>".length);
 
-// --- Highlight: badges + meaning line; do not drop badges in favor of a sentence ---
-assert.match(aside, /energy_space_slot !== "quiet"|energySpaceHighlight/);
+// --- Move face keeps one supporting line; Energy and Space chips leave the Move ---
 assert.match(aside, /data-testid="main-action-weather-meaning"/);
-assert.match(todayInd, /localizeEnergyLabel/);
-assert.match(todayInd, /localizeSpaceLabel/);
-assert.match(aside, /\{energyLabel\}/);
-assert.match(aside, /\{spaceLabel\}/);
-assert.match(aside, /BatteryMedium/);
-assert.match(aside, /MapPin/);
+assert.match(todayInd, /weatherMeaningLine/);
+assert.doesNotMatch(todayInd, /BatteryMedium/);
+assert.doesNotMatch(todayInd, /MapPin/);
+assert.doesNotMatch(todayInd, /data-testid="today-when"/);
 const meaningAt = aside.indexOf('data-testid="main-action-weather-meaning"');
-const batteryAt = aside.indexOf("BatteryMedium");
-const pinAt = aside.indexOf("MapPin");
-assert.ok(batteryAt > 0 && pinAt > 0 && meaningAt > batteryAt && meaningAt > pinAt, "meaning line sits under the badges");
+assert.ok(meaningAt > 0, "standing supporting line stays on the Move");
 
-// --- Quiet: no Energy/Space badges; same-weather line; aria uses quiet string ---
+// --- Quiet: same-weather line; aria uses the supporting string ---
 assert.match(aside, /data-testid="main-action-weather-same"/);
-assert.match(aside, /today\.weatherSame/);
+assert.match(todayInd, /today\.weatherSame/);
 assert.match(aside, /aria-label=\{/);
-assert.match(aside, /t\("today\.weatherSame"\)/);
 const quietStart = aside.indexOf('data-testid="main-action-weather-same"');
 assert.ok(quietStart > 0, "quiet/same-weather line present in source");
-// badges are in the highlight branch only, not alongside the same-weather line
-const sameWeatherBranchAt = aside.lastIndexOf("showSameWeather ?", quietStart);
-assert.ok(sameWeatherBranchAt > 0, "same-weather gated by showSameWeather");
-const quietBranch = aside.slice(sameWeatherBranchAt, asideEnd);
+assert.match(todayInd, /supportingIsSame/);
+const quietBranch = aside;
 assert.doesNotMatch(quietBranch, /BatteryMedium/);
 assert.doesNotMatch(quietBranch, /MapPin/);
 assert.doesNotMatch(quietBranch, /localizeEnergyLabel/);
@@ -119,8 +111,7 @@ assert.match(todayInd, /showSameWeather/);
 assert.match(todayInd, /skyWeatherChanged/);
 assert.match(todayInd, /vsYesterdayHasSkyChange/);
 assert.match(todayInd, /changeLineIsSkyChange/);
-assert.match(aside, /showSameWeather \?/);
-assert.match(aside, /skyWeatherChanged/);
+assert.match(todayInd, /supportingIsSame/);
 
 // --- Meaning line composed from i18n keys, not Move / SPACE_MICRO / main_action_micro ---
 assert.match(localize, /export function weatherMeaningLine/);
@@ -128,6 +119,7 @@ assert.match(localize, /today\.weatherStance\.(drained|low|steady|charged|hyper)
 assert.match(localize, /today\.weatherSpace\.(nature|people|alone|focus|out)/);
 assert.match(rotation, /weatherMeaningLine\(t, energy, space, natalType\)/);
 assert.match(todayInd, /energySpaceAsideLine\(/);
+assert.match(read("src/components/TodaySkyAhead.tsx"), /today-sky-contrast/);
 assert.doesNotMatch(todayInd, /SPACE_MICRO/);
 assert.doesNotMatch(todayInd, /TYPE_SURPLUS_TEXT|TYPE_RECOVER_TEXT/);
 const meaningChunk = aside.slice(meaningAt - 200, meaningAt + 180);
@@ -141,12 +133,9 @@ assert.doesNotMatch(aside, /<Link/);
 assert.doesNotMatch(aside, /\bonClick\b/);
 assert.doesNotMatch(aside, /role="button"/);
 assert.match(aside, /id="main-action-status"/);
-assert.match(aside, /rounded-full border border-border bg-growth-soft/);
-assert.match(aside, /rounded-full border border-border bg-energy-soft/);
-assert.match(aside, /text-xs text-fg/);
-
-// --- Pills wrap in a row inside the Move card ---
-assert.match(aside, /flex-row flex-wrap/);
+assert.match(aside, /text-sm text-fg-secondary/);
+assert.doesNotMatch(aside, /rounded-full border border-border bg-growth-soft/);
+assert.doesNotMatch(aside, /rounded-full border border-border bg-energy-soft/);
 
 // --- Protocols has no WeatherStrip; Energy/Space stay on Today ---
 assert.doesNotMatch(biohack, /WeatherStrip/);
@@ -215,7 +204,7 @@ for (const [name, chunk] of [
   assert.doesNotMatch(chunk, /type-caption/, `${name} line is not type-caption (12px)`);
 }
 assert.match(todayInd, /hideBottomAside/);
-assert.match(todayInd, /bottomAsideText\.trim\(\) === moveText\.trim\(\)/);
+assert.match(todayInd, /supportingText\.trim\(\) === moveText\.trim\(\)/);
 
 // --- i18n: all five locales, locked English, real translations ---
 for (const [locale, src] of Object.entries(catalogs)) {
@@ -232,15 +221,11 @@ assert.equal(valueOf(nl, "today.weatherSpace.people"), "en wees bij mensen.");
 assert.doesNotMatch(valueOf(en, "today.weatherSpace.people"), /conversation|earlier/i);
 assert.doesNotMatch(valueOf(nl, "today.weatherSpace.people"), /gesprek|eerder/i);
 
-// --- Odd quiet day may show the meaning line without badges, and must not use weatherSame ---
-const meaningHits = [...aside.matchAll(/data-testid="main-action-weather-meaning"/g)];
-assert.ok(meaningHits.length >= 2, "meaning testid on the chip path and the odd quiet path");
-const oddQuiet = aside.slice(meaningHits[1].index, meaningHits[1].index + 280);
-assert.match(oddQuiet, /asideMeaning\.text/);
-assert.doesNotMatch(oddQuiet, /today\.weatherSame/);
-assert.doesNotMatch(oddQuiet, /BatteryMedium/);
-assert.doesNotMatch(oddQuiet, /MapPin/);
-assert.match(aside, /asideMeaning\.kind === "same"/);
+// --- Supporting line stays the standing sentence; sky contrast moves to Sky deep dive ---
+assert.match(aside, /\{supportingText\}/);
+assert.doesNotMatch(aside, /asideMeaning\.text/);
+assert.match(todayInd, /supportingIsSame/);
+assert.match(read("src/components/TodaySkyAhead.tsx"), /SKY_CONTRAST_KINDS/);
 assert.match(transits, /definedCenters=\{\(\(youChartPayload\?\.defined_centers/);
 assert.match(transits, /newlyDefinedCenters=\{\(\(overlay\?\.newly_defined_centers/);
 assert.doesNotMatch(rotation, /Date\.now\(/);

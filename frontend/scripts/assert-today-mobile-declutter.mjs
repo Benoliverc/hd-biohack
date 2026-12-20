@@ -38,7 +38,7 @@ assert.doesNotMatch(
 );
 assert.match(
   todayInd,
-  /col-span-2 row-start-5 flex flex-col gap-3 border-t border-border pt-4 mt-5/,
+  /col-span-2 flex flex-col gap-3 border-t border-border pt-4 mt-5/,
   "done block and Why this stack vertically",
 );
 
@@ -46,7 +46,7 @@ const closureAt = todayInd.indexOf('data-testid="today-move-closure"');
 const whyAt = todayInd.indexOf('data-testid="main-action-why-details"');
 assert.ok(closureAt > 0 && whyAt > closureAt, "Why this sits below the done block");
 assert.match(todayInd, /className="w-full"\s+data-testid="today-move-closure"/);
-assert.match(todayInd.slice(whyAt - 220, whyAt), /className="w-full"/);
+assert.match(todayInd.slice(whyAt - 420, whyAt), /className="w-full"/);
 
 const detailsOpen = todayInd.slice(
   todayInd.lastIndexOf("<details", whyAt),
@@ -58,10 +58,11 @@ assert.match(todayInd, /data-testid="indication-drivers"/);
 assert.match(todayInd, /data-testid="today-first-filled-invite"/);
 assert.match(todayInd, /today\.whyHint/);
 
-assert.match(todayInd, /flex flex-col">/);
-assert.match(todayInd, /data-testid="today-change-line"/);
-assert.match(todayInd, /data-testid="daily-signal"/);
-assert.match(todayInd, /className="text-sm text-fg" data-testid="daily-signal-body"/);
+const skyAhead = read("src/components/TodaySkyAhead.tsx");
+assert.match(skyAhead, /data-testid="today-change-line"/);
+assert.match(skyAhead, /data-testid="daily-signal"/);
+assert.match(skyAhead, /className="text-sm text-fg" data-testid="daily-signal-body"/);
+assert.doesNotMatch(todayInd, /data-testid="today-change-line"/);
 
 assert.match(todayInd, /flex flex-nowrap gap-2/);
 assert.match(todayInd, /data-testid="today-move-reflect-aligned"/);

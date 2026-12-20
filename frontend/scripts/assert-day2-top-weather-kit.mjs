@@ -39,7 +39,7 @@ assert.match(todayInd, /showSameWeather/);
 assert.match(todayInd, /skyWeatherChanged/);
 assert.match(todayInd, /vsYesterdayHasSkyChange/);
 assert.match(todayInd, /changeLineIsSkyChange/);
-assert.match(todayInd, /showSameWeather \?/);
+assert.match(todayInd, /supportingIsSame/);
 assert.ok(
   vsYesterdayHasSkyChange([{ field: "moon", from: "63.3", to: "36.4" }]),
   "moon delta is a sky change"
@@ -64,7 +64,7 @@ assert.equal(valueOf(en, "today.weatherSame"), "Same weather as yesterday.");
 // --- (b) Vs yesterday never prints raw Solar_Plexus / piped bridges ---
 assert.match(helper, /formatVsCentersKey/);
 assert.match(helper, /formatVsBridgeKey/);
-assert.match(todayInd, /formatVsYesterdayValue/);
+assert.match(read("src/components/TodaySkyAhead.tsx"), /formatVsYesterdayValue/);
 assert.equal(formatVsCentersKey("Solar_Plexus,Spleen"), "Solar Plexus, Spleen");
 assert.equal(formatVsCentersKey("Solar_Plexus"), "Solar Plexus");
 assert.doesNotMatch(formatVsCentersKey("Solar_Plexus,Spleen"), /_/);

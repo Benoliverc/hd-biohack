@@ -260,7 +260,7 @@ const LABEL_OTHER = {
       "Calculate a chart, see the bodygraph, and save up to {max} people (you + others). Plain language: how {name}\u2019s battery and decisions work.",
     "chart.deepDive.activeChannels.other": "Always on in {name}\u2019s chart · {n} defined. Tap each to expand.",
     "chart.deepDive.hangingHelp.other":
-      "{name} holds one end of a channel. That is not a full channel in {name}\u2019s chart. The sky or another person can complete it for a while. If the sky is completing one now, Today and Sky details will say so, including how long it has been on.",
+      "{name} holds one end of a channel. That is not a full channel in {name}\u2019s chart. The sky or another person can complete it for a while. If the sky is completing one now, Today and Sky deep dive will say so, including how long it has been on.",
     "chart.deepDive.definedOpenHelp.other":
       "These are the centers that stay consistent in this chart: what they reliably power in {name}\u2019s energy, thinking, or behavior. Tap a center to read more.",
     "chart.deepDive.noDefinedCenters.other":
@@ -281,7 +281,7 @@ const LABEL_OTHER = {
       "Bereken een chart, bekijk de bodygraph, en sla tot {max} mensen op (jij + anderen). Heldere taal: hoe de batterij en beslissingen van {name} werken.",
     "chart.deepDive.activeChannels.other": "Altijd aan in de chart van {name} · {n} gedefinieerd. Tik er een open.",
     "chart.deepDive.hangingHelp.other":
-      "{name} houdt één uiteinde van een kanaal vast. Dat is geen vol kanaal in de chart van {name}. De hemel of een ander persoon kan het een tijdje compleet maken. Als de hemel er nu een compleet maakt, zeggen Today en Hemeldetails dat, inclusief hoe lang het al aanstaat.",
+      "{name} houdt één uiteinde van een kanaal vast. Dat is geen vol kanaal in de chart van {name}. De hemel of een ander persoon kan het een tijdje compleet maken. Als de hemel er nu een compleet maakt, zeggen Today en Sky deep dive dat, inclusief hoe lang het al aanstaat.",
     "chart.deepDive.definedOpenHelp.other":
       "Dit zijn de centra die in deze chart consistent aanwezig zijn: wat ze betrouwbaar voeden in de energie, het denken of het gedrag van {name}. Tik op een centrum om meer te lezen.",
     "chart.deepDive.noDefinedCenters.other":

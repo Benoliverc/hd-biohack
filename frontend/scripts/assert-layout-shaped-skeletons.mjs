@@ -213,10 +213,10 @@ assert.doesNotMatch(
 // Public delete account re-pins en/nl for the public deletion page copy only.
 // Settings polish & Appearance re-pins en/nl for Appearance/error copy and layout.tsx for ThemeProvider + theme boot script. ---
 const FROZEN = {
-  "src/lib/i18n/messages/en.ts": "540b53e456577f8e994fc99e60b80f197fec2216bfbadabba500478375048867",
-  "src/lib/i18n/messages/nl.ts": "9487d0091a09c02c3292b4238d2402c4bb1e40d26ca5a47bb82c7e8c15165563",
-  "src/lib/i18n/messages/todaySoul.en.ts": "158ff3ac9ce92541423de8f863f87393ae86c3f6b2fe9978a5a2eaa9cb42c14a",
-  "src/lib/i18n/messages/todaySoul.nl.ts": "9b508111db541ed6c6c8f3ec9101e7548e2db72502597f8e999e2db816252e5d",
+  "src/lib/i18n/messages/en.ts": "08c4ddeb7b98ead96175708f1fecf30776da6f91d34bf241bd0f4cfd0919ff1b",
+  "src/lib/i18n/messages/nl.ts": "08374a84783ac17453426c2f3cfa8454c5b8ac915c609033dcc0c11998e173a6",
+  "src/lib/i18n/messages/todaySoul.en.ts": "1102df292edf2459feae1770cd042832195fe3bf14978f4f0702b98c1af9e58e",
+  "src/lib/i18n/messages/todaySoul.nl.ts": "28e3dd419f408488b173d32231fa04b991e4271b22fa65759acae0c44ad07e28",
   "src/app/page.tsx": "450d61cdb9eed668db056262396d0e22a142ccb503bd35e455e8738a80ff1b58",
   "src/app/biohack/page.tsx": "0eeb3d5a84f5408dfefa74178234ff9ee468c0a114d74f51887c9f893b1d2ba9",
   "src/app/globals.css": "7537d04645340878094dfc781d0088009ddf87557bd884d373f6cafd2906bcd7",

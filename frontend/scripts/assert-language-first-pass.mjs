@@ -66,7 +66,7 @@ const LOCKED_EN = {
   "gate.kitAware": `Today${AP}s Move uses your shelf: it prefers what you already own`,
   "page.soul.subtitle": `How you connect with someone whose chart you${AP}ve saved. · Pro`,
   "gate.comingSoon": "Coming soon, not a live checkout. Chart and Today stay free.",
-  "page.today.skyDetails": "Sky details",
+  "page.today.skyDetails": "Sky deep dive",
   "home.cta.openChart": "Open Chart",
   "page.today.openChart": "Open Chart",
   "protocols.moveProgress": `Today${AP}s Move progress`,

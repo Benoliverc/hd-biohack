@@ -170,14 +170,8 @@ assert.match(todayInd, /data-disclosure-chevron/);
 assert.match(transits, /skyDetailsOpen \? "rotate-90"/);
 
 // (r) Earlier weeks expands under Show-up, not below the kit-pick card.
-assert.match(todayInd, /today-earlier-weeks-slot/);
-const kitIdx = todayInd.indexOf("Filled kit / usual stay in the hero");
-const histIdx = todayInd.indexOf("today-earlier-weeks-slot");
-const showUpIdx = todayInd.indexOf('data-testid="today-show-up"');
-assert.ok(histIdx > 0 && kitIdx > 0 && showUpIdx > 0);
-assert.ok(
-  showUpIdx < histIdx && histIdx < kitIdx,
-  "Earlier weeks must sit under Show-up and above the kit pick"
-);
+assert.doesNotMatch(todayInd, /today-earlier-weeks-slot/);
+assert.doesNotMatch(todayInd, /data-testid="today-show-up"/);
+assert.match(todayInd, /today-kit-line/);
 
 console.log("PASS: assert-day5-top5-fixes");
