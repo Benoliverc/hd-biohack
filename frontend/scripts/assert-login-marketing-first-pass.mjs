@@ -415,6 +415,19 @@ const EN_NL_ONLY_ENERGY_SPACE_ROTATION = [
   "today.weatherContrast.typeDefaultSpace",
   "today.weatherContrast.mildOverlay",
 ];
+// Soul pair picker. EN/NL only. de/es/fr catalogs stay frozen.
+const EN_NL_ONLY_SOUL_PAIR = [
+  "soul.pair.you",
+  "soul.pair.us",
+  "soul.pair.headline",
+  "soul.pair.meet",
+  "soul.pair.openChartNamed",
+  "soul.pair.switchA11y",
+  "soul.sheet.title",
+  "soul.sheet.lead",
+  "soul.sheet.withYou",
+  "soul.sheet.addHint",
+];
 // Your patterns in Earlier weeks. EN/NL only. de/es/fr catalogs stay frozen.
 const EN_NL_ONLY_YOUR_PATTERNS = [
   "history.patterns.title",
@@ -437,7 +450,7 @@ for (const id of ["de", "es", "fr", "nl"]) {
   for (const need of ["login.productStillCaption", "login.productStillAlt"]) {
     assert.ok(keys.has(need), `${id} has ${need}`);
   }
-  const allowed = id === "nl" ? [] : [...EN_NL_ONLY_ARIA, ...EN_NL_ONLY_DEEP_DIVE, ...EN_NL_ONLY_CHART_OTHER, ...EN_NL_ONLY_CHART_UPDATES, ...EN_NL_ONLY_VS_EARTH, ...EN_NL_ONLY_SHELF_DAYS, ...EN_NL_ONLY_ENERGY_SPACE_ROTATION, ...EN_NL_ONLY_REFLECTION_RECALL, ...EN_NL_ONLY_LOVE_GUIDANCE, ...EN_NL_ONLY_FIRST_CHART_DRAWING, ...EN_NL_ONLY_EARLIER_WEEK, ...EN_NL_ONLY_YOUR_PATTERNS];
+  const allowed = id === "nl" ? [] : [...EN_NL_ONLY_ARIA, ...EN_NL_ONLY_DEEP_DIVE, ...EN_NL_ONLY_CHART_OTHER, ...EN_NL_ONLY_CHART_UPDATES, ...EN_NL_ONLY_VS_EARTH, ...EN_NL_ONLY_SHELF_DAYS, ...EN_NL_ONLY_ENERGY_SPACE_ROTATION, ...EN_NL_ONLY_REFLECTION_RECALL, ...EN_NL_ONLY_LOVE_GUIDANCE, ...EN_NL_ONLY_FIRST_CHART_DRAWING, ...EN_NL_ONLY_EARLIER_WEEK, ...EN_NL_ONLY_YOUR_PATTERNS, ...EN_NL_ONLY_SOUL_PAIR];
   const missing = [...enKeys].filter((k) => !keys.has(k) && !allowed.includes(k));
   const extra = [...keys].filter((k) => !enKeys.has(k));
   const notOmitted = allowed.filter((k) => keys.has(k));

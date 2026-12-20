@@ -37,6 +37,7 @@
     "assert:privacy-copyright-cover": "npx tsx scripts/assert-privacy-copyright-cover.mjs",
     "assert:settings-account-controls": "npx tsx scripts/assert-settings-account-controls.mjs",
     "assert:soul-last-selected": "npx tsx scripts/assert-soul-last-selected.mjs",
+    "assert:soul-pair-picker": "npx tsx scripts/assert-soul-pair-picker.mjs",
     "assert:soul-names-partner-mode": "npx tsx scripts/assert-soul-names-partner-mode.mjs",
     "assert:soul-partner-cta-literacy": "npx tsx scripts/assert-soul-partner-cta-literacy.mjs",
     "assert:soul-one-partner-control": "npx tsx scripts/assert-soul-one-partner-control.mjs",

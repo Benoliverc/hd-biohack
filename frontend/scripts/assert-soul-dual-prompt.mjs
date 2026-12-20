@@ -1,5 +1,5 @@
 /**
- * Soul Dual prompt — source ACs (FE-only CTA/presentation).
+ * Soul Dual prompt: source ACs (FE-only CTA/presentation).
  * Run: npx tsx scripts/assert-soul-dual-prompt.mjs
  */
 import assert from "node:assert/strict";
@@ -8,7 +8,10 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const page = readFileSync(resolve(root, "src/app/soul/page.tsx"), "utf8");
+const pageFile = readFileSync(resolve(root, "src/app/soul/page.tsx"), "utf8");
+const pair = readFileSync(resolve(root, "src/components/soul/SoulPairCard.tsx"), "utf8");
+const sheet = readFileSync(resolve(root, "src/components/soul/SoulConnectSheet.tsx"), "utf8");
+const page = `${pair}\n${sheet}\n${pageFile}`;
 const en = readFileSync(resolve(root, "src/lib/i18n/messages/en.ts"), "utf8");
 
 // 1) soul-empty copy + Add a person on Chart
@@ -115,9 +118,14 @@ assert.ok(
   "partner-on reason must not say on Chart",
 );
 assert.ok(
-  reasonBlock.includes('t("page.today.openChart")'),
-  "Open Chart edit escape retained",
+  !reasonBlock.includes("soul-open-chart"),
+  "Open chart is no longer inline in the Partner reason sentence",
 );
+assert.ok(
+  page.includes('t("soul.pair.openChartNamed"'),
+  "named Open chart link stays on the pair card",
+);
+assert.ok(page.includes('data-testid="soul-open-chart"'), "Open chart testid remains");
 
 // No Valentine / soulmate language in page
 for (const bad of ["soulmate", "twin flame", "twin-flame", "destiny", "Valentine"]) {

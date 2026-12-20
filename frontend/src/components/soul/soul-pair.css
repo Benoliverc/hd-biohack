@@ -1,0 +1,554 @@
+/* Soul pair card and Connect with sheet. Light matches the approved mockup.
+   Dark uses existing theme tokens only. */
+
+.soul-pair-card {
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  border-radius: 22px;
+  padding: 22px 16px 16px;
+}
+
+.soul-pair-card.is-partner {
+  border-color: color-mix(in srgb, var(--energy) 38%, transparent);
+  background: linear-gradient(180deg, #f6efe3, #f0e8d9);
+}
+
+html.dark .soul-pair-card.is-partner,
+.dark .soul-pair-card.is-partner {
+  border-color: color-mix(in srgb, var(--energy) 38%, transparent);
+  background: var(--energy-soft);
+}
+
+.soul-pair-field {
+  position: relative;
+  height: 176px;
+  width: min(300px, 100%);
+  margin: 0 auto;
+}
+
+.soul-pair-halo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100%;
+  max-width: 300px;
+  height: 190px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 70%);
+  pointer-events: none;
+}
+
+html.dark .soul-pair-halo,
+.dark .soul-pair-halo {
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--fg) 10%, transparent), transparent 70%);
+}
+
+.soul-pair-orb {
+  position: absolute;
+  top: 50%;
+  width: min(164px, 54.666%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translateY(-50%);
+}
+
+.soul-pair-orb.you {
+  left: 0;
+  background: radial-gradient(circle at 38% 36%, rgba(236, 243, 236, 0.95), rgba(196, 214, 199, 0.78) 62%, rgba(170, 196, 176, 0.55));
+  border: 1px solid rgba(74, 107, 83, 0.28);
+}
+
+html.dark .soul-pair-orb.you,
+.dark .soul-pair-orb.you {
+  background: var(--growth-soft);
+  border: 1px solid color-mix(in srgb, var(--growth) 55%, transparent);
+}
+
+.soul-pair-orb.them {
+  right: 0;
+  left: auto;
+  padding: 0;
+  background: radial-gradient(circle at 60% 36%, rgba(253, 249, 240, 0.95), rgba(236, 227, 208, 0.8) 62%, rgba(222, 209, 184, 0.55));
+  border: 1.5px solid rgba(74, 107, 83, 0.55);
+  box-shadow: 0 0 0 4px rgba(74, 107, 83, 0.08);
+  cursor: pointer;
+}
+
+html.dark .soul-pair-orb.them,
+.dark .soul-pair-orb.them {
+  background: var(--sunken);
+  border-color: var(--growth-text);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--growth-text) 16%, transparent);
+}
+
+.soul-pair-card.is-partner .soul-pair-orb.them {
+  background: radial-gradient(circle at 60% 36%, rgba(255, 250, 240, 0.96), rgba(244, 226, 196, 0.82) 62%, rgba(226, 196, 150, 0.55));
+  border-color: rgba(197, 150, 89, 0.75);
+  box-shadow: 0 0 0 4px rgba(197, 150, 89, 0.12);
+}
+
+html.dark .soul-pair-card.is-partner .soul-pair-orb.them,
+.dark .soul-pair-card.is-partner .soul-pair-orb.them {
+  background: color-mix(in srgb, var(--energy-soft) 70%, var(--elevated));
+  border-color: var(--energy);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--energy) 18%, transparent);
+}
+
+.soul-pair-lens {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 62px;
+  height: 150px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.75), rgba(220, 229, 222, 0.35) 70%, rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+
+.soul-pair-card.is-partner .soul-pair-lens {
+  background: radial-gradient(ellipse at center, rgba(255, 250, 240, 0.85), rgba(236, 214, 178, 0.45) 70%, rgba(255, 255, 255, 0));
+}
+
+html.dark .soul-pair-lens,
+.dark .soul-pair-lens {
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--fg) 16%, transparent), transparent 72%);
+}
+
+html.dark .soul-pair-card.is-partner .soul-pair-lens,
+.dark .soul-pair-card.is-partner .soul-pair-lens {
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--energy) 22%, transparent), transparent 72%);
+}
+
+.soul-pair-inlabel {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  text-align: center;
+  pointer-events: none;
+  box-sizing: border-box;
+}
+
+.soul-pair-inlabel.l {
+  left: 8%;
+  width: 62%;
+  padding: 0 4px;
+}
+
+.soul-pair-inlabel.r {
+  left: 22%;
+  width: 62%;
+  padding: 0 10px 10px 4px;
+}
+
+.soul-pair-who {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  line-height: 1.1;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
+
+.soul-pair-inlabel.l .soul-pair-who {
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 19px;
+  color: var(--growth-ink);
+}
+
+.soul-pair-inlabel.r .soul-pair-who {
+  font-family: var(--font-display, Georgia, "Times New Roman", serif);
+  font-weight: 500;
+  font-size: 26px;
+  color: #2b312c;
+}
+
+html.dark .soul-pair-inlabel.r .soul-pair-who,
+.dark .soul-pair-inlabel.r .soul-pair-who {
+  color: var(--fg);
+}
+
+.soul-pair-ty {
+  margin-top: 4px;
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: var(--fg-secondary);
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.soul-pair-between {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  font-family: var(--font-display, Georgia, "Times New Roman", serif);
+  font-style: italic;
+  font-size: 15px;
+  color: var(--growth-ink);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+html.dark .soul-pair-between,
+.dark .soul-pair-between {
+  color: var(--growth-text);
+}
+
+.soul-pair-card.is-partner .soul-pair-between {
+  color: var(--energy-ink);
+  font-style: normal;
+  font-size: 16px;
+  opacity: 1;
+}
+
+.soul-pair-chev {
+  position: absolute;
+  right: 8%;
+  bottom: 8%;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--growth);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  pointer-events: none;
+}
+
+.soul-pair-card.is-partner .soul-pair-chev {
+  background: #8a6a3c;
+}
+
+html.dark .soul-pair-card.is-partner .soul-pair-chev,
+.dark .soul-pair-card.is-partner .soul-pair-chev {
+  background: var(--energy);
+  color: var(--energy-soft);
+}
+
+.soul-pair-headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-family: var(--font-display, Georgia, "Times New Roman", serif);
+  font-weight: 500;
+  font-size: 27px;
+  text-align: center;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  color: var(--fg);
+}
+
+.soul-pair-headline-text {
+  overflow-wrap: anywhere;
+}
+
+.soul-pair-chip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  border: 1px solid rgba(197, 150, 89, 0.5);
+  background: rgba(197, 150, 89, 0.14);
+  color: var(--energy-ink);
+  font-weight: 500;
+  vertical-align: middle;
+}
+
+html.dark .soul-pair-chip,
+.dark .soul-pair-chip {
+  border-color: color-mix(in srgb, var(--energy) 50%, transparent);
+  background: color-mix(in srgb, var(--energy) 16%, transparent);
+  color: var(--energy-ink);
+}
+
+.soul-pair-subline {
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--fg-secondary);
+  margin-top: 4px;
+  padding: 0 8px;
+  overflow-wrap: anywhere;
+}
+
+.soul-pair-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.soul-pair-pill {
+  display: inline-flex;
+  align-items: stretch;
+  width: 150px;
+  height: 36px;
+  box-sizing: border-box;
+  background: rgba(232, 228, 218, 0.85);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+
+html.dark .soul-pair-pill,
+.dark .soul-pair-pill {
+  background: var(--sunken);
+}
+
+.soul-pair-card.is-partner .soul-pair-pill {
+  background: rgba(226, 210, 184, 0.55);
+}
+
+html.dark .soul-pair-card.is-partner .soul-pair-pill,
+.dark .soul-pair-card.is-partner .soul-pair-pill {
+  background: var(--sunken);
+}
+
+.soul-pair-pill button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 12.5px;
+  color: var(--fg-secondary);
+  cursor: pointer;
+}
+
+.soul-pair-pill button::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 44px;
+  transform: translateY(-50%);
+}
+
+.soul-pair-pill button.is-on {
+  background: #fbfaf7;
+  color: var(--fg);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+html.dark .soul-pair-pill button.is-on,
+.dark .soul-pair-pill button.is-on {
+  background: var(--elevated);
+  color: var(--fg);
+}
+
+.soul-pair-card.is-partner .soul-pair-pill button.is-on {
+  background: #fffaf1;
+}
+
+html.dark .soul-pair-card.is-partner .soul-pair-pill button.is-on,
+.dark .soul-pair-card.is-partner .soul-pair-pill button.is-on {
+  background: var(--elevated);
+}
+
+.soul-pair-pill button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.soul-pair-open {
+  color: var(--growth-text);
+  font-weight: 500;
+  font-size: 14px;
+  text-align: left;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.soul-pair-foot {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.soul-connect-dim {
+  position: fixed;
+  inset: 0;
+  background: rgba(28, 32, 29, 0.34);
+  z-index: 60;
+}
+
+html.dark .soul-connect-dim,
+.dark .soul-connect-dim {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.soul-connect-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 61;
+  max-height: min(85dvh, 640px);
+  display: flex;
+  flex-direction: column;
+  background: #fbfaf7;
+  border-radius: 24px 24px 0 0;
+  padding: 10px 16px max(22px, env(safe-area-inset-bottom));
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.12);
+}
+
+html.dark .soul-connect-sheet,
+.dark .soul-connect-sheet {
+  background: var(--elevated);
+}
+
+.soul-connect-grab {
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+  margin: 2px auto 14px;
+  flex: none;
+  touch-action: none;
+}
+
+.soul-connect-sheet h2 {
+  font-family: var(--font-display, Georgia, "Times New Roman", serif);
+  font-weight: 500;
+  font-size: 22px;
+  color: var(--fg);
+}
+
+.soul-connect-lead {
+  font-size: 13px;
+  color: var(--fg-secondary);
+  margin: 3px 0 12px;
+}
+
+.soul-connect-withyou {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--growth-ink);
+  background: var(--growth-soft);
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+
+.soul-connect-list {
+  margin-top: 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+}
+
+.soul-connect-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+}
+
+.soul-connect-row.is-sel {
+  background: var(--growth-soft);
+}
+
+.soul-connect-av {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display, Georgia, "Times New Roman", serif);
+  font-size: 19px;
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  color: var(--fg);
+  flex: none;
+}
+
+.soul-connect-row.is-sel .soul-connect-av {
+  border-color: var(--growth);
+  background: color-mix(in srgb, var(--growth-soft) 55%, var(--elevated));
+}
+
+.soul-connect-nm {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+
+.soul-connect-meta {
+  font-size: 12px;
+  color: var(--fg-secondary);
+  margin-top: 1px;
+}
+
+.soul-connect-check {
+  margin-left: auto;
+  color: var(--growth-text);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.soul-connect-add {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 10px 4px;
+  margin-top: 6px;
+  border-top: 1px solid var(--border);
+  color: var(--growth-text);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.soul-connect-add .soul-connect-av {
+  border: 1.5px dashed var(--growth);
+  background: transparent;
+  color: var(--growth-text);
+  font-family: inherit;
+  font-size: 22px;
+}
+
+.soul-connect-add small {
+  display: block;
+  font-weight: 400;
+  color: var(--fg-secondary);
+  font-size: 12px;
+  margin-top: 1px;
+}

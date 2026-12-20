@@ -1,7 +1,7 @@
 /**
  * Day 5 top-5 fixes: recycled Moves, Soul trust, kit/Shelf honesty,
  * type-wrong Energy/authority copy, return-visit chrome.
- * Pins (a)–(r). Run: npx tsx scripts/assert-day5-top5-fixes.mjs
+ * Pins (a)-(r). Run: npx tsx scripts/assert-day5-top5-fixes.mjs
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -20,7 +20,11 @@ const header = read("src/components/Header.tsx");
 const authGate = read("src/components/AuthGate.tsx");
 const layout = read("src/app/layout.tsx");
 const globals = read("src/app/globals.css");
-const soulPage = read("src/app/soul/page.tsx");
+const soulPage = [
+  read("src/app/soul/page.tsx"),
+  read("src/components/soul/SoulPairCard.tsx"),
+  read("src/components/soul/SoulConnectSheet.tsx"),
+].join("\n");
 const profile = read("src/app/profile/page.tsx");
 const partnerCard = read("src/components/soul/PartnerOverviewCard.tsx");
 const soulCopy = read("src/lib/soulCopy.ts");

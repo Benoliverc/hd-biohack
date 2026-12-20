@@ -1,5 +1,5 @@
 /**
- * Soul Partner CTA and literacy pass — source ACs (FE).
+ * Soul Partner CTA and literacy pass: source ACs (FE).
  * Run: npx tsx scripts/assert-soul-partner-cta-literacy.mjs
  */
 import assert from "node:assert/strict";
@@ -8,7 +8,10 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const page = readFileSync(resolve(root, "src/app/soul/page.tsx"), "utf8");
+const pageFile = readFileSync(resolve(root, "src/app/soul/page.tsx"), "utf8");
+const pair = readFileSync(resolve(root, "src/components/soul/SoulPairCard.tsx"), "utf8");
+const sheet = readFileSync(resolve(root, "src/components/soul/SoulConnectSheet.tsx"), "utf8");
+const page = `${pair}\n${sheet}\n${pageFile}`;
 const hdCopy = readFileSync(resolve(root, "src/lib/hdCopy.ts"), "utf8");
 const coach = readFileSync(resolve(root, "src/components/LiteracyCoach.tsx"), "utf8");
 const pkg = readFileSync(resolve(root, "package.json"), "utf8");
@@ -138,25 +141,25 @@ assert.ok(
   "first-name helper remains",
 );
 
-const markRow = blockWithTestId(page, "soul-mark-partner-row", "data-testid=\"soul-playbook\"");
+const markRow = blockWithTestId(page, "soul-mark-partner-row", "data-testid=\"soul-remove-as-partner\"");
 assert.ok(
   !/className="rounded-2xl border border-border bg-elevated p-4"/.test(markRow),
   "Person row has no featured card chrome",
 );
 assert.ok(
-  markRow.includes('t("page.today.openChart")'),
-  "Open Chart stays on the Person row",
+  markRow.includes('t("soul.pair.openChartNamed"'),
+  "Open chart stays on the pair control row",
 );
 assert.ok(
   !/bg-growth\/20/.test(markRow) && !/hover:bg-growth\/30/.test(markRow),
   "Partner control is not a growth primary",
 );
 
-const roleControl = blockWithTestId(page, "person-role-control", "data-testid=\"soul-partner-reason-row\"");
+const roleControl = blockWithTestId(page, "person-role-control", "data-testid=\"soul-open-chart\"");
 assert.ok(roleControl.includes('data-testid="person-role-partner"'), "toggle includes Partner");
 const removeBtn = openingTagWithTestId(page, "soul-remove-as-partner");
 const quietChrome =
-  "inline-flex min-h-11 items-center text-sm font-medium text-fg-secondary underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex min-h-11 items-center text-sm font-medium text-fg-secondary underline underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:opacity-60";
 assert.ok(removeBtn.includes(quietChrome), "Remove chrome is the locked quiet text button");
 
 const pickersAt = page.indexOf('data-testid="soul-pickers"');
@@ -164,7 +167,7 @@ const markAt = page.indexOf('data-testid="soul-mark-partner-row"');
 const reasonRowAt = page.indexOf('data-testid="soul-partner-reason-row"');
 assert.ok(
   pickersAt > 0 && reasonRowAt > pickersAt && markAt > reasonRowAt,
-  "Person row sits in the same slot under the person picker as the Partner reason row",
+  "control row sits under the pair card, with the Partner reason above it",
 );
 assert.ok(page.includes('id="soul-pickers"'), "soul-pickers is a jump target id");
 
@@ -193,7 +196,8 @@ assert.doesNotMatch(
   "page does not use the 'because you marked' key",
 );
 assert.ok(page.includes('t("soul.chrome.removePartner")'), "Remove as Partner remains");
-assert.ok(page.includes('t("soul.chrome.partnerLoveChip")'), "Partner chip remains");
+assert.ok(page.includes('t("chart.people.partnerRole")'), "Partner chip remains");
+assert.ok(page.includes("soul-pair-chip"), "Partner chip sits beside the pair headline");
 assert.ok(
   page.includes('result.friend?.role === "partner"') &&
     page.includes("result.partner_overview"),

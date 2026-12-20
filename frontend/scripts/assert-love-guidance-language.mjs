@@ -1,5 +1,5 @@
 /**
- * Love guidance language pass — source ACs (FE).
+ * Love guidance language pass: source ACs (FE).
  * Run: npx tsx scripts/assert-love-guidance-language.mjs
  */
 import assert from "node:assert/strict";
@@ -8,7 +8,9 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const page = readFileSync(resolve(root, "src/app/soul/page.tsx"), "utf8");
+const pageFile = readFileSync(resolve(root, "src/app/soul/page.tsx"), "utf8");
+const pair = readFileSync(resolve(root, "src/components/soul/SoulPairCard.tsx"), "utf8");
+const page = `${pair}\n${pageFile}`;
 const overview = readFileSync(
   resolve(root, "src/components/soul/PartnerOverviewCard.tsx"),
   "utf8",
