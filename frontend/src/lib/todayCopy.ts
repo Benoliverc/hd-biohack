@@ -93,6 +93,163 @@ export function localizeWhy(indication: TodayIndicationPayload, t: TFn): string 
   return collapseDuplicateSentencePunctuation(joined || "");
 }
 
+const WHY_PLAIN_VARIANTS = new Set([
+  "Generator",
+  "Generator.emotional",
+  "Generator.otherAuth",
+  "ManifestingGenerator",
+  "ManifestingGenerator.emotional",
+  "ManifestingGenerator.otherAuth",
+  "Manifestor",
+  "Projector",
+  "Reflector",
+  "generic",
+]);
+
+const WHY_PLAIN_KNOWN_TYPES = new Set([
+  "Generator",
+  "Manifesting Generator",
+  "Manifestor",
+  "Projector",
+  "Reflector",
+]);
+
+const WHY_PLAIN_SKY_KEYS: Record<string, MessageKey> = {
+  "today.why.noticeSunMoon": "today.whyPlain.sky.colour",
+  "today.why.sunTheme": "today.whyPlain.sky.colour",
+  "today.why.tempEnergy": "today.whyPlain.sky.tempEnergy",
+  "today.why.bridgeActive": "today.whyPlain.sky.bridgeActive",
+  "today.why.decideWithAuthority": "today.whyPlain.sky.decideWithAuthority",
+};
+
+export type WhyPlainLayers = {
+  lead: string;
+  sky: string;
+  extras: string[];
+  strategyLine: string;
+  chartLines: string[];
+};
+
+function localizeWhyPart(part: CopyPart, t: TFn): string {
+  if (!isMessageKey(part.key)) return "";
+  const params =
+    part.key === "today.why.noticeSunMoon"
+      ? { ...part.params, sunMoon: formatSunMoon(t, part.params) }
+      : resolveBattery(t, part.params);
+  return t(part.key, params);
+}
+
+function splitWhySentences(text: string): string[] {
+  const cleaned = collapseDuplicateSentencePunctuation(text);
+  if (!cleaned) return [];
+  const sentences: string[] = [];
+  let current = "";
+  for (let i = 0; i < cleaned.length; i += 1) {
+    const ch = cleaned[i];
+    current += ch;
+    if (ch !== "." && ch !== "!" && ch !== "?") continue;
+    const prev = cleaned[i - 1] || "";
+    const next = cleaned[i + 1] || "";
+    const decimal = ch === "." && /\d/.test(prev) && /\d/.test(next);
+    if (!decimal && (next === "" || next === " ")) {
+      const sentence = current.trim();
+      if (sentence) sentences.push(sentence);
+      current = "";
+    }
+  }
+  if (current.trim()) sentences.push(current.trim());
+  return sentences;
+}
+
+function whyPlainVariant(parts: CopyPart[]): string {
+  const front = parts[0];
+  const batteryKey = front?.params?.battery_key;
+  if (typeof batteryKey === "string" && batteryKey.startsWith("today.battery.")) {
+    const variant = batteryKey.slice("today.battery.".length);
+    if (WHY_PLAIN_VARIANTS.has(variant)) return variant;
+  }
+  for (const part of parts) {
+    const match = /^today\.why\.(?:surplus|recover)\.(.+)$/.exec(part.key);
+    if (match && WHY_PLAIN_VARIANTS.has(match[1])) return match[1];
+  }
+  return "generic";
+}
+
+function whyPlainLeadKey(frontKey: string, variant: string): MessageKey | null {
+  if (frontKey === "today.why.surplusBattery") {
+    return `today.whyPlain.charged.${variant}` as MessageKey;
+  }
+  if (frontKey === "today.why.hyperBattery") {
+    return `today.whyPlain.hyper.${variant}` as MessageKey;
+  }
+  if (frontKey === "today.why.protectRecover") {
+    return `today.whyPlain.recover.${variant}` as MessageKey;
+  }
+  return null;
+}
+
+/**
+ * Plain Why this layers from backend copy keys.
+ * localizeWhy stays the chart-terms source and the empty-parts fallback.
+ */
+export function whyPlainLayers(indication: TodayIndicationPayload, t: TFn): WhyPlainLayers {
+  const parts = indication.main_action_why_parts;
+  if (!parts?.length) {
+    return {
+      lead: localizeWhy(indication, t),
+      sky: "",
+      extras: [],
+      strategyLine: "",
+      chartLines: [],
+    };
+  }
+
+  const chartLines = parts.flatMap((part) => splitWhySentences(localizeWhyPart(part, t)));
+  const front = parts[0];
+  let lead = "";
+  let strategyLine = "";
+
+  if (front?.key === "today.why.runTypeStrategy") {
+    const typeName = String(front.params?.type || "");
+    lead = WHY_PLAIN_KNOWN_TYPES.has(typeName)
+      ? t("today.whyPlain.steady.typed", { type: typeName })
+      : t("today.whyPlain.steady.untyped");
+    const strategy = front.params?.strategy;
+    if (strategy != null && String(strategy).trim() !== "") {
+      strategyLine = t("today.whyPlain.strategy", { strategy });
+    }
+  } else if (front?.key === "today.why.simpleNoNatal") {
+    lead = t("today.whyPlain.simpleNoNatal");
+  } else if (front?.key) {
+    const leadKey = whyPlainLeadKey(front.key, whyPlainVariant(parts));
+    if (leadKey && isMessageKey(leadKey)) lead = t(leadKey);
+  }
+
+  const skyBits: string[] = [];
+  const extras: string[] = [];
+  for (const part of parts) {
+    const skyKey = WHY_PLAIN_SKY_KEYS[part.key];
+    if (skyKey) {
+      const sentence = t(skyKey);
+      if (sentence && !skyBits.includes(sentence)) skyBits.push(sentence);
+      continue;
+    }
+    if (part.key === "today.why.borrowedSacral") {
+      extras.push(t("today.whyPlain.borrowedSacral"));
+    } else if (part.key === "today.why.chartWeatherOnly") {
+      extras.push(t("today.whyPlain.chartWeatherOnly"));
+    }
+  }
+
+  return {
+    lead,
+    sky: skyBits.join(" "),
+    extras,
+    strategyLine,
+    chartLines,
+  };
+}
+
 export function localizeMicro(indication: TodayIndicationPayload, t: TFn): string {
   return resolveKey(t, indication.main_action_micro_key, undefined, indication.main_action_micro);
 }

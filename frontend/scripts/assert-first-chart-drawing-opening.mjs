@@ -258,7 +258,7 @@ const frozen = {
   "src/app/profile/chart-field-notes.css": "f0b11079ff6cb566cafa6f77ed90e31fc310e45f9904208d274e78fff0d5d23c",
   // ChartDeepDive pin moved for the quarter essays.
   "src/components/ChartDeepDive.tsx": "5170e251aa0fd04679a82e36e26f8b170ba5979000bb1e20a4cd3c835195dc0a",
-  "src/components/TodayIndication.tsx": "479b583bd92614ee535cb82685edbf80fc8aa6738d1949a7411079179092e187",
+  "src/components/TodayIndication.tsx": "422b534568855e6caadc3f4c61c34cf16b2ffcbb380b50f9a01097f656a6f486",
   "src/components/share/ShareBaselineButton.tsx": "d6063a452df53449a8fcfabf80a84c51e933fbe9e610f619fa631db090ec31bb",
   "package-lock.json": "5213ab41dfe51e66aed18c2eeecbc3c9a245f259e21deae2086daa6e3cd8025b",
   "src/app/globals.css": "7537d04645340878094dfc781d0088009ddf87557bd884d373f6cafd2906bcd7",
@@ -325,8 +325,8 @@ assert.match(reduceBlock, /\.first-chart-drawing-dot \{[^}]*transform:\s*none/);
 // --- scripts: 106 total, 98 assert keys, each once ---
 const scriptKeys = Object.keys(pkg.scripts);
 const assertKeys = scriptKeys.filter((key) => key.startsWith("assert:"));
-assert.equal(scriptKeys.length, 107, "package.json scripts");
-assert.equal(assertKeys.length, 99, "assert:* keys");
+assert.equal(scriptKeys.length, 108, "package.json scripts");
+assert.equal(assertKeys.length, 100, "assert:* keys");
 assert.equal(new Set(assertKeys).size, assertKeys.length, "each assert:* key once");
 assert.equal(
   pkg.scripts["assert:first-chart-drawing-opening"],

@@ -114,7 +114,8 @@
     "assert:move-reflection": "npx tsx scripts/assert-move-reflection.mjs",
     "assert:settings-polish-and-theme": "npx tsx scripts/assert-settings-polish-and-theme.mjs",
     "assert:dark-theme-contrast": "npx tsx scripts/assert-dark-theme-contrast.mjs",
-    "assert:today-mobile-declutter": "npx tsx scripts/assert-today-mobile-declutter.mjs"
+    "assert:today-mobile-declutter": "npx tsx scripts/assert-today-mobile-declutter.mjs",
+    "assert:why-this-plain": "npx tsx scripts/assert-why-this-plain.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.7.1",
