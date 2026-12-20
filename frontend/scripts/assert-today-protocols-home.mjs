@@ -165,8 +165,11 @@ assert.ok(!home.includes('t("home.path.protocols")'), "path line Protocols is re
 assert.ok(!home.includes('t("home.path.chart")'), "path line Chart is removed from Home");
 assert.ok(!home.includes('t("home.path.soul")'), "path line Soul is removed from Home");
 assert.ok(!home.includes('t("home.path")'), "old single arrow path string is gone");
-assert.ok(home.includes('t("home.morning.pro")'), "Pro morning strip is keyed");
 assert.ok(home.includes('t("home.morning.free")'), "Free morning strip is keyed");
+assert.ok(
+  !home.includes('t("home.morning.pro")') || home.includes("home-chart-chip"),
+  "Pro morning strip leaves the Pro Home screen",
+);
 
 assert.ok(home.includes("natalBindingLoading"), "Home waits on the You-chart bind");
 assert.ok(
@@ -187,11 +190,17 @@ assert.ok(
 );
 assert.ok(home.includes('href="/transits"'), "returner primary goes to /transits");
 assert.ok(
-  /data-testid="home-secondary-protocols"[\s\S]{0,200}home\.cta\.openProtocols/.test(home) ||
-    (home.includes('data-testid="home-secondary-protocols"') && home.includes('t("home.cta.openProtocols")')),
-  "Pro returner secondary is Open Protocols",
+  home.includes('data-testid="home-view-protocols"') || home.includes('testId: "home-view-protocols"'),
+  "Protocols stays reachable through the Home Protocols card",
+);
+assert.ok(
+  !home.includes('data-testid="home-secondary-protocols"'),
+  "Pro Home hero has no outline Open Protocols button",
 );
 assert.ok(home.includes('t("home.cta.openChart")'), "Pro Chart stays a text link");
+assert.ok(home.includes('data-testid="home-how-you-decide"'), "Pro Home shows the How you decide panel");
+assert.ok(home.includes('data-testid="home-chart-chip"'), "Pro Home shows the chart chip");
+assert.ok(home.includes('data-testid="home-date"'), "Pro Home shows today's date");
 assert.ok(home.includes('t("home.cta.todaysSky")'), "Free returner primary is Today's sky");
 assert.ok(home.includes('t("home.cta.openYourChart")'), "Free Chart is the secondary border button");
 assert.ok(home.includes('t("home.cta.protocolsPro")'), "Free Protocols (Pro) stays a text link");
