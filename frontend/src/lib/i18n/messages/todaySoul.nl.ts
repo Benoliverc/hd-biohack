@@ -551,7 +551,7 @@ export const todaySoulMessages = {
   "chart.deepDive.alwaysOnHelp.other": "Dit zijn volle kanalen in het design van {name}. Ze komen en gaan niet met de hemel. Als de hemel een hangende Gate een tijdje compleet maakt, staat dat op Today en in Sky deep dive, niet in deze lijst.",
   "chart.deepDive.hangingRow": "Je houdt Gate {held} vast, en wacht op Gate {missing}. Channel {a}-{b}, {name}. Dit is geen vol kanaal in je chart.",
   "chart.deepDive.hangingRow.other": "{name} houdt Gate {held} vast, en wacht op Gate {missing}. Channel {a}-{b}, {channel}. Dit is geen vol kanaal in de chart van {name}.",
-  "today.skyBridgeHighlight.line": "{name} (Bridge {a}-{b})",
+  "today.skyBridgeHighlight.line": "Vandaag in je chart: {name}",
   "today.skyBridgeHighlight.justForToday": "[Alleen voor vandaag]",
   "today.whyChartTerms": "In charttermen",
   "today.whyPlain.charged.Projector": "Je hebt vandaag extra energie, dus ga er zorgvuldig mee om. Die komt het best tot zijn recht waar iemand om je inzicht vraagt, en komt terug als je je gezien voelt en als je rust.",

@@ -442,6 +442,7 @@ export const messages = {
   "admin.planSaved": "Plan updated to {tier}",
   "admin.planError": "Could not update plan",
   "today.move": "Move",
+  "today.moveForToday": "Your Move for today",
   "today.fromKit": "From your kit",
   "today.kitPick": "Today’s kit pick",
   "today.kitPickCta": "Open on Protocols",

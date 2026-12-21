@@ -552,7 +552,7 @@ export const todaySoulMessages = {
   "chart.deepDive.alwaysOnHelp.other": "These are full channels in {name}’s design. They do not come and go with the sky. If the sky is completing a hanging gate for a while, that is on Today and in Sky deep dive, not in this list.",
   "chart.deepDive.hangingRow": "You hold Gate {held}, waiting for Gate {missing}. Channel {a}-{b}, {name}. This is not a full channel in your chart.",
   "chart.deepDive.hangingRow.other": "{name} holds Gate {held}, waiting for Gate {missing}. Channel {a}-{b}, {channel}. This is not a full channel in {name}’s chart.",
-  "today.skyBridgeHighlight.line": "{name} (Bridge {a}-{b})",
+  "today.skyBridgeHighlight.line": "In your chart today: {name}",
   "today.skyBridgeHighlight.justForToday": "[just for today]",
   "today.whyChartTerms": "In chart terms",
   "today.whyPlain.charged.Projector": "You have extra energy today, so use it with care. It goes best where someone has asked for your guidance, and it comes back when you feel seen and when you rest.",

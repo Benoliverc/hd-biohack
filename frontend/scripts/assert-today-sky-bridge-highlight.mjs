@@ -67,12 +67,12 @@ const statusIdx = todayInd.indexOf('data-testid="main-action-status"');
 const moveIdx = todayInd.indexOf('data-testid="main-action-text"');
 assert.ok(moveIdx > 0 && highlightIdx > moveIdx, "bridge highlight stays on the Move");
 assert.equal(todayInd.includes('data-testid="today-change-line"'), false, "change line leaves the Move face");
-assert.ok(highlightIdx < statusIdx, "highlight is before the supporting line");
-assert.ok(highlightIdx < weatherIdx, "highlight is before the standing weather line");
+assert.ok(highlightIdx > statusIdx, "highlight is after the supporting line");
+assert.ok(highlightIdx > weatherIdx, "highlight is after the standing weather line");
 assert.ok(highlightIdx < whyIdx, "highlight is before Why this");
 assert.match(
   todayInd,
-  /skyBridgeHighlights\.length > 0 \|\| recallCopy/,
+  /skyBridgeHighlights\.length > 0/,
   "bridge highlight stays a link on the Move"
 );
 assert.match(todayInd, /text-sm text-fg-secondary/, "standing weather line stays smaller secondary text");
@@ -97,9 +97,9 @@ assert.doesNotMatch(highlightBlock, /today\.skyCompletes\.justForToday/, "chip d
 assert.doesNotMatch(highlightBlock, /today\.skyCompletes\.line/, "chip does not reuse the Completes line");
 assert.match(highlightBlock, /<button/, "highlight is a button");
 
-assert.equal(valueOf(enSoul, "today.skyBridgeHighlight.line"), "{name} (Bridge {a}-{b})");
+assert.equal(valueOf(enSoul, "today.skyBridgeHighlight.line"), "In your chart today: {name}");
 assert.equal(valueOf(enSoul, "today.skyBridgeHighlight.justForToday"), "[just for today]");
-assert.equal(valueOf(nlSoul, "today.skyBridgeHighlight.line"), "{name} (Bridge {a}-{b})");
+assert.equal(valueOf(nlSoul, "today.skyBridgeHighlight.line"), "Vandaag in je chart: {name}");
 assert.equal(valueOf(nlSoul, "today.skyBridgeHighlight.justForToday"), "[Alleen voor vandaag]");
 assert.equal(valueOf(enSoul, "today.skyCompletes.justForToday"), "Just for today.");
 assert.equal(valueOf(nlSoul, "today.skyCompletes.justForToday"), "Alleen voor vandaag.");
@@ -194,15 +194,15 @@ const tEn = (key, vars) => translate("en", key, vars);
 const tNl = (key, vars) => translate("nl", key, vars);
 assert.equal(
   skyBridgeHighlightLabel(justToday, day, tEn),
-  "Surrender (Bridge 26-44) [just for today]"
+  "In your chart today: Surrender [just for today]"
 );
 assert.equal(
   skyBridgeHighlightLabel(justToday, day, tNl),
-  "Surrender (Bridge 26-44) [Alleen voor vandaag]"
+  "Vandaag in je chart: Surrender [Alleen voor vandaag]"
 );
-assert.equal(skyBridgeHighlightLabel(continues, day, tEn), "Inspiration (Bridge 1-8)");
-assert.equal(skyBridgeHighlightLabel(continues, day, tNl), "Inspiration (Bridge 1-8)");
-assert.equal(skyBridgeHighlightLabel(noEnd, day, tNl), "The Prodigal (Bridge 13-33)");
+assert.equal(skyBridgeHighlightLabel(continues, day, tEn), "In your chart today: Inspiration");
+assert.equal(skyBridgeHighlightLabel(continues, day, tNl), "Vandaag in je chart: Inspiration");
+assert.equal(skyBridgeHighlightLabel(noEnd, day, tNl), "Vandaag in je chart: The Prodigal");
 assert.equal(skyCompletesParts(justToday, tEn, day, "en", 2026).windowLine, "Just for today.");
 assert.equal(
   skyCompletesParts(justToday, tNl, day, "nl", 2026).windowLine,
