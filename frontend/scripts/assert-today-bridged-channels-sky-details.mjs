@@ -149,19 +149,19 @@ assert.doesNotMatch(
 // --- Locked English lead + empty state unchanged ---
 assert.equal(
   valueOf(en, "page.today.bridgesLead"),
-  "Temporary bridges the sky is completing for a window, not the always-on channels in your chart. They can feel vivid. They are not a change of Type."
+  "For a while, the sky connects a gate you already have with the gate that completes it. While that connection is on, you may feel that theme more strongly. It ends when the sky moves on. It is not a channel that is always on in your chart, and it does not change your Type."
 );
 assert.equal(
   valueOf(nl, "page.today.bridgesLead"),
-  "Tijdelijke bruggen die de hemel voor een tijd sluit, niet de kanalen die altijd aanstaan in je chart. Het kan levendig aanvoelen. Het is geen verandering van Type."
+  "Een tijdlang verbindt de hemel een poort die je al hebt met de poort die hem compleet maakt. Zolang die verbinding aanstaat, kun je dat thema sterker voelen. Het stopt wanneer de hemel verdergaat. Het is geen kanaal dat altijd aanstaat in je chart, en het verandert je Type niet."
 );
 assert.equal(
   valueOf(en, "page.today.bridgeMeaningFallback"),
-  "A temporary bridge the sky is completing for a window."
+  "While this is on, you may feel this theme more strongly. It ends when the sky moves on."
 );
 assert.equal(
   valueOf(nl, "page.today.bridgeMeaningFallback"),
-  "Een tijdelijke brug die de hemel voor een tijd sluit."
+  "Zolang deze brug aanstaat, kun je dit thema sterker voelen. Het stopt wanneer de hemel verdergaat."
 );
 assert.equal(valueOf(en, "page.today.bridgesNone"), "None right now.");
 assert.match(listBlock, /t\("page\.today\.bridgesLead"\)/);
@@ -196,7 +196,7 @@ assert.equal(
 );
 assert.equal(
   bridgeMeaningText(hanging, t),
-  "A borrowed pull to be yourself out loud, in the moment: presence, not a new personality."
+  "While this is on, you may feel a stronger pull to be yourself out loud, in the moment. Let that show for now. It does not change who you are."
 );
 assert.equal(
   bridgeOwnershipText(hanging, t),
@@ -251,7 +251,7 @@ assert.equal(
 
 assert.equal(
   bridgeWindowCaption({ window_start: "2026-11-14", window_end: "2026-11-27" }, "2026-11-14", t),
-  "This bridge completes today."
+  "This bridge starts today."
 );
 assert.equal(
   bridgeWindowCaption({ window_start: "2026-11-01", window_end: "2026-11-14" }, "2026-11-14", t),
@@ -278,42 +278,42 @@ assert.doesNotMatch(en + meanings.en + soul.en, /day 204 of 398/i, "no day 204 o
 
 // --- Locked meaning library ---
 const LOCKED_MEANINGS = {
-  "1-8": "A borrowed stretch of creative voice: offer what only you see; it is not a new identity as an artist.",
-  "2-14": "A borrowed sense of where your energy wants to go: follow it for this window, not as a new life path.",
-  "3-60": "A borrowed pressure to change an old pattern when the timing is right: restlessness, not a new temperament.",
-  "4-63": "A borrowed need to prove a pattern: doubt that wants a trustworthy answer, not a new mental baseline.",
-  "5-15": "A borrowed feel for your natural tempo: how the day wants to move, not a new pace for life.",
-  "6-59": "A borrowed closeness chemistry: let the body say yes or no; it is not a new relationship nature.",
-  "7-31": "A borrowed pull toward leadership that works when others choose you: influence for this window, not a new role.",
-  "9-52": "A borrowed capacity to sit still under pressure and finish: focus for the window, not a new work style.",
-  "10-20": "A borrowed pull to be yourself out loud, in the moment: presence, not a new personality.",
-  "10-34": "A borrowed conviction to follow your own behavior with real power: movement for this window, not a new personality of force.",
-  "10-57": "A borrowed body-knowing of how to survive as yourself: intuition that protects your shape for now, not a new instinctive type.",
-  "11-56": "A borrowed hunger to turn ideas into stories: tell what you found; it is not a new calling as a seeker.",
-  "12-22": "A borrowed mood for emotional expression: eloquence that waits for the right feeling, not a new social nature.",
-  "13-33": "A borrowed witness energy: leave, learn, and bring the story back; it is not a new life pattern of departure.",
-  "16-48": "A borrowed meeting of talent and depth: skillful expression for this window, not a new gift profile.",
-  "17-62": "A borrowed urge to organize what you see into usable detail: naming the pattern, not a new mental identity.",
-  "18-58": "A borrowed drive to correct and improve: joy through making things better, not a new critic identity.",
-  "19-49": "A borrowed sensitivity around needs, belonging, and fair deals: feel it for this window, not as a new value system.",
-  "20-34": "A borrowed busy power in the now: energy that can speak and act while it is alive, not a new type of force.",
-  "20-57": "A borrowed intuitive knowing that wants a voice in the moment: a quiet hit, not a new way of being.",
-  "21-45": "A borrowed will to steward resources and say how they move: material voice for this window, not a new money nature.",
-  "23-43": "A borrowed insight that needs the right timing and words: genius when it lands, noise when it is forced; not a new mind.",
-  "24-61": "A borrowed pressure to know the mystery: listen; it cannot be forced, and it is not a new mental baseline.",
-  "25-51": "A borrowed jolt of courage to start something untried. Use it once; it is not a new willpower baseline.",
-  "26-44": "A borrowed instinct for what to offer and when to let go: salesmanship and memory for this window, not a new persona.",
-  "27-50": "A borrowed caretaker energy: nourish and protect what matters now, not a new identity as the one who holds everything.",
-  "28-38": "A borrowed search for meaning through challenge: know which fight is worth it; it is not a new life of struggle.",
-  "29-46": "A borrowed yes to the experience: commitment that lets the body find out by living it, not a new yes-to-everything nature.",
-  "30-41": "A borrowed wave of feeling and appetite for a new story. Let the wave move; it is not a life verdict.",
-  "32-54": "A borrowed drive to climb, tempered by a gut sense of what will last. Ambition for this window, not a new career identity.",
-  "34-57": "A borrowed vital, intuitive strength: power that knows when to act and when to hold, not a new type.",
-  "35-36": "A borrowed craving to live and tell the experience: a chapter, not a new restless identity.",
-  "37-40": "A borrowed feel for the tribe's bargain: loyalty and deals made plain for this window, not a new tribal nature.",
-  "39-55": "A borrowed mood as fuel: pressure that tests spirit; ride the wave, it is not a new emotional baseline.",
-  "42-53": "A borrowed sense of a cycle to begin, stay with, or finish: timing for this window, not a new life rhythm.",
-  "47-64": "A borrowed mental pressure to make sense of confusion: meaning after the fog, not a new mind.",
+  "1-8": "While this is on, you may feel a stronger creative voice, and want to offer what only you see. Share that for now. It does not make you a new kind of artist.",
+  "2-14": "While this is on, you may feel clearer about where your energy wants to go. Follow that direction for now. It does not become your permanent path.",
+  "3-60": "While this is on, you may feel pressure to change an old pattern, especially when the timing feels right. Notice that restlessness for now. It does not become a new temperament.",
+  "4-63": "While this is on, you may feel a stronger need to test a pattern until the answer can be trusted. Take the time to check it for now. It does not become your permanent way of thinking.",
+  "5-15": "While this is on, you may feel your natural tempo more clearly, meaning how the day wants to move. Follow that pace for now. It does not become your permanent pace.",
+  "6-59": "While this is on, you may feel closeness more strongly. Let your body say yes or no for now. It does not change how you relate for good.",
+  "7-31": "While this is on, you may feel pulled to lead, in a way that works when others choose you. Use that influence for now. It does not become a new role.",
+  "9-52": "While this is on, you may find it easier to sit with pressure and stay focused until the work is done. Use that focus for now. It does not become a new work style.",
+  "10-20": "While this is on, you may feel a stronger pull to be yourself out loud, in the moment. Let that show for now. It does not change who you are.",
+  "10-34": "While this is on, you may feel a stronger conviction to follow your own way of doing things. Act on that for now. It does not become a new personality.",
+  "10-57": "While this is on, you may feel a clearer body sense of what keeps you yourself. Trust that quiet sense for now. It does not become a new instinct.",
+  "11-56": "While this is on, you may feel a stronger urge to turn ideas into stories, and to tell what you found. Share it for now. It does not become a new calling.",
+  "12-22": "While this is on, you may feel more able to express a mood, once the feeling is ready. Wait for that timing for now. It does not become a new social nature.",
+  "13-33": "While this is on, you may feel pulled to step away, learn something, and bring the story back. Let that happen for now. It does not become a lasting pattern of leaving.",
+  "16-48": "While this is on, you may feel your skill and your depth meet more easily, so what you express feels grounded. Use that for now. It does not become a new gift.",
+  "17-62": "While this is on, you may feel a stronger urge to organize what you see into details others can use. Name the pattern for now. It does not become a new mental identity.",
+  "18-58": "While this is on, you may feel a stronger drive to correct and improve things. Make one thing better for now. It does not make you a permanent critic.",
+  "19-49": "While this is on, you may feel more sensitive to needs, belonging, and whether a deal is fair. Notice that for now. It does not become a new set of values.",
+  "20-34": "While this is on, you may feel a busy kind of power in the moment, able to speak and act while the energy is there. Use it while it lasts. It does not become a new kind of force.",
+  "20-57": "While this is on, you may get a quiet intuitive knowing that wants to be said in the moment. Say it if it feels right. It does not become a new way of being.",
+  "21-45": "While this is on, you may feel a stronger will to handle resources and say how they should move. Use that for now. It does not become a new relationship with money.",
+  "23-43": "While this is on, you may get an insight that lands well only with the right timing and words. Wait for that timing for now. It does not become a new mind.",
+  "24-61": "While this is on, you may feel pressure to understand something that cannot be forced. Listen for now. It does not become your permanent way of thinking.",
+  "25-51": "While this is on, you may feel a jolt of courage to start something you have not tried. Use it once, for now. It does not become permanent willpower.",
+  "26-44": "While this is on, you may sense more clearly what to offer and when to let go. Follow that instinct for now. It does not become a new persona.",
+  "27-50": "While this is on, you may feel a stronger pull to care for and protect what matters now. Do that for now. It does not make you the person who holds everything.",
+  "28-38": "While this is on, you may look harder for meaning in a challenge, and notice which fight is worth it. Choose carefully for now. It does not become a life of struggle.",
+  "29-46": "While this is on, you may feel a stronger yes to an experience, and learn by living it. Let your body find out for now. It does not become a yes to everything.",
+  "30-41": "While this is on, you may feel a wave of feeling, and a hunger for a new experience. Let the wave move for now. It is not a verdict on your life.",
+  "32-54": "While this is on, you may feel a stronger drive to rise, checked by a gut sense of what will last. Follow that timing for now. It does not become a new career identity.",
+  "34-57": "While this is on, you may feel vital strength, and a clearer sense of when to act and when to hold. Use that timing for now. It does not change your Type.",
+  "35-36": "While this is on, you may feel a stronger craving to live an experience and tell it. Treat it as one chapter for now. It does not become a restless identity.",
+  "37-40": "While this is on, you may feel the give and take of loyalty and deals more clearly. Make those deals plain for now. It does not become a new tribal nature.",
+  "39-55": "While this is on, you may feel a mood more strongly, as pressure that tests your spirit. Let the mood move for now. It does not become your permanent emotional baseline.",
+  "42-53": "While this is on, you may sense more clearly when to start a cycle, stay with it, or finish it. Use that timing for now. It does not become a new life rhythm.",
+  "47-64": "While this is on, you may feel mental pressure to make sense of confusion, with the meaning arriving after the fog. Give it time for now. It does not become a new mind.",
 };
 
 assert.equal(Object.keys(BRIDGE_MEANING_KEYS).length, 36, "36 meaning keys");
@@ -325,7 +325,7 @@ for (const [slug, expected] of Object.entries(LOCKED_MEANINGS)) {
 
 assert.equal(
   bridgeMeaningText({ gates: [99, 100], name: "Unknown Channel" }, t),
-  "Unknown Channel. A temporary bridge the sky is completing for a window."
+  "Unknown Channel. While this is on, you may feel this theme more strongly. It ends when the sky moves on."
 );
 
 // Translations exist and are not English copies
