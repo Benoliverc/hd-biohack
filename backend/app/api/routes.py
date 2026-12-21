@@ -43,6 +43,7 @@ from ..models import (
     User,
     UserBiometricsDaily,
     UserDailyIntention,
+    UserMindStyle,
     WeeklyProtocol,
 )
 from ..session_auth import (
@@ -335,6 +336,9 @@ def delete_account(
         synchronize_session=False
     )
     db.query(UserDailyIntention).filter(UserDailyIntention.user_id == uid).delete(
+        synchronize_session=False
+    )
+    db.query(UserMindStyle).filter(UserMindStyle.user_id == uid).delete(
         synchronize_session=False
     )
     db.query(AuthSession).filter(AuthSession.user_id == uid).delete(synchronize_session=False)

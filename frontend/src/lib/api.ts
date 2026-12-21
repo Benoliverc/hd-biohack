@@ -1147,6 +1147,74 @@ export const api = {
       `/users/${userId}/experiment-patterns?${q}`
     );
   },
+  getMindStyle: () => req<MindStyleState>("/mind-style"),
+  putMindStyle: (body: MindStyleSave) =>
+    req<MindStyleState>("/mind-style", { method: "PUT", body: JSON.stringify(body) }),
+  patchMindStyle: (status: "active" | "paused" | "hidden") =>
+    req<MindStyleState>("/mind-style", { method: "PATCH", body: JSON.stringify({ status }) }),
+  deleteMindStyle: () => req<{ ok: boolean }>("/mind-style", { method: "DELETE" }),
+  getMindStyleSpectrum: (locale: string) =>
+    req<MindStyleSpectrum>(`/mind-style/spectrum?locale=${encodeURIComponent(locale)}`),
+  getMindStyleCombinedView: (locale: string, chartId?: number | null) => {
+    const q = new URLSearchParams({ locale });
+    if (chartId != null) q.set("chart_id", String(chartId));
+    return req<MindStyleCombinedView | null>(`/mind-style/combined-view?${q}`);
+  },
+};
+
+export type MindStyleState = {
+  status: "off" | "active" | "paused" | "hidden" | string;
+  letters?: string | null;
+  axes?: { ei: string | null; sn: string | null; tf: string | null; jp: string | null };
+  source?: string | null;
+  spectrum?: { ei: number | null; sn: number | null; tf: number | null; jp: number | null };
+  updated_at?: string | null;
+};
+
+export type MindStyleSave = {
+  axes: { ei: string; sn: string; tf: string; jp: string };
+  source: "self_entered" | "spectrum";
+  spectrum?: { ei: number | null; sn: number | null; tf: number | null; jp: number | null };
+};
+
+export type MindStyleSpectrum = {
+  locale: string;
+  cards: Array<{
+    axis: string;
+    scenario: string;
+    left: string;
+    right: string;
+    scale_labels: string[];
+  }>;
+};
+
+export type MindStyleCombinedView = {
+  locale: string;
+  letters: string;
+  source: string;
+  heading: string;
+  chart_brief: Array<{ label: string; value: string }>;
+  chart_brief_label: string;
+  mind_style_brief: string;
+  mind_style_brief_label: string;
+  portrait_label: string;
+  portrait: string[];
+  letters_label: string;
+  letters_blocks: Array<{
+    letter: string;
+    name: string;
+    chart_parts: string[];
+    chart_line: string;
+    text: string;
+  }>;
+  reinforce_label: string;
+  reinforce: Array<{ id: string; lead: string; text: string }>;
+  pull_label: string;
+  pull_apart: Array<{ id: string; lead: string; text: string }>;
+  preview_label: string;
+  preview: string;
+  note: string;
+  letter_lines: Array<{ letter: string; text: string }>;
 };
 
 export { API_BASE };

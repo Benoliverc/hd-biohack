@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from .api.mind_style import router as mind_style_router
 from .api.routes import router
 from .config import get_settings
 from .database import SessionLocal, init_db
@@ -58,6 +59,7 @@ def cleanup_probe_user() -> None:
             "user_supplement_inventory",
             "weekly_protocols",
             "natal_charts",
+            "user_mind_style",
         ):
             try:
                 db.execute(sql_text(f"DELETE FROM {table} WHERE user_id = :uid"), {"uid": uid})
@@ -117,6 +119,7 @@ app.add_middleware(
 )
 
 app.include_router(router)
+app.include_router(mind_style_router)
 
 
 @app.get("/")

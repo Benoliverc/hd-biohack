@@ -1,0 +1,3721 @@
+{
+  "note": "Every Mind style product string in this PR. in_proposal true means the proposal already wrote it. Newly written strings are those with in_proposal false.",
+  "strings": [
+    {
+      "lang": "en",
+      "source": "mindStyle.row",
+      "text": "Mind style",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.optional",
+      "text": "Optional",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.emptyBody",
+      "text": "Add how you tend to think and decide, in four letters you choose yourself. Chart then shows how your chart and your Mind style fit together.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.add",
+      "text": "Add Mind style",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.hide",
+      "text": "Hide",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.chosen",
+      "text": "Chosen by you",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.collapsedAria",
+      "text": "Mind style: {letters}, chosen by you",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.change",
+      "text": "Change letters",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.turnOff",
+      "text": "Turn off Mind style",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.off",
+      "text": "Off",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.turnOn",
+      "text": "Turn on",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.seeFull",
+      "text": "See the full combined view",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.sheetTitle",
+      "text": "Add your Mind style",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.sheetLead",
+      "text": "Mind style is four letters you give yourself. It describes how you tend to take in information, decide, and plan. It is not calculated from your birth details and says nothing about your chart.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.pathA",
+      "text": "I know my four letters",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.pathABody",
+      "text": "Pick them on the next screen. Takes a few seconds.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.pathB",
+      "text": "Help me find them",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.pathBBody",
+      "text": "Place yourself on 4 short scales about how you usually work.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.notNow",
+      "text": "Not now",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.axis.ei",
+      "text": "Where you get energy",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.axis.sn",
+      "text": "What you notice first",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.axis.tf",
+      "text": "How you weigh choices",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.axis.jp",
+      "text": "How you like plans",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.pole.E",
+      "text": "With people",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.pole.I",
+      "text": "On your own",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.pole.S",
+      "text": "What is real now",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.pole.N",
+      "text": "What it could become",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.pole.T",
+      "text": "Logic and fairness",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.pole.F",
+      "text": "People and values",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.pole.J",
+      "text": "Settled early",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.pole.P",
+      "text": "Open until needed",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.switchToB",
+      "text": "Not sure? Use the 4 scales",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.progress",
+      "text": "{n} of 4",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.scaleHint",
+      "text": "Pick the spot that fits you best. The middle means no leaning.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.next",
+      "text": "Next",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.back",
+      "text": "Back",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.seeLetters",
+      "text": "See my letters",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.skip",
+      "text": "Skip this one",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.reviewTitle",
+      "text": "Check your four letters",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.reviewLead",
+      "text": "Here is what your answers suggest. Change anything that does not fit.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.youChoose",
+      "text": "You choose",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.slightLean",
+      "text": "Slight lean",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.save",
+      "text": "Save Mind style",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.saveHelper",
+      "text": "Choose a letter for each row to save.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.saved",
+      "text": "Saved. Chart now shows how your chart and your Mind style fit together.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.seeCombined",
+      "text": "See the combined view",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "mindStyle.close",
+      "text": "Close",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "settings.mindStyleHelp",
+      "text": "Off, Hidden, or the four letters you chose.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "settings.mindStyleHidden",
+      "text": "Hidden",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.row",
+      "text": "Denkstijl",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.optional",
+      "text": "Optioneel",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.emptyBody",
+      "text": "Voeg toe hoe je meestal denkt en besluit, in vier letters die je zelf kiest. Chart laat dan zien hoe je chart en je Denkstijl samenkomen.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.add",
+      "text": "Denkstijl toevoegen",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.hide",
+      "text": "Verbergen",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.chosen",
+      "text": "Zelf gekozen",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.collapsedAria",
+      "text": "Denkstijl: {letters}, zelf gekozen",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.change",
+      "text": "Letters wijzigen",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.turnOff",
+      "text": "Denkstijl uitzetten",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.off",
+      "text": "Uit",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.turnOn",
+      "text": "Aanzetten",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.seeFull",
+      "text": "Bekijk het volledige gecombineerde overzicht",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.sheetTitle",
+      "text": "Voeg je Denkstijl toe",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.sheetLead",
+      "text": "Denkstijl is vier letters die je jezelf geeft. Het beschrijft hoe je meestal informatie opneemt, besluit en plant. Het wordt niet berekend uit je geboortegegevens en zegt niets over je chart.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.pathA",
+      "text": "Ik ken mijn vier letters",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.pathABody",
+      "text": "Kies ze op het volgende scherm. Duurt een paar seconden.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.pathB",
+      "text": "Help me ze te vinden",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.pathBBody",
+      "text": "Plaats jezelf op 4 korte schalen over hoe je meestal werkt.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.notNow",
+      "text": "Nu niet",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.axis.ei",
+      "text": "Waar je energie van krijgt",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.axis.sn",
+      "text": "Wat je als eerste opmerkt",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.axis.tf",
+      "text": "Hoe je keuzes afweegt",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.axis.jp",
+      "text": "Hoe je plannen graag hebt",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.pole.E",
+      "text": "Met mensen",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.pole.I",
+      "text": "In je eentje",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.pole.S",
+      "text": "Wat er nu is",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.pole.N",
+      "text": "Wat het kan worden",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.pole.T",
+      "text": "Logica en eerlijkheid",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.pole.F",
+      "text": "Mensen en waarden",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.pole.J",
+      "text": "Vroeg vastgelegd",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.pole.P",
+      "text": "Open tot het nodig is",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.switchToB",
+      "text": "Niet zeker? Gebruik de 4 schalen",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.progress",
+      "text": "{n} van 4",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.scaleHint",
+      "text": "Kies de plek die het best bij je past. Het midden betekent geen voorkeur.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.next",
+      "text": "Volgende",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.back",
+      "text": "Terug",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.seeLetters",
+      "text": "Bekijk mijn letters",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.skip",
+      "text": "Sla deze over",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.reviewTitle",
+      "text": "Controleer je vier letters",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.reviewLead",
+      "text": "Dit is wat je antwoorden laten zien. Pas aan wat niet klopt.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.youChoose",
+      "text": "Kies jij",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.slightLean",
+      "text": "Lichte voorkeur",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.save",
+      "text": "Denkstijl opslaan",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.saveHelper",
+      "text": "Kies voor elke rij een letter om op te slaan.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.saved",
+      "text": "Opgeslagen. Chart laat nu zien hoe je chart en je Denkstijl samenkomen.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.seeCombined",
+      "text": "Bekijk het gecombineerde overzicht",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "mindStyle.close",
+      "text": "Sluiten",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "settings.mindStyleHelp",
+      "text": "Uit, Verborgen, of de vier letters die je koos.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "settings.mindStyleHidden",
+      "text": "Verborgen",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "spectrum.ei.scenario",
+      "text": "After a full day with people, what helps you recover?",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "spectrum.ei.left",
+      "text": "Time with people",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "spectrum.ei.right",
+      "text": "Time on my own",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "spectrum.sn.scenario",
+      "text": "When you hear a new idea, what do you look at first?",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "spectrum.sn.left",
+      "text": "The facts and details",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "spectrum.sn.right",
+      "text": "The possibilities",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "spectrum.tf.scenario",
+      "text": "When you weigh a choice, what do you trust first?",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "spectrum.jp.scenario",
+      "text": "When something is coming up this week, how do you like it planned?",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "spectrum.scale",
+      "text": "Strongly: {pole}",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "spectrum.scale",
+      "text": "Leans: {pole}",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "spectrum.scale",
+      "text": "Middle: no leaning",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "spectrum.ei.scenario",
+      "text": "Wat helpt je bijkomen na een volle dag met mensen?",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "spectrum.ei.left",
+      "text": "Tijd met mensen",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "spectrum.ei.right",
+      "text": "Tijd in mijn eentje",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "spectrum.sn.scenario",
+      "text": "Als je een nieuw idee hoort, waar kijk je dan eerst naar?",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "spectrum.sn.left",
+      "text": "De feiten en details",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "spectrum.sn.right",
+      "text": "De mogelijkheden",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "spectrum.tf.scenario",
+      "text": "Als je een keuze afweegt, waar vertrouw je dan eerst op?",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "spectrum.jp.scenario",
+      "text": "Als er deze week iets aankomt, hoe heb je het dan graag gepland?",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "spectrum.scale",
+      "text": "Sterk: {pole}",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "spectrum.scale",
+      "text": "Neigt naar: {pole}",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "spectrum.scale",
+      "text": "Midden: geen voorkeur",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "NOTES.en.E",
+      "text": "You tend to recharge with people.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "NOTES.en.I",
+      "text": "You tend to recharge on your own.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "NOTES.en.S",
+      "text": "You start from what is real now.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "NOTES.en.N",
+      "text": "You look at what something could become.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "NOTES.en.T",
+      "text": "You weigh choices by logic and fairness.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "NOTES.en.F",
+      "text": "You weigh choices by people and values.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "NOTES.en.J",
+      "text": "You like a clear plan.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "NOTES.en.P",
+      "text": "You like to keep options open.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "NOTES.nl.E",
+      "text": "Je laadt meestal op met mensen.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "NOTES.nl.I",
+      "text": "Je laadt meestal in je eentje op.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "NOTES.nl.S",
+      "text": "Je begint bij wat er nu is.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "NOTES.nl.N",
+      "text": "Je kijkt naar wat iets kan worden.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "NOTES.nl.T",
+      "text": "Je weegt keuzes af op logica en eerlijkheid.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "NOTES.nl.F",
+      "text": "Je weegt keuzes af op mensen en waarden.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "NOTES.nl.J",
+      "text": "Je houdt van een duidelijk plan.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "NOTES.nl.P",
+      "text": "Je houdt graag opties open.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "NAMES.en.N",
+      "text": "What something could become",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "NAMES.en.J",
+      "text": "A clear plan",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "NAMES.en.P",
+      "text": "Options open",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "NAMES.nl.N",
+      "text": "Wat iets kan worden",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "NAMES.nl.J",
+      "text": "Een duidelijk plan",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "NAMES.nl.P",
+      "text": "Opties open",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "PORTRAIT_CLAUSES.en.E",
+      "text": "with people",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "PORTRAIT_CLAUSES.en.I",
+      "text": "on your own",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "PORTRAIT_CLAUSES.en.S",
+      "text": "from what is real now",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "PORTRAIT_CLAUSES.en.N",
+      "text": "toward what something could become",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "PORTRAIT_CLAUSES.en.T",
+      "text": "by logic",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "PORTRAIT_CLAUSES.en.F",
+      "text": "by people and values",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "PORTRAIT_CLAUSES.en.J",
+      "text": "with a clear plan",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "PORTRAIT_CLAUSES.en.P",
+      "text": "with options open",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "PORTRAIT_CLAUSES.nl.E",
+      "text": "met mensen",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "PORTRAIT_CLAUSES.nl.I",
+      "text": "in je eentje",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "PORTRAIT_CLAUSES.nl.S",
+      "text": "vanuit wat er nu is",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "PORTRAIT_CLAUSES.nl.N",
+      "text": "gericht op wat iets kan worden",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "PORTRAIT_CLAUSES.nl.T",
+      "text": "op basis van logica",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "PORTRAIT_CLAUSES.nl.F",
+      "text": "op basis van mensen en waarden",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "PORTRAIT_CLAUSES.nl.J",
+      "text": "met een duidelijk plan",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "PORTRAIT_CLAUSES.nl.P",
+      "text": "met opties open",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LABELS.en.source",
+      "text": "Your chart + Mind style {letters}, chosen by you",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LABELS.en.heading",
+      "text": "How your chart and Mind style fit together",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LABELS.en.chart_brief",
+      "text": "Your chart, in brief",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LABELS.en.mind_brief",
+      "text": "Your Mind style, in brief",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LABELS.en.portrait",
+      "text": "Your portrait",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LABELS.en.letters",
+      "text": "Each letter with your chart",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LABELS.en.chart_line",
+      "text": "Your chart: {parts}",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LABELS.en.reinforce",
+      "text": "Where they reinforce",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LABELS.en.pull",
+      "text": "Where they pull apart",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LABELS.en.no_reinforce",
+      "text": "Your chart and your Mind style describe different parts of you, and the letter blocks above show how they sit together.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LABELS.en.no_pull",
+      "text": "No clear pull stands out between your chart and your Mind style. The letter blocks above show how they sit together.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LABELS.en.note",
+      "text": "Your chart describes your energy. Your Mind style is how you describe the way you think. Each part above pairs one piece of your chart with one of your letters.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LABELS.en.preview_lead",
+      "text": "{theme} is where your chart and your Mind style sit closest:",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LABELS.en.preview_pull",
+      "text": "They pull apart where {short}",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LABELS.en.para3_meet",
+      "text": "The two meet most in {theme}.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LABELS.en.para3_pull",
+      "text": "They pull apart most around {name}: {short}",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LABELS.en.mind_brief_line",
+      "text": "{letters}: {notes}.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LABELS.en.portrait_mind",
+      "text": "Your Mind style, {letters}, adds how you like to think: {clauses}.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LABELS.en.neutral",
+      "text": "Your chart and this part of your Mind style sit side by side, each describing a different part of you.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LABELS.en.type",
+      "text": "Type",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LABELS.en.profile",
+      "text": "Profile",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LABELS.en.decide",
+      "text": "How you decide",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LABELS.en.definition",
+      "text": "Definition",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LABELS.en.centers",
+      "text": "Open centers",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LABELS.en.motivation",
+      "text": "Motivation",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LABELS.en.perspective",
+      "text": "Perspective",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LABELS.en.environment",
+      "text": "Environment",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LABELS.en.line",
+      "text": "{n} line: {name}",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LABELS.nl.source",
+      "text": "Je chart + Denkstijl {letters}, zelf gekozen",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LABELS.nl.heading",
+      "text": "Hoe je chart en je Denkstijl samenkomen",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LABELS.nl.chart_brief",
+      "text": "Je chart, in het kort",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LABELS.nl.mind_brief",
+      "text": "Je Denkstijl, in het kort",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LABELS.nl.portrait",
+      "text": "Jouw portret",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LABELS.nl.letters",
+      "text": "Elke letter naast je chart",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LABELS.nl.chart_line",
+      "text": "Je chart: {parts}",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LABELS.nl.reinforce",
+      "text": "Waar ze elkaar versterken",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LABELS.nl.pull",
+      "text": "Waar ze schuren",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LABELS.nl.no_reinforce",
+      "text": "Je chart en je Denkstijl beschrijven verschillende delen van jou, en de letterblokken hierboven laten zien hoe ze samenkomen.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LABELS.nl.no_pull",
+      "text": "Er valt geen duidelijke spanning op tussen je chart en je Denkstijl. De letterblokken hierboven laten zien hoe ze samenkomen.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LABELS.nl.note",
+      "text": "Je chart beschrijft je energie. Je Denkstijl is hoe je zelf beschrijft hoe je denkt. Elk deel hierboven zet één stuk van je chart naast één van je letters.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LABELS.nl.preview_lead",
+      "text": "{theme} is waar je chart en je Denkstijl het dichtst bij elkaar komen:",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LABELS.nl.preview_pull",
+      "text": "Ze schuren waar {short}",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LABELS.nl.para3_meet",
+      "text": "De twee komen het meest samen in {theme}.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LABELS.nl.para3_pull",
+      "text": "Ze schuren het meest rond {name}: {short}",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LABELS.nl.mind_brief_line",
+      "text": "{letters}: {notes}.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LABELS.nl.portrait_mind",
+      "text": "Je Denkstijl, {letters}, voegt toe hoe je graag denkt: {clauses}.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LABELS.nl.neutral",
+      "text": "Je chart en dit deel van je Denkstijl staan naast elkaar, en elk beschrijft een ander deel van jou.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LABELS.nl.type",
+      "text": "Type",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LABELS.nl.profile",
+      "text": "Profiel",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LABELS.nl.decide",
+      "text": "Hoe je besluit",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LABELS.nl.definition",
+      "text": "Definition",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LABELS.nl.centers",
+      "text": "Open centers",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LABELS.nl.motivation",
+      "text": "Motivatie",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LABELS.nl.perspective",
+      "text": "Perspectief",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LABELS.nl.environment",
+      "text": "Omgeving",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LABELS.nl.line",
+      "text": "{n}e lijn: {name}",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "OPENING.en.Projector",
+      "text": "You are a Projector with a {profile} Profile.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "OPENING.en.Generator",
+      "text": "You are a Generator with a {profile} Profile.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "OPENING.en.Manifesting Generator",
+      "text": "You are a Manifesting Generator with a {profile} Profile.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "OPENING.en.Manifestor",
+      "text": "You are a Manifestor with a {profile} Profile.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "OPENING.en.Reflector",
+      "text": "You are a Reflector with a {profile} Profile.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "OPENING.nl.Projector",
+      "text": "Je bent een Projector met een {profile} profiel.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "OPENING.nl.Generator",
+      "text": "Je bent een Generator met een {profile} profiel.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "OPENING.nl.Manifesting Generator",
+      "text": "Je bent een Manifesting Generator met een {profile} profiel.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "OPENING.nl.Manifestor",
+      "text": "Je bent een Manifestor met een {profile} profiel.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "OPENING.nl.Reflector",
+      "text": "Je bent een Reflector met een {profile} profiel.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "ENGAGEMENT.en.Projector",
+      "text": "Your gifts tend to show when someone invites you, and you do your best thinking with some space around you.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "ENGAGEMENT.en.Generator",
+      "text": "Your energy builds when you respond to what life puts in front of you.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "ENGAGEMENT.en.Manifesting Generator",
+      "text": "Your energy builds when you respond, and then you move quickly and try more than one path.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "ENGAGEMENT.en.Manifestor",
+      "text": "You start things, and telling people before you act keeps the way clear.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "ENGAGEMENT.en.Reflector",
+      "text": "You reflect the people and places around you, and big choices get clearer over a lunar cycle.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "ENGAGEMENT.nl.Projector",
+      "text": "Je gaven laten zich meestal zien als iemand je uitnodigt, en je denkt het best met wat ruimte om je heen.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "ENGAGEMENT.nl.Generator",
+      "text": "Je energie bouwt op als je reageert op wat het leven je voorlegt.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "ENGAGEMENT.nl.Manifesting Generator",
+      "text": "Je energie bouwt op als je reageert, en daarna schakel je snel en probeer je meer dan één weg.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "ENGAGEMENT.nl.Manifestor",
+      "text": "Jij zet dingen in gang, en mensen vooraf informeren houdt de weg vrij.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "ENGAGEMENT.nl.Reflector",
+      "text": "Je weerspiegelt de mensen en plekken om je heen, en grote keuzes worden helderder over een maancyclus.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "PROFILE_LINE.en.c1",
+      "text": "Your 1 line likes a solid base before you trust the ground.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "PROFILE_LINE.en.c2",
+      "text": "Your 2 line needs time alone, and it does better when invited.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "PROFILE_LINE.en.c3",
+      "text": "Your 3 line learns by trying, and what happens next can revise the plan.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "PROFILE_LINE.en.c4",
+      "text": "Your 4 line finds doors through people you already know.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "PROFILE_LINE.en.c5",
+      "text": "Your 5 line is often asked for a practical fix.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "PROFILE_LINE.en.c6",
+      "text": "Your 6 line grows in chapters, trying things early, stepping back to look at them, and later living what it learned.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "PROFILE_LINE.en.u4",
+      "text": "Your 4 line finds doors through people you already know,",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "PROFILE_LINE.nl.c1",
+      "text": "Je 1e lijn houdt van een stevige basis voordat je de grond vertrouwt.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "PROFILE_LINE.nl.c2",
+      "text": "Je 2e lijn heeft tijd voor jezelf nodig, en het gaat beter als die wordt uitgenodigd.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "PROFILE_LINE.nl.c3",
+      "text": "Je 3e lijn leert door te proberen, en wat daarna gebeurt kan het plan bijstellen.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "PROFILE_LINE.nl.c4",
+      "text": "Je 4e lijn vindt deuren via mensen die je al kent.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "PROFILE_LINE.nl.c5",
+      "text": "Je 5e lijn wordt vaak gevraagd om een praktische oplossing.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "PROFILE_LINE.nl.c6",
+      "text": "Je 6e lijn groeit in hoofdstukken: vroeg dingen proberen, een stap terug doen om ernaar te kijken, en later leven wat die leerde.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "PROFILE_LINE.nl.u4",
+      "text": "De deuren van je 4e lijn gaan open via mensen die je al kent,",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "PROFILE_LINE.nl.u4_alone",
+      "text": "De deuren van je 4e lijn gaan open via mensen die je al kent.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "DECIDING.en.Self-Projected",
+      "text": "and with Self-Projected Authority your direction gets clear when you hear yourself say it out loud.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "DECIDING.en.Emotional",
+      "text": "and with Emotional Authority your clarity comes after your feelings have settled.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "DECIDING.en.Sacral",
+      "text": "and with Sacral Authority your gut gives a yes or no in the moment.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "DECIDING.en.Splenic",
+      "text": "and with Splenic Authority your first quiet sense is your guide.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "DECIDING.en.Ego",
+      "text": "and with Ego Authority you decide by what you can honestly promise.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "DECIDING.en.Lunar",
+      "text": "and with Lunar Authority big choices get clear over a month.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "DECIDING.en.Mental",
+      "text": "and with Mental Authority you find clarity by talking choices through with people you trust.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "DECIDING.nl.Self-Projected",
+      "text": "en met Self-Projected Authority wordt je richting helder als je jezelf die hardop hoort uitspreken.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "DECIDING.nl.Emotional",
+      "text": "en met Emotional Authority komt je helderheid nadat je gevoel tot rust is gekomen.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "DECIDING.nl.Sacral",
+      "text": "en met Sacral Authority geeft je onderbuik een ja of nee in het moment.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "DECIDING.nl.Splenic",
+      "text": "en met Splenic Authority is je eerste stille ingeving je gids.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "DECIDING.nl.Ego",
+      "text": "en met Ego Authority beslis je op basis van wat je eerlijk kunt beloven.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "DECIDING.nl.Lunar",
+      "text": "en met Lunar Authority worden grote keuzes helder over een maand.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "DECIDING.nl.Mental",
+      "text": "en met Mental Authority vind je helderheid door keuzes te bespreken met mensen die je vertrouwt.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "DECIDING_ALONE.en.Self-Projected",
+      "text": "With Self-Projected Authority your direction gets clear when you hear yourself say it out loud.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "DECIDING_ALONE.en.Emotional",
+      "text": "With Emotional Authority your clarity comes after your feelings have settled.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "DECIDING_ALONE.en.Sacral",
+      "text": "With Sacral Authority your gut gives a yes or no in the moment.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "DECIDING_ALONE.en.Splenic",
+      "text": "With Splenic Authority your first quiet sense is your guide.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "DECIDING_ALONE.en.Ego",
+      "text": "With Ego Authority you decide by what you can honestly promise.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "DECIDING_ALONE.en.Lunar",
+      "text": "With Lunar Authority big choices get clear over a month.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "DECIDING_ALONE.en.Mental",
+      "text": "With Mental Authority you find clarity by talking choices through with people you trust.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "DECIDING_ALONE.nl.Self-Projected",
+      "text": "Met Self-Projected Authority wordt je richting helder als je jezelf die hardop hoort uitspreken.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "DECIDING_ALONE.nl.Emotional",
+      "text": "Met Emotional Authority komt je helderheid nadat je gevoel tot rust is gekomen.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "DECIDING_ALONE.nl.Sacral",
+      "text": "Met Sacral Authority geeft je onderbuik een ja of nee in het moment.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "DECIDING_ALONE.nl.Splenic",
+      "text": "Met Splenic Authority is je eerste stille ingeving je gids.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "DECIDING_ALONE.nl.Ego",
+      "text": "Met Ego Authority beslis je op basis van wat je eerlijk kunt beloven.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "DECIDING_ALONE.nl.Lunar",
+      "text": "Met Lunar Authority worden grote keuzes helder over een maand.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "DECIDING_ALONE.nl.Mental",
+      "text": "Met Mental Authority vind je helderheid door keuzes te bespreken met mensen die je vertrouwt.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "COMES_ACROSS.en.INTJ",
+      "text": "Put together, you come across as someone who sees where things could go, works it out carefully in quiet, and waits for the right moment and the right people before sharing it.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "COMES_ACROSS.en.INTP",
+      "text": "Put together, you come across as someone who thinks things through in quiet, follows an idea where it leads, and keeps room to revise.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "COMES_ACROSS.en.ENTJ",
+      "text": "Put together, you come across as someone who sees the longer path, weighs it by logic, and likes a clear plan others can follow.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "COMES_ACROSS.en.ENTP",
+      "text": "Put together, you come across as someone who brings ideas into the room, tests what could be, and likes options to stay open.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "COMES_ACROSS.en.INFJ",
+      "text": "Put together, you come across as someone who looks ahead with care for people, works it out in quiet, and shares it when the moment is right.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "COMES_ACROSS.en.INFP",
+      "text": "Put together, you come across as someone who holds to what matters, pictures what could be, and needs quiet before sharing it.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "COMES_ACROSS.en.ENFJ",
+      "text": "Put together, you come across as someone who gathers people around a direction, cares how they feel, and likes a clear next step.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "COMES_ACROSS.en.ENFP",
+      "text": "Put together, you come across as someone who brings energy to people, sees what could be, and cares how the people involved feel about it.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "COMES_ACROSS.en.ISTJ",
+      "text": "Put together, you come across as someone who starts from what is real, checks it carefully, and likes a plan that holds.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "COMES_ACROSS.en.ISFJ",
+      "text": "Put together, you come across as someone who notices what is needed now, cares for the people involved, and likes things settled with care.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "COMES_ACROSS.en.ESTJ",
+      "text": "Put together, you come across as someone who works from the facts, decides by what is fair, and likes a clear plan.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "COMES_ACROSS.en.ESFJ",
+      "text": "Put together, you come across as someone who stays close to people, notices what is needed now, and likes arrangements that care for everyone.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "COMES_ACROSS.en.ISTP",
+      "text": "Put together, you come across as someone who watches what is real, works it out alone, and keeps options open until the moment asks.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "COMES_ACROSS.en.ISFP",
+      "text": "Put together, you come across as someone who stays close to what is real, weighs it by what matters, and keeps room to choose.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "COMES_ACROSS.en.ESTP",
+      "text": "Put together, you come across as someone who meets what is happening now, thinks on their feet with people, and keeps options open.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "COMES_ACROSS.en.ESFP",
+      "text": "Put together, you come across as someone who brings warmth to the moment, notices what people need, and likes room to respond.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "COMES_ACROSS.nl.INTJ",
+      "text": "Samen kom je over als iemand die ziet waar iets naartoe kan gaan, het in alle rust zorgvuldig uitwerkt, en wacht op het juiste moment en de juiste mensen voordat je het deelt.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "COMES_ACROSS.nl.INTP",
+      "text": "Samen kom je over als iemand die dingen in alle rust uitdenkt, een idee volgt waar het heen gaat, en ruimte houdt om bij te stellen.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "COMES_ACROSS.nl.ENTJ",
+      "text": "Samen kom je over als iemand die de langere weg ziet, die op logica weegt, en een duidelijk plan wil dat anderen kunnen volgen.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "COMES_ACROSS.nl.ENTP",
+      "text": "Samen kom je over als iemand die ideeën de ruimte in brengt, toetst wat kan, en opties graag openhoudt.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "COMES_ACROSS.nl.INFJ",
+      "text": "Samen kom je over als iemand die vooruitkijkt met zorg voor mensen, het in alle rust uitwerkt, en het deelt als het moment goed is.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "COMES_ACROSS.nl.INFP",
+      "text": "Samen kom je over als iemand die vasthoudt aan wat belangrijk is, zich voorstelt wat kan, en rust nodig heeft voordat je het deelt.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "COMES_ACROSS.nl.ENFJ",
+      "text": "Samen kom je over als iemand die mensen rond een richting verzamelt, let op hoe zij zich voelen, en een duidelijke volgende stap wil.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "COMES_ACROSS.nl.ENFP",
+      "text": "Samen kom je over als iemand die energie brengt bij mensen, ziet wat er mogelijk is, en het belangrijk vindt hoe de betrokkenen zich erbij voelen.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "COMES_ACROSS.nl.ISTJ",
+      "text": "Samen kom je over als iemand die begint bij wat echt is, het zorgvuldig nagaat, en een plan wil dat standhoudt.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "COMES_ACROSS.nl.ISFJ",
+      "text": "Samen kom je over als iemand die merkt wat er nu nodig is, zorgt voor de betrokkenen, en dingen met zorg wil vastleggen.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "COMES_ACROSS.nl.ESTJ",
+      "text": "Samen kom je over als iemand die vanuit de feiten werkt, beslist op wat eerlijk is, en een duidelijk plan wil.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "COMES_ACROSS.nl.ESFJ",
+      "text": "Samen kom je over als iemand die dicht bij mensen blijft, merkt wat er nu nodig is, en afspraken wil die voor iedereen zorgen.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "COMES_ACROSS.nl.ISTP",
+      "text": "Samen kom je over als iemand die kijkt naar wat echt is, het alleen uitwerkt, en opties openhoudt tot het moment erom vraagt.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "COMES_ACROSS.nl.ISFP",
+      "text": "Samen kom je over als iemand die dicht bij wat echt is blijft, het weegt op wat belangrijk is, en ruimte houdt om te kiezen.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "COMES_ACROSS.nl.ESTP",
+      "text": "Samen kom je over als iemand die ingaat op wat er nu gebeurt, met mensen snel schakelt, en opties openhoudt.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "COMES_ACROSS.nl.ESFP",
+      "text": "Samen kom je over als iemand die warmte brengt in het moment, merkt wat mensen nodig hebben, en ruimte wil om te reageren.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.I.line2",
+      "text": "You tend to recharge on your own, and much of your chart values the same quiet. Your 2 line needs time alone,",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.I.line2",
+      "text": "Je laadt meestal in je eentje op, en veel van je chart hecht aan dezelfde rust. Je 2e lijn heeft tijd voor jezelf nodig,",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.I.type:Projector",
+      "text": "and as a Projector you do your best work where you are recognised and invited, so waiting for the right invitation leaves room for that quiet.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.I.type:Projector",
+      "text": "en als Projector doe je je beste werk waar je wordt erkend en uitgenodigd, dus wachten op de juiste uitnodiging laat ruimte voor die rust.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.I.type:Reflector",
+      "text": "As a Reflector, time away from the room lets you feel what is yours, which sits well with recharging on your own.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.I.type:Reflector",
+      "text": "Als Reflector laat tijd weg van de ruimte je voelen wat van jou is, en dat past bij opladen in je eentje.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.I.env:Mountains",
+      "text": "Mountains, your Environment, adds height and distance from the crowd.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.I.env:Mountains",
+      "text": "Mountains, je omgeving, geeft je hoogte en afstand tot de menigte.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.I.env:Caves",
+      "text": "Caves, your Environment, adds a closed, quiet place away from the crowd.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.I.env:Caves",
+      "text": "Caves, je omgeving, geeft een afgesloten, rustige plek weg van de menigte.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.I.env:Valleys",
+      "text": "Valleys, your Environment, adds a sheltered place with some distance from the bustle.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.I.env:Valleys",
+      "text": "Valleys, je omgeving, geeft een beschutte plek met wat afstand tot de drukte.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.I.env:Shores",
+      "text": "Shores, your Environment, adds a place at the edge, with room to step back from the crowd.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.I.env:Shores",
+      "text": "Shores, je omgeving, geeft een plek aan de rand, met ruimte om een stap terug te doen van de menigte.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.I.env:Workshops",
+      "text": "Workshops, your Environment, is a place to work with focus, which can sit beside quiet time on your own.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.I.env:Workshops",
+      "text": "Workshops, je omgeving, is een plek om gericht te werken, en dat kan naast rustige tijd in je eentje staan.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.I.env:Markets",
+      "text": "Markets, your Environment, brings movement and people, so quiet time on your own is worth protecting around that.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.I.env:Markets",
+      "text": "Markets, je omgeving, brengt beweging en mensen, dus rustige tijd in je eentje is het waard om daaromheen te beschermen.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.I.definition:Single",
+      "text": "With Single Definition, you can work things out in your own company, which fits recharging on your own.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.I.definition:Single",
+      "text": "Met Single Definition kun je dingen in je eigen gezelschap uitwerken, en dat past bij opladen in je eentje.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.I.authority:Self-Projected",
+      "text": "With Self-Projected Authority, clarity comes from hearing yourself speak, so a short talk with someone you trust can sit alongside your quiet time.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.I.authority:Self-Projected",
+      "text": "Met Self-Projected Authority komt helderheid als je jezelf hardop hoort praten, dus een kort gesprek met iemand die je vertrouwt kan naast je rustige tijd staan.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.I.authority:Emotional",
+      "text": "With Emotional Authority, your feelings settle over time, and quiet on your own can give that settling room.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.I.authority:Emotional",
+      "text": "Met Emotional Authority komt je gevoel met de tijd tot rust, en rust in je eentje kan die rust ruimte geven.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.I.authority:Sacral",
+      "text": "With Sacral Authority, your gut answers in the moment, and quiet on your own can make that answer easier to hear.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.I.authority:Sacral",
+      "text": "Met Sacral Authority antwoordt je onderbuik in het moment, en rust in je eentje kan dat antwoord makkelijker hoorbaar maken.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.I.authority:Splenic",
+      "text": "With Splenic Authority, your first quiet sense is quick, and time on your own can help you notice it.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.I.authority:Splenic",
+      "text": "Met Splenic Authority is je eerste stille ingeving snel, en tijd in je eentje kan helpen om die op te merken.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.I.authority:Ego",
+      "text": "With Ego Authority, you decide by what you can honestly promise, and quiet on your own can help you hear that promise.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.I.authority:Ego",
+      "text": "Met Ego Authority beslis je op wat je eerlijk kunt beloven, en rust in je eentje kan helpen om die belofte te horen.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.I.authority:Lunar",
+      "text": "With Lunar Authority, big choices get clear over a month, and quiet on your own gives that sampling room.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.I.authority:Lunar",
+      "text": "Met Lunar Authority worden grote keuzes helder over een maand, en rust in je eentje geeft dat uitproberen ruimte.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.I.authority:Mental",
+      "text": "With Mental Authority, talking choices through with people you trust sits beside the quiet you need on your own.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.I.authority:Mental",
+      "text": "Met Mental Authority staat keuzes bespreken met mensen die je vertrouwt naast de rust die je in je eentje nodig hebt.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.I.line4",
+      "text": "Your 4 line leans the other way a little, because its doors open through people you know, so time with them belongs in the picture too.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.I.line4",
+      "text": "Je 4e lijn gaat een beetje de andere kant op, omdat de deuren van die lijn opengaan via mensen die je kent, dus tijd met hen hoort er ook bij.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.I.line6",
+      "text": "Your 6 line grows in chapters, and quiet on your own can be part of the step back where a chapter settles.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.I.line6",
+      "text": "Je 6e lijn groeit in hoofdstukken, en rust in je eentje kan deel zijn van de stap terug waarin een hoofdstuk bezinkt.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.E.line4",
+      "text": "You tend to recharge with people. Your 4 line finds doors through people you already know, so time with them can also be where your energy comes back.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.E.line4",
+      "text": "Je laadt meestal op met mensen. Je 4e lijn vindt deuren via mensen die je al kent, dus tijd met hen kan ook de plek zijn waar je energie terugkomt.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.E.type:Generator",
+      "text": "As a Generator, your energy builds when you respond, and time with people can be part of what you respond to.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.E.type:Generator",
+      "text": "Als Generator bouwt je energie op als je reageert, en tijd met mensen kan deel zijn van waar je op reageert.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.E.type:Manifesting Generator",
+      "text": "As a Manifesting Generator, you move quickly once you respond, and time with people can sit inside that pace if you also leave room to recover.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.E.type:Manifesting Generator",
+      "text": "Als Manifesting Generator schakel je snel zodra je reageert, en tijd met mensen kan in dat tempo passen als je ook ruimte laat om bij te komen.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.E.line2",
+      "text": "You tend to recharge with people. Your 2 line needs unscheduled time alone, where its gifts settle, so time with people and time on your own both belong in your week.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.E.line2",
+      "text": "Je laadt meestal op met mensen. Je 2e lijn heeft ongeplande tijd voor jezelf nodig, waarin de gaven van die lijn bezinken, dus tijd met mensen en tijd voor jezelf horen allebei in je week.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.E.type:Projector",
+      "text": "As a Projector, your energy comes back through rest, so notice how much rest you need after a lively day with people.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.E.type:Projector",
+      "text": "Als Projector komt je energie terug door rust, dus merk op hoeveel rust je nodig hebt na een levendige dag met mensen.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.E.type:Reflector",
+      "text": "As a Reflector, the room colours your mood, so notice how you feel after time away from it.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.E.type:Reflector",
+      "text": "Als Reflector kleurt de ruimte je stemming, dus merk op hoe je je voelt nadat je er even weg bent geweest.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.E.definition:Split",
+      "text": "With Split Definition, other people can help link what feels separate in you, which can sit beside recharging with people.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.E.definition:Split",
+      "text": "Met Split Definition kunnen andere mensen helpen verbinden wat in jou gescheiden voelt, en dat kan naast opladen met mensen staan.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.S.line1",
+      "text": "You start from what is real now. Your 1 line likes a solid base, so checking one fact in front of you can make the next step feel steady.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.S.line1",
+      "text": "Je begint bij wat er nu is. Je 1e lijn houdt van een stevige basis, dus één feit voor je controleren kan de volgende stap stevig laten voelen.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.S.line3",
+      "text": "You start from what is real now. Your 3 line learns by trying, so a real try can show what actually works.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.S.line3",
+      "text": "Je begint bij wat er nu is. Je 3e lijn leert door te proberen, dus een echte poging kan laten zien wat echt werkt.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.S.authority:Sacral",
+      "text": "With Sacral Authority, your gut yes or no in the moment is part of what is real now.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.S.authority:Sacral",
+      "text": "Met Sacral Authority is je ja of nee uit je onderbuik, in het moment, deel van wat er nu is.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.S.authority:Splenic",
+      "text": "With Splenic Authority, your first quiet sense is one of the facts worth noticing.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.S.authority:Splenic",
+      "text": "Met Splenic Authority is je eerste stille ingeving een van de feiten die het opmerken waard zijn.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.S.authority:Emotional",
+      "text": "With Emotional Authority, what is real now includes how your feelings settle over the day.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.S.authority:Emotional",
+      "text": "Met Emotional Authority hoort bij wat er nu is ook hoe je gevoel in de loop van de dag tot rust komt.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.S.authority:Self-Projected",
+      "text": "With Self-Projected Authority, hearing yourself speak can show what is real for you now.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.S.authority:Self-Projected",
+      "text": "Met Self-Projected Authority kan jezelf horen praten laten zien wat nu voor jou echt is.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.S.authority:Ego",
+      "text": "With Ego Authority, what you can honestly promise is part of what is real now.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.S.authority:Ego",
+      "text": "Met Ego Authority is wat je eerlijk kunt beloven deel van wat er nu is.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.S.authority:Lunar",
+      "text": "With Lunar Authority, what is real now can change as you sample a choice across a month.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.S.authority:Lunar",
+      "text": "Met Lunar Authority kan wat er nu is veranderen terwijl je een keuze een maand lang uitprobeert.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.S.authority:Mental",
+      "text": "With Mental Authority, talking with people you trust can show what is real now.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.S.authority:Mental",
+      "text": "Met Mental Authority kan praten met mensen die je vertrouwt laten zien wat er nu is.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.S.line5",
+      "text": "Your 5 line is often asked for a practical fix, so what is real now can be the problem in front of you.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.S.line5",
+      "text": "Je 5e lijn wordt vaak gevraagd om een praktische oplossing, dus wat er nu is kan het probleem voor je zijn.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.S.type:Generator",
+      "text": "As a Generator, what is real now often arrives as something to respond to.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.S.type:Generator",
+      "text": "Als Generator komt wat er nu is vaak als iets om op te reageren.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.S.open:Head",
+      "text": "Your open Head can soak up other people's questions, so it helps to notice which facts in front of you are yours.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.S.open:Head",
+      "text": "Je open Head kan de vragen van andere mensen opzuigen, dus het helpt om te merken welke feiten voor je van jou zijn.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.N.motivation:Hope",
+      "text": "You look at what something could become. Hope, your Motivation, moves toward what could get better, so your eye for possibilities has a natural home in your chart.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.N.motivation:Hope",
+      "text": "Je kijkt naar wat iets kan worden. Hope, je motivatie, beweegt naar wat beter kan worden, dus je oog voor mogelijkheden heeft een natuurlijke plek in je chart.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.N.motivation:Fear",
+      "text": "You look at what something could become. Fear, your Motivation, watches what could go wrong, so it helps to let the possible future sit beside that watchfulness.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.N.motivation:Fear",
+      "text": "Je kijkt naar wat iets kan worden. Fear, je motivatie, let op wat mis kan gaan, dus het helpt om de mogelijke toekomst naast die waakzaamheid te laten staan.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.N.motivation:Desire",
+      "text": "You look at what something could become. Desire, your Motivation, moves toward what you want, so the future you picture is worth checking against that want.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.N.motivation:Desire",
+      "text": "Je kijkt naar wat iets kan worden. Desire, je motivatie, beweegt naar wat je wilt, dus de toekomst die je voor je ziet is het waard om aan dat verlangen te toetsen.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.N.motivation:Need",
+      "text": "You look at what something could become. Need, your Motivation, moves toward what is required, so a future picture can start from what is needed.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.N.motivation:Need",
+      "text": "Je kijkt naar wat iets kan worden. Need, je motivatie, beweegt naar wat nodig is, dus een beeld van de toekomst kan beginnen bij wat nodig is.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.N.motivation:Guilt",
+      "text": "You look at what something could become. Guilt, your Motivation, notices what was missed, so looking ahead can include what you want to put right.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.N.motivation:Guilt",
+      "text": "Je kijkt naar wat iets kan worden. Guilt, je motivatie, merkt op wat gemist werd, dus vooruitkijken kan meenemen wat je recht wilt zetten.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.N.motivation:Innocence",
+      "text": "You look at what something could become. Innocence, your Motivation, meets things freshly, so a future picture can stay open rather than fixed.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.N.motivation:Innocence",
+      "text": "Je kijkt naar wat iets kan worden. Innocence, je motivatie, ontmoet dingen fris, dus een beeld van de toekomst mag open blijven in plaats van vast te liggen.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.N.line6",
+      "text": "You look at what something could become. Your 6 line grows in chapters, trying things early, stepping back to look at them, and later living what it learned, so your eye for what could be has time to mature.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.N.line6",
+      "text": "Je kijkt naar wat iets kan worden. Je 6e lijn groeit in hoofdstukken: vroeg dingen proberen, een stap terug doen om ernaar te kijken, en later leven wat die leerde. Zo krijgt je oog voor wat kan worden de tijd om te rijpen.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.N.perspective:Wanting",
+      "text": "Wanting, your Perspective, looks at what you and others want, which gives the future you picture a second thing to weigh.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.N.perspective:Wanting",
+      "text": "Wanting, je perspectief, kijkt naar wat jij en anderen willen, en dat geeft de toekomst die je voor je ziet iets extra om te wegen.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.N.perspective:Personal",
+      "text": "Personal, your Perspective, looks from your own standpoint, so the future you picture is worth checking as yours.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.N.perspective:Personal",
+      "text": "Personal, je perspectief, kijkt vanuit je eigen standpunt, dus de toekomst die je voor je ziet is het waard om als de jouwe te toetsen.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.N.perspective:Possibility",
+      "text": "Possibility, your Perspective, already looks at what could open, which sits close to looking at what something could become.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.N.perspective:Possibility",
+      "text": "Possibility, je perspectief, kijkt al naar wat open kan gaan, en dat ligt dicht bij kijken naar wat iets kan worden.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.N.perspective:Power",
+      "text": "Power, your Perspective, looks at where influence sits, which gives the future you picture a practical edge.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.N.perspective:Power",
+      "text": "Power, je perspectief, kijkt waar invloed zit, en dat geeft de toekomst die je voor je ziet een praktische kant.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.N.perspective:Probability",
+      "text": "Probability, your Perspective, looks at what is likely, which can steady the future you picture.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.N.perspective:Probability",
+      "text": "Probability, je perspectief, kijkt naar wat waarschijnlijk is, en dat kan de toekomst die je voor je ziet steviger maken.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.N.perspective:Communion",
+      "text": "Communion, your Perspective, looks through shared feeling, which colours the future you picture.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.N.perspective:Communion",
+      "text": "Communion, je perspectief, kijkt via gedeeld gevoel, en dat kleurt de toekomst die je voor je ziet.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.N.line1",
+      "text": "Your 1 line likes a solid base, so the bigger picture gets steadier with one checked fact.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.N.line1",
+      "text": "Je 1e lijn houdt van een stevige basis, dus het grotere geheel wordt steviger met één gecontroleerd feit.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.N.open:Head",
+      "text": "Your open Head can soak up other people's questions, so it helps to notice which future you are picturing is yours.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.N.open:Head",
+      "text": "Je open Head kan de vragen van andere mensen opzuigen, dus het helpt om te merken welke toekomst je voor je ziet, en of die van jou is.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.T.authority:Self-Projected",
+      "text": "You weigh choices by logic and fairness. With Self-Projected Authority, your yes shows up when you hear yourself talk it out in the right company, so explaining your reasoning out loud can show you whether it holds.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.T.authority:Self-Projected",
+      "text": "Je weegt keuzes af op logica en eerlijkheid. Met Self-Projected Authority verschijnt je ja als je jezelf hoort praten in het juiste gezelschap, dus je redenering hardop uitleggen kan je laten horen of die klopt.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.T.authority:Emotional",
+      "text": "You weigh choices by logic and fairness. With Emotional Authority, your feelings over the day add information that logic alone can miss.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.T.authority:Emotional",
+      "text": "Je weegt keuzes af op logica en eerlijkheid. Met Emotional Authority voegt je gevoel in de loop van de dag informatie toe die logica alleen kan missen.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.T.authority:Sacral",
+      "text": "You weigh choices by logic and fairness. With Sacral Authority, your gut yes or no in the moment is worth hearing beside the reasoning.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.T.authority:Sacral",
+      "text": "Je weegt keuzes af op logica en eerlijkheid. Met Sacral Authority is je ja of nee uit je onderbuik in het moment het waard om naast de redenering te horen.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.T.authority:Splenic",
+      "text": "You weigh choices by logic and fairness. With Splenic Authority, your first quiet sense can sit beside the logic you trust.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.T.authority:Splenic",
+      "text": "Je weegt keuzes af op logica en eerlijkheid. Met Splenic Authority kan je eerste stille ingeving naast de logica staan die je vertrouwt.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.T.authority:Ego",
+      "text": "You weigh choices by logic and fairness. With Ego Authority, what you can honestly promise is part of a fair decision.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.T.authority:Ego",
+      "text": "Je weegt keuzes af op logica en eerlijkheid. Met Ego Authority is wat je eerlijk kunt beloven deel van een eerlijk besluit.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.T.authority:Lunar",
+      "text": "You weigh choices by logic and fairness. With Lunar Authority, a big choice gets clearer over a month, so the logic can stay open while you sample.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.T.authority:Lunar",
+      "text": "Je weegt keuzes af op logica en eerlijkheid. Met Lunar Authority wordt een grote keuze helderder over een maand, dus de logica mag open blijven terwijl je uitprobeert.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.T.authority:Mental",
+      "text": "You weigh choices by logic and fairness. With Mental Authority, talking the reasoning through with people you trust can show whether it holds.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.T.authority:Mental",
+      "text": "Je weegt keuzes af op logica en eerlijkheid. Met Mental Authority kan de redenering bespreken met mensen die je vertrouwt laten zien of die klopt.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.T.perspective:Wanting",
+      "text": "Wanting, your Perspective, also sees what you and others want, which gives your logic a second thing to weigh.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.T.perspective:Wanting",
+      "text": "Wanting, je perspectief, ziet ook wat jij en anderen willen, en dat is iets extra wat je logica kan meewegen.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.T.perspective:Personal",
+      "text": "Personal, your Perspective, looks from your own standpoint, which gives your logic a clear place to start.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.T.perspective:Personal",
+      "text": "Personal, je perspectief, kijkt vanuit je eigen standpunt, en dat geeft je logica een duidelijk beginpunt.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.T.perspective:Possibility",
+      "text": "Possibility, your Perspective, looks at what could open, which gives your logic more than one path to weigh.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.T.perspective:Possibility",
+      "text": "Possibility, je perspectief, kijkt naar wat open kan gaan, en dat geeft je logica meer dan één weg om te wegen.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.T.perspective:Power",
+      "text": "Power, your Perspective, looks at where influence sits, which gives your logic a practical check.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.T.perspective:Power",
+      "text": "Power, je perspectief, kijkt waar invloed zit, en dat geeft je logica een praktische toets.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.T.perspective:Probability",
+      "text": "Probability, your Perspective, looks at what is likely, which sits close to weighing by logic.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.T.perspective:Probability",
+      "text": "Probability, je perspectief, kijkt naar wat waarschijnlijk is, en dat ligt dicht bij wegen op logica.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.T.perspective:Communion",
+      "text": "Communion, your Perspective, looks through shared feeling, which gives your logic something human to weigh.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.T.perspective:Communion",
+      "text": "Communion, je perspectief, kijkt via gedeeld gevoel, en dat geeft je logica iets menselijks om mee te wegen.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.T.definition:Single",
+      "text": "With Single Definition, you can follow a line of reasoning in your own company.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.T.definition:Single",
+      "text": "Met Single Definition kun je een redenering in je eigen gezelschap volgen.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.T.line1",
+      "text": "Your 1 line likes a solid base, so one checked fact can support the logic.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.T.line1",
+      "text": "Je 1e lijn houdt van een stevige basis, dus één gecontroleerd feit kan de logica steunen.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.T.open:Solar_Plexus",
+      "text": "Your open Solar Plexus picks up feelings around you, so it helps to notice which feeling is yours before you weigh the choice.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.T.open:Solar_Plexus",
+      "text": "Je open Solar Plexus neemt gevoelens om je heen op, dus het helpt om te merken welk gevoel van jou is voordat je de keuze weegt.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.F.authority:Self-Projected",
+      "text": "You weigh choices by people and values. With Self-Projected Authority, hearing yourself say what matters can show whether the choice fits.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.F.authority:Self-Projected",
+      "text": "Je weegt keuzes af op mensen en waarden. Met Self-Projected Authority kan jezelf horen zeggen wat belangrijk is laten zien of de keuze past.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.F.authority:Emotional",
+      "text": "You weigh choices by people and values. With Emotional Authority, how you feel about the people involved settles over time.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.F.authority:Emotional",
+      "text": "Je weegt keuzes af op mensen en waarden. Met Emotional Authority komt hoe je je voelt over de betrokkenen met de tijd tot rust.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.F.authority:Sacral",
+      "text": "You weigh choices by people and values. With Sacral Authority, your gut response is part of whether the choice fits what matters.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.F.authority:Sacral",
+      "text": "Je weegt keuzes af op mensen en waarden. Met Sacral Authority is je reactie uit je onderbuik deel van of de keuze past bij wat belangrijk is.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.F.authority:Splenic",
+      "text": "You weigh choices by people and values. With Splenic Authority, your first quiet sense can show whether a choice sits well with what you value.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.F.authority:Splenic",
+      "text": "Je weegt keuzes af op mensen en waarden. Met Splenic Authority kan je eerste stille ingeving laten zien of een keuze past bij wat je waardeert.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.F.authority:Ego",
+      "text": "You weigh choices by people and values. With Ego Authority, what you can honestly promise to the people involved is part of the choice.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.F.authority:Ego",
+      "text": "Je weegt keuzes af op mensen en waarden. Met Ego Authority is wat je de betrokkenen eerlijk kunt beloven deel van de keuze.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.F.authority:Lunar",
+      "text": "You weigh choices by people and values. With Lunar Authority, a big choice involving people gets clearer over a month.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.F.authority:Lunar",
+      "text": "Je weegt keuzes af op mensen en waarden. Met Lunar Authority wordt een grote keuze die mensen raakt helderder over een maand.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.F.authority:Mental",
+      "text": "You weigh choices by people and values. With Mental Authority, talking it through with people you trust is already part of how you decide.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.F.authority:Mental",
+      "text": "Je weegt keuzes af op mensen en waarden. Met Mental Authority is het bespreken met mensen die je vertrouwt al deel van hoe je besluit.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.F.line4",
+      "text": "Your 4 line finds doors through people you know, so notice who among them is part of the choice.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.F.line4",
+      "text": "Je 4e lijn vindt deuren via mensen die je kent, dus merk op wie van hen deel is van de keuze.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.F.perspective:Wanting",
+      "text": "Wanting, your Perspective, sees what you and others want, which sits close to weighing by people and values.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.F.perspective:Wanting",
+      "text": "Wanting, je perspectief, ziet wat jij en anderen willen, en dat ligt dicht bij wegen op mensen en waarden.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.F.perspective:Personal",
+      "text": "Personal, your Perspective, starts from your own standpoint, so it helps to also ask what the people involved need.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.F.perspective:Personal",
+      "text": "Personal, je perspectief, begint bij je eigen standpunt, dus het helpt om ook te vragen wat de betrokkenen nodig hebben.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.F.perspective:Possibility",
+      "text": "Possibility, your Perspective, looks at what could open for the people involved.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.F.perspective:Possibility",
+      "text": "Possibility, je perspectief, kijkt naar wat open kan gaan voor de betrokkenen.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.F.perspective:Power",
+      "text": "Power, your Perspective, looks at where influence sits among the people involved.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.F.perspective:Power",
+      "text": "Power, je perspectief, kijkt waar invloed zit bij de betrokkenen.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.F.perspective:Probability",
+      "text": "Probability, your Perspective, looks at what is likely for the people involved.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.F.perspective:Probability",
+      "text": "Probability, je perspectief, kijkt naar wat waarschijnlijk is voor de betrokkenen.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.F.perspective:Communion",
+      "text": "Communion, your Perspective, looks through shared feeling, which sits close to weighing by people and values.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.F.perspective:Communion",
+      "text": "Communion, je perspectief, kijkt via gedeeld gevoel, en dat ligt dicht bij wegen op mensen en waarden.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.F.open:Solar_Plexus",
+      "text": "Your open Solar Plexus picks up feelings around you, so it helps to notice which feeling is yours when you weigh people and values.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.F.open:Solar_Plexus",
+      "text": "Je open Solar Plexus neemt gevoelens om je heen op, dus het helpt om te merken welk gevoel van jou is als je mensen en waarden weegt.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.F.line6",
+      "text": "Your 6 line grows in chapters, so the people who stay with you across those chapters show you a lot about what you value.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.F.line6",
+      "text": "Je 6e lijn groeit in hoofdstukken, dus de mensen die door die hoofdstukken heen bij je blijven, laten je veel zien over wat je waardeert.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.F.type:Projector",
+      "text": "You weigh choices by people and values. As a Projector, your view lands best where someone asks for it, so it helps to notice whether the people involved have asked, and whether the choice matches what matters to you.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.F.type:Projector",
+      "text": "Je weegt keuzes af op mensen en waarden. Als Projector komt je blik het best aan waar iemand erom vraagt, dus het helpt om te merken of de betrokkenen erom hebben gevraagd, en of de keuze past bij wat voor jou belangrijk is.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.J.authority:Self-Projected",
+      "text": "You like a clear plan. With Self-Projected Authority, your direction becomes clear when you hear it out loud, so a plan you settle in your head is worth saying to someone you trust before you commit to it.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.J.authority:Self-Projected",
+      "text": "Je houdt van een duidelijk plan. Met Self-Projected Authority wordt je richting helder als je die hardop hoort, dus een plan dat je in je hoofd vastlegt, spreek je beter eerst uit tegen iemand die je vertrouwt, voordat je je eraan verbindt.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.J.authority:Emotional",
+      "text": "You like a clear plan. With Emotional Authority, a plan is worth checking again once your feelings about it have settled.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.J.authority:Emotional",
+      "text": "Je houdt van een duidelijk plan. Met Emotional Authority is een plan het waard om opnieuw te bekijken zodra je gevoel erover tot rust is gekomen.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.J.authority:Sacral",
+      "text": "You like a clear plan. With Sacral Authority, your gut yes or no in the moment can confirm or loosen a plan you settled.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.J.authority:Sacral",
+      "text": "Je houdt van een duidelijk plan. Met Sacral Authority kan je ja of nee uit je onderbuik in het moment een vastgelegd plan bevestigen of losser maken.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.J.authority:Splenic",
+      "text": "You like a clear plan. With Splenic Authority, your first quiet sense still counts, even when the plan says otherwise.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.J.authority:Splenic",
+      "text": "Je houdt van een duidelijk plan. Met Splenic Authority telt je eerste stille ingeving nog steeds, ook als het plan iets anders zegt.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.J.authority:Ego",
+      "text": "You like a clear plan. With Ego Authority, a plan is sound when it matches what you can honestly promise.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.J.authority:Ego",
+      "text": "Je houdt van een duidelijk plan. Met Ego Authority is een plan stevig als het past bij wat je eerlijk kunt beloven.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.J.authority:Lunar",
+      "text": "You like a clear plan. With Lunar Authority, a big decision gets clearer over a month, so a plan can stay a draft.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.J.authority:Lunar",
+      "text": "Je houdt van een duidelijk plan. Met Lunar Authority wordt een grote beslissing in een maand helderder, dus een plan mag een concept blijven.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.J.authority:Mental",
+      "text": "You like a clear plan. With Mental Authority, saying the plan to people you trust can show whether it holds.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.J.authority:Mental",
+      "text": "Je houdt van een duidelijk plan. Met Mental Authority kan het plan uitspreken tegen mensen die je vertrouwt laten zien of het klopt.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.J.line1",
+      "text": "Your 1 line likes a solid base, so a clear plan can rest on one checked fact.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.J.line1",
+      "text": "Je 1e lijn houdt van een stevige basis, dus een duidelijk plan kan rusten op één gecontroleerd feit.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.J.open:Root",
+      "text": "Your open Root amplifies hurry, so a plan made under someone else's deadline deserves a second look.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.J.open:Root",
+      "text": "Je open Root versterkt haast, dus een plan dat je maakt onder de deadline van iemand anders verdient een tweede blik.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.J.strategy:Wait for the Invitation",
+      "text": "Your Strategy is to wait for the invitation, so a clear plan can wait until the right invitation arrives.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.J.strategy:Wait for the Invitation",
+      "text": "Je Strategy is wachten op de uitnodiging, dus een duidelijk plan kan wachten tot de juiste uitnodiging komt.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.J.strategy:To Respond",
+      "text": "Your Strategy is to respond, so a clear plan can follow a real response rather than lead it.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.J.strategy:To Respond",
+      "text": "Je Strategy is reageren, dus een duidelijk plan kan een echte reactie volgen in plaats van die voor te zijn.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.J.strategy:To Respond (then inform)",
+      "text": "Your Strategy is to respond and then inform, so a clear plan can include telling the people it affects.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.J.strategy:To Respond (then inform)",
+      "text": "Je Strategy is reageren en daarna informeren, dus een duidelijk plan kan meenemen dat je de betrokkenen informeert.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.J.strategy:To Inform",
+      "text": "Your Strategy is to inform, so a clear plan includes telling people before you act.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.J.strategy:To Inform",
+      "text": "Je Strategy is informeren, dus een duidelijk plan houdt in dat je mensen informeert voordat je handelt.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.J.strategy:Wait a Lunar Cycle",
+      "text": "Your Strategy is to wait a lunar cycle, so a clear plan for a big choice can stay open across that month.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.J.strategy:Wait a Lunar Cycle",
+      "text": "Je Strategy is een maancyclus wachten, dus een duidelijk plan voor een grote keuze mag die maand open blijven.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.J.line3",
+      "text": "Your 3 line learns by trying, so what a try shows you can update the plan.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.J.line3",
+      "text": "Je 3e lijn leert door te proberen, dus wat een poging je laat zien kan het plan bijwerken.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.J.line6",
+      "text": "Your 6 line grows in chapters, so a clear plan can belong to the chapter you are in.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.J.line6",
+      "text": "Je 6e lijn groeit in hoofdstukken, dus een duidelijk plan kan horen bij het hoofdstuk waarin je zit.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.P.authority:Self-Projected",
+      "text": "You like to keep options open. With Self-Projected Authority, hearing the options out loud can show which one feels like yours.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.P.authority:Self-Projected",
+      "text": "Je houdt graag opties open. Met Self-Projected Authority kan de opties hardop horen laten zien welke als de jouwe voelt.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.P.authority:Emotional",
+      "text": "You like to keep options open. With Emotional Authority, keeping options open gives your feelings time to settle.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.P.authority:Emotional",
+      "text": "Je houdt graag opties open. Met Emotional Authority geeft opties openhouden je gevoel de tijd om tot rust te komen.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.P.authority:Sacral",
+      "text": "You like to keep options open. With Sacral Authority, your gut can answer each option in the moment.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.P.authority:Sacral",
+      "text": "Je houdt graag opties open. Met Sacral Authority kan je onderbuik elke optie in het moment beantwoorden.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.P.authority:Splenic",
+      "text": "You like to keep options open. With Splenic Authority, your first quiet sense can show which open option to take.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.P.authority:Splenic",
+      "text": "Je houdt graag opties open. Met Splenic Authority kan je eerste stille ingeving laten zien welke open optie je neemt.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.P.authority:Ego",
+      "text": "You like to keep options open. With Ego Authority, an option is ready when you can honestly promise it.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.P.authority:Ego",
+      "text": "Je houdt graag opties open. Met Ego Authority is een optie klaar als je die eerlijk kunt beloven.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.P.authority:Lunar",
+      "text": "You like to keep options open. With Lunar Authority, keeping options open fits sampling a big choice across a month.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.P.authority:Lunar",
+      "text": "Je houdt graag opties open. Met Lunar Authority past opties openhouden bij een grote keuze een maand lang uitproberen.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.P.authority:Mental",
+      "text": "You like to keep options open. With Mental Authority, talking the options through with people you trust can show which one holds.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.P.authority:Mental",
+      "text": "Je houdt graag opties open. Met Mental Authority kan de opties bespreken met mensen die je vertrouwt laten zien welke standhoudt.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.P.line3",
+      "text": "Your 3 line learns by trying, so an open option can be the try that shows what works.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.P.line3",
+      "text": "Je 3e lijn leert door te proberen, dus een open optie kan de poging zijn die laat zien wat werkt.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.P.line2",
+      "text": "You like to keep options open. Your 2 line does better when it is invited, so the open option that comes to you as a real invitation is worth a closer look.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.P.line2",
+      "text": "Je houdt graag opties open. Je 2e lijn doet het beter als die wordt uitgenodigd, dus de open optie die als een echte uitnodiging naar je toe komt, is een nadere blik waard.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.P.type:Projector",
+      "text": "As a Projector, you do your best work where you are recognised and invited, so notice which open option comes with a real invitation.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.P.type:Projector",
+      "text": "Als Projector doe je je beste werk waar je wordt erkend en uitgenodigd, dus merk op welke open optie met een echte uitnodiging komt.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.P.type:Generator",
+      "text": "As a Generator, an open option gets clearer when you notice your response to it.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.P.type:Generator",
+      "text": "Als Generator wordt een open optie helderder als je je reactie erop opmerkt.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.P.type:Manifesting Generator",
+      "text": "As a Manifesting Generator, you may try more than one path, so open options can be useful if you still respond first.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.P.type:Manifesting Generator",
+      "text": "Als Manifesting Generator probeer je misschien meer dan één weg, dus open opties kunnen helpen als je nog steeds eerst reageert.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.P.type:Manifestor",
+      "text": "As a Manifestor, an open option becomes a start when you tell the people it will affect.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.P.type:Manifestor",
+      "text": "Als Manifestor wordt een open optie een begin als je de mensen informeert die het raakt.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.P.type:Reflector",
+      "text": "As a Reflector, an open option can stay open while you sample it across a lunar cycle.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.P.type:Reflector",
+      "text": "Als Reflector mag een open optie open blijven terwijl je die over een maancyclus uitprobeert.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.P.line1",
+      "text": "Your 1 line likes a solid base, so one checked fact can be enough to take a step while other options stay open.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.P.line1",
+      "text": "Je 1e lijn houdt van een stevige basis, dus één gecontroleerd feit kan genoeg zijn om een stap te zetten terwijl andere opties open blijven.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.P.open:Root",
+      "text": "Your open Root amplifies hurry, so an option that feels urgent deserves a second look before you close the others.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.P.open:Root",
+      "text": "Je open Root versterkt haast, dus een optie die urgent voelt verdient een tweede blik voordat je de andere sluit.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.P.line5",
+      "text": "Your 5 line is often asked for a clear fix, so notice when a clear answer helps more than keeping the option open.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.P.line5",
+      "text": "Je 5e lijn wordt vaak gevraagd om een duidelijke oplossing, dus merk op wanneer een duidelijk antwoord meer helpt dan de optie openhouden.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_FRAGMENTS.P.line6",
+      "text": "Your 6 line grows in chapters, so an option can stay open while you watch how it develops over time.",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_FRAGMENTS.P.line6",
+      "text": "Je 6e lijn groeit in hoofdstukken, dus een optie mag open blijven terwijl je kijkt hoe die zich in de loop van de tijd ontwikkelt.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "MECHANIC_CLAUSE.en.line2",
+      "text": "Your 2 line needs time alone",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "MECHANIC_CLAUSE.en.line2_unscheduled",
+      "text": "your 2 line needs unscheduled time alone",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "MECHANIC_CLAUSE.en.type:Projector",
+      "text": "your Projector energy comes back through rest",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "MECHANIC_CLAUSE.en.type:Projector_invite",
+      "text": "as a Projector you do your best work where you are recognised and invited",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "MECHANIC_CLAUSE.en.type:Reflector",
+      "text": "as a Reflector you need time away from the room",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "MECHANIC_CLAUSE.en.env:Mountains",
+      "text": "Mountains gives you distance from the crowd",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "MECHANIC_CLAUSE.en.definition:Single",
+      "text": "Single Definition lets you work things out in your own company",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "MECHANIC_CLAUSE.en.line6",
+      "text": "Your 6 line grows in chapters",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "MECHANIC_CLAUSE.en.motivation:Hope",
+      "text": "Hope moves toward what could get better",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "MECHANIC_CLAUSE.en.line4",
+      "text": "Your 4 line finds doors through people you know",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "MECHANIC_CLAUSE.en.line1",
+      "text": "Your 1 line likes a solid base",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "MECHANIC_CLAUSE.en.line3",
+      "text": "Your 3 line learns by trying",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "MECHANIC_CLAUSE.en.line5",
+      "text": "Your 5 line is often asked for a practical fix",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "MECHANIC_CLAUSE.en.authority:Sacral",
+      "text": "Sacral Authority answers in the moment",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "MECHANIC_CLAUSE.en.authority:Splenic",
+      "text": "Splenic Authority follows your first quiet sense",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "MECHANIC_CLAUSE.en.authority:Emotional",
+      "text": "Emotional Authority waits for feelings to settle",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "MECHANIC_CLAUSE.en.authority:Self-Projected",
+      "text": "Self-Projected Authority finds your direction when you hear yourself say it",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "MECHANIC_CLAUSE.en.authority:Lunar",
+      "text": "Lunar Authority gives big choices a month",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "MECHANIC_CLAUSE.en.authority:Mental",
+      "text": "Mental Authority uses trusted people as sounding boards",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "MECHANIC_CLAUSE.en.authority:Ego",
+      "text": "Ego Authority decides by what you can honestly promise",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "MECHANIC_CLAUSE.en.open:Root",
+      "text": "Your open Root amplifies hurry",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "MECHANIC_CLAUSE.en.open:Head",
+      "text": "Your open Head can soak up other people's questions",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "MECHANIC_CLAUSE.en.open:Solar_Plexus",
+      "text": "Your open Solar Plexus picks up feelings around you",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "MECHANIC_CLAUSE.en.type:Generator",
+      "text": "as a Generator you respond to what shows up",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "MECHANIC_CLAUSE.en.type:Manifesting Generator",
+      "text": "as a Manifesting Generator you respond and then move quickly",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "MECHANIC_CLAUSE.en.type:Manifestor",
+      "text": "as a Manifestor you start things and tell people first",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "MECHANIC_CLAUSE.en.strategy:To Inform",
+      "text": "your Strategy asks you to inform people before you act",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "MECHANIC_CLAUSE.nl.line2",
+      "text": "Je 2e lijn heeft tijd voor jezelf nodig",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "MECHANIC_CLAUSE.nl.line2_unscheduled",
+      "text": "je 2e lijn ongeplande tijd voor jezelf nodig heeft",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "MECHANIC_CLAUSE.nl.type:Projector",
+      "text": "je energie als Projector komt terug door rust",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "MECHANIC_CLAUSE.nl.type:Projector_invite",
+      "text": "je als Projector je beste werk doet waar je wordt erkend en uitgenodigd",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "MECHANIC_CLAUSE.nl.type:Reflector",
+      "text": "je als Reflector tijd weg van de ruimte nodig hebt",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "MECHANIC_CLAUSE.nl.env:Mountains",
+      "text": "Mountains geeft je afstand tot de menigte",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "MECHANIC_CLAUSE.nl.definition:Single",
+      "text": "Single Definition laat je dingen in je eigen gezelschap uitwerken",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "MECHANIC_CLAUSE.nl.line6",
+      "text": "Je 6e lijn groeit in hoofdstukken",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "MECHANIC_CLAUSE.nl.motivation:Hope",
+      "text": "Hope beweegt naar wat beter kan worden",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "MECHANIC_CLAUSE.nl.line4",
+      "text": "Je 4e lijn vindt deuren via mensen die je kent",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "MECHANIC_CLAUSE.nl.line1",
+      "text": "Je 1e lijn houdt van een stevige basis",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "MECHANIC_CLAUSE.nl.line3",
+      "text": "Je 3e lijn leert door te proberen",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "MECHANIC_CLAUSE.nl.line5",
+      "text": "Je 5e lijn wordt vaak gevraagd om een praktische oplossing",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "MECHANIC_CLAUSE.nl.authority:Sacral",
+      "text": "Sacral Authority antwoordt in het moment",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "MECHANIC_CLAUSE.nl.authority:Splenic",
+      "text": "Splenic Authority volgt je eerste stille ingeving",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "MECHANIC_CLAUSE.nl.authority:Emotional",
+      "text": "Emotional Authority wacht tot je gevoel tot rust komt",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "MECHANIC_CLAUSE.nl.authority:Self-Projected",
+      "text": "Self-Projected Authority je richting vindt als je jezelf hoort praten",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "MECHANIC_CLAUSE.nl.authority:Lunar",
+      "text": "Lunar Authority grote keuzes een maand geeft",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "MECHANIC_CLAUSE.nl.authority:Mental",
+      "text": "Mental Authority vertrouwde mensen als klankbord gebruikt",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "MECHANIC_CLAUSE.nl.authority:Ego",
+      "text": "Ego Authority beslist op wat je eerlijk kunt beloven",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "MECHANIC_CLAUSE.nl.open:Root",
+      "text": "Je open Root versterkt haast",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "MECHANIC_CLAUSE.nl.open:Head",
+      "text": "Je open Head kan de vragen van andere mensen opzuigen",
+      "in_proposal": true
+    },
+    {
+      "lang": "nl",
+      "source": "MECHANIC_CLAUSE.nl.open:Solar_Plexus",
+      "text": "Je open Solar Plexus neemt gevoelens om je heen op",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "MECHANIC_CLAUSE.nl.type:Generator",
+      "text": "je als Generator reageert op wat zich aandient",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "MECHANIC_CLAUSE.nl.type:Manifesting Generator",
+      "text": "je als Manifesting Generator reageert en dan snel schakelt",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "MECHANIC_CLAUSE.nl.type:Manifestor",
+      "text": "je als Manifestor dingen start en mensen eerst informeert",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "MECHANIC_CLAUSE.nl.strategy:To Inform",
+      "text": "je Strategy vraagt om mensen te informeren voordat je handelt",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_CLOSE.en.I",
+      "text": "Recharging on your own fits all three.",
+      "in_proposal": true
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_CLOSE.en.N",
+      "text": "Looking at what something could become keeps that direction in view.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_CLOSE.en.E",
+      "text": "Recharging with people fits that.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_CLOSE.en.S",
+      "text": "Starting from what is real now fits that.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_CLOSE.en.T",
+      "text": "Weighing choices by logic fits that.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_CLOSE.en.F",
+      "text": "Weighing choices by people and values fits that.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_CLOSE.en.J",
+      "text": "A clear plan fits that.",
+      "in_proposal": false
+    },
+    {
+      "lang": "en",
+      "source": "LETTER_CLOSE.en.P",
+      "text": "Keeping options open fits that.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_CLOSE.nl.I",
+      "text": "Opladen in je eentje past daarbij.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_CLOSE.nl.N",
+      "text": "Kijken naar wat iets kan worden houdt die richting in beeld.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_CLOSE.nl.E",
+      "text": "Opladen met mensen past daarbij.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_CLOSE.nl.S",
+      "text": "Beginnen bij wat er nu is past daarbij.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_CLOSE.nl.T",
+      "text": "Keuzes afwegen op logica past daarbij.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_CLOSE.nl.F",
+      "text": "Keuzes afwegen op mensen en waarden past daarbij.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_CLOSE.nl.J",
+      "text": "Een duidelijk plan past daarbij.",
+      "in_proposal": false
+    },
+    {
+      "lang": "nl",
+      "source": "LETTER_CLOSE.nl.P",
+      "text": "Opties openhouden past daarbij.",
+      "in_proposal": false
+    }
+  ],
+  "newly_written_count": 318,
+  "total": 619
+}
