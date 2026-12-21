@@ -133,7 +133,7 @@ assert.equal(
 assert.equal(sentence(full, "en", en).key, "soul.partner.togetherCount.sameNone");
 assert.equal(
   sentence(emNine, "en", en).text,
-  "In your own charts, 8 of the 9 centers are defined in at least one of you, and 1 stay open for both of you. When you are together, Head defines defined in the pair, so 9 centers are defined and 0 stay open.",
+  "In your own charts, 8 of the 9 centers are defined in at least one of you, and 1 stay open for both of you. When you are together, Head defines in the pair, so 9 centers are defined and 0 stay open.",
 );
 assert.equal(
   sentence(emNine, "nl", nl).text,
@@ -160,6 +160,12 @@ assert.equal(twoNl.params.emList, "Solar Plexus en Head");
 assert.equal(twoNl.params.emVerbNl, "definiëren");
 assert.equal(twoEn.params.openVerb, "stay");
 assert.equal(twoNl.params.openVerbNl, "blijven");
+assert.equal(
+  sentence(two, "en", en).text,
+  "In your own charts, 7 of the 9 centers are defined in at least one of you, and 2 stay open for both of you. When you are together, Solar Plexus and Head define in the pair, so 9 centers are defined and 0 stay open.",
+);
+assert.doesNotMatch(sentence(two, "en", en).text, /define defined/);
+assert.doesNotMatch(sentence(emNine, "en", en).text, /defines defined/);
 
 const hook = "Closeness arrives fast here.";
 assert.equal(shouldSkipTheCurrent(hook, hook), true);

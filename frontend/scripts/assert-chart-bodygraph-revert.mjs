@@ -37,7 +37,7 @@ for (const [rel, digest] of Object.entries(FROZEN))
   assert.equal(sha(read(rel)), digest, `${rel} stays byte-identical to f0d542d`);
 assert.equal(
   sha(read("src/components/Header.tsx")),
-  "5c5f7741cb9a6f429a32f38fd8308cff8eec573105eff674eece04a3d32b62ef",
+  "3549c71107437843df219d0004321cb529d41dad40205744e20bb349eeccd72b",
   "Header pin lifted for the shared account-row chip language",
 );
 // Other-person Chart How to read switches on personName. This is the only lifted pin.
