@@ -235,19 +235,19 @@ assert.doesNotMatch(dd, /AUTHORITY_COPY\[authority\]/);
 
 assert.equal(
   sha(read("src/lib/hdCopy.ts")),
-  "289f8e142d960cb93ac39d9ca92fa349be90f7ee9bbf46431b4e5c5c45320979",
-  "hdCopy re-pinned: Chart How to read only, essay bundle unchanged",
+  "abab6b572167e8303441063004455cb4ed62c217b320f7c165627f66507af3aa",
+  "hdCopy re-pinned: MG Strategy gut-check line, no Generator comparison",
 );
 assert.equal(
   sha(read("src/lib/essays/hdCopy.nl.ts")),
-  "2d23271752e5cd7e897fe0361c8bbae57d4629bf5f08d298952e7dfc78f04332",
-  "self NL hdCopy bundle untouched",
+  "5e7ce45c57ce0768cf7ba8a600a4b3c6135618fd49af36386947e5d52e8dd9d8",
+  "self NL hdCopy re-pinned: MG Strategy gut-check line, no Generator comparison",
 );
 assert.ok(
   resolveHdCopy("en").STRATEGY_COPY["To Respond (then inform)"].learnMore.includes(
-    "That gut check is the same as a Generator's",
+    "That gut check still has to come first",
   ),
-  "Maya own-chart Generator line remains",
+  "Maya own-chart MG gut-check line remains without a Generator comparison",
 );
 
 const LABEL_OTHER = {

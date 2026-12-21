@@ -16,7 +16,7 @@ When {name} responds correctly, work and relationships tend to have more flow an
   },
   "To Respond (then inform)": {
     summary: "{name} waits for a gut yes, then tells the people it will affect before moving.",
-    learnMore: `{name} still waits to respond before moving. A person, a question, or an opportunity appears, and the Sacral of {name} answers with a yes, a no, or a not yet. That gut check is the same as a Generator’s: speed is not a license to launch from the mind. After a true yes, the people who will be affected hear what {name} is about to do, or that the course is changing. Informing is not asking permission. It is reducing friction so the fast, skipping-steps energy does not leave others scrambling.
+    learnMore: `{name} still waits to respond before moving. A person, a question, or an opportunity appears, and the Sacral of {name} answers with a yes, a no, or a not yet. That gut check still has to come first: speed is not a license to launch from the mind. After a true yes, the people who will be affected hear what {name} is about to do, or that the course is changing. Informing is not asking permission. It is reducing friction so the fast, skipping-steps energy does not leave others scrambling.
 
 Day to day, the sequence is: wait for something real, feel the body answer, then speak the next move before they disappear into it. A short “I’m going to take this and drop that” often prevents the resistance that feels like the world is slamming on the brakes. If the Sacral is quiet, the silence is not filled with a plan just because they can execute quickly.
 

@@ -87,7 +87,7 @@ const blair = { id: 22, slot_kind: "friend", role: "partner" };
 const casey = { id: 33, slot_kind: "friend", role: "person" };
 const options = [alex, blair, casey]; // first row is Alex, Partner is second
 
-// Remembered still-saved person opens, not the first list row
+// Fresh visit prefers the marked Partner, even when a Person was remembered
 assert.equal(
   pickSoulOpenPerson({
     options,
@@ -95,8 +95,20 @@ assert.equal(
     previousId: null,
     rememberedId: casey.id,
   }),
+  blair.id,
+  "fresh visit opens marked Partner, not the remembered Person",
+);
+
+// No Partner: remembered still-saved person opens, not the first list row
+assert.equal(
+  pickSoulOpenPerson({
+    options: [alex, casey],
+    meId: 1,
+    previousId: null,
+    rememberedId: casey.id,
+  }),
   casey.id,
-  "fresh visit opens remembered person, not first row",
+  "no Partner: fresh visit opens remembered person, not first row",
 );
 
 // In-session selection wins over remembered if still present
@@ -108,7 +120,7 @@ assert.equal(
     rememberedId: casey.id,
   }),
   alex.id,
-  "keep in-session selection when still in options",
+  "keep in-session selection when the user picked someone else this visit",
 );
 
 // Remembered person gone → Partner, even if Partner is not first

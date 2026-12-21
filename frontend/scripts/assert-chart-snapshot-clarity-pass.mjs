@@ -125,9 +125,9 @@ assert.doesNotMatch(read("src/components/ChartTypeBox.tsx"), /animate\(|prefers-
 // --- (f) Frozen: essays and graph unchanged. ChartDeepDive is excepted by the Read more brief
 // (row ids, exclusive-open, scroll-margin on every Core row). Sibling assert-snapshot-read-more-deep-dive locks that.
 const FROZEN = {
-  "src/lib/hdCopy.ts": "289f8e142d960cb93ac39d9ca92fa349be90f7ee9bbf46431b4e5c5c45320979",
+  "src/lib/hdCopy.ts": "abab6b572167e8303441063004455cb4ed62c217b320f7c165627f66507af3aa",
   "src/lib/essays/hdCopy.es.ts": "6a3ef4a98a66e5a12349814c5a217675bd864281eb4ac7d63d09379d5fee1e9b",
-  "src/lib/essays/hdCopy.nl.ts": "2d23271752e5cd7e897fe0361c8bbae57d4629bf5f08d298952e7dfc78f04332",
+  "src/lib/essays/hdCopy.nl.ts": "5e7ce45c57ce0768cf7ba8a600a4b3c6135618fd49af36386947e5d52e8dd9d8",
   "src/lib/essays/strategySummaryOverlay.ts": "9e00df4d78a5c5db6ea972e8a312ada9da5a70c35cdd936c9a802317180ab7ca",
   "src/components/ChartSummaryLearnMore.tsx": "c959f936cc72e5528e56d5fb70c1cf983da1ecb9d53f21e85de4e416c90533af",
   "src/components/BodyGraph.tsx": "1757ed4ea021ab269686d057241403b59a5c6c3240b11536f729f3c083fe1184",

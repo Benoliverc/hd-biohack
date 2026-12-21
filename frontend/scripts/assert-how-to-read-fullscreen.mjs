@@ -284,13 +284,13 @@ assert.ok(/prev !== pathname && openRef\.current/.test(coach), "route change clo
 
 // --- Header opener ---
 assert.ok(header.includes('data-testid="nav-how-to-read"'), "nav-how-to-read test id");
-assert.ok(header.includes("literacyHeaderKey"), "header label key is route-aware");
+assert.ok(header.includes('t("nav.howToRead")'), "header label is How to read on every literacy route");
 assert.ok(header.includes('pathname === "/profile"'), "header on Chart");
 assert.ok(header.includes('pathname === "/soul"'), "header on Soul");
 assert.ok(header.includes('pathname === "/transits"'), "header on Today");
-assert.ok(header.includes('pathname === "/biohack"'), "header How to use can appear on Protocols");
-assert.ok(header.includes('"nav.howToRead"'), "Chart / Soul / Today header label stays nav.howToRead");
-assert.ok(header.includes('"nav.howToUse"'), "Protocols header label is How to use");
+assert.ok(header.includes('pathname === "/biohack"'), "header How to read can appear on Protocols");
+assert.ok(header.includes('"nav.howToRead"'), "Chart / Soul / Today / Protocols header label stays nav.howToRead");
+assert.ok(!header.includes('"nav.howToUse"'), "Protocols header label is How to read, not How to use");
 assert.ok(
   /pathname === "\/profile"/.test(header) &&
     /pathname === "\/soul"/.test(header) &&

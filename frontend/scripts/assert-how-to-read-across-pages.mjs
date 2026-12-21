@@ -361,7 +361,8 @@ assert.ok(
 assert.ok(biohack.includes('id="natal-baseline-card"'), "natal-baseline-card has a matching id");
 assert.ok(todaysMoveCard.includes('id="todays-move"'), "todays-move has a matching id");
 assert.ok(header.includes('pathname === "/biohack"'), "header control can show on /biohack");
-assert.ok(header.includes('"nav.howToUse"'), "Protocols header label is How to use");
+assert.ok(header.includes('"nav.howToRead"'), "Protocols header label is How to read");
+assert.ok(!header.includes('"nav.howToUse"'), "Protocols header does not use the How to use label");
 assert.ok(header.includes("howToRead?.available"), "header control only when the coach can open");
 assert.equal(catalogValue(en, "protocols.literacy.howToUseTitle"), "How to use Protocols");
 assert.equal(catalogValue(en, "nav.howToUse"), "How to use");

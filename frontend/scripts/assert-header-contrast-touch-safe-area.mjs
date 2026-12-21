@@ -258,9 +258,9 @@ assert.ok(
     headerFn.includes('pathname === "/biohack"'),
   "How to read / How to use stays wired for exact /profile, /soul, /transits, and /biohack",
 );
-assert.ok(headerFn.includes("protocolsHowToUse"), "Protocols header uses the How to use label path");
-assert.ok(headerFn.includes('"nav.howToUse"'), "Protocols header label key is nav.howToUse");
-assert.ok(headerFn.includes('"nav.howToRead"') || headerFn.includes("nav.howToRead"), "Chart / Soul / Today still use How to read");
+assert.ok(headerFn.includes("protocolsHowToUse"), "Protocols header still shows the literacy control");
+assert.ok(!headerFn.includes('"nav.howToUse"'), "Protocols header label is not nav.howToUse");
+assert.ok(headerFn.includes('"nav.howToRead"') || headerFn.includes("nav.howToRead"), "Chart / Soul / Today / Protocols use How to read");
 assert.doesNotMatch(
   headerFn,
   /literacyRoute[\s\S]{0,200}\/settings/,

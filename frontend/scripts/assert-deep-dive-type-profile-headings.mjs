@@ -117,9 +117,9 @@ assert.match(page,/<SnapshotProfileBody\s+profile=\{profileStr\}/);
 // Public delete account re-pins en/nl for the public deletion page copy only. de/es/fr stay.
 // Settings polish & Appearance re-pins en/nl for Appearance/error copy only. de/es/fr stay.
 const frozen = {
-  "src/lib/hdCopy.ts": "289f8e142d960cb93ac39d9ca92fa349be90f7ee9bbf46431b4e5c5c45320979",
+  "src/lib/hdCopy.ts": "abab6b572167e8303441063004455cb4ed62c217b320f7c165627f66507af3aa",
   "src/lib/essays/hdCopy.es.ts": "6a3ef4a98a66e5a12349814c5a217675bd864281eb4ac7d63d09379d5fee1e9b",
-  "src/lib/essays/hdCopy.nl.ts": "2d23271752e5cd7e897fe0361c8bbae57d4629bf5f08d298952e7dfc78f04332",
+  "src/lib/essays/hdCopy.nl.ts": "5e7ce45c57ce0768cf7ba8a600a4b3c6135618fd49af36386947e5d52e8dd9d8",
   "src/lib/hdProfileCombos.ts": "76775452924593bd587c3b4aefd3e668b6dc5d8d7bc57db2d8803ed14506d5f5",
   "src/lib/essays/hdProfileCombos.es.ts": "ce6620e9b919611bfa4490f491defb5df907f11ad5faf9a620f83be57daddf01",
   "src/lib/essays/hdProfileCombos.nl.ts": "886c64e5ba64c46544162c25689af8543bb06bdb223aedb5daa61c228116b6b9",
@@ -127,7 +127,7 @@ const frozen = {
   "src/components/BodyGraph.tsx": "1757ed4ea021ab269686d057241403b59a5c6c3240b11536f729f3c083fe1184",
   "src/lib/essays/snapshotOtherPersonCopy.ts": "d8ad8587e84b53485684abd151ec3a0ec7ac6d153e922608fe5159148d69282e",
   "src/lib/essays/resolveHdCopy.ts": "4570dee7e789fc7d0b26435eee19b95ae9985153e7cda64e9e3d5d3a53adac05",
-  "src/lib/i18n/messages/en.ts": "dc6420bd63b6c53fc945c2d4809e54afd9e7065a05cc930967b5228a6a5bdf05",
+  "src/lib/i18n/messages/en.ts": "30815d36b482c66090b07e128b3fec21f0b9f87d65015a05c6ae4a187b813b5d",
   "src/lib/i18n/messages/de.ts": "ccc13ba7e87381b66580ba20dd26a84ba7d255c2dbf6d6483fc7c2c3b192703b",
   "src/lib/i18n/messages/es.ts": "5aa67622e8577f4e1425ca6a3aa847a474864bbd98b3d500fee8e23b69b96160",
   "src/lib/i18n/messages/fr.ts": "ecd437456c90388fb61550c9c900d816012530b5fb664f8bd826ceed0a7f807d",

@@ -88,8 +88,7 @@ export function Header() {
     pathname === "/transits" ||
     protocolsHowToUse;
   const showHowToRead = Boolean(literacyRoute && howToRead?.available);
-  const literacyHeaderKey = protocolsHowToUse ? "nav.howToUse" : "nav.howToRead";
-  const howToReadLabel = t(literacyHeaderKey);
+  const howToReadLabel = t("nav.howToRead");
   const howToReadControl = showHowToRead ? (
     <button
       type="button"

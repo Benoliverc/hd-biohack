@@ -76,7 +76,7 @@ assert.match(readerExpr, /title=\{title\}/);
 
 // 3. Header pin lifted for the shared account-row chip language. Context bytes stay.
 // The header button still opens Today.
-assert.equal(sha256(header), "5c5f7741cb9a6f429a32f38fd8308cff8eec573105eff674eece04a3d32b62ef");
+assert.equal(sha256(header), "3549c71107437843df219d0004321cb529d41dad40205744e20bb349eeccd72b");
 assert.equal(sha256(ctx), "72e674c09cf04464b15c8deedcb5b362bc03adc8a698b8b25f091b6399e40cbb");
 assert.match(header, /data-testid="nav-how-to-read"/);
 assert.match(header, /howToRead\?\.open\(\{ returnFocus: e\.currentTarget \}\)/);

@@ -60,9 +60,9 @@ export function pickPartnerId(rows: SoulPersonOption[]): number | null {
 
 /**
  * Who Soul should open for this visit:
- * 1. In-session selection if still in options
- * 2. Remembered id if still in options
- * 3. Marked Partner if one exists
+ * 1. In-session selection if still in options (user picked someone else this visit)
+ * 2. Marked Partner if one exists
+ * 3. Remembered id if still in options
  * 4. pickDefaultFriend (anyone else)
  * Empty options → null (add-person / empty state).
  */
@@ -77,10 +77,10 @@ export function pickSoulOpenPerson(args: {
   if (previousId != null && options.some((r) => r.id === previousId)) {
     return previousId;
   }
+  const partnerId = pickPartnerId(options);
+  if (partnerId != null) return partnerId;
   if (rememberedId != null && options.some((r) => r.id === rememberedId)) {
     return rememberedId;
   }
-  const partnerId = pickPartnerId(options);
-  if (partnerId != null) return partnerId;
   return pickDefaultFriend(options, meId);
 }

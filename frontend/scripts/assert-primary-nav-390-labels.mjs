@@ -130,7 +130,7 @@ assert.match(headerFn, /pathname === "\/soul"/);
 assert.match(headerFn, /pathname === "\/transits"/);
 assert.match(headerFn, /pathname === "\/biohack"/);
 assert.match(headerFn, /"nav\.howToRead"/);
-assert.match(headerFn, /"nav\.howToUse"/);
+assert.doesNotMatch(headerFn, /"nav\.howToUse"/);
 assert.match(headerFn, /protocolsHowToUse/);
 assert.doesNotMatch(headerFn, /literacyRoute[\s\S]{0,200}\/settings/);
 

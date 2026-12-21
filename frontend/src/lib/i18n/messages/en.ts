@@ -920,7 +920,7 @@ export const messages = {
   'soul.partner.togetherCount.sameOne': 'Together, {defined} of the 9 centers are defined, and 1 stays open for both of you.',
   'soul.partner.togetherCount.sameMany': 'Together, {defined} of the 9 centers are defined, and {open} stay open for both of you.',
   'soul.partner.togetherCount.splitOneEmOneOpen': 'In your own charts, {unionDefined} of the 9 centers are defined in at least one of you, and {bothOpen} stay open for both of you. When you are together, {center} defines in the pair, so {compositeDefined} centers are defined and 1 stays open.',
-  'soul.partner.togetherCount.split': 'In your own charts, {unionDefined} of the 9 centers are defined in at least one of you, and {bothOpen} stay open for both of you. When you are together, {emList} {emVerb} defined in the pair, so {compositeDefined} centers are defined and {compositeOpen} {openVerb} open.',
+  'soul.partner.togetherCount.split': 'In your own charts, {unionDefined} of the 9 centers are defined in at least one of you, and {bothOpen} stay open for both of you. When you are together, {emList} {emVerb} in the pair, so {compositeDefined} centers are defined and {compositeOpen} {openVerb} open.',
   'soul.partner.definedTogether.title': '{center} defines when you are together',
   'soul.partner.definedTogether.body': 'In your own charts this center is open for both of you. When you are together, a channel between you defines it, so the field can feel on here. The stretch is treating that together-on feeling as the only weather you have.',
   'soul.partner.definedTogether.try': 'After time together, each of you names one thing that is still yours when you are apart.',
