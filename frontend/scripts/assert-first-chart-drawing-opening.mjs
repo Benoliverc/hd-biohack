@@ -258,7 +258,7 @@ const frozen = {
   "src/app/profile/chart-field-notes.css": "f0b11079ff6cb566cafa6f77ed90e31fc310e45f9904208d274e78fff0d5d23c",
   // ChartDeepDive pin moved for the quarter essays.
   "src/components/ChartDeepDive.tsx": "5170e251aa0fd04679a82e36e26f8b170ba5979000bb1e20a4cd3c835195dc0a",
-  "src/components/TodayIndication.tsx": "e535131c1a2d44532d17fb01c54877c0e9e405ccbfe3862ae53ef06006967feb",
+  "src/components/TodayIndication.tsx": "1cc6164fc0897b8df87944db980a695db10798816da621ae6c017b59f773e35f",
   "src/components/share/ShareBaselineButton.tsx": "d6063a452df53449a8fcfabf80a84c51e933fbe9e610f619fa631db090ec31bb",
   "package-lock.json": "5213ab41dfe51e66aed18c2eeecbc3c9a245f259e21deae2086daa6e3cd8025b",
   "src/app/globals.css": "7537d04645340878094dfc781d0088009ddf87557bd884d373f6cafd2906bcd7",

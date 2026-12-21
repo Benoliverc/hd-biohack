@@ -66,7 +66,7 @@ assert.doesNotMatch(actionTag, /type-body/, "main-action-text does not use type-
 const actionBlock = todayInd.slice(actionOpen, actionOpen + 400);
 assert.doesNotMatch(actionBlock, /line-through/, "settled hero sentence is not struck through");
 
-const moveLabel = sliceAround(todayInd, '{t("today.move")}', 250, 40);
+const moveLabel = sliceAround(todayInd, '{t("today.moveForToday")}', 250, 40);
 assert.match(moveLabel, /text-xs font-semibold uppercase tracking-wide text-growth/, "quiet Move label unchanged");
 
 // Supporting lines must not match the sentence size

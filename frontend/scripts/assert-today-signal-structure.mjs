@@ -816,7 +816,7 @@ const disclaimerTokens = classTokens(
 for (const token of ["mt-6", "border-t", "border-border/40", "pt-4", "type-caption", "leading-relaxed", "text-fg-secondary"]) {
   assert.ok(disclaimerTokens.includes(token), `disclaimer keeps ${token}`);
 }
-const moveCall = todayInd.indexOf('{t("today.move")}');
+const moveCall = todayInd.indexOf('{t("today.moveForToday")}');
 const moveOpen = todayInd.lastIndexOf("<h3", moveCall);
 assert.match(todayInd.slice(moveOpen, todayInd.indexOf(">", moveCall) + 1), /\buppercase\b/);
 assert.equal(todayInd.includes('{t("today.newSignal")}'), false, "today.newSignal is not rendered");

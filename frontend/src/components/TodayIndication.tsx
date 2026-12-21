@@ -505,7 +505,7 @@ export default function TodayIndication({
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-3">
                   <div className="col-span-2">
                   <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-growth">
-                    {t("today.move")}
+                    {t("today.moveForToday")}
                   </h3>
                   <div className="flex items-start gap-3">
                     <button
@@ -531,62 +531,37 @@ export default function TodayIndication({
                   </div>
                   </div>
 
-                  {skyBridgeHighlights.length > 0 || recallCopy ? (
+                  {recallCopy && !moveReflection ? (
                     <div className="col-span-2">
-                      {skyBridgeHighlights.length > 0 ? (
-                        <div
-                          className="flex flex-col items-start gap-2"
-                          data-testid="today-sky-bridge-highlights"
+                      <div
+                        className="mt-2.5 border-l-2 border-growth pl-3 py-0.5"
+                        data-testid="today-reflection-recall"
+                      >
+                        <p className="type-chip uppercase tracking-wide text-fg-muted">
+                          {t("today.reflection.recallLabel")}
+                        </p>
+                        <p
+                          className="mt-0.5 text-xs leading-relaxed text-fg-secondary"
+                          data-testid="today-reflection-recall-line"
                         >
-                          {skyBridgeHighlights.map((channel) => {
-                            const label = skyBridgeHighlightLabel(channel, noveltyDay, t);
-                            return (
-                              <button
-                                key={bridgeChannelTestId(channel.gates)}
-                                type="button"
-                                data-testid={`today-sky-bridge-highlight-${bridgeChannelSlug(channel.gates)}`}
-                                className="inline-flex min-h-11 max-w-full items-center rounded-lg border border-border bg-growth-soft px-2.5 py-1 text-left text-xs text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-growth/40"
-                                onClick={() => {
-                                  if (onOpenSkyDetails) onOpenSkyDetails(bridgeChannelTestId(channel.gates));
-                                }}
-                              >
-                                {label}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      ) : null}
-                      {recallCopy && !moveReflection ? (
-                        <div
-                          className="mt-2.5 border-l-2 border-growth pl-3 py-0.5"
-                          data-testid="today-reflection-recall"
-                        >
-                          <p className="type-chip uppercase tracking-wide text-fg-muted">
-                            {t("today.reflection.recallLabel")}
-                          </p>
-                          <p
-                            className="mt-0.5 text-xs leading-relaxed text-fg-secondary"
-                            data-testid="today-reflection-recall-line"
-                          >
-                            {recallCopy.headline}
-                          </p>
-                          {recallCopy.quote ? (
-                            <>
-                              {recallCopy.noteLabel ? (
-                                <p className="mt-0.5 type-chip uppercase tracking-wide text-fg-muted">
-                                  {recallCopy.noteLabel}
-                                </p>
-                              ) : null}
-                              <p
-                                className="mt-0.5 text-xs italic text-fg-muted"
-                                data-testid="today-reflection-recall-quote"
-                              >
-                                {recallCopy.quote}
+                          {recallCopy.headline}
+                        </p>
+                        {recallCopy.quote ? (
+                          <>
+                            {recallCopy.noteLabel ? (
+                              <p className="mt-0.5 type-chip uppercase tracking-wide text-fg-muted">
+                                {recallCopy.noteLabel}
                               </p>
-                            </>
-                          ) : null}
-                        </div>
-                      ) : null}
+                            ) : null}
+                            <p
+                              className="mt-0.5 text-xs italic text-fg-muted"
+                              data-testid="today-reflection-recall-quote"
+                            >
+                              {recallCopy.quote}
+                            </p>
+                          </>
+                        ) : null}
+                      </div>
                     </div>
                   ) : null}
 
@@ -605,6 +580,32 @@ export default function TodayIndication({
                       </p>
                   </aside>
                   )}
+
+                  {skyBridgeHighlights.length > 0 ? (
+                    <div className="col-span-2">
+                      <div
+                        className="flex flex-col items-start gap-2"
+                        data-testid="today-sky-bridge-highlights"
+                      >
+                        {skyBridgeHighlights.map((channel) => {
+                          const label = skyBridgeHighlightLabel(channel, noveltyDay, t);
+                          return (
+                            <button
+                              key={bridgeChannelTestId(channel.gates)}
+                              type="button"
+                              data-testid={`today-sky-bridge-highlight-${bridgeChannelSlug(channel.gates)}`}
+                              className="inline-flex min-h-11 max-w-full items-center rounded-lg border border-border bg-growth-soft px-2.5 py-1 text-left text-xs text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-growth/40"
+                              onClick={() => {
+                                if (onOpenSkyDetails) onOpenSkyDetails(bridgeChannelTestId(channel.gates));
+                              }}
+                            >
+                              {label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ) : null}
                   <div className="col-span-2 flex flex-col gap-3 border-t border-border pt-4 mt-5">
                     {moveDone ? (
                       <div
