@@ -371,7 +371,7 @@ for (const loc of ["en", "de", "es", "fr", "nl"]) {
   assert.match(src, /"today\.literacy\.skyDetails\.body"/, `${loc} has Sky details body`);
   assert.ok(src.includes(SKY_DETAILS_TITLES[loc]), `${loc} Sky details title is translated`);
   if (loc === "en") {
-    assert.ok(src.includes("temporary bridges (borrowed channels the sky completes)"), "English Sky details body still teaches bridges");
+    assert.ok(src.includes("temporary bridges (for a while, the sky connects a gate you already have with the gate that completes it)"), "English Sky details body still teaches bridges");
     assert.ok(src.includes("It is not a second protocol."), "English Sky details body stays locked");
   }
 }
