@@ -553,6 +553,8 @@ export const todaySoulMessages = {
   "chart.deepDive.hangingRow.other": "{name} houdt Gate {held} vast, en wacht op Gate {missing}. Channel {a}-{b}, {channel}. Dit is geen vol kanaal in de chart van {name}.",
   "today.skyBridgeHighlight.line": "Vandaag in je chart: {name}",
   "today.skyBridgeHighlight.justForToday": "[Alleen voor vandaag]",
+  "today.skyBridgeHighlight.groupedLabel": "Vandaag in je chart",
+  "today.skyBridgeHighlight.groupedJustForToday": "alleen voor vandaag",
   "today.whyChartTerms": "In charttermen",
   "today.whyPlain.charged.Projector": "Je hebt vandaag extra energie, dus ga er zorgvuldig mee om. Die komt het best tot zijn recht waar iemand om je inzicht vraagt, en komt terug als je je gezien voelt en als je rust.",
   "today.whyPlain.charged.Generator": "Je hebt vandaag extra energie, dus ga er zorgvuldig mee om. Die komt het best tot zijn recht bij één duidelijk ja op iets wat je laat oplichten, niet bij een langere takenlijst, en komt terug als je reageert op wat naar je toe komt, niet als je forceert.",

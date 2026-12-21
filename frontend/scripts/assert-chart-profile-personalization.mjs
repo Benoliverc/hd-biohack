@@ -383,17 +383,17 @@ assert.equal(sha(read("src/components/ChartBodygraph.tsx")), "03b79f236860344852
 assert.equal(sha(read("src/app/profile/chart-field-notes.css")), "f0b11079ff6cb566cafa6f77ed90e31fc310e45f9904208d274e78fff0d5d23c");
 // Today page pin moved: Share my Baseline button removed from the Today header only.
 assert.equal(sha(read("src/app/transits/page.tsx")), "7725a282c56f920fd5c7becd4307a6c0ea1a563e60e9da92aa09d339e2de8aaf");
-assert.equal(sha(read("src/lib/i18n/messages/todaySoul.en.ts")), "88696012e6b70c4a5a0d9d7577ca930ca97a64aa95deafcd31b4ab8d3eff01ee");
+assert.equal(sha(read("src/lib/i18n/messages/todaySoul.en.ts")), "b2c27bc97a1762f595b9fbb48fce43864f90212a35fece88a048bcd90b790544");
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.de.ts")), "c2f8322e3b41edf717ffeef82f7f313dd02fc0736a8db73391ce078bc0b6f0e1");
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.es.ts")), "901e42b9a8325c6243c565c476e78c093d5770fdc7037bf30f3c100dfdcd6dff");
 assert.equal(sha(read("src/lib/i18n/messages/todaySoul.fr.ts")), "ac343f7cdda05e63b3b93db079640d4ab93d8a54178854c51d360f57cd38cfdc");
-assert.equal(sha(read("src/lib/i18n/messages/todaySoul.nl.ts")), "4e84f2137db70714f571e8ad590f1fc0e6de4fba2d0ef944491e17dd4e8adb03");
+assert.equal(sha(read("src/lib/i18n/messages/todaySoul.nl.ts")), "172fac490356de63041fb25d371ae44f99508f3a7625ae4af271e08633283249");
 assert.equal(
   sha(read("src/components/TodayIndication.tsx")),
-  "1a619f44c2014ebd5de7ad3076b86d9f0befbd426c54cd4b0bdc4d7767cccd21",
+  "48908089f56335606aa08739ca202f2951acfe03491b26163c626514a3d1c365",
   "TodayIndication pin lifted: fact row is outside More sky",
 );
-assert.equal(sha(read("src/lib/bridgedChannels.ts")), "47f910725bbd36f203d635757ca6d129bf49e39abe881cdd2bd834ef8f88202f");
+assert.equal(sha(read("src/lib/bridgedChannels.ts")), "bdccc187221565c9dcabe37bb6741c82af1c2a2d34fff35bfe5f222e294eddb5");
 assert.equal(sha(read("src/lib/todayYourWay.ts")), "26977fb88989466a0496a1c59f55f1f20764721de134c40f16e666bc0e9c4c34");
 // Fact spacing lifts TodayIndication.tsx and assert-today-calm-pass.mjs.
 assert.equal(sha(read("scripts/assert-today-calm-pass.mjs")), "6681d68b69b05cd3f650380ca40bd6b3fcb05fbc5da584f4e35a346e819ceb92");

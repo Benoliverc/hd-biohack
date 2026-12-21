@@ -158,6 +158,8 @@ const EN_NL_ONLY = new Set([
   "today.skyStory.sunNewLine",
   "today.skyBridgeHighlight.line",
   "today.skyBridgeHighlight.justForToday",
+  "today.skyBridgeHighlight.groupedLabel",
+  "today.skyBridgeHighlight.groupedJustForToday",
   "today.why.decideWithAuthority",
   "today.bridge.joinsSplit",
 ]);

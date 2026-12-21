@@ -11,6 +11,8 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   skyBridgeHighlightChannels,
+  skyBridgeHighlightGroupedChip,
+  skyBridgeHighlightGroupedLabel,
   skyBridgeHighlightJustForToday,
   skyBridgeHighlightLabel,
   skyCompletesParts,
@@ -72,16 +74,21 @@ assert.ok(highlightIdx > weatherIdx, "highlight is after the standing weather li
 assert.ok(highlightIdx < whyIdx, "highlight is before Why this");
 assert.match(
   todayInd,
-  /skyBridgeHighlights\.length > 0/,
-  "bridge highlight stays a link on the Move"
+  /skyBridgeHighlights\.length === 1/,
+  "one chip keeps the current Move highlight"
+);
+assert.match(
+  todayInd,
+  /skyBridgeHighlights\.length > 1/,
+  "two or more chips use the grouped Move highlight"
 );
 assert.match(todayInd, /text-sm text-fg-secondary/, "standing weather line stays smaller secondary text");
 assert.match(todayInd, /skyBridgeHighlightChannels\(/, "highlight uses the start-today Completes set");
-const highlightBlock = sliceAround(todayInd, 'data-testid="today-sky-bridge-highlights"', 0, 1600);
+const highlightBlock = sliceAround(todayInd, 'data-testid="today-sky-bridge-highlights"', 0, 4200);
 assert.match(highlightBlock, /min-h-11/, "highlight hit target is min-h-11");
 assert.match(highlightBlock, /bg-growth-soft/, "highlight is a sage wash");
 assert.match(highlightBlock, /rounded-lg/, "highlight is a compact chip");
-assert.match(highlightBlock, /skyBridgeHighlightLabel\(/, "highlight text comes from the chip label");
+assert.match(highlightBlock, /skyBridgeHighlightLabel\(/, "one chip text comes from the chip label");
 assert.match(
   highlightBlock,
   /onOpenSkyDetails\(bridgeChannelTestId\(channel\.gates\)\)/,
@@ -92,22 +99,51 @@ const highlightButton = highlightBlock.slice(
   highlightBlock.indexOf("</button>")
 );
 assert.doesNotMatch(highlightButton, /aria-label/, "accessible name is the visible text");
-assert.match(highlightButton, /\{label\}/, "button children are the visible label");
+assert.match(highlightButton, /\{label\}/, "one chip button children are the visible label");
 assert.doesNotMatch(highlightBlock, /today\.skyCompletes\.justForToday/, "chip does not reuse the Completes sentence");
 assert.doesNotMatch(highlightBlock, /today\.skyCompletes\.line/, "chip does not reuse the Completes line");
 assert.match(highlightBlock, /<button/, "highlight is a button");
+assert.match(highlightBlock, /data-grouped="true"/, "two or more chips sit in one grouped panel");
+assert.match(highlightBlock, /skyBridgeHighlightGroupedLabel\(/, "grouped chips say the phrase once");
+assert.match(highlightBlock, /uppercase/, "grouped label is uppercase by style");
+assert.match(highlightBlock, /flex flex-wrap/, "grouped chips sit side by side and wrap");
+assert.match(highlightBlock, /skyBridgeHighlightGroupedChip\(/, "grouped chips show the theme name");
+assert.match(highlightBlock, /\{chip\.name\}/, "grouped chip visible text starts with the theme name");
+assert.match(highlightBlock, /\{chip\.suffix\}/, "grouped just for today suffix stays on its chip");
+assert.match(highlightBlock, /text-fg-muted/, "grouped just for today suffix is muted");
+const groupedButtons = highlightBlock.split("<button").slice(2);
+assert.ok(groupedButtons.length >= 1, "grouped chips stay buttons");
+for (const groupedButton of groupedButtons) {
+  const body = groupedButton.slice(0, groupedButton.indexOf("</button>"));
+  assert.match(
+    body,
+    /onOpenSkyDetails\(bridgeChannelTestId\(channel\.gates\)\)/,
+    "each grouped chip still opens its own bridge"
+  );
+  assert.doesNotMatch(body, /skyBridgeHighlightLabel\(/, "grouped chips do not repeat the full phrase");
+}
 
 assert.equal(valueOf(enSoul, "today.skyBridgeHighlight.line"), "In your chart today: {name}");
 assert.equal(valueOf(enSoul, "today.skyBridgeHighlight.justForToday"), "[just for today]");
+assert.equal(valueOf(enSoul, "today.skyBridgeHighlight.groupedLabel"), "In your chart today");
+assert.equal(valueOf(enSoul, "today.skyBridgeHighlight.groupedJustForToday"), "just for today");
 assert.equal(valueOf(nlSoul, "today.skyBridgeHighlight.line"), "Vandaag in je chart: {name}");
 assert.equal(valueOf(nlSoul, "today.skyBridgeHighlight.justForToday"), "[Alleen voor vandaag]");
+assert.equal(valueOf(nlSoul, "today.skyBridgeHighlight.groupedLabel"), "Vandaag in je chart");
+assert.equal(valueOf(nlSoul, "today.skyBridgeHighlight.groupedJustForToday"), "alleen voor vandaag");
+assert.equal(valueOf(nlSoul, "today.skyBridgeHighlight.groupedLabel").includes("chart"), true);
 assert.equal(valueOf(enSoul, "today.skyCompletes.justForToday"), "Just for today.");
 assert.equal(valueOf(nlSoul, "today.skyCompletes.justForToday"), "Alleen voor vandaag.");
 assert.equal(valueOf(enSoul, "today.skyCompletes.startedToday").includes("Today, sky Gate"), true);
 assert.equal(deSoul.includes("today.skyBridgeHighlight."), false, "de catalog stays unchanged");
 assert.equal(esSoul.includes("today.skyBridgeHighlight."), false, "es catalog stays unchanged");
 assert.equal(frSoul.includes("today.skyBridgeHighlight."), false, "fr catalog stays unchanged");
-for (const key of ["today.skyBridgeHighlight.line", "today.skyBridgeHighlight.justForToday"]) {
+for (const key of [
+  "today.skyBridgeHighlight.line",
+  "today.skyBridgeHighlight.justForToday",
+  "today.skyBridgeHighlight.groupedLabel",
+  "today.skyBridgeHighlight.groupedJustForToday",
+]) {
   for (const [loc, src] of [["en", enSoul], ["nl", nlSoul]]) {
     const text = valueOf(src, key);
     assert.doesNotMatch(text, /[\u2010-\u2015\u2212\u2018\u2019]/, `${loc} ${key} has no typographic dash or apostrophe`);
@@ -219,6 +255,33 @@ assert.notEqual(
 assert.doesNotMatch(skyBridgeHighlightLabel(justToday, day, tEn), /always on/i);
 assert.doesNotMatch(skyBridgeHighlightLabel(justToday, day, tNl), /altijd aan/i);
 assert.doesNotMatch(skyBridgeHighlightLabel(justToday, day, tEn), /[\u2010-\u2015\u2212]/);
+
+assert.equal(skyBridgeHighlightGroupedLabel(tEn), "In your chart today");
+assert.equal(skyBridgeHighlightGroupedLabel(tNl), "Vandaag in je chart");
+assert.deepEqual(skyBridgeHighlightGroupedChip(justToday, day, tEn), {
+  name: "Surrender",
+  suffix: "· just for today",
+});
+assert.deepEqual(skyBridgeHighlightGroupedChip(justToday, day, tNl), {
+  name: "Surrender",
+  suffix: "· alleen voor vandaag",
+});
+assert.deepEqual(skyBridgeHighlightGroupedChip(continues, day, tEn), {
+  name: "Inspiration",
+  suffix: null,
+});
+assert.deepEqual(skyBridgeHighlightGroupedChip(continues, day, tNl), {
+  name: "Inspiration",
+  suffix: null,
+});
+assert.equal(skyBridgeHighlightGroupedChip(justToday, day, tEn).name.includes("In your chart today"), false);
+assert.equal(skyBridgeHighlightGroupedChip(justToday, day, tNl).name.includes("Vandaag in je chart"), false);
+assert.doesNotMatch(skyBridgeHighlightGroupedChip(justToday, day, tEn).suffix, /\[|\]/);
+assert.doesNotMatch(skyBridgeHighlightGroupedChip(justToday, day, tNl).suffix, /\[|\]/);
+assert.doesNotMatch(skyBridgeHighlightGroupedLabel(tEn), /[\u2010-\u2015\u2212]/);
+assert.doesNotMatch(skyBridgeHighlightGroupedLabel(tNl), /[\u2010-\u2015\u2212]/);
+assert.doesNotMatch(skyBridgeHighlightGroupedChip(justToday, day, tEn).suffix, /[\u2010-\u2015\u2212]/);
+assert.doesNotMatch(skyBridgeHighlightGroupedChip(justToday, day, tNl).suffix, /[\u2010-\u2015\u2212]/);
 
 assert.match(
   transitsPage,

@@ -53,6 +53,8 @@ import {
   bridgeChannelSlug,
   bridgeChannelTestId,
   skyBridgeHighlightChannels,
+  skyBridgeHighlightGroupedChip,
+  skyBridgeHighlightGroupedLabel,
   skyBridgeHighlightLabel,
   skyCompletesParts,
   skyCompletesPick,
@@ -582,7 +584,7 @@ export default function TodayIndication({
                   </aside>
                   )}
 
-                  {skyBridgeHighlights.length > 0 ? (
+                  {skyBridgeHighlights.length === 1 ? (
                     <div className="col-span-2">
                       <div
                         className="flex flex-col items-start gap-2"
@@ -604,6 +606,44 @@ export default function TodayIndication({
                             </button>
                           );
                         })}
+                      </div>
+                    </div>
+                  ) : skyBridgeHighlights.length > 1 ? (
+                    <div className="col-span-2">
+                      <div
+                        className="rounded-xl border border-growth/20 bg-growth-soft px-3 py-2.5"
+                        data-testid="today-sky-bridge-highlights"
+                        data-grouped="true"
+                      >
+                        <p
+                          className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-growth-ink"
+                          data-testid="today-sky-bridge-highlights-label"
+                        >
+                          {skyBridgeHighlightGroupedLabel(t)}
+                        </p>
+                        <div className="flex flex-wrap items-center gap-2">
+                          {skyBridgeHighlights.map((channel) => {
+                            const chip = skyBridgeHighlightGroupedChip(channel, noveltyDay, t);
+                            return (
+                              <button
+                                key={bridgeChannelTestId(channel.gates)}
+                                type="button"
+                                data-testid={`today-sky-bridge-highlight-${bridgeChannelSlug(channel.gates)}`}
+                                className="inline-flex min-h-11 max-w-full items-center rounded-lg border border-border bg-canvas px-2.5 py-1 text-left text-xs text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-growth/40"
+                                onClick={() => {
+                                  if (onOpenSkyDetails) onOpenSkyDetails(bridgeChannelTestId(channel.gates));
+                                }}
+                              >
+                                <span>{chip.name}</span>
+                                {chip.suffix ? (
+                                  <span className="ml-1 text-[10px] font-normal text-fg-muted">
+                                    {chip.suffix}
+                                  </span>
+                                ) : null}
+                              </button>
+                            );
+                          })}
+                        </div>
                       </div>
                     </div>
                   ) : null}
