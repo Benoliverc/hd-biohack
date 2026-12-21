@@ -23,6 +23,13 @@ workflows:
             --create
           keychain add-certificates
           xcode-project use-profiles --project frontend/ios/App/App.xcodeproj
+      - name: Increment iOS build number
+        script: |
+          NEXT_BUILD_NUMBER=$(( ${PROJECT_BUILD_NUMBER:-1} + 1 ))
+          echo "Setting iOS CURRENT_PROJECT_VERSION to $NEXT_BUILD_NUMBER"
+          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = ${NEXT_BUILD_NUMBER};/g" \
+            frontend/ios/App/App.xcodeproj/project.pbxproj
+          grep -E "MARKETING_VERSION|CURRENT_PROJECT_VERSION" frontend/ios/App/App.xcodeproj/project.pbxproj
       - name: Build IPA for distribution
         script: |
           xcode-project build-ipa \
