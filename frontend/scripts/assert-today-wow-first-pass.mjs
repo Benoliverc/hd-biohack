@@ -245,7 +245,7 @@ const EN_LOCKED = {
   "page.today.sunEarthLead":
     "The week's broader theme, and the ground under it. It moves slowly: a chapter, not an hourly report.",
   "page.today.bridgesLead":
-    "Temporary bridges the sky is completing for a window, not the always-on channels in your chart. They can feel vivid. They are not a change of Type.",
+    "For a while, the sky connects a gate you already have with the gate that completes it. While that connection is on, you may feel that theme more strongly. It ends when the sky moves on. It is not a channel that is always on in your chart, and it does not change your Type.",
   "page.today.newlyDefinedLead":
     "An open center the sky is lighting for now. Weather, not a new personality.",
   "page.today.gatesLead": "Where today's planets sit. For study, not a second Move.",

@@ -62,8 +62,8 @@ const LOCKED = {
     "today.skyCompletes.open": "See it in Sky deep dive",
     "today.skyCompletes.more": "See {k} more in Sky deep dive",
     "page.today.bridgesLead":
-      "Temporary bridges the sky is completing for a window, not the always-on channels in your chart. They can feel vivid. They are not a change of Type.",
-    "page.today.bridgeMeaningFallback": "A temporary bridge the sky is completing for a window.",
+      "For a while, the sky connects a gate you already have with the gate that completes it. While that connection is on, you may feel that theme more strongly. It ends when the sky moves on. It is not a channel that is always on in your chart, and it does not change your Type.",
+    "page.today.bridgeMeaningFallback": "While this is on, you may feel this theme more strongly. It ends when the sky moves on.",
     "chart.deepDive.activeChannels": "Always on in your chart \u00b7 {n} defined. Tap each to expand.",
     "chart.deepDive.alwaysOnHelp":
       "These are full channels in your design. They do not come and go with the sky. If the sky is completing a hanging gate for a while, that is on Today and in Sky deep dive, not in this list.",
@@ -86,8 +86,8 @@ const LOCKED = {
     "today.skyCompletes.open": "Zie het in Sky deep dive",
     "today.skyCompletes.more": "Zie {k} meer in Sky deep dive",
     "page.today.bridgesLead":
-      "Tijdelijke bruggen die de hemel voor een tijd sluit, niet de kanalen die altijd aanstaan in je chart. Het kan levendig aanvoelen. Het is geen verandering van Type.",
-    "page.today.bridgeMeaningFallback": "Een tijdelijke brug die de hemel voor een tijd sluit.",
+      "Een tijdlang verbindt de hemel een poort die je al hebt met de poort die hem compleet maakt. Zolang die verbinding aanstaat, kun je dat thema sterker voelen. Het stopt wanneer de hemel verdergaat. Het is geen kanaal dat altijd aanstaat in je chart, en het verandert je Type niet.",
+    "page.today.bridgeMeaningFallback": "Zolang deze brug aanstaat, kun je dit thema sterker voelen. Het stopt wanneer de hemel verdergaat.",
     "chart.deepDive.activeChannels": "Altijd aan in je chart \u00b7 {n} gedefinieerd. Tik er een open.",
     "chart.deepDive.alwaysOnHelp":
       "Dit zijn volle kanalen in je design. Ze komen en gaan niet met de hemel. Als de hemel een hangende Gate een tijdje compleet maakt, staat dat op Today en in Sky deep dive, niet in deze lijst.",
