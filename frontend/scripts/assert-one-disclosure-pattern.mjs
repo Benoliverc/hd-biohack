@@ -209,7 +209,7 @@ for (const [rel, hash] of Object.entries(FROZEN_6085A38)) {
 }
 assert.equal(
   sha(read("src/components/TodayIndication.tsx")),
-  "1cc6164fc0897b8df87944db980a695db10798816da621ae6c017b59f773e35f",
+  "1a619f44c2014ebd5de7ad3076b86d9f0befbd426c54cd4b0bdc4d7767cccd21",
   "check 6: TodayIndication pin lifted: fact row is outside More sky",
 );
 assert.equal(

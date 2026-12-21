@@ -57,6 +57,7 @@ import {
   skyCompletesParts,
   skyCompletesPick,
 } from "@/lib/bridgedChannels";
+import TodaySoulHighlight from "@/components/TodaySoulHighlight";
 type TFn = (key: MessageKey, vars?: Record<string, string | number>) => string;
 
 type Props = {
@@ -922,6 +923,14 @@ export default function TodayIndication({
       </div>
 
       <div>{literacyCoach}</div>
+
+      <TodaySoulHighlight
+        userId={userId}
+        chartId={chartId}
+        preferredTimezone={preferredTimezone}
+        noveltyDay={noveltyDay}
+        hasNatal={Boolean(indication.has_natal)}
+      />
 
       {(() => {
         const fallback = contextualHdFact({
