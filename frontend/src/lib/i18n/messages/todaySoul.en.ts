@@ -554,6 +554,8 @@ export const todaySoulMessages = {
   "chart.deepDive.hangingRow.other": "{name} holds Gate {held}, waiting for Gate {missing}. Channel {a}-{b}, {channel}. This is not a full channel in {name}’s chart.",
   "today.skyBridgeHighlight.line": "In your chart today: {name}",
   "today.skyBridgeHighlight.justForToday": "[just for today]",
+  "today.skyBridgeHighlight.groupedLabel": "In your chart today",
+  "today.skyBridgeHighlight.groupedJustForToday": "just for today",
   "today.whyChartTerms": "In chart terms",
   "today.whyPlain.charged.Projector": "You have extra energy today, so use it with care. It goes best where someone has asked for your guidance, and it comes back when you feel seen and when you rest.",
   "today.whyPlain.charged.Generator": "You have extra energy today, so use it with care. It goes best on one clear yes to something that lights you up, not on a longer to-do list, and it comes back when you respond to what comes to you, not when you push.",

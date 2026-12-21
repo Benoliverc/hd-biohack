@@ -396,3 +396,25 @@ export function skyBridgeHighlightLabel(
   if (!skyBridgeHighlightJustForToday(channel, noveltyDay)) return line;
   return `${line} ${t("today.skyBridgeHighlight.justForToday")}`;
 }
+
+/** Grouped chip heading. Existing phrase, shown uppercase by style. */
+export function skyBridgeHighlightGroupedLabel(t: TFn): string {
+  return t("today.skyBridgeHighlight.groupedLabel");
+}
+
+/**
+ * Grouped chip body. Theme name only, plus a muted just-for-today suffix
+ * when that window opens and closes on the novelty day.
+ */
+export function skyBridgeHighlightGroupedChip(
+  channel: Pick<BridgedChannel, "name" | "window_start" | "window_end">,
+  noveltyDay: string | null | undefined,
+  t: TFn
+): { name: string; suffix: string | null } {
+  return {
+    name: channel.name,
+    suffix: skyBridgeHighlightJustForToday(channel, noveltyDay)
+      ? `· ${t("today.skyBridgeHighlight.groupedJustForToday")}`
+      : null,
+  };
+}
