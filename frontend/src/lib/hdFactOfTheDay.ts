@@ -48,7 +48,7 @@ export const SKY_LITERACY_FACTS = {
   hanging_pressure:
     "A hanging gate waits for the sky to bring the missing end: pressure is information, not a to-do.",
   bridge:
-    "A bridge is a temporary connection: for a while, the sky connects a gate you already have with the gate that completes it. It does not change your Type.",
+    "A bridge is temporary: for a while, the sky connects a gate you already have with the gate that completes it. It is not a Type change.",
   newly_defined:
     "A newly defined center is temporary weather on an open center, not a change to Type.",
 } as const;

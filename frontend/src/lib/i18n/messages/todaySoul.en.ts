@@ -485,7 +485,7 @@ export const todaySoulMessages = {
   "today.skyFact.moon": "The Moon changes gate every few days: today's lunar colour on your chart.",
   "today.skyFact.sun": "The Sun holds one gate about six days: a weekly theme behind the Move.",
   "today.skyFact.hanging_pressure": "A hanging gate waits for the sky to bring the missing end: pressure is information, not a to-do.",
-  "today.skyFact.bridge": "A bridge is a temporary connection: for a while, the sky connects a gate you already have with the gate that completes it. It does not change your Type.",
+  "today.skyFact.bridge": "A bridge is temporary: for a while, the sky connects a gate you already have with the gate that completes it. It is not a Type change.",
   "today.skyFact.newly_defined": "A newly defined center is temporary weather on an open center, not a change to Type.",
   "share.baselineToday": "My Baseline · today",
   'page.today.bridgeMeaning.1-8': 'While this is on, you may feel a stronger creative voice, and want to offer what only you see. Share that for now. It does not make you a new kind of artist.',

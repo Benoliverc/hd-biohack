@@ -485,7 +485,7 @@ export const todaySoulMessages = {
   "today.skyFact.moon": "De Maan wisselt om de paar dagen van Gate: de lunaire kleur van vandaag op je chart.",
   "today.skyFact.sun": "De Zon blijft ongeveer zes dagen in één Gate: een weekthema achter de Move.",
   "today.skyFact.hanging_pressure": "Een hanging gate wacht tot de hemel het ontbrekende eind brengt: druk is informatie, geen taak.",
-  "today.skyFact.bridge": "Een brug is een tijdelijke verbinding: een tijdlang verbindt de hemel een poort die je al hebt met de poort die hem compleet maakt. Het verandert je Type niet.",
+  "today.skyFact.bridge": "Een brug is tijdelijk: een tijdlang verbindt de hemel een poort die je al hebt met de poort die hem compleet maakt. Het is geen Typeverandering.",
   "today.skyFact.newly_defined": "Een nieuw gedefinieerd centrum is tijdelijk weer op een open centrum, geen verandering van Type.",
   'page.today.bridgeMeaning.1-8': 'Zolang deze brug aanstaat, kun je een sterkere creatieve stem voelen, en willen aanbieden wat alleen jij ziet. Deel dat voor nu. Het maakt je geen nieuw soort kunstenaar.',
   'page.today.bridgeMeaning.2-14': 'Zolang deze brug aanstaat, kun je duidelijker voelen waar je energie naartoe wil. Volg die richting voor nu. Het wordt niet je vaste pad.',
