@@ -64,7 +64,7 @@ SKY_LITERACY_FACTS: dict[str, str] = {
         "A hanging gate waits for the sky to bring the missing end: pressure is information, not a to-do."
     ),
     "bridge": (
-        "A bridge is a temporary channel the sky completes: borrowed circuitry, not a Type change."
+        "A bridge is temporary: for a while, the sky connects a gate you already have with the gate that completes it. It is not a Type change."
     ),
     "newly_defined": (
         "A newly defined center is temporary weather on an open center, not a change to Type."
