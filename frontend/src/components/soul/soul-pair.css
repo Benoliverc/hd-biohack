@@ -552,3 +552,135 @@ html.dark .soul-connect-sheet,
   font-size: 12px;
   margin-top: 1px;
 }
+
+/* Small pair mark on the Soul hero. Decorative, not a control. */
+.soul-pair-mark {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 87px;
+  height: 54px;
+  pointer-events: none;
+}
+
+.soul-pair-mark-orb {
+  position: absolute;
+  top: 0;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+}
+
+.soul-pair-mark-orb.you {
+  left: 0;
+  background: radial-gradient(circle at 38% 36%, rgba(236, 243, 236, 0.95), rgba(196, 214, 199, 0.78) 62%, rgba(170, 196, 176, 0.55));
+  border: 1px solid rgba(74, 107, 83, 0.32);
+}
+
+.soul-pair-mark-orb.them {
+  right: 0;
+  background: radial-gradient(circle at 60% 36%, rgba(253, 249, 240, 0.95), rgba(236, 227, 208, 0.8) 62%, rgba(222, 209, 184, 0.55));
+  border: 1.5px solid rgba(74, 107, 83, 0.55);
+}
+
+.soul-pair-mark.is-partner .soul-pair-mark-orb.them {
+  background: radial-gradient(circle at 60% 36%, rgba(255, 250, 240, 0.96), rgba(244, 226, 196, 0.82) 62%, rgba(226, 196, 150, 0.55));
+  border-color: rgba(197, 150, 89, 0.75);
+}
+
+html.dark .soul-pair-mark-orb.you,
+.dark .soul-pair-mark-orb.you {
+  background: var(--growth-soft);
+  border: 1px solid color-mix(in srgb, var(--growth) 55%, transparent);
+}
+
+html.dark .soul-pair-mark-orb.them,
+.dark .soul-pair-mark-orb.them {
+  background: var(--sunken);
+  border-color: var(--growth-text);
+}
+
+html.dark .soul-pair-mark.is-partner .soul-pair-mark-orb.them,
+.dark .soul-pair-mark.is-partner .soul-pair-mark-orb.them {
+  background: color-mix(in srgb, var(--energy-soft) 70%, var(--elevated));
+  border-color: var(--energy);
+}
+
+.soul-pair-mark-between {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  font-family: var(--font-display, Georgia, "Times New Roman", serif);
+  font-style: italic;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--growth-ink);
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+html.dark .soul-pair-mark-between,
+.dark .soul-pair-mark-between {
+  color: var(--growth-text);
+}
+
+.soul-pair-mark.is-partner .soul-pair-mark-between {
+  color: var(--energy-ink);
+  font-style: normal;
+  font-size: 13px;
+  opacity: 1;
+}
+
+.soul-hero-kicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.soul-hero-title {
+  font-family: var(--font-display, Georgia, "Times New Roman", serif);
+  font-weight: 500;
+  font-size: 32px;
+  line-height: 1.15;
+  letter-spacing: -0.005em;
+  color: var(--growth-ink);
+}
+
+.display-serif-scope .soul-hero-title.display-serif {
+  font-size: 32px;
+  line-height: 1.15;
+  letter-spacing: -0.005em;
+  color: var(--growth-ink);
+}
+
+.soul-hero-quote {
+  margin-top: 14px;
+  border-left: 2px solid var(--energy);
+  padding: 2px 0 2px 14px;
+}
+
+.soul-hero-quote p {
+  font-family: var(--font-display, Georgia, "Times New Roman", serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 1.35;
+  color: var(--fg);
+}
+
+.soul-hero-why {
+  margin-top: 14px;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+  border-top: 1px solid var(--border);
+  padding: 4px 0 0;
+}
+
+.soul-hero-disclaimer {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}

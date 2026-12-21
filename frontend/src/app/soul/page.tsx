@@ -35,6 +35,7 @@ import {
 } from "@/lib/soulLastSelected";
 import { partnerFirstNameFromLabel } from "@/lib/soulPairNames";
 import SoulPairCard from "@/components/soul/SoulPairCard";
+import SoulPairMark from "@/components/soul/SoulPairMark";
 
 /** Default playbook context (tabs removed, single Playbook view). */
 const PLAYBOOK_CONTEXT: SoulContext = "life";
@@ -734,21 +735,17 @@ function SoulUnlockedContent() {
               >
                 {partnerCopy ? (
                   <>
-                    <p className="type-caption uppercase tracking-wide text-fg-secondary">
-                      {t("soul.chrome.betweenYou")}
-                    </p>
-                    <div
-                      className="mt-1.5 h-px w-12 bg-energy/50"
-                      aria-hidden
-                    />
-                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <div className="soul-hero-kicker">
+                      <SoulPairMark isPartner usLabel={t("soul.pair.us")} />
+                      <p className="type-caption uppercase tracking-wide text-fg-secondary">
+                        {t("soul.chrome.betweenYou")}
+                      </p>
+                    </div>
+                    <div className="mt-3.5 flex flex-wrap items-center gap-2">
                       <h2
-                        className="text-3xl font-bold text-growth"
+                        className="soul-hero-title display-serif"
                         data-testid="soul-signature"
                       >
-                        <span aria-hidden className="mr-2">
-                          {result.signature.emoji || "⚡"}
-                        </span>
                         {partnerCopy.title}
                       </h2>
                       {(result.signature.tier === "highest" ||
@@ -761,16 +758,16 @@ function SoulUnlockedContent() {
                         </span>
                       )}
                     </div>
-                    <p
-                      className="mt-3 max-w-2xl text-base italic leading-snug text-fg sm:text-lg"
+                    <blockquote
+                      className="soul-hero-quote"
                       data-testid="soul-partner-signature-hook"
                     >
-                      {partnerCopy.hook}
-                    </p>
-                    <p className="mt-3 max-w-2xl type-body text-fg-secondary">
+                      <p>{partnerCopy.hook}</p>
+                    </blockquote>
+                    <p className="mt-3.5 max-w-2xl type-body text-fg-secondary">
                       {partnerCopy.body}
                     </p>
-                    <details className="disclosure group mt-3 rounded-xl border border-border bg-sunken/40 px-3 py-2">
+                    <details className="disclosure group soul-hero-why">
                       <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-2 type-caption font-semibold text-fg-secondary outline-none marker:content-none focus-visible:ring-2 focus-visible:ring-focus [&::-webkit-details-marker]:hidden">
                         <span aria-hidden data-disclosure-chevron className="inline-block text-fg-muted">▸</span>
                         <span>{t("soul.chrome.whyItFeels")}</span>
@@ -780,15 +777,15 @@ function SoulUnlockedContent() {
                   </>
                 ) : friendCopy ? (
                   <>
-                    <p className="type-caption uppercase tracking-wide text-fg-secondary">{t("soul.chrome.auraSignature")}</p>
-                    <div className="mt-1 flex flex-wrap items-center gap-2">
+                    <div className="soul-hero-kicker">
+                      <SoulPairMark isPartner={false} usLabel={t("soul.pair.us")} />
+                      <p className="type-caption uppercase tracking-wide text-fg-secondary">{t("soul.chrome.auraSignature")}</p>
+                    </div>
+                    <div className="mt-3.5 flex flex-wrap items-center gap-2">
                       <h2
-                        className="text-3xl font-bold text-growth"
+                        className="soul-hero-title display-serif"
                         data-testid="soul-signature"
                       >
-                        <span aria-hidden className="mr-2">
-                          {result.signature.emoji || "⚡"}
-                        </span>
                         {friendCopy.title}
                       </h2>
                       {(result.signature.tier === "highest" ||
@@ -814,15 +811,15 @@ function SoulUnlockedContent() {
                   </>
                 ) : (
                   <>
-                    <p className="type-caption uppercase tracking-wide text-fg-secondary">{t("soul.chrome.auraSignature")}</p>
-                    <div className="mt-1 flex flex-wrap items-center gap-2">
+                    <div className="soul-hero-kicker">
+                      <SoulPairMark isPartner={isPartner} usLabel={t("soul.pair.us")} />
+                      <p className="type-caption uppercase tracking-wide text-fg-secondary">{t("soul.chrome.auraSignature")}</p>
+                    </div>
+                    <div className="mt-3.5 flex flex-wrap items-center gap-2">
                       <h2
-                        className="text-3xl font-bold text-growth"
+                        className="soul-hero-title display-serif"
                         data-testid="soul-signature"
                       >
-                        <span aria-hidden className="mr-2">
-                          {result.signature.emoji || "⚡"}
-                        </span>
                         {result.signature.label}
                       </h2>
                     </div>
@@ -884,7 +881,14 @@ function SoulUnlockedContent() {
                     })}
                   </ul>
                 )}
-                <p className="mt-4 type-caption text-fg-secondary" data-testid="soul-disclaimer">
+                <p
+                  className={
+                    partnerCopy
+                      ? "soul-hero-disclaimer type-caption text-fg-secondary"
+                      : "mt-4 type-caption text-fg-secondary"
+                  }
+                  data-testid="soul-disclaimer"
+                >
                   {sc(result.disclaimer_part, result.disclaimer)}
                 </p>
               </div>
