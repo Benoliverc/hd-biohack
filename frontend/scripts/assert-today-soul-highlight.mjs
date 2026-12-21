@@ -34,8 +34,14 @@ function read(rel) {
 
 const todayInd = read("src/components/TodayIndication.tsx");
 const highlightUi = read("src/components/TodaySoulHighlight.tsx");
+const highlightCss = read("src/components/today-soul-highlight.css");
+const pairMark = read("src/components/soul/SoulPairMark.tsx");
+const pairCss = read("src/components/soul/soul-pair.css");
+const soulPage = read("src/app/soul/page.tsx");
 const copySrc = read("src/lib/todaySoulHighlightCopy.ts");
 const logicSrc = read("src/lib/todaySoulHighlight.ts");
+const en = read("src/lib/i18n/messages/en.ts");
+const nl = read("src/lib/i18n/messages/nl.ts");
 const pkg = read("package.json");
 
 assert.ok(
@@ -67,6 +73,32 @@ assert.match(logicSrc, /split_bridges/);
 assert.doesNotMatch(logicSrc, /dominance/);
 assert.doesNotMatch(copySrc, /[—–]/, "highlight copy has no em dash or en dash");
 assert.doesNotMatch(highlightUi, /[—–]/, "highlight UI has no em dash or en dash");
+assert.doesNotMatch(highlightCss, /[—–]/, "highlight CSS has no em dash or en dash");
+
+assert.doesNotMatch(
+  highlightUi,
+  /h-1\.5 w-1\.5 rounded-full bg-growth/,
+  "the small green dot is gone from the Soul highlight",
+);
+assert.match(highlightUi, /SoulPairMark/, "Today reuses SoulPairMark");
+assert.match(highlightUi, /isPartner=\{false\}/, "Today never shows the Partner heart");
+assert.match(highlightUi, /usLabel=\{t\("soul\.pair\.us"\)\}/, "Today uses the Soul us label");
+assert.match(highlightUi, /data-testid="today-soul-highlight-header"/, "label row is a header band");
+assert.match(highlightUi, /today-soul-highlight-line display-serif/, "lights line uses Newsreader");
+assert.match(highlightCss, /width:\s*77px/, "pair mark is about 77 px wide");
+assert.match(highlightCss, /height:\s*48px/, "pair mark is about 48 px tall");
+assert.match(highlightCss, /font-size:\s*19px/, "lights line is about 19 px");
+assert.match(highlightCss, /font-weight:\s*500/, "lights line is weight 500");
+assert.match(highlightCss, /linear-gradient\(\s*90deg/, "header has a light wash from the left");
+assert.match(highlightCss, /border-bottom:/, "header has a thin divider under it");
+assert.match(en, /'soul\.pair\.us': 'us'/);
+assert.match(nl, /'soul\.pair\.us': 'samen'/);
+assert.match(pairMark, /aria-hidden/, "SoulPairMark stays decorative");
+assert.match(pairMark, /isPartner \? "♡" : usLabel/, "Soul page Partner heart stays on SoulPairMark");
+assert.match(pairCss, /width:\s*87px/, "Soul page pair mark stays 87 px wide");
+assert.match(pairCss, /height:\s*54px/, "Soul page pair mark stays 54 px tall");
+assert.match(soulPage, /<SoulPairMark isPartner=\{isPartner\} usLabel=\{t\("soul\.pair\.us"\)\} \/>/);
+assert.doesNotMatch(soulPage, /today-soul-highlight/, "Soul page is unchanged by the Today header");
 
 const FORBIDDEN = /\b(sky|battery|wave|charge|borrowed energy|plain language|friends?)\b/i;
 for (const [key, row] of Object.entries(CHANNEL_HIGHLIGHT_COPY)) {

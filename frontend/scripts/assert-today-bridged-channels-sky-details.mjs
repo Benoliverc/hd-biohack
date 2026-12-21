@@ -8,10 +8,14 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { messages as enMessages } from "../src/lib/i18n/messages/en.ts";
+import { messages as nlMessages } from "../src/lib/i18n/messages/nl.ts";
 import {
   BRIDGE_MEANING_KEYS,
   bridgeChannelSlug,
   bridgeDateYearFlags,
+  bridgeEndsGateLine,
+  bridgeEndsJoinsLine,
+  bridgeEndsPanel,
   bridgeMeaningText,
   bridgeOwnershipText,
   bridgeWindowCaption,
@@ -131,6 +135,8 @@ assert.equal(bridgeChannelSlug([20, 10]), "10-20");
 assert.match(listBlock, /bridgeMeaningText/, "meaning line is wired");
 assert.match(listBlock, /bridgeOwnershipText/, "ownership line is wired");
 assert.match(listBlock, /bridgeWindowText/, "window line is wired");
+assert.match(listBlock, /TodayBridgeEndsPanel/, "each bridge card can show the ends panel");
+assert.match(transits, /import TodayBridgeEndsPanel from "@\/components\/TodayBridgeEndsPanel"/);
 assert.match(listBlock, /text-sm text-fg-secondary/, "ownership/window use quiet secondary color");
 assert.match(listBlock, /data-testid=\{bridgeChannelTestId\(c\.gates\)\}/, "stable row test id");
 assert.match(
@@ -226,6 +232,162 @@ const transitTransit = {
   window_end: "2026-11-12",
 };
 assert.equal(bridgeOwnershipText(transitTransit, t), "The sky holds both ends today.");
+
+function tNl(key, vars) {
+  const raw = nlMessages[key];
+  assert.ok(typeof raw === "string", `missing nl message ${key}`);
+  if (!vars) return raw;
+  return raw.replace(/\{(\w+)\}/g, (_, name) =>
+    vars[name] != null ? String(vars[name]) : `{${name}}`
+  );
+}
+
+const reversedCenters = {
+  ...hanging,
+  centers: ["Throat", "G"],
+  transit_planets: [{ name: "Uranus", gate: 20, line: 3 }],
+};
+const personalPanel = bridgeEndsPanel(reversedCenters);
+assert.ok(personalPanel, "personal bridge with gates and centers gets a panel");
+assert.equal(personalPanel.skyHoldsBoth, false);
+assert.equal(personalPanel.left.side, "you");
+assert.equal(personalPanel.right.side, "sky");
+assert.equal(personalPanel.left.gate, 10, "your gate comes from natal_gates");
+assert.equal(personalPanel.right.gate, 20, "sky gate comes from transit_gates");
+assert.equal(personalPanel.left.centerKey, "G", "your center comes from GATE_TO_CENTER, not centers order");
+assert.equal(personalPanel.right.centerKey, "Throat", "sky center comes from GATE_TO_CENTER, not centers order");
+assert.equal(personalPanel.left.tileCenter, "Identity");
+assert.equal(personalPanel.right.tileCenter, "Throat");
+assert.equal(personalPanel.left.sentenceCenter, "Identity center");
+assert.equal(
+  bridgeEndsJoinsLine(personalPanel, t),
+  "This bridge joins your Identity center and the Throat for a while.",
+);
+assert.equal(
+  bridgeEndsJoinsLine(personalPanel, tNl),
+  "Deze Bridge verbindt een tijdje jouw Identity center en de Throat.",
+);
+assert.equal(bridgeEndsGateLine(personalPanel.left, t), "Gate 10");
+assert.equal(bridgeEndsGateLine(personalPanel.right, t), "Gate 20 · Uranus");
+assert.equal(t("page.today.bridgeEndsYou"), "YOU");
+assert.equal(t("page.today.bridgeEndsSky"), "SKY");
+assert.equal(tNl("page.today.bridgeEndsYou"), "JIJ");
+assert.equal(tNl("page.today.bridgeEndsSky"), "HEMEL");
+
+const sacralSpleen = {
+  gates: [34, 57],
+  name: "Power",
+  centers: ["Spleen", "Sacral"],
+  natal_gates: [34],
+  transit_gates: [57],
+  transit_planets: [{ name: "Mars", gate: 57, line: 1 }],
+  kind: "hanging",
+};
+const sacralPanel = bridgeEndsPanel(sacralSpleen);
+assert.equal(sacralPanel?.left.tileCenter, "Sacral");
+assert.equal(sacralPanel?.right.tileCenter, "Spleen");
+assert.equal(
+  bridgeEndsJoinsLine(sacralPanel, t),
+  "This bridge joins your Sacral and the Spleen for a while.",
+);
+assert.equal(
+  bridgeEndsJoinsLine(sacralPanel, tNl),
+  "Deze Bridge verbindt een tijdje jouw Sacral en de Spleen.",
+);
+
+const skyBothPanel = bridgeEndsPanel(transitTransit);
+assert.ok(skyBothPanel, "sky holds both ends gets a panel when both gates have centers");
+assert.equal(skyBothPanel.skyHoldsBoth, true);
+assert.equal(skyBothPanel.left.side, "sky");
+assert.equal(skyBothPanel.right.side, "sky");
+assert.equal(skyBothPanel.left.gate, 23);
+assert.equal(skyBothPanel.right.gate, 43);
+assert.equal(
+  bridgeEndsJoinsLine(skyBothPanel, t),
+  "This bridge joins the Throat and the Ajna for a while.",
+);
+assert.doesNotMatch(bridgeEndsJoinsLine(skyBothPanel, t), /\byour\b/);
+assert.equal(
+  bridgeEndsJoinsLine(skyBothPanel, tNl),
+  "Deze Bridge verbindt een tijdje de Throat en de Ajna.",
+);
+assert.doesNotMatch(bridgeEndsJoinsLine(skyBothPanel, tNl), /\bjouw\b/);
+assert.equal(bridgeEndsGateLine(skyBothPanel.left, t), "Gate 23 · Sun");
+assert.equal(bridgeEndsGateLine(skyBothPanel.right, t), "Gate 43 · Moon");
+
+assert.equal(
+  bridgeEndsPanel({
+    ...hanging,
+    natal_gates: [],
+    transit_gates: [20],
+  }),
+  null,
+  "missing natal gate leaves the card without a panel",
+);
+assert.equal(
+  bridgeEndsPanel({
+    ...hanging,
+    natal_gates: [10],
+    transit_gates: [],
+  }),
+  null,
+  "missing sky gate leaves the card without a panel",
+);
+assert.equal(
+  bridgeEndsPanel({
+    ...hanging,
+    natal_gates: [99],
+    transit_gates: [20],
+  }),
+  null,
+  "missing center leaves the card without a panel",
+);
+assert.equal(
+  bridgeEndsPanel({
+    ...transitTransit,
+    transit_gates: [23],
+  }),
+  null,
+  "sky holds both ends with one gate leaves the card without a panel",
+);
+
+const noPlanet = bridgeEndsPanel({
+  ...hanging,
+  transit_planets: [],
+});
+assert.equal(bridgeEndsGateLine(noPlanet.right, t), "Gate 20");
+
+const panelSrc = read("src/components/TodayBridgeEndsPanel.tsx");
+const panelCss = read("src/components/today-bridge-ends.css");
+const helpersSrc = read("src/lib/bridgedChannels.ts");
+assert.match(helpersSrc, /GATE_TO_CENTER/, "centers are assigned from GATE_TO_CENTER");
+const endsStart = helpersSrc.indexOf("export function bridgeEndsPanel");
+const endsEnd = helpersSrc.indexOf("export function bridgeEndsGateLine");
+assert.ok(endsStart >= 0 && endsEnd > endsStart, "bridgeEndsPanel helper is present");
+assert.doesNotMatch(
+  helpersSrc.slice(endsStart, endsEnd),
+  /channel\.centers/,
+  "bridge ends do not read the centers array",
+);
+assert.match(panelSrc, /today-bridge-ends/);
+assert.match(panelSrc, /today-bridge-joins/);
+for (const src of [
+  panelSrc,
+  panelCss,
+  valueOf(en, "page.today.bridgeEndsYou"),
+  valueOf(en, "page.today.bridgeEndsSky"),
+  valueOf(en, "page.today.bridgeEndsGate"),
+  valueOf(en, "page.today.bridgeEndsGatePlanet"),
+  valueOf(en, "page.today.bridgeJoinsYour"),
+  valueOf(en, "page.today.bridgeJoinsSky"),
+  valueOf(nl, "page.today.bridgeEndsYou"),
+  valueOf(nl, "page.today.bridgeEndsSky"),
+  valueOf(nl, "page.today.bridgeJoinsYour"),
+  valueOf(nl, "page.today.bridgeJoinsSky"),
+]) {
+  assert.doesNotMatch(src, /[—–]/, "new bridge strings have no em dash or en dash");
+}
+assert.match(valueOf(nl, "page.today.bridgeJoinsYour"), /Bridge/, "Dutch keeps Bridge in English");
 
 assert.equal(
   bridgeWindowText({ window_start: null, window_end: "2026-11-27" }, t, "en", 2026),
