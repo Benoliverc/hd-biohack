@@ -22,13 +22,11 @@ import {
 import { displayCenter, formatGateLine } from "@/lib/hdCopy";
 import { joiningGates } from "@/lib/bodygraphGeometryV2";
 import { bridgeUsesJoiningGate, openCenterQuestionKey } from "@/lib/openCenterQuestions";
-import { formatResetsIn } from "@/lib/timezone";
 import TodayIndication from "@/components/TodayIndication";
 import TodaySkyAhead from "@/components/TodaySkyAhead";
 import TodayBridgeEndsPanel from "@/components/TodayBridgeEndsPanel";
 import LiteracyCoach from "@/components/LiteracyCoach";
 import { useLiteracyHowToReadOptional } from "@/components/LiteracyHowToReadContext";
-import { youChipLabel } from "@/lib/youChipLabel";
 import { authorityFromChart, strategyFromChart, typeFromChart } from "@/lib/share/graphFromChart";
 import { formatPlanetLabel } from "@/lib/vsYesterdayDisplay";
 
@@ -359,49 +357,16 @@ export default function TransitsPage() {
   const skyDetailsLabel = t(skyDetailsSummaryKey(bridgedChannels.length), {
     n: bridgedChannels.length,
   });
-  const asOfLabel = formatResetsIn(new Date(), user?.preferred_timezone, t);
   const resolvingYou = natalBindingLoading || !youReady;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          {/* Modest H1 for a11y; visual weight lives on You + Move */}
-          <h1 className="text-sm font-semibold uppercase tracking-wide text-fg-secondary">
-            {t("page.today.h1")}
-          </h1>
-          {resolvingYou ? (
-            <p className="mt-1 type-meta">{t("page.today.lookingUp")}</p>
-          ) : youChart ? (
-            <span
-              className="mt-1.5 inline-flex items-center gap-1.5 rounded-full border border-border bg-elevated px-3 py-1 text-xs font-medium text-fg"
-              title={t("page.today.alwaysUsesChart")}
-              data-testid="today-you-chip"
-            >
-              {youChipLabel(youChart)}
-            </span>
-          ) : (
-            <p className="mt-1 type-meta">
-              {t("page.today.savePrompt")}
-            </p>
-          )}
-        </div>
-        <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
-          {asOfLabel ? (
-            <p className="type-caption text-fg-secondary">{asOfLabel}</p>
-          ) : null}
-          {youChart ? (
-            <button
-              type="button"
-              data-testid="today-title-how-to-read"
-              className="text-xs text-fg underline underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg/30"
-              onClick={(e) => howToRead?.open({ returnFocus: e.currentTarget })}
-            >
-              {t("nav.howToRead")}
-            </button>
-          ) : null}
-        </div>
-      </div>
+    <>
+      {/* Visually hidden so the page still has a heading without a gap above Move. */}
+      <h1 className="sr-only">{t("page.today.h1")}</h1>
+      <div className="mx-auto max-w-2xl space-y-5">
+      {resolvingYou ? (
+        <p className="type-meta">{t("page.today.lookingUp")}</p>
+      ) : null}
 
       {!resolvingYou && !youChart && (
         <div
@@ -644,5 +609,6 @@ export default function TransitsPage() {
         </details>
       ) : null}
     </div>
+    </>
   );
 }
