@@ -110,10 +110,11 @@ function read(rel) {
 const transits = read("src/app/transits/page.tsx");
 const biohack = read("src/app/biohack/page.tsx");
 const settings = read("src/app/settings/page.tsx");
-assert.ok(transits.includes("formatResetsIn("), "Today countdown uses formatResetsIn");
-assert.ok(transits.includes("user?.preferred_timezone"), "Today countdown uses Settings timezone");
+assert.ok(!transits.includes("formatResetsIn("), "Today no longer shows the reset countdown");
+assert.ok(transits.includes("user?.preferred_timezone"), "Today still refetches when Settings timezone changes");
 assert.ok(!/formatResetsInHkt\(/.test(transits), "Today no longer calls formatResetsInHkt");
 assert.ok(biohack.includes("formatResetsIn("), "Protocols countdown uses formatResetsIn");
+assert.ok(biohack.includes("user?.preferred_timezone"), "Protocols countdown uses Settings timezone");
 assert.ok(biohack.includes("noveltyDayKey(user?.preferred_timezone)"), "lead fingerprints use account novelty day");
 assert.ok(settings.includes('t("settings.timezoneHelp")'), "Settings help is keyed");
 assert.ok(settings.includes('t("settings.deviceTimezone"'), "device timezone line is keyed");
