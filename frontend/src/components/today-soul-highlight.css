@@ -1,0 +1,64 @@
+/* Today Soul highlight header. SoulPairMark stays 87 by 54 on Soul. */
+
+.today-soul-highlight {
+  overflow: hidden;
+}
+
+.today-soul-highlight-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px 10px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, #fff 52%, var(--growth-soft)) 0%,
+    color-mix(in srgb, #fff 18%, var(--growth-soft)) 46%,
+    var(--growth-soft) 100%
+  );
+  border-bottom: 1px solid color-mix(in srgb, var(--growth) 18%, var(--growth-soft));
+}
+
+html.dark .today-soul-highlight-header,
+.dark .today-soul-highlight-header {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--fg) 10%, var(--growth-soft)) 0%,
+    var(--growth-soft) 100%
+  );
+  border-bottom-color: color-mix(in srgb, var(--growth) 28%, var(--growth-soft));
+}
+
+.today-soul-highlight-mark {
+  display: inline-flex;
+  flex: none;
+  width: 77px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+}
+
+.today-soul-highlight-mark .soul-pair-mark {
+  transform: scale(calc(77 / 87));
+  transform-origin: center center;
+}
+
+.today-soul-highlight-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--growth);
+}
+
+.today-soul-highlight-body {
+  padding: 12px 20px 16px;
+}
+
+.today-soul-highlight-line {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--fg);
+}

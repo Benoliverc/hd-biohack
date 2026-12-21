@@ -211,10 +211,11 @@ assert.doesNotMatch(
 // Protocols PR 1 re-pins biohack/page.tsx plus en/nl for the Shelf usual-time caption.
 // Baseline Settings re-pins en/nl for the settings page copy only.
 // Public delete account re-pins en/nl for the public deletion page copy only.
-// Settings polish & Appearance re-pins en/nl for Appearance/error copy and layout.tsx for ThemeProvider + theme boot script. ---
+// Settings polish & Appearance re-pins en/nl for Appearance/error copy and layout.tsx for ThemeProvider + theme boot script.
+// Sky deep dive bridge ends re-pins en/nl for the two tiles and joins line. ---
 const FROZEN = {
-  "src/lib/i18n/messages/en.ts": "05f6f65c9a08cb230a630e8f53278eacce8333b4d71f3e9294986623a68783f7",
-  "src/lib/i18n/messages/nl.ts": "9a313dcfde8ea7161926ead676af41347e3bd0c193dcbf0430cccf9534a1fef9",
+  "src/lib/i18n/messages/en.ts": "db9bcc5c1a2fe3e912fc7456631b69664c6a53cf5b4e3bd8ff1492a3e01ef604",
+  "src/lib/i18n/messages/nl.ts": "31ba0d4c233d92d54c0350fc46b2d96f8715e1ab59df2b19322cca0f0fd30dc2",
   "src/lib/i18n/messages/todaySoul.en.ts": "88696012e6b70c4a5a0d9d7577ca930ca97a64aa95deafcd31b4ab8d3eff01ee",
   "src/lib/i18n/messages/todaySoul.nl.ts": "4e84f2137db70714f571e8ad590f1fc0e6de4fba2d0ef944491e17dd4e8adb03",
   "src/app/page.tsx": "0c7a55d673a1d960b8c8064c7731b0ab4cf2d27108b0b7c1fe40ce048bb52d4f",

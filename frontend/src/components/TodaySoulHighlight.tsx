@@ -7,6 +7,7 @@ import { useI18n } from "@/lib/i18n";
 import { noveltyDayKey } from "@/lib/timezone";
 import { writeSoulLastPersonId } from "@/lib/soulLastSelected";
 import { useApp } from "@/lib/store";
+import SoulPairMark from "@/components/soul/SoulPairMark";
 import {
   buildSoulHighlightView,
   pickRotatedPerson,
@@ -15,6 +16,7 @@ import {
   writeTodaySoulHighlightPersonId,
   type SoulHighlightView,
 } from "@/lib/todaySoulHighlight";
+import "./today-soul-highlight.css";
 
 type Props = {
   userId?: number | null;
@@ -31,7 +33,7 @@ export default function TodaySoulHighlight({
   noveltyDay = null,
   hasNatal = false,
 }: Props) {
-  const { locale } = useI18n();
+  const { locale, t } = useI18n();
   const { biohackingUnlocked } = useApp();
   const dayKey = noveltyDay || noveltyDayKey(preferredTimezone);
   const [people, setPeople] = useState<SavedChartRow[]>([]);
@@ -146,57 +148,66 @@ export default function TodaySoulHighlight({
 
   return (
     <aside
-      className="rounded-2xl border border-growth/25 bg-growth-soft px-5 py-4"
+      className="today-soul-highlight rounded-2xl border border-growth/25 bg-growth-soft"
       data-testid="today-soul-highlight"
       data-state={view.state}
       data-person-id={String(view.personId)}
       data-channel={view.channelKey || undefined}
     >
-      {view.label ? (
-        <p
-          className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-growth"
-          data-testid="today-soul-highlight-label"
-        >
-          <span
-            aria-hidden
-            className="inline-block h-1.5 w-1.5 rounded-full bg-growth"
-          />
-          {view.label}
-        </p>
-      ) : null}
-      <p className="text-sm leading-relaxed text-fg" data-testid="today-soul-highlight-line">
-        {view.line}
-      </p>
       <div
-        className="mt-3 rounded-xl bg-elevated/80 px-3.5 py-2.5"
-        data-testid="today-soul-highlight-action"
+        className="today-soul-highlight-header"
+        data-testid="today-soul-highlight-header"
       >
-        <p className="text-sm leading-relaxed text-fg">
-          <strong className="font-semibold">{view.actionLead}</strong>{" "}
-          {view.actionBody}
-        </p>
-      </div>
-      <div className="mt-3 flex items-center justify-between gap-3">
-        {view.pill ? (
-          <span
-            className="inline-flex items-center rounded-full bg-growth-soft px-2.5 py-1 text-xs font-medium text-growth-ink ring-1 ring-growth/20"
-            data-testid="today-soul-highlight-pill"
+        <span className="today-soul-highlight-mark">
+          <SoulPairMark isPartner={false} usLabel={t("soul.pair.us")} />
+        </span>
+        {view.label ? (
+          <p
+            className="today-soul-highlight-label"
+            data-testid="today-soul-highlight-label"
           >
-            {view.pill}
-          </span>
-        ) : (
-          <span />
-        )}
-        <Link
-          href="/soul"
-          className="text-sm text-fg underline underline-offset-2 hover:underline"
-          data-testid="today-soul-highlight-open"
-          onClick={() => {
-            if (userId != null) writeSoulLastPersonId(userId, view.personId);
-          }}
+            {view.label}
+          </p>
+        ) : null}
+      </div>
+      <div className="today-soul-highlight-body">
+        <p
+          className="today-soul-highlight-line display-serif"
+          data-testid="today-soul-highlight-line"
         >
-          {view.openSoul}
-        </Link>
+          {view.line}
+        </p>
+        <div
+          className="mt-3 rounded-xl bg-elevated/80 px-3.5 py-2.5"
+          data-testid="today-soul-highlight-action"
+        >
+          <p className="text-sm leading-relaxed text-fg">
+            <strong className="font-semibold">{view.actionLead}</strong>{" "}
+            {view.actionBody}
+          </p>
+        </div>
+        <div className="mt-3 flex items-center justify-between gap-3">
+          {view.pill ? (
+            <span
+              className="inline-flex items-center rounded-full bg-growth-soft px-2.5 py-1 text-xs font-medium text-growth-ink ring-1 ring-growth/20"
+              data-testid="today-soul-highlight-pill"
+            >
+              {view.pill}
+            </span>
+          ) : (
+            <span />
+          )}
+          <Link
+            href="/soul"
+            className="text-sm text-fg underline underline-offset-2 hover:underline"
+            data-testid="today-soul-highlight-open"
+            onClick={() => {
+              if (userId != null) writeSoulLastPersonId(userId, view.personId);
+            }}
+          >
+            {view.openSoul}
+          </Link>
+        </div>
       </div>
     </aside>
   );

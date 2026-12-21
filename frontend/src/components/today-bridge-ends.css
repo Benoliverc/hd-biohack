@@ -1,0 +1,98 @@
+.today-bridge-ends {
+  margin-top: 10px;
+  padding: 10px 10px 12px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--elevated) 72%, #fff);
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+}
+
+html.dark .today-bridge-ends,
+.dark .today-bridge-ends {
+  background: var(--sunken);
+}
+
+.today-bridge-ends-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.today-bridge-ends-tile {
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: 12px;
+  padding: 8px 8px 9px;
+  text-align: center;
+}
+
+.today-bridge-ends-tile.is-you {
+  background: color-mix(in srgb, var(--growth-soft) 78%, #fff);
+}
+
+.today-bridge-ends-tile.is-sky {
+  background: color-mix(in srgb, var(--energy-soft) 82%, #fff);
+}
+
+html.dark .today-bridge-ends-tile.is-you,
+.dark .today-bridge-ends-tile.is-you {
+  background: var(--growth-soft);
+}
+
+html.dark .today-bridge-ends-tile.is-sky,
+.dark .today-bridge-ends-tile.is-sky {
+  background: var(--energy-soft);
+}
+
+.today-bridge-ends-kicker {
+  margin: 0;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-secondary);
+}
+
+.today-bridge-ends-center {
+  margin: 2px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--fg);
+}
+
+.today-bridge-ends-gate {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--fg-secondary);
+}
+
+.today-bridge-ends-plus {
+  flex: none;
+  align-self: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid color-mix(in srgb, var(--growth) 28%, var(--border));
+  background: #fff;
+  color: var(--growth-ink);
+  font-size: 14px;
+  line-height: 1;
+}
+
+html.dark .today-bridge-ends-plus,
+.dark .today-bridge-ends-plus {
+  background: var(--elevated);
+  color: var(--growth-text);
+}
+
+.today-bridge-ends-joins {
+  margin: 8px 4px 0;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--fg);
+}

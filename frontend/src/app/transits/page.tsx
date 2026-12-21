@@ -25,6 +25,7 @@ import { bridgeUsesJoiningGate, openCenterQuestionKey } from "@/lib/openCenterQu
 import { formatResetsIn } from "@/lib/timezone";
 import TodayIndication from "@/components/TodayIndication";
 import TodaySkyAhead from "@/components/TodaySkyAhead";
+import TodayBridgeEndsPanel from "@/components/TodayBridgeEndsPanel";
 import LiteracyCoach from "@/components/LiteracyCoach";
 import { useLiteracyHowToReadOptional } from "@/components/LiteracyHowToReadContext";
 import { youChipLabel } from "@/lib/youChipLabel";
@@ -557,6 +558,7 @@ export default function TransitsPage() {
                           {t("today.bridge.joinsSplit")}
                         </p>
                       ) : null}
+                      <TodayBridgeEndsPanel channel={c} />
                     </li>
                   );
                 })}

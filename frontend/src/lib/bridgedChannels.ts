@@ -1,4 +1,5 @@
 import type { BridgedChannel, TransitPlanet } from "@/lib/api";
+import { GATE_TO_CENTER } from "@/lib/bodygraphGeometryV2";
 import type { MessageKey } from "@/lib/i18n/messages";
 import type { Locale } from "@/lib/i18n/types";
 
@@ -234,6 +235,125 @@ function everydayCenter(key: string): string {
   if (key === "Heart") return "Heart";
   if (key === "Solar_Plexus") return "Solar Plexus";
   return key.replace(/_/g, " ");
+}
+
+export type BridgeEndsSide = "you" | "sky";
+
+export type BridgeEndsTile = {
+  side: BridgeEndsSide;
+  gate: number;
+  centerKey: string;
+  tileCenter: string;
+  sentenceCenter: string;
+  planet: string | null;
+};
+
+export type BridgeEndsPanelModel = {
+  skyHoldsBoth: boolean;
+  left: BridgeEndsTile;
+  right: BridgeEndsTile;
+};
+
+/** Tile label: Identity without the word center. */
+export function bridgeTileCenterName(centerKey: string): string {
+  return everydayCenter(centerKey);
+}
+
+/** Joins sentence: Identity is written Identity center. */
+export function bridgeSentenceCenterName(centerKey: string): string {
+  const name = everydayCenter(centerKey);
+  return name === "Identity" ? "Identity center" : name;
+}
+
+function finiteGate(value: unknown): number | null {
+  const gate = Number(value);
+  return Number.isFinite(gate) ? gate : null;
+}
+
+function centerKeyForGate(gate: number | null): string | null {
+  if (gate == null) return null;
+  const key = GATE_TO_CENTER[gate];
+  return key ? key : null;
+}
+
+function planetsForGate(channel: BridgedChannel, gate: number): string | null {
+  const names = (channel.transit_planets || [])
+    .filter((row) => finiteGate(row.gate) === gate)
+    .map((row) => (row.name || "").trim())
+    .filter(Boolean);
+  if (names.length === 0) return null;
+  const seen = new Set<string>();
+  const unique: string[] = [];
+  for (const name of names) {
+    if (seen.has(name)) continue;
+    seen.add(name);
+    unique.push(name);
+  }
+  return unique.join(", ");
+}
+
+function tileForGate(
+  channel: BridgedChannel,
+  gate: number,
+  side: BridgeEndsSide,
+): BridgeEndsTile | null {
+  const centerKey = centerKeyForGate(gate);
+  if (!centerKey) return null;
+  return {
+    side,
+    gate,
+    centerKey,
+    tileCenter: bridgeTileCenterName(centerKey),
+    sentenceCenter: bridgeSentenceCenterName(centerKey),
+    planet: side === "sky" ? planetsForGate(channel, gate) : null,
+  };
+}
+
+/**
+ * Two ends for the Sky deep dive bridge panel.
+ * Centers come from natal_gates and transit_gates via GATE_TO_CENTER,
+ * not from the order of the centers array.
+ * Missing gate or center: return null and leave the card unchanged.
+ */
+export function bridgeEndsPanel(channel: BridgedChannel): BridgeEndsPanelModel | null {
+  if (channel.kind === "transit_transit") {
+    const skyGates = (channel.transit_gates || [])
+      .map((gate) => finiteGate(gate))
+      .filter((gate): gate is number => gate != null);
+    if (skyGates.length < 2) return null;
+    const left = tileForGate(channel, skyGates[0], "sky");
+    const right = tileForGate(channel, skyGates[1], "sky");
+    if (!left || !right) return null;
+    return { skyHoldsBoth: true, left, right };
+  }
+
+  const natal = finiteGate(channel.natal_gates?.[0]);
+  const sky = finiteGate(channel.transit_gates?.[0]);
+  if (natal == null || sky == null) return null;
+  const left = tileForGate(channel, natal, "you");
+  const right = tileForGate(channel, sky, "sky");
+  if (!left || !right) return null;
+  return { skyHoldsBoth: false, left, right };
+}
+
+export function bridgeEndsGateLine(
+  tile: Pick<BridgeEndsTile, "gate" | "planet">,
+  t: TFn,
+): string {
+  if (tile.planet) {
+    return t("page.today.bridgeEndsGatePlanet", { m: tile.gate, planet: tile.planet });
+  }
+  return t("page.today.bridgeEndsGate", { n: tile.gate });
+}
+
+export function bridgeEndsJoinsLine(panel: BridgeEndsPanelModel, t: TFn): string {
+  const vars = {
+    a: panel.left.sentenceCenter,
+    b: panel.right.sentenceCenter,
+  };
+  return panel.skyHoldsBoth
+    ? t("page.today.bridgeJoinsSky", vars)
+    : t("page.today.bridgeJoinsYour", vars);
 }
 
 /**
