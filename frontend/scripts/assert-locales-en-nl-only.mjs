@@ -210,6 +210,14 @@ const allowedBackend = new Set([
   // Your patterns V1: read-only experiment review from existing completions.
   "backend/app/checkin/patterns.py",
   "backend/tests/test_experiment_patterns.py",
+  // Mind style: own Chart storage, combined view, and its tests.
+  "backend/app/api/mind_style.py",
+  "backend/app/mind_style/__init__.py",
+  "backend/app/mind_style/content.py",
+  "backend/app/mind_style/engine.py",
+  "backend/app/mind_style/spectrum.py",
+  "backend/app/mind_style/written_strings.json",
+  "backend/tests/test_mind_style.py",
 ]);
 const backendPaths = execSync(`git diff --name-only ${base} -- backend`, {
   cwd: repo,

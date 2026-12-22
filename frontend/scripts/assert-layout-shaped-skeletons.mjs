@@ -212,10 +212,11 @@ assert.doesNotMatch(
 // Baseline Settings re-pins en/nl for the settings page copy only.
 // Public delete account re-pins en/nl for the public deletion page copy only.
 // Settings polish & Appearance re-pins en/nl for Appearance/error copy and layout.tsx for ThemeProvider + theme boot script.
-// Sky deep dive bridge ends re-pins en/nl for the two tiles and joins line. ---
+// Sky deep dive bridge ends re-pins en/nl for the two tiles and joins line.
+// Mind style re-pins en/nl for the Chart row, sheet, and Settings copy. ---
 const FROZEN = {
-  "src/lib/i18n/messages/en.ts": "db9bcc5c1a2fe3e912fc7456631b69664c6a53cf5b4e3bd8ff1492a3e01ef604",
-  "src/lib/i18n/messages/nl.ts": "31ba0d4c233d92d54c0350fc46b2d96f8715e1ab59df2b19322cca0f0fd30dc2",
+  "src/lib/i18n/messages/en.ts": "686bddf8037f887afcd831f6d8fa561eadaed45ba81dd40ec5c848adcf8e2ddb",
+  "src/lib/i18n/messages/nl.ts": "e15f6638f8f7b6f7d197a3dc4492b3d3d89fba0a4c048a8cf813aad6b0209a92",
   "src/lib/i18n/messages/todaySoul.en.ts": "b2c27bc97a1762f595b9fbb48fce43864f90212a35fece88a048bcd90b790544",
   "src/lib/i18n/messages/todaySoul.nl.ts": "172fac490356de63041fb25d371ae44f99508f3a7625ae4af271e08633283249",
   "src/app/page.tsx": "0c7a55d673a1d960b8c8064c7731b0ab4cf2d27108b0b7c1fe40ce048bb52d4f",

@@ -80,6 +80,7 @@ export function ChartDisclosure({
   value,
   label,
   openOnHash = false,
+  summaryAria,
   children,
 }: {
   id?: string;
@@ -88,6 +89,7 @@ export function ChartDisclosure({
   label: string;
   /** Open when the URL hash targets this box (e.g. How to read jumps). */
   openOnHash?: boolean;
+  summaryAria?: string;
   children: ReactNode;
 }) {
   const group = useContext(SnapshotExclusiveContext);
@@ -281,6 +283,7 @@ export function ChartDisclosure({
         ref={summaryRef}
         className="min-h-11 cursor-pointer py-2 text-sm text-fg"
         onClick={onSummaryClick}
+        aria-label={summaryAria}
       >
         <span className="font-semibold">{label}:</span>{" "}
         <span className="font-medium text-growth">{value}</span>

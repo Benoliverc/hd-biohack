@@ -19,6 +19,7 @@ import { openCenterQuestionKey } from "@/lib/openCenterQuestions";
 import "./chart-field-notes.css";
 import { ChartTypeBox } from "@/components/ChartTypeBox";
 import { ChartDisclosure, SnapshotExclusiveGroup } from "@/components/ChartDisclosure";
+import { MindStyleSection } from "@/components/MindStyleSection";
 import { ChartSnapshotLiteracy } from "@/components/ChartSnapshotLiteracy";
 import { ReadMoreInDeepDive, type DeepDiveRowId } from "@/components/ReadMoreInDeepDive";
 import {
@@ -2579,6 +2580,14 @@ function ProfilePage() {
                   </p>
                 </ChartDisclosure>
               )}
+              <MindStyleSection
+                enabled={
+                  viewMode === "saved" &&
+                  selectedSavedRow != null &&
+                  isSelfRow(selectedSavedRow)
+                }
+                chartId={selectedSavedRow?.id ?? null}
+              />
               </SnapshotExclusiveGroup>
             </div>
           </div>

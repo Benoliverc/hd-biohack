@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Capacitor, type PluginListenerHandle } from "@capacitor/core";
 import { App } from "@capacitor/app";
-import { api } from "@/lib/api";
+import { api, type MindStyleState } from "@/lib/api";
 import { useApp } from "@/lib/store";
 import { DEFAULT_PROTOCOLS_TZ } from "@/lib/protocolCompletions";
 import { detectDeviceTimezone } from "@/lib/deviceTimezone";
@@ -69,6 +69,7 @@ function SettingsList() {
   const [reminderPending, setReminderPending] = useState(false);
   const langSaveGen = useRef(0);
   const bannerRef = useRef<HTMLDivElement>(null);
+  const [mindStyle, setMindStyle] = useState<MindStyleState | null>(null);
 
   const passwordUpdated = searchParams.get("password") === "updated";
   const displayFeedback = feedback ?? (passwordUpdated ? t("settings.passwordUpdated") : null);
@@ -132,6 +133,19 @@ function SettingsList() {
     if (!user) return;
     setFirstName(user.first_name?.trim() || "");
   }, [user?.id, user?.first_name]);
+
+  useEffect(() => {
+    if (!user) return;
+    let cancel = false;
+    void api.getMindStyle().then((next) => {
+      if (!cancel) setMindStyle(next);
+    }).catch(() => {
+      if (!cancel) setMindStyle({ status: "off" });
+    });
+    return () => {
+      cancel = true;
+    };
+  }, [user]);
 
   useEffect(() => {
     if (!passwordUpdated) return;
@@ -416,6 +430,38 @@ function SettingsList() {
             </option>
           ))}
         </select>
+      </section>
+
+      <section
+        className="space-y-3 rounded-2xl border border-border bg-elevated p-5 shadow-soft"
+        data-testid="settings-mind-style"
+      >
+        <div>
+          <h2 className="text-base font-semibold text-fg">{t("settings.mindStyle")}</h2>
+          <p className="mt-1 text-sm text-fg">{t("settings.mindStyleHelp")}</p>
+        </div>
+        <Link
+          href="/profile"
+          className="flex min-h-11 items-center justify-between rounded-xl border border-border bg-sunken px-3 py-2.5 text-sm text-fg"
+          data-testid="settings-mind-style-row"
+          onClick={() => {
+            if (mindStyle?.status === "hidden") {
+              const restore = mindStyle.letters
+                ? api.patchMindStyle("active")
+                : api.deleteMindStyle();
+              void restore.catch(() => undefined);
+            }
+          }}
+        >
+          <span>
+            {mindStyle?.status === "hidden"
+              ? t("settings.mindStyleHidden")
+              : mindStyle?.status === "paused"
+                ? t("mindStyle.off")
+                : mindStyle?.letters || t("mindStyle.off")}
+          </span>
+          <ChevronRight className="h-4 w-4 text-fg-muted" aria-hidden />
+        </Link>
       </section>
 
       <section

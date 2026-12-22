@@ -44,6 +44,7 @@ class User(Base):
     biometrics: Mapped[list[UserBiometricsDaily]] = relationship(back_populates="user")
     daily_intentions: Mapped[list["UserDailyIntention"]] = relationship(back_populates="user")
     protocol_completions: Mapped[list["ProtocolCompletion"]] = relationship(back_populates="user")
+    mind_style: Mapped["UserMindStyle | None"] = relationship(back_populates="user", uselist=False)
 
     @property
     def is_admin(self) -> bool:
@@ -195,6 +196,31 @@ class ProtocolCompletion(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
     user: Mapped[User] = relationship(back_populates="protocol_completions")
+
+
+class UserMindStyle(Base):
+    """Account holder Mind style. Owned by the user, never by a chart."""
+
+    __tablename__ = "user_mind_style"
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    letters: Mapped[str | None] = mapped_column(String(4), nullable=True)
+    axis_ei: Mapped[str | None] = mapped_column(String(1), nullable=True)
+    axis_sn: Mapped[str | None] = mapped_column(String(1), nullable=True)
+    axis_tf: Mapped[str | None] = mapped_column(String(1), nullable=True)
+    axis_jp: Mapped[str | None] = mapped_column(String(1), nullable=True)
+    source: Mapped[str] = mapped_column(String(16), default="self_entered")
+    spectrum_ei: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    spectrum_sn: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    spectrum_tf: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    spectrum_jp: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    status: Mapped[str] = mapped_column(String(16), default="active")
+    activated_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    letters_changed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    user: Mapped[User] = relationship(back_populates="mind_style")
 
 
 class AuthSession(Base):
