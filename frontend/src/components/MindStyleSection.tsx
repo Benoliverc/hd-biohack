@@ -79,6 +79,20 @@ export function MindStyleSection({ enabled, chartId }: { enabled: boolean; chart
     };
   }, [enabled, locale, chartId]);
 
+  useEffect(() => {
+    setSavedNote(false);
+  }, [chartId]);
+
+  useEffect(() => {
+    if (!savedNote || !view) return;
+    const node = document.getElementById("mind-style-combined");
+    if (!node) return;
+    const reduced =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    node.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  }, [savedNote, view]);
+
   if (!enabled || !state || state.status === "hidden") return null;
 
   const openSheet = () => setSheetOpen(true);
@@ -123,14 +137,6 @@ export function MindStyleSection({ enabled, chartId }: { enabled: boolean; chart
                 {t("mindStyle.seeFull")} ↓
               </a>
             </div>
-          ) : null}
-          {savedNote ? (
-            <p className="mt-3 text-sm text-fg-secondary" data-testid="mind-style-saved">
-              {t("mindStyle.saved")}{" "}
-              <a href="#mind-style-combined" className="text-growth underline-offset-2 hover:underline">
-                {t("mindStyle.seeCombined")}
-              </a>
-            </p>
           ) : null}
           <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
             <button type="button" className="min-h-11 text-sm text-growth" onClick={openSheet} data-testid="mind-style-change">
@@ -200,7 +206,7 @@ export function MindStyleSection({ enabled, chartId }: { enabled: boolean; chart
         </div>
       )}
 
-      {view && state.status === "active" ? <CombinedView view={view} /> : null}
+      {view && state.status === "active" ? <CombinedView view={view} savedNote={savedNote} /> : null}
 
       {sheetOpen ? (
         <MindStyleSheet
@@ -211,9 +217,6 @@ export function MindStyleSection({ enabled, chartId }: { enabled: boolean; chart
             setSheetOpen(false);
             setSavedNote(true);
             await reload();
-            window.setTimeout(() => {
-              document.getElementById("mind-style-combined")?.scrollIntoView({ behavior: "smooth", block: "start" });
-            }, 50);
           }}
         />
       ) : null}
@@ -221,15 +224,31 @@ export function MindStyleSection({ enabled, chartId }: { enabled: boolean; chart
   );
 }
 
-function CombinedView({ view }: { view: MindStyleCombinedView }) {
+function CombinedView({ view, savedNote }: { view: MindStyleCombinedView; savedNote: boolean }) {
+  const { t } = useI18n();
   return (
     <section
       id="mind-style-combined"
       data-testid="mind-style-combined"
-      className="rounded-xl border border-border bg-elevated px-4 py-4"
+      className="scroll-mt-[var(--chart-scroll-mt)] rounded-xl border border-border bg-elevated px-4 py-4"
     >
-      <p className="text-xs font-semibold uppercase tracking-wide text-energy-ink">{view.source}</p>
-      <h2 className="type-display mt-1 text-[22px] leading-tight text-fg">{view.heading}</h2>
+      {savedNote ? (
+        <p className="mb-3 text-sm leading-relaxed text-fg-secondary" data-testid="mind-style-saved">
+          {t("mindStyle.saved")}{" "}
+          <a href="#mind-style-combined" className="text-growth underline-offset-2 hover:underline">
+            {t("mindStyle.seeCombined")}
+          </a>
+        </p>
+      ) : null}
+      <p
+        className="text-xs font-semibold uppercase tracking-wide text-energy-ink"
+        data-testid="mind-style-combined-source"
+      >
+        {view.source}
+      </p>
+      <h2 className="type-display mt-1 text-[22px] leading-tight text-fg" data-testid="mind-style-combined-heading">
+        {view.heading}
+      </h2>
 
       <div className="mt-4 border-t border-border pt-3">
         <p className="text-xs font-semibold uppercase tracking-wide text-fg-secondary">{view.chart_brief_label}</p>
