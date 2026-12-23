@@ -59,6 +59,10 @@ import { useHdCopy } from "@/lib/essays/resolveHdCopy";
 import { youChipLabel } from "@/lib/youChipLabel";
 import { chartVoiceName } from "@/lib/chartVoice";
 import { writeChartTypeOpenIfNull } from "@/lib/chartTypeOpen";
+import {
+  chartUrlAfterPersonSwitch,
+  personIdForChartSwitch,
+} from "@/lib/chartPersonQuery";
 
 const FirstChartDrawing = dynamic(
   () => import("@/components/FirstChartDrawing").then((m) => m.FirstChartDrawing),
@@ -360,6 +364,19 @@ function replaceCenterParam(slug: string | null) {
   if (next !== current) window.history.replaceState(null, "", next);
 }
 
+function replacePersonParam(personId: number | null) {
+  if (typeof window === "undefined") return;
+  const next = chartUrlAfterPersonSwitch(
+    window.location.pathname,
+    window.location.search,
+    window.location.hash,
+    personId,
+  );
+  const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+  // Pass null so Next's replaceState patch copies router state and updates useSearchParams.
+  if (next !== current) window.history.replaceState(null, "", next);
+}
+
 function ProfilePage() {
   const { t, locale } = useI18n();
   const searchParams = useSearchParams();
@@ -463,6 +480,9 @@ function ProfilePage() {
   /** Latched edit-You intent: wins the same collapse/hydration race. Not new-person. */
   const editYouIntentRef = useRef(false);
   const appliedEditYouQueryRef = useRef(false);
+  /** After a switcher pick, ignore a stale ?person= until the query value changes. */
+  const chartPersonPickRef = useRef(false);
+  const lastPersonQueryRef = useRef<number | null | undefined>(undefined);
   const timeUnknownInputRef = useRef<HTMLInputElement>(null);
   const birthDateInputRef = useRef<HTMLInputElement>(null);
   const birthDateFocusPendingRef = useRef(false);
@@ -711,7 +731,18 @@ function ProfilePage() {
     pickPreferredRow,
   ]);
 
+  // Honor a new ?person= (Soul arrival, reload, or the query catching up after a switch).
+  // A switcher pick sets chartPersonPickRef so a stale query cannot snap the chart back
+  // while useSearchParams is still on the previous value (replaceState updates in a transition).
   useEffect(() => {
+    if (lastPersonQueryRef.current !== requestedPersonId) {
+      lastPersonQueryRef.current = requestedPersonId;
+      chartPersonPickRef.current = false;
+    }
+  }, [requestedPersonId]);
+
+  useEffect(() => {
+    if (chartPersonPickRef.current) return;
     if (requestedPersonId == null) return;
     const row = savedPeople.find((r) => r.id === requestedPersonId);
     if (!row) return;
@@ -1308,6 +1339,9 @@ function ProfilePage() {
   const selectPerson = (row: SavedChartRow) => {
     // Chart edit target is local; keep Today’s Me unless selecting self or nothing bound yet.
     const bindStore = row.slot_kind !== "friend" || natalChartId == null;
+    // URL agrees with the choice so reload keeps this person and ?person= cannot snap back.
+    chartPersonPickRef.current = true;
+    replacePersonParam(personIdForChartSwitch(row));
     applyRow(row, { bindStore });
     setError(null);
     setPersonEditorOpen(false);
