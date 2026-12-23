@@ -117,7 +117,8 @@
     "assert:today-mobile-declutter": "npx tsx scripts/assert-today-mobile-declutter.mjs",
     "assert:why-this-plain": "npx tsx scripts/assert-why-this-plain.mjs",
     "assert:home-chart-soul-mockup": "npx tsx scripts/assert-home-chart-soul-mockup.mjs",
-    "assert:today-soul-highlight": "npx tsx scripts/assert-today-soul-highlight.mjs"
+    "assert:today-soul-highlight": "npx tsx scripts/assert-today-soul-highlight.mjs",
+    "assert:chart-person-switch": "npx tsx scripts/assert-chart-person-switch.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.7.1",
