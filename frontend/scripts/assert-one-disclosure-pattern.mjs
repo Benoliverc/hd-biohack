@@ -62,7 +62,7 @@ const LOCKFILE_SHA_6085A38 =
 // globals.css stays.
 const RESOLVED_SHA = {
   "src/app/globals.css":
-    "7537d04645340878094dfc781d0088009ddf87557bd884d373f6cafd2906bcd7",
+    "dc5144154859857e5d39d3e704a61d92e0227eabc4085f33f504a8acf2ba0230",
   "src/app/biohack/page.tsx":
     "0eeb3d5a84f5408dfefa74178234ff9ee468c0a114d74f51887c9f893b1d2ba9",
 };
@@ -209,7 +209,7 @@ for (const [rel, hash] of Object.entries(FROZEN_6085A38)) {
 }
 assert.equal(
   sha(read("src/components/TodayIndication.tsx")),
-  "48908089f56335606aa08739ca202f2951acfe03491b26163c626514a3d1c365",
+  "1cc5a208c38a8c2f29ae34c665528b3852ae939c1fabe5cfb62f97361d49f197",
   "check 6: TodayIndication pin lifted: fact row is outside More sky",
 );
 assert.equal(

@@ -197,7 +197,7 @@ for (const [key, en, nl] of OLD_KEYS) {
 const todayInd = read("src/components/TodayIndication.tsx");
 assert.equal(
   sha(todayInd),
-  "48908089f56335606aa08739ca202f2951acfe03491b26163c626514a3d1c365",
+  "1cc5a208c38a8c2f29ae34c665528b3852ae939c1fabe5cfb62f97361d49f197",
   "TodayIndication.tsx pin lifted: fact row is outside More sky",
 );
 assert.match(read("src/components/TodaySkyAhead.tsx"), /localizeTomorrow\(indication, t\)/);

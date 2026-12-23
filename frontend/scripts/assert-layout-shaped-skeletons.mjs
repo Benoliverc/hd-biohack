@@ -215,13 +215,13 @@ assert.doesNotMatch(
 // Sky deep dive bridge ends re-pins en/nl for the two tiles and joins line.
 // Mind style re-pins en/nl for the Chart row, sheet, and Settings copy. ---
 const FROZEN = {
-  "src/lib/i18n/messages/en.ts": "686bddf8037f887afcd831f6d8fa561eadaed45ba81dd40ec5c848adcf8e2ddb",
-  "src/lib/i18n/messages/nl.ts": "e15f6638f8f7b6f7d197a3dc4492b3d3d89fba0a4c048a8cf813aad6b0209a92",
+  "src/lib/i18n/messages/en.ts": "44f04e61c11e54533bdc8aa6c277bfa0cab567793d51671e9c51f8588be59e83",
+  "src/lib/i18n/messages/nl.ts": "5f3597ab57e1d9083ae50fe9477135de79919d2ff96570a738c7d2d179af819d",
   "src/lib/i18n/messages/todaySoul.en.ts": "b2c27bc97a1762f595b9fbb48fce43864f90212a35fece88a048bcd90b790544",
   "src/lib/i18n/messages/todaySoul.nl.ts": "172fac490356de63041fb25d371ae44f99508f3a7625ae4af271e08633283249",
   "src/app/page.tsx": "0c7a55d673a1d960b8c8064c7731b0ab4cf2d27108b0b7c1fe40ce048bb52d4f",
   "src/app/biohack/page.tsx": "0eeb3d5a84f5408dfefa74178234ff9ee468c0a114d74f51887c9f893b1d2ba9",
-  "src/app/globals.css": "7537d04645340878094dfc781d0088009ddf87557bd884d373f6cafd2906bcd7",
+  "src/app/globals.css": "dc5144154859857e5d39d3e704a61d92e0227eabc4085f33f504a8acf2ba0230",
   "src/app/login/page.tsx": "854d24bc9e2161de26bbc7b667166c46034f3c9fd41e5b2adab2273ba16c0576",
   "src/app/layout.tsx": "1c8b71e1d58e4f5bb641b0573c00b39e4f4392119b203959c69db63e0e8b1e56",
 };

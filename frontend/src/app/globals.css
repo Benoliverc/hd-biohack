@@ -300,6 +300,87 @@ html.dark .today-move-done-btn[aria-pressed="true"],
   color: #121513;
 }
 
+.today-move-done-btn {
+  position: relative;
+  transition: transform 160ms cubic-bezier(0.22, 1.2, 0.36, 1), background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+.today-move-done-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+.today-move-done-btn[data-just-checked="true"] {
+  animation: today-move-check-spring 420ms cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+.today-move-done-btn[data-just-checked="true"]::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--growth) 55%, transparent);
+  animation: today-move-check-ring 520ms ease-out forwards;
+  pointer-events: none;
+}
+.today-move-done-btn[aria-pressed="true"] .today-move-check-draw {
+  stroke-dasharray: 18;
+  stroke-dashoffset: 0;
+  animation: today-move-check-draw 280ms ease-out;
+}
+.today-move-closure-in {
+  animation: today-move-closure-fade 280ms ease-out;
+}
+.today-move-complete-divider {
+  border-top-color: var(--border);
+}
+html.dark .today-move-complete-divider,
+.dark .today-move-complete-divider {
+  border-top-color: rgba(220, 229, 222, 0.18);
+}
+html.dark .today-sky-bridge-chip,
+.dark .today-sky-bridge-chip {
+  background-color: rgba(220, 229, 222, 0.07);
+  border-color: rgba(220, 229, 222, 0.14);
+}
+html.dark .today-move-reflect-chip:not([aria-pressed="true"]),
+.dark .today-move-reflect-chip:not([aria-pressed="true"]) {
+  border-color: rgba(220, 229, 222, 0.18);
+}
+@keyframes today-move-check-spring {
+  0% { transform: scale(0.92); }
+  55% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+@keyframes today-move-check-ring {
+  from { opacity: 0.7; transform: scale(0.86); }
+  to { opacity: 0; transform: scale(1.18); }
+}
+@keyframes today-move-check-draw {
+  from { stroke-dashoffset: 18; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes today-move-closure-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .today-move-done-btn,
+  .today-move-done-btn:active:not(:disabled),
+  .today-move-done-btn[data-just-checked="true"] {
+    animation: none;
+    transform: none;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, opacity 180ms ease;
+  }
+  .today-move-done-btn[data-just-checked="true"]::after {
+    animation: none;
+    opacity: 0;
+  }
+  .today-move-done-btn[aria-pressed="true"] .today-move-check-draw {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .today-move-closure-in {
+    animation: today-move-closure-fade 280ms ease-out;
+  }
+}
+
 /* Dark mode uses --growth as fill. Text that used that fill color is lightened. */
 html.dark .text-growth,
 .dark .text-growth {
