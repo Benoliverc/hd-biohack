@@ -45,7 +45,7 @@ assert.match(
 const closureAt = todayInd.indexOf('data-testid="today-move-closure"');
 const whyAt = todayInd.indexOf('data-testid="main-action-why-details"');
 assert.ok(closureAt > 0 && whyAt > closureAt, "Why this sits below the done block");
-assert.match(todayInd, /className="w-full"\s+data-testid="today-move-closure"/);
+assert.match(todayInd, /className="today-move-closure-in w-full"\s+data-testid="today-move-closure"/);
 assert.match(todayInd.slice(whyAt - 420, whyAt), /className="w-full"/);
 
 const detailsOpen = todayInd.slice(
@@ -64,10 +64,10 @@ assert.match(skyAhead, /data-testid="daily-signal"/);
 assert.match(skyAhead, /className="text-sm text-fg" data-testid="daily-signal-body"/);
 assert.doesNotMatch(todayInd, /data-testid="today-change-line"/);
 
-assert.match(todayInd, /flex flex-nowrap gap-2/);
+assert.match(todayInd, /flex flex-nowrap/);
 assert.match(todayInd, /data-testid="today-move-reflect-aligned"/);
 assert.match(todayInd, /data-testid="today-move-reflect-stretched"/);
-assert.match(todayInd, /min-h-11 flex-1/);
+assert.match(todayInd, /min-h-11/);
 assert.match(todayInd, /data-testid="today-move-receipt"/);
 assert.match(todayInd, /today\.moveComplete/);
 assert.match(todayInd, /today\.reflection\.prompt/);
@@ -91,7 +91,7 @@ assert.match(todayInd, /today-move-achieved/);
 assert.match(todayInd, /data-testid="today-move-done"/);
 
 assert.equal(catalogValue(en, "today.moveNoteAdd"), "+ Add note");
-assert.equal(catalogValue(nl, "today.moveNoteAdd"), "+ Notitie toevoegen");
+assert.equal(catalogValue(nl, "today.moveNoteAdd"), "+ Notitie");
 assert.equal(catalogValue(en, "settings.plan"), "Plan");
 assert.equal(catalogValue(nl, "settings.plan"), "Plan");
 for (const [name, src] of [

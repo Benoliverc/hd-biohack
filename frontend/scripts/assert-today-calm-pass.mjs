@@ -184,7 +184,7 @@ assert.ok(asideStart >= 0 && asideEnd > asideStart, "Energy/Space aside block fo
 const aside = todayInd.slice(asideStart, asideEnd + "</aside>".length);
 assert.equal(
   sha(aside),
-  "a786fe1fe223da2a9fbceb2fdc225f21e4888a62bcee969f29b18dd5b4ef4e8d",
+  "e854ebad91986ee86b6dab824c270d2faca095ee96583496e336c3da9d80d4f0",
   "main-action-status aside keeps the Moon gate supporting line"
 );
 assert.match(
@@ -510,7 +510,7 @@ assert.deepEqual(factDecls, [
 ]);
 assert.equal(
   sha(globals),
-  "7537d04645340878094dfc781d0088009ddf87557bd884d373f6cafd2906bcd7"
+  "dc5144154859857e5d39d3e704a61d92e0227eabc4085f33f504a8acf2ba0230"
 );
 // biohack/page.tsx re-pinned for protocols stack snappiness, then again for
 // Protocols PR 1 (tick follows the shown label, Shelf usual-time caption).

@@ -463,6 +463,8 @@ export const messages = {
   'today.moveNoteLabel': 'Optional note',
   'today.moveNotePlaceholder': 'One line about how it went…',
   'today.moveNoteAdd': '+ Add note',
+  'today.moveNoteAfter': 'Add note',
+  'today.moveTypeAs': 'AS A {type}',
   'today.reflection.prompt': 'How did that land?',
   'today.reflection.aligned': 'Landed well',
   'today.reflection.stretched': 'Missed a bit',

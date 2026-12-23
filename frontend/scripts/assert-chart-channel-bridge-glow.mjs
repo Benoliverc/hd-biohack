@@ -24,7 +24,7 @@ const GEOMETRY_V2_SHA = "2e21789f16656487f39876bddcf5ad6ca0fea372e1e9aa9e03f1a1f
 const LOCKFILE_SHA = "5213ab41dfe51e66aed18c2eeecbc3c9a245f259e21deae2086daa6e3cd8025b";
 // Re-pinned because the public delete account page allowlists /delete-account on AuthGate.
 const TYPOGRAPHY_ASSERT_SHA = "927725f94538831ddd719b9855dec8a79b2d0d7ec1ba6f36b869b97b818f9676";
-const GLOBALS_CSS_SHA = "7537d04645340878094dfc781d0088009ddf87557bd884d373f6cafd2906bcd7";
+const GLOBALS_CSS_SHA = "dc5144154859857e5d39d3e704a61d92e0227eabc4085f33f504a8acf2ba0230";
 
 const INSPECTOR_REDUCED_MOTION = `@media (prefers-reduced-motion: reduce) {
   .chart-v9-inspector {
