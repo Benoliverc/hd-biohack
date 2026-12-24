@@ -122,7 +122,6 @@ export function Header() {
         user?.subscription_tier === "biohacker_pro"
     );
   const tierBadge = tierIsPro ? t("tier.pro") : t("tier.free");
-  const showBetaChrome = Boolean(user && user.beta_full_access === true);
   const sessionPending = Boolean(
     !user &&
       (readSessionToken() ||
@@ -292,14 +291,6 @@ export function Header() {
           </div>
         </nav>
       </div>
-      {showBetaChrome && (
-        <p
-          className="app-header-pad-x border-t border-border/60 bg-growth-soft/40 py-1.5 text-center type-caption text-fg-secondary"
-          data-testid="beta-chrome-note"
-        >
-          {t("beta.chromeNote")}
-        </p>
-      )}
     </header>
   );
 }

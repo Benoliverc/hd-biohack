@@ -120,15 +120,6 @@ export default function LoginPage() {
     }
   }
 
-  const betaNote = (
-    <p
-      className="mt-4 rounded-xl border border-growth/30 bg-growth-soft/60 px-3.5 py-3 type-body text-fg-secondary"
-      data-testid="login-beta-note"
-    >
-      {t("login.betaNote")}
-    </p>
-  );
-
   const supportLine = (
     <p className="mt-4 type-caption text-fg-secondary">
       {t("login.supportPrefix")}{" "}
@@ -273,7 +264,6 @@ export default function LoginPage() {
                     {loading ? t("login.submitting") : t("login.submit")}
                   </button>
                 </form>
-                {betaNote}
                 {supportLine}
               </>
             )}
@@ -326,7 +316,6 @@ export default function LoginPage() {
                     {loading ? t("login.creating") : t("login.createAccount")}
                   </button>
                 </form>
-                {betaNote}
                 {supportLine}
               </>
             )}

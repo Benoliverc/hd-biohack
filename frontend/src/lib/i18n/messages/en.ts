@@ -621,7 +621,7 @@ export const messages = {
 
   'privacy.link': 'Privacy',
   'privacy.title': 'Privacy',
-  'privacy.intro': 'Baseline keeps this short. Here is what we store and how we use it during beta.',
+  'privacy.intro': 'Baseline keeps this short. Here is what we store and how we use it.',
   'privacy.storeTitle': 'What we store',
   'privacy.storeBody': 'Account email, optional first name, password hash (we never store your plain password), signed-in session tokens, chart details you save, and app usage needed to run Today, Protocols, Chart, and Soul.',
   'privacy.useTitle': 'How we use it',

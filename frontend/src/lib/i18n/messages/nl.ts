@@ -621,7 +621,7 @@ export const messages = {
 
   'privacy.link': 'Privacybeleid',
   'privacy.title': 'Privacy',
-  'privacy.intro': 'Baseline houdt dit kort. Dit is wat we bewaren en hoe we het tijdens de bèta gebruiken.',
+  'privacy.intro': 'Baseline houdt dit kort. Dit is wat we bewaren en hoe we het gebruiken.',
   'privacy.storeTitle': 'Wat we bewaren',
   'privacy.storeBody': 'Account-e-mail, optionele voornaam, wachtwoordhash (we slaan je wachtwoord nooit in platte tekst op), sessietokens, chartgegevens die je opslaat, en app-gebruik dat nodig is om Today, Protocols, Chart en Soul te laten werken.',
   'privacy.useTitle': 'Hoe we het gebruiken',
