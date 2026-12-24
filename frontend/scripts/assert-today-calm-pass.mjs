@@ -512,11 +512,11 @@ assert.equal(
   sha(globals),
   "dc5144154859857e5d39d3e704a61d92e0227eabc4085f33f504a8acf2ba0230"
 );
-// biohack/page.tsx re-pinned for protocols stack snappiness, then again for
-// Protocols PR 1 (tick follows the shown label, Shelf usual-time caption).
+// biohack/page.tsx re-pinned for protocols stack snappiness, Protocols PR 1
+// (tick follows the shown label, Shelf usual-time caption), and compact top bar.
 assert.equal(
   sha(read("src/app/biohack/page.tsx")),
-  "0eeb3d5a84f5408dfefa74178234ff9ee468c0a114d74f51887c9f893b1d2ba9"
+  "6208acaeff45d529b9d55e3e4d3aac29dc4a82535d11aba853a5f2952253653d"
 );
 
 const PROTOCOL_SHA = {

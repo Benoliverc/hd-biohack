@@ -119,7 +119,8 @@
     "assert:home-chart-soul-mockup": "npx tsx scripts/assert-home-chart-soul-mockup.mjs",
     "assert:today-soul-highlight": "npx tsx scripts/assert-today-soul-highlight.mjs",
     "assert:chart-person-switch": "npx tsx scripts/assert-chart-person-switch.mjs",
-    "assert:no-beta-references": "npx tsx scripts/assert-no-beta-references.mjs"
+    "assert:no-beta-references": "npx tsx scripts/assert-no-beta-references.mjs",
+    "assert:compact-top": "npx tsx scripts/assert-compact-top-protocols-chart.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.7.1",
