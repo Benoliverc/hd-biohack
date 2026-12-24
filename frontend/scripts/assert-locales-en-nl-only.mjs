@@ -21,10 +21,11 @@ const LOCKED_EN =
 const LOCKED_NL =
   "Deze taal dekt navigatie, Instellingen, login, labels, Today, en de Chart-, Soul- en Protocols-paginatekst. In het Nederlands zijn ook de Chart Deep Dive-essays, korte Chart-teksten en Soul-readings vertaald. HD-namen voor Type, Authority en Centers, en featurenamen zoals Today, Protocols, Chart, Soul, Move, Today\u2019s Move, How to read en Shelf, blijven in het Engels.";
 
+// de/fr/es re-pinned after removing beta strings and "during beta" from privacy.intro.
 const RETIRED_FILES = {
-  "src/lib/i18n/messages/de.ts": "ccc13ba7e87381b66580ba20dd26a84ba7d255c2dbf6d6483fc7c2c3b192703b",
-  "src/lib/i18n/messages/fr.ts": "ecd437456c90388fb61550c9c900d816012530b5fb664f8bd826ceed0a7f807d",
-  "src/lib/i18n/messages/es.ts": "5aa67622e8577f4e1425ca6a3aa847a474864bbd98b3d500fee8e23b69b96160",
+  "src/lib/i18n/messages/de.ts": "bea02becb767738eb89c8ca93570ae4cfb0bc764f8f2f7567d08a658e1108923",
+  "src/lib/i18n/messages/fr.ts": "005a47a174d89f6adad19f47a268ba175de17438b8da6a629de3121e226a83e2",
+  "src/lib/i18n/messages/es.ts": "fa0e19085807e8826a55eadbbf263e16156eb359adbe4fd5b674f96b32d3358e",
   "src/lib/i18n/messages/todaySoul.de.ts": "c2f8322e3b41edf717ffeef82f7f313dd02fc0736a8db73391ce078bc0b6f0e1",
   "src/lib/i18n/messages/todaySoul.fr.ts": "ac343f7cdda05e63b3b93db079640d4ab93d8a54178854c51d360f57cd38cfdc",
   "src/lib/i18n/messages/todaySoul.es.ts": "901e42b9a8325c6243c565c476e78c093d5770fdc7037bf30f3c100dfdcd6dff",

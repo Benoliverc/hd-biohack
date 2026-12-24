@@ -182,9 +182,8 @@ export type User = {
   is_admin?: boolean;
   /** Account created time as unambiguous UTC (Z or +00:00). Optional for older cached sessions. */
   created_at?: string | null;
-  /** Effective Pro access from API (includes BETA_FULL_ACCESS). */
+  /** Effective Pro access from API. */
   biohacking_unlocked?: boolean;
-  beta_full_access?: boolean;
 };
 
 export type AuthSession = {
@@ -649,7 +648,6 @@ export type AdminUserListItem = {
   subscription_tier: string;
   biohacking_enabled: boolean;
   biohacking_unlocked: boolean;
-  beta_full_access: boolean;
   has_me_natal: boolean;
   last_active_at: string | null;
   is_seed_or_dev: boolean;
@@ -671,7 +669,6 @@ export type AdminUserDetail = {
   subscription_tier: string;
   biohacking_enabled: boolean;
   biohacking_unlocked: boolean;
-  beta_full_access: boolean;
   login_count: number;
   first_login_at: string | null;
   last_login_at: string | null;

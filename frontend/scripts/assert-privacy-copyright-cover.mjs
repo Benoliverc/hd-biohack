@@ -74,7 +74,7 @@ const locked = {
   "privacy.link": "Privacy",
   "privacy.title": "Privacy",
   "privacy.intro":
-    "Baseline keeps this short. Here is what we store and how we use it during beta.",
+    "Baseline keeps this short. Here is what we store and how we use it.",
   "privacy.storeTitle": "What we store",
   "privacy.storeBody":
     "Account email, optional first name, password hash (we never store your plain password), signed-in session tokens, chart details you save, and app usage needed to run Today, Protocols, Chart, and Soul.",
@@ -128,6 +128,10 @@ function valueFor(src, key) {
 for (const [name, src] of locales) {
   for (const key of Object.keys(locked)) {
     if (!srcIncludesKey(src, key)) fail(`${name} missing ${key}`);
+  }
+  const intro = valueFor(src, "privacy.intro");
+  if (!intro || /\bb[eèê]ta\b/i.test(intro)) {
+    fail(`${name} privacy.intro must not mention beta (got ${intro})`);
   }
   if (name === "en") continue;
   for (const [key, value] of Object.entries(locked)) {

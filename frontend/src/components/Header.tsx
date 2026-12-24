@@ -113,7 +113,7 @@ export function Header() {
     </button>
   ) : null;
 
-  // Badge follows effective entitlement (BETA_FULL_ACCESS → unlocked) and Preview as Free.
+  // Badge follows effective entitlement and Preview as Free.
   const tierIsPro =
     !previewAsFree &&
     Boolean(

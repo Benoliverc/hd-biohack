@@ -268,7 +268,7 @@ function SettingsList() {
   const displayTz =
     deviceTz || user?.preferred_timezone?.trim() || DEFAULT_PROTOCOLS_TZ;
 
-  // Badge follows effective entitlement (BETA_FULL_ACCESS → unlocked) and Preview as Free.
+  // Badge follows effective entitlement and Preview as Free.
   const tierIsPro =
     !previewAsFree &&
     Boolean(
