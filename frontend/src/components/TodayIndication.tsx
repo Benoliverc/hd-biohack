@@ -35,7 +35,7 @@ import {
   reflectionMicroEchoKey,
   reflectionPostEchoKey,
 } from "@/lib/moveReflection";
-import { displayCenter } from "@/lib/hdCopy";
+import { displayCenter } from "@/lib/hdCore";
 import {
   useI18n,
   type MessageKey,
@@ -104,9 +104,14 @@ type Props = {
   /** Transit Sun and Moon gate numbers for reflection context snapshots. */
   sunGate?: number | null;
   moonGate?: number | null;
+  /** Transit gate list reused by TodaySoulHighlight to avoid a second /transits/today fetch. */
+  transitGates?: number[] | null;
   /** Opens Sky deep dive and scrolls to a section (page owns the disclosure). */
   onOpenSkyDetails?: (targetId: string) => void;
 };
+
+const EMPTY_BRIDGED_CHANNELS: BridgedChannel[] = [];
+const EMPTY_CENTERS: string[] = [];
 
 function whenLabel(slot: string | null | undefined, t: TFn): string {
   if (slot === "morning") return t("today.when.morning");
@@ -140,11 +145,12 @@ export default function TodayIndication({
   onRetryInventory,
   onHowToRead,
   literacyCoach,
-  bridgedChannels = [],
+  bridgedChannels = EMPTY_BRIDGED_CHANNELS,
   noveltyDay = null,
-  newlyDefinedCenters = [],
+  newlyDefinedCenters = EMPTY_CENTERS,
   sunGate = null,
   moonGate = null,
+  transitGates = null,
   onOpenSkyDetails,
 }: Props) {
   const { t, locale } = useI18n();
@@ -269,36 +275,33 @@ export default function TodayIndication({
     const local = loadDayCompletions(userId, chartId, dayKey);
     completionsRef.current = local;
     setCompletions(local);
-    const from = weekKeys[0];
-    const to = weekKeys[6];
+    const keys = weekKeysSig.split("|");
+    const from = keys[0];
+    const to = keys[6];
     (async () => {
       try {
-        const [dayRes, weekRes] = await Promise.all([
-          api.listProtocolCompletions(userId, chartId, { day: dayKey }),
-          api.listProtocolCompletions(userId, chartId, { from, to }),
-        ]);
+        const weekRes = await api.listProtocolCompletions(userId, chartId, { from, to });
         if (cancelled) return;
-        const baseForToday = completionsRef.current;
-        const dirty = dirtyItemsRef.current;
-        const filteredServerItems = (dayRes.items || []).filter(
-          (row) => !dirty.has(row.item_id)
-        );
-        const merged = mergeServerCompletions(baseForToday, filteredServerItems);
-        completionsRef.current = merged;
-        setCompletions(merged);
-        saveDayCompletions(userId, chartId, dayKey, merged);
-
         const byDay = new Map<string, typeof weekRes.items>();
         for (const row of weekRes.items || []) {
           const list = byDay.get(row.day) || [];
           list.push(row);
           byDay.set(row.day, list);
         }
+        const baseForToday = completionsRef.current;
+        const dirty = dirtyItemsRef.current;
+        const todayRows = (byDay.get(dayKey) || []).filter(
+          (row) => !dirty.has(row.item_id)
+        );
+        const merged = mergeServerCompletions(baseForToday, todayRows);
+        completionsRef.current = merged;
+        setCompletions(merged);
+        saveDayCompletions(userId, chartId, dayKey, merged);
+
         for (const [d, rows] of Array.from(byDay.entries())) {
-          const base = d === dayKey ? merged : loadDayCompletions(userId, chartId, d);
-          const safeRows =
-            d === dayKey ? rows.filter((row) => !dirty.has(row.item_id)) : rows;
-          const m = mergeServerCompletions(base, safeRows);
+          if (d === dayKey) continue;
+          const base = loadDayCompletions(userId, chartId, d);
+          const m = mergeServerCompletions(base, rows);
           saveDayCompletions(userId, chartId, d, m);
         }
       } catch {
@@ -877,7 +880,7 @@ export default function TodayIndication({
                           defaultValue={moveNote}
                           placeholder={t("today.moveNotePlaceholder")}
                           disabled={!canTap}
-                          className="mt-0.5 w-full rounded-lg border border-border bg-sunken px-2.5 py-1.5 text-xs text-fg placeholder:text-fg-muted disabled:opacity-50"
+                          className="mt-0.5 w-full rounded-lg border border-border bg-sunken px-2.5 py-1.5 text-base sm:text-xs text-fg placeholder:text-fg-muted disabled:opacity-50"
                           data-testid="today-move-note"
                           onBlur={(e) => {
                             if (e.target.value.trim() !== (moveNote || "").trim()) {
@@ -1075,6 +1078,7 @@ export default function TodayIndication({
         preferredTimezone={preferredTimezone}
         noveltyDay={noveltyDay}
         hasNatal={Boolean(indication.has_natal)}
+        transitGates={transitGates}
       />
 
       {(() => {

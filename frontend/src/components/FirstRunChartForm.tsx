@@ -89,7 +89,7 @@ export function FirstRunChartForm({
               ref={dateRef}
               type="date"
               data-testid="first-run-birth-date"
-              className="min-h-11 w-full rounded-lg border border-border bg-sunken px-3 py-2 disabled:cursor-wait disabled:opacity-60"
+              className="min-h-11 w-full rounded-lg border border-border bg-sunken px-3 py-2 text-base sm:text-sm disabled:cursor-wait disabled:opacity-60"
               value={birth.birthDate}
               onChange={(e) => {
                 onChange({ birthDate: e.target.value });
@@ -111,7 +111,7 @@ export function FirstRunChartForm({
                 type="time"
                 step={60}
                 data-testid="first-run-birth-time"
-                className="min-h-11 w-full rounded-lg border border-border bg-sunken px-3 py-2 disabled:cursor-wait disabled:opacity-60"
+                className="min-h-11 w-full rounded-lg border border-border bg-sunken px-3 py-2 text-base sm:text-sm disabled:cursor-wait disabled:opacity-60"
                 value={birth.birthTime}
                 onChange={(e) => {
                   onChange({ birthTime: e.target.value });

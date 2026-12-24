@@ -20,7 +20,7 @@ const PUBLIC_PATHS = new Set(["/login", "/reset-password", "/privacy", "/delete-
 export function AuthGate({ children }: { children: React.ReactNode }) {
   const pathname = normalizePathname(usePathname());
   const router = useRouter();
-  const { sessionReady, user, natalChart, natalBindingLoading } = useApp();
+  const { sessionReady, user, usersError, natalChart, natalBindingLoading } = useApp();
   const { t } = useI18n();
   const isPublic = PUBLIC_PATHS.has(pathname);
   const signedInOnLogin = Boolean(
@@ -32,8 +32,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
 
   useLayoutEffect(() => {
     if (typeof document === "undefined") return;
-    const token = readSessionToken();
-    if (user || (sessionReady && !token)) {
+    if (user || sessionReady) {
       document.documentElement.removeAttribute("data-baseline-session-pending");
     }
   }, [pathname, user, sessionReady]);
@@ -56,13 +55,14 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   }, [sessionReady, user, pathname, isPublic, router, natalChart, natalBindingLoading]);
 
   // Dead leftover token after a resolved 401 / sign-out: drop it so /login shows the form.
+  // Never wipe a valid stored token on transient offline / 5xx errors.
   useEffect(() => {
-    if (!sessionReady || user) return;
+    if (!sessionReady || user || usersError) return;
     if (pathname !== "/login") return;
     if (readSessionToken() || readSessionUserId() != null) {
       clearSession();
     }
-  }, [sessionReady, user, pathname]);
+  }, [sessionReady, user, usersError, pathname]);
 
   // Avoid flashing protected UI before we know session state
   if (!sessionReady && !isPublic) {

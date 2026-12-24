@@ -86,6 +86,54 @@ const chartsInflight = new Map<number, Promise<SavedChartRow[]>>();
 const chartsEpoch = new Map<number, number>();
 let chartsGeneration = 0;
 
+/**
+ * Lightweight in-memory TTL cache + in-flight request deduplication.
+ * Mutations invalidate affected prefixes before returning so subsequent reads stay fresh.
+ */
+const apiCache = new Map<string, { value: unknown; expiresAt: number }>();
+const apiInflight = new Map<string, Promise<unknown>>();
+let apiCacheGeneration = 0;
+
+function cachedGet<T>(key: string, ttlMs: number, loader: () => Promise<T>): Promise<T> {
+  const now = Date.now();
+  const hit = apiCache.get(key);
+  if (hit && hit.expiresAt > now) {
+    return Promise.resolve(hit.value as T);
+  }
+  const pending = apiInflight.get(key);
+  if (pending) return pending as Promise<T>;
+  const gen = apiCacheGeneration;
+  const request = loader()
+    .then((value) => {
+      if (gen === apiCacheGeneration) {
+        apiCache.set(key, { value, expiresAt: Date.now() + ttlMs });
+      }
+      return value;
+    })
+    .finally(() => {
+      if (apiInflight.get(key) === request) apiInflight.delete(key);
+    });
+  apiInflight.set(key, request);
+  return request;
+}
+
+export function invalidateCachePrefix(...prefixes: string[]) {
+  if (prefixes.length === 0) return;
+  for (const key of Array.from(apiCache.keys())) {
+    if (prefixes.some((p) => key.startsWith(p))) apiCache.delete(key);
+  }
+  for (const key of Array.from(apiInflight.keys())) {
+    if (prefixes.some((p) => key.startsWith(p))) apiInflight.delete(key);
+  }
+}
+
+export function clearAllApiCaches() {
+  apiCacheGeneration += 1;
+  apiCache.clear();
+  apiInflight.clear();
+  clearChartsCache();
+}
+
 export function clearChartsCache(userId?: number) {
   if (userId == null) {
     chartsGeneration += 1;
@@ -863,7 +911,7 @@ export const api = {
     }),
   logout: () =>
     req<{ message: string }>("/auth/logout", { method: "POST" }).finally(() => {
-      clearChartsCache();
+      clearAllApiCaches();
     }),
   me: () => req<User>("/auth/me"),
   forgotPassword: (email: string) =>
@@ -915,7 +963,18 @@ export const api = {
       method: "POST",
       body: JSON.stringify(body),
     }).then((res) => {
-      if (body.save) clearChartsCache(body.user_id);
+      if (body.save) {
+        clearChartsCache(body.user_id);
+        invalidateCachePrefix(
+          "charts:",
+          "transitsToday:",
+          "transitsUpcoming:",
+          "soulSync:",
+          "mindStyleCombined:",
+          "completions:",
+          "patterns:",
+        );
+      }
       return res;
     }),
   charts: (userId: number) => loadCharts(userId),
@@ -925,6 +984,15 @@ export const api = {
       body: JSON.stringify(role ? { label, role } : { label }),
     }).then((res) => {
       clearChartsCache();
+      invalidateCachePrefix(
+        "charts:",
+        "transitsToday:",
+        "transitsUpcoming:",
+        "soulSync:",
+        "mindStyleCombined:",
+        "completions:",
+        "patterns:",
+      );
       return res;
     }),
   deleteChart: (chartId: number, userId: number) =>
@@ -932,6 +1000,15 @@ export const api = {
       method: "DELETE",
     }).then((res) => {
       clearChartsCache(userId);
+      invalidateCachePrefix(
+        "charts:",
+        "transitsToday:",
+        "transitsUpcoming:",
+        "soulSync:",
+        "mindStyleCombined:",
+        "completions:",
+        "patterns:",
+      );
       return res;
     }),
   transitsToday: (
@@ -943,7 +1020,8 @@ export const api = {
     if (opts?.userId != null) q.set("user_id", String(opts.userId));
     if (opts?.previewAsFree) q.set("preview_as_free", "true");
     const qs = q.toString();
-    return req<TransitResponse>(`/transits/today${qs ? `?${qs}` : ""}`);
+    const path = `/transits/today${qs ? `?${qs}` : ""}`;
+    return cachedGet(`transitsToday:${qs}`, 120_000, () => req<TransitResponse>(path));
   },
   transitsUpcoming: (
     natalChartId?: number,
@@ -953,7 +1031,8 @@ export const api = {
     if (natalChartId) q.set("natal_chart_id", String(natalChartId));
     if (opts?.userId != null) q.set("user_id", String(opts.userId));
     const qs = q.toString();
-    return req<UpcomingSkyPayload>(`/transits/upcoming${qs ? `?${qs}` : ""}`);
+    const path = `/transits/upcoming${qs ? `?${qs}` : ""}`;
+    return cachedGet(`transitsUpcoming:${qs}`, 600_000, () => req<UpcomingSkyPayload>(path));
   },
   protocol: (
     userId: number,
@@ -974,7 +1053,7 @@ export const api = {
       }),
     }),
   inventory: (userId: number) =>
-    req<InventoryItem[]>(`/inventory/${userId}`),
+    cachedGet(`inventory:${userId}`, 120_000, () => req<InventoryItem[]>(`/inventory/${userId}`)),
   addInventory: (userId: number, name: string) =>
     req<{
       id: number;
@@ -987,6 +1066,9 @@ export const api = {
     }>("/inventory", {
       method: "POST",
       body: JSON.stringify({ user_id: userId, name }),
+    }).then((res) => {
+      invalidateCachePrefix("inventory:", "transitsToday:");
+      return res;
     }),
   patchInventory: (
     itemId: number,
@@ -999,10 +1081,16 @@ export const api = {
     req<InventoryItem>(`/inventory/${itemId}`, {
       method: "PATCH",
       body: JSON.stringify(body),
+    }).then((res) => {
+      invalidateCachePrefix("inventory:", "transitsToday:");
+      return res;
     }),
   removeInventory: (userId: number, itemId: number) =>
     req<{ ok: boolean; id: number }>(`/inventory/${itemId}?user_id=${userId}`, {
       method: "DELETE",
+    }).then((res) => {
+      invalidateCachePrefix("inventory:", "transitsToday:");
+      return res;
     }),
   recordPageView: (path: string, userId?: number | null) => {
     const body: { path: string; user_id?: number } = { path };
@@ -1088,15 +1176,20 @@ export const api = {
     req<AdminUserDetail>(
       `/admin/users/${userId}?actor_user_id=${actorUserId}`
     ),
-  soulSync: (body: SoulSyncRequest) =>
-    req<SoulSyncResult>("/soul/sync", {
-      method: "POST",
-      body: JSON.stringify({
-        context: "work",
-        protocols: [],
-        ...body,
+  soulSync: (body: SoulSyncRequest) => {
+    const payload = {
+      context: "work",
+      protocols: [],
+      ...body,
+    };
+    const key = `soulSync:${payload.user_id}:${payload.self_chart_id}:${payload.friend_chart_id}:${payload.context}`;
+    return cachedGet(key, 300_000, () =>
+      req<SoulSyncResult>("/soul/sync", {
+        method: "POST",
+        body: JSON.stringify(payload),
       }),
-    }),
+    );
+  },
   getUser: (userId: number) => req<User>(`/users/${userId}`),
   patchUserSettings: (
     userId: number,
@@ -1109,6 +1202,9 @@ export const api = {
     req<User>(`/users/${userId}/settings`, {
       method: "PATCH",
       body: JSON.stringify(body),
+    }).then((res) => {
+      invalidateCachePrefix("transitsToday:", "transitsUpcoming:");
+      return res;
     }),
   listProtocolCompletions: (
     userId: number,
@@ -1119,8 +1215,11 @@ export const api = {
     if (opts?.day) q.set("day", opts.day);
     if (opts?.from) q.set("from", opts.from);
     if (opts?.to) q.set("to", opts.to);
-    return req<{ items: ProtocolCompletionRow[] }>(
-      `/users/${userId}/protocol-completions?${q}`
+    const qs = q.toString();
+    return cachedGet(`completions:${userId}:${chartId}:${qs}`, 60_000, () =>
+      req<{ items: ProtocolCompletionRow[] }>(
+        `/users/${userId}/protocol-completions?${qs}`
+      ),
     );
   },
   putProtocolCompletion: (
@@ -1140,25 +1239,44 @@ export const api = {
     req<ProtocolCompletionRow>(`/users/${userId}/protocol-completions`, {
       method: "PUT",
       body: JSON.stringify(body),
+    }).then((res) => {
+      invalidateCachePrefix("completions:", "patterns:");
+      return res;
     }),
   getExperimentPatterns: (userId: number, chartId: number) => {
     const q = new URLSearchParams({ chart_id: String(chartId) });
-    return req<ExperimentPatterns>(
-      `/users/${userId}/experiment-patterns?${q}`
+    return cachedGet(`patterns:${userId}:${chartId}`, 300_000, () =>
+      req<ExperimentPatterns>(
+        `/users/${userId}/experiment-patterns?${q}`
+      ),
     );
   },
-  getMindStyle: () => req<MindStyleState>("/mind-style"),
+  getMindStyle: () =>
+    cachedGet("mindStyle:me", 300_000, () => req<MindStyleState>("/mind-style")),
   putMindStyle: (body: MindStyleSave) =>
-    req<MindStyleState>("/mind-style", { method: "PUT", body: JSON.stringify(body) }),
+    req<MindStyleState>("/mind-style", { method: "PUT", body: JSON.stringify(body) }).then((res) => {
+      invalidateCachePrefix("mindStyle:", "mindStyleCombined:");
+      return res;
+    }),
   patchMindStyle: (status: "active" | "paused" | "hidden") =>
-    req<MindStyleState>("/mind-style", { method: "PATCH", body: JSON.stringify({ status }) }),
-  deleteMindStyle: () => req<{ ok: boolean }>("/mind-style", { method: "DELETE" }),
+    req<MindStyleState>("/mind-style", { method: "PATCH", body: JSON.stringify({ status }) }).then((res) => {
+      invalidateCachePrefix("mindStyle:", "mindStyleCombined:");
+      return res;
+    }),
+  deleteMindStyle: () =>
+    req<{ ok: boolean }>("/mind-style", { method: "DELETE" }).then((res) => {
+      invalidateCachePrefix("mindStyle:", "mindStyleCombined:");
+      return res;
+    }),
   getMindStyleSpectrum: (locale: string) =>
     req<MindStyleSpectrum>(`/mind-style/spectrum?locale=${encodeURIComponent(locale)}`),
   getMindStyleCombinedView: (locale: string, chartId?: number | null) => {
     const q = new URLSearchParams({ locale });
     if (chartId != null) q.set("chart_id", String(chartId));
-    return req<MindStyleCombinedView | null>(`/mind-style/combined-view?${q}`);
+    const qs = q.toString();
+    return cachedGet(`mindStyleCombined:${qs}`, 300_000, () =>
+      req<MindStyleCombinedView | null>(`/mind-style/combined-view?${qs}`),
+    );
   },
 };
 

@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 
 from .api.mind_style import router as mind_style_router
 from .api.routes import router
@@ -84,9 +85,18 @@ async def lifespan(_: FastAPI):
     try:
         seed_geocode_cache(db)
         try:
-            backfill_usage_from_history(db)
+            from .models import DataMigration
+
+            BACKFILL_MIGRATION = "backfill_usage_from_history_v1"
+            if db.get(DataMigration, BACKFILL_MIGRATION) is None:
+                backfill_usage_from_history(db)
+                db.add(DataMigration(name=BACKFILL_MIGRATION))
+                db.commit()
         except Exception:
-            pass
+            try:
+                db.rollback()
+            except Exception:
+                pass
     finally:
         db.close()
     yield
@@ -110,6 +120,7 @@ if origins and "*" not in origins:
     for origin in CAPACITOR_CORS_ORIGINS:
         if origin not in origins:
             origins.append(origin)
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins or ["*"],

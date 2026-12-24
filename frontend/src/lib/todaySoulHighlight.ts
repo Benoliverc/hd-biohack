@@ -1,7 +1,7 @@
 /** Today Soul highlight: pair themes, sky touch, two day rotation, and box copy. */
 
 import { CHANNEL_NAMES } from "@/lib/bodygraphGeometryV2";
-import { nlSoulReadings } from "@/lib/i18n/soulReadings/nl";
+import { NL_SOUL_CHANNEL_NAMES } from "@/lib/i18n/soulChannelNames.nl";
 import { partnerFirstNameFromLabel } from "@/lib/soulPairNames";
 import {
   CHANNEL_HIGHLIGHT_COPY,
@@ -198,7 +198,7 @@ export function displayPersonName(
 
 export function channelDisplayName(key: string, locale: HighlightLocale): string {
   if (locale === "nl") {
-    return nlSoulReadings[`soul.read.channelName.${key}`] || CHANNEL_NAMES[key] || key;
+    return NL_SOUL_CHANNEL_NAMES[key] || CHANNEL_NAMES[key] || key;
   }
   return CHANNEL_NAMES[key] || key;
 }

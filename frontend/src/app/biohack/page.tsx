@@ -26,7 +26,7 @@ import { useI18n, type MessageKey } from "@/lib/i18n";
 import { localizeProtocolText } from "@/lib/protocolNl";
 import { useApp, type NatalChartSummary } from "@/lib/store";
 import { triggerHaptic } from "@/lib/haptics";
-import { displayCenter } from "@/lib/hdCopy";
+import { displayCenter } from "@/lib/hdCore";
 import { formatResetsIn, noveltyDayKey, prevNoveltyDayKey } from "@/lib/timezone";
 import { youChipLabel } from "@/lib/youChipLabel";
 import {
@@ -561,6 +561,12 @@ export default function BiohackPage() {
     [user, refreshInventory],
   );
 
+  const activeUserId = user?.id ?? null;
+  const activeChartId = youChart?.id ?? null;
+  const completionsRef = useRef<DayCompletions>({});
+  completionsRef.current = completions;
+  const dirtyItemsRef = useRef<Set<string>>(new Set());
+
   useEffect(() => {
     let cancelled = false;
     setInventory([]);
@@ -568,7 +574,7 @@ export default function BiohackPage() {
     setInvFeedback(null);
     setFocusInvId(null);
     setRemovingId(null);
-    if (!user) {
+    if (activeUserId == null || !biohackingUnlocked) {
       setInventoryLoading(false);
       setShelfView("edit");
       return;
@@ -576,7 +582,7 @@ export default function BiohackPage() {
     setInventoryLoading(true);
     (async () => {
       try {
-        const list = await api.inventory(user.id);
+        const list = await api.inventory(activeUserId);
         if (!cancelled) {
           setInventory(list);
           const deep = shelfDeepLinkRequested();
@@ -592,7 +598,7 @@ export default function BiohackPage() {
     return () => {
       cancelled = true;
     };
-  }, [user]);
+  }, [activeUserId, biohackingUnlocked]);
 
   // Empty loaded Shelf starts open; a filled shelf stays collapsed.
   // Do not persist "I collapsed an empty shelf" — re-apply on remount / user change.
@@ -675,14 +681,18 @@ export default function BiohackPage() {
 
   // Local cache first, then hydrate from server (account TZ day/week)
   useEffect(() => {
-    if (!user || !youChart) {
+    if (activeUserId == null || activeChartId == null || !biohackingUnlocked) {
       setCompletions({});
+      completionsRef.current = {};
+      dirtyItemsRef.current.clear();
       setWeekRows([]);
       return;
     }
-    const local = loadDayCompletions(user.id, youChart.id, dayKey);
+    dirtyItemsRef.current.clear();
+    const local = loadDayCompletions(activeUserId, activeChartId, dayKey);
+    completionsRef.current = local;
     setCompletions(local);
-    setWeekRows(loadWeekCompleted(user.id, youChart.id, new Date(), protocolsTz));
+    setWeekRows(loadWeekCompleted(activeUserId, activeChartId, new Date(), protocolsTz));
 
     let cancelled = false;
     const weekKeys = weekDayKeysInZone(protocolsTz);
@@ -690,28 +700,29 @@ export default function BiohackPage() {
     const to = weekKeys[6];
     (async () => {
       try {
-        const [dayRes, weekRes] = await Promise.all([
-          api.listProtocolCompletions(user.id, youChart.id, { day: dayKey }),
-          api.listProtocolCompletions(user.id, youChart.id, { from, to }),
-        ]);
+        const weekRes = await api.listProtocolCompletions(activeUserId, activeChartId, { from, to });
         if (cancelled) return;
-        const merged = mergeServerCompletions(local, dayRes.items);
-        setCompletions(merged);
-        saveDayCompletions(user.id, youChart.id, dayKey, merged);
-
         // Write each server day into local cache, then rebuild week rows
         const byDay = new Map<string, typeof weekRes.items>();
-        for (const row of weekRes.items) {
+        for (const row of weekRes.items || []) {
           const list = byDay.get(row.day) || [];
           list.push(row);
           byDay.set(row.day, list);
         }
+        const dirty = dirtyItemsRef.current;
+        const todayRows = (byDay.get(dayKey) || []).filter((row) => !dirty.has(row.item_id));
+        const merged = mergeServerCompletions(completionsRef.current, todayRows);
+        completionsRef.current = merged;
+        setCompletions(merged);
+        saveDayCompletions(activeUserId, activeChartId, dayKey, merged);
+
         for (const [d, rows] of Array.from(byDay.entries())) {
-          const base = d === dayKey ? merged : loadDayCompletions(user.id, youChart.id, d);
+          if (d === dayKey) continue;
+          const base = loadDayCompletions(activeUserId, activeChartId, d);
           const m = mergeServerCompletions(base, rows);
-          saveDayCompletions(user.id, youChart.id, d, m);
+          saveDayCompletions(activeUserId, activeChartId, d, m);
         }
-        setWeekRows(loadWeekCompleted(user.id, youChart.id, new Date(), protocolsTz));
+        setWeekRows(loadWeekCompleted(activeUserId, activeChartId, new Date(), protocolsTz));
       } catch {
         /* offline / API error — keep local */
       }
@@ -719,7 +730,7 @@ export default function BiohackPage() {
     return () => {
       cancelled = true;
     };
-  }, [user?.id, youChart?.id, dayKey, protocolsTz]);
+  }, [activeUserId, activeChartId, biohackingUnlocked, dayKey, protocolsTz]);
 
   useEffect(() => {
     return () => {
@@ -730,6 +741,7 @@ export default function BiohackPage() {
   const saveNote = useCallback(
     (id: string, note: string) => {
       if (!user || !youChart) return;
+      dirtyItemsRef.current.add(id);
       setCompletions((prev) => {
         const next = setCompletionNote(prev, id, note);
         saveDayCompletions(user.id, youChart.id, dayKey, next);
@@ -986,10 +998,17 @@ export default function BiohackPage() {
           : slot === "midday"
             ? t("protocols.slotMidday")
             : t("protocols.slotEvening");
+      const bare = bareItemName(row.item);
+      const enSlot = slot === "morning" ? "Morning" : slot === "midday" ? "Midday" : "Evening";
+      const nlSlot = slot === "morning" ? "Ochtend" : slot === "midday" ? "Middag" : "Avond";
       const inInv = Boolean(row.in_inventory);
       items.push({
         id: slot,
-        label: `${slotLabel}: ${localizeProtocolText(locale, bareItemName(row.item))}`,
+        label: `${slotLabel}: ${localizeProtocolText(locale, bare)}`,
+        altLabels: [
+          `${enSlot}: ${localizeProtocolText("en", bare)}`,
+          `${nlSlot}: ${localizeProtocolText("nl", bare)}`,
+        ],
         sub: row.when ? localizeProtocolText(locale, row.when) : undefined,
         why: sanitizeWhy(localizeProtocolText(locale, row.why), inInv),
         inInventory: inInv,
@@ -1050,16 +1069,16 @@ export default function BiohackPage() {
       return {
         // Stable by position: daylight 0, caffeine 1, magnesium 2.
         id: `baseline:${i}`,
-        label: bareItemName(row.item),
-        sub: covered ? undefined : row.when || undefined,
-        dose: covered ? undefined : row.dose_hint || undefined,
-        why: covered ? undefined : sanitizeWhy(row.why, inInv),
+        label: localizeProtocolText(locale, bareItemName(row.item)),
+        sub: covered ? undefined : row.when ? localizeProtocolText(locale, row.when) : undefined,
+        dose: covered ? undefined : row.dose_hint ? localizeProtocolText(locale, row.dose_hint) : undefined,
+        why: covered ? undefined : sanitizeWhy(localizeProtocolText(locale, row.why), inInv),
         inInventory: inInv,
         covered,
         kind: "baseline" as const,
       };
     });
-  }, [daily]);
+  }, [daily, locale]);
 
   const timedLeadsAllBehavior = useMemo(() => {
     return checkItems.length > 0 && checkItems.every((it) => !it.inInventory);
@@ -1092,18 +1111,19 @@ export default function BiohackPage() {
   const onToggleItem = useCallback(
     (it: CheckItem) => {
       if (!user || !youChart) return;
+      dirtyItemsRef.current.add(it.id);
       void triggerHaptic("light");
       setCompletions((prev) => {
         const wasComplete =
           checkItems.length > 0 &&
-          checkItems.every((c) => timedLeadCountsAsDone(prev[c.id], c.label));
+          checkItems.every((c) => timedLeadCountsAsDone(prev[c.id], c.label, c.altLabels));
         const next = toggleCompletion(prev, it.id, { label: it.label, kind: it.kind });
         saveDayCompletions(user.id, youChart.id, dayKey, next);
         const item = next[it.id];
         if (item) syncCompletionToServer(it.id, item);
         const nowComplete =
           checkItems.length > 0 &&
-          checkItems.every((c) => timedLeadCountsAsDone(next[c.id], c.label));
+          checkItems.every((c) => timedLeadCountsAsDone(next[c.id], c.label, c.altLabels));
         if (!wasComplete && nowComplete && it.kind === "move") {
           if (flashTimer.current) clearTimeout(flashTimer.current);
           setCompleteFlash(true);
@@ -1879,7 +1899,7 @@ function InventoryPanel({
             <input
               ref={addInputRef}
               data-testid="shelf-add-input"
-              className="min-h-11 min-w-[12rem] flex-1 rounded-lg border border-border bg-sunken px-3 py-2 text-sm"
+              className="min-h-11 min-w-[12rem] flex-1 rounded-lg border border-border bg-sunken px-3 py-2 text-base sm:text-sm"
               placeholder={t("protocols.addSupplementPlaceholder")}
               value={invName}
               disabled={!user || adding || inventoryLoading || natalBindingLoading}

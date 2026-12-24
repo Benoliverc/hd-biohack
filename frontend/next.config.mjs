@@ -20,11 +20,17 @@ const nextConfig = isMobile
       output: "export",
       images: { unoptimized: true },
       trailingSlash: true,
+      experimental: {
+        optimizePackageImports: ["lucide-react"],
+      },
       env: {
         NEXT_PUBLIC_API_URL: mobileApiUrl,
       },
     }
   : {
+      experimental: {
+        optimizePackageImports: ["lucide-react"],
+      },
       async rewrites() {
         // Local/dev only: proxy /api/backend → FastAPI on this machine.
         // Production (Vercel): set NEXT_PUBLIC_API_URL to the Railway HTTPS URL —

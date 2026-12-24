@@ -24,6 +24,8 @@ type Props = {
   preferredTimezone?: string | null;
   noveltyDay?: string | null;
   hasNatal?: boolean;
+  /** Reuse parent's transit_gates from GET /transits/today to avoid a duplicate request. */
+  transitGates?: number[] | null;
 };
 
 export default function TodaySoulHighlight({
@@ -32,6 +34,7 @@ export default function TodaySoulHighlight({
   preferredTimezone = null,
   noveltyDay = null,
   hasNatal = false,
+  transitGates: transitGatesProp = null,
 }: Props) {
   const { locale, t } = useI18n();
   const { biohackingUnlocked } = useApp();
@@ -41,7 +44,7 @@ export default function TodaySoulHighlight({
   const [pair, setPair] = useState<SoulSyncResult | null>(null);
   const [pairFailed, setPairFailed] = useState(false);
   const [pairReady, setPairReady] = useState(false);
-  const [transitGates, setTransitGates] = useState<number[] | null>(null);
+  const transitGates = transitGatesProp;
 
   const others = useMemo(
     () => stableOtherPeople(people, chartId),
@@ -89,26 +92,22 @@ export default function TodaySoulHighlight({
       setPair(null);
       setPairFailed(false);
       setPairReady(true);
-      setTransitGates(null);
       return;
     }
     let cancelled = false;
     setPairReady(false);
     setPairFailed(false);
     setPair(null);
-    Promise.all([
-      api.soulSync({
+    api
+      .soulSync({
         user_id: userId,
         self_chart_id: chartId,
         friend_chart_id: personId,
         context: "life",
-      }),
-      api.transitsToday(chartId, { userId }),
-    ])
-      .then(([sync, today]) => {
+      })
+      .then((sync) => {
         if (cancelled) return;
         setPair(sync);
-        setTransitGates(today.overlay?.transit_gates ?? []);
         setPairFailed(false);
         setPairReady(true);
         writeTodaySoulHighlightPersonId(userId, personId);
@@ -116,7 +115,6 @@ export default function TodaySoulHighlight({
       .catch(() => {
         if (cancelled) return;
         setPair(null);
-        setTransitGates(null);
         setPairFailed(true);
         setPairReady(true);
       });

@@ -3,7 +3,7 @@
  */
 
 import type { ExperimentPattern, ExperimentPatternNote } from "@/lib/api";
-import { displayCenter } from "@/lib/hdCopy";
+import { displayCenter } from "@/lib/hdCore";
 import type { Locale, MessageKey } from "@/lib/i18n";
 import { formatRecallDay, reflectionMomentLabelKey } from "@/lib/moveReflection";
 

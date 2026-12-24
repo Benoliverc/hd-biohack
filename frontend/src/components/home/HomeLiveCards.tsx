@@ -30,7 +30,7 @@ function StaticOutcomeCard({ card }: { card: StaticCard }) {
         <Icon className="h-5 w-5" aria-hidden />
       </span>
       <div className="mb-1 flex flex-wrap items-center gap-2">
-        <h2 className="type-section text-fg group-hover:text-growth-deep">{card.title}</h2>
+        <h2 className="type-section text-fg group-hover:text-growth">{card.title}</h2>
         <span className="type-chip inline-flex items-center rounded-full border border-border bg-sunken px-2 py-0.5 font-medium text-fg-secondary">
           {card.status}
         </span>
@@ -73,7 +73,7 @@ function CardChrome({
         <Icon className="h-5 w-5" aria-hidden />
       </span>
       <div className="mb-1 flex flex-wrap items-center gap-2">
-        <h2 className="type-section text-fg group-hover:text-growth-deep">{title}</h2>
+        <h2 className="type-section text-fg group-hover:text-growth">{title}</h2>
         <span
           className={
             statusClass ||
@@ -221,7 +221,7 @@ export function HomeLiveCards({
           status={fallback.chart.status}
         >
           <div className="home-chart-snap">
-            <div className="home-chart-graph rounded-md bg-[#f6f3ec] p-0.5" aria-hidden>
+            <div className="home-chart-graph rounded-md bg-sunken p-0.5" aria-hidden>
               <ShareBodygraphV2
                 definedCenters={chart.graph.definedCenters}
                 channels={chart.graph.channels}

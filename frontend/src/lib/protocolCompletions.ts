@@ -61,23 +61,43 @@ export function resolveProtocolsTz(tz?: string | null): string {
   return cleaned || DEFAULT_PROTOCOLS_TZ;
 }
 
-/** Calendar day key (YYYY-MM-DD) in an IANA timezone. */
-export function dayKeyInZone(timeZone: string, d = new Date()): string {
-  const zone = resolveProtocolsTz(timeZone);
-  try {
-    return new Intl.DateTimeFormat("en-CA", {
+const _dayKeyFormatters = new Map<string, Intl.DateTimeFormat>();
+const _weekdayFormatters = new Map<string, Intl.DateTimeFormat>();
+const _weekDayLabelFormatters = new Map<string, Intl.DateTimeFormat>();
+
+function getDayKeyFormatter(zone: string): Intl.DateTimeFormat {
+  let fmt = _dayKeyFormatters.get(zone);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat("en-CA", {
       timeZone: zone,
       year: "numeric",
       month: "2-digit",
       day: "2-digit",
-    }).format(d);
+    });
+    _dayKeyFormatters.set(zone, fmt);
+  }
+  return fmt;
+}
+
+function getWeekdayFormatter(zone: string): Intl.DateTimeFormat {
+  let fmt = _weekdayFormatters.get(zone);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat("en-US", {
+      timeZone: zone,
+      weekday: "short",
+    });
+    _weekdayFormatters.set(zone, fmt);
+  }
+  return fmt;
+}
+
+/** Calendar day key (YYYY-MM-DD) in an IANA timezone. */
+export function dayKeyInZone(timeZone: string, d = new Date()): string {
+  const zone = resolveProtocolsTz(timeZone);
+  try {
+    return getDayKeyFormatter(zone).format(d);
   } catch {
-    return new Intl.DateTimeFormat("en-CA", {
-      timeZone: DEFAULT_PROTOCOLS_TZ,
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-    }).format(d);
+    return getDayKeyFormatter(DEFAULT_PROTOCOLS_TZ).format(d);
   }
 }
 
@@ -89,10 +109,7 @@ export function hkDayKey(d = new Date()): string {
 function weekdayInZone(timeZone: string, d: Date): number {
   const zone = resolveProtocolsTz(timeZone);
   try {
-    const wd = new Intl.DateTimeFormat("en-US", {
-      timeZone: zone,
-      weekday: "short",
-    }).format(d);
+    const wd = getWeekdayFormatter(zone).format(d);
     const map: Record<string, number> = {
       Sun: 0,
       Mon: 1,
@@ -288,17 +305,21 @@ export function isTimedLeadSlotId(id: string): boolean {
   return id === "morning" || id === "midday" || id === "evening";
 }
 
-/** A timed lead is done only when the stored tick is done and its label is the label now shown. */
+/** A timed lead is done only when the stored tick is done and its label matches the item now shown. */
 export function timedLeadCountsAsDone(
   stored: CompletionItem | undefined,
   shownLabel: string,
+  altLabels?: string[],
 ): boolean {
-  return Boolean(stored?.done && stored.label === shownLabel);
+  if (!stored?.done) return false;
+  if (stored.label === shownLabel) return true;
+  if (altLabels && altLabels.length > 0 && altLabels.includes(stored.label)) return true;
+  return false;
 }
 
 export function clearStaleTimedLeads(
   map: DayCompletions,
-  shown: Array<{ id: string; label: string }>,
+  shown: Array<{ id: string; label: string; altLabels?: string[] }>,
 ): { next: DayCompletions; cleared: Array<{ id: string; item: CompletionItem }> } {
   const cleared: Array<{ id: string; item: CompletionItem }> = [];
   let next = map;
@@ -306,7 +327,7 @@ export function clearStaleTimedLeads(
     if (!isTimedLeadSlotId(row.id)) continue;
     const stored = next[row.id];
     if (!stored?.done) continue;
-    if (stored.label === row.label) continue;
+    if (timedLeadCountsAsDone(stored, row.label, row.altLabels)) continue;
     const item: CompletionItem = {
       done: false,
       label: stored.label,
@@ -393,12 +414,12 @@ export function doneMapFromCompletions(map: DayCompletions): Record<string, bool
  */
 export function doneMapForProtocolRows(
   map: DayCompletions,
-  timedRows: Array<{ id: string; label: string }>,
+  timedRows: Array<{ id: string; label: string; altLabels?: string[] }>,
 ): Record<string, boolean> {
   const out = doneMapFromCompletions(map);
   for (const row of timedRows) {
     if (!isTimedLeadSlotId(row.id)) continue;
-    if (timedLeadCountsAsDone(map[row.id], row.label)) out[row.id] = true;
+    if (timedLeadCountsAsDone(map[row.id], row.label, row.altLabels)) out[row.id] = true;
     else delete out[row.id];
   }
   return out;
@@ -431,18 +452,24 @@ export function loadWeekCompleted(
   return rows;
 }
 
-export function formatWeekDayLabel(day: string): string {
+export function formatWeekDayLabel(day: string, locale?: string): string {
   const [y, m, d] = day.split("-").map(Number);
   if (!y || !m || !d) return day;
   // Date-only key → format as calendar date in UTC (weekday matches the YYYY-MM-DD).
   const utc = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+  const tag = locale === "nl" ? "nl-NL" : "en-GB";
   try {
-    return new Intl.DateTimeFormat("en-GB", {
-      timeZone: "UTC",
-      weekday: "short",
-      day: "numeric",
-      month: "short",
-    }).format(utc);
+    let fmt = _weekDayLabelFormatters.get(tag);
+    if (!fmt) {
+      fmt = new Intl.DateTimeFormat(tag, {
+        timeZone: "UTC",
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+      });
+      _weekDayLabelFormatters.set(tag, fmt);
+    }
+    return fmt.format(utc);
   } catch {
     return day;
   }

@@ -36,7 +36,7 @@ class User(Base):
     preferred_timezone: Mapped[str | None] = mapped_column(String(128), nullable=True)
     preferred_locale: Mapped[str | None] = mapped_column(String(16), nullable=True)
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True, index=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
 
     natal_charts: Mapped[list[NatalChart]] = relationship(back_populates="user")
     inventory: Mapped[list[SupplementInventory]] = relationship(back_populates="user")
@@ -68,6 +68,9 @@ class GeocodeCache(Base):
 
 class NatalChart(Base):
     __tablename__ = "natal_charts"
+    __table_args__ = (
+        Index("ix_natal_charts_user_slot", "user_id", "slot_kind"),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
@@ -85,13 +88,16 @@ class NatalChart(Base):
     lon: Mapped[float] = mapped_column(Float)
     timezone: Mapped[str | None] = mapped_column(String(128), nullable=True)
     chart_json: Mapped[dict] = mapped_column(JSON)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
 
     user: Mapped[User] = relationship(back_populates="natal_charts")
 
 
 class SupplementInventory(Base):
     __tablename__ = "user_supplement_inventory"
+    __table_args__ = (
+        Index("ix_inventory_user_active", "user_id", "active"),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
@@ -111,12 +117,15 @@ class SupplementInventory(Base):
 
 class WeeklyProtocol(Base):
     __tablename__ = "weekly_protocols"
+    __table_args__ = (
+        Index("ix_weekly_protocols_user_week", "user_id", "week_start"),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     week_start: Mapped[date] = mapped_column(Date)
     protocol_json: Mapped[dict] = mapped_column(JSON)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
 
     user: Mapped[User] = relationship(back_populates="protocols")
 
@@ -180,6 +189,8 @@ class ProtocolCompletion(Base):
             "user_id", "chart_id", "day", "item_id", name="uq_protocol_completion_item"
         ),
         Index("ix_protocol_completions_user_chart_day", "user_id", "chart_id", "day"),
+        Index("ix_protocol_completions_day_kind", "day", "kind"),
+        Index("ix_protocol_completions_user_chart_kind_day", "user_id", "chart_id", "kind", "day"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
@@ -227,6 +238,9 @@ class AuthSession(Base):
     """Opaque bearer session, raw token never stored; only sha256 hash."""
 
     __tablename__ = "auth_sessions"
+    __table_args__ = (
+        Index("ix_auth_sessions_user_revoked", "user_id", "revoked_at"),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)

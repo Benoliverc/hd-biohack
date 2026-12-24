@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Generator
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from .config import get_settings
@@ -15,8 +15,32 @@ class Base(DeclarativeBase):
 def _make_engine():
     settings = get_settings()
     url = settings.sqlalchemy_url
-    connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
-    return create_engine(url, connect_args=connect_args, future=True)
+    if url.startswith("sqlite"):
+        eng = create_engine(url, connect_args={"check_same_thread": False}, future=True)
+
+        @event.listens_for(eng, "connect")
+        def _set_sqlite_pragmas(dbapi_connection, _connection_record):
+            cursor = dbapi_connection.cursor()
+            cursor.execute("PRAGMA journal_mode=WAL")
+            cursor.execute("PRAGMA synchronous=NORMAL")
+            cursor.execute("PRAGMA busy_timeout=5000")
+            cursor.execute("PRAGMA foreign_keys=ON")
+            cursor.close()
+
+        return eng
+    return create_engine(url, pool_pre_ping=True, future=True)
+
+
+def _is_postgres() -> bool:
+    return engine.dialect.name == "postgresql"
+
+
+def _bool_false_default() -> str:
+    return "FALSE" if _is_postgres() else "0"
+
+
+def _datetime_type() -> str:
+    return "TIMESTAMP" if _is_postgres() else "DATETIME"
 
 
 engine = _make_engine()
@@ -41,6 +65,7 @@ def init_db() -> None:
     _ensure_user_last_login_column()
     _ensure_inventory_usual_columns()
     _ensure_protocol_completion_columns()
+    _ensure_performance_indexes()
     upgrade_existing_free_users_to_pro()
 
 
@@ -63,7 +88,7 @@ def _ensure_natal_chart_columns() -> None:
             )
         if "time_unknown" not in cols:
             conn.execute(
-                text("ALTER TABLE natal_charts ADD COLUMN time_unknown BOOLEAN DEFAULT 0")
+                text(f"ALTER TABLE natal_charts ADD COLUMN time_unknown BOOLEAN DEFAULT {_bool_false_default()}")
             )
 
 
@@ -116,7 +141,7 @@ def _ensure_user_last_login_column() -> None:
     if "last_login_at" in cols:
         return
     with engine.begin() as conn:
-        conn.execute(text("ALTER TABLE users ADD COLUMN last_login_at DATETIME"))
+        conn.execute(text(f"ALTER TABLE users ADD COLUMN last_login_at {_datetime_type()}"))
 
 
 
@@ -133,7 +158,7 @@ def _ensure_inventory_usual_columns() -> None:
             conn.execute(
                 text(
                     "ALTER TABLE user_supplement_inventory "
-                    "ADD COLUMN is_usual BOOLEAN DEFAULT 0"
+                    f"ADD COLUMN is_usual BOOLEAN DEFAULT {_bool_false_default()}"
                 )
             )
         if "usual_when" not in cols:
@@ -175,6 +200,27 @@ def _ensure_protocol_completion_columns() -> None:
                     "ADD COLUMN context_json JSON"
                 )
             )
+
+
+def _ensure_performance_indexes() -> None:
+    """Create hot-path composite indexes idempotently on existing SQLite/Postgres DBs."""
+    from sqlalchemy import text
+
+    statements = (
+        "CREATE INDEX IF NOT EXISTS ix_users_created_at ON users (created_at)",
+        "CREATE INDEX IF NOT EXISTS ix_natal_charts_user_slot ON natal_charts (user_id, slot_kind)",
+        "CREATE INDEX IF NOT EXISTS ix_inventory_user_active ON user_supplement_inventory (user_id, active)",
+        "CREATE INDEX IF NOT EXISTS ix_weekly_protocols_user_week ON weekly_protocols (user_id, week_start)",
+        "CREATE INDEX IF NOT EXISTS ix_protocol_completions_day_kind ON protocol_completions (day, kind)",
+        "CREATE INDEX IF NOT EXISTS ix_protocol_completions_user_chart_kind_day ON protocol_completions (user_id, chart_id, kind, day)",
+        "CREATE INDEX IF NOT EXISTS ix_auth_sessions_user_revoked ON auth_sessions (user_id, revoked_at)",
+    )
+    with engine.begin() as conn:
+        for stmt in statements:
+            try:
+                conn.execute(text(stmt))
+            except Exception:  # noqa: BLE001
+                pass
 
 
 FREE_USERS_TO_PRO_MIGRATION = "upgrade_existing_free_users_to_pro_20261119"

@@ -52,7 +52,7 @@ async function syncStatusBarWithTheme(): Promise<void> {
  */
 export function MobileBridge() {
   const router = useRouter();
-  const { user, sessionReady } = useApp();
+  const { user, sessionReady, refreshUsers } = useApp();
   const { locale } = useI18n();
   const [offline, setOffline] = useState(false);
   const [retrying, setRetrying] = useState(false);
@@ -96,8 +96,8 @@ export function MobileBridge() {
         '[role="dialog"][aria-modal="true"], dialog[open]'
       );
       if (openDialog) {
-        window.dispatchEvent(
-          new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
+        openDialog.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })
         );
         return;
       }
@@ -223,6 +223,9 @@ export function MobileBridge() {
       setOffline(!status.connected);
       if (status.connected) {
         window.dispatchEvent(new Event("online"));
+        if (!signedInRef.current && readSessionToken()) {
+          await refreshUsers().catch(() => undefined);
+        }
         router.refresh();
       }
     } catch {
@@ -230,7 +233,7 @@ export function MobileBridge() {
     } finally {
       setRetrying(false);
     }
-  }, [router]);
+  }, [router, refreshUsers]);
 
   if (!offline) return null;
 
@@ -245,7 +248,9 @@ export function MobileBridge() {
         <div className="flex min-w-0 items-center gap-2.5">
           <WifiOff className="h-4 w-4 shrink-0 text-energy-ink" aria-hidden />
           <p className="min-w-0 leading-snug text-fg">
-            You&apos;re offline. Saved protocol ticks stay on this device. Reconnect to sync.
+            {locale === "nl"
+              ? "Je bent offline. Opgeslagen ticks blijven op dit apparaat. Maak opnieuw verbinding om te synchroniseren."
+              : "You're offline. Saved protocol ticks stay on this device. Reconnect to sync."}
           </p>
         </div>
         <button
@@ -259,7 +264,15 @@ export function MobileBridge() {
             className={`h-3.5 w-3.5 ${retrying ? "animate-spin" : ""}`}
             aria-hidden
           />
-          <span>{retrying ? "Checking…" : "Retry"}</span>
+          <span>
+            {retrying
+              ? locale === "nl"
+                ? "Controleren…"
+                : "Checking…"
+              : locale === "nl"
+                ? "Opnieuw"
+                : "Retry"}
+          </span>
         </button>
       </div>
     </div>

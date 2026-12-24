@@ -80,6 +80,7 @@ export function Header() {
   const { user, previewAsFree, signOut } = useApp();
   const { t } = useI18n();
   const headerRef = useRef<HTMLElement>(null);
+  const lastHeaderHeightRef = useRef<number>(-1);
   const howToRead = useLiteracyHowToReadOptional();
   const protocolsHowToUse = pathname === "/biohack";
   const literacyRoute =
@@ -133,27 +134,25 @@ export function Header() {
     const el = headerRef.current;
     if (!el) return;
     const publish = () => {
-      document.documentElement.style.setProperty(
-        "--app-header-h",
-        `${el.getBoundingClientRect().height}px`
-      );
+      const h = Math.round(el.getBoundingClientRect().height);
+      if (h === lastHeaderHeightRef.current) return;
+      lastHeaderHeightRef.current = h;
+      document.documentElement.style.setProperty("--app-header-h", `${h}px`);
     };
     publish();
     const ro = new ResizeObserver(publish);
     ro.observe(el);
-    window.addEventListener("resize", publish);
     return () => {
       ro.disconnect();
-      window.removeEventListener("resize", publish);
     };
-  }, [pathname, user, tierBadge]);
+  }, [pathname, user?.id, tierBadge]);
 
   if (pathname === "/login" || pathname === "/reset-password") return null;
 
   return (
     <header
       ref={headerRef}
-      className="app-header sticky top-0 z-40 overflow-x-clip border-b border-border bg-canvas/80 backdrop-blur"
+      className="app-header sticky top-0 z-40 overflow-x-clip border-b border-border bg-canvas/[0.97] md:backdrop-blur md:supports-[backdrop-filter]:bg-canvas/80"
     >
       <div className="app-header-pad-x mx-auto max-w-6xl py-2">
         <div className="flex items-center justify-between gap-2">

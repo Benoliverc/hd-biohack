@@ -217,6 +217,48 @@ def _on_cooldown(
     return row is not None
 
 
+def _load_recent_recall_days(
+    db: Session,
+    *,
+    user_id: int,
+    chart_id: int,
+    today_day: date,
+    max_cooldown_days: int = 21,
+) -> dict[str, date]:
+    """Load the latest recall day per item_id in one query (eliminates N+1 cooldown lookups)."""
+    floor = today_day - timedelta(days=max_cooldown_days)
+    rows = (
+        db.query(ProtocolCompletion.item_id, ProtocolCompletion.day)
+        .filter(
+            ProtocolCompletion.user_id == user_id,
+            ProtocolCompletion.chart_id == chart_id,
+            ProtocolCompletion.kind == RECALL_KIND,
+            ProtocolCompletion.day >= floor,
+            ProtocolCompletion.day < today_day,
+        )
+        .all()
+    )
+    latest: dict[str, date] = {}
+    for item_id, row_day in rows:
+        prev = latest.get(item_id)
+        if prev is None or row_day > prev:
+            latest[item_id] = row_day
+    return latest
+
+
+def _is_on_cooldown(
+    latest_recall_days: dict[str, date],
+    *,
+    today_day: date,
+    item_id: str,
+    cooldown_days: int,
+) -> bool:
+    last = latest_recall_days.get(item_id)
+    if last is None:
+        return False
+    return last >= today_day - timedelta(days=cooldown_days)
+
+
 def _seed_recall_row(
     db: Session,
     *,
@@ -226,6 +268,8 @@ def _seed_recall_row(
     item_id: str,
 ) -> bool:
     """Insert today's offered recall row. Never overwrite an existing recall row."""
+    from sqlalchemy.exc import IntegrityError
+
     existing = (
         db.query(ProtocolCompletion.id)
         .filter(
@@ -238,18 +282,23 @@ def _seed_recall_row(
     )
     if existing is not None:
         return False
-    db.add(
-        ProtocolCompletion(
-            user_id=user_id,
-            chart_id=chart_id,
-            day=today_day,
-            item_id=item_id,
-            kind=RECALL_KIND,
-            label=item_id[:255],
-            done=False,
-            note=None,
-        )
-    )
+    try:
+        with db.begin_nested():
+            db.add(
+                ProtocolCompletion(
+                    user_id=user_id,
+                    chart_id=chart_id,
+                    day=today_day,
+                    item_id=item_id,
+                    kind=RECALL_KIND,
+                    label=item_id[:255],
+                    done=False,
+                    note=None,
+                )
+            )
+            db.flush()
+    except IntegrityError:
+        return False
     return True
 
 
@@ -344,14 +393,27 @@ def build_reflection_recall(
     historical_45 = [r for r in prior_45 if r.id not in active_ids]
 
     chosen: dict[str, Any] | None = None
+    max_cd = max(
+        COOLDOWN_SPELL_DRIFT,
+        COOLDOWN_NOTE,
+        COOLDOWN_CONTRAST_FRICTION,
+        COOLDOWN_CENTER,
+        COOLDOWN_SWEET_SPOT,
+        COOLDOWN_EARLY_ECHO,
+    )
+    recent_recalls = _load_recent_recall_days(
+        db,
+        user_id=user_id,
+        chart_id=chart_id,
+        today_day=today_day,
+        max_cooldown_days=max_cd,
+    )
 
     # 1. spell_drift on a same-sky plateau
     if today_moment and today_moment == yesterday_moment:
         spell_key = f"{RECALL_ITEM_PREFIX}spell_drift"
-        if not _on_cooldown(
-            db,
-            user_id=user_id,
-            chart_id=chart_id,
+        if not _is_on_cooldown(
+            recent_recalls,
             today_day=today_day,
             item_id=spell_key,
             cooldown_days=COOLDOWN_SPELL_DRIFT,
@@ -393,10 +455,8 @@ def build_reflection_recall(
             if not (moment_hit or center_hit):
                 continue
             note_key = f"{RECALL_ITEM_PREFIX}note:{row.id}"
-            if _on_cooldown(
-                db,
-                user_id=user_id,
-                chart_id=chart_id,
+            if _is_on_cooldown(
+                recent_recalls,
                 today_day=today_day,
                 item_id=note_key,
                 cooldown_days=COOLDOWN_NOTE,
@@ -425,10 +485,8 @@ def build_reflection_recall(
     # 4. contrast_friction
     if chosen is None and is_moment_transition and today_moment:
         moment_key = f"{RECALL_ITEM_PREFIX}moment:{today_moment}"
-        if not _on_cooldown(
-            db,
-            user_id=user_id,
-            chart_id=chart_id,
+        if not _is_on_cooldown(
+            recent_recalls,
             today_day=today_day,
             item_id=moment_key,
             cooldown_days=COOLDOWN_CONTRAST_FRICTION,
@@ -460,10 +518,8 @@ def build_reflection_recall(
     if chosen is None and newly_lit_centers:
         for center in newly_lit_centers:
             center_key = f"{RECALL_ITEM_PREFIX}center:{center}"
-            if _on_cooldown(
-                db,
-                user_id=user_id,
-                chart_id=chart_id,
+            if _is_on_cooldown(
+                recent_recalls,
                 today_day=today_day,
                 item_id=center_key,
                 cooldown_days=COOLDOWN_CENTER,
@@ -494,10 +550,8 @@ def build_reflection_recall(
     # 6. contrast_sweet_spot
     if chosen is None and is_moment_transition and today_moment:
         moment_key = f"{RECALL_ITEM_PREFIX}moment:{today_moment}"
-        if not _on_cooldown(
-            db,
-            user_id=user_id,
-            chart_id=chart_id,
+        if not _is_on_cooldown(
+            recent_recalls,
             today_day=today_day,
             item_id=moment_key,
             cooldown_days=COOLDOWN_SWEET_SPOT,
@@ -525,10 +579,8 @@ def build_reflection_recall(
     if chosen is None and is_moment_transition and today_moment:
         if EARLY_ECHO_MIN_PRIOR <= len(prior_45) <= EARLY_ECHO_MAX_PRIOR:
             moment_key = f"{RECALL_ITEM_PREFIX}moment:{today_moment}"
-            if not _on_cooldown(
-                db,
-                user_id=user_id,
-                chart_id=chart_id,
+            if not _is_on_cooldown(
+                recent_recalls,
                 today_day=today_day,
                 item_id=moment_key,
                 cooldown_days=COOLDOWN_EARLY_ECHO,

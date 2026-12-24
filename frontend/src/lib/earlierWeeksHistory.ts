@@ -221,20 +221,32 @@ export function includeJustEndedWeek(
   return [{ weekStart, weekKeys: justEnded.slice(), days: [] }, ...weeks];
 }
 
-export function historyWeekHeading(weekKeys: string[]): string {
+const _historyHeadingFormatters = new Map<string, Intl.DateTimeFormat>();
+
+export function historyWeekHeading(weekKeys: string[], locale?: string): string {
   if (weekKeys.length < 2) return weekKeys[0] || "";
   const start = weekKeys[0];
   const end = weekKeys[weekKeys.length - 1];
+  const tag = locale === "nl" ? "nl-NL" : "en-GB";
+  let formatter = _historyHeadingFormatters.get(tag);
+  if (!formatter) {
+    try {
+      formatter = new Intl.DateTimeFormat(tag, {
+        timeZone: "UTC",
+        day: "numeric",
+        month: "short",
+      });
+      _historyHeadingFormatters.set(tag, formatter);
+    } catch {
+      return `${start}-${end}`;
+    }
+  }
   const fmt = (day: string) => {
     const [y, m, d] = day.split("-").map(Number);
     if (!y || !m || !d) return day;
     const utc = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
     try {
-      return new Intl.DateTimeFormat("en-GB", {
-        timeZone: "UTC",
-        day: "numeric",
-        month: "short",
-      }).format(utc);
+      return formatter.format(utc);
     } catch {
       return day;
     }

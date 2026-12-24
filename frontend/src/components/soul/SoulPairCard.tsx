@@ -163,7 +163,7 @@ export default function SoulPairCard({
               type="button"
               disabled={busy}
               onClick={() => {
-                if (isPartnerSelected) return;
+                if (isPartnerSelected) onRemoveAsPartner();
               }}
               className={!isPartnerSelected ? "is-on" : undefined}
               data-testid="person-role-person"

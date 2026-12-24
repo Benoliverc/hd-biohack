@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import date, datetime, timezone
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_serializer
+from pydantic import BaseModel, ConfigDict, Field, field_serializer, model_validator
 
 
 class BirthDataIn(BaseModel):
@@ -176,6 +176,8 @@ class TodayIndication(BaseModel):
     # Fact key picked on the server (today.fact.* or today.skyFact.*). Anonymous
     # clients without this field fall back to the same deterministic picker.
     hd_fact_key: str | None = None
+    kit_usual_applies: bool = False
+    usual_delta: dict[str, Any] | None = None
     reflection_recall: MoveReflectionRecall | None = None
 
 
@@ -264,28 +266,14 @@ class UserOut(BaseModel):
             aware = value.astimezone(timezone.utc)
         return aware.isoformat().replace("+00:00", "Z")
 
-    @classmethod
-    def model_validate(cls, obj, *args, **kwargs):  # type: ignore[override]
-        data = super().model_validate(obj, *args, **kwargs)
+    @model_validator(mode="after")
+    def _populate_entitlements(self) -> "UserOut":
+        from .config import get_settings
         from .entitlements import user_has_biohacking
 
-        unlocked = False
-        if hasattr(obj, "subscription_tier"):
-            unlocked = user_has_biohacking(obj)
-        else:
-            class _U:
-                biohacking_enabled = data.biohacking_enabled
-                subscription_tier = data.subscription_tier
-
-            unlocked = user_has_biohacking(_U())
-        from .config import get_settings
-
-        return data.model_copy(
-            update={
-                "biohacking_unlocked": unlocked,
-                "beta_full_access": bool(get_settings().beta_full_access),
-            }
-        )
+        self.biohacking_unlocked = bool(user_has_biohacking(self))
+        self.beta_full_access = bool(get_settings().beta_full_access)
+        return self
 
 
 class UserSettingsPatch(BaseModel):

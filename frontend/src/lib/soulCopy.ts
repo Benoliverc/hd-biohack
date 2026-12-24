@@ -1,15 +1,26 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { CopyPart } from "@/lib/api";
-import { nlSoulReadings } from "@/lib/i18n/soulReadings/nl";
 import { useI18n } from "@/lib/i18n";
 
 type Params = Record<string, string | number>;
 
-const SOUL_READING_CATALOGS: Record<string, Record<string, string>> = {
-  nl: nlSoulReadings,
-};
+const SOUL_READING_CATALOGS: Record<string, Record<string, string>> = {};
+let nlLoadPromise: Promise<void> | null = null;
+const nlListeners = new Set<() => void>();
+
+function ensureNlSoulReadingsLoaded(): void {
+  if (SOUL_READING_CATALOGS.nl || nlLoadPromise) return;
+  nlLoadPromise = import("@/lib/i18n/soulReadings/nl")
+    .then((mod) => {
+      SOUL_READING_CATALOGS.nl = mod.nlSoulReadings;
+      nlListeners.forEach((fn) => fn());
+    })
+    .catch(() => {
+      nlLoadPromise = null;
+    });
+}
 
 function catalogFor(locale: string): Record<string, string> | null {
   return SOUL_READING_CATALOGS[locale] ?? null;
@@ -233,8 +244,25 @@ export function resolveSoulCopy(
 
 export function useSoulCopy(): (part: CopyPart | null | undefined, fallback?: string) => string {
   const { locale } = useI18n();
+  const [nlReady, setNlReady] = useState(() => Boolean(SOUL_READING_CATALOGS.nl));
+
+  useEffect(() => {
+    if (locale !== "nl") return;
+    if (SOUL_READING_CATALOGS.nl) {
+      if (!nlReady) setNlReady(true);
+      return;
+    }
+    const onLoaded = () => setNlReady(true);
+    nlListeners.add(onLoaded);
+    ensureNlSoulReadingsLoaded();
+    return () => {
+      nlListeners.delete(onLoaded);
+    };
+  }, [locale, nlReady]);
+
   return useCallback(
     (part, fallback = "") => resolveSoulCopy(locale, part, fallback),
-    [locale]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale, nlReady]
   );
 }

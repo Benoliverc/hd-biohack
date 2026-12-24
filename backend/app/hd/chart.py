@@ -1,15 +1,16 @@
 """Full Human Design chart + transit composite calculation."""
 from __future__ import annotations
 
-from datetime import datetime, timezone
+import copy
+from datetime import datetime, timedelta, timezone
+from functools import lru_cache
+import threading
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from timezonefinder import TimezoneFinder
-
 from .channels import active_channels, defined_centers, hanging_gates
 from .environment import environment_from_node_longitudes, with_environment
-from .ephemeris import datetime_to_jd, find_design_jd, positions_at
+from .ephemeris import _SWE_LOCK, datetime_to_jd, find_design_jd, positions_at
 from .incarnation_cross import incarnation_cross_for_chart, with_incarnation_cross
 from .mandala import GateLine, longitude_to_gate_line
 from .variables import variables_from_longitudes, with_variables
@@ -21,7 +22,20 @@ from .type_authority import (
     derive_type,
 )
 
-_TF = TimezoneFinder()
+_TF_INSTANCE = None
+_TF_LOCK = threading.Lock()
+
+
+def get_timezone_finder():
+    """Shared lazy TimezoneFinder singleton (~50MB RAM saved vs per-module instances)."""
+    global _TF_INSTANCE
+    if _TF_INSTANCE is None:
+        with _TF_LOCK:
+            if _TF_INSTANCE is None:
+                from timezonefinder import TimezoneFinder
+
+                _TF_INSTANCE = TimezoneFinder()
+    return _TF_INSTANCE
 
 PLANET_ORDER = [
     "Sun", "Earth", "Moon", "North_Node", "South_Node",
@@ -36,9 +50,10 @@ def local_birth_to_utc(
     lat: float, lon: float,
 ) -> datetime:
     """Convert local civil birth time at lat/lon to exact UTC using IANA TZDB."""
-    tz_name = _TF.timezone_at(lat=lat, lng=lon)
+    tf = get_timezone_finder()
+    tz_name = tf.timezone_at(lat=lat, lng=lon)
     if not tz_name:
-        tz_name = _TF.closest_timezone_at(lat=lat, lng=lon)
+        tz_name = tf.closest_timezone_at(lat=lat, lng=lon)
     if not tz_name:
         raise ValueError(f"Could not resolve timezone for ({lat}, {lon})")
     tz = ZoneInfo(tz_name)
@@ -168,18 +183,15 @@ def _all_centers() -> set[str]:
 
 def _jd_to_datetime(jd: float) -> datetime:
     year, month, day, hour = swe_revjul(jd)
-    h = int(hour)
-    m = int((hour - h) * 60)
-    s = int(round((((hour - h) * 60) - m) * 60))
-    if s == 60:
-        s = 0
-        m += 1
-    return datetime(year, month, day, h, m, s, tzinfo=timezone.utc)
+    return datetime(year, month, day, tzinfo=timezone.utc) + timedelta(
+        seconds=int(round(hour * 3600))
+    )
 
 
 def swe_revjul(jd: float) -> tuple[int, int, int, float]:
     import swisseph as swe
-    y, m, d, h = swe.revjul(jd, swe.GREG_CAL)
+    with _SWE_LOCK:
+        y, m, d, h = swe.revjul(jd, swe.GREG_CAL)
     return int(y), int(m), int(d), float(h)
 
 
@@ -189,17 +201,15 @@ def _arc_check(pers_jd: float, design_jd: float) -> float:
     return round(arc, 6)
 
 
-def calculate_transits(when: datetime | None = None) -> dict[str, Any]:
-    """Current planetary positions mapped to gates/lines."""
-    when = when or datetime.now(timezone.utc)
-    if when.tzinfo is None:
-        when = when.replace(tzinfo=timezone.utc)
-    jd = datetime_to_jd(when.astimezone(timezone.utc))
+@lru_cache(maxsize=4096)
+def _calculate_transits_cached(utc_epoch_sec: int) -> dict[str, Any]:
+    utc_dt = datetime.fromtimestamp(utc_epoch_sec, tz=timezone.utc)
+    jd = datetime_to_jd(utc_dt)
     positions = positions_at(jd)
     activations = _activations(positions, "transit")
     gates = {a["gate"] for a in activations}
     return {
-        "at_utc": when.astimezone(timezone.utc).isoformat(),
+        "at_utc": utc_dt.isoformat(),
         "activations": activations,
         "activated_gates": sorted(gates),
         "channels": active_channels(gates),
@@ -208,6 +218,15 @@ def calculate_transits(when: datetime | None = None) -> dict[str, Any]:
             "earth": next(a for a in activations if a["planet"] == "Earth"),
         },
     }
+
+
+def calculate_transits(when: datetime | None = None) -> dict[str, Any]:
+    """Current planetary positions mapped to gates/lines (cached by UTC second)."""
+    when = when or datetime.now(timezone.utc)
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=timezone.utc)
+    utc = when.astimezone(timezone.utc)
+    return copy.deepcopy(_calculate_transits_cached(int(utc.timestamp())))
 
 
 def planet_display_name(name: str) -> str:

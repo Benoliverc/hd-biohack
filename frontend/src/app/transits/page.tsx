@@ -19,7 +19,7 @@ import {
   useApp,
   type NatalChartSummary,
 } from "@/lib/store";
-import { displayCenter, formatGateLine } from "@/lib/hdCopy";
+import { displayCenter, formatGateLine } from "@/lib/hdCore";
 import { joiningGates } from "@/lib/bodygraphGeometryV2";
 import { bridgeUsesJoiningGate, openCenterQuestionKey } from "@/lib/openCenterQuestions";
 import TodayIndication from "@/components/TodayIndication";
@@ -178,22 +178,30 @@ export default function TransitsPage() {
   );
 
   // Resolve You natal independently of friend sticky; never pass a friend id to the API.
+  const activeUserId = user?.id ?? null;
+  const prevUserIdRef = useRef<number | null>(activeUserId);
   useEffect(() => {
-    if (!user) {
+    const userChanged = prevUserIdRef.current !== activeUserId;
+    prevUserIdRef.current = activeUserId;
+    if (userChanged) {
+      setYouChart(null);
+      setYouChartPayload(null);
+      setYouReady(false);
+      setData(null);
+    }
+    if (activeUserId == null) {
       setYouChart(null);
       setYouChartPayload(null);
       setYouReady(false);
       return;
     }
     if (natalBindingLoading) {
-      // Keep a resolved You chart; don't start a second "looking up" cycle.
-      if (!youChart) setYouReady(false);
+      if (userChanged) setYouReady(false);
       return;
     }
     let cancelled = false;
-    if (!youChart) setYouReady(false);
     api
-      .charts(user.id)
+      .charts(activeUserId)
       .then((rows) => {
         if (cancelled) return;
         const selfRow = resolveYouChart(rows, natalChartId);
@@ -223,7 +231,7 @@ export default function TransitsPage() {
     return () => {
       cancelled = true;
     };
-  }, [user?.id, natalBindingLoading, natalChartId, setNatalChart]);
+  }, [activeUserId, natalBindingLoading, natalChartId, setNatalChart]);
 
   const fetchToday = useCallback(
     async (opts?: { quiet?: boolean }) => {
@@ -349,7 +357,10 @@ export default function TransitsPage() {
     const activated = (youChartPayload?.activated_gates as number[]) || [];
     return new Set(joiningGates(definedCenters, channels, activated).map((join) => join.gate));
   }, [youChartPayload]);
-  const newlyDefinedCenters = (overlay?.newly_defined_centers as string[]) || [];
+  const newlyDefinedCenters = useMemo(
+    () => (overlay?.newly_defined_centers as string[] | undefined) ?? [],
+    [overlay?.newly_defined_centers]
+  );
   const noveltyDay = overlay?.novelty_day ?? null;
   const noveltyYear = noveltyDay && /^\d{4}-/.test(noveltyDay)
     ? Number(noveltyDay.slice(0, 4))
@@ -413,7 +424,8 @@ export default function TransitsPage() {
           }
           bridgedChannels={bridgedChannels}
           noveltyDay={noveltyDay}
-          newlyDefinedCenters={((overlay?.newly_defined_centers as string[]) || [])}
+          newlyDefinedCenters={newlyDefinedCenters.length ? newlyDefinedCenters : undefined}
+          transitGates={overlay?.transit_gates ?? null}
           sunGate={sunGate}
           moonGate={moonGate}
           onOpenSkyDetails={jumpToTodaySection}

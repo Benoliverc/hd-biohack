@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { api, clearChartsCache, isApiError, SavedChartRow, User } from "./api";
+import { api, clearAllApiCaches, isApiError, SavedChartRow, User } from "./api";
 import {
   clearSession,
   hydrateNativeSession,
@@ -193,29 +193,32 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setUsers([current]);
       writeSessionUserId(current.id);
       setUserId(current.id);
-      try {
-        if (current.is_admin) {
-          const list = (await api.users()).map(hydrateAdminFlag);
-          if (gen !== refreshGenRef.current) return [] as User[];
-          if (list.length) {
-            const withTz = list.map((u) =>
-              u.id === current.id
-                ? { ...u, preferred_timezone: current.preferred_timezone }
-                : u
-            );
-            setUsers(withTz);
-            return withTz;
-          }
-        }
-      } catch {
-        /* keep [current] */
+      // Do not block initial mount on the admin user list fetch.
+      if (current.is_admin) {
+        void api
+          .users()
+          .then((rawList) => {
+            if (gen !== refreshGenRef.current) return;
+            const list = rawList.map(hydrateAdminFlag);
+            if (list.length) {
+              const withTz = list.map((u) =>
+                u.id === current.id
+                  ? { ...u, preferred_timezone: current.preferred_timezone }
+                  : u
+              );
+              setUsers(withTz);
+            }
+          })
+          .catch(() => {
+            /* keep [current] */
+          });
       }
       return [current];
     } catch (e) {
       if (gen !== refreshGenRef.current) return [] as User[];
       const status = isApiError(e) ? e.status : 0;
       if (status === 401 || status === 403) {
-        clearChartsCache();
+        clearAllApiCaches();
         clearSession();
         setUsers([]);
         setUserId(null);
@@ -285,30 +288,32 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setNatalBindingLoading(usersLoading);
   }, [user, usersLoading]);
 
+  const activeUserId = user?.id ?? null;
+
   // Auto-attach preferred **self** natal (localStorage sticky only if self). Never bind a friend.
   useEffect(() => {
     let cancelled = false;
-    if (!user) return;
+    if (activeUserId == null) return;
     setNatalChart(null);
     setNatalBindingLoading(true);
     api
-      .charts(user.id)
+      .charts(activeUserId)
       .then((rows) => {
         if (cancelled) return;
         if (!rows.length) {
           setNatalChart(null);
-          writeSelectedId(user.id, null);
+          writeSelectedId(activeUserId, null);
           return;
         }
-        const sticky = readSelectedId(user.id);
+        const sticky = readSelectedId(activeUserId);
         const row = pickSelfNatalRow(rows, sticky);
         if (row) {
           setNatalChart(summaryFromRow(row));
-          writeSelectedId(user.id, row.id);
+          writeSelectedId(activeUserId, row.id);
         } else {
           // Friends may exist, but Today/Protocols sticky stays empty until You is saved.
           setNatalChart(null);
-          writeSelectedId(user.id, null);
+          writeSelectedId(activeUserId, null);
         }
       })
       .catch(() => {
@@ -320,7 +325,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [user?.id]);
+  }, [activeUserId]);
 
   // Persist selected chart id for Protocols / Today across reloads.
   useEffect(() => {
@@ -339,67 +344,95 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return Boolean(user?.biohacking_enabled || user?.subscription_tier === "biohacker_pro");
   }, [previewAsFree, user]);
 
+  const handleSetUserId = useCallback((id: number) => {
+    // Clear synchronously so the next paint never shows the previous user's natal.
+    setNatalChart(null);
+    setNatalBindingLoading(true);
+    writeSessionUserId(id);
+    setUserId(id);
+  }, []);
+
+  const handleSetSessionUser = useCallback((incoming: User) => {
+    const u = hydrateAdminFlag(incoming);
+    // Language and name saves call this for the same account. Clearing
+    // the chart here left Today, Chart, and Protocols on the loading
+    // line, because the bind effect only reruns when the id changes.
+    if (userIdRef.current !== u.id) {
+      setNatalChart(null);
+      setNatalBindingLoading(true);
+    }
+    writeSessionUserId(u.id);
+    setUsers((prev) => {
+      const others = prev.filter((x) => x.id !== u.id);
+      return [...others, u];
+    });
+    setUserId(u.id);
+  }, []);
+
+  const signOut = useCallback(() => {
+    void cancelMorningReminderForSignOut();
+    clearAllApiCaches();
+    const token = readSessionToken();
+    if (token) {
+      void api.logout().catch(() => undefined);
+    }
+    refreshGenRef.current += 1;
+    clearSession();
+    setNatalChart(null);
+    setNatalBindingLoading(false);
+    setUserId(null);
+    setUsers([]);
+    setUsersLoading(false);
+  }, []);
+
+  const ctxValue = useMemo<AppState>(
+    () => ({
+      users,
+      user,
+      usersLoading,
+      usersError,
+      setUserId: handleSetUserId,
+      setSessionUser: handleSetSessionUser,
+      sessionReady,
+      signOut,
+      enforcePaywall,
+      setEnforcePaywall,
+      previewAsFree,
+      setPreviewAsFree,
+      natalChartId,
+      natalChart,
+      natalBindingLoading,
+      setNatalChartId,
+      setNatalChart,
+      refreshUsers,
+      mergeUser,
+      ensureUser,
+      biohackingUnlocked,
+    }),
+    [
+      users,
+      user,
+      usersLoading,
+      usersError,
+      handleSetUserId,
+      handleSetSessionUser,
+      sessionReady,
+      signOut,
+      enforcePaywall,
+      previewAsFree,
+      natalChartId,
+      natalChart,
+      natalBindingLoading,
+      setNatalChartId,
+      refreshUsers,
+      mergeUser,
+      ensureUser,
+      biohackingUnlocked,
+    ],
+  );
+
   return (
-    <Ctx.Provider
-      value={{
-        users,
-        user,
-        usersLoading,
-        usersError,
-        setUserId: (id) => {
-          // Clear synchronously so the next paint never shows the previous user's natal.
-          setNatalChart(null);
-          setNatalBindingLoading(true);
-          writeSessionUserId(id);
-          setUserId(id);
-        },
-        setSessionUser: (incoming) => {
-          const u = hydrateAdminFlag(incoming);
-          // Language and name saves call this for the same account. Clearing
-          // the chart here left Today, Chart, and Protocols on the loading
-          // line, because the bind effect only reruns when the id changes.
-          if (userIdRef.current !== u.id) {
-            setNatalChart(null);
-            setNatalBindingLoading(true);
-          }
-          writeSessionUserId(u.id);
-          setUsers((prev) => {
-            const others = prev.filter((x) => x.id !== u.id);
-            return [...others, u];
-          });
-          setUserId(u.id);
-        },
-        sessionReady,
-        signOut: () => {
-          void cancelMorningReminderForSignOut();
-          clearChartsCache();
-          const token = readSessionToken();
-          if (token) {
-            void api.logout().catch(() => undefined);
-          }
-          refreshGenRef.current += 1;
-          clearSession();
-          setNatalChart(null);
-          setNatalBindingLoading(false);
-          setUserId(null);
-          setUsers([]);
-          setUsersLoading(false);
-        },
-        enforcePaywall,
-        setEnforcePaywall,
-        previewAsFree,
-        setPreviewAsFree,
-        natalChartId,
-        natalChart,
-        natalBindingLoading,
-        setNatalChartId,
-        setNatalChart,
-        refreshUsers,
-        mergeUser,
-        ensureUser,
-        biohackingUnlocked,
-      }}
-    >
+    <Ctx.Provider value={ctxValue}>
       <I18nProvider accountLocale={user?.preferred_locale ?? null}>{children}</I18nProvider>
     </Ctx.Provider>
   );

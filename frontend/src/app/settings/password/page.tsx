@@ -142,7 +142,7 @@ export default function SettingsPasswordPage() {
             value={currentPassword}
             disabled={savingPassword}
             data-testid="settings-change-password-current"
-            className="min-h-11 w-full rounded-xl border border-border bg-sunken px-3 py-2.5 pr-12 text-sm text-fg placeholder:text-fg-muted disabled:opacity-60"
+            className="min-h-11 w-full rounded-xl border border-border bg-sunken px-3 py-2.5 pr-12 text-base text-fg placeholder:text-fg-muted disabled:opacity-60 sm:text-sm"
             onChange={(e) => {
               setCurrentPassword(e.target.value);
               if (error) setError(null);
@@ -177,7 +177,7 @@ export default function SettingsPasswordPage() {
             disabled={savingPassword}
             aria-describedby="new-password-rule"
             data-testid="settings-change-password-new"
-            className="min-h-11 w-full rounded-xl border border-border bg-sunken px-3 py-2.5 pr-12 text-sm text-fg placeholder:text-fg-muted disabled:opacity-60"
+            className="min-h-11 w-full rounded-xl border border-border bg-sunken px-3 py-2.5 pr-12 text-base text-fg placeholder:text-fg-muted disabled:opacity-60 sm:text-sm"
             onChange={(e) => {
               setNewPassword(e.target.value);
               if (error) setError(null);
@@ -206,7 +206,7 @@ export default function SettingsPasswordPage() {
             value={confirmPassword}
             disabled={savingPassword}
             data-testid="settings-change-password-confirm"
-            className="min-h-11 w-full rounded-xl border border-border bg-sunken px-3 py-2.5 pr-12 text-sm text-fg placeholder:text-fg-muted disabled:opacity-60"
+            className="min-h-11 w-full rounded-xl border border-border bg-sunken px-3 py-2.5 pr-12 text-base text-fg placeholder:text-fg-muted disabled:opacity-60 sm:text-sm"
             onChange={(e) => {
               setConfirmPassword(e.target.value);
               if (error) setError(null);

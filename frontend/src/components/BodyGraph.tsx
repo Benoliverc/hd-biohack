@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { displayCenter } from "@/lib/hdCopy";
+import { displayCenter } from "@/lib/hdCore";
 import { useI18n } from "@/lib/i18n";
 import {
   CENTER_GEOM,

@@ -1,6 +1,6 @@
 import type { BridgedChannel } from "@/lib/api";
 import { skyCompletesPick, sortedGatePair } from "@/lib/bridgedChannels";
-import { CENTER_ORDER } from "@/lib/hdCopy";
+import { CENTER_ORDER } from "@/lib/hdCore";
 import {
   localizeEnergyLabel,
   localizeSpaceLabel,

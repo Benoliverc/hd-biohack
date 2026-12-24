@@ -17,7 +17,7 @@ import {
   deepDiveDefinedCenterCopy,
   deepDiveDefinitionCopy,
   deepDiveProfileLearnMore,
-} from "@/lib/essays/chartVoiceCopy";
+} from "@/lib/essays/chartVoiceDeep";
 import { deepDiveAuthorityCopy, deepDiveStrategyCopy } from "@/lib/essays/deepDiveStrategyAuthorityCopy";
 import { deepDiveTypeSections } from "@/lib/essays/deepDiveTypeCopy";
 import {
@@ -30,8 +30,8 @@ import { deepDiveQuarterEssay } from "@/lib/essays/deepDiveQuarterEssays";
 import { crossGateLabel, readIncarnationCross, type IncarnationCross } from "@/lib/incarnationCross";
 import type { Locale } from "@/lib/i18n/types";
 import { profilePresentation } from "@/lib/profilePresentation";
-import { displayCenter, type CenterKey } from "@/lib/hdCopy";
-import { useHdCopy } from "@/lib/essays/resolveHdCopy";
+import { displayCenter, type CenterKey } from "@/lib/hdCore";
+import { useHdCopyLazy } from "@/lib/essays/useHdCopyLazy";
 import {
   GATE_TO_CENTER,
   definitionAreas,
@@ -354,7 +354,7 @@ function CentersMatrix({
   personName?: string;
 }) {
   const { t, locale } = useI18n();
-  const { DEEP_DIVE_DEFINED_CENTER_COPY } = useHdCopy();
+  const { DEEP_DIVE_DEFINED_CENTER_COPY } = useHdCopyLazy();
   const controlled = openCenter !== undefined;
   const [internalExpanded, setInternalExpanded] = useState<CenterKey | null>(null);
   const rows = DEFINED_CENTER_ORDER.filter((key) => defined.has(key));
@@ -466,7 +466,7 @@ export function ChartDeepDive({
     DEFINITION_COPY,
     profileLearnMore,
     channelMeaning,
-  } = useHdCopy();
+  } = useHdCopyLazy();
   const [internalDomain, setInternalDomain] = useState<DeepDiveDomain>("core");
   const active = domain ?? internalDomain;
   const coreControlled = openCoreRow !== undefined;

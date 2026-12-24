@@ -15,7 +15,7 @@ import { useI18n } from "@/lib/i18n";
 import { resolveSoulChannelNickname, useSoulCopy } from "@/lib/soulCopy";
 import { useApp } from "@/lib/store";
 import { readSessionToken } from "@/lib/session";
-import { displayCenter } from "@/lib/hdCopy";
+import { displayCenter } from "@/lib/hdCore";
 import { enSoulBadgeDescription } from "@/lib/i18n/soulReadings/enBadgeDescriptions";
 import { bothOpenDefinedTogether, soulCenterCounts } from "@/lib/soulCenterCounts";
 import { useTogetherCountText } from "@/components/soul/TogetherCountLine";
@@ -57,7 +57,7 @@ function SpectrumBar({ spectrum }: { spectrum: SoulSpectrum }) {
   const isPacing = spectrum.id === "somatic_pacing";
   const fillPct = Math.max(0, Math.min(100, Number(spectrum.position) || 0));
   const fillClass = isPacing ? "bg-energy" : "bg-growth";
-  const highClass = isPacing ? "text-energy" : "text-growth";
+  const highClass = isPacing ? "text-energy-ink" : "text-growth";
   return (
     <div
       data-testid={`soul-spectrum-${spectrum.id}`}
@@ -71,7 +71,7 @@ function SpectrumBar({ spectrum }: { spectrum: SoulSpectrum }) {
       </div>
       <div className="mb-2 flex justify-between gap-2 type-caption uppercase tracking-wide text-fg-secondary">
         <span>{sc(spectrum.low_label_part, spectrum.low_label)}</span>
-        <span className={isPacing ? "text-energy" : undefined}>{sc(spectrum.high_label_part, spectrum.high_label)}</span>
+        <span className={isPacing ? "text-energy-ink" : undefined}>{sc(spectrum.high_label_part, spectrum.high_label)}</span>
       </div>
       <div className="mb-2 h-2.5 overflow-hidden rounded-full bg-elevated">
         <div

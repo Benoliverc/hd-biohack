@@ -1,4 +1,4 @@
-import { PROFILE_LINES } from "@/lib/hdCopy";
+import { PROFILE_LINES } from "@/lib/hdCore";
 
 /** Read the legacy serialized briefs only at this presentation boundary. */
 export function profilePresentation(profile: string, existingCopy = "") {

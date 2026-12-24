@@ -214,7 +214,7 @@ export default function SettingsDeleteAccountPage() {
           value={deleteEmail}
           disabled={savingDelete}
           data-testid="settings-delete-email"
-          className="min-h-11 w-full rounded-xl border border-border bg-sunken px-3 py-2.5 text-sm text-fg placeholder:text-fg-muted disabled:opacity-60"
+          className="min-h-11 w-full rounded-xl border border-border bg-sunken px-3 py-2.5 text-base text-fg placeholder:text-fg-muted disabled:opacity-60 sm:text-sm"
           onChange={(e) => {
             setDeleteEmail(e.target.value);
             if (error) setError(null);
@@ -233,7 +233,7 @@ export default function SettingsDeleteAccountPage() {
             value={deletePassword}
             disabled={savingDelete}
             data-testid="settings-delete-password"
-            className="min-h-11 w-full rounded-xl border border-border bg-sunken px-3 py-2.5 pr-12 text-sm text-fg placeholder:text-fg-muted disabled:opacity-60"
+            className="min-h-11 w-full rounded-xl border border-border bg-sunken px-3 py-2.5 pr-12 text-base text-fg placeholder:text-fg-muted disabled:opacity-60 sm:text-sm"
             onChange={(e) => {
               setDeletePassword(e.target.value);
               if (error) setError(null);
@@ -265,7 +265,7 @@ export default function SettingsDeleteAccountPage() {
         <div
           ref={dialogRef}
           tabIndex={-1}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-fg/40 p-4 backdrop-blur-sm focus-visible:outline-none"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 focus-visible:outline-none"
           role="dialog"
           aria-modal="true"
           aria-labelledby="delete-account-confirm-title"

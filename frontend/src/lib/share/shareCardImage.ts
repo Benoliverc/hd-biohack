@@ -1,16 +1,47 @@
 /**
  * Single share adapter for Baseline share cards.
  *
- * SWAP POINT (Capacitor): replace this function's body with
- * `@capacitor/share` + `@capacitor/filesystem` when wrapping the web app.
- * Call sites must keep using `shareCardImage` only — do not scatter
- * `navigator.share` elsewhere.
+ * Uses native `@capacitor/share` + `@capacitor/filesystem` on iOS/Android
+ * WebViews (where `<a download>` on `blob:` URLs silently does nothing).
  */
+import { Capacitor } from "@capacitor/core";
+import { Directory, Filesystem } from "@capacitor/filesystem";
+import { Share } from "@capacitor/share";
+
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const result = typeof reader.result === "string" ? reader.result : "";
+      const comma = result.indexOf(",");
+      resolve(comma >= 0 ? result.slice(comma + 1) : result);
+    };
+    reader.onerror = () => reject(reader.error || new Error("Failed to read image blob"));
+    reader.readAsDataURL(blob);
+  });
+}
+
 export async function shareCardImage(
   blob: Blob,
   filename: string,
   title?: string
 ): Promise<"shared" | "downloaded" | "clipboard"> {
+  if (Capacitor.isNativePlatform()) {
+    const base64 = await blobToBase64(blob);
+    const written = await Filesystem.writeFile({
+      path: filename,
+      data: base64,
+      directory: Directory.Cache,
+    });
+    await Share.share({
+      title: title || "Baseline",
+      text: title || "Baseline",
+      url: written.uri,
+      dialogTitle: title || "Share Baseline",
+    });
+    return "shared";
+  }
+
   const file = new File([blob], filename, {
     type: blob.type || "image/png",
     lastModified: Date.now(),

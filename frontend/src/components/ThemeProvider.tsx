@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   applyResolvedThemeToDocument,
   DEFAULT_THEME_PREFERENCE,
+  isLoginPathname,
   readStoredThemePreference,
   readSystemPrefersDark,
   resolveTheme,
@@ -43,9 +44,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     return () => mq.removeListener(onChange);
   }, []);
 
+  const isLogin = isLoginPathname(pathname);
+
   const resolvedTheme = useMemo(
-    () => resolveTheme(preference, systemDark, pathname),
-    [preference, systemDark, pathname]
+    () => resolveTheme(preference, systemDark, isLogin ? "/login" : "/"),
+    [preference, systemDark, isLogin]
   );
 
   useEffect(() => {
@@ -56,8 +59,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const setPreference = useCallback((next: ThemePreference) => {
     setPreferenceState(next);
     writeStoredThemePreference(next);
-    applyResolvedThemeToDocument(resolveTheme(next, readSystemPrefersDark(), pathname));
-  }, [pathname]);
+    applyResolvedThemeToDocument(resolveTheme(next, readSystemPrefersDark(), isLogin ? "/login" : "/"));
+  }, [isLogin]);
 
   const value = useMemo(
     () => ({ preference, resolvedTheme, setPreference }),

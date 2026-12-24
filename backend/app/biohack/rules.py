@@ -1396,6 +1396,7 @@ def build_protocol(
     yesterday_lead_fingerprint: str | None = None,
     tz_name: str | None = None,
     skip_timed_lead_names: set[str] | list[str] | None = None,
+    day_key: str | None = None,
 ) -> dict[str, Any]:
     from ..checkin import derive_today_indication
     from .sky_rotation import apply_sky_rotation, lead_fingerprint
@@ -1474,7 +1475,7 @@ def build_protocol(
     from ..checkin.novelty import hkt_today
     from .kit_variety import empty_kit_fact_cta, pick_kit_fact
 
-    day_key = str((indication or {}).get("day") or hkt_today(tz_name).isoformat())
+    resolved_day_key = str(day_key or (indication or {}).get("day") or hkt_today(tz_name).isoformat())
     summary, daily_plan, weekly_plan = _build_actionable_plans(
         natal,
         overlay,
@@ -1485,10 +1486,10 @@ def build_protocol(
         evening_d,
         adjusts,
         indication=indication,
-        day_key=day_key,
+        day_key=resolved_day_key,
         lead_owned=lead_owned,
     )
-    kit_fact = pick_kit_fact(inventory_names or [], day_key=day_key)
+    kit_fact = pick_kit_fact(inventory_names or [], day_key=resolved_day_key)
     kit_fact_cta = None if kit_fact or owned else empty_kit_fact_cta()
     # Align week sky_note with directive when bridges exist
     if daily_directive and weekly_plan.get("sky_note"):

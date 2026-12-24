@@ -57,7 +57,7 @@ html.dark .chart-v9,
   --v9-ink-text: #1c201d;
   --v9-clay: #d27852;
   --v9-clay-chip: #714332;
-  --v9-clay-text: #d06f47;
+  --v9-clay-text: #f7f6f2;
   --v9-bg: #191d1a;
   --v9-fg: #f7f6f2;
   --v9-fg2: #a3a99f;
@@ -363,8 +363,8 @@ html.dark .chart-v9-highlight,
   font-size: 11px;
   font-weight: 600;
   pointer-events: none;
-  background: var(--v9-sage);
-  color: var(--v9-ink-text);
+  background: var(--growth-soft);
+  color: var(--growth-ink);
   border: 1px solid transparent;
 }
 

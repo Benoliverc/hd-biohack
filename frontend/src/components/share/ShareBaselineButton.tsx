@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Share2 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import {
@@ -45,6 +45,27 @@ export function ShareBaselineButton(props: ShareBaselineButtonProps) {
   const [busy, setBusy] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
 
   const eyebrow = props.appearance === "eyebrow";
   const label = busy ? t("share.sharing") : t("share.myBaseline");
@@ -103,7 +124,7 @@ export function ShareBaselineButton(props: ShareBaselineButtonProps) {
   );
 
   return (
-    <div className={`relative inline-flex flex-col items-end ${props.className || ""}`}>
+    <div ref={rootRef} className={`relative inline-flex flex-col items-end ${props.className || ""}`}>
       <div
         className={
           eyebrow

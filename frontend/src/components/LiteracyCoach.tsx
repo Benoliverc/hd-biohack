@@ -20,7 +20,7 @@ import {
   type LiteracyJumpMeta,
   type LiteracyStep,
   type LiteracyStepI18n,
-} from "@/lib/hdCopy";
+} from "@/lib/hdCore";
 import { useI18n } from "@/lib/i18n";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { TODAY_LITERACY_I18N } from "@/lib/todayCopy";

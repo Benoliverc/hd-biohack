@@ -47,7 +47,7 @@ export default function HomePage() {
   const { user, natalChart, natalBindingLoading, biohackingUnlocked } = useApp();
   const { t, locale } = useI18n();
   const ready = !natalBindingLoading;
-  const hasChart = ready && Boolean(natalChart);
+  const hasChart = ready && Boolean(natalChart) && natalChart?.slot_kind !== "friend";
   const proHero = hasChart && biohackingUnlocked;
   const zone = user?.preferred_timezone?.trim() || DEFAULT_PROTOCOLS_TZ;
 
@@ -369,7 +369,7 @@ export default function HomePage() {
                   <Icon className="h-5 w-5" aria-hidden />
                 </span>
                 <div className="mb-1 flex flex-wrap items-center gap-2">
-                  <h2 className="type-section text-fg group-hover:text-growth-deep">
+                  <h2 className="type-section text-fg group-hover:text-growth">
                     {card.title}
                   </h2>
                   <span className="type-chip inline-flex items-center rounded-full border border-border bg-sunken px-2 py-0.5 font-medium text-fg-secondary">

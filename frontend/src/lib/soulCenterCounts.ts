@@ -1,4 +1,4 @@
-import { displayCenter } from "@/lib/hdCopy";
+import { displayCenter } from "@/lib/hdCore";
 
 /** One row of the Soul conditioning strip. */
 export type ConditioningRow = {

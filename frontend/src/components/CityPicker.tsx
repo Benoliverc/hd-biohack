@@ -81,6 +81,7 @@ export function CityPicker({
   const [lonStr, setLonStr] = useState(lon != null ? String(lon) : "");
   const [geoError, setGeoError] = useState<string | null>(null);
   const resolvedLabel = useRef<string>(value);
+  const suggestReqRef = useRef(0);
   const boxRef = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -102,7 +103,10 @@ export function CityPicker({
       }
     };
     document.addEventListener("mousedown", onDoc);
-    return () => document.removeEventListener("mousedown", onDoc);
+    return () => {
+      document.removeEventListener("mousedown", onDoc);
+      if (timer.current) clearTimeout(timer.current);
+    };
   }, []);
 
   const search = (text: string) => {
@@ -121,15 +125,18 @@ export function CityPicker({
       return;
     }
     timer.current = setTimeout(async () => {
+      const reqId = ++suggestReqRef.current;
       setLoading(true);
       try {
         const res = await api.geocodeSuggest(text.trim());
+        if (reqId !== suggestReqRef.current) return;
         setResults(res.results);
         setOpen(true);
         if (res.results.length === 0) {
           setGeoError(null);
         }
       } catch {
+        if (reqId !== suggestReqRef.current) return;
         setResults([]);
         setOpen(true);
         setGeoError(
@@ -138,7 +145,7 @@ export function CityPicker({
             : t("chart.city.networkOrCoords")
         );
       } finally {
-        setLoading(false);
+        if (reqId === suggestReqRef.current) setLoading(false);
       }
     }, 280);
   };
@@ -216,7 +223,7 @@ export function CityPicker({
         </span>
         <div className="relative flex gap-2">
           <input
-            className={`w-full rounded-lg border border-border bg-sunken px-3 py-2 disabled:cursor-wait disabled:opacity-60 ${
+            className={`w-full rounded-lg border border-border bg-sunken px-3 py-2 text-base sm:text-sm disabled:cursor-wait disabled:opacity-60 ${
               firstRun ? "min-h-11" : ""
             }`}
             value={q}
@@ -319,7 +326,7 @@ export function CityPicker({
           <label className="text-xs">
             <span className="mb-1 block text-fg-muted">{t("chart.city.latitude")}</span>
             <input
-              className="w-28 rounded-lg border border-border bg-sunken px-2 py-2 disabled:opacity-60"
+              className="w-28 rounded-lg border border-border bg-sunken px-2 py-2 text-base sm:text-sm disabled:opacity-60"
               value={latStr}
               onChange={(e) => setLatStr(e.target.value)}
               placeholder="22.3193"
@@ -329,7 +336,7 @@ export function CityPicker({
           <label className="text-xs">
             <span className="mb-1 block text-fg-muted">{t("chart.city.longitude")}</span>
             <input
-              className="w-28 rounded-lg border border-border bg-sunken px-2 py-2 disabled:opacity-60"
+              className="w-28 rounded-lg border border-border bg-sunken px-2 py-2 text-base sm:text-sm disabled:opacity-60"
               value={lonStr}
               onChange={(e) => setLonStr(e.target.value)}
               placeholder="114.1694"

@@ -102,7 +102,7 @@ def _validate_spectrum(spectrum: SpectrumIn | None) -> dict[str, int | None]:
         if value is None:
             out[axis] = None
             continue
-        if not isinstance(value, int) or value < 1 or value > 5:
+        if isinstance(value, bool) or not isinstance(value, int) or value < 1 or value > 5:
             raise HTTPException(422, "Each spectrum value must be from 1 to 5.")
         out[axis] = value
     return out

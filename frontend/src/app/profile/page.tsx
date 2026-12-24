@@ -54,8 +54,8 @@ import {
   ChartSkeleton,
 } from "@/components/PageSkeleton";
 import { formatTimezoneLabel, toTimeInputValue } from "@/lib/timezone";
-import { displayCenter, type CenterKey } from "@/lib/hdCopy";
-import { useHdCopy } from "@/lib/essays/resolveHdCopy";
+import { displayCenter, type CenterKey } from "@/lib/hdCore";
+import { useHdCopyLazy } from "@/lib/essays/useHdCopyLazy";
 import { youChipLabel } from "@/lib/youChipLabel";
 import { chartVoiceName } from "@/lib/chartVoice";
 import { writeChartTypeOpenIfNull } from "@/lib/chartTypeOpen";
@@ -260,23 +260,22 @@ function ChartSectionNav({
 }) {
   const { t } = useI18n();
   const navRef = useRef<HTMLElement>(null);
+  const lastHeightRef = useRef<number>(-1);
 
   useEffect(() => {
     const el = navRef.current;
     if (!el) return;
     const publish = () => {
-      document.documentElement.style.setProperty(
-        "--chart-section-nav-h",
-        `${el.getBoundingClientRect().height}px`
-      );
+      const h = Math.round(el.getBoundingClientRect().height);
+      if (h === lastHeightRef.current) return;
+      lastHeightRef.current = h;
+      document.documentElement.style.setProperty("--chart-section-nav-h", `${h}px`);
     };
     publish();
     const ro = new ResizeObserver(publish);
     ro.observe(el);
-    window.addEventListener("resize", publish);
     return () => {
       ro.disconnect();
-      window.removeEventListener("resize", publish);
     };
   }, []);
 
@@ -284,7 +283,7 @@ function ChartSectionNav({
     <nav
       ref={navRef}
       aria-label={t("chart.people.chartSections")}
-      className="sticky z-30 -mx-1 overflow-x-clip rounded-xl border border-border bg-canvas/95 px-1.5 py-1 shadow-soft backdrop-blur supports-[backdrop-filter]:bg-canvas/80 sm:px-2"
+      className="sticky z-30 -mx-1 overflow-x-clip rounded-xl border border-border bg-canvas/[0.97] px-1.5 py-1 shadow-soft md:backdrop-blur md:supports-[backdrop-filter]:bg-canvas/80 sm:px-2"
       style={{ top: "var(--app-header-h)" }}
     >
       <ul className="flex w-full min-w-0 flex-nowrap gap-0.5 sm:w-max sm:gap-1">
@@ -392,7 +391,7 @@ function ProfilePage() {
     AUTHORITY_PLAIN,
     AUTHORITY_COPY,
     centersToWatch,
-  } = useHdCopy();
+  } = useHdCopyLazy();
   const {
     user,
     usersLoading,
@@ -747,7 +746,7 @@ function ProfilePage() {
     const row = savedPeople.find((r) => r.id === requestedPersonId);
     if (!row) return;
     if (editingChartId === row.id && viewMode === "saved") return;
-    const bindStore = row.slot_kind !== "friend" || natalChartId == null;
+    const bindStore = row.slot_kind !== "friend";
     applyRow(row, { bindStore });
   }, [requestedPersonId, savedPeople, editingChartId, viewMode, natalChartId, applyRow]);
 
@@ -1141,7 +1140,7 @@ function ProfilePage() {
       const label =
         kind === "friend"
           ? friendName.trim()
-          : friendName.trim() || "Me";
+          : friendName.trim() || selectedSavedRow?.label?.trim() || "Me";
 
       const birthTimeFull = effectiveBirthTime(birthTime, timeUnknown);
       const res = await api.calculateChart({
@@ -1219,7 +1218,7 @@ function ProfilePage() {
           });
           setSavedTimeUnknown(timeUnknown);
           setSaveAs(kind);
-          setFriendName(label);
+          setFriendName(kind === "friend" ? label : "");
           if (natalChartId != null && newId === natalChartId) {
             setNatalChart({
               id: newId,
@@ -1337,8 +1336,8 @@ function ProfilePage() {
   };
 
   const selectPerson = (row: SavedChartRow) => {
-    // Chart edit target is local; keep Today’s Me unless selecting self or nothing bound yet.
-    const bindStore = row.slot_kind !== "friend" || natalChartId == null;
+    // Chart edit target is local; keep Today’s Me unless selecting self.
+    const bindStore = row.slot_kind !== "friend";
     // URL agrees with the choice so reload keeps this person and ?person= cannot snap back.
     chartPersonPickRef.current = true;
     replacePersonParam(personIdForChartSwitch(row));
@@ -1360,16 +1359,22 @@ function ProfilePage() {
     try {
       await api.deleteChart(row.id, user.id);
       const rows = await refreshPeople(user.id);
+      if (requestedPersonId === row.id) {
+        replacePersonParam(null);
+      }
       if (editingChartId === row.id || natalChartId === row.id) {
         const self = rows.find((r) => isSelfRow(r));
         if (self) {
           // Rebound to You; friends never become the Today/Protocols sticky.
           applyRow(self, { bindStore: true });
-        } else if (rows[0]) {
-          // No self left — Chart can edit a friend, but clear natal sticky.
-          applyRow(rows[0], { bindStore: false });
-          setNatalChart(null);
         } else {
+          setBirthDate("");
+          setBirthTime("");
+          setBirthCity("");
+          setLat(null);
+          setLon(null);
+          setTimezone(null);
+          setTimeUnknown(false);
           setChart(null);
           setNatalChart(null);
           setViewMode(null);
@@ -1803,7 +1808,7 @@ function ProfilePage() {
             ref={birthDateInputRef}
             type="date"
             data-testid="chart-birth-date"
-            className="w-full rounded-lg border border-border bg-sunken px-3 py-2 disabled:cursor-wait disabled:opacity-60"
+            className="w-full rounded-lg border border-border bg-sunken px-3 py-2 text-base sm:text-sm disabled:cursor-wait disabled:opacity-60"
             value={birthDate}
             onChange={(e) => setBirthDate(e.target.value)}
             disabled={!formReady || busy}
@@ -1820,7 +1825,7 @@ function ProfilePage() {
             <input
               type="time"
               step={60}
-              className="w-full rounded-lg border border-border bg-sunken px-3 py-2 disabled:cursor-wait disabled:opacity-60"
+              className="w-full rounded-lg border border-border bg-sunken px-3 py-2 text-base sm:text-sm disabled:cursor-wait disabled:opacity-60"
               value={birthTime}
               onChange={(e) => setBirthTime(e.target.value)}
               disabled={!formReady || busy || timeUnknown}
@@ -1879,7 +1884,7 @@ function ProfilePage() {
               <input
                 ref={personNameInputRef}
                 data-testid="person-name-input"
-                className="w-48 rounded-lg border border-border bg-sunken px-3 py-2"
+                className="w-48 rounded-lg border border-border bg-sunken px-3 py-2 text-base sm:text-sm"
                 placeholder={
                   editingYou || saveAs === "friend" || (isNewPersonUi && hasSelfSaved)
                     ? t("chart.people.personName")

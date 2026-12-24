@@ -86,44 +86,56 @@ def annotate_bridged_channel_windows(
         present_cache[bucket_day] = keys
         return keys
 
-    tentative_start: dict[frozenset[int], date] = {k: day for k in unique}
-    tentative_end: dict[frozenset[int], date] = {k: day for k in unique}
     starts: dict[frozenset[int], date | None] = {}
     ends: dict[frozenset[int], date | None] = {}
-    unresolved_start = set(unique)
-    unresolved_end = set(unique)
 
-    for i in range(1, cap_n + 1):
-        if not unresolved_start:
-            break
-        bucket_day = day - timedelta(days=i)
-        present = present_on(bucket_day)
-        still: set[frozenset[int]] = set()
-        for key in unresolved_start:
-            if key in present:
-                tentative_start[key] = bucket_day
-                still.add(key)
-            else:
-                starts[key] = tentative_start[key]
-        unresolved_start = still
-    for key in unresolved_start:
-        starts[key] = None
+    def _find_boundary(key: frozenset[int], direction: int) -> date | None:
+        """Find farthest contiguous offset in direction (-1 or +1) using coarse stepping + binary search."""
+        if cap_n <= 0:
+            return None
 
-    for i in range(1, cap_n + 1):
-        if not unresolved_end:
-            break
-        bucket_day = day + timedelta(days=i)
-        present = present_on(bucket_day)
-        still = set()
-        for key in unresolved_end:
-            if key in present:
-                tentative_end[key] = bucket_day
-                still.add(key)
+        # Coarse checkpoints to jump quickly over slow outer-planet windows while catching
+        # short retrograde gaps via fine stepping inside the first 14 days.
+        def is_on(offset: int) -> bool:
+            return key in present_on(day + timedelta(days=direction * offset))
+
+        step = 1
+        last_on = 0
+        # Fine check days 1..14 so Moon/inner-planet bridges resolve immediately with minimal calls.
+        fine_limit = min(cap_n, 14)
+        for off in range(1, fine_limit + 1):
+            if is_on(off):
+                last_on = off
             else:
-                ends[key] = tentative_end[key]
-        unresolved_end = still
-    for key in unresolved_end:
-        ends[key] = None
+                return day + timedelta(days=direction * last_on)
+        if cap_n <= fine_limit:
+            return None
+
+        # Exponential stepping beyond 14 days, then binary search the transition day.
+        step = 14
+        lo = fine_limit
+        hi: int | None = None
+        while lo < cap_n:
+            probe = min(cap_n, lo + step)
+            if is_on(probe):
+                lo = probe
+                step = min(step * 2, 180)
+            else:
+                hi = probe
+                break
+        if hi is None:
+            return None
+        while lo + 1 < hi:
+            mid = (lo + hi) // 2
+            if is_on(mid):
+                lo = mid
+            else:
+                hi = mid
+        return day + timedelta(days=direction * lo)
+
+    for key in unique:
+        starts[key] = _find_boundary(key, -1)
+        ends[key] = _find_boundary(key, 1)
 
     for row, key in zip(rows, row_keys):
         if not isinstance(row, dict):

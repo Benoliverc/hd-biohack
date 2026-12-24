@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
-import { centerInspectorCopy } from "@/lib/essays/chartVoiceCopy";
-import { displayCenter, type CenterKey } from "@/lib/hdCopy";
+import { centerInspectorCopy } from "@/lib/essays/chartVoiceInspector";
+import { displayCenter, type CenterKey } from "@/lib/hdCore";
 import { joiningGateLinkLabel } from "@/lib/essays/joiningGateDeepDive";
-import { useHdCopy } from "@/lib/essays/resolveHdCopy";
+import { useHdCopyLazy } from "@/lib/essays/useHdCopyLazy";
 import { useI18n } from "@/lib/i18n";
 import { triggerHaptic } from "@/lib/haptics";
 import {
@@ -1130,7 +1130,7 @@ function ChartCenterInspector({
   onDeepDive: () => void;
 }) {
   const { t, locale } = useI18n();
-  const { CENTER_COPY } = useHdCopy();
+  const { CENTER_COPY } = useHdCopyLazy();
   const titleId = useId();
   const selfCopy = CENTER_COPY[centerKey as CenterKey];
   const copy = personName ? centerInspectorCopy(centerKey, locale, personName) ?? selfCopy : selfCopy;

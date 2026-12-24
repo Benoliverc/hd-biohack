@@ -142,6 +142,11 @@ html.dark .home-how-you-decide,
   pointer-events: none;
 }
 
+html.dark .home-soul-circles .halo,
+.dark .home-soul-circles .halo {
+  background: radial-gradient(ellipse at center, rgba(143, 179, 152, 0.14), rgba(18, 21, 19, 0) 70%);
+}
+
 .home-soul-circles .orb {
   position: absolute;
   top: 50%;

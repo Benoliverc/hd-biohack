@@ -16,6 +16,8 @@ export type WhatsNew = {
 export type CheckItem = {
   id: string;
   label: string;
+  /** Locale-independent or alternate label forms so switching EN↔NL keeps ticks. */
+  altLabels?: string[];
   sub?: string;
   why?: string;
   inInventory?: boolean;

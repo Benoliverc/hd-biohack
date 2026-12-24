@@ -4,11 +4,12 @@ import {
   forwardRef,
   useCallback,
   useEffect,
+  useRef,
   useState,
   type Ref,
 } from "react";
 import { api, type ExperimentPatterns, type ProtocolCompletionRow } from "@/lib/api";
-import { displayCenter } from "@/lib/hdCopy";
+import { displayCenter } from "@/lib/hdCore";
 import {
   eveningCloseDisplay,
   isEveningCloseCompletion,
@@ -122,8 +123,13 @@ const EarlierWeeksHistory = forwardRef(function EarlierWeeksHistory(
   const [weeks, setWeeks] = useState<HistoryWeekGroup[]>([]);
   const [patternsPayload, setPatternsPayload] = useState<ExperimentPatterns | null>(null);
   const [patternsStatus, setPatternsStatus] = useState<"idle" | "ready" | "failed">("idle");
+  const isControlled = open !== undefined;
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const shouldLoad = isControlled ? Boolean(open) : detailsOpen;
+  const loadGenRef = useRef(0);
 
   const load = useCallback(async () => {
+    const gen = ++loadGenRef.current;
     const range = priorHistoryRange(timeZone);
     const weeksForScope = (items: HistoryItem[]) => {
       const grouped = groupHistoryByWeek(items);
@@ -156,15 +162,18 @@ const EarlierWeeksHistory = forwardRef(function EarlierWeeksHistory(
       scope === "today"
         ? api.getExperimentPatterns(userId, chartId).then(
             (payload) => {
+              if (gen !== loadGenRef.current) return;
               setPatternsPayload(payload);
               setPatternsStatus("ready");
             },
             () => {
+              if (gen !== loadGenRef.current) return;
               setPatternsPayload(null);
               setPatternsStatus("failed");
             }
           )
         : Promise.resolve().then(() => {
+            if (gen !== loadGenRef.current) return;
             setPatternsPayload(null);
             setPatternsStatus("idle");
           });
@@ -177,6 +186,7 @@ const EarlierWeeksHistory = forwardRef(function EarlierWeeksHistory(
         from: range.from,
         to: range.to,
       });
+      if (gen !== loadGenRef.current) return;
       const mergedRows = collectWindowRows({
         userId,
         chartId,
@@ -199,6 +209,7 @@ const EarlierWeeksHistory = forwardRef(function EarlierWeeksHistory(
       );
       setStatus("ready");
     } catch {
+      if (gen !== loadGenRef.current) return;
       setWeeks(localWeeks);
       setStatus("error");
     }
@@ -206,10 +217,12 @@ const EarlierWeeksHistory = forwardRef(function EarlierWeeksHistory(
   }, [userId, chartId, timeZone, scope, includeEveningClose]);
 
   useEffect(() => {
+    if (!shouldLoad) return;
     void load();
-  }, [load]);
-
-  const isControlled = open !== undefined;
+    return () => {
+      loadGenRef.current += 1;
+    };
+  }, [shouldLoad, load]);
   const reflectionTotal = typeof totalReflections === "number" ? totalReflections : 0;
   const patternLines =
     patternsPayload?.patterns
@@ -328,7 +341,7 @@ const EarlierWeeksHistory = forwardRef(function EarlierWeeksHistory(
             return (
             <section key={week.weekStart} data-testid={`${testId}-week`} data-week={week.weekStart}>
               <h3 className="type-caption font-medium text-fg-secondary">
-                {historyWeekHeading(week.weekKeys)}
+                {historyWeekHeading(week.weekKeys, locale)}
                 {weekSummaryText ? (
                   <span
                     className="font-normal text-fg-muted"
@@ -368,7 +381,7 @@ const EarlierWeeksHistory = forwardRef(function EarlierWeeksHistory(
                         data-kind={item.kind}
                       >
                         <span className="shrink-0 type-caption font-medium text-fg-secondary">
-                          {formatWeekDayLabel(day.day)}
+                          {formatWeekDayLabel(day.day, locale)}
                         </span>
                         <span className={item.kind === "baseline" ? "text-fg-muted" : "text-fg"}>
                           {title}
@@ -437,6 +450,7 @@ const EarlierWeeksHistory = forwardRef(function EarlierWeeksHistory(
       ref={ref as Ref<HTMLDetailsElement>}
       className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] rounded-xl border border-border bg-sunken/40 px-3 py-2.5"
       data-testid={testId}
+      onToggle={(e) => setDetailsOpen(e.currentTarget.open)}
     >
       <summary className="cursor-pointer list-none type-caption text-fg-secondary marker:content-none [&::-webkit-details-marker]:hidden">
         <span className="underline-offset-2 hover:underline">{t("history.earlierWeeks")}</span>

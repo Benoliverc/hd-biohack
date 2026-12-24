@@ -2,26 +2,28 @@
 from __future__ import annotations
 
 import re
+import threading
 import time
 import unicodedata
 from typing import Any
 
 import httpx
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from timezonefinder import TimezoneFinder
-
 from ..config import get_settings
+from ..hd.chart import get_timezone_finder
 from ..models import GeocodeCache
 
 _last_call = 0.0
-_TF = TimezoneFinder()
+_rate_limit_lock = threading.Lock()
 
 
 def _timezone_at(lat: float, lon: float) -> str | None:
     """IANA timezone for coords; None if unresolved."""
     try:
-        return _TF.timezone_at(lat=lat, lng=lon) or _TF.closest_timezone_at(lat=lat, lng=lon)
+        tf = get_timezone_finder()
+        return tf.timezone_at(lat=lat, lng=lon) or tf.closest_timezone_at(lat=lat, lng=lon)
     except Exception:  # noqa: BLE001
         return None
 
@@ -227,10 +229,11 @@ def _normalize(text: str) -> str:
 
 def _rate_limit() -> None:
     global _last_call
-    elapsed = time.time() - _last_call
-    if elapsed < 1.05:
-        time.sleep(1.05 - elapsed)
-    _last_call = time.time()
+    with _rate_limit_lock:
+        elapsed = time.time() - _last_call
+        if elapsed < 1.05:
+            time.sleep(1.05 - elapsed)
+        _last_call = time.time()
 
 
 def seed_geocode_cache(db: Session) -> None:
@@ -319,13 +322,25 @@ def _store(db: Session, key: str, display: str, lat: float, lon: float, raw: dic
         lon=lon,
         raw=raw,
     )
-    db.add(row)
-    db.commit()
+    cached = False
+    try:
+        db.add(row)
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        existing = db.query(GeocodeCache).filter(GeocodeCache.query_key == key).first()
+        if existing:
+            existing.display_name = display
+            existing.lat = lat
+            existing.lon = lon
+            existing.raw = raw
+            db.commit()
+            cached = True
     return {
         "display_name": display,
         "lat": lat,
         "lon": lon,
-        "cached": False,
+        "cached": cached,
         "source": raw.get("source", "unknown"),
         "timezone": _timezone_at(lat, lon),
     }

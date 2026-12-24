@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useI18n } from "@/lib/i18n";
-import { displayCenter } from "@/lib/hdCopy";
+import { displayCenter } from "@/lib/hdCore";
 import { useSoulCopy } from "@/lib/soulCopy";
 import {
   definedTogetherCenterKey,

@@ -969,6 +969,7 @@ def compute_upcoming_horizon(
     calc_transit,
     calc_overlay=None,
     days: int = UPCOMING_HORIZON_DAYS,
+    tz_name: str | None = None,
 ) -> dict[str, Any]:
     """
     Next `days` novelty days after `day` (tomorrow through day+N).
@@ -981,7 +982,7 @@ def compute_upcoming_horizon(
     overlay_fn = calc_overlay if (natal and calc_overlay) else None
 
     def _pack(d: date) -> tuple[dict[str, Any], dict[str, Any] | None, dict[str, Any], list[dict[str, Any]]]:
-        transit = calc_transit(hkt_bucket_instant(d))
+        transit = calc_transit(hkt_bucket_instant(d, tz_name))
         overlay = overlay_fn(natal, transit) if overlay_fn else None
         sig = sky_signature(natal, transit, overlay)
         return transit, overlay, sig, _channel_rows(overlay)

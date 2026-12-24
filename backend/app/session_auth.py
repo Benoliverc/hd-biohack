@@ -11,9 +11,12 @@ from __future__ import annotations
 
 import hashlib
 import secrets
+import threading
+import time
 from datetime import datetime, timedelta
 
 from fastapi import Depends, Header, HTTPException, Request
+from sqlalchemy import update
 from sqlalchemy.orm import Session
 
 from .config import get_settings
@@ -70,18 +73,22 @@ def revoke_all_sessions_for_user(db: Session, user_id: int) -> None:
 def resolve_session_user(db: Session, raw_token: str | None) -> User | None:
     if not raw_token:
         return None
-    row = (
-        db.query(AuthSession)
-        .filter(AuthSession.token_hash == _hash_token(raw_token), AuthSession.revoked_at.is_(None))
+    pair = (
+        db.query(AuthSession, User)
+        .join(User, User.id == AuthSession.user_id)
+        .filter(
+            AuthSession.token_hash == _hash_token(raw_token),
+            AuthSession.revoked_at.is_(None),
+        )
         .first()
     )
-    if not row:
+    if not pair:
         return None
+    row, user = pair
     if row.expires_at < datetime.utcnow():
         row.revoked_at = datetime.utcnow()
         db.commit()
         return None
-    user = db.get(User, row.user_id)
     return user
 
 
@@ -144,37 +151,65 @@ def create_password_reset_token(db: Session, user: User) -> str:
 
 
 def consume_password_reset_token(db: Session, raw: str) -> User | None:
+    now = datetime.utcnow()
     row = (
         db.query(PasswordResetToken)
         .filter(PasswordResetToken.token_hash == _hash_token(raw))
         .first()
     )
-    if not row or row.used_at is not None:
+    if not row or row.used_at is not None or row.expires_at < now:
         return None
-    if row.expires_at < datetime.utcnow():
+    result = db.execute(
+        update(PasswordResetToken)
+        .where(
+            PasswordResetToken.id == row.id,
+            PasswordResetToken.used_at.is_(None),
+            PasswordResetToken.expires_at >= now,
+        )
+        .values(used_at=now)
+    )
+    if (result.rowcount or 0) != 1:
+        db.rollback()
         return None
-    user = db.get(User, row.user_id)
-    if not user:
-        return None
-    row.used_at = datetime.utcnow()
     db.commit()
-    return user
+    return db.get(User, row.user_id)
 
 
 # --- simple in-process rate limits (best-effort; not multi-worker durable) ---
 _rate: dict[str, list[float]] = {}
+_rate_lock = threading.Lock()
+_rate_last_prune = 0.0
+_RATE_PRUNE_INTERVAL = 300.0
+_RATE_MAX_KEYS = 4096
+
+
+def _client_ip(request: Request | None) -> str:
+    if request is None:
+        return ""
+    forwarded = request.headers.get("x-forwarded-for", "")
+    if forwarded:
+        first = forwarded.split(",", 1)[0].strip()
+        if first:
+            return first
+    return (request.client.host if request.client else "") or ""
 
 
 def rate_limit(key: str, *, limit: int, window_sec: float, request: Request | None = None) -> None:
-    import time
+    global _rate_last_prune
 
-    ip = ""
-    if request is not None:
-        ip = (request.client.host if request.client else "") or ""
+    ip = _client_ip(request)
     bucket = f"{key}:{ip}"
     now = time.time()
-    hits = [t for t in _rate.get(bucket, []) if now - t < window_sec]
-    if len(hits) >= limit:
-        raise HTTPException(429, "Too many attempts. Try again later.")
-    hits.append(now)
-    _rate[bucket] = hits
+    with _rate_lock:
+        if now - _rate_last_prune > _RATE_PRUNE_INTERVAL or len(_rate) > _RATE_MAX_KEYS:
+            stale = [k for k, ts in _rate.items() if not ts or now - ts[-1] > 3600.0]
+            for k in stale:
+                _rate.pop(k, None)
+            if len(_rate) > _RATE_MAX_KEYS:
+                _rate.clear()
+            _rate_last_prune = now
+        hits = [t for t in _rate.get(bucket, []) if now - t < window_sec]
+        if len(hits) >= limit:
+            raise HTTPException(429, "Too many attempts. Try again later.")
+        hits.append(now)
+        _rate[bucket] = hits

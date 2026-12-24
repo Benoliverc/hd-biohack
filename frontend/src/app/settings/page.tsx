@@ -129,10 +129,12 @@ function SettingsList() {
     setLangSelect(locale);
   }, [locale]);
 
+  const activeUserId = user?.id ?? null;
+  const activeUserFirstName = user?.first_name ?? null;
   useEffect(() => {
-    if (!user) return;
-    setFirstName(user.first_name?.trim() || "");
-  }, [user?.id, user?.first_name]);
+    if (activeUserId == null) return;
+    setFirstName(activeUserFirstName?.trim() || "");
+  }, [activeUserId, activeUserFirstName]);
 
   useEffect(() => {
     if (!user) return;
@@ -383,7 +385,7 @@ function SettingsList() {
             value={firstName}
             disabled={savingName}
             data-testid="settings-first-name-input"
-            className="min-h-11 w-full rounded-xl border border-border bg-sunken px-3 py-2.5 text-sm text-fg placeholder:text-fg-muted disabled:opacity-60"
+            className="min-h-11 w-full rounded-xl border border-border bg-sunken px-3 py-2.5 text-base text-fg placeholder:text-fg-muted disabled:opacity-60 sm:text-sm"
             onChange={(e) => {
               setFirstName(e.target.value);
               if (error) setError(null);
@@ -419,7 +421,7 @@ function SettingsList() {
         <select
           id="lang-select"
           disabled={savingLang}
-          className="min-h-11 w-full rounded-xl border border-border bg-sunken px-3 py-2.5 text-sm text-fg disabled:opacity-60"
+          className="min-h-11 w-full rounded-xl border border-border bg-sunken px-3 py-2.5 text-base text-fg disabled:opacity-60 sm:text-sm"
           value={langSelect}
           data-testid="settings-lang-select"
           onChange={(e) => void onLanguageChange(e.target.value as Locale)}
@@ -444,12 +446,16 @@ function SettingsList() {
           href="/profile"
           className="flex min-h-11 items-center justify-between rounded-xl border border-border bg-sunken px-3 py-2.5 text-sm text-fg"
           data-testid="settings-mind-style-row"
-          onClick={() => {
+          onClick={async (e) => {
             if (mindStyle?.status === "hidden") {
-              const restore = mindStyle.letters
-                ? api.patchMindStyle("active")
-                : api.deleteMindStyle();
-              void restore.catch(() => undefined);
+              e.preventDefault();
+              try {
+                if (mindStyle.letters) await api.patchMindStyle("active");
+                else await api.deleteMindStyle();
+              } catch {
+                /* still navigate to Chart */
+              }
+              router.push("/profile");
             }
           }}
         >

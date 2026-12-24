@@ -4,10 +4,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
+import threading
 
 import swisseph as swe
 
 EPHE_PATH = Path(__file__).resolve().parents[2] / "data" / "ephemeris"
+_SWE_LOCK = threading.Lock()
 
 # Body ids
 PLANETS = {
@@ -29,7 +31,8 @@ FLAGS = swe.FLG_SWIEPH | swe.FLG_SPEED
 
 def init_ephemeris() -> None:
     EPHE_PATH.mkdir(parents=True, exist_ok=True)
-    swe.set_ephe_path(str(EPHE_PATH))
+    with _SWE_LOCK:
+        swe.set_ephe_path(str(EPHE_PATH))
 
 
 @dataclass
@@ -46,14 +49,16 @@ def datetime_to_jd(dt: datetime) -> float:
         raise ValueError("datetime must be timezone-aware (UTC)")
     utc = dt.astimezone(timezone.utc)
     hour = utc.hour + utc.minute / 60.0 + utc.second / 3600.0 + utc.microsecond / 3.6e9
-    return swe.julday(utc.year, utc.month, utc.day, hour, swe.GREG_CAL)
+    with _SWE_LOCK:
+        return swe.julday(utc.year, utc.month, utc.day, hour, swe.GREG_CAL)
 
 
 def _calc_lon(jd: float, body: int) -> PlanetPosition:
-    result, ret = swe.calc_ut(jd, body, FLAGS)
-    if ret < 0:
-        # Fallback to Moshier if file missing
-        result, ret = swe.calc_ut(jd, body, swe.FLG_MOSEPH | swe.FLG_SPEED)
+    with _SWE_LOCK:
+        result, ret = swe.calc_ut(jd, body, FLAGS)
+        if ret < 0:
+            # Fallback to Moshier if file missing
+            result, ret = swe.calc_ut(jd, body, swe.FLG_MOSEPH | swe.FLG_SPEED)
     lon, lat, dist, lon_speed = result[0], result[1], result[2], result[3]
     return PlanetPosition(name="", longitude=lon % 360.0, latitude=lat, speed=lon_speed)
 

@@ -178,22 +178,31 @@ def record_page_view(*, path: str, user_id: int | None = None) -> bool:
         if _page_view_debounced(user_id, page):
             return False
         snap_email = ""
-        if user_id is not None:
-            db = SessionLocal()
-            try:
+        db = SessionLocal()
+        try:
+            if user_id is not None:
                 u = db.get(User, user_id)
                 if u and u.email:
                     snap_email = u.email
+            db.add(
+                UsageEvent(
+                    user_id=user_id,
+                    email=snap_email[:255],
+                    event_type="page_view",
+                    created_at=datetime.utcnow(),
+                    metadata_json={"page": page, "path": PAGE_PATHS[page]},
+                )
+            )
+            db.commit()
+        except Exception:  # noqa: BLE001
+            logger.exception("page_view write failed path=%s user_id=%s", path, user_id)
+            try:
+                db.rollback()
             except Exception:  # noqa: BLE001
-                logger.exception("page_view email lookup failed user_id=%s", user_id)
-            finally:
-                db.close()
-        record_usage_event(
-            user_id=user_id,
-            email=snap_email,
-            event_type="page_view",
-            metadata={"page": page, "path": PAGE_PATHS[page]},
-        )
+                pass
+            return False
+        finally:
+            db.close()
         return True
     except Exception:  # noqa: BLE001
         logger.exception("record_page_view failed path=%s user_id=%s", path, user_id)
@@ -278,20 +287,11 @@ def _page_from_meta(meta: dict[str, Any] | None) -> str | None:
     return None
 
 
-def _aggregate_bucket(
-    db: Session,
-    start: datetime,
-    end: datetime,
+def _aggregate_rows(
+    rows: list[tuple[Any, ...]],
     *,
-    seed_ids: set[int] | None = None,
+    seed_ids: set[int],
 ) -> dict[str, Any]:
-    if seed_ids is None:
-        seed_ids = _seed_user_id_set(db)
-    rows = (
-        db.query(UsageEvent.event_type, UsageEvent.user_id, UsageEvent.metadata_json)
-        .filter(UsageEvent.created_at >= start, UsageEvent.created_at < end)
-        .all()
-    )
     logins = 0
     login_users: set[int] = set()
     charts = 0
@@ -326,6 +326,23 @@ def _aggregate_bucket(
     }
 
 
+def _aggregate_bucket(
+    db: Session,
+    start: datetime,
+    end: datetime,
+    *,
+    seed_ids: set[int] | None = None,
+) -> dict[str, Any]:
+    if seed_ids is None:
+        seed_ids = _seed_user_id_set(db)
+    rows = (
+        db.query(UsageEvent.event_type, UsageEvent.user_id, UsageEvent.metadata_json)
+        .filter(UsageEvent.created_at >= start, UsageEvent.created_at < end)
+        .all()
+    )
+    return _aggregate_rows(rows, seed_ids=seed_ids)
+
+
 def stats_daily(
     db: Session,
     *,
@@ -338,11 +355,26 @@ def stats_daily(
     if start_d > end_d:
         start_d, end_d = end_d, start_d
     seed_ids = _seed_user_id_set(db)
+    win_start, _ = hkt_day_bounds_utc(start_d)
+    _, win_end = hkt_day_bounds_utc(end_d)
+    all_rows = (
+        db.query(
+            UsageEvent.created_at,
+            UsageEvent.event_type,
+            UsageEvent.user_id,
+            UsageEvent.metadata_json,
+        )
+        .filter(UsageEvent.created_at >= win_start, UsageEvent.created_at < win_end)
+        .all()
+    )
+    buckets: dict[date, list[tuple[Any, ...]]] = {}
+    for created_at, et, uid, meta in all_rows:
+        b_day = (created_at + timedelta(hours=8)).date()
+        buckets.setdefault(b_day, []).append((et, uid, meta))
     out: list[dict[str, Any]] = []
     d = start_d
     while d <= end_d:
-        start, end = hkt_day_bounds_utc(d)
-        agg = _aggregate_bucket(db, start, end, seed_ids=seed_ids)
+        agg = _aggregate_rows(buckets.get(d, []), seed_ids=seed_ids)
         out.append({"day": d.isoformat(), **agg})
         d += timedelta(days=1)
     return out
@@ -357,15 +389,28 @@ def stats_weekly(
     # Monday of the current Asia/Hong_Kong week (same clock as weekDayKeysInZone).
     monday = hkt_week_monday(today)
     seed_ids = _seed_user_id_set(db)
+    first_start, _ = hkt_day_bounds_utc(monday - timedelta(weeks=weeks - 1))
+    last_end, _ = hkt_day_bounds_utc(monday + timedelta(days=7))
+    all_rows = (
+        db.query(
+            UsageEvent.created_at,
+            UsageEvent.event_type,
+            UsageEvent.user_id,
+            UsageEvent.metadata_json,
+        )
+        .filter(UsageEvent.created_at >= first_start, UsageEvent.created_at < last_end)
+        .all()
+    )
+    buckets: dict[date, list[tuple[Any, ...]]] = {}
+    for created_at, et, uid, meta in all_rows:
+        b_monday = hkt_week_monday((created_at + timedelta(hours=8)).date())
+        buckets.setdefault(b_monday, []).append((et, uid, meta))
     out: list[dict[str, Any]] = []
     for i in range(weeks - 1, -1, -1):
         week_start = monday - timedelta(weeks=i)
-        week_end = week_start + timedelta(days=7)
-        start, _ = hkt_day_bounds_utc(week_start)
-        end, _ = hkt_day_bounds_utc(week_end)
         iso = week_start.isocalendar()
         key = f"{iso.year}-W{iso.week:02d}"
-        agg = _aggregate_bucket(db, start, end, seed_ids=seed_ids)
+        agg = _aggregate_rows(buckets.get(week_start, []), seed_ids=seed_ids)
         out.append({"week": key, "week_start": week_start.isoformat(), **agg})
     return out
 
@@ -1128,21 +1173,41 @@ def list_admin_users(
         )
 
     beta = bool(get_settings().beta_full_access)
+    user_ids = [u.id for u in rows]
+    login_counts: dict[int, int] = {}
+    last_actives: dict[int, datetime] = {}
+    me_natal_ids: set[int] = set()
+    if user_ids:
+        from sqlalchemy import func as sqla_func
+
+        for uid, cnt in (
+            db.query(UsageEvent.user_id, sqla_func.count(UsageEvent.id))
+            .filter(UsageEvent.user_id.in_(user_ids), UsageEvent.event_type == "login")
+            .group_by(UsageEvent.user_id)
+            .all()
+        ):
+            if uid is not None:
+                login_counts[int(uid)] = int(cnt)
+        for uid, max_dt in (
+            db.query(UsageEvent.user_id, sqla_func.max(UsageEvent.created_at))
+            .filter(UsageEvent.user_id.in_(user_ids))
+            .group_by(UsageEvent.user_id)
+            .all()
+        ):
+            if uid is not None and max_dt is not None:
+                last_actives[int(uid)] = max_dt
+        for (uid,) in (
+            db.query(NatalChart.user_id)
+            .filter(NatalChart.user_id.in_(user_ids), NatalChart.slot_kind != "friend")
+            .distinct()
+            .all()
+        ):
+            me_natal_ids.add(int(uid))
     items: list[dict[str, Any]] = []
     for u in rows:
-        login_count = (
-            db.query(UsageEvent)
-            .filter(UsageEvent.user_id == u.id, UsageEvent.event_type == "login")
-            .count()
-        )
-        me_natal = _has_me_natal(db, u.id)
-        last_active_row = (
-            db.query(UsageEvent.created_at)
-            .filter(UsageEvent.user_id == u.id)
-            .order_by(UsageEvent.created_at.desc())
-            .first()
-        )
-        last_active = last_active_row[0] if last_active_row else u.last_login_at
+        login_count = login_counts.get(u.id, 0)
+        me_natal = u.id in me_natal_ids
+        last_active = last_actives.get(u.id, u.last_login_at)
         items.append(
             {
                 "id": u.id,

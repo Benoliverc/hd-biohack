@@ -51,6 +51,11 @@ html.dark .today-soul-highlight-header,
   color: var(--growth);
 }
 
+html.dark .today-soul-highlight-label,
+.dark .today-soul-highlight-label {
+  color: var(--growth-text);
+}
+
 .today-soul-highlight-body {
   padding: 12px 20px 16px;
 }

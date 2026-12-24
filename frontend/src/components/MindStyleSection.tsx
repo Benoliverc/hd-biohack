@@ -45,15 +45,16 @@ export function MindStyleSection({ enabled, chartId }: { enabled: boolean; chart
   const [view, setView] = useState<MindStyleCombinedView | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [savedNote, setSavedNote] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const reload = async () => {
-    const next = await api.getMindStyle();
+    setActionError(null);
+    const [next, combined] = await Promise.all([
+      api.getMindStyle(),
+      api.getMindStyleCombinedView(locale, chartId).catch(() => null),
+    ]);
     setState(next);
-    if (next.status === "active" && next.letters) {
-      setView(await api.getMindStyleCombinedView(locale, chartId));
-    } else {
-      setView(null);
-    }
+    setView(next.status === "active" && next.letters ? combined : null);
   };
 
   useEffect(() => {
@@ -61,15 +62,13 @@ export function MindStyleSection({ enabled, chartId }: { enabled: boolean; chart
     let cancel = false;
     void (async () => {
       try {
-        const next = await api.getMindStyle();
+        const [next, combined] = await Promise.all([
+          api.getMindStyle(),
+          api.getMindStyleCombinedView(locale, chartId).catch(() => null),
+        ]);
         if (cancel) return;
         setState(next);
-        if (next.status === "active" && next.letters) {
-          const combined = await api.getMindStyleCombinedView(locale, chartId);
-          if (!cancel) setView(combined);
-        } else if (!cancel) {
-          setView(null);
-        }
+        setView(next.status === "active" && next.letters ? combined : null);
       } catch {
         if (!cancel) setState({ status: "off" });
       }
@@ -147,12 +146,17 @@ export function MindStyleSection({ enabled, chartId }: { enabled: boolean; chart
               className="min-h-11 text-sm text-fg-secondary"
               data-testid="mind-style-turn-off"
               onClick={() => {
-                void api.patchMindStyle("paused").then(() => reload());
+                setActionError(null);
+                void api
+                  .patchMindStyle("paused")
+                  .then(() => reload())
+                  .catch(() => setActionError(t("settings.saveFailed")));
               }}
             >
               {t("mindStyle.turnOff")}
             </button>
           </div>
+          {actionError ? <p className="mt-2 text-xs text-danger">{actionError}</p> : null}
         </ChartDisclosure>
       ) : (
         <div
@@ -175,7 +179,11 @@ export function MindStyleSection({ enabled, chartId }: { enabled: boolean; chart
                 className="inline-flex min-h-11 items-center rounded-full border border-growth/40 bg-canvas px-4 text-sm font-medium text-growth"
                 data-testid="mind-style-turn-on"
                 onClick={() => {
-                  void api.patchMindStyle("active").then(() => reload());
+                  setActionError(null);
+                  void api
+                    .patchMindStyle("active")
+                    .then(() => reload())
+                    .catch(() => setActionError(t("settings.saveFailed")));
                 }}
               >
                 {t("mindStyle.turnOn")}
@@ -196,13 +204,18 @@ export function MindStyleSection({ enabled, chartId }: { enabled: boolean; chart
                 className="min-h-11 text-sm text-fg-muted"
                 data-testid="mind-style-hide"
                 onClick={() => {
-                  void api.patchMindStyle("hidden").then(() => reload());
+                  setActionError(null);
+                  void api
+                    .patchMindStyle("hidden")
+                    .then(() => reload())
+                    .catch(() => setActionError(t("settings.saveFailed")));
                 }}
               >
                 {t("mindStyle.hide")}
               </button>
             ) : null}
           </div>
+          {actionError ? <p className="mt-2 text-xs text-danger">{actionError}</p> : null}
         </div>
       )}
 
@@ -359,6 +372,8 @@ function MindStyleSheet({
   const [leans, setLeans] = useState<Record<Axis, boolean>>({ ei: false, sn: false, tf: false, jp: false });
   const [unset, setUnset] = useState<Record<Axis, boolean>>({ ei: false, sn: false, tf: false, jp: false });
   const [saving, setSaving] = useState(false);
+  const [sheetError, setSheetError] = useState<string | null>(null);
+  const [cardsLocale, setCardsLocale] = useState<string | null>(null);
   const sourceRef = useRef<"self_entered" | "spectrum">(initial.source === "spectrum" ? "spectrum" : "self_entered");
 
   useEffect(() => {
@@ -371,9 +386,24 @@ function MindStyleSheet({
   }, [onClose]);
 
   useEffect(() => {
-    if (step !== "spectrum" || cards) return;
-    void api.getMindStyleSpectrum(locale).then(setCards);
-  }, [step, cards, locale]);
+    if (step !== "spectrum") return;
+    if (cards && cardsLocale === locale) return;
+    let cancel = false;
+    setSheetError(null);
+    void api
+      .getMindStyleSpectrum(locale)
+      .then((next) => {
+        if (cancel) return;
+        setCards(next);
+        setCardsLocale(locale);
+      })
+      .catch(() => {
+        if (!cancel) setSheetError(t("settings.saveFailed"));
+      });
+    return () => {
+      cancel = true;
+    };
+  }, [step, cards, cardsLocale, locale, t]);
 
   const preview = useMemo(() => lettersFromAxes(axes), [axes]);
   const canSave = axesComplete(axes);
@@ -381,6 +411,7 @@ function MindStyleSheet({
   const save = async () => {
     if (!canSave || saving) return;
     setSaving(true);
+    setSheetError(null);
     try {
       await api.putMindStyle({
         axes: { ei: axes.ei!, sn: axes.sn!, tf: axes.tf!, jp: axes.jp! },
@@ -388,6 +419,8 @@ function MindStyleSheet({
         spectrum: sourceRef.current === "spectrum" ? spectrum : undefined,
       });
       await onSaved();
+    } catch {
+      setSheetError(t("settings.saveFailed"));
     } finally {
       setSaving(false);
     }
@@ -418,10 +451,21 @@ function MindStyleSheet({
   };
 
   return (
-    <div className="fixed inset-0 z-50" data-testid="mind-style-sheet">
-      <button type="button" className="absolute inset-0 bg-fg/30" aria-label={t("mindStyle.close")} onClick={onClose} />
-      <div className="fixed inset-x-0 bottom-0 max-h-[90vh] overflow-y-auto rounded-t-[20px] border-t border-border bg-canvas px-5 pb-7 pt-2.5">
+    <div
+      className="fixed inset-0 z-50"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t("mindStyle.sheetTitle")}
+      data-testid="mind-style-sheet"
+    >
+      <button type="button" className="absolute inset-0 bg-black/50" aria-label={t("mindStyle.close")} onClick={onClose} />
+      <div className="fixed inset-x-0 bottom-0 max-h-[90vh] overflow-y-auto rounded-t-[20px] border-t border-border bg-canvas px-5 pb-[max(1.75rem,env(safe-area-inset-bottom))] pt-2.5">
         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-border" />
+        {sheetError ? (
+          <p className="mb-3 rounded-lg border border-danger/40 bg-elevated px-3 py-2 text-xs text-danger" role="alert">
+            {sheetError}
+          </p>
+        ) : null}
         {step === "choice" ? (
           <div data-testid="mind-style-choice">
             <p className="text-xs font-semibold uppercase tracking-wide text-fg-secondary">{t("mindStyle.sheetEyebrow")}</p>

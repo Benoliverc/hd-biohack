@@ -188,23 +188,27 @@ export function protocolStackRows(args: {
 }): HomeStackRow[] {
   const daily = (args.protocol?.daily_plan as Record<string, unknown>) || null;
   if (!daily) return [];
-  const rows: HomeStackRow[] = [];
+  const rows: Array<HomeStackRow & { altLabels: string[] }> = [];
   for (const slot of ["morning", "midday", "evening"] as const) {
     const row = ((daily[slot] as PlanItem[]) || [])[0];
     if (!row) continue;
-    const routine = localizeProtocolText(
-      args.locale,
-      String(row.item || "")
-        .replace(/\s*\(consider adding\)\s*$/i, "")
-        .trim(),
-    );
+    const bare = String(row.item || "")
+      .replace(/\s*\(consider adding\)\s*$/i, "")
+      .trim();
+    const routine = localizeProtocolText(args.locale, bare);
     if (!routine) continue;
     const slotLabel = args.slotLabel(slot);
+    const enSlot = slot === "morning" ? "Morning" : slot === "midday" ? "Midday" : "Evening";
+    const nlSlot = slot === "morning" ? "Ochtend" : slot === "midday" ? "Middag" : "Avond";
     rows.push({
       id: slot,
       slotLabel,
       routine,
       done: false,
+      altLabels: [
+        `${enSlot}: ${localizeProtocolText("en", bare)}`,
+        `${nlSlot}: ${localizeProtocolText("nl", bare)}`,
+      ],
     });
   }
   const doneMap = doneMapForProtocolRows(
@@ -212,9 +216,15 @@ export function protocolStackRows(args: {
     rows.map((row) => ({
       id: row.id,
       label: `${row.slotLabel}: ${row.routine}`,
+      altLabels: row.altLabels,
     })),
   );
-  return rows.map((row) => ({ ...row, done: Boolean(doneMap[row.id]) }));
+  return rows.map((row) => ({
+    id: row.id,
+    slotLabel: row.slotLabel,
+    routine: row.routine,
+    done: Boolean(doneMap[row.id]),
+  }));
 }
 
 export function joinSlotNames(names: string[], locale: string): string {
