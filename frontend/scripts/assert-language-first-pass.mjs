@@ -105,17 +105,22 @@ assert.equal(en["login.emailPlaceholder"], "you@example.com");
 assert.ok(!("home.outcome.soul.b2" in en), "duplicate home.outcome.soul.b2 key is removed");
 
 // --- leftover inventory is translated, except email placeholder + feature-name keys ---
+const REMOVED_BETA_KEYS = ["login.betaNote", "login.betaCreateHint", "beta.chromeNote"];
+for (const loc of locales) {
+  for (const key of REMOVED_BETA_KEYS) {
+    assert.ok(!(key in catalogs[loc]), `${loc} drops removed ${key}`);
+  }
+}
+
 const INVENTORY = [
   "settings.timezoneHelp",
   "settings.deviceTimezone",
   "login.emailPlaceholder",
   "login.alreadyHaveAccount",
-  "login.betaCreateHint",
   "reset.title",
   "reset.hint",
   "reset.submit",
   "reset.expired",
-  "beta.chromeNote",
   "home.title.hasChart",
   "home.blurb.pro",
   "home.blurb.free",

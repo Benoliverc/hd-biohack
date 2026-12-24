@@ -157,18 +157,14 @@ assert.ok(
   "How to read sits in the account row above the tab nav",
 );
 
-// --- Display name and beta strip inks left alone ---
+// --- Display name ink left alone; beta strip removed ---
 assert.ok(
   headerFn.includes('hidden max-w-[7rem] truncate text-fg-secondary sm:inline'),
   "display name ink is unchanged",
 );
-assert.ok(
-  headerFn.includes(
-    'app-header-pad-x border-t border-border/60 bg-growth-soft/40 py-1.5 text-center type-caption text-fg-secondary',
-  ),
-  "beta strip ink is unchanged and max()s horizontal safe-area insets",
-);
-assert.ok(headerFn.includes('data-testid="beta-chrome-note"'), "beta strip test id remains");
+assert.ok(!headerFn.includes('data-testid="beta-chrome-note"'), "beta strip test id is removed");
+assert.ok(!headerFn.includes("showBetaChrome"), "showBetaChrome is removed");
+assert.ok(!headerFn.includes("beta.chromeNote"), "beta.chromeNote is removed");
 
 // --- Pro badge: surface/ink, not type size; Free badge left alone ---
 const badge = blockAfter(headerFn, 'data-testid="tier-badge"');

@@ -97,7 +97,6 @@ const renderedKeys = [
   "login.missingCreds",
   "login.missingCreateFields",
   "login.missingForgotEmail",
-  "login.betaNote",
   "login.intro",
   "login.pillar.chart.body",
   "login.pillar.protocols.body",
@@ -130,7 +129,6 @@ const lockedEn = {
   "login.missingCreds": "Enter an email and password.",
   "login.missingCreateFields": "Enter an email and a password of at least 8 characters.",
   "login.missingForgotEmail": "Enter the email on your account.",
-  "login.betaNote": "Baseline is in beta.",
   "login.intro":
     "Calculate your chart, see what the sky is doing today, and get grounded protocols. No mysticism, just next steps.",
   "login.pillar.chart.body":
@@ -190,10 +188,6 @@ const lockedEsPillars = [
 for (const line of lockedEsPillars) {
   assert.ok(loginLocale.includes(line), `login Español pillar copy missing: ${line}`);
 }
-assert.ok(
-  !valueFor(en, "login.betaNote").includes("People"),
-  "beta note has no People clause",
-);
 
 const translateKeys = Object.keys(lockedEn);
 for (const { id, src } of locales) {
@@ -207,12 +201,6 @@ for (const { id, src } of locales) {
   }
 }
 
-for (const { id, src } of locales) {
-  const note = valueFor(src, "login.betaNote");
-  assert.ok(!note.includes("Soul"), `${id} login.betaNote must drop the temporary-access clause`);
-  assert.ok(!note.includes("Protocols"), `${id} login.betaNote must drop the temporary-access clause`);
-}
-
 // em dash stays out of the locked login pillar bodies
 assert.ok(valueFor(en, "login.intro").includes(". No mysticism"), "intro uses a sentence break");
 assert.ok(!valueFor(en, "login.intro").includes("\u2014") && !valueFor(en, "login.intro").includes("\u2013"), "intro has no em dash or en dash");
@@ -220,14 +208,6 @@ assert.ok(valueFor(en, "login.pillar.chart.body").includes("from Type and Strate
 for (const key of ["login.pillar.chart.body", "login.pillar.today.body", "login.pillar.protocols.body", "login.pillar.soul.body"]) {
   assert.ok(!valueFor(en, key).includes("\u2014") && !valueFor(en, key).includes("\u2013"), `${key} has no em dash or en dash`);
 }
-assert.ok(
-  !valueFor(en, "login.betaNote").includes("\u2014"),
-  "short beta note has no em dash / temporary-access clause",
-);
-assert.ok(
-  !/temporary full access|Protocols and Soul/i.test(valueFor(en, "login.betaNote")),
-  "short beta note drops the temporary-full-access clause",
-);
 
 // --- Missing-fields vs generic auth ---
 const onCreateStart = page.indexOf("async function onCreate");
@@ -250,7 +230,7 @@ assert.ok(
 );
 
 const onForgotStart = page.indexOf("async function onForgot");
-const onForgot = page.slice(onForgotStart, page.indexOf("const betaNote"));
+const onForgot = page.slice(onForgotStart, page.indexOf("const supportLine"));
 assert.ok(
   /if \(!em\) \{\s*setError\(t\("login\.missingForgotEmail"\)\)/.test(onForgot),
   "onForgot uses missing-fields for an empty email",
@@ -277,36 +257,34 @@ assert.equal(
 );
 
 // --- 3. Quieter card chrome ---
-assert.doesNotMatch(page, /t\("login\.betaCreateHint"\)/);
+assert.doesNotMatch(page, /betaNote/);
+assert.doesNotMatch(page, /login-beta-note/);
+assert.doesNotMatch(page, /login\.betaNote/);
+assert.doesNotMatch(page, /login\.betaCreateHint/);
 assert.doesNotMatch(page, /t\("login\.alreadyHaveAccount"\)/);
 assert.doesNotMatch(page, /create-switch-signin/);
 
 const signinStart = page.indexOf('{mode === "signin" &&');
 const signinBlock = page.slice(signinStart, page.indexOf('{mode === "create" &&'));
 assert.doesNotMatch(signinBlock, /<h2/);
-assert.match(signinBlock, /\{betaNote\}/);
-assert.equal((signinBlock.match(/\{betaNote\}/g) || []).length, 1, "beta note once on Sign in");
 
 const createStart = page.indexOf('{mode === "create" &&');
 const createBlock = page.slice(createStart, page.indexOf('{mode === "forgot" &&'));
 assert.doesNotMatch(createBlock, /<h2/);
-assert.match(createBlock, /\{betaNote\}/);
-assert.equal((createBlock.match(/\{betaNote\}/g) || []).length, 1, "beta note once on Create");
 
 const forgotStart = page.indexOf('{mode === "forgot" &&');
 const forgotBlock = page.slice(forgotStart, page.indexOf("function AuthError"));
 assert.match(forgotBlock, /<h2[^>]*>\{t\("login\.forgotPassword"\)\}<\/h2>/);
 assert.match(forgotBlock, /t\("login\.backToSignIn"\)/);
-assert.doesNotMatch(forgotBlock, /\{betaNote\}/);
 
 assert.match(page, /data-testid="login-tab-signin"/);
 assert.match(page, /data-testid="login-tab-create"/);
-assert.match(page, /data-testid="login-beta-note"/);
-assert.match(page, /t\("login\.betaNote"\)/);
 
-// unused keys may remain in catalogs
+// beta keys removed from all catalogs; other unused keys may remain
 for (const { id, src } of locales) {
-  assert.ok(valueFor(src, "login.betaCreateHint"), `${id} may keep unused login.betaCreateHint`);
+  assert.equal(valueFor(src, "login.betaNote"), null, `${id} must remove login.betaNote`);
+  assert.equal(valueFor(src, "login.betaCreateHint"), null, `${id} must remove login.betaCreateHint`);
+  assert.equal(valueFor(src, "beta.chromeNote"), null, `${id} must remove beta.chromeNote`);
   assert.ok(valueFor(src, "login.alreadyHaveAccount"), `${id} may keep unused login.alreadyHaveAccount`);
   assert.ok(valueFor(src, "login.hint"), `${id} may keep unused login.hint`);
 }

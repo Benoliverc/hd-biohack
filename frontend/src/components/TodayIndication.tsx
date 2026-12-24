@@ -82,7 +82,7 @@ type Props = {
   natalStrategy?: string | null;
   /** True when the loaded You natal was saved with an unknown birth time. */
   timeUnknown?: boolean;
-  /** Protocols unlocked (Pro or beta full access). Omit the stack handoff when locked. */
+  /** Protocols unlocked (Pro access). Omit the stack handoff when locked. */
   protocolsUnlocked?: boolean;
   /** GET /inventory status, unknown while the first fetch is in flight. */
   inventoryStatus?: "unknown" | "ready" | "error";
