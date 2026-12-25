@@ -62,8 +62,22 @@ export default function SoulHeroCard({
             alt=""
             width={610}
             height={94}
-            className="soul-hero-art-img"
+            className={
+              closed.darkArtworkSrc
+                ? "soul-hero-art-img soul-hero-art-img-light"
+                : "soul-hero-art-img"
+            }
           />
+          {closed.darkArtworkSrc ? (
+            <Image
+              src={closed.darkArtworkSrc}
+              alt=""
+              width={610}
+              height={94}
+              className="soul-hero-art-img soul-hero-art-img-dark"
+              unoptimized
+            />
+          ) : null}
         </div>
       ) : null}
 

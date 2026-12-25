@@ -655,11 +655,25 @@ html.dark .soul-pair-mark-between,
   height: auto;
 }
 
+.soul-hero-art img.soul-hero-art-img-dark {
+  display: none;
+}
+
 html.dark .soul-hero-art,
 .dark .soul-hero-art {
   border-color: #b7b1a4;
   background: #2a2f2b;
   box-shadow: inset 0 0 0 1px rgba(232, 228, 218, 0.16);
+}
+
+html.dark .soul-hero-art img.soul-hero-art-img-light,
+.dark .soul-hero-art img.soul-hero-art-img-light {
+  display: none;
+}
+
+html.dark .soul-hero-art img.soul-hero-art-img-dark,
+.dark .soul-hero-art img.soul-hero-art-img-dark {
+  display: block;
 }
 
 .soul-hero-title {

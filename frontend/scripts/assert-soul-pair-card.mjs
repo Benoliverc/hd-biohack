@@ -13,6 +13,7 @@ import {
   composeSoulWhySections,
   soulPairDisplayName,
   soulSignatureArtworkSrc,
+  soulSignatureDarkArtworkSrc,
 } from "../src/lib/soulPairCardCopy.ts";
 import { partnerFirstNameFromLabel } from "../src/lib/soulPairNames.ts";
 import { enSoulBadgeCopy } from "../src/lib/i18n/soulReadings/enBadgeDescriptions.ts";
@@ -70,6 +71,8 @@ assert.doesNotMatch(card, /SoulPairMark/);
 assert.doesNotMatch(card, /soul-hero-quote/);
 assert.doesNotMatch(card, /soul-pair-mark/);
 assert.match(card, /soul-hero-art/);
+assert.match(card, /soul-hero-art-img-dark/);
+assert.match(card, /darkArtworkSrc/);
 assert.match(card, /soul.chrome.betweenYou/);
 assert.match(card, /soul.chrome.auraSignature/);
 assert.match(card, /min-h|soul-hero-why-summary/);
@@ -79,6 +82,8 @@ assert.match(css, /min-height:\s*48px/);
 assert.match(css, /width:\s*100%/);
 assert.match(css, /#5e645c/);
 assert.match(css, /html\.dark \.soul-hero-art/);
+assert.match(css, /soul-hero-art-img-dark/);
+assert.match(css, /soul-hero-art-img-light/);
 assert.match(css, /#b7b1a4/);
 assert.doesNotMatch(card, /8 defined, 1 open/);
 assert.doesNotMatch(css, /dot meter|center-bar|soul-hero-dots/);
@@ -92,8 +97,11 @@ const signatures = [
 ];
 for (const id of signatures) {
   const file = resolve(root, `public/soul/signatures/${id}.webp`);
+  const darkFile = resolve(root, `public/soul/signatures/${id}_dark.webp`);
   assert.ok(existsSync(file), `artwork exists for ${id}`);
+  assert.ok(existsSync(darkFile), `dark artwork exists for ${id}`);
   assert.equal(soulSignatureArtworkSrc(id), `/soul/signatures/${id}.webp`);
+  assert.equal(soulSignatureDarkArtworkSrc(id), `/soul/signatures/${id}_dark.webp`);
 }
 
 assert.equal(translate("en", "soul.sig.integrated_flow.title"), "Together, you link up and feel switched on");
@@ -232,6 +240,7 @@ const unknown = composeSoulClosedCard({
 });
 assert.equal(unknown.heading, "Backend label");
 assert.equal(unknown.artworkSrc, null);
+assert.equal(unknown.darkArtworkSrc, null);
 const unknownWhy = composeSoulWhySections({
   locale: "en",
   signatureId: "not_a_real_signature",
