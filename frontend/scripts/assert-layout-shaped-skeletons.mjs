@@ -214,14 +214,15 @@ assert.doesNotMatch(
 // Settings polish & Appearance re-pins en/nl for Appearance/error copy and layout.tsx for ThemeProvider + theme boot script.
 // Sky deep dive bridge ends re-pins en/nl for the two tiles and joins line.
 // Mind style re-pins en/nl for the Chart row, sheet, and Settings copy.
-// Beta removal re-pins en/nl and login/page.tsx (from abd0d67 + beta key cleanup). ---
+// Beta removal re-pins en/nl and login/page.tsx (from abd0d67 + beta key cleanup).
+// Compact top bar v2 re-pins biohack/page.tsx. ---
 const FROZEN = {
   "src/lib/i18n/messages/en.ts": "dddcd2b125c66486b8bc1b2812391d401c399ee0cf023530cb20d73ba6ea1916",
   "src/lib/i18n/messages/nl.ts": "aacb275921d6980a848449332463bf79cbfdaced045cb4cc4594993a51dd1180",
   "src/lib/i18n/messages/todaySoul.en.ts": "b2c27bc97a1762f595b9fbb48fce43864f90212a35fece88a048bcd90b790544",
   "src/lib/i18n/messages/todaySoul.nl.ts": "172fac490356de63041fb25d371ae44f99508f3a7625ae4af271e08633283249",
   "src/app/page.tsx": "0c7a55d673a1d960b8c8064c7731b0ab4cf2d27108b0b7c1fe40ce048bb52d4f",
-  "src/app/biohack/page.tsx": "0eeb3d5a84f5408dfefa74178234ff9ee468c0a114d74f51887c9f893b1d2ba9",
+  "src/app/biohack/page.tsx": "a2a2a7daa23e09fa822df53f41ccd8d7bf28a08c702246b0c2504fdb07c131bb",
   "src/app/globals.css": "dc5144154859857e5d39d3e704a61d92e0227eabc4085f33f504a8acf2ba0230",
   "src/app/login/page.tsx": "7dc24722620f76d10f8c00f6e14fb2c3a1505d91efa4291de265a6ddb674417d",
   "src/app/layout.tsx": "1c8b71e1d58e4f5bb641b0573c00b39e4f4392119b203959c69db63e0e8b1e56",

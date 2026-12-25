@@ -77,12 +77,19 @@ export function TodaySkeleton({ label }: { label?: string }) {
   );
 }
 
-/** Protocols page. Outer spacing matches `app/biohack/page.tsx` (`space-y-5`). */
+/** Protocols page. Outer spacing matches `app/biohack/page.tsx` compact top bar. */
 export function ProtocolsSkeleton({ label }: { label?: string }) {
   const text = useSkeletonLabel(label, "auth.loading");
   return (
-    <SkeletonStatus testId="skeleton-protocols" label={text} className="space-y-5">
-      <SkeletonBlock className="h-7 w-36 rounded-lg" />
+    <SkeletonStatus
+      testId="skeleton-protocols"
+      label={text}
+      className="-mt-5 space-y-2 sm:-mt-3 sm:space-y-2.5"
+    >
+      <div className="flex items-center justify-between gap-3">
+        <SkeletonBlock className="h-6 w-14 rounded-full" />
+        <SkeletonBlock className="h-4 w-28 rounded" />
+      </div>
       <div className="space-y-3">
         <SkeletonBlock className="h-16 rounded-2xl" />
         <SkeletonBlock className="h-40 rounded-2xl" />
@@ -96,15 +103,13 @@ export function ProtocolsSkeleton({ label }: { label?: string }) {
 export function ChartSkeleton({ label }: { label?: string }) {
   const text = useSkeletonLabel(label, "chart.people.loadingSavedChart");
   return (
-    <SkeletonStatus testId="skeleton-chart" label={text} className="space-y-6">
-      <div>
-        <SkeletonBlock className="h-7 w-28 rounded-lg" />
-        <SkeletonBlock className="mt-1 h-4 w-64 max-w-full rounded" />
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <SkeletonBlock className="h-10 w-28 rounded-full" />
-        <SkeletonBlock className="h-10 w-28 rounded-full" />
-      </div>
+    <SkeletonStatus
+      testId="skeleton-chart"
+      label={text}
+      className="-mt-5 space-y-2 sm:-mt-3 sm:space-y-2.5"
+    >
+      <SkeletonBlock className="h-11 w-full rounded-xl" />
+      <SkeletonBlock className="h-12 w-full rounded-xl" />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,640px)_minmax(0,1fr)]">
         <SkeletonBlock className="aspect-[3/4] w-full max-w-[640px] rounded-2xl" />
         <div className="space-y-4">

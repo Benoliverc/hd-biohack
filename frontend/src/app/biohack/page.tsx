@@ -1484,7 +1484,7 @@ export default function BiohackPage() {
   );
 
   return (
-    <div className="space-y-5">
+    <div className="-mt-5 space-y-2 sm:-mt-3 sm:space-y-2.5">
       <ProtocolsHeader
         youChart={youChart}
         resolvingYou={resolvingYou}
@@ -1514,42 +1514,43 @@ function ProtocolsHeader({
 }) {
   const { t } = useI18n();
   return (
-    <header className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
-      <div>
-        <h1 className="type-title text-fg">{t("page.protocols.h1")}</h1>
-        {asOfLabel && <p className="mt-1 type-caption text-fg-secondary">{asOfLabel}</p>}
-        <p className="mt-1 type-meta">{t("page.protocols.subtitle")}</p>
-      </div>
-      <div className="flex flex-col items-start gap-1.5 sm:items-end">
-        {resolvingYou ? (
-          <div
-            className="inline-flex h-10 min-w-[10rem] animate-pulse items-center rounded-full border border-border bg-sunken px-3"
-            aria-hidden
-          />
-        ) : youChart ? (
-          <>
+    <header data-testid="protocols-compact-bar">
+      <h1 className="sr-only">{t("page.protocols.h1")}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <div className="flex min-w-0 items-center gap-2">
+          {resolvingYou ? (
+            <div
+              className="inline-flex h-6 w-20 animate-pulse items-center rounded-full border border-border bg-sunken"
+              aria-hidden
+            />
+          ) : youChart ? (
             <span
-              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-elevated px-3 py-1 text-xs font-medium text-fg"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-elevated px-2.5 py-0.5 text-xs font-medium text-fg"
               title={t("page.protocols.alwaysUsesChart")}
               data-testid="protocols-you-chip"
             >
               {youChipLabel(youChart, t("chart.people.youLabel"))}
             </span>
-          </>
-        ) : (
-          <div
-            className="inline-flex min-h-10 items-center gap-2 rounded-full border border-border bg-elevated px-3 py-1.5 text-sm text-fg-muted shadow-soft"
-            data-testid="protocols-you-empty"
-          >
-            <span>{t("page.protocols.noYouChart")}</span>
-            <Link href="/profile" className="font-medium text-growth underline-offset-2 hover:underline">
-              {t("page.protocols.saveOnChart")}
-            </Link>
-          </div>
-        )}
+          ) : (
+            <div
+              className="inline-flex min-h-9 items-center gap-2 rounded-full border border-border bg-elevated px-3 py-1 text-xs text-fg-secondary shadow-soft"
+              data-testid="protocols-you-empty"
+            >
+              <span>{t("page.protocols.noYouChart")}</span>
+              <Link href="/profile" className="font-medium text-growth underline-offset-2 hover:underline">
+                {t("page.protocols.saveOnChart")}
+              </Link>
+            </div>
+          )}
+        </div>
+        {asOfLabel ? (
+          <p className="type-caption text-fg-secondary" data-testid="protocols-resets-in">
+            {asOfLabel}
+          </p>
+        ) : null}
       </div>
       {!biohackingUnlocked && (
-        <p className="w-full text-xs text-fg-muted sm:order-last">
+        <p className="mt-1.5 text-xs text-fg-secondary">
           {t("page.protocols.proUnlocks")}
         </p>
       )}
