@@ -169,7 +169,7 @@ assert.doesNotMatch(
 );
 
 // --- 4. Soul details use the shared pattern ---
-const soul = read("src/app/soul/page.tsx");
+const soul = `${read("src/app/soul/page.tsx")}\n${read("src/components/soul/SoulHeroCard.tsx")}`;
 const detailTags = soul.match(/<details\b[^>]*>/g) || [];
 assert.ok(detailTags.length > 0, "check 4: soul has details");
 for (const tag of detailTags) {

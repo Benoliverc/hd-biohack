@@ -16,7 +16,6 @@ import { resolveSoulChannelNickname, useSoulCopy } from "@/lib/soulCopy";
 import { useApp } from "@/lib/store";
 import { readSessionToken } from "@/lib/session";
 import { displayCenter } from "@/lib/hdCore";
-import { enSoulBadgeDescription } from "@/lib/i18n/soulReadings/enBadgeDescriptions";
 import { bothOpenDefinedTogether, soulCenterCounts } from "@/lib/soulCenterCounts";
 import { useTogetherCountText } from "@/components/soul/TogetherCountLine";
 import { ChevronDown } from "lucide-react";
@@ -26,8 +25,6 @@ import { SoulSkeleton } from "@/components/PageSkeleton";
 import PartnerOverviewCard from "@/components/soul/PartnerOverviewCard";
 import PartnerNuanceBlock from "@/components/soul/PartnerNuanceBlock";
 import SoulChapterCard from "@/components/soul/SoulChapterCard";
-import { partnerSignatureForId } from "@/components/soul/partnerSignatureCopy";
-import { friendSignatureForId } from "@/components/soul/friendSignatureCopy";
 import {
   pickSoulOpenPerson,
   readSoulLastPersonId,
@@ -35,7 +32,7 @@ import {
 } from "@/lib/soulLastSelected";
 import { partnerFirstNameFromLabel } from "@/lib/soulPairNames";
 import SoulPairCard from "@/components/soul/SoulPairCard";
-import SoulPairMark from "@/components/soul/SoulPairMark";
+import SoulHeroCard from "@/components/soul/SoulHeroCard";
 
 /** Default playbook context (tabs removed, single Playbook view). */
 const PLAYBOOK_CONTEXT: SoulContext = "life";
@@ -713,187 +710,14 @@ function SoulUnlockedContent() {
                 </div>
               ) : null}
 
-              {(() => {
-                const isPartner = result.friend?.role === "partner";
-                const partnerCopy = isPartner
-                  ? partnerSignatureForId(result.signature?.id, t)
-                  : null;
-                const friendCopy = !isPartner
-                  ? friendSignatureForId(result.signature?.id, t)
-                  : null;
-                const secondaryPartner = isPartner
-                  ? partnerSignatureForId(result.secondary_signature?.id, t)
-                  : null;
-                const secondaryFriend = !isPartner
-                  ? friendSignatureForId(result.secondary_signature?.id, t)
-                  : null;
-                return (
-              <div
-                id="soul-hero"
-                className="rounded-2xl border border-border bg-elevated p-5"
-                data-testid="soul-hero"
-              >
-                {partnerCopy ? (
-                  <>
-                    <div className="soul-hero-kicker">
-                      <SoulPairMark isPartner usLabel={t("soul.pair.us")} />
-                      <p className="type-caption uppercase tracking-wide text-fg-secondary">
-                        {t("soul.chrome.betweenYou")}
-                      </p>
-                    </div>
-                    <div className="mt-3.5 flex flex-wrap items-center gap-2">
-                      <h2
-                        className="soul-hero-title display-serif"
-                        data-testid="soul-signature"
-                      >
-                        {partnerCopy.title}
-                      </h2>
-                      {(result.signature.tier === "highest" ||
-                        result.signature.id === "magnetic_alchemy") && (
-                        <span
-                          data-testid="soul-signature-tier"
-                          className="type-chip rounded-full border border-energy/35 bg-energy/5 px-2.5 py-0.5 uppercase tracking-wide text-energy-ink"
-                        >
-                          {partnerCopy.chip || t("soul.sig.magnetic_alchemy.chip")}
-                        </span>
-                      )}
-                    </div>
-                    <blockquote
-                      className="soul-hero-quote"
-                      data-testid="soul-partner-signature-hook"
-                    >
-                      <p>{partnerCopy.hook}</p>
-                    </blockquote>
-                    <p className="mt-3.5 max-w-2xl type-body text-fg-secondary">
-                      {partnerCopy.body}
-                    </p>
-                    <details className="disclosure group soul-hero-why">
-                      <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-2 type-caption font-semibold text-fg-secondary outline-none marker:content-none focus-visible:ring-2 focus-visible:ring-focus [&::-webkit-details-marker]:hidden">
-                        <span aria-hidden data-disclosure-chevron className="inline-block text-fg-muted">▸</span>
-                        <span>{t("soul.chrome.whyItFeels")}</span>
-                      </summary>
-                      <p className="mt-2 text-xs text-fg-secondary">{partnerCopy.why}</p>
-                    </details>
-                  </>
-                ) : friendCopy ? (
-                  <>
-                    <div className="soul-hero-kicker">
-                      <SoulPairMark isPartner={false} usLabel={t("soul.pair.us")} />
-                      <p className="type-caption uppercase tracking-wide text-fg-secondary">{t("soul.chrome.auraSignature")}</p>
-                    </div>
-                    <div className="mt-3.5 flex flex-wrap items-center gap-2">
-                      <h2
-                        className="soul-hero-title display-serif"
-                        data-testid="soul-signature"
-                      >
-                        {friendCopy.title}
-                      </h2>
-                      {(result.signature.tier === "highest" ||
-                        result.signature.id === "magnetic_alchemy") && (
-                        <span
-                          data-testid="soul-signature-tier"
-                          className="type-chip rounded-full border border-growth/50 bg-growth/20 px-2.5 py-0.5 uppercase tracking-wide text-growth"
-                        >
-                          {friendCopy.chip || t("soul.sig.magnetic_alchemy.chip")}
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-2 max-w-2xl type-body text-fg-secondary">
-                      {friendCopy.body}
-                    </p>
-                    <details className="disclosure group mt-3 rounded-xl border border-border bg-sunken/40 px-3 py-2">
-                      <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-2 type-caption font-semibold text-fg-secondary outline-none marker:content-none focus-visible:ring-2 focus-visible:ring-focus [&::-webkit-details-marker]:hidden">
-                        <span aria-hidden data-disclosure-chevron className="inline-block text-fg-muted">▸</span>
-                        <span>{t("soul.chrome.whyItFeels")}</span>
-                      </summary>
-                      <p className="mt-2 text-xs text-fg-secondary">{friendCopy.why}</p>
-                    </details>
-                  </>
-                ) : (
-                  <>
-                    <div className="soul-hero-kicker">
-                      <SoulPairMark isPartner={isPartner} usLabel={t("soul.pair.us")} />
-                      <p className="type-caption uppercase tracking-wide text-fg-secondary">{t("soul.chrome.auraSignature")}</p>
-                    </div>
-                    <div className="mt-3.5 flex flex-wrap items-center gap-2">
-                      <h2
-                        className="soul-hero-title display-serif"
-                        data-testid="soul-signature"
-                      >
-                        {result.signature.label}
-                      </h2>
-                    </div>
-                    <p className="mt-2 max-w-2xl type-body text-fg-secondary">
-                      {result.signature.subtext}
-                    </p>
-                  </>
-                )}
-                {result.secondary_signature && (
-                  <div
-                    className="mt-3 rounded-xl border border-border bg-sunken/60 px-3 py-2"
-                    data-testid="soul-secondary-signature"
-                  >
-                    <p className="text-xs font-medium text-fg-secondary">
-                      {t("soul.chrome.also")}{" "}
-                      {secondaryPartner?.title ||
-                        secondaryFriend?.title ||
-                        result.secondary_signature.label}
-                    </p>
-                    {secondaryPartner ? (
-                      <p className="mt-1 type-caption text-fg-secondary">
-                        {secondaryPartner.hook}
-                      </p>
-                    ) : secondaryFriend ? (
-                      <p className="mt-1 type-caption text-fg-secondary">
-                        {secondaryFriend.body}
-                      </p>
-                    ) : result.secondary_signature.subtext ? (
-                      <p className="mt-1 type-caption text-fg-secondary">
-                        {result.secondary_signature.subtext.includes(". ")
-                          ? `${result.secondary_signature.subtext.split(". ")[0]}.`
-                          : result.secondary_signature.subtext}
-                      </p>
-                    ) : null}
-                  </div>
-                )}
-                {result.badges.length > 0 && (
-                  <ul
-                    className="mt-4 space-y-3"
-                    data-testid="soul-badges"
-                  >
-                    {result.badges.map((b) => {
-                      const descriptionFallback = enSoulBadgeDescription(b.id) ?? b.description;
-                      return (
-                        <li
-                          key={b.id}
-                          data-testid={`soul-badge-${b.id}`}
-                          className="rounded-xl border border-growth/30 bg-growth/5 px-3 py-2.5"
-                        >
-                          <p className="text-xs font-semibold text-growth">{sc(b.label_part, b.label)}</p>
-                          {descriptionFallback ? (
-                            <p className="mt-1 type-body text-fg-secondary max-w-prose">{sc(b.description_part, descriptionFallback)}</p>
-                          ) : null}
-                          {b.detail ? (
-                            <p className="mt-1 type-caption text-fg-secondary">{sc(b.detail_part, b.detail)}</p>
-                          ) : null}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-                <p
-                  className={
-                    partnerCopy
-                      ? "soul-hero-disclaimer type-caption text-fg-secondary"
-                      : "mt-4 type-caption text-fg-secondary"
-                  }
-                  data-testid="soul-disclaimer"
-                >
-                  {sc(result.disclaimer_part, result.disclaimer)}
-                </p>
+              <div id="soul-hero">
+                <SoulHeroCard
+                  result={result}
+                  isPartner={result.friend?.role === "partner"}
+                  friendLabel={selectedFriend?.label}
+                  disclaimer={sc(result.disclaimer_part, result.disclaimer)}
+                />
               </div>
-                );
-              })()}
 
               {result.friend?.role === "partner" ? (
                 <p

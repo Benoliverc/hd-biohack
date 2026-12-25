@@ -269,26 +269,25 @@ assert.match(nl["soul.partner.definedTogether.body"], /\bcharts\b/);
 assert.match(nl["soul.partner.togetherCount.splitOneEmOneOpen"], /\bcenters\b/);
 
 const EN_8_1 =
-  'When you are together, eight of nine centers are defined in the pair: a nearly full circuit, with one center still open as the pressure-release valve. A center can be open in both of your own charts and still define when you meet. Classic HD composite lore frames 8-1 as "have some fun": high capability with a reminder not to take the bond as total identity. Honor the center that stays open; over-defining the last gap invites exhaustion.';
+  "When you are together, eight of the nine centers are defined in the pair, so only one stays open. A center can be open in each of your own charts and still become defined when you meet. That one open center is where pressure can release, so do not treat the bond as your whole identity. This is the one place to plan rest: keep some time apart, so that open space stays open.";
 const EN_9_0 =
-  'When you are together, all nine centers are defined in the pair: maximum circuitry and conditioning density. A center that stays open in both of your own charts can still define when you meet. Powerful for building and immersion; easy to lose solo aura hygiene. Schedule deliberate separation so the full circuit does not become the only way either of you feels "online."';
+  "When you are together, all nine centers are defined in the pair. A center that stays open in both of your own charts can still define when you meet. Do not treat the bond as your whole identity. This is the one place to plan rest: keep some time apart, so each of you still has a solo rhythm.";
 const NL_8_1 =
-  "Wanneer jullie samen zijn, zijn acht van de negen centers in het paar gedefinieerd: een bijna vol circuit, met één center dat open blijft als drukventiel. Een center kan in jullie eigen charts voor allebei open zijn en toch definiëren wanneer jullie elkaar ontmoeten. Klassieke HD-composite-lore noemt 8-1 “heb een beetje pret”: hoog vermogen met de herinnering het paar niet als totale identiteit te nemen. Eer het center dat open blijft; het laatste gat over-definiëren nodigt uitputting uit.";
+  "Als jullie samen zijn, zijn acht van de negen centers in het paar gedefinieerd, dus blijft er maar één open. Een center kan in jullie eigen charts open zijn en toch definiëren wanneer jullie elkaar ontmoeten. Dat ene open center is waar druk kan wegvloeien, dus behandel de band niet als je hele identiteit. Dit is de plek om rust te plannen: houd wat tijd apart, zodat die open ruimte open blijft.";
 const NL_9_0 =
-  "Wanneer jullie samen zijn, zijn alle negen centers in het paar gedefinieerd: maximale circuitry en conditioneringsdichtheid. Een center dat in jullie eigen charts voor allebei open blijft, kan toch definiëren wanneer jullie elkaar ontmoeten. Krachtig om te bouwen en in onder te gaan; makkelijk om solo aura-hygiëne te verliezen. Plan bewuste scheiding in, zodat het volle circuit niet de enige manier wordt waarop ieder van jullie zich “online” voelt.";
+  "Als jullie samen zijn, zijn alle negen centers in het paar gedefinieerd. Een center dat in jullie eigen charts voor allebei open blijft, kan toch definiëren wanneer jullie elkaar ontmoeten. Behandel de band niet als je hele identiteit. Dit is de plek om rust te plannen: houd wat tijd apart, zodat ieder nog een eigen ritme heeft.";
 
 assert.equal(enSoulBadgeDescription("composite_8_1"), EN_8_1);
 assert.equal(enSoulBadgeDescription("composite_9_0"), EN_9_0);
-assert.equal(enSoulBadgeDescription("mirror_gates"), undefined);
+assert.ok(enSoulBadgeDescription("mirror_gates"));
 assert.ok(nlSoul.includes(NL_8_1));
 assert.ok(nlSoul.includes(NL_9_0));
-assert.ok(nlSoul.includes('"soul.read.badge.composite_8_1.detail": "8 gedefinieerd / 1 open"'));
-assert.ok(nlSoul.includes('"soul.read.badge.composite_9_0.detail": "9 gedefinieerd / 0 open"'));
-assert.ok(nlSoul.includes("Samen bijna volledig aan: laat één ruimte (8-1)"));
-assert.ok(nlSoul.includes("Samen volledig aan: plan tijd uit elkaar (9-0)"));
-assert.match(page, /enSoulBadgeDescription\(b\.id\)/);
-assert.match(page, /sc\(b\.label_part, b\.label\)/);
-assert.match(page, /sc\(b\.detail_part, b\.detail\)/);
+assert.ok(nlSoul.includes('"soul.read.badge.composite_8_1.detail": "8 gedefinieerd, 1 open"'));
+assert.ok(nlSoul.includes('"soul.read.badge.composite_9_0.detail": "9 gedefinieerd, 0 open"'));
+assert.ok(nlSoul.includes("Bijna alles staat aan"));
+assert.ok(nlSoul.includes("Alles staat aan"));
+assert.match(page, /SoulHeroCard/);
+assert.match(read("src/components/soul/SoulHeroCard.tsx"), /composeSoulWhySections/);
 assert.doesNotMatch(page, /8 defined \/ 1 open/);
 assert.doesNotMatch(page, /9 defined \/ 0 open/);
 
