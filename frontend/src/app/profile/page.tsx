@@ -64,6 +64,13 @@ import {
   chartUrlAfterPersonSwitch,
   personIdForChartSwitch,
 } from "@/lib/chartPersonQuery";
+import {
+  MAX_RECENT_SWITCHER_PEOPLE,
+  partitionChartQuickSwitchRows,
+  readChartRecentPersonIds,
+  recordChartRecentPersonId,
+  writeChartRecentPersonIds,
+} from "@/lib/chartRecentPeople";
 
 const FirstChartDrawing = dynamic(
   () => import("@/components/FirstChartDrawing").then((m) => m.FirstChartDrawing),
@@ -449,6 +456,48 @@ function ProfilePage() {
   const [personRole, setPersonRole] = useState<"person" | "partner">("person");
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [personEditorOpen, setPersonEditorOpen] = useState(true);
+  const [recentPersonIds, setRecentPersonIds] = useState<number[]>([]);
+  const [morePeopleOpen, setMorePeopleOpen] = useState(false);
+  const peopleFormRef = useRef<HTMLDivElement | null>(null);
+  const morePeopleToggleRef = useRef<HTMLButtonElement | null>(null);
+  const userId = user?.id ?? null;
+
+  useEffect(() => {
+    setRecentPersonIds(userId != null ? readChartRecentPersonIds(userId) : []);
+    setMorePeopleOpen(false);
+  }, [userId]);
+
+  useEffect(() => {
+    if (userId == null || viewMode !== "saved" || editingChartId == null) return;
+    const next = recordChartRecentPersonId(
+      readChartRecentPersonIds(userId),
+      editingChartId,
+    );
+    writeChartRecentPersonIds(userId, next);
+    setRecentPersonIds(next);
+  }, [userId, editingChartId, viewMode]);
+
+  useEffect(() => {
+    if (!morePeopleOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      const root = peopleFormRef.current;
+      if (root && e.target instanceof Node && !root.contains(e.target)) {
+        setMorePeopleOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMorePeopleOpen(false);
+        morePeopleToggleRef.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [morePeopleOpen]);
   /** True after a You natal is first saved in this session — drives the first-run reveal. */
   const [firstRunYouReveal, setFirstRunYouReveal] = useState(false);
   /** First-chart ink ritual for this session's You save. Not persisted. */
@@ -1000,6 +1049,7 @@ function ProfilePage() {
     setPersonRole("person");
     setSaveAs(biohackingUnlocked && hasSelfSaved ? "friend" : "self");
     setDemoBirthActive(false);
+    setMorePeopleOpen(false);
     setPersonEditorOpen(true);
     revealNewPersonForm();
   }, [biohackingUnlocked, hasSelfSaved, revealNewPersonForm]);
@@ -1344,6 +1394,7 @@ function ProfilePage() {
     replacePersonParam(personIdForChartSwitch(row));
     applyRow(row, { bindStore });
     setError(null);
+    setMorePeopleOpen(false);
     setPersonEditorOpen(false);
   };
 
@@ -2246,30 +2297,40 @@ function ProfilePage() {
     ...extraSelfRows,
   ];
   const hasMultiplePeople = quickSwitchRows.length > 1;
+  const activeQuickSwitchId = viewMode === "saved" ? editingChartId : null;
+  const { visible: visibleSwitchRows, overflow: overflowSwitchRows } =
+    partitionChartQuickSwitchRows({
+      rows: quickSwitchRows,
+      recentIds: recentPersonIds,
+      activeId: activeQuickSwitchId,
+      maxVisible: MAX_RECENT_SWITCHER_PEOPLE,
+    });
   const quickSwitcher = (
     <div
-      className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto"
+      className="flex min-w-0 flex-1 items-center gap-1"
       role="group"
       aria-label={t("chart.people.savedPeople")}
       data-testid="chart-quick-switcher"
     >
       {hasMultiplePeople ? (
-        quickSwitchRows.map((row) => {
+        visibleSwitchRows.map((row) => {
           const isSelf = isSelfRow(row);
           const active = editingChartId === row.id && viewMode === "saved";
           const chipName = isSelf ? youChipLabel(row, t("chart.people.youLabel")) : friendChipLabel(row, t("chart.people.personFallback"));
+          const keepUnclipped = chipName.length <= 4 && row.role !== "partner";
           return (
             <button
               key={row.id}
               type="button"
               data-testid={`chart-quick-switch-${row.id}`}
               aria-pressed={active}
+              title={chipName}
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
                 selectPerson(row);
               }}
-              className={`inline-flex min-h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2.5 text-xs transition ${
+              className={`inline-flex min-h-9 min-w-0 max-w-[7.5rem] items-center gap-1 rounded-full border px-2 text-xs transition sm:max-w-[9.5rem] sm:px-2.5 ${keepUnclipped ? "shrink-0" : ""} ${
                 active
                   ? isSelf
                     ? "border-growth bg-growth-soft font-semibold text-growth-ink"
@@ -2277,8 +2338,8 @@ function ProfilePage() {
                   : "border-border bg-canvas font-medium text-fg-secondary hover:border-growth hover:text-fg"
               }`}
             >
-              <span>{chipName}</span>
-              {row.role === "partner" ? <span aria-hidden>♡</span> : null}
+              <span className="truncate">{chipName}</span>
+              {row.role === "partner" ? <span className="shrink-0" aria-hidden>♡</span> : null}
             </button>
           );
         })
@@ -2290,6 +2351,34 @@ function ProfilePage() {
           </span>
         </span>
       )}
+      {hasMultiplePeople && overflowSwitchRows.length > 0 ? (
+        <button
+          ref={morePeopleToggleRef}
+          type="button"
+          data-testid="chart-more-people-toggle"
+          aria-expanded={morePeopleOpen}
+          aria-haspopup="menu"
+          aria-controls="chart-more-people-menu"
+          aria-label={`${t("chart.people.savedPeople")} (+${overflowSwitchRows.length})`}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setPersonEditorOpen(false);
+            setMorePeopleOpen((v) => !v);
+          }}
+          className={`inline-flex min-h-9 shrink-0 items-center gap-0.5 whitespace-nowrap rounded-full border px-1.5 text-xs transition sm:px-2 ${
+            morePeopleOpen
+              ? "border-growth bg-growth-soft font-semibold text-growth-ink"
+              : "border-border bg-sunken font-medium text-fg-secondary hover:border-growth hover:text-fg"
+          }`}
+        >
+          <span className="tabular-nums">+{overflowSwitchRows.length}</span>
+          <ChevronDown
+            className={`h-3 w-3 transition-transform sm:h-3.5 sm:w-3.5 ${morePeopleOpen ? "rotate-180" : ""}`}
+            aria-hidden
+          />
+        </button>
+      ) : null}
       {hasMultiplePeople && viewMode === "preview" ? (
         <span className="inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full border border-border bg-sunken px-2.5 text-xs font-medium text-fg-secondary">
           {t("chart.people.preview")}
@@ -2297,6 +2386,61 @@ function ProfilePage() {
       ) : null}
     </div>
   );
+  const morePeopleMenu =
+    morePeopleOpen && overflowSwitchRows.length > 0 ? (
+      <div
+        id="chart-more-people-menu"
+        role="menu"
+        aria-label={t("chart.people.savedPeople")}
+        data-testid="chart-more-people-menu"
+        className="absolute inset-x-0 top-[calc(100%+0.375rem)] z-[35] max-h-[min(60vh,22rem)] overflow-y-auto rounded-xl border border-border bg-elevated p-1.5 shadow-soft"
+      >
+        <div className="flex items-center justify-between px-2.5 pb-1 pt-1 text-[11px] font-medium uppercase tracking-wide text-fg-secondary">
+          <span>{t("chart.people.savedPeople")}</span>
+          <span className="tabular-nums">{overflowSwitchRows.length}</span>
+        </div>
+        <div className="space-y-0.5">
+          {overflowSwitchRows.map((row) => {
+            const isSelf = isSelfRow(row);
+            const name = isSelf
+              ? youChipLabel(row, t("chart.people.youLabel"))
+              : friendChipLabel(row, t("chart.people.personFallback"));
+            const meta = [row.type, row.profile]
+              .filter((v) => typeof v === "string" && v.trim() && v !== "n/a")
+              .join(" · ");
+            return (
+              <button
+                key={row.id}
+                type="button"
+                role="menuitem"
+                data-testid={`chart-more-switch-${row.id}`}
+                onClick={() => {
+                  setMorePeopleOpen(false);
+                  selectPerson(row);
+                }}
+                className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-sm transition hover:bg-sunken focus-visible:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-growth"
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  <span className="truncate font-medium text-fg">{name}</span>
+                  {isSelf ? (
+                    <span className="shrink-0 rounded-full border border-growth bg-growth-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-growth-ink">
+                      {t("chart.people.youBadge")}
+                    </span>
+                  ) : row.role === "partner" ? (
+                    <span className="shrink-0 rounded-full border border-energy bg-energy-soft px-2 py-0.5 text-[10px] font-medium text-energy-ink">
+                      ♡ {t("chart.people.partnerRole")}
+                    </span>
+                  ) : null}
+                </span>
+                {meta ? (
+                  <span className="shrink-0 text-xs text-fg-secondary">{meta}</span>
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    ) : null;
 
   return (
     <>
@@ -2340,31 +2484,32 @@ function ProfilePage() {
         </div>
       )}
 
-      <div id="people-form" className={`scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] ${chart ? "space-y-2" : "space-y-4"}`}>
+      <div id="people-form" ref={peopleFormRef} className={`relative scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] ${chart ? "space-y-2" : "space-y-4"}`}>
         {chart ? (
+          <>
           <details
             className="group rounded-xl border border-border bg-elevated open:bg-elevated"
             open={personEditorOpen}
-            onToggle={(e) => { const open = (e.target as HTMLDetailsElement).open; setPersonEditorOpen(open); if (open) void refreshPeopleOnOpen(); }}
+            onToggle={(e) => { const open = (e.target as HTMLDetailsElement).open; setPersonEditorOpen(open); if (open) { setMorePeopleOpen(false); void refreshPeopleOnOpen(); } }}
           >
             <summary
               data-testid="chart-person-bar"
               aria-label={firstRunYouReveal ? t("chart.firstRun.editDetails") : t("chart.people.editSwitchPerson")}
-              className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-2 py-1 marker:content-none [&::-webkit-details-marker]:hidden"
+              className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-1.5 px-1.5 py-1 marker:content-none sm:gap-2 sm:px-2 [&::-webkit-details-marker]:hidden"
             >
               {quickSwitcher}
-              <div className="flex shrink-0 items-center gap-1 border-l border-border pl-1.5">
-                <button type="button" data-testid="chart-edit-birth-details" title={t("chart.people.editBirth")} className="inline-flex min-h-11 min-w-9 shrink-0 items-center justify-center gap-1 rounded-full px-2 text-xs font-medium text-fg-secondary hover:bg-sunken hover:text-fg" aria-label={t("chart.people.editBirthAria", { name: activePersonLabel })} onClick={(e) => { e.preventDefault(); e.stopPropagation(); birthDateFocusPendingRef.current = true; setPersonEditorOpen(true); if (personEditorOpen) { birthDateFocusPendingRef.current = false; birthDateInputRef.current?.focus(); } }}>
+              <div className="flex shrink-0 items-center gap-0.5 border-l border-border pl-1 sm:gap-1 sm:pl-1.5">
+                <button type="button" data-testid="chart-edit-birth-details" title={t("chart.people.editBirth")} className="inline-flex min-h-11 min-w-8 shrink-0 items-center justify-center gap-1 rounded-full px-1.5 text-xs font-medium text-fg-secondary hover:bg-sunken hover:text-fg sm:min-w-9 sm:px-2" aria-label={t("chart.people.editBirthAria", { name: activePersonLabel })} onClick={(e) => { e.preventDefault(); e.stopPropagation(); setMorePeopleOpen(false); birthDateFocusPendingRef.current = true; setPersonEditorOpen(true); if (personEditorOpen) { birthDateFocusPendingRef.current = false; birthDateInputRef.current?.focus(); } }}>
                   <Pencil className="h-3.5 w-3.5 shrink-0" aria-hidden />
                   <span className={hasMultiplePeople ? "sr-only sm:not-sr-only" : ""}>{t("chart.people.editBirth")}</span>
                 </button>
                 {canCreatePeople ? (
-                  <button type="button" data-testid="add-new-person" disabled={busy} title={t("chart.people.addNewPerson")} aria-label={t("chart.people.addNewPerson")} onClick={(e) => { e.preventDefault(); e.stopPropagation(); startNewPerson(); }} className={`inline-flex min-h-10 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-border bg-sunken text-xs font-medium text-fg hover:border-growth disabled:opacity-60 ${hasMultiplePeople ? "w-9 sm:w-auto sm:px-2.5" : "px-2.5 py-1.5"}`}>
+                  <button type="button" data-testid="add-new-person" disabled={busy} title={t("chart.people.addNewPerson")} aria-label={t("chart.people.addNewPerson")} onClick={(e) => { e.preventDefault(); e.stopPropagation(); startNewPerson(); }} className={`inline-flex min-h-10 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-border bg-sunken text-xs font-medium text-fg hover:border-growth disabled:opacity-60 ${hasMultiplePeople ? "w-8 sm:w-auto sm:px-2.5" : "px-2.5 py-1.5"}`}>
                     <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden />
                     <span className={hasMultiplePeople ? "sr-only sm:not-sr-only" : ""}>{t("chart.people.addNewPerson")}</span>
                   </button>
                 ) : null}
-                <span className="inline-flex h-9 w-7 shrink-0 items-center justify-center rounded-full text-fg-secondary hover:bg-sunken hover:text-fg">
+                <span className="inline-flex h-9 w-6 shrink-0 items-center justify-center rounded-full text-fg-secondary hover:bg-sunken hover:text-fg sm:w-7">
                   <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden />
                   <span className="sr-only group-open:hidden">{t("chart.people.show")}</span>
                   <span className="sr-only hidden group-open:inline">{t("chart.people.hide")}</span>
@@ -2380,6 +2525,8 @@ function ProfilePage() {
               {peopleAndForm}
             </div>
           </details>
+          {morePeopleMenu}
+          </>
         ) : (
           peopleAndForm
         )}
