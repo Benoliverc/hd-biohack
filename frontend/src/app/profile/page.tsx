@@ -291,7 +291,7 @@ function ChartSectionNav({
     <nav
       ref={navRef}
       aria-label={t("chart.people.chartSections")}
-      className="sticky z-30 overflow-x-clip rounded-xl border border-border bg-canvas px-1.5 py-1 sm:px-2"
+      className="chart-section-nav sticky z-30 overflow-x-clip rounded-xl border border-border bg-canvas px-1.5 py-1 sm:px-2"
       style={{ top: "var(--app-header-h)" }}
     >
       <ul className="flex w-full min-w-0 flex-nowrap gap-0.5 sm:w-max sm:gap-1">

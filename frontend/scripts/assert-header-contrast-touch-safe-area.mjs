@@ -118,10 +118,14 @@ const tabClass = headerFn.slice(headerFn.indexOf("const active = pathname === hr
 const tabLink = blockAfter(tabClass, "className={`inline-flex min-h-11 shrink-0", 500);
 assert.ok(/min-h-11/.test(tabLink), "primary tabs are min-h-11");
 assert.ok(/text-xs/.test(tabLink) && /sm:text-sm/.test(tabLink), "tab type is not enlarged on small screens");
-assert.ok(/bg-growth-soft font-medium text-growth-ink/.test(tabLink), "active tab is growth-ink on growth-soft");
-assert.ok(/border-growth\/40 bg-growth-soft/.test(tabLink), "active tab keeps border-growth/40 bg-growth-soft");
-assert.ok(/text-fg-secondary/.test(tabLink), "inactive tabs use text-fg-secondary");
+assert.ok(/app-header-tab-active font-medium text-growth-ink/.test(tabLink), "active tab is growth-ink on the active pill");
+assert.ok(/app-header-tab-active/.test(tabLink), "active tab uses the rounded pill class");
+assert.ok(/app-header-tab /.test(tabLink), "tabs use the rounded tab class");
 assert.ok(/hover:bg-sunken hover:text-fg/.test(tabLink), "inactive tab hover is fg on sunken");
+assert.ok(css.includes("--topbar-inactive: #454b45"), "light inactive tab token is #454b45");
+assert.ok(css.includes("--topbar-inactive: #c9cec5"), "dark inactive tab token is #c9cec5");
+assert.ok(/\.app-header-tab \{[\s\S]*?color:\s*var\(--topbar-inactive\)/.test(css), "inactive tabs use --topbar-inactive");
+assert.ok(/border-radius:\s*999px/.test(css), "tabs and capsule use 999px radius");
 assert.ok(!/text-fg-muted/.test(tabLink), "inactive tabs are not text-fg-muted");
 assert.ok(!hasRawGrowthInk(tabLink), "tabs are not raw text-growth");
 
@@ -138,8 +142,12 @@ const howTo = blockAfter(headerFn, 'data-testid="nav-how-to-read"');
 assert.ok(/text-fg hover:bg-sunken hover:text-growth-ink/.test(howTo), "How to read inks are unchanged");
 assert.ok(/min-h-11/.test(howTo), "How to read is min-h-11");
 assert.ok(/min-w-11/.test(howTo), "signed-in How to read is a 44 px target below sm");
-assert.ok(/border-border/.test(howTo), "How to read uses a visible border-border");
-assert.ok(!/border-transparent/.test(howTo), "How to read is not a ghost button");
+assert.ok(/min-h-11/.test(howTo) && /min-w-11/.test(howTo), "How to read is a 44 px target");
+assert.ok(
+  /\.app-header button:focus-visible[\s\S]*?outline:\s*2px solid var\(--focus\)/.test(css),
+  "How to read keeps a visible focus ring",
+);
+assert.ok(!/border-border/.test(howTo), "How to read is a borderless utility button");
 assert.ok(/px-2/.test(howTo) && !/px-px/.test(howTo), "How to read uses px-2 horizontal padding");
 assert.ok(/text-xs font-medium/.test(howTo) && /sm:text-sm/.test(howTo), "How to read type is not enlarged");
 assert.ok(/aria-label=\{user \? howToReadLabel/.test(headerFn), "signed-in How to read keeps an accessible name");
@@ -190,18 +198,28 @@ assert.ok(
   "below sm the nav does not stack a third How to read row",
 );
 assert.ok(
-  headerFn.includes('className="mt-2 min-w-0"'),
+  headerFn.includes('className="app-header-capsule min-w-0"'),
   "the tab nav is a single band under the account row",
 );
 assert.ok(
   !headerFn.includes('className="mt-2 flex flex-nowrap items-center gap-1"'),
   "narrow nav is not a nowrap row that reserves How to read beside the tabs",
 );
-assert.ok(headerFn.includes("border-b border-border"), "Header keeps the 1px bottom border");
+assert.ok(!headerFn.includes("border-b border-border"), "Header has no resting bottom border");
+assert.ok(
+  /\.app-header-capsule \{[\s\S]*?border:\s*1px solid transparent/.test(css),
+  "capsule keeps a 1px transparent hairline at rest",
+);
+assert.ok(
+  /\.app-header\[data-scrolled="true"\] \.app-header-capsule \{[\s\S]*?border-color:\s*var\(--topbar-frost-edge\)/.test(css),
+  "scrolled capsule shows the frost hairline",
+);
+assert.ok(
+  /\.app-header-capsule \{[\s\S]*?padding:\s*0 3px/.test(css),
+  "capsule vertical padding stays 0 so rest and scrolled height match",
+);
 // Two bands at every width: account row plus the tab row.
-// 44 + 44 + py-2 (8+8) + mt-2 (8) + 1px border = 113px when the safe-area inset is 0 and there is no beta strip.
-// Below sm the third How to read row is gone, so ResizeObserver publishes the shorter measured height.
-// Fallback stays 7rem (112px).
+// Height stays constant between rest and scrolled. Fallback stays 7rem (112px).
 assert.ok(
   /--app-header-h:\s*7rem/.test(css),
   " --app-header-h fallback stays 7rem; ResizeObserver publishes the measured height",
@@ -236,7 +254,7 @@ assert.ok(!/safe-area-inset-top,\s*47/.test(css), "no 47px dummy top inset");
 assert.ok(!/padding-top:\s*47px/.test(css + headerFn), "no fixed 47px top padding");
 assert.match(
   headerFn,
-  /setProperty\(\s*"--app-header-h",\s*`\$\{el\.getBoundingClientRect\(\)\.height\}px`/,
+  /const h = Math\.round\(el\.getBoundingClientRect\(\)\.height\);[\s\S]*?setProperty\(\s*"--app-header-h",\s*`\$\{h\}px`/,
   "ResizeObserver still publishes the measured header height, which includes padding-top",
 );
 assert.ok(headerFn.includes('if (pathname === "/login" || pathname === "/reset-password") return null;'),
@@ -281,6 +299,34 @@ assert.ok(profile.includes('shortLabelKey: "chart.people.snapShort"'), "Snap sho
 assert.ok(profile.includes('shortLabelKey: "chart.people.deepShort"'), "Deep short label remains");
 assert.ok(/truncate sm:hidden/.test(sectionNav), "short labels still show on small screens");
 assert.ok(!/nav-how-to-read/.test(sectionNav), "How to read was not moved into ChartSectionNav");
+assert.ok(sectionNav.includes("chart-section-nav"), "ChartSectionNav exposes chart-section-nav for the scrolled frost");
+
+// --- Combined top bar tokens, fallback, and constant height ---
+assert.ok(css.includes("--topbar-frost-fill: rgba(247, 246, 242, 0.72)"), "light frost fill token");
+assert.ok(css.includes("--topbar-frost-solid: rgba(247, 246, 242, 0.96)"), "light frost solid token");
+assert.ok(css.includes("--topbar-frost-edge: rgba(28, 32, 29, 0.10)"), "light frost edge token");
+assert.ok(css.includes("--topbar-frost-shadow: 0 6px 20px rgba(28, 32, 29, 0.08)"), "light frost shadow token");
+assert.ok(css.includes("--topbar-frost-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.45)"), "light frost highlight token");
+assert.ok(css.includes("--topbar-active-underline: #4a6b53"), "light active underline token");
+assert.ok(css.includes("--topbar-active-pill: var(--growth-soft)"), "light active pill token");
+assert.ok(css.includes("--topbar-frost-fill: rgba(18, 21, 19, 0.66)"), "dark frost fill token");
+assert.ok(css.includes("--topbar-frost-solid: rgba(18, 21, 19, 0.96)"), "dark frost solid token");
+assert.ok(css.includes("--topbar-frost-edge: rgba(247, 246, 242, 0.12)"), "dark frost edge token");
+assert.ok(css.includes("--topbar-frost-shadow: 0 6px 20px rgba(0, 0, 0, 0.35)"), "dark frost shadow token");
+assert.ok(css.includes("--topbar-frost-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06)"), "dark frost highlight token");
+assert.ok(css.includes("--topbar-active-underline: #8fb398"), "dark active underline token");
+assert.ok(css.includes("--topbar-active-pill: #2b3a30"), "dark active pill token");
+assert.ok(
+  css.includes("@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))"),
+  "no-backdrop-filter fallback is present",
+);
+assert.ok(css.includes("var(--topbar-frost-solid)"), "fallback uses the near-solid frost token");
+assert.ok(
+  /\.app-header-capsule \{[\s\S]*?margin:\s*8px -4px 0/.test(css),
+  "capsule margin stays 8px -4px 0 at rest and scrolled",
+);
+assert.ok(headerFn.includes("data-scrolled"), "Header publishes data-scrolled");
+assert.ok(headerFn.includes("IntersectionObserver"), "Header observes a scroll sentinel");
 
 // --- No viewport-fit=cover and no new PWA manifest in this pass ---
 const publicDir = resolve(root, "public");
