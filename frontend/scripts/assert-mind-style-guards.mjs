@@ -34,8 +34,13 @@ assert.doesNotMatch(soul, /MindStyleSection|mind-style-combined|mindStyle/, "Sou
 
 assert.match(profile, /MindStyleSection/, "Chart mounts Mind style");
 assert.match(profile, /isSelfRow\(selectedSavedRow\)/, "Mind style is limited to the own saved chart");
-assert.match(section, /mind-style-combined/, "combined view has its section id");
+assert.match(section, /MindStylePointCard/, "active Mind style uses the point first card");
+assert.match(section, /mind-style-invite/, "empty and paused Mind style stay on the invite row");
 assert.match(section, /enabled/, "Mind style section can be turned off for other charts");
+const card = read("src/components/MindStylePointCard.tsx");
+assert.match(card, /mind-style-combined/, "combined view has its section id");
+assert.match(card, /aria-expanded/, "letter toggle exposes aria-expanded");
+assert.match(card, /min-h-11/, "letter toggle is at least 44 px tall");
 
 const dash = /[\u2013\u2014]/;
 const mindLines = [...en.split("\n"), ...nl.split("\n")].filter((line) => line.includes("mindStyle.") || line.includes("settings.mindStyle"));
