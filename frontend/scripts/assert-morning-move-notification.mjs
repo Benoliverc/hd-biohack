@@ -218,7 +218,7 @@ assert.equal(
 );
 assert.equal(
   valueFor(en, "settings.subtitle"),
-  "Your name, language, time zone, and account.",
+  "Your name, language, Mind style, appearance, and account.",
 );
 
 const config = read("capacitor.config.ts");
