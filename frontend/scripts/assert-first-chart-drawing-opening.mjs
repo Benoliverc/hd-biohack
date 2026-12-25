@@ -268,11 +268,11 @@ const frozen = {
   "src/lib/i18n/messages/fr.ts": "ecd437456c90388fb61550c9c900d816012530b5fb664f8bd826ceed0a7f807d",
   "src/components/FirstRunChartForm.tsx": "4720036a24f55d725a37c21da7aa1b7a61ec66000fa040c0e00cd5394729156b",
   // Soul page pin moved for compact Soul top layout (sr-only H1 and tightened spacing).
-  "src/app/soul/page.tsx": "8f401bc804185d2f074668affaee61e6e01f0b2225c72f1699895705cbc42183",
+  "src/app/soul/page.tsx": "cc6073eb9d7c46c23e3e57145a579f1d0264ea3ab2bdb1875e919765a59db414",
   // Share assert pin moved: Today no longer mounts ShareBaselineButton. Chart mount stays.
   "scripts/assert-share-baseline.mjs": "e261e777d26a7dcfc251fd35c596fccb58d27701703a2de74779e8583d3c66c7",
   "scripts/assert-chart-channel-bridge-glow.mjs": "059d9e92d88f5d14254b847b7873d9bbb597d3c3de723c4c60b88b9abd749a44",
-  "scripts/assert-partner-love-guidance-center-counts.mjs": "90393e85eaf3f0b193c34397eff7f52e0207651cd37f30fe1f00754785c9ec3a",
+  "scripts/assert-partner-love-guidance-center-counts.mjs": "523cd1108a2951ea23b5735923e2ea38dedcbb6bcc1c8f497a653fd26781ad33",
 };
 for (const [rel, digest] of Object.entries(frozen)) {
   assert.equal(sha(read(rel)), digest, `${rel} frozen`);

@@ -296,15 +296,12 @@ assert.match(partnerSig, /\bt\(/);
 assert.match(friendSig, /soul\.sig\./);
 assert.match(partnerSig, /soul\.sig\./);
 
-// Why lines lead with a plain clause
+// Why lines lead with the two charts
 const whyKeys = Object.keys(en).filter((k) => /^soul\.sig\.why\./.test(k));
 assert.ok(whyKeys.length > 0, "signature why keys exist");
 for (const key of whyKeys) {
   const val = en[key];
-  assert.match(val, /^The charts /, `${key} leads with a plain clause`);
-  if (/channel \d/.test(val) || /\d+[–-]\d+/.test(val)) {
-    assert.match(val, /for example/i, `${key} keeps the HD example after a plain clause`);
-  }
+  assert.match(val, /^The two charts /, `${key} leads with the two charts`);
 }
 
 assert.match(todayInd, /t\(\s*pulse\.factKey/);

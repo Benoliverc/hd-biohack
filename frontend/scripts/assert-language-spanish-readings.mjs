@@ -556,7 +556,11 @@ assert.match(soulPage, /t\("soul\.chrome\.sparkChip"\)/);
 assert.match(soulPage, /t\("soul\.chrome\.sharedBaselineChip"\)/);
 assert.match(soulPage, /soul\.chrome\.bridgeCompletesYou/);
 assert.match(soulPage, /soul\.chrome\.bridgeCompletesThem/);
-assert.match(soulPage, /t\("soul\.chrome\.also"\)/);
+assert.match(
+  read("src/lib/soulPairCardCopy.ts"),
+  /soul\.chrome\.secondSignature/,
+  "Soul pair card secondary signature uses the second-signature chrome key",
+);
 assert.match(soulPage, /t\("soul\.chrome\.channelFallback/);
 assert.match(soulPage, /t\("chart\.status\.defined"\)/);
 assert.match(soulPage, /t\("chart\.status\.open"\)/);
