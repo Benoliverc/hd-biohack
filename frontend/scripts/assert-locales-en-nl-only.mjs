@@ -16,10 +16,8 @@ const repo = join(root, "..");
 const read = (rel) => readFileSync(join(root, rel), "utf8");
 const sha256 = (buf) => createHash("sha256").update(buf).digest("hex");
 
-const LOCKED_EN =
-  "This language covers navigation, Settings, login, labels, Today, and the Chart, Soul, and Protocols page text. In Dutch, Chart Deep Dive essays, Chart short blurbs, and Soul readings are translated too. HD Type, Authority, and Center names, and feature names such as Today, Protocols, Chart, Soul, Move, Today\u2019s Move, How to read, and Shelf, stay in English.";
-const LOCKED_NL =
-  "Deze taal dekt navigatie, Instellingen, login, labels, Today, en de Chart-, Soul- en Protocols-paginatekst. In het Nederlands zijn ook de Chart Deep Dive-essays, korte Chart-teksten en Soul-readings vertaald. HD-namen voor Type, Authority en Centers, en featurenamen zoals Today, Protocols, Chart, Soul, Move, Today\u2019s Move, How to read en Shelf, blijven in het Engels.";
+const LOCKED_EN = "Choose the language for the app.";
+const LOCKED_NL = "Kies de taal van de app.";
 
 // de/fr/es re-pinned after removing beta strings and "during beta" from privacy.intro.
 const RETIRED_FILES = {

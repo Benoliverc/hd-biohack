@@ -233,7 +233,7 @@ export default function SettingsDeleteAccountPage() {
             value={deletePassword}
             disabled={savingDelete}
             data-testid="settings-delete-password"
-            className="min-h-11 w-full rounded-xl border border-border bg-sunken px-3 py-2.5 pr-12 text-base text-fg placeholder:text-fg-muted disabled:opacity-60 sm:text-sm"
+            className="min-h-11 w-full rounded-xl border border-border bg-sunken px-3 py-2.5 pr-14 text-base text-fg placeholder:text-fg-muted disabled:opacity-60 sm:text-sm"
             onChange={(e) => {
               setDeletePassword(e.target.value);
               if (error) setError(null);
@@ -241,7 +241,7 @@ export default function SettingsDeleteAccountPage() {
           />
           <button
             type="button"
-            className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-sunken"
+            className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-sunken"
             onClick={() => setShowDeletePassword((v) => !v)}
             aria-label={showDeletePassword ? t("login.hidePassword") : t("login.showPassword")}
             data-testid="settings-delete-password-toggle"

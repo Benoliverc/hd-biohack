@@ -107,15 +107,17 @@ for (const locale of ["en", "nl"]) {
   const help = translate(locale, "settings.languageHelp");
   assert.doesNotMatch(help, /(^|[^A-Za-zÀ-ÿ])(u|uw)([^A-Za-zÀ-ÿ]|$)/i);
 }
-assert.equal(translate("en", "settings.languageHelp").length, 358);
+assert.equal(translate("en", "settings.languageHelp"), "Choose the language for the app.");
+assert.equal(translate("en", "settings.languageHelp").length, 32);
 assert.equal(
   sha256(translate("en", "settings.languageHelp")),
-  "4b08dfc37cc65ac57a54474b813b6ab3dd2e2bddc48169efdcbf52d1420f1044"
+  "06d399c7faea2e57662fde998bfac4fd5fe48f2141c85c855806b7221c350174"
 );
-assert.equal(translate("nl", "settings.languageHelp").length, 368);
+assert.equal(translate("nl", "settings.languageHelp"), "Kies de taal van de app.");
+assert.equal(translate("nl", "settings.languageHelp").length, 24);
 assert.equal(
   sha256(translate("nl", "settings.languageHelp")),
-  "5d344c19f2e15372454b058d783f06c69a7211e81c0c892308070590fa8fce6a"
+  "1400eec00e46dbd3a31eca36c132b540df3d51f5cbeda3e1c93c0cc209e0f420"
 );
 assert.notEqual(
   translate("en", "chart.bodygraph.activeChannelsHeading"),

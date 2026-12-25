@@ -97,7 +97,7 @@ export function MindStyleSection({ enabled, chartId }: { enabled: boolean; chart
   const openSheet = () => setSheetOpen(true);
 
   return (
-    <>
+    <div id="mind-style" className="scroll-mt-[var(--chart-scroll-mt)]">
       {state.status === "active" && state.letters ? (
         <ChartDisclosure
           testId="mind-style-row"
@@ -233,7 +233,7 @@ export function MindStyleSection({ enabled, chartId }: { enabled: boolean; chart
           }}
         />
       ) : null}
-    </>
+    </div>
   );
 }
 
@@ -341,20 +341,25 @@ function ThemeList({
   );
 }
 
-function MindStyleSheet({
+export function MindStyleSheet({
   locale,
   initial,
   onClose,
   onSaved,
+  startAt,
 }: {
   locale: string;
   initial: MindStyleState;
   onClose: () => void;
   onSaved: () => Promise<void>;
+  startAt?: "choice" | "letters" | "spectrum";
 }) {
   const { t } = useI18n();
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const [step, setStep] = useState<Step>(initial.letters ? "letters" : "choice");
+  const sheetTitle = initial.letters ? t("mindStyle.changeTitle") : t("mindStyle.sheetTitle");
+  const [step, setStep] = useState<Step>(
+    startAt ?? (initial.letters ? "letters" : "choice")
+  );
   const [axes, setAxes] = useState<Record<Axis, string | null>>(() => ({
     ei: initial.axes?.ei || null,
     sn: initial.axes?.sn || null,
@@ -455,7 +460,7 @@ function MindStyleSheet({
       className="fixed inset-0 z-50"
       role="dialog"
       aria-modal="true"
-      aria-label={t("mindStyle.sheetTitle")}
+      aria-label={sheetTitle}
       data-testid="mind-style-sheet"
     >
       <button type="button" className="absolute inset-0 bg-black/50" aria-label={t("mindStyle.close")} onClick={onClose} />
@@ -470,7 +475,7 @@ function MindStyleSheet({
           <div data-testid="mind-style-choice">
             <p className="text-xs font-semibold uppercase tracking-wide text-fg-secondary">{t("mindStyle.sheetEyebrow")}</p>
             <h2 ref={titleRef} tabIndex={-1} className="type-display mt-1 text-[22px] text-fg outline-none">
-              {t("mindStyle.sheetTitle")}
+              {sheetTitle}
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-fg-secondary">{t("mindStyle.sheetLead")}</p>
             <button
@@ -512,7 +517,7 @@ function MindStyleSheet({
         {step === "letters" || step === "review" ? (
           <div data-testid={step === "review" ? "mind-style-review" : "mind-style-path-a-screen"}>
             <h2 ref={titleRef} tabIndex={-1} className="type-display text-[22px] text-fg outline-none">
-              {step === "review" ? t("mindStyle.reviewTitle") : t("mindStyle.sheetTitle")}
+              {step === "review" ? t("mindStyle.reviewTitle") : sheetTitle}
             </h2>
             {step === "review" ? (
               <p className="mt-2 text-sm leading-relaxed text-fg-secondary">{t("mindStyle.reviewLead")}</p>

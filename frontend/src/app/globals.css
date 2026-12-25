@@ -379,7 +379,8 @@ html:has(.app-header[data-scrolled="true"]) .chart-section-nav {
 #deep-dive-type,
 #deep-dive-profile,
 #deep-dive-strategy,
-#deep-dive-definition {
+#deep-dive-definition,
+#mind-style {
   scroll-margin-top: var(--chart-scroll-mt);
 }
 

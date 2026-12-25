@@ -73,8 +73,7 @@ const LOCKED_EN = {
   "protocols.moveComplete": `Today${AP}s Move complete: nice work.`,
   "page.today.noSpike": `No strong personal overlay today: skim today${AP}s planetary gates below.`,
   "today.disclaimerFallback": `Chart weather from your design and today${AP}s sky, not biometric or medical advice.`,
-  "settings.languageHelp":
-    "This language covers navigation, Settings, login, labels, Today, and the Chart, Soul, and Protocols page text. In Dutch, Chart Deep Dive essays, Chart short blurbs, and Soul readings are translated too. HD Type, Authority, and Center names, and feature names such as Today, Protocols, Chart, Soul, Move, Today’s Move, How to read, and Shelf, stay in English.",
+  "settings.languageHelp": "Choose the language for the app.",
   "chart.city.findCity": "Find city",
   "soul.chrome.staleApi": `Soul can${AP}t load right now. Try again in a moment.`,
 };

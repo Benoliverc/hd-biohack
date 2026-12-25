@@ -8,7 +8,8 @@ import { App } from "@capacitor/app";
 import { api, type MindStyleState } from "@/lib/api";
 import { useApp } from "@/lib/store";
 import { DEFAULT_PROTOCOLS_TZ } from "@/lib/protocolCompletions";
-import { detectDeviceTimezone } from "@/lib/deviceTimezone";
+import { detectDeviceTimezone, readableTimezoneLabel } from "@/lib/deviceTimezone";
+import { MindStyleSheet } from "@/components/MindStyleSection";
 import { ensureLocaleCatalog, useI18n, translate, type Locale } from "@/lib/i18n";
 import {
   disableMorningReminder,
@@ -70,11 +71,15 @@ function SettingsList() {
   const langSaveGen = useRef(0);
   const bannerRef = useRef<HTMLDivElement>(null);
   const [mindStyle, setMindStyle] = useState<MindStyleState | null>(null);
+  const [mindStyleSheet, setMindStyleSheet] = useState<"add" | "find" | "change" | null>(null);
+  const [mindStyleBusy, setMindStyleBusy] = useState(false);
 
   const passwordUpdated = searchParams.get("password") === "updated";
   const displayFeedback = feedback ?? (passwordUpdated ? t("settings.passwordUpdated") : null);
   const savedFirstName = user?.first_name?.trim() || "";
-  const isNameDirty = firstName.trim() !== savedFirstName;
+  const trimmedFirstName = firstName.trim();
+  const nameIsSpacesOnly = firstName.length > 0 && trimmedFirstName === "";
+  const isNameDirty = !nameIsSpacesOnly && trimmedFirstName !== savedFirstName;
 
   useEffect(() => {
     const read = () => setDeviceTz(detectDeviceTimezone());
@@ -139,13 +144,23 @@ function SettingsList() {
   useEffect(() => {
     if (!user) return;
     let cancel = false;
-    void api.getMindStyle().then((next) => {
-      if (!cancel) setMindStyle(next);
-    }).catch(() => {
-      if (!cancel) setMindStyle({ status: "off" });
-    });
+    const load = () => {
+      void api.getMindStyle().then((next) => {
+        if (!cancel) setMindStyle(next);
+      }).catch(() => {
+        if (!cancel) setMindStyle({ status: "off" });
+      });
+    };
+    load();
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") load();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("focus", load);
     return () => {
       cancel = true;
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("focus", load);
     };
   }, [user]);
 
@@ -163,6 +178,7 @@ function SettingsList() {
 
   const saveFirstName = useCallback(async () => {
     if (!user || savingName || !isNameDirty) return;
+    if (firstName.trim() === "" && firstName.length > 0) return;
     setSavingName(true);
     setError(null);
     setFeedback(null);
@@ -267,6 +283,88 @@ function SettingsList() {
 
   const displayTz =
     deviceTz || user?.preferred_timezone?.trim() || DEFAULT_PROTOCOLS_TZ;
+  const displayTzLabel = readableTimezoneLabel(displayTz);
+
+  const mindLetters = mindStyle?.letters?.trim() || "";
+  const mindStatus = mindStyle?.status || "off";
+  const mindVisibility =
+    mindStatus === "hidden" ? "hidden" : mindStatus === "paused" ? "off" : "show";
+  const mindValue = !mindStyle
+    ? t("settings.mindStyleNotSet")
+    : mindStatus === "hidden" && mindLetters
+      ? t("settings.mindStyleHiddenValue", { letters: mindLetters })
+      : mindStatus === "hidden"
+        ? t("settings.mindStyleHidden")
+        : mindStatus === "paused" && mindLetters
+          ? t("settings.mindStyleOffValue", { letters: mindLetters })
+          : mindLetters
+            ? mindLetters
+            : t("settings.mindStyleNotSet");
+  const mindStatusLine =
+    mindVisibility === "hidden"
+      ? t("settings.mindStyleStatusHidden")
+      : mindVisibility === "off"
+        ? t("settings.mindStyleStatusOff")
+        : mindLetters && mindStatus === "active"
+          ? t("settings.mindStyleStatusShown")
+          : t("settings.mindStyleStatusInvite");
+
+  const refreshMindStyle = useCallback(async () => {
+    const next = await api.getMindStyle();
+    setMindStyle(next);
+    return next;
+  }, []);
+
+  const onMindStyleVisibility = useCallback(
+    async (next: "show" | "off" | "hidden") => {
+      if (!mindStyle || mindStyleBusy || next === mindVisibility) return;
+      if (next === "off" && !mindLetters) return;
+      setMindStyleBusy(true);
+      setError(null);
+      try {
+        if (next === "hidden") {
+          setMindStyle(await api.patchMindStyle("hidden"));
+        } else if (next === "off") {
+          setMindStyle(await api.patchMindStyle("paused"));
+        } else if (mindStatus === "hidden" && !mindLetters) {
+          await api.deleteMindStyle();
+          setMindStyle({ status: "off" });
+        } else if (mindLetters) {
+          setMindStyle(await api.patchMindStyle("active"));
+        }
+        void triggerHaptic("selection");
+      } catch {
+        setError(t("settings.saveFailed"));
+        try {
+          await refreshMindStyle();
+        } catch {
+          /* keep the last known state */
+        }
+      } finally {
+        setMindStyleBusy(false);
+      }
+    },
+    [mindStyle, mindStyleBusy, mindVisibility, mindLetters, mindStatus, refreshMindStyle, t]
+  );
+
+  const onMindStyleSaved = useCallback(async () => {
+    const previous = mindStyle?.status;
+    setMindStyleSheet(null);
+    try {
+      let next = await api.getMindStyle();
+      if ((previous === "hidden" || previous === "paused") && next.letters) {
+        next = await api.patchMindStyle(previous);
+      }
+      setMindStyle(next);
+      if (next.letters) {
+        setError(null);
+        setFeedback(t("settings.savedMindStyle", { letters: next.letters }));
+        void triggerHaptic("light");
+      }
+    } catch {
+      setError(t("settings.saveFailed"));
+    }
+  }, [mindStyle?.status, t]);
 
   // Badge follows effective entitlement and Preview as Free.
   const tierIsPro =
@@ -442,32 +540,100 @@ function SettingsList() {
           <h2 className="text-base font-semibold text-fg">{t("settings.mindStyle")}</h2>
           <p className="mt-1 text-sm text-fg">{t("settings.mindStyleHelp")}</p>
         </div>
-        <Link
-          href="/profile"
-          className="flex min-h-11 items-center justify-between rounded-xl border border-border bg-sunken px-3 py-2.5 text-sm text-fg"
-          data-testid="settings-mind-style-row"
-          onClick={async (e) => {
-            if (mindStyle?.status === "hidden") {
-              e.preventDefault();
-              try {
-                if (mindStyle.letters) await api.patchMindStyle("active");
-                else await api.deleteMindStyle();
-              } catch {
-                /* still navigate to Chart */
-              }
-              router.push("/profile");
-            }
-          }}
+        <div
+          className="space-y-3 rounded-xl border border-border bg-sunken p-3"
+          data-testid="settings-mind-style-card"
         >
-          <span>
-            {mindStyle?.status === "hidden"
-              ? t("settings.mindStyleHidden")
-              : mindStyle?.status === "paused"
-                ? t("mindStyle.off")
-                : mindStyle?.letters || t("mindStyle.off")}
-          </span>
-          <ChevronRight className="h-4 w-4 text-fg-muted" aria-hidden />
-        </Link>
+          <div className="flex items-start justify-between gap-3">
+            <p className="text-sm font-medium text-fg">{t("settings.mindStyleYours")}</p>
+            <p
+              className="text-sm font-medium text-energy-ink"
+              data-testid="settings-mind-style-value"
+            >
+              {mindValue}
+            </p>
+          </div>
+          {mindLetters ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                className="inline-flex min-h-11 items-center rounded-full border border-border bg-elevated px-4 text-sm font-medium text-fg"
+                data-testid="settings-mind-style-change"
+                onClick={() => setMindStyleSheet("change")}
+              >
+                {t("mindStyle.change")}
+              </button>
+              {mindStatus === "active" ? (
+                <Link
+                  href="/profile#mind-style"
+                  className="inline-flex min-h-11 items-center rounded-full border border-border bg-elevated px-4 text-sm font-medium text-fg"
+                  data-testid="settings-mind-style-see-chart"
+                >
+                  {t("settings.mindStyleSeeOnChart")}
+                </Link>
+              ) : null}
+            </div>
+          ) : mindStatus !== "hidden" ? (
+            <div className="flex flex-col items-start gap-1">
+              <button
+                type="button"
+                className="inline-flex min-h-11 items-center rounded-full border border-border bg-elevated px-4 text-sm font-medium text-fg"
+                data-testid="settings-mind-style-add"
+                onClick={() => setMindStyleSheet("add")}
+              >
+                {t("mindStyle.sheetTitle")}
+              </button>
+              <button
+                type="button"
+                className="inline-flex min-h-11 items-center text-sm text-fg-secondary underline-offset-2 hover:underline"
+                data-testid="settings-mind-style-help-find"
+                onClick={() => setMindStyleSheet("find")}
+              >
+                {t("mindStyle.pathB")}
+              </button>
+            </div>
+          ) : null}
+          <div>
+            <p className="mb-1.5 text-sm font-medium text-fg">{t("settings.mindStyleShowOnChart")}</p>
+            <div
+              role="group"
+              aria-label={t("settings.mindStyleShowOnChart")}
+              data-testid="settings-mind-style-visibility"
+              className="grid grid-cols-3 gap-1.5 rounded-xl border border-border bg-elevated p-1"
+            >
+              {(
+                [
+                  ["show", t("settings.mindStyleShow"), "settings-mind-style-show"],
+                  ["off", t("mindStyle.off"), "settings-mind-style-off"],
+                  ["hidden", t("settings.mindStyleHidden"), "settings-mind-style-hidden"],
+                ] as const
+              ).map(([value, label, testId]) => {
+                const active = mindVisibility === value;
+                const disabled = mindStyleBusy || (value === "off" && !mindLetters);
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={active}
+                    disabled={disabled}
+                    data-testid={testId}
+                    onClick={() => void onMindStyleVisibility(value)}
+                    className={`inline-flex min-h-11 items-center justify-center rounded-lg px-2.5 py-2 text-sm motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                      active
+                        ? "bg-growth font-semibold text-white shadow-soft"
+                        : "bg-transparent font-medium text-fg hover:bg-sunken"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-2 text-sm text-fg" data-testid="settings-mind-style-status">
+              {mindStatusLine}
+            </p>
+          </div>
+        </div>
       </section>
 
       <section
@@ -526,7 +692,7 @@ function SettingsList() {
         </div>
 
         <p className="text-sm text-fg" data-testid="settings-tz-device">
-          {t("settings.deviceTimezone", { tz: displayTz })}
+          {t("settings.deviceTimezone", { tz: displayTzLabel })}
         </p>
       </section>
 
@@ -644,7 +810,7 @@ function SettingsList() {
       >
         <Link
           href="/privacy"
-          className="text-fg-secondary underline-offset-2 hover:underline"
+          className="inline-flex min-h-11 items-center text-fg-secondary underline-offset-2 hover:underline"
         >
           {t("privacy.link")}
         </Link>
@@ -653,6 +819,18 @@ function SettingsList() {
         </span>
         <span className="text-fg-secondary">{t("privacy.copyrightShort")}</span>
       </p>
+
+      {mindStyleSheet ? (
+        <MindStyleSheet
+          locale={locale}
+          initial={mindStyle ?? { status: "off" }}
+          startAt={
+            mindStyleSheet === "find" ? "spectrum" : mindStyleSheet === "change" ? "letters" : undefined
+          }
+          onClose={() => setMindStyleSheet(null)}
+          onSaved={onMindStyleSaved}
+        />
+      ) : null}
     </div>
   );
 }
