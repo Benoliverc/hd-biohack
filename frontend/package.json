@@ -121,7 +121,8 @@
     "assert:chart-person-switch": "npx tsx scripts/assert-chart-person-switch.mjs",
     "assert:no-beta-references": "npx tsx scripts/assert-no-beta-references.mjs",
     "assert:compact-top": "npx tsx scripts/assert-compact-top-protocols-chart.mjs",
-    "assert:soul-pair-card": "npx tsx scripts/assert-soul-pair-card.mjs"
+    "assert:soul-pair-card": "npx tsx scripts/assert-soul-pair-card.mjs",
+    "assert:top-bar-frosted-capsule": "node scripts/assert-top-bar-frosted-capsule.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.7.1",
