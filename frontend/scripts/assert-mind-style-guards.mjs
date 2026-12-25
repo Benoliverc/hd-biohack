@@ -35,6 +35,8 @@ assert.doesNotMatch(soul, /MindStyleSection|mind-style-combined|mindStyle/, "Sou
 assert.match(profile, /MindStyleSection/, "Chart mounts Mind style");
 assert.match(profile, /isSelfRow\(selectedSavedRow\)/, "Mind style is limited to the own saved chart");
 assert.match(section, /MindStylePointCard/, "active Mind style uses the point first card");
+assert.match(section, /id="mind-style"/, "Chart keeps the Settings Mind style anchor");
+assert.match(section, /export function MindStyleSheet/, "Mind style sheet stays exported for Settings");
 assert.match(section, /mind-style-invite/, "empty and paused Mind style stay on the invite row");
 assert.match(section, /enabled/, "Mind style section can be turned off for other charts");
 const card = read("src/components/MindStylePointCard.tsx");

@@ -23,22 +23,22 @@ const SAMPLE_COPY: Record<
   }
 > = {
   en: {
-    meet: "Where they meet: looking ahead. Your 6 line grows in chapters, and you look at what something could become.",
+    meet: "Where they meet: looking ahead. Your 6 line grows in chapters, and you look at what something could become. You tend to see where a person or a plan is heading before it gets there.",
     differ:
-      "Where they differ: people and rest. You tend to recharge with people, while your 2 line and your Projector energy need quiet and rest.",
+      "Where they differ: people and rest. You tend to recharge with people, while your 2 line and your Projector energy need quiet and rest. Time with people gives you energy, and time alone is what lets that energy come back.",
     letters: {
-      E: "With Split Definition, other people can help link what feels separate in you.",
+      E: "With Split Definition, other people can help link what feels separate in you. Talking something through with someone can make the separate parts feel connected.",
       N: "Power, your Perspective, gives the future you picture a practical edge. Your open Head can soak up other people's questions, so notice which future is yours.",
       F: "With Emotional Authority, how you feel about the people involved settles over time. The people who stay with you show you a lot about what you value.",
       P: "With Emotional Authority, keeping options open gives your feelings time to settle. The open option that comes to you as a real invitation is worth a closer look.",
     },
   },
   nl: {
-    meet: "Waar ze samenkomen: vooruitkijken. Je 6e lijn groeit in hoofdstukken, en je kijkt naar wat iets kan worden.",
+    meet: "Waar ze samenkomen: vooruitkijken. Je 6e lijn groeit in hoofdstukken, en je kijkt naar wat iets kan worden. Je ziet vaak waar een persoon of een plan naartoe gaat voordat het daar is.",
     differ:
-      "Waar ze schuren: mensen en rust. Je laadt meestal op met mensen, terwijl je 2e lijn en je energie als Projector rust en stilte nodig hebben.",
+      "Waar ze schuren: mensen en rust. Je laadt meestal op met mensen, terwijl je 2e lijn en je energie als Projector rust en stilte nodig hebben. Tijd met mensen geeft je energie, en tijd alleen is wat die energie laat terugkomen.",
     letters: {
-      E: "Met Split Definition kunnen andere mensen helpen verbinden wat in jou gescheiden voelt.",
+      E: "Met Split Definition kunnen andere mensen helpen verbinden wat in jou gescheiden voelt. Iets met iemand doorspreken kan de gescheiden delen verbonden laten voelen.",
       N: "Power, je perspectief, geeft de toekomst die je voor je ziet een praktische kant. Je open Head kan de vragen van andere mensen opzuigen, dus merk op welke toekomst van jou is.",
       F: "Met Emotional Authority komt hoe je je voelt over de betrokkenen met de tijd tot rust. De mensen die bij je blijven, laten je veel zien over wat je waardeert.",
       P: "Met Emotional Authority geeft opties openhouden je gevoel de tijd om tot rust te komen. De open optie die als een echte uitnodiging naar je toe komt, is een nadere blik waard.",

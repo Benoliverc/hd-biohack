@@ -189,7 +189,7 @@ export function MindStylePointCard({
         {source}
       </p>
       <h2
-        className="type-display mt-1 text-[22px] leading-tight text-fg"
+        className="mt-1 text-[16px] font-semibold leading-snug text-fg"
         data-testid="mind-style-combined-heading"
       >
         {heading}

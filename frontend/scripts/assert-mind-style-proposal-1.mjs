@@ -33,6 +33,11 @@ assert.match(card, /text-energy-ink/, "labels and links use energy-ink");
 assert.doesNotMatch(card, /text-fg-muted/, "card does not use fg-muted for small text");
 assert.doesNotMatch(card, /text-growth/, "card does not use green text");
 assert.match(card, /aria-expanded=\{open\}/, "toggle exposes aria-expanded");
+assert.match(card, /mind-style-combined-heading/, "card keeps the fit heading");
+assert.doesNotMatch(card, /mind-style-combined-heading[\s\S]{0,180}type-display/, "heading does not use type-display");
+assert.match(card, /text-\[16px\]/, "heading renders at 16 px");
+assert.match(section, /id="mind-style"/, "Settings Chart anchor stays on the Mind style block");
+assert.match(section, /export function MindStyleSheet/, "Settings can open the Mind style sheet");
 assert.match(card, /min-h-11/, "toggle is at least 44 px tall");
 assert.match(card, /prefers-reduced-motion/, "card respects reduced motion");
 assert.match(card, /EXPAND_MS = 220/, "card uses the snapshot motion duration");
@@ -155,15 +160,15 @@ function sampleView(locale) {
 const enCard = buildMindStyleCard(sampleView("en"), "en");
 assert.equal(
   enCard.meetLine,
-  "Where they meet: looking ahead. Your 6 line grows in chapters, and you look at what something could become.",
+  "Where they meet: looking ahead. Your 6 line grows in chapters, and you look at what something could become. You tend to see where a person or a plan is heading before it gets there.",
 );
 assert.equal(
   enCard.differLine,
-  "Where they differ: people and rest. You tend to recharge with people, while your 2 line and your Projector energy need quiet and rest.",
+  "Where they differ: people and rest. You tend to recharge with people, while your 2 line and your Projector energy need quiet and rest. Time with people gives you energy, and time alone is what lets that energy come back.",
 );
 assert.equal(
   enCard.letters[0].text,
-  "With Split Definition, other people can help link what feels separate in you.",
+  "With Split Definition, other people can help link what feels separate in you. Talking something through with someone can make the separate parts feel connected.",
 );
 assert.equal(
   enCard.letters[1].text,
@@ -185,15 +190,15 @@ assert.doesNotMatch(enCard.letters[0].text, /2 line|Projector/);
 const nlCard = buildMindStyleCard(sampleView("nl"), "nl");
 assert.equal(
   nlCard.meetLine,
-  "Waar ze samenkomen: vooruitkijken. Je 6e lijn groeit in hoofdstukken, en je kijkt naar wat iets kan worden.",
+  "Waar ze samenkomen: vooruitkijken. Je 6e lijn groeit in hoofdstukken, en je kijkt naar wat iets kan worden. Je ziet vaak waar een persoon of een plan naartoe gaat voordat het daar is.",
 );
 assert.equal(
   nlCard.differLine,
-  "Waar ze schuren: mensen en rust. Je laadt meestal op met mensen, terwijl je 2e lijn en je energie als Projector rust en stilte nodig hebben.",
+  "Waar ze schuren: mensen en rust. Je laadt meestal op met mensen, terwijl je 2e lijn en je energie als Projector rust en stilte nodig hebben. Tijd met mensen geeft je energie, en tijd alleen is wat die energie laat terugkomen.",
 );
 assert.equal(
   nlCard.letters[0].text,
-  "Met Split Definition kunnen andere mensen helpen verbinden wat in jou gescheiden voelt.",
+  "Met Split Definition kunnen andere mensen helpen verbinden wat in jou gescheiden voelt. Iets met iemand doorspreken kan de gescheiden delen verbonden laten voelen.",
 );
 assert.ok(mindStyleCardHasSixLineOnce(nlCard), "Dutch sample says the 6 line chapter line once");
 assert.doesNotMatch(nlCard.letters[0].text, /2e lijn|Projector/);
