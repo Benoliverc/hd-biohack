@@ -389,7 +389,7 @@ void linenRatios;
 const nl = locales.find(([name]) => name === "nl")[1];
 const settingsCopy = {
   en: {
-    "settings.subtitle": "Your name, language, time zone, and account.",
+    "settings.subtitle": "Your name, language, Mind style, appearance, and account.",
     "settings.signedInAs": "Signed in as {email}",
     "settings.nameHelp": "Optional. Shown in a greeting on Home, only if you add it.",
     "settings.savedName": "Saved · Home will greet you as {name}",
@@ -400,7 +400,7 @@ const settingsCopy = {
     "settings.passwordRuleHint": "At least 8 characters.",
   },
   nl: {
-    "settings.subtitle": "Je naam, taal, tijdzone en account.",
+    "settings.subtitle": "Je naam, taal, Denkstijl, weergave en account.",
     "settings.signedInAs": "Ingelogd als {email}",
     "settings.nameHelp": "Optioneel. Verschijnt in een begroeting op Start, alleen als je hem invult.",
     "settings.savedName": "Opgeslagen · Start begroet je als {name}",

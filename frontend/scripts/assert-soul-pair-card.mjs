@@ -258,7 +258,11 @@ for (const key of headings) {
   assert.doesNotMatch(translate("nl", key), DASH);
 }
 
-assert.match(nl, /Today, Protocols, Chart, Soul, Move/);
+assert.equal(translate("nl", "settings.languageHelp"), "Kies de taal van de app.");
+assert.equal(translate("nl", "nav.today"), "Today");
+assert.equal(translate("nl", "nav.protocols"), "Protocols");
+assert.equal(translate("nl", "nav.chart"), "Chart");
+assert.equal(translate("nl", "nav.soul"), "Soul");
 assert.match(nlCatalog, /stabiel vasthoudt/);
 assert.doesNotMatch(en, /mostly open/);
 assert.doesNotMatch(nl, /mostly open|grotendeels open/);

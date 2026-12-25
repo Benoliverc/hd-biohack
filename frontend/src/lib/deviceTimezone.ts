@@ -29,6 +29,13 @@ export function detectDeviceTimezone(): string | null {
   }
 }
 
+/** Readable city name plus the IANA id, for example "Hong Kong (Asia/Hong_Kong)". */
+export function readableTimezoneLabel(tz: string): string {
+  const cleaned = tz.trim();
+  const city = (cleaned.split("/").pop() || cleaned).replace(/_/g, " ");
+  return `${city} (${cleaned})`;
+}
+
 /**
  * PATCH only when the detected IANA name is valid and different from the stored account value.
  * A null / empty stored zone differs from a detected zone and should be written.
