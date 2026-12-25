@@ -150,12 +150,9 @@ function mustHave(loc, key) {
 }
 
 // --- (a) leftover chrome actually translated ---
-const LOCKED_LANGUAGE_HELP =
-  "This language covers navigation, Settings, login, labels, Today, and the Chart, Soul, and Protocols page text. In Dutch, Chart Deep Dive essays, Chart short blurbs, and Soul readings are translated too. HD Type, Authority, and Center names, and feature names such as Today, Protocols, Chart, Soul, Move, Today’s Move, How to read, and Shelf, stay in English.";
+const LOCKED_LANGUAGE_HELP = "Choose the language for the app.";
 
 mustEqual("en", "settings.languageHelp", LOCKED_LANGUAGE_HELP);
-// typographic apostrophe in Today’s Move
-assert.match(en["settings.languageHelp"], new RegExp(`Today${AP}s Move`));
 
 for (const loc of ["de", "es", "fr", "nl"]) {
   mustHave(loc, "settings.languageHelp");
@@ -556,7 +553,11 @@ assert.match(soulPage, /t\("soul\.chrome\.sparkChip"\)/);
 assert.match(soulPage, /t\("soul\.chrome\.sharedBaselineChip"\)/);
 assert.match(soulPage, /soul\.chrome\.bridgeCompletesYou/);
 assert.match(soulPage, /soul\.chrome\.bridgeCompletesThem/);
-assert.match(soulPage, /t\("soul\.chrome\.also"\)/);
+assert.match(
+  read("src/lib/soulPairCardCopy.ts"),
+  /soul\.chrome\.secondSignature/,
+  "Soul pair card secondary signature uses the second-signature chrome key",
+);
 assert.match(soulPage, /t\("soul\.chrome\.channelFallback/);
 assert.match(soulPage, /t\("chart\.status\.defined"\)/);
 assert.match(soulPage, /t\("chart\.status\.open"\)/);

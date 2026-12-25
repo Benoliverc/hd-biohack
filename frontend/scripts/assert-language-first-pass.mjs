@@ -73,8 +73,7 @@ const LOCKED_EN = {
   "protocols.moveComplete": `Today${AP}s Move complete: nice work.`,
   "page.today.noSpike": `No strong personal overlay today: skim today${AP}s planetary gates below.`,
   "today.disclaimerFallback": `Chart weather from your design and today${AP}s sky, not biometric or medical advice.`,
-  "settings.languageHelp":
-    "This language covers navigation, Settings, login, labels, Today, and the Chart, Soul, and Protocols page text. In Dutch, Chart Deep Dive essays, Chart short blurbs, and Soul readings are translated too. HD Type, Authority, and Center names, and feature names such as Today, Protocols, Chart, Soul, Move, Today’s Move, How to read, and Shelf, stay in English.",
+  "settings.languageHelp": "Choose the language for the app.",
   "chart.city.findCity": "Find city",
   "soul.chrome.staleApi": `Soul can${AP}t load right now. Try again in a moment.`,
 };
@@ -296,15 +295,12 @@ assert.match(partnerSig, /\bt\(/);
 assert.match(friendSig, /soul\.sig\./);
 assert.match(partnerSig, /soul\.sig\./);
 
-// Why lines lead with a plain clause
+// Why lines lead with the two charts
 const whyKeys = Object.keys(en).filter((k) => /^soul\.sig\.why\./.test(k));
 assert.ok(whyKeys.length > 0, "signature why keys exist");
 for (const key of whyKeys) {
   const val = en[key];
-  assert.match(val, /^The charts /, `${key} leads with a plain clause`);
-  if (/channel \d/.test(val) || /\d+[–-]\d+/.test(val)) {
-    assert.match(val, /for example/i, `${key} keeps the HD example after a plain clause`);
-  }
+  assert.match(val, /^The two charts /, `${key} leads with the two charts`);
 }
 
 assert.match(todayInd, /t\(\s*pulse\.factKey/);

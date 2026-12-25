@@ -267,12 +267,12 @@ const frozen = {
   "src/lib/i18n/messages/es.ts": "5aa67622e8577f4e1425ca6a3aa847a474864bbd98b3d500fee8e23b69b96160",
   "src/lib/i18n/messages/fr.ts": "ecd437456c90388fb61550c9c900d816012530b5fb664f8bd826ceed0a7f807d",
   "src/components/FirstRunChartForm.tsx": "4720036a24f55d725a37c21da7aa1b7a61ec66000fa040c0e00cd5394729156b",
-  // Soul page pin moved for Energy Compass Connections | Compass view toggle integration.
-  "src/app/soul/page.tsx": "07107908d3239e540d1f14077866b59c75d5722ca71dd55c8e49d14a14ab3d4b",
+  // Soul page pin moved for Energy Compass Connections | Compass view toggle merged with Option A hero card.
+  "src/app/soul/page.tsx": "36d65b77b79d35bf125cfe34c30bcfe985263693aa435165db219d23dc78af75",
   // Share assert pin moved: Today no longer mounts ShareBaselineButton. Chart mount stays.
   "scripts/assert-share-baseline.mjs": "e261e777d26a7dcfc251fd35c596fccb58d27701703a2de74779e8583d3c66c7",
   "scripts/assert-chart-channel-bridge-glow.mjs": "059d9e92d88f5d14254b847b7873d9bbb597d3c3de723c4c60b88b9abd749a44",
-  "scripts/assert-partner-love-guidance-center-counts.mjs": "90393e85eaf3f0b193c34397eff7f52e0207651cd37f30fe1f00754785c9ec3a",
+  "scripts/assert-partner-love-guidance-center-counts.mjs": "523cd1108a2951ea23b5735923e2ea38dedcbb6bcc1c8f497a653fd26781ad33",
 };
 for (const [rel, digest] of Object.entries(frozen)) {
   assert.equal(sha(read(rel)), digest, `${rel} frozen`);

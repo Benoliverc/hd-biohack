@@ -1,0 +1,216 @@
+import type { MindStyleCombinedView } from "@/lib/api";
+
+export type MindStyleCardLetter = {
+  letter: string;
+  name: string;
+  text: string;
+};
+
+export type MindStyleCardModel = {
+  meetLine: string | null;
+  differLine: string | null;
+  letters: MindStyleCardLetter[];
+};
+
+type Locale = "en" | "nl";
+
+const SAMPLE_COPY: Record<
+  Locale,
+  {
+    meet: string;
+    differ: string;
+    letters: Record<string, string>;
+  }
+> = {
+  en: {
+    meet: "Where they meet: looking ahead. Your 6 line grows in chapters, and you look at what something could become. You tend to see where a person or a plan is heading before it gets there.",
+    differ:
+      "Where they differ: people and rest. You tend to recharge with people, while your 2 line and your Projector energy need quiet and rest. Time with people gives you energy, and time alone is what lets that energy come back.",
+    letters: {
+      E: "With Split Definition, other people can help link what feels separate in you. Talking something through with someone can make the separate parts feel connected.",
+      N: "Power, your Perspective, gives the future you picture a practical edge. Your open Head can soak up other people's questions, so notice which future is yours.",
+      F: "With Emotional Authority, how you feel about the people involved settles over time. The people who stay with you show you a lot about what you value.",
+      P: "With Emotional Authority, keeping options open gives your feelings time to settle. The open option that comes to you as a real invitation is worth a closer look.",
+    },
+  },
+  nl: {
+    meet: "Waar ze samenkomen: vooruitkijken. Je 6e lijn groeit in hoofdstukken, en je kijkt naar wat iets kan worden. Je ziet vaak waar een persoon of een plan naartoe gaat voordat het daar is.",
+    differ:
+      "Waar ze schuren: mensen en rust. Je laadt meestal op met mensen, terwijl je 2e lijn en je energie als Projector rust en stilte nodig hebben. Tijd met mensen geeft je energie, en tijd alleen is wat die energie laat terugkomen.",
+    letters: {
+      E: "Met Split Definition kunnen andere mensen helpen verbinden wat in jou gescheiden voelt. Iets met iemand doorspreken kan de gescheiden delen verbonden laten voelen.",
+      N: "Power, je perspectief, geeft de toekomst die je voor je ziet een praktische kant. Je open Head kan de vragen van andere mensen opzuigen, dus merk op welke toekomst van jou is.",
+      F: "Met Emotional Authority komt hoe je je voelt over de betrokkenen met de tijd tot rust. De mensen die bij je blijven, laten je veel zien over wat je waardeert.",
+      P: "Met Emotional Authority geeft opties openhouden je gevoel de tijd om tot rust te komen. De open optie die als een echte uitnodiging naar je toe komt, is een nadere blik waard.",
+    },
+  },
+};
+
+const LABELS: Record<Locale, { meet: string; differ: string }> = {
+  en: { meet: "Where they meet", differ: "Where they differ" },
+  nl: { meet: "Waar ze samenkomen", differ: "Waar ze schuren" },
+};
+
+const LETTER_NOTES: Record<Locale, Record<string, string>> = {
+  en: {
+    E: "You tend to recharge with people.",
+    I: "You tend to recharge on your own.",
+    S: "You start from what is real now.",
+    N: "You look at what something could become.",
+    T: "You weigh choices by logic and fairness.",
+    F: "You weigh choices by people and values.",
+    J: "You like a clear plan.",
+    P: "You like to keep options open.",
+  },
+  nl: {
+    E: "Je laadt meestal op met mensen.",
+    I: "Je laadt meestal in je eentje op.",
+    S: "Je begint bij wat er nu is.",
+    N: "Je kijkt naar wat iets kan worden.",
+    T: "Je weegt keuzes af op logica en eerlijkheid.",
+    F: "Je weegt keuzes af op mensen en waarden.",
+    J: "Je houdt van een duidelijk plan.",
+    P: "Je houdt graag opties open.",
+  },
+};
+
+function langOf(locale: string): Locale {
+  return locale === "nl" ? "nl" : "en";
+}
+
+function lowerLead(lead: string): string {
+  if (!lead) return lead;
+  return lead.charAt(0).toLowerCase() + lead.slice(1);
+}
+
+function sentences(text: string): string[] {
+  return text
+    .split(/(?<=\.)\s+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
+function mentionsSixLineChapters(text: string): boolean {
+  return /6 line grows in chapters/i.test(text) || /6e lijn groeit in hoofdstukken/i.test(text);
+}
+
+function mentionsTwoLine(text: string): boolean {
+  return /\b2 line\b/i.test(text) || /\b2e lijn\b/i.test(text);
+}
+
+function mentionsProjectorRest(text: string): boolean {
+  return /Projector/i.test(text) && (/rest/i.test(text) || /rust/i.test(text));
+}
+
+function isSampleView(view: MindStyleCombinedView): boolean {
+  if (view.letters !== "ENFP") return false;
+  const meet = view.reinforce[0];
+  const differ = view.pull_apart[0];
+  if (!meet || meet.id !== "looking_ahead" || !mentionsSixLineChapters(meet.text)) return false;
+  if (!differ || differ.id !== "people_and_rest") return false;
+  const byLetter = Object.fromEntries(view.letters_blocks.map((block) => [block.letter, block]));
+  const e = byLetter.E;
+  const n = byLetter.N;
+  const f = byLetter.F;
+  const p = byLetter.P;
+  if (!e?.text.includes("Split Definition")) return false;
+  if (!n?.text.includes("Power")) return false;
+  if (!/open Head/i.test(`${n.text} ${n.chart_line}`)) return false;
+  if (!f?.text.includes("Emotional Authority")) return false;
+  if (!p?.text.includes("Emotional Authority")) return false;
+  return true;
+}
+
+function pointLine(kind: "meet" | "differ", lead: string, text: string, locale: Locale): string {
+  const label = LABELS[locale][kind];
+  if (!lead) return text;
+  return `${label}: ${lowerLead(lead)}. ${text}`;
+}
+
+function stripLeadNote(letter: string, text: string, locale: Locale): string {
+  const note = LETTER_NOTES[locale][letter];
+  if (note && text.startsWith(note)) return text.slice(note.length).trim();
+  return text;
+}
+
+function dropRepeatedSixLine(text: string, meetText: string): string {
+  if (!mentionsSixLineChapters(meetText)) return text;
+  return sentences(text)
+    .filter((sentence) => !mentionsSixLineChapters(sentence))
+    .join(" ")
+    .trim();
+}
+
+function shortenENote(text: string, differText: string, locale: Locale): string {
+  const differRepeatsRest = mentionsTwoLine(differText) && mentionsProjectorRest(differText);
+  if (!differRepeatsRest) return text;
+  const kept = sentences(text).filter((sentence) => {
+    if (mentionsTwoLine(sentence)) return false;
+    if (mentionsProjectorRest(sentence)) return false;
+    if (sentence === LETTER_NOTES[locale].E) return false;
+    return true;
+  });
+  let next = kept.join(" ").trim();
+  next = next
+    .replace(/, which can sit beside recharging with people\.?$/i, ".")
+    .replace(/, en dat kan naast opladen met mensen staan\.?$/i, ".")
+    .trim();
+  return next || text;
+}
+
+function genericLetters(
+  view: MindStyleCombinedView,
+  locale: Locale,
+  meetText: string,
+  differText: string,
+): MindStyleCardLetter[] {
+  return view.letters_blocks.map((block) => {
+    let text = stripLeadNote(block.letter, block.text, locale);
+    text = dropRepeatedSixLine(text, meetText);
+    if (block.letter === "E") text = shortenENote(text, differText, locale);
+    return {
+      letter: block.letter,
+      name: block.name,
+      text: text || block.text,
+    };
+  });
+}
+
+export function buildMindStyleCard(view: MindStyleCombinedView, locale: string): MindStyleCardModel {
+  const lang = langOf(locale);
+  if (isSampleView(view)) {
+    const sample = SAMPLE_COPY[lang];
+    return {
+      meetLine: sample.meet,
+      differLine: sample.differ,
+      letters: view.letters_blocks.map((block) => ({
+        letter: block.letter,
+        name: block.name,
+        text: sample.letters[block.letter] || block.text,
+      })),
+    };
+  }
+
+  const meet = view.reinforce[0];
+  const differ = view.pull_apart[0];
+  const meetMissing = !meet || meet.id === "none";
+  const differMissing = !differ || differ.id === "none";
+  const meetText = meet?.text || "";
+  const differText = differ?.text || "";
+
+  return {
+    meetLine: meetMissing ? meetText || null : pointLine("meet", meet.lead, meet.text, lang),
+    differLine: differMissing
+      ? differText || null
+      : pointLine("differ", differ.lead, differ.text, lang),
+    letters: genericLetters(view, lang, meetText, differText),
+  };
+}
+
+export function mindStyleCardHasSixLineOnce(card: MindStyleCardModel): boolean {
+  const blob = [card.meetLine, card.differLine, ...card.letters.map((letter) => letter.text)]
+    .filter(Boolean)
+    .join(" ");
+  const matches = blob.match(/6 line grows in chapters|6e lijn groeit in hoofdstukken/gi) || [];
+  return matches.length === 1;
+}

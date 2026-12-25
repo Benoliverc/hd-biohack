@@ -35,6 +35,15 @@
   --recovery: #cbad80;
   --danger: #8f4a3a;
   --focus: #3a5642;
+
+  --topbar-frost-fill: rgba(247, 246, 242, 0.72);
+  --topbar-frost-solid: rgba(247, 246, 242, 0.96);
+  --topbar-frost-edge: rgba(28, 32, 29, 0.10);
+  --topbar-frost-shadow: 0 6px 20px rgba(28, 32, 29, 0.08);
+  --topbar-frost-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  --topbar-inactive: #454b45;
+  --topbar-active-underline: #4a6b53;
+  --topbar-active-pill: var(--growth-soft);
 }
 
 html.dark,
@@ -66,6 +75,15 @@ html.dark,
   --recovery: #cbad80;
   --danger: #c47a6a;
   --focus: #4a6b53;
+
+  --topbar-frost-fill: rgba(18, 21, 19, 0.66);
+  --topbar-frost-solid: rgba(18, 21, 19, 0.96);
+  --topbar-frost-edge: rgba(247, 246, 242, 0.12);
+  --topbar-frost-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  --topbar-frost-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --topbar-inactive: #c9cec5;
+  --topbar-active-underline: #8fb398;
+  --topbar-active-pill: #2b3a30;
 }
 
 html {
@@ -133,11 +151,196 @@ body > * {
    Horizontal padding is max()'d with the existing 1rem page gutter. */
 .app-header {
   padding-top: env(safe-area-inset-top, 0px);
+  background-color: var(--canvas);
+  border-bottom: 0;
+  box-shadow: none;
+  transition:
+    background-color 180ms ease-out,
+    border-color 180ms ease-out,
+    box-shadow 180ms ease-out,
+    color 180ms ease-out;
 }
 
 .app-header-pad-x {
   padding-left: max(1rem, env(safe-area-inset-left, 0px));
   padding-right: max(1rem, env(safe-area-inset-right, 0px));
+}
+
+/* Rest and scrolled top bar. Capsule geometry stays constant so header height does not change. */
+.app-header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -8px 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(247, 246, 242, 0.72) 0%,
+    rgba(247, 246, 242, 0.72) 58%,
+    rgba(247, 246, 242, 0.30) 66%,
+    rgba(247, 246, 242, 0) 72%
+  );
+  mask-image: linear-gradient(to bottom, #000 0%, #000 60%, transparent 74%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 60%, transparent 74%);
+  transform: translateZ(0);
+  transition: opacity 180ms ease-out;
+}
+
+html.dark .app-header::before,
+.dark .app-header::before {
+  background: linear-gradient(
+    to bottom,
+    rgba(18, 21, 19, 0.72) 0%,
+    rgba(18, 21, 19, 0.72) 58%,
+    rgba(18, 21, 19, 0.30) 66%,
+    rgba(18, 21, 19, 0) 72%
+  );
+}
+
+.app-header[data-scrolled="true"] {
+  background-color: transparent;
+}
+
+.app-header[data-scrolled="true"]::before {
+  opacity: 1;
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  will-change: backdrop-filter;
+}
+
+.app-header-capsule {
+  margin: 8px -4px 0;
+  padding: 0 3px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background-color: transparent;
+  box-shadow: none;
+  transform: translateZ(0);
+  transition:
+    background-color 180ms ease-out,
+    border-color 180ms ease-out,
+    box-shadow 180ms ease-out,
+    color 180ms ease-out;
+}
+
+.app-header[data-scrolled="true"] .app-header-capsule {
+  background-color: var(--topbar-frost-fill);
+  border-color: var(--topbar-frost-edge);
+  box-shadow: var(--topbar-frost-shadow), var(--topbar-frost-highlight);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  will-change: backdrop-filter;
+}
+
+.app-header-tab {
+  position: relative;
+  border-radius: 999px;
+  border: 0;
+  color: var(--topbar-inactive);
+  transition:
+    background-color 180ms ease-out,
+    border-color 180ms ease-out,
+    box-shadow 180ms ease-out,
+    color 180ms ease-out;
+}
+
+.app-header-tab-active {
+  background-color: var(--topbar-active-pill);
+  color: var(--growth-ink);
+  font-weight: 500;
+}
+
+.app-header-tab-active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  width: 16px;
+  height: 2px;
+  border-radius: 2px;
+  transform: translateX(-50%);
+  background-color: var(--topbar-active-underline);
+}
+
+.app-header a,
+.app-header button,
+.app-header summary {
+  transition:
+    background-color 180ms ease-out,
+    border-color 180ms ease-out,
+    box-shadow 180ms ease-out,
+    color 180ms ease-out;
+}
+
+.app-header a:focus-visible,
+.app-header button:focus-visible,
+.app-header summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (min-width: 640px) {
+  .app-header-capsule {
+    width: max-content;
+    max-width: 100%;
+    margin-left: 0;
+    margin-right: auto;
+  }
+}
+
+html:has(.app-header[data-scrolled="true"]) .chart-section-nav {
+  background-color: var(--topbar-frost-fill);
+  border-color: var(--topbar-frost-edge);
+  box-shadow: var(--topbar-frost-shadow);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  transition:
+    background-color 180ms ease-out,
+    border-color 180ms ease-out,
+    box-shadow 180ms ease-out,
+    color 180ms ease-out;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .app-header[data-scrolled="true"] .app-header-capsule,
+  html:has(.app-header[data-scrolled="true"]) .chart-section-nav {
+    background-color: var(--topbar-frost-solid);
+  }
+
+  .app-header[data-scrolled="true"]::before {
+    background: linear-gradient(
+      to bottom,
+      rgba(247, 246, 242, 0.96) 0%,
+      rgba(247, 246, 242, 0.96) 58%,
+      rgba(247, 246, 242, 0.40) 66%,
+      rgba(247, 246, 242, 0) 72%
+    );
+  }
+
+  html.dark .app-header[data-scrolled="true"]::before,
+  .dark .app-header[data-scrolled="true"]::before {
+    background: linear-gradient(
+      to bottom,
+      rgba(18, 21, 19, 0.96) 0%,
+      rgba(18, 21, 19, 0.96) 58%,
+      rgba(18, 21, 19, 0.40) 66%,
+      rgba(18, 21, 19, 0) 72%
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-header,
+  .app-header::before,
+  .app-header-capsule,
+  .app-header-tab,
+  .app-header a,
+  .app-header button,
+  .app-header summary,
+  .chart-section-nav {
+    transition: none;
+  }
 }
 
 /* Reusable edge-to-edge safe-area utilities for top bars, bottom navs, and sheets. */
@@ -176,7 +379,8 @@ body > * {
 #deep-dive-type,
 #deep-dive-profile,
 #deep-dive-strategy,
-#deep-dive-definition {
+#deep-dive-definition,
+#mind-style {
   scroll-margin-top: var(--chart-scroll-mt);
 }
 

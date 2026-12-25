@@ -94,10 +94,10 @@ assert.match(highlightCss, /border-bottom:/, "header has a thin divider under it
 assert.match(en, /'soul\.pair\.us': 'us'/);
 assert.match(nl, /'soul\.pair\.us': 'samen'/);
 assert.match(pairMark, /aria-hidden/, "SoulPairMark stays decorative");
-assert.match(pairMark, /isPartner \? "♡" : usLabel/, "Soul page Partner heart stays on SoulPairMark");
-assert.match(pairCss, /width:\s*87px/, "Soul page pair mark stays 87 px wide");
-assert.match(pairCss, /height:\s*54px/, "Soul page pair mark stays 54 px tall");
-assert.match(soulPage, /<SoulPairMark isPartner=\{isPartner\} usLabel=\{t\("soul\.pair\.us"\)\} \/>/);
+assert.match(pairMark, /isPartner \? "♡" : usLabel/, "SoulPairMark still supports the Partner heart");
+assert.match(pairCss, /width:\s*87px/, "Soul pair mark stays 87 px wide");
+assert.match(pairCss, /height:\s*54px/, "Soul pair mark stays 54 px tall");
+assert.doesNotMatch(soulPage, /<SoulPairMark /, "Soul pair card no longer mounts the overlapping pair mark");
 assert.doesNotMatch(soulPage, /today-soul-highlight/, "Soul page is unchanged by the Today header");
 
 const FORBIDDEN = /\b(sky|battery|wave|charge|borrowed energy|plain language|friends?)\b/i;
