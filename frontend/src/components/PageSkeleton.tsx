@@ -153,13 +153,19 @@ export function ChartAccountSkeleton({ label }: { label?: string }) {
 export function SoulSkeleton({
   label,
   "data-testid": testId = "soul-loading",
+  compactTop = false,
 }: {
   label?: string;
   "data-testid"?: string;
+  compactTop?: boolean;
 }) {
   const text = useSkeletonLabel(label, "soul.chrome.loadingCharts");
   return (
-    <SkeletonStatus testId={testId} label={text} className="space-y-6">
+    <SkeletonStatus
+      testId={testId}
+      label={text}
+      className={compactTop ? "-mt-5 space-y-4 sm:-mt-3 sm:space-y-5" : "space-y-4 sm:space-y-5"}
+    >
       <div className="rounded-2xl border border-border bg-elevated p-5">
         <SkeletonBlock className="h-3 w-28 rounded" />
         <SkeletonBlock className="mt-2 h-8 w-2/3 rounded-lg" />
@@ -263,7 +269,7 @@ export function RouteSkeleton({
     case "chart":
       return <ChartSkeleton label={label} />;
     case "soul":
-      return <SoulSkeleton label={label} />;
+      return <SoulSkeleton label={label} compactTop />;
     case "settings":
       return <SettingsSkeleton label={label} />;
     default:

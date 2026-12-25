@@ -607,7 +607,7 @@ function SoulUnlockedContent() {
   }, [result]);
 
   return (
-    <div className="space-y-6" data-testid="soul-unlocked">
+    <div className="space-y-4 sm:space-y-5" data-testid="soul-unlocked">
       {!sessionReady || chartsLoading || Boolean(!user && readSessionToken()) ? (
         <SoulSkeleton data-testid="soul-loading" />
       ) : chartsError ? (
@@ -673,7 +673,7 @@ function SoulUnlockedContent() {
             }}
           />
 
-          <div data-testid="soul-playbook" className="space-y-6">
+          <div data-testid="soul-playbook" className="space-y-4 sm:space-y-5">
           {(apiMissing || schemaLag) && (
             <div
               className="rounded-2xl border border-border bg-growth/10 p-5"
@@ -1199,11 +1199,8 @@ function LockedSoulMock() {
 export default function SoulPage() {
   const { t } = useI18n();
   return (
-    <div className="space-y-6" data-testid="soul-page">
-      <div>
-        <h1 className="type-title">{t("page.soul.h1")}</h1>
-        <p className="type-meta">{t("page.soul.subtitle")}</p>
-      </div>
+    <div className="-mt-5 sm:-mt-3" data-testid="soul-page">
+      <h1 className="sr-only">{t("page.soul.h1")}</h1>
 
       <BiohackingEntitlementGate
         blurredPreview={<LockedSoulMock />}
