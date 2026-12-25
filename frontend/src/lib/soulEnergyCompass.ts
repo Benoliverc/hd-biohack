@@ -85,6 +85,9 @@ export type CompositePairAnalysis = {
   sharedAuthorityClass: boolean;
   authoritySpeedGap: boolean;
   highVoltageEmCount: number;
+  bridgesSelfSplit: boolean;
+  hasIntegrationTriad: boolean;
+  mirrorGateCount: number;
 };
 
 export type CompassCoordinates = {
@@ -260,6 +263,49 @@ function hasAuthoritySpeedGap(a: string, b: string): boolean {
   );
 }
 
+function countDefinedComponents(gates: Set<number>): number {
+  const defined = new Set<string>();
+  const adj = new Map<string, Set<string>>();
+  for (const [g1, g2] of CHANNELS) {
+    if (!gates.has(g1) || !gates.has(g2)) continue;
+    const c1 = GATE_TO_CENTER[g1];
+    const c2 = GATE_TO_CENTER[g2];
+    if (!c1 || !c2) continue;
+    defined.add(c1);
+    defined.add(c2);
+    let n1 = adj.get(c1);
+    if (!n1) {
+      n1 = new Set<string>();
+      adj.set(c1, n1);
+    }
+    let n2 = adj.get(c2);
+    if (!n2) {
+      n2 = new Set<string>();
+      adj.set(c2, n2);
+    }
+    n1.add(c2);
+    n2.add(c1);
+  }
+  const seen = new Set<string>();
+  let components = 0;
+  for (const center of Array.from(defined)) {
+    if (seen.has(center)) continue;
+    components += 1;
+    const stack = [center];
+    while (stack.length > 0) {
+      const cur = stack.pop()!;
+      if (seen.has(cur)) continue;
+      seen.add(cur);
+      const neighbors = adj.get(cur);
+      if (!neighbors) continue;
+      for (const next of Array.from(neighbors)) {
+        if (!seen.has(next)) stack.push(next);
+      }
+    }
+  }
+  return components;
+}
+
 export function analyzeCompositePair(
   selfInput: ExtractedChartMechanics,
   friendInput: ExtractedChartMechanics,
@@ -371,6 +417,34 @@ export function analyzeCompositePair(
     HIGH_VOLTAGE_EM_KEYS.has(ch.key),
   ).length;
 
+  const compositeGates = new Set<number>([
+    ...Array.from(selfInput.gates),
+    ...Array.from(friendInput.gates),
+  ]);
+  const selfComps = countDefinedComponents(selfInput.gates);
+  const compComps = countDefinedComponents(compositeGates);
+  const bridgesSelfSplit = selfComps >= 2 && compComps === 1;
+
+  const hasIntegrationTriad =
+    compositeGates.has(10) &&
+    compositeGates.has(20) &&
+    compositeGates.has(34) &&
+    !(selfInput.gates.has(10) && selfInput.gates.has(20) && selfInput.gates.has(34)) &&
+    !(friendInput.gates.has(10) && friendInput.gates.has(20) && friendInput.gates.has(34));
+
+  let mirrorGateCount = 0;
+  for (const gate of Array.from(selfInput.gates)) {
+    if (!friendInput.gates.has(gate)) continue;
+    const center = GATE_TO_CENTER[gate];
+    if (
+      center &&
+      !selfInput.definedCenters.has(center) &&
+      !friendInput.definedCenters.has(center)
+    ) {
+      mirrorGateCount += 1;
+    }
+  }
+
   return {
     roles,
     sharedDefinedCenters,
@@ -388,6 +462,9 @@ export function analyzeCompositePair(
       friendInput.authority,
     ),
     highVoltageEmCount,
+    bridgesSelfSplit,
+    hasIntegrationTriad,
+    mirrorGateCount,
   };
 }
 
@@ -400,6 +477,8 @@ export function quadrantForCoordinates(x: number, y: number): CompassQuadrant {
 
 /**
  * Compute deterministic normalized Energy Compass coordinates for a single pair.
+ * Calibrated around real natal Human Design base rates conditioned solely on the
+ * user's own chart structure (zero friend-list dependence).
  * - X in (-1, 1): Edge (-) <-> Flow (+)
  * - Y in (-1, 1): Grounding (-) <-> Electric (+)
  */
@@ -415,46 +494,80 @@ export function computeCompassCoordinates(
   const domFriend = analysis.roles.dominance.length - domSelf;
   const domAsymmetry = Math.abs(domSelf - domFriend);
 
-  // Unique friend-to-self bridge count (avoid double-counting both directions on one EM channel).
-  const friendBridgeCount = analysis.bridgeGates.filter(
-    (b) => b.direction === "friend_bridges_self",
-  ).length;
+  const selfFullChannels =
+    analysis.roles.companionship.length +
+    domSelf +
+    analysis.roles.compromise.filter((c) => c.full === "self").length;
+
+  // Scale natal base-rate expectations gracefully for sparse synthetic charts while
+  // staying exact (gateDensity === 1.0) on real 26-planet charts (~18-22 unique gates).
+  const gateDensity = Math.min(
+    1,
+    Math.sqrt(Math.max(1, selfMech.gates.size) * Math.max(1, friendMech.gates.size)) / 18,
+  );
 
   // --- Horizontal Axis: Edge (-) <-> Flow (+) ---
-  const flowScore =
+  const expectedSharedCtr = ((selfMech.definedCenters.size * 4.7) / 9) * gateDensity;
+  const sharedCtrDelta = analysis.sharedDefinedCenters.length - expectedSharedCtr;
+
+  const expectedCompromise = (1.65 + 0.36 * selfFullChannels) * gateDensity;
+  const compromiseExcess = analysis.roles.compromise.length - expectedCompromise;
+
+  const expectedDomAsym = (selfFullChannels === 0 ? 1.85 : 1.15) * gateDensity;
+  const domAsymExcess = domAsymmetry - expectedDomAsym;
+
+  const expectedEmForFlow = 3.0 * gateDensity;
+
+  const rawX =
     1.15 * analysis.roles.companionship.length +
-    0.32 * analysis.sharedDefinedCenters.length +
-    0.45 * friendBridgeCount +
-    (analysis.sharedAuthorityClass ? 0.35 : 0);
+    0.42 * sharedCtrDelta +
+    0.35 * (analysis.roles.electromagnetic.length - expectedEmForFlow) +
+    (analysis.bridgesSelfSplit ? 0.65 : 0) +
+    (analysis.hasIntegrationTriad ? 0.65 : 0) +
+    (analysis.sharedAuthorityClass ? 0.55 : 0) +
+    0.15 * Math.min(analysis.mirrorGateCount, 3) -
+    0.95 * compromiseExcess -
+    0.45 * domAsymExcess -
+    (analysis.authoritySpeedGap ? 0.45 : 0) -
+    0.40 * gateDensity;
 
-  const edgeScore =
-    1.25 * analysis.roles.compromise.length +
-    0.45 * domAsymmetry +
-    0.18 * analysis.roles.dominance.length +
-    (analysis.authoritySpeedGap ? 0.25 : 0);
-
-  const rawX = flowScore - edgeScore;
-  const x = Math.tanh(rawX / 2.4);
+  const x = Math.tanh(rawX / 2.2);
 
   // --- Vertical Axis: Grounding (-) <-> Electric (+) ---
-  let openMotorScore = 0;
+  let openMotorWeight = 0;
   for (const motor of analysis.openMotorActivations) {
-    openMotorScore += motor === "Sacral" || motor === "Solar_Plexus" ? 0.75 : 0.5;
+    openMotorWeight += motor === "Sacral" || motor === "Solar_Plexus" ? 0.85 : 0.55;
   }
+  let expectedOpenMotorWeight = 0;
+  if (!selfMech.definedCenters.has("Sacral")) expectedOpenMotorWeight += 0.85 * 0.70;
+  if (!selfMech.definedCenters.has("Solar_Plexus")) expectedOpenMotorWeight += 0.85 * 0.52;
+  if (!selfMech.definedCenters.has("Heart")) expectedOpenMotorWeight += 0.55 * 0.35;
+  if (!selfMech.definedCenters.has("Root")) expectedOpenMotorWeight += 0.55 * 0.60;
+  expectedOpenMotorWeight *= gateDensity;
 
-  const electricScore =
-    1.1 * analysis.roles.electromagnetic.length +
-    openMotorScore +
-    0.4 * analysis.highVoltageEmCount;
+  const openMotorDelta = openMotorWeight - expectedOpenMotorWeight;
 
-  const groundingScore =
-    0.65 * analysis.sharedGroundingCenters.length +
-    0.35 * analysis.friendGroundingCenters.length +
-    0.3 * analysis.roles.companionship.length +
-    0.55;
+  const expectedEm = (selfFullChannels === 0 ? 3.85 : 3.05) * gateDensity;
+  const emDelta = analysis.roles.electromagnetic.length - expectedEm;
 
-  const rawY = electricScore - groundingScore;
-  const y = Math.tanh(rawY / 2.4);
+  const expectedCompositeCenters = 7.3 * gateDensity;
+  const densityDelta = (analysis.compositeDefinedCenters.length - expectedCompositeCenters) * 0.35;
+
+  const groundingPresence =
+    0.60 * analysis.sharedGroundingCenters.length +
+    0.35 * analysis.friendGroundingCenters.length -
+    0.70 * gateDensity;
+
+  const rawY =
+    0.95 * emDelta +
+    1.05 * openMotorDelta +
+    0.65 * analysis.highVoltageEmCount +
+    densityDelta -
+    groundingPresence -
+    0.45 * analysis.roles.companionship.length -
+    0.15 * gateDensity;
+
+  const y = Math.tanh(rawY / 2.2);
 
   return {
     x,
@@ -537,7 +650,8 @@ export function resolveCompassCollisions<T extends { id: number; x: number; y: n
   const maxRadius = options?.maxRadius ?? 0.85;
   const iterations = options?.iterations ?? 64;
   const count = items.length;
-  const minDist = count <= 6 ? 0.36 : count <= 12 ? 0.30 : 0.255;
+  const minDistX = count <= 6 ? 0.36 : count <= 10 ? 0.32 : 0.255;
+  const minDistY = count <= 6 ? 0.44 : count <= 10 ? 0.39 : 0.255;
 
   const working = items.map((item) => {
     let dx = Number.isFinite(item.x) ? item.x : 0;
@@ -568,25 +682,27 @@ export function resolveCompassCollisions<T extends { id: number; x: number; y: n
         const b = ordered[j];
         const vx = b.dx - a.dx;
         const vy = b.dy - a.dy;
-        const dist = Math.hypot(vx, vy);
-        if (dist >= minDist) continue;
+        const nx = vx / minDistX;
+        const ny = vy / minDistY;
+        const eDist = Math.hypot(nx, ny);
+        if (eDist >= 1) continue;
 
         moved = true;
-        const overlap = (minDist - dist) * 0.56;
+        const push = (1 - eDist) * 0.56;
         let ux: number;
         let uy: number;
-        if (dist > 1e-5) {
-          ux = vx / dist;
-          uy = vy / dist;
+        if (eDist > 1e-5) {
+          ux = nx / eDist;
+          uy = ny / eDist;
         } else {
           const angle = deterministicAngleForId(a.item.id * 31 + b.item.id + step);
           ux = Math.cos(angle);
           uy = Math.sin(angle);
         }
-        a.dx -= ux * overlap;
-        a.dy -= uy * overlap;
-        b.dx += ux * overlap;
-        b.dy += uy * overlap;
+        a.dx -= ux * push * minDistX;
+        a.dy -= uy * push * minDistY;
+        b.dx += ux * push * minDistX;
+        b.dy += uy * push * minDistY;
       }
     }
 

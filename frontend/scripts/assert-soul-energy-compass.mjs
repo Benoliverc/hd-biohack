@@ -15,6 +15,7 @@ import {
   quadrantForCoordinates,
   resolveCompassCollisions,
 } from "../src/lib/soulEnergyCompass.ts";
+import { CHANNELS, GATE_TO_CENTER } from "../src/lib/bodygraphGeometryV2.ts";
 import { messages as en } from "../src/lib/i18n/messages/en.ts";
 import { messages as nl } from "../src/lib/i18n/messages/nl.ts";
 
@@ -309,5 +310,232 @@ assert.ok(compassCss.includes("prefers-reduced-motion"), "Compass animations res
 assert.ok(soulPage.includes('data-testid="soul-view-toggle"'), "Soul mounts Connections | Compass toggle");
 assert.ok(soulPage.includes("<EnergyCompass"), "Soul mounts EnergyCompass");
 assert.ok(pkg.includes('"assert:soul-energy-compass"'), "package.json wires assert:soul-energy-compass");
+
+// --- 12. Natal 20-gate population distribution & split-bridge / integration triad checks ---
+{
+  const MANDALA = [
+    41, 19, 13, 49, 30, 55, 37, 63, 22, 36, 25, 17, 21, 51, 42, 3,
+    27, 24, 2, 23, 8, 20, 16, 35, 45, 12, 15, 52, 39, 53, 62, 56,
+    31, 33, 7, 4, 29, 59, 40, 64, 47, 6, 46, 18, 48, 57, 32, 50,
+    28, 44, 1, 43, 14, 34, 9, 5, 26, 11, 10, 58, 38, 54, 61, 60,
+  ];
+  const MOTORS = new Set(["Sacral", "Solar_Plexus", "Heart", "Root"]);
+  const lonToGate = (lon) => {
+    const norm = ((lon % 360) + 360) % 360;
+    const off = ((norm - 302.0) % 360 + 360) % 360;
+    return MANDALA[Math.floor(off / 5.625) % 64];
+  };
+  const mulberry32 = (seed) => {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  };
+  const planetLons = (d) => {
+    const sun = (280.460 + 0.9856474 * d + 1.915 * Math.sin(((357.528 + 0.9856003 * d) * Math.PI) / 180)) % 360;
+    const earth = sun + 180;
+    const moon = (218.316 + 13.176396 * d + 6.289 * Math.sin(((134.963 + 13.064993 * d) * Math.PI) / 180)) % 360;
+    const northNode = (125.0445 - 0.05295376 * d) % 360;
+    const southNode = northNode + 180;
+    const mercury = sun + 22.5 * Math.sin(((252.251 + 4.09233445 * d - sun) * Math.PI) / 180);
+    const venus = sun + 45.5 * Math.sin(((181.979 + 1.60213034 * d - sun) * Math.PI) / 180);
+    const marsHel = (355.433 + 0.52403295 * d) % 360;
+    const mars = marsHel + 35 * Math.sin(((sun - marsHel) * Math.PI) / 180);
+    const jupiter = (34.351 + 0.08309121 * d) % 360;
+    const saturn = (50.077 + 0.03345965 * d) % 360;
+    const uranus = (314.055 + 0.01173129 * d) % 360;
+    const neptune = (304.349 + 0.00598103 * d) % 360;
+    const pluto = (238.929 + 0.00397557 * d) % 360;
+    return [sun, earth, moon, northNode, southNode, mercury, venus, mars, jupiter, saturn, uranus, neptune, pluto];
+  };
+  const buildNatalRow = (id, d) => {
+    const gateSet = new Set();
+    for (const lon of planetLons(d)) gateSet.add(lonToGate(lon));
+    for (const lon of planetLons(d - 88.5)) gateSet.add(lonToGate(lon));
+    const defined = new Set();
+    const activeChs = [];
+    for (const [g1, g2] of CHANNELS) {
+      if (gateSet.has(g1) && gateSet.has(g2)) {
+        defined.add(GATE_TO_CENTER[g1]);
+        defined.add(GATE_TO_CENTER[g2]);
+        activeChs.push([GATE_TO_CENTER[g1], GATE_TO_CENTER[g2]]);
+      }
+    }
+    const adj = new Map();
+    for (const c of defined) adj.set(c, new Set());
+    for (const [c1, c2] of activeChs) {
+      adj.get(c1).add(c2);
+      adj.get(c2).add(c1);
+    }
+    const seen = new Set();
+    const comps = [];
+    for (const c of defined) {
+      if (seen.has(c)) continue;
+      const comp = new Set();
+      const stack = [c];
+      while (stack.length) {
+        const n = stack.pop();
+        if (seen.has(n)) continue;
+        seen.add(n);
+        comp.add(n);
+        for (const nxt of adj.get(n) || []) if (!seen.has(nxt)) stack.push(nxt);
+      }
+      comps.push(comp);
+    }
+    const m2t = comps.some((comp) => comp.has("Throat") && Array.from(comp).some((c) => MOTORS.has(c)));
+    const sacral = defined.has("Sacral");
+    let type = "Projector";
+    if (defined.size === 0) type = "Reflector";
+    else if (sacral && m2t) type = "Manifesting Generator";
+    else if (sacral) type = "Generator";
+    else if (m2t) type = "Manifestor";
+    let authority = "Mental / Environmental (Outer Authority)";
+    if (defined.has("Solar_Plexus")) authority = "Emotional (Solar Plexus)";
+    else if (defined.has("Sacral")) authority = "Sacral";
+    else if (defined.has("Spleen")) authority = "Splenic";
+    else if (defined.has("Heart")) authority = "Ego / Heart";
+    else if (comps.some((comp) => comp.has("G") && comp.has("Throat"))) authority = "Self-Projected";
+    else if (type === "Reflector") authority = "Lunar";
+    return makeRow({
+      id,
+      label: `N${id}`,
+      type,
+      authority,
+      gates: Array.from(gateSet),
+      definedCenters: Array.from(defined),
+    });
+  };
+
+  const rng = mulberry32(42);
+  const pop = Array.from({ length: 300 }, (_, i) => buildNatalRow(1000 + i, -10957 + rng() * 12052));
+  const counts = { magnetic_allies: 0, safe_harbors: 0, wildcards: 0, mirrors: 0 };
+  const totalPairs = 300;
+  for (let i = 0; i < totalPairs; i += 1) {
+    const a = pop[Math.floor(rng() * pop.length)];
+    const b = pop[Math.floor(rng() * pop.length)];
+    counts[computeCompassCoordinates(a, b).quadrant] += 1;
+  }
+  for (const [q, n] of Object.entries(counts)) {
+    const pct = n / totalPairs;
+    assert.ok(pct >= 0.12 && pct <= 0.48, `Realistic population quadrant ${q} balanced (${(pct * 100).toFixed(1)}%)`);
+  }
+
+  // Ben-like Emotional Projector (19-49, 23-43, 28-38 + 14 hanging gates = 20 gates)
+  const benLike = makeRow({
+    id: 9001,
+    label: "Ben",
+    role: "self",
+    type: "Projector",
+    profile: "6/2",
+    authority: "Emotional (Solar Plexus)",
+    gates: [19, 49, 23, 43, 28, 38, 56, 62, 48, 57, 50, 1, 10, 2, 25, 58, 39, 9, 32, 37],
+    definedCenters: ["Ajna", "Throat", "Spleen", "Root", "Solar_Plexus"],
+  });
+  const benCounts = { magnetic_allies: 0, safe_harbors: 0, wildcards: 0, mirrors: 0 };
+  const benPairs = 120;
+  for (let i = 0; i < benPairs; i += 1) {
+    benCounts[computeCompassCoordinates(benLike, pop[i]).quadrant] += 1;
+  }
+  for (const [q, n] of Object.entries(benCounts)) {
+    const pct = n / benPairs;
+    assert.ok(pct >= 0.10, `Emotional Projector quadrant ${q} populated (${(pct * 100).toFixed(1)}%)`);
+  }
+  assert.ok(benCounts.wildcards / benPairs < 0.45, `Emotional Projector Wildcards < 45% (got ${benCounts.wildcards}/${benPairs})`);
+
+  // Split-to-Single bridging shifts X toward Flow
+  const splitSelf = makeRow({
+    id: 9101,
+    label: "SplitSelf",
+    role: "self",
+    type: "Projector",
+    authority: "Splenic",
+    gates: [64, 47, 10, 57],
+    definedCenters: ["Head", "Ajna", "G", "Spleen"],
+  });
+  const bridgingFriend = makeRow({
+    id: 9102,
+    label: "Bridge",
+    type: "Projector",
+    authority: "Splenic",
+    gates: [17, 62, 7, 31],
+    definedCenters: ["Ajna", "Throat", "G"],
+  });
+  const unbridgingFriend = makeRow({
+    id: 9103,
+    label: "Unbridged",
+    type: "Projector",
+    authority: "Splenic",
+    gates: [17, 62, 18, 58],
+    definedCenters: ["Ajna", "Throat", "Root", "Spleen"],
+  });
+  const resBridge = computeCompassCoordinates(splitSelf, bridgingFriend);
+  const resUnbridged = computeCompassCoordinates(splitSelf, unbridgingFriend);
+  assert.equal(resBridge.analysis.bridgesSelfSplit, true, "Detects Split-to-Single bridging");
+  assert.equal(resUnbridged.analysis.bridgesSelfSplit, false, "Does not falsely flag unbridged pair");
+  assert.ok(resBridge.x > resUnbridged.x, "Split-to-Single bridging shifts X toward Flow");
+
+  // Cross-person Integration Triad (10 + 20 + 34 split across pair) shifts X toward Flow
+  const triadSelf = makeRow({
+    id: 9201,
+    label: "TriadSelf",
+    role: "self",
+    type: "Generator",
+    authority: "Sacral",
+    gates: [10, 5, 15],
+    definedCenters: ["G", "Sacral"],
+  });
+  const triadFriend = makeRow({
+    id: 9202,
+    label: "TriadFriend",
+    type: "Manifesting Generator",
+    authority: "Sacral",
+    gates: [20, 34, 5, 15],
+    definedCenters: ["Throat", "Sacral", "G"],
+  });
+  const nonTriadFriend = makeRow({
+    id: 9203,
+    label: "NoTriad",
+    type: "Manifesting Generator",
+    authority: "Sacral",
+    gates: [16, 48, 5, 15],
+    definedCenters: ["Throat", "Spleen", "Sacral", "G"],
+  });
+  const resTriad = computeCompassCoordinates(triadSelf, triadFriend);
+  const resNoTriad = computeCompassCoordinates(triadSelf, nonTriadFriend);
+  assert.equal(resTriad.analysis.hasIntegrationTriad, true, "Detects cross-person Integration Triad");
+  assert.equal(resNoTriad.analysis.hasIntegrationTriad, false, "Does not falsely flag non-triad pair");
+  assert.ok(resTriad.x > resNoTriad.x, "Integration Triad shifts X toward Flow");
+}
+
+// --- 13. Elliptical vertical separation for 7 nodes clustered in one quadrant ---
+{
+  const sevenClustered = Array.from({ length: 7 }, (_, idx) => ({
+    id: 700 + idx,
+    x: -0.4,
+    y: 0.4,
+  }));
+  const placed7 = resolveCompassCollisions(sevenClustered);
+  assert.equal(placed7.length, 7, "All 7 clustered nodes returned");
+  for (const p of placed7) {
+    const r = Math.hypot(p.displayX, p.displayY);
+    assert.ok(r >= 0.20, `Clustered node ${p.id} clears baseline reticle (r=${r.toFixed(3)})`);
+    assert.ok(r <= 0.85 + 1e-6, `Clustered node ${p.id} stays inside outer ring (r=${r.toFixed(3)})`);
+  }
+  for (let i = 0; i < placed7.length; i += 1) {
+    for (let j = i + 1; j < placed7.length; j += 1) {
+      const dx = placed7[i].displayX - placed7[j].displayX;
+      const dy = placed7[i].displayY - placed7[j].displayY;
+      const eDist = Math.hypot(dx / 0.32, dy / 0.39);
+      assert.ok(
+        eDist >= 0.82,
+        `Clustered nodes ${placed7[i].id} and ${placed7[j].id} keep elliptical clearance (eDist=${eDist.toFixed(3)}, dx=${dx.toFixed(3)}, dy=${dy.toFixed(3)})`,
+      );
+    }
+  }
+}
 
 console.log("PASS assert-soul-energy-compass");
