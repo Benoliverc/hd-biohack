@@ -513,10 +513,10 @@ assert.equal(
   "dc5144154859857e5d39d3e704a61d92e0227eabc4085f33f504a8acf2ba0230"
 );
 // biohack/page.tsx re-pinned for protocols stack snappiness, Protocols PR 1
-// (tick follows the shown label, Shelf usual-time caption), and compact top bar.
+// (tick follows the shown label, Shelf usual-time caption), and compact top bar v2.
 assert.equal(
   sha(read("src/app/biohack/page.tsx")),
-  "6208acaeff45d529b9d55e3e4d3aac29dc4a82535d11aba853a5f2952253653d"
+  "a2a2a7daa23e09fa822df53f41ccd8d7bf28a08c702246b0c2504fdb07c131bb"
 );
 
 const PROTOCOL_SHA = {
@@ -527,7 +527,7 @@ const PROTOCOL_SHA = {
   "src/components/protocols/ShelfDayView.tsx":
     "14cc2c5e211042c59ebed3ccb99d9bd629528405bee7bd6a006f0f5d86458347",
   "src/components/protocols/TodaysMoveCard.tsx":
-    "81580ad283a1ed06c63d3d89c7854727bf45f9ffac4060ce046e77df75216f6a",
+    "80f8607f760df13a46f1a2df90f520b33f08500f292360a35035d5def1bcdd23",
   "src/components/protocols/constants.ts":
     "09dfe539efa0e0d92801d99d5bffefcf38fbfd7ce97d11de2bc37f7754196546",
   "src/components/protocols/index.ts":

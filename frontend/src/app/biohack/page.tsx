@@ -1484,7 +1484,7 @@ export default function BiohackPage() {
   );
 
   return (
-    <div className="-mt-5 space-y-2.5 sm:-mt-3 sm:space-y-3">
+    <div className="-mt-5 space-y-2 sm:-mt-3 sm:space-y-2.5">
       <ProtocolsHeader
         youChart={youChart}
         resolvingYou={resolvingYou}
@@ -1514,7 +1514,7 @@ function ProtocolsHeader({
 }) {
   const { t } = useI18n();
   return (
-    <header className="space-y-1.5" data-testid="protocols-compact-bar">
+    <header data-testid="protocols-compact-bar">
       <h1 className="sr-only">{t("page.protocols.h1")}</h1>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <div className="flex min-w-0 items-center gap-2">
@@ -1550,7 +1550,7 @@ function ProtocolsHeader({
         ) : null}
       </div>
       {!biohackingUnlocked && (
-        <p className="text-xs text-fg-secondary">
+        <p className="mt-1.5 text-xs text-fg-secondary">
           {t("page.protocols.proUnlocks")}
         </p>
       )}

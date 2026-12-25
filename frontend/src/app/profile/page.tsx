@@ -4,6 +4,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { ChevronDown, Pencil, Plus } from "lucide-react";
 import { api, SavedChartRow, type TransitOverlay } from "@/lib/api";
 import type { TodaySkyStatus } from "@/lib/chartTodaySky";
 import { useI18n, type MessageKey } from "@/lib/i18n";
@@ -283,7 +284,7 @@ function ChartSectionNav({
     <nav
       ref={navRef}
       aria-label={t("chart.people.chartSections")}
-      className="sticky z-30 -mx-1 overflow-x-clip rounded-xl border border-border bg-canvas/[0.97] px-1.5 py-1 shadow-soft md:backdrop-blur md:supports-[backdrop-filter]:bg-canvas/80 sm:px-2"
+      className="sticky z-30 overflow-x-clip rounded-xl border border-border bg-canvas px-1.5 py-1 sm:px-2"
       style={{ top: "var(--app-header-h)" }}
     >
       <ul className="flex w-full min-w-0 flex-nowrap gap-0.5 sm:w-max sm:gap-1">
@@ -2239,28 +2240,88 @@ function ProfilePage() {
     );
   }
 
+  const quickSwitchRows = [
+    ...(youRow ? [youRow] : []),
+    ...friendRows,
+    ...extraSelfRows,
+  ];
+  const hasMultiplePeople = quickSwitchRows.length > 1;
+  const quickSwitcher = (
+    <div
+      className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto"
+      role="group"
+      aria-label={t("chart.people.savedPeople")}
+      data-testid="chart-quick-switcher"
+    >
+      {hasMultiplePeople ? (
+        quickSwitchRows.map((row) => {
+          const isSelf = isSelfRow(row);
+          const active = editingChartId === row.id && viewMode === "saved";
+          const chipName = isSelf ? youChipLabel(row, t("chart.people.youLabel")) : friendChipLabel(row, t("chart.people.personFallback"));
+          return (
+            <button
+              key={row.id}
+              type="button"
+              data-testid={`chart-quick-switch-${row.id}`}
+              aria-pressed={active}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                selectPerson(row);
+              }}
+              className={`inline-flex min-h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2.5 text-xs transition ${
+                active
+                  ? isSelf
+                    ? "border-growth bg-growth-soft font-semibold text-growth-ink"
+                    : "border-energy bg-energy-soft font-semibold text-energy-ink"
+                  : "border-border bg-canvas font-medium text-fg-secondary hover:border-growth hover:text-fg"
+              }`}
+            >
+              <span>{chipName}</span>
+              {row.role === "partner" ? <span aria-hidden>♡</span> : null}
+            </button>
+          );
+        })
+      ) : (
+        <span className="inline-flex min-h-9 min-w-0 items-center truncate rounded-full border border-growth bg-growth-soft px-2.5 text-xs font-semibold text-growth-ink">
+          <span className="truncate">
+            {activePersonLabel}
+            {viewMode === "preview" ? ` · ${t("chart.people.preview")}` : ""}
+          </span>
+        </span>
+      )}
+      {hasMultiplePeople && viewMode === "preview" ? (
+        <span className="inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full border border-border bg-sunken px-2.5 text-xs font-medium text-fg-secondary">
+          {t("chart.people.preview")}
+        </span>
+      ) : null}
+    </div>
+  );
+
   return (
-    <div className={chart ? "-mt-5 space-y-2.5 sm:-mt-3 sm:space-y-3" : "space-y-6"}>
+    <>
       {chart ? (
         <h1 className="sr-only">
           {chartPersonName
             ? t("page.chart.h1.other", { name: chartPersonName })
             : t("page.chart.h1")}
         </h1>
-      ) : (
-        <div>
-          <h1 className="type-title">
-            {chartPersonName
-              ? t("page.chart.h1.other", { name: chartPersonName })
-              : t("page.chart.h1")}
-          </h1>
-          <p className="mt-1 type-meta">
-            {chartPersonName
-              ? t("chart.people.pageLead.other", { max: MAX_PEOPLE, name: chartPersonName })
-              : t("chart.people.pageLead", { max: MAX_PEOPLE })}
-          </p>
-        </div>
-      )}
+      ) : null}
+      <div className={chart ? "-mt-5 space-y-2 sm:-mt-3 sm:space-y-2.5" : "space-y-6"}>
+        {!chart ? (
+          <div>
+            <h1 className="type-title">
+              {chartPersonName
+                ? t("page.chart.h1.other", { name: chartPersonName })
+                : t("page.chart.h1")}
+            </h1>
+            <p className="mt-1 type-meta">
+              {chartPersonName
+                ? t("chart.people.pageLead.other", { max: MAX_PEOPLE, name: chartPersonName })
+                : t("chart.people.pageLead", { max: MAX_PEOPLE })}
+            </p>
+          </div>
+        ) : null}
 
       {usersLoading && !usersError ? <ChartAccountSkeleton /> : null}
       {(usersError || (!usersLoading && !user)) && (
@@ -2284,68 +2345,29 @@ function ProfilePage() {
           <details
             className="group rounded-xl border border-border bg-elevated open:bg-elevated"
             open={personEditorOpen}
-            onToggle={(e) => {
-              const open = (e.target as HTMLDetailsElement).open;
-              setPersonEditorOpen(open);
-              if (open) void refreshPeopleOnOpen();
-            }}
+            onToggle={(e) => { const open = (e.target as HTMLDetailsElement).open; setPersonEditorOpen(open); if (open) void refreshPeopleOnOpen(); }}
           >
             <summary
               data-testid="chart-person-bar"
-              aria-label={
-                firstRunYouReveal
-                  ? t("chart.firstRun.editDetails")
-                  : t("chart.people.editSwitchPerson")
-              }
-              className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 py-0.5 marker:content-none [&::-webkit-details-marker]:hidden"
+              aria-label={firstRunYouReveal ? t("chart.firstRun.editDetails") : t("chart.people.editSwitchPerson")}
+              className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-2 py-1 marker:content-none [&::-webkit-details-marker]:hidden"
             >
-              <div className="flex min-w-0 items-center gap-1.5 text-xs sm:text-sm">
-                <span className="min-w-0 truncate font-medium text-fg">
-                  {activePersonLabel}
-                  {typeKey ? ` · ${typeKey}` : ""}
-                  {profileStr ? ` · ${profileStr}` : ""}
-                  {viewMode === "preview" ? ` · ${t("chart.people.preview")}` : ""}
-                </span>
-                <button
-                  type="button"
-                  data-testid="chart-edit-birth-details"
-                  className="inline-flex min-h-11 shrink-0 items-center rounded-full px-1.5 text-xs font-medium text-fg-secondary underline-offset-2 hover:text-fg hover:underline"
-                  aria-label={t("chart.people.editBirthAria", { name: activePersonLabel })}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    birthDateFocusPendingRef.current = true;
-                    setPersonEditorOpen(true);
-                    if (personEditorOpen) {
-                      birthDateFocusPendingRef.current = false;
-                      birthDateInputRef.current?.focus();
-                    }
-                  }}
-                >
-                  {t("chart.people.editBirth")}
+              {quickSwitcher}
+              <div className="flex shrink-0 items-center gap-1 border-l border-border pl-1.5">
+                <button type="button" data-testid="chart-edit-birth-details" title={t("chart.people.editBirth")} className="inline-flex min-h-11 min-w-9 shrink-0 items-center justify-center gap-1 rounded-full px-2 text-xs font-medium text-fg-secondary hover:bg-sunken hover:text-fg" aria-label={t("chart.people.editBirthAria", { name: activePersonLabel })} onClick={(e) => { e.preventDefault(); e.stopPropagation(); birthDateFocusPendingRef.current = true; setPersonEditorOpen(true); if (personEditorOpen) { birthDateFocusPendingRef.current = false; birthDateInputRef.current?.focus(); } }}>
+                  <Pencil className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                  <span className={hasMultiplePeople ? "sr-only sm:not-sr-only" : ""}>{t("chart.people.editBirth")}</span>
                 </button>
-              </div>
-              <div className="flex shrink-0 items-center gap-1.5">
                 {canCreatePeople ? (
-                  <button
-                    type="button"
-                    data-testid="add-new-person"
-                    disabled={busy}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      startNewPerson();
-                    }}
-                    className="inline-flex min-h-10 items-center whitespace-nowrap rounded-full border border-border bg-sunken px-2.5 py-1.5 text-xs font-medium text-fg hover:border-growth disabled:opacity-60"
-                  >
-                    {t("chart.people.addNewPerson")}
+                  <button type="button" data-testid="add-new-person" disabled={busy} title={t("chart.people.addNewPerson")} aria-label={t("chart.people.addNewPerson")} onClick={(e) => { e.preventDefault(); e.stopPropagation(); startNewPerson(); }} className={`inline-flex min-h-10 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-border bg-sunken text-xs font-medium text-fg hover:border-growth disabled:opacity-60 ${hasMultiplePeople ? "w-9 sm:w-auto sm:px-2.5" : "px-2.5 py-1.5"}`}>
+                    <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                    <span className={hasMultiplePeople ? "sr-only sm:not-sr-only" : ""}>{t("chart.people.addNewPerson")}</span>
                   </button>
                 ) : null}
-                <span className="shrink-0 text-xs font-medium text-fg-secondary group-open:hidden">
-                  {t("chart.people.show")}
-                </span>
-                <span className="hidden shrink-0 text-xs font-medium text-fg-secondary group-open:inline">
-                  {t("chart.people.hide")}
+                <span className="inline-flex h-9 w-7 shrink-0 items-center justify-center rounded-full text-fg-secondary hover:bg-sunken hover:text-fg">
+                  <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden />
+                  <span className="sr-only group-open:hidden">{t("chart.people.show")}</span>
+                  <span className="sr-only hidden group-open:inline">{t("chart.people.hide")}</span>
                 </span>
               </div>
             </summary>
@@ -2670,7 +2692,8 @@ function ProfilePage() {
           />
         </>
       )}
-    </div>
+      </div>
+    </>
   );
 }
 

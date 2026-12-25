@@ -84,7 +84,7 @@ export function ProtocolsSkeleton({ label }: { label?: string }) {
     <SkeletonStatus
       testId="skeleton-protocols"
       label={text}
-      className="-mt-5 space-y-2.5 sm:-mt-3 sm:space-y-3"
+      className="-mt-5 space-y-2 sm:-mt-3 sm:space-y-2.5"
     >
       <div className="flex items-center justify-between gap-3">
         <SkeletonBlock className="h-6 w-14 rounded-full" />
@@ -106,7 +106,7 @@ export function ChartSkeleton({ label }: { label?: string }) {
     <SkeletonStatus
       testId="skeleton-chart"
       label={text}
-      className="-mt-5 space-y-2.5 sm:-mt-3 sm:space-y-3"
+      className="-mt-5 space-y-2 sm:-mt-3 sm:space-y-2.5"
     >
       <SkeletonBlock className="h-11 w-full rounded-xl" />
       <SkeletonBlock className="h-12 w-full rounded-xl" />

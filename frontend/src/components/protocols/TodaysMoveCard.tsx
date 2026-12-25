@@ -6,7 +6,7 @@ import type { DayCompletions } from "@/lib/protocolCompletions";
 import { progressPct, protocolsMoveCardState } from "@/lib/protocolCompletions";
 import type { CheckItem } from "./types";
 import { useI18n } from "@/lib/i18n";
-import { Sunrise, Sun, Moon } from "lucide-react";
+import { FlaskConical, Sunrise, Sun, Moon } from "lucide-react";
 
 function SlotGlyph({ slot }: { slot?: "morning" | "midday" | "evening" }) {
   if (slot === "morning") return <Sunrise className="h-3.5 w-3.5 shrink-0 text-energy-ink" aria-hidden />;
@@ -72,53 +72,74 @@ export function TodaysMoveCard({
   return (
     <section
       id="todays-move"
-      className={`scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] space-y-4 rounded-2xl border border-border p-5 shadow-soft ${
+      className={`scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] overflow-hidden rounded-2xl border border-border shadow-soft ${
         moveComplete && items.length > 0 ? "today-move-achieved" : "bg-elevated"
       }`}
       data-testid="todays-move"
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg font-semibold text-growth-ink">{t("protocols.moveTitle")}</h2>
-        {items.length > 0 && !(todayMoveLogged && doneCount === 0) && (
-          <span className="sr-only" data-testid="protocol-done-count">
-            {t("protocols.donePct", { done: doneCount, total: items.length, pct })}
+      <div className="h-1 w-full bg-growth" aria-hidden />
+      <div
+        className={`space-y-2 border-b border-border px-4 py-3 sm:px-5 ${
+          moveComplete && items.length > 0 ? "" : "bg-sunken"
+        }`}
+        data-testid="protocol-stack-header"
+      >
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-growth bg-growth-soft text-growth-ink"
+            aria-hidden
+          >
+            <FlaskConical className="h-4 w-4" />
           </span>
+          <h2 className="min-w-0 text-base font-semibold leading-tight text-fg sm:text-lg">
+            <span className="text-growth">{t("page.protocols.h1")}</span>
+            <span className="mx-1.5 text-fg-muted" aria-hidden>·</span>
+            <span>{t("protocols.moveTitle")}</span>
+          </h2>
+        </div>
+
+        {items.length > 0 && !(todayMoveLogged && doneCount === 0) && (
+          <div className="space-y-1.5" data-testid="protocol-progress-strip">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-fg-secondary">
+                {todayMoveLogged ? t("protocols.timedLeadsProgress") : t("protocols.moveProgress")}
+              </p>
+              <span className="sr-only" data-testid="protocol-done-count">
+                {t("protocols.donePct", { done: doneCount, total: items.length, pct })}
+              </span>
+              <span
+                className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
+                  moveComplete
+                    ? "border-growth bg-growth-soft text-growth-ink"
+                    : "border-border bg-elevated text-fg"
+                }`}
+                data-testid="protocol-done-count-inline"
+              >
+                {t("protocols.donePct", { done: doneCount, total: items.length, pct })}
+              </span>
+            </div>
+            <div
+              className="h-2 overflow-hidden rounded-full border border-border bg-elevated"
+              data-testid="protocol-progress"
+              role="progressbar"
+              aria-valuenow={pct}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label={todayMoveLogged ? t("protocols.timedLeadsProgress") : t("protocols.moveProgress")}
+            >
+              <div
+                className="h-full rounded-full bg-growth transition-[width] duration-300 ease-out"
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+          </div>
         )}
       </div>
 
-      {items.length > 0 && !(todayMoveLogged && doneCount === 0) && (
-        <div
-          className="rounded-xl border border-growth/25 bg-sunken/60 px-3 py-2.5"
-          data-testid="protocol-progress-strip"
-        >
-          <div className="mb-1.5 flex items-center justify-between gap-2">
-            <span className="type-chip uppercase tracking-wide text-growth-ink">
-              {todayMoveLogged ? t("protocols.timedLeadsProgress") : t("protocols.moveProgress")}
-            </span>
-            <span className="text-xs font-semibold tabular-nums text-fg" data-testid="protocol-done-count-inline">
-              {t("protocols.donePct", { done: doneCount, total: items.length, pct })}
-            </span>
-          </div>
-          <div
-            className="h-2.5 overflow-hidden rounded-full bg-elevated ring-1 ring-growth/25"
-            data-testid="protocol-progress"
-            role="progressbar"
-            aria-valuenow={pct}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-label={todayMoveLogged ? t("protocols.timedLeadsProgress") : t("protocols.moveProgress")}
-          >
-            <div
-              className="h-full rounded-full bg-growth transition-[width] duration-300 ease-out"
-              style={{ width: `${pct}%` }}
-            />
-          </div>
-        </div>
-      )}
-
+      <div className="space-y-3 p-4 sm:p-5">
       {state === "complete" && (
         <div
-          className={`rounded-xl border border-growth/50 bg-elevated px-3 py-2 type-body font-medium text-growth-ink ${
+          className={`rounded-xl border border-growth bg-elevated px-3 py-2 type-body font-medium text-growth-ink ${
             completeFlash ? "animate-pulse" : ""
           }`}
           data-testid="protocol-move-complete"
@@ -153,9 +174,9 @@ export function TodaysMoveCard({
                 <div
                   className={`rounded-xl border px-3 py-2.5 ${
                     checked
-                      ? "border-growth/50 bg-growth-soft/70 opacity-95"
+                      ? "border-growth bg-growth-soft"
                       : "border-border bg-canvas"
-                  } ${highlightTodayKitPick ? "ring-2 ring-growth/40 shadow-soft" : ""}`}
+                  } ${highlightTodayKitPick ? "border-growth shadow-soft" : ""}`}
                   data-testid="protocol-today-kit-pick"
                 >
                   <label className="flex min-h-11 cursor-pointer gap-3">
@@ -228,9 +249,9 @@ export function TodaysMoveCard({
               <div
                 className={`rounded-xl border px-3 py-2.5 ${
                   checked
-                    ? "border-growth/50 bg-growth-soft/70 opacity-95"
+                    ? "border-growth bg-growth-soft"
                     : "border-border bg-canvas"
-                } ${idx === 0 && !checked ? "ring-1 ring-growth/25 shadow-soft" : ""}`}
+                } ${idx === 0 && !checked ? "border-growth shadow-soft" : ""}`}
               >
                 <label className="flex cursor-pointer gap-3">
                   <input
@@ -252,7 +273,7 @@ export function TodaysMoveCard({
                       </span>
                       {it.inInventory && (
                         <span
-                          className="inline-flex items-center rounded-full bg-growth-soft px-2 py-0.5 text-[12px] font-medium text-growth-ink ring-1 ring-growth/30"
+                          className="inline-flex items-center rounded-full border border-growth bg-growth-soft px-2 py-0.5 text-[12px] font-medium text-growth-ink"
                           data-testid={`from-kit-badge-${it.id}`}
                         >
                           {t("protocols.fromKit")}
@@ -325,6 +346,7 @@ export function TodaysMoveCard({
           {t("protocols.noKitMatch")}
         </p>
       ) : null}
+      </div>
     </section>
   );
 }
