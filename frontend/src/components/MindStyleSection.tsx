@@ -8,7 +8,7 @@ import {
   type MindStyleState,
 } from "@/lib/api";
 import { useI18n, type MessageKey } from "@/lib/i18n";
-import { ChartDisclosure } from "@/components/ChartDisclosure";
+import { MindStylePointCard } from "@/components/MindStylePointCard";
 
 type Axis = "ei" | "sn" | "tf" | "jp";
 type Step = "choice" | "letters" | "spectrum" | "review";
@@ -99,65 +99,20 @@ export function MindStyleSection({ enabled, chartId }: { enabled: boolean; chart
   return (
     <div id="mind-style" className="scroll-mt-[var(--chart-scroll-mt)]">
       {state.status === "active" && state.letters ? (
-        <ChartDisclosure
-          testId="mind-style-row"
-          label={t("mindStyle.row")}
-          summaryAria={t("mindStyle.collapsedAria", { letters: state.letters })}
-          value={
-            <span
-              className="font-medium text-energy-ink underline decoration-dotted decoration-1 underline-offset-4"
-              aria-label={t("mindStyle.collapsedAria", { letters: state.letters })}
-            >
-              {state.letters}
-            </span>
-          }
-        >
-          <p className="text-xs text-fg-muted" data-testid="mind-style-chosen">
-            {t("mindStyle.chosen")}
-          </p>
-          <ul className="mt-2 space-y-1">
-            {(view?.letter_lines || []).map((line) => (
-              <li key={line.letter} className="text-sm text-fg-secondary">
-                <span className="font-medium text-energy-ink">{line.letter}:</span> {line.text}
-              </li>
-            ))}
-          </ul>
-          {view ? (
-            <div className="mt-3 border-t border-border pt-3" data-testid="mind-style-preview">
-              <p className="text-xs font-semibold uppercase tracking-wide text-fg-secondary">
-                {view.preview_label}
-              </p>
-              <p className="mt-1 text-sm leading-relaxed text-fg-secondary">{view.preview}</p>
-              <a
-                href="#mind-style-combined"
-                className="mt-2 inline-flex min-h-11 items-center text-sm text-growth underline-offset-2 hover:underline"
-                data-testid="mind-style-see-full"
-              >
-                {t("mindStyle.seeFull")} ↓
-              </a>
-            </div>
-          ) : null}
-          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
-            <button type="button" className="min-h-11 text-sm text-growth" onClick={openSheet} data-testid="mind-style-change">
-              {t("mindStyle.change")}
-            </button>
-            <button
-              type="button"
-              className="min-h-11 text-sm text-fg-secondary"
-              data-testid="mind-style-turn-off"
-              onClick={() => {
-                setActionError(null);
-                void api
-                  .patchMindStyle("paused")
-                  .then(() => reload())
-                  .catch(() => setActionError(t("settings.saveFailed")));
-              }}
-            >
-              {t("mindStyle.turnOff")}
-            </button>
-          </div>
-          {actionError ? <p className="mt-2 text-xs text-danger">{actionError}</p> : null}
-        </ChartDisclosure>
+        <MindStylePointCard
+          view={view}
+          letters={state.letters}
+          savedNote={savedNote}
+          actionError={actionError}
+          onChangeLetters={openSheet}
+          onTurnOff={() => {
+            setActionError(null);
+            void api
+              .patchMindStyle("paused")
+              .then(() => reload())
+              .catch(() => setActionError(t("settings.saveFailed")));
+          }}
+        />
       ) : (
         <div
           className="rounded-xl border border-dashed border-border bg-elevated/60 px-3 py-3"
@@ -219,8 +174,6 @@ export function MindStyleSection({ enabled, chartId }: { enabled: boolean; chart
         </div>
       )}
 
-      {view && state.status === "active" ? <CombinedView view={view} savedNote={savedNote} /> : null}
-
       {sheetOpen ? (
         <MindStyleSheet
           locale={locale}
@@ -233,110 +186,6 @@ export function MindStyleSection({ enabled, chartId }: { enabled: boolean; chart
           }}
         />
       ) : null}
-    </div>
-  );
-}
-
-function CombinedView({ view, savedNote }: { view: MindStyleCombinedView; savedNote: boolean }) {
-  const { t } = useI18n();
-  return (
-    <section
-      id="mind-style-combined"
-      data-testid="mind-style-combined"
-      className="scroll-mt-[var(--chart-scroll-mt)] rounded-xl border border-border bg-elevated px-4 py-4"
-    >
-      {savedNote ? (
-        <p className="mb-3 text-sm leading-relaxed text-fg-secondary" data-testid="mind-style-saved">
-          {t("mindStyle.saved")}{" "}
-          <a href="#mind-style-combined" className="text-growth underline-offset-2 hover:underline">
-            {t("mindStyle.seeCombined")}
-          </a>
-        </p>
-      ) : null}
-      <p
-        className="text-xs font-semibold uppercase tracking-wide text-energy-ink"
-        data-testid="mind-style-combined-source"
-      >
-        {view.source}
-      </p>
-      <h2 className="type-display mt-1 text-[22px] leading-tight text-fg" data-testid="mind-style-combined-heading">
-        {view.heading}
-      </h2>
-
-      <div className="mt-4 border-t border-border pt-3">
-        <p className="text-xs font-semibold uppercase tracking-wide text-fg-secondary">{view.chart_brief_label}</p>
-        <dl className="mt-2 space-y-1">
-          {view.chart_brief.map((row) => (
-            <div key={row.label} className="text-sm leading-relaxed text-fg-secondary">
-              <dt className="inline font-medium text-fg">{row.label}: </dt>
-              <dd className="inline">{row.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-
-      <div className="mt-4 border-t border-border pt-3">
-        <p className="text-xs font-semibold uppercase tracking-wide text-fg-secondary">{view.mind_style_brief_label}</p>
-        <p className="mt-2 text-sm leading-relaxed text-fg-secondary">
-          <span className="font-medium text-energy-ink">{view.letters}</span>
-          {view.mind_style_brief.slice(view.letters.length)}
-        </p>
-      </div>
-
-      <div className="mt-4 border-t border-border pt-3">
-        <p className="text-xs font-semibold uppercase tracking-wide text-fg-secondary">{view.portrait_label}</p>
-        <div className="mt-2 space-y-3">
-          {view.portrait.map((paragraph) => (
-            <p key={paragraph} className="text-[15px] leading-relaxed text-fg">
-              {paragraph}
-            </p>
-          ))}
-        </div>
-      </div>
-
-      <div className="mt-4 border-t border-border pt-3">
-        <p className="text-xs font-semibold uppercase tracking-wide text-fg-secondary">{view.letters_label}</p>
-        <div className="mt-2 space-y-4">
-          {view.letters_blocks.map((block) => (
-            <div key={block.letter}>
-              <p className="text-sm font-medium text-energy-ink">
-                {block.letter} {block.name}
-              </p>
-              {block.chart_line ? (
-                <p className="mt-0.5 text-xs text-fg-muted">{block.chart_line}</p>
-              ) : null}
-              <p className="mt-1 text-sm leading-relaxed text-fg-secondary">{block.text}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <ThemeList label={view.reinforce_label} themes={view.reinforce} />
-      <ThemeList label={view.pull_label} themes={view.pull_apart} />
-
-      <p className="mt-4 border-t border-border pt-3 text-xs leading-relaxed text-fg-muted">{view.note}</p>
-    </section>
-  );
-}
-
-function ThemeList({
-  label,
-  themes,
-}: {
-  label: string;
-  themes: Array<{ id: string; lead: string; text: string }>;
-}) {
-  return (
-    <div className="mt-4 border-t border-border pt-3">
-      <p className="text-xs font-semibold uppercase tracking-wide text-fg-secondary">{label}</p>
-      <div className="mt-2 space-y-2">
-        {themes.map((theme) => (
-          <p key={theme.id + theme.text} className="text-sm leading-relaxed text-fg-secondary">
-            {theme.lead ? <span className="font-semibold text-fg">{theme.lead}. </span> : null}
-            {theme.text}
-          </p>
-        ))}
-      </div>
     </div>
   );
 }
