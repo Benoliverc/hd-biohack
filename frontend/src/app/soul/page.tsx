@@ -19,7 +19,8 @@ import { displayCenter } from "@/lib/hdCore";
 import { enSoulBadgeDescription } from "@/lib/i18n/soulReadings/enBadgeDescriptions";
 import { bothOpenDefinedTogether, soulCenterCounts } from "@/lib/soulCenterCounts";
 import { useTogetherCountText } from "@/components/soul/TogetherCountLine";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Compass, Users } from "lucide-react";
+import { triggerHaptic } from "@/lib/haptics";
 import LiteracyCoach from "@/components/LiteracyCoach";
 import { BiohackingEntitlementGate } from "@/components/BiohackingEntitlementGate";
 import { SoulSkeleton } from "@/components/PageSkeleton";
@@ -36,6 +37,7 @@ import {
 import { partnerFirstNameFromLabel } from "@/lib/soulPairNames";
 import SoulPairCard from "@/components/soul/SoulPairCard";
 import SoulPairMark from "@/components/soul/SoulPairMark";
+import EnergyCompass from "@/components/soul/EnergyCompass";
 
 /** Default playbook context (tabs removed, single Playbook view). */
 const PLAYBOOK_CONTEXT: SoulContext = "life";
@@ -377,7 +379,17 @@ function SoulUnlockedContent() {
   const [removingPartner, setRemovingPartner] = useState(false);
   const [removePartnerError, setRemovePartnerError] = useState<string | null>(null);
   const [syncEpoch, setSyncEpoch] = useState(0);
+  const [viewMode, setViewMode] = useState<"connections" | "compass">("connections");
   const hashJumpDoneRef = useRef(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.location.hash) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("view") === "compass") {
+      setViewMode("compass");
+    }
+  }, []);
 
   const applySoulJumpPlan = useCallback((targetId: string) => {
     const plan = planSoulJump(targetId);
@@ -630,28 +642,80 @@ function SoulUnlockedContent() {
             {t("soul.chrome.openChartSaveMe")}
           </Link>
         </div>
-      ) : !enoughPeople ? (
-        <div
-          className="rounded-2xl border border-border bg-elevated p-5"
-          data-testid="soul-empty"
-        >
-          <p className="mb-1 type-body text-fg-secondary">
-            {t("soul.chrome.emptyAddLead")}
-          </p>
-          <p className="mb-3 type-caption text-fg-secondary">
-            {t("soul.chrome.emptyAddBody")}
-          </p>
-          <Link
-            href="/profile?new=person#people-form"
-            data-soul-cta-add-person="soul-cta-add-person"
-            className="inline-flex min-h-11 items-center rounded-xl bg-growth/20 px-4 py-2.5 text-sm font-medium text-growth hover:bg-growth/30"
-            data-testid="soul-cta-chart"
-          >
-            {t("soul.chrome.addPersonOnChart")}
-          </Link>
-        </div>
       ) : (
         <>
+          <div className="flex justify-center">
+            <div
+              className="soul-view-toggle"
+              role="group"
+              aria-label={t("soul.view.toggleAria")}
+              data-testid="soul-view-toggle"
+            >
+              <button
+                type="button"
+                aria-pressed={viewMode === "connections"}
+                data-testid="soul-tab-connections"
+                onClick={() => {
+                  if (viewMode !== "connections") {
+                    void triggerHaptic("light");
+                    setViewMode("connections");
+                  }
+                }}
+                className={`soul-view-toggle-btn${viewMode === "connections" ? " is-active" : ""}`}
+              >
+                <Users className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                <span>{t("soul.view.connections")}</span>
+              </button>
+              <button
+                type="button"
+                aria-pressed={viewMode === "compass"}
+                data-testid="soul-tab-compass"
+                onClick={() => {
+                  if (viewMode !== "compass") {
+                    void triggerHaptic("light");
+                    setViewMode("compass");
+                  }
+                }}
+                className={`soul-view-toggle-btn${viewMode === "compass" ? " is-active" : ""}`}
+              >
+                <Compass className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                <span>{t("soul.view.compass")}</span>
+              </button>
+            </div>
+          </div>
+
+          {viewMode === "compass" && meRow ? (
+            <EnergyCompass
+              meRow={meRow}
+              personOptions={personOptions}
+              onOpenReading={(nextId) => {
+                setFriendId(nextId);
+                if (user?.id != null) writeSoulLastPersonId(user.id, nextId);
+                setViewMode("connections");
+              }}
+            />
+          ) : !enoughPeople ? (
+            <div
+              className="rounded-2xl border border-border bg-elevated p-5"
+              data-testid="soul-empty"
+            >
+              <p className="mb-1 type-body text-fg-secondary">
+                {t("soul.chrome.emptyAddLead")}
+              </p>
+              <p className="mb-3 type-caption text-fg-secondary">
+                {t("soul.chrome.emptyAddBody")}
+              </p>
+              <Link
+                href="/profile?new=person#people-form"
+                data-soul-cta-add-person="soul-cta-add-person"
+                className="inline-flex min-h-11 items-center rounded-xl bg-growth/20 px-4 py-2.5 text-sm font-medium text-growth hover:bg-growth/30"
+                data-testid="soul-cta-chart"
+              >
+                {t("soul.chrome.addPersonOnChart")}
+              </Link>
+            </div>
+          ) : (
+            <>
           <SoulPairCard
             meRow={meRow}
             personOptions={personOptions}
@@ -1154,6 +1218,8 @@ function SoulUnlockedContent() {
             </>
           )}
           </div>
+            </>
+          )}
         </>
       )}
     </div>

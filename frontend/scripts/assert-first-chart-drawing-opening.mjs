@@ -267,8 +267,8 @@ const frozen = {
   "src/lib/i18n/messages/es.ts": "5aa67622e8577f4e1425ca6a3aa847a474864bbd98b3d500fee8e23b69b96160",
   "src/lib/i18n/messages/fr.ts": "ecd437456c90388fb61550c9c900d816012530b5fb664f8bd826ceed0a7f807d",
   "src/components/FirstRunChartForm.tsx": "4720036a24f55d725a37c21da7aa1b7a61ec66000fa040c0e00cd5394729156b",
-  // Soul page pin moved for compact Soul top layout (sr-only H1 and tightened spacing).
-  "src/app/soul/page.tsx": "8f401bc804185d2f074668affaee61e6e01f0b2225c72f1699895705cbc42183",
+  // Soul page pin moved for Energy Compass Connections | Compass view toggle integration.
+  "src/app/soul/page.tsx": "07107908d3239e540d1f14077866b59c75d5722ca71dd55c8e49d14a14ab3d4b",
   // Share assert pin moved: Today no longer mounts ShareBaselineButton. Chart mount stays.
   "scripts/assert-share-baseline.mjs": "e261e777d26a7dcfc251fd35c596fccb58d27701703a2de74779e8583d3c66c7",
   "scripts/assert-chart-channel-bridge-glow.mjs": "059d9e92d88f5d14254b847b7873d9bbb597d3c3de723c4c60b88b9abd749a44",
