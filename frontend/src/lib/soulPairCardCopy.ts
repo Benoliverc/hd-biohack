@@ -40,6 +40,11 @@ export function soulSignatureArtworkSrc(id: string | null | undefined): string |
   return `/soul/signatures/${id}.webp`;
 }
 
+export function soulSignatureDarkArtworkSrc(id: string | null | undefined): string | null {
+  if (!isSoulSignatureId(id)) return null;
+  return `/soul/signatures/${id}_dark.webp`;
+}
+
 export function soulPairDisplayName(
   locale: Locale,
   mode: SoulPairMode,
@@ -80,6 +85,7 @@ export type SoulClosedCardCopy = {
   paragraph1: string;
   paragraph2: string;
   artworkSrc: string | null;
+  darkArtworkSrc: string | null;
   knownSignature: boolean;
 };
 
@@ -99,6 +105,7 @@ export function composeSoulClosedCard(args: {
       paragraph1: args.fallbackBody,
       paragraph2: "",
       artworkSrc: null,
+      darkArtworkSrc: null,
       knownSignature: false,
     };
   }
@@ -123,6 +130,7 @@ export function composeSoulClosedCard(args: {
     paragraph1,
     paragraph2,
     artworkSrc: soulSignatureArtworkSrc(signatureId),
+    darkArtworkSrc: soulSignatureDarkArtworkSrc(signatureId),
     knownSignature: true,
   };
 }
