@@ -28,6 +28,8 @@ import {
 import { crossGateMeaning } from "@/lib/incarnationCrossGateMeanings";
 import { NL_SOUL_CHANNEL_NAMES } from "@/lib/i18n/soulChannelNames.nl";
 import { displayCenter, type CenterKey } from "@/lib/hdCore";
+import { openCenterQuestionKey, openCenterQuestionOtherKey } from "@/lib/openCenterQuestions";
+import { typeCompassInfo } from "@/lib/chartSynthesisCopy";
 import {
   CENTER_GATES,
   CHANNEL_NAMES,
@@ -42,7 +44,6 @@ import {
   LINE_META,
   PLANET_META,
   channelCircuitLabel,
-  typeSignatureInfo,
   type ActiveChannelSummary,
   type ChartSelection,
   type VariableKey,
@@ -79,6 +80,9 @@ export type ChartInspectorPanelProps = {
   personName?: string;
   timeUnknown?: boolean;
   variableArrows?: VariableArrows;
+  liveSkyGateSet?: Set<number>;
+  skyLayerOn?: boolean;
+  onShowSkyLayer?: () => void;
 };
 
 function readGateLine(row: Activation): { gate: number; line: number | null } | null {
@@ -147,12 +151,16 @@ export function ChartInspectorPanel({
   personName = "",
   timeUnknown = false,
   variableArrows,
+  liveSkyGateSet,
+  skyLayerOn = false,
+  onShowSkyLayer,
 }: ChartInspectorPanelProps) {
   const { t, locale } = useI18n();
   const { CENTER_COPY, AUTHORITY_PLAIN, AUTHORITY_COPY, channelMeaning } = useHdCopyLazy();
   const titleId = useId();
   const definedSet = new Set(definedCenters.map(normCenter));
   const name = personName.trim();
+  const skyGates = liveSkyGateSet ?? transitGateSet;
 
   const renderContent = () => {
     if (!selection) {
@@ -201,6 +209,12 @@ export function ChartInspectorPanel({
       const copy = name
         ? centerInspectorCopy(selection.center, locale, name) ?? selfCopy
         : selfCopy;
+      const openQKey = !isDef
+        ? name
+          ? openCenterQuestionOtherKey(selection.center)
+          : openCenterQuestionKey(selection.center)
+        : null;
+      const openQuestion = openQKey ? (name ? t(openQKey, { name }) : t(openQKey)) : null;
       const activeHere = (CENTER_GATES[selection.center] || []).filter((g) => activatedGates.has(g));
       const chHere = activeChannels.filter(
         (c) => GATE_TO_CENTER[c.a] === selection.center || GATE_TO_CENTER[c.b] === selection.center,
@@ -226,6 +240,16 @@ export function ChartInspectorPanel({
               {displayCenter(selection.center)}
             </h3>
           </div>
+          {openQuestion ? (
+            <div data-testid="chart-inspector-open-checkin" className="chart-checkin-box space-y-1">
+              <p className="text-xs font-semibold uppercase tracking-wide text-energy-ink">
+                {name ? t("chart.p1.notSelfCheckInOther", { name }) : t("chart.p1.notSelfCheckIn")}
+              </p>
+              <p className="chart-checkin-quote display-serif">
+                &ldquo;{openQuestion}&rdquo;
+              </p>
+            </div>
+          ) : null}
           {copy ? (
             <p className="text-sm leading-relaxed text-fg-secondary">
               {isDef ? copy.defined : copy.open}
@@ -290,6 +314,14 @@ export function ChartInspectorPanel({
 
     if (selection.kind === "channel") {
       const ch = activeChannels.find((c) => c.key === selection.key);
+      const isCompleteNatal = Boolean(ch);
+      const holdsA = activatedGates.has(selection.a);
+      const holdsB = activatedGates.has(selection.b);
+      const skyA = skyGates.has(selection.a);
+      const skyB = skyGates.has(selection.b);
+      const isSkyBridge = !isCompleteNatal && ((holdsA && skyB) || (holdsB && skyA));
+      const heldGate = holdsA && !holdsB ? selection.a : holdsB && !holdsA ? selection.b : null;
+      const missingGate = heldGate === selection.a ? selection.b : heldGate === selection.b ? selection.a : null;
       const chName = localizedChannelName(selection.key, ch?.name || "", locale);
       const pHas = personalityGates.has(selection.a) || personalityGates.has(selection.b);
       const dHas = designGates.has(selection.a) || designGates.has(selection.b);
@@ -303,16 +335,95 @@ export function ChartInspectorPanel({
         : channelMeaning([selection.a, selection.b], ch?.name || CHANNEL_NAMES[selection.key] || "");
       const ca = GATE_TO_CENTER[selection.a];
       const cb = GATE_TO_CENTER[selection.b];
+      const statusBadgeCls = isCompleteNatal
+        ? "border-growth bg-growth-soft text-growth-ink"
+        : isSkyBridge
+          ? "border-dashed border-energy bg-energy-soft text-energy-ink"
+          : "border-dashed border-border bg-sunken text-fg-secondary";
+      const statusLabel = isCompleteNatal
+        ? t("chart.p1.activeChannelBadge")
+        : isSkyBridge
+          ? t("chart.p1.activeBridgeToday")
+          : missingGate
+            ? t("chart.p1.needsGateBadge", { g: missingGate })
+            : t("chart.p1.incompleteChannelKicker");
       return (
         <div className="chart-v9-inspector space-y-2.5" role="dialog" aria-modal="false" aria-labelledby={titleId}>
           <div>
-            <p className={`text-xs font-semibold ${dHas && !pHas ? "text-energy-ink" : "text-growth"}`}>
-              {ch ? channelCircuitLabel(ch.key, locale) : t("chart.v9.bridges")} · {selection.key}
+            <p
+              className={`text-xs font-semibold ${
+                isSkyBridge
+                  ? "text-energy-ink"
+                  : !isCompleteNatal
+                    ? "text-fg-muted"
+                    : dHas && !pHas
+                      ? "text-energy-ink"
+                      : "text-growth"
+              }`}
+            >
+              {isCompleteNatal
+                ? `${ch ? channelCircuitLabel(ch.key, locale) : t("chart.v9.bridges")} · ${selection.key}`
+                : isSkyBridge
+                  ? `${t("chart.p1.tempSkyChannelKicker")} · ${selection.key}`
+                  : `${t("chart.p1.incompleteChannelKicker")} · ${selection.key}`}
             </p>
-            <h3 id={titleId} className="mt-0.5 text-lg font-semibold tracking-tight text-fg">
-              {selection.key} {chName}
-            </h3>
+            <div className="mt-0.5 flex flex-wrap items-center gap-2">
+              <h3 id={titleId} className="text-lg font-semibold tracking-tight text-fg">
+                {selection.key} {chName}
+              </h3>
+              <span
+                data-channel-state={isCompleteNatal ? "complete" : isSkyBridge ? "sky-bridge" : "hanging"}
+                className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold ${statusBadgeCls}`}
+              >
+                {statusLabel}
+              </span>
+            </div>
           </div>
+          {!isCompleteNatal && heldGate && missingGate ? (
+            <div
+              className={`rounded-xl border border-dashed p-2.5 text-xs space-y-1 ${
+                isSkyBridge ? "border-energy bg-energy-soft" : "border-border bg-sunken"
+              }`}
+            >
+              <p className={`font-semibold ${isSkyBridge ? "text-energy-ink" : "text-fg"}`}>
+                {isSkyBridge ? t("chart.p1.skyBridgeKicker") : t("chart.p1.hangingReachKicker")}
+              </p>
+              <p className="leading-relaxed text-fg-secondary">
+                {isSkyBridge
+                  ? name
+                    ? t("chart.p1.skyBridgeBodyOther", {
+                        name,
+                        missing: missingGate,
+                        key: selection.key,
+                        channel: chName,
+                      })
+                    : t("chart.p1.skyBridgeBody", {
+                        missing: missingGate,
+                        key: selection.key,
+                        channel: chName,
+                      })
+                  : name
+                    ? t("chart.p1.channelNeedsGateNoteOther", {
+                        name,
+                        held: heldGate,
+                        missing: missingGate,
+                      })
+                    : t("chart.p1.channelNeedsGateNote", {
+                        held: heldGate,
+                        missing: missingGate,
+                      })}
+              </p>
+              {isSkyBridge && !skyLayerOn && onShowSkyLayer ? (
+                <button
+                  type="button"
+                  onClick={onShowSkyLayer}
+                  className="pt-0.5 text-xs font-semibold text-energy-ink underline underline-offset-2"
+                >
+                  {t("chart.p1.showOnSkyLens")} →
+                </button>
+              ) : null}
+            </div>
+          ) : null}
           <p className="text-sm leading-relaxed text-fg-secondary">{firstParagraph(fullEssay)}</p>
           <div className="rounded-xl border border-border bg-sunken p-2.5 text-xs leading-relaxed text-fg-secondary">
             {ch ? (
@@ -340,18 +451,20 @@ export function ChartInspectorPanel({
             >
               Gate {selection.b} · {crossGateMeaning(selection.b).shortName}
             </button>
-            <button
-              type="button"
-              data-testid="chart-channel-inspector-deep-dive"
-              onClick={() => {
-                onSelect(null);
-                if (onJumpToChannelDeepDive) onJumpToChannelDeepDive(selection.key);
-                else onJumpToTab?.("channels");
-              }}
-              className="inline-flex items-center px-1 text-xs font-semibold text-growth hover:underline"
-            >
-              {t("chart.p1.readFullEssay")} →
-            </button>
+            {isCompleteNatal ? (
+              <button
+                type="button"
+                data-testid="chart-channel-inspector-deep-dive"
+                onClick={() => {
+                  onSelect(null);
+                  if (onJumpToChannelDeepDive) onJumpToChannelDeepDive(selection.key);
+                  else onJumpToTab?.("channels");
+                }}
+                className="inline-flex items-center px-1 text-xs font-semibold text-growth hover:underline"
+              >
+                {t("chart.p1.readFullEssay")} →
+              </button>
+            ) : null}
           </div>
         </div>
       );
@@ -376,17 +489,36 @@ export function ChartInspectorPanel({
       const isJoin = joiningGateSet.has(g) && origins.length === 0;
       const isSky = transitGateSet.has(g) && origins.length === 0;
       const isNatalAndSky = transitGateSet.has(g) && origins.length > 0;
+      const userHoldsGate = activatedGates.has(g) || origins.length > 0;
       const homeCenter = GATE_TO_CENTER[g] as CenterKey | undefined;
-      const pairs = CHANNELS.filter(([a, b]) => a === g || b === g).map(([a, b]) => ({
-        a: Math.min(a, b),
-        b: Math.max(a, b),
-        key: channelKey(a, b),
-      }));
+      const pairs = CHANNELS.filter(([a, b]) => a === g || b === g).map(([a, b]) => {
+        const key = channelKey(a, b);
+        const partnerGate = a === g ? b : a;
+        const isCompleteNatal = activeChannels.some((c) => c.key === key);
+        const isSkyBridged = !isCompleteNatal && userHoldsGate && skyGates.has(partnerGate);
+        return {
+          a: Math.min(a, b),
+          b: Math.max(a, b),
+          key,
+          partnerGate,
+          isCompleteNatal,
+          isSkyBridged,
+        };
+      });
+      const incompletePairs = pairs.filter((pr) => !pr.isCompleteNatal);
+      const featuredReach =
+        !isJoin && !isSky && userHoldsGate
+          ? incompletePairs.find((pr) => pr.isSkyBridged) ?? incompletePairs[0] ?? null
+          : null;
 
       return (
         <div className="chart-v9-inspector space-y-2.5" role="dialog" aria-modal="false" aria-labelledby={titleId}>
           <div>
-            <p className={`text-xs font-semibold ${isSky ? "text-energy-ink" : "text-growth"}`}>
+            <p
+              className={`text-xs font-semibold ${
+                isSky || featuredReach?.isSkyBridged ? "text-energy-ink" : "text-growth"
+              }`}
+            >
               {isJoin
                 ? t("chart.p1.joiningGateKicker")
                 : isSky
@@ -409,11 +541,70 @@ export function ChartInspectorPanel({
           </div>
           <p className="text-sm leading-relaxed text-fg-secondary">
             {isJoin
-              ? t("chart.p1.joiningGateBody", { gate: g })
+              ? name
+                ? t("chart.p1.joiningGateBodyOther", { name, gate: g })
+                : t("chart.p1.joiningGateBody", { gate: g })
               : isSky
-                ? t("chart.p1.transitGateBody")
+                ? name
+                  ? t("chart.p1.transitGateBodyOther", { name })
+                  : t("chart.p1.transitGateBody")
                 : gInfo[locale]}
           </p>
+          {featuredReach ? (
+            <div
+              data-testid="chart-inspector-hanging-reach"
+              className={`rounded-xl border border-dashed p-2.5 text-xs space-y-1 ${
+                featuredReach.isSkyBridged
+                  ? "border-energy bg-energy-soft"
+                  : "border-border bg-sunken"
+              }`}
+            >
+              <p
+                className={`font-semibold ${
+                  featuredReach.isSkyBridged ? "text-energy-ink" : "text-fg"
+                }`}
+              >
+                {featuredReach.isSkyBridged
+                  ? t("chart.p1.skyBridgeKicker")
+                  : t("chart.p1.hangingReachKicker")}
+              </p>
+              <p className="leading-relaxed text-fg-secondary">
+                {featuredReach.isSkyBridged
+                  ? name
+                    ? t("chart.p1.skyBridgeBodyOther", {
+                        name,
+                        missing: featuredReach.partnerGate,
+                        key: featuredReach.key,
+                        channel: localizedChannelName(featuredReach.key, "", locale),
+                      })
+                    : t("chart.p1.skyBridgeBody", {
+                        missing: featuredReach.partnerGate,
+                        key: featuredReach.key,
+                        channel: localizedChannelName(featuredReach.key, "", locale),
+                      })
+                  : name
+                    ? t("chart.p1.hangingReachBodyOther", {
+                        name,
+                        missing: featuredReach.partnerGate,
+                        channel: localizedChannelName(featuredReach.key, "", locale),
+                      })
+                    : t("chart.p1.hangingReachBody", {
+                        missing: featuredReach.partnerGate,
+                        channel: localizedChannelName(featuredReach.key, "", locale),
+                      })}
+              </p>
+              {featuredReach.isSkyBridged && !skyLayerOn && onShowSkyLayer ? (
+                <button
+                  type="button"
+                  data-testid="chart-inspector-show-sky"
+                  onClick={onShowSkyLayer}
+                  className="pt-0.5 text-xs font-semibold text-energy-ink underline underline-offset-2"
+                >
+                  {t("chart.p1.showOnSkyLens")} →
+                </button>
+              ) : null}
+            </div>
+          ) : null}
           {origins.length ? (
             <div className="space-y-1 rounded-xl border border-border bg-sunken p-2.5 text-xs text-fg-secondary">
               {origins.map((o) => {
@@ -447,16 +638,35 @@ export function ChartInspectorPanel({
                 {t("chart.p1.inspectCenter", { center: displayCenter(homeCenter) })}
               </button>
             ) : null}
-            {pairs.map((pr) => (
-              <button
-                key={pr.key}
-                type="button"
-                onClick={() => onSelect({ kind: "channel", key: pr.key, a: pr.a, b: pr.b })}
-                className="rounded-full border border-growth bg-growth-soft px-2.5 py-1 text-xs font-semibold text-growth-ink"
-              >
-                {pr.key} {localizedChannelName(pr.key, "", locale)}
-              </button>
-            ))}
+            {pairs.map((pr) => {
+              const chName = localizedChannelName(pr.key, "", locale);
+              const pillCls = pr.isCompleteNatal
+                ? "border-growth bg-growth-soft font-semibold text-growth-ink"
+                : pr.isSkyBridged
+                  ? "border-dashed border-energy bg-energy-soft font-semibold text-energy-ink"
+                  : "border-dashed border-border bg-sunken font-medium text-fg-secondary hover:border-fg-muted";
+              const suffix = pr.isCompleteNatal
+                ? t("chart.p1.activeChannelBadge")
+                : pr.isSkyBridged
+                  ? t("chart.p1.activeBridgeToday")
+                  : t("chart.p1.needsGateBadge", { g: pr.partnerGate });
+              const chState = pr.isCompleteNatal
+                ? "complete"
+                : pr.isSkyBridged
+                  ? "sky-bridge"
+                  : "hanging";
+              return (
+                <button
+                  key={pr.key}
+                  type="button"
+                  data-channel-state={chState}
+                  onClick={() => onSelect({ kind: "channel", key: pr.key, a: pr.a, b: pr.b })}
+                  className={`rounded-full border px-2.5 py-1 text-xs transition ${pillCls}`}
+                >
+                  {pr.key} {chName} · {suffix}
+                </button>
+              );
+            })}
           </div>
         </div>
       );
@@ -469,9 +679,22 @@ export function ChartInspectorPanel({
       const meta = PLANET_META[selection.planet];
       const isD = selection.side === "design";
       const homeCenter = parsed ? (GATE_TO_CENTER[parsed.gate] as CenterKey | undefined) : undefined;
-      const matchCh = parsed
-        ? activeChannels.find((c) => c.a === parsed.gate || c.b === parsed.gate)
-        : undefined;
+      const planetPairs = parsed
+        ? CHANNELS.filter(([a, b]) => a === parsed.gate || b === parsed.gate).map(([a, b]) => {
+            const key = channelKey(a, b);
+            const partnerGate = a === parsed.gate ? b : a;
+            const isCompleteNatal = activeChannels.some((c) => c.key === key);
+            const isSkyBridged = !isCompleteNatal && skyGates.has(partnerGate);
+            return {
+              a: Math.min(a, b),
+              b: Math.max(a, b),
+              key,
+              partnerGate,
+              isCompleteNatal,
+              isSkyBridged,
+            };
+          })
+        : [];
       return (
         <div className="chart-v9-inspector space-y-2.5" role="dialog" aria-modal="false" aria-labelledby={titleId}>
           <div>
@@ -502,6 +725,15 @@ export function ChartInspectorPanel({
             </div>
           ) : null}
           <div className="flex flex-wrap gap-1.5">
+            {parsed ? (
+              <button
+                type="button"
+                onClick={() => onSelect({ kind: "gate", gate: parsed.gate })}
+                className="rounded-full border border-border bg-elevated px-2.5 py-1 text-xs font-medium text-fg hover:border-growth"
+              >
+                {t("chart.p1.inspectGate", { g: parsed.gate })}
+              </button>
+            ) : null}
             {homeCenter ? (
               <button
                 type="button"
@@ -511,15 +743,35 @@ export function ChartInspectorPanel({
                 {t("chart.p1.inspectCenter", { center: displayCenter(homeCenter) })}
               </button>
             ) : null}
-            {matchCh ? (
-              <button
-                type="button"
-                onClick={() => onSelect({ kind: "channel", key: matchCh.key, a: matchCh.a, b: matchCh.b })}
-                className="rounded-full border border-growth bg-growth-soft px-2.5 py-1 text-xs font-semibold text-growth-ink"
-              >
-                {matchCh.key} {localizedChannelName(matchCh.key, matchCh.name, locale)}
-              </button>
-            ) : null}
+            {planetPairs.map((pr) => {
+              const chName = localizedChannelName(pr.key, "", locale);
+              const pillCls = pr.isCompleteNatal
+                ? "border-growth bg-growth-soft font-semibold text-growth-ink"
+                : pr.isSkyBridged
+                  ? "border-dashed border-energy bg-energy-soft font-semibold text-energy-ink"
+                  : "border-dashed border-border bg-sunken font-medium text-fg-secondary hover:border-fg-muted";
+              const suffix = pr.isCompleteNatal
+                ? t("chart.p1.activeChannelBadge")
+                : pr.isSkyBridged
+                  ? t("chart.p1.activeBridgeToday")
+                  : t("chart.p1.needsGateBadge", { g: pr.partnerGate });
+              const chState = pr.isCompleteNatal
+                ? "complete"
+                : pr.isSkyBridged
+                  ? "sky-bridge"
+                  : "hanging";
+              return (
+                <button
+                  key={pr.key}
+                  type="button"
+                  data-channel-state={chState}
+                  onClick={() => onSelect({ kind: "channel", key: pr.key, a: pr.a, b: pr.b })}
+                  className={`rounded-full border px-2.5 py-1 text-xs transition ${pillCls}`}
+                >
+                  {pr.key} {chName} · {suffix}
+                </button>
+              );
+            })}
           </div>
         </div>
       );
@@ -595,12 +847,26 @@ export function ChartInspectorPanel({
         </div>
       );
     }
-    const sig = typeSignatureInfo(typeName, locale);
+    const compass = typeCompassInfo(typeName, locale, name || undefined);
     return (
-      <div className="chart-v9-inspector space-y-2" role="dialog" aria-modal="false" aria-labelledby={titleId}>
-        <p className="text-xs font-semibold text-growth">{t("chart.p1.signalLabel")}</p>
-        <h3 id={titleId} className="text-lg font-semibold tracking-tight text-fg">{sig.full}</h3>
-        <p className="text-sm leading-relaxed text-fg-secondary">{sig.summary}</p>
+      <div className="chart-v9-inspector space-y-2.5" role="dialog" aria-modal="false" aria-labelledby={titleId}>
+        <div>
+          <p className="text-xs font-semibold text-growth">{t("chart.p1.signalLabel")}</p>
+          <h3 id={titleId} className="text-lg font-semibold tracking-tight text-fg">{compass.full}</h3>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <div className="rounded-xl border border-growth bg-sunken p-2.5">
+            <p className="text-xs font-semibold text-growth">{t("chart.p1.inFlowLabel")}</p>
+            <p className="mt-0.5 text-sm font-semibold text-fg">{compass.inFlowLabel}</p>
+            <p className="mt-0.5 text-xs leading-snug text-fg-secondary">{compass.inFlowDesc}</p>
+          </div>
+          <div className="rounded-xl border border-energy bg-sunken p-2.5">
+            <p className="text-xs font-semibold text-energy-ink">{t("chart.p1.offTrackLabel")}</p>
+            <p className="mt-0.5 text-sm font-semibold text-fg">{compass.offTrackLabel}</p>
+            <p className="mt-0.5 text-xs leading-snug text-fg-secondary">{compass.offTrackDesc}</p>
+          </div>
+        </div>
+        <p className="text-sm leading-relaxed text-fg-secondary">{compass.summary}</p>
       </div>
     );
   };

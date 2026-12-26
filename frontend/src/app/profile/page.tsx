@@ -1395,9 +1395,18 @@ function ProfilePage() {
     () => new Set(joiningGates(defined, channels, Array.from(activatedGateSet)).map((j) => j.gate)),
     [defined, channels, activatedGateSet],
   );
+  const liveSkyMarks = useMemo(
+    () => skyMarks(skyOverlayForChart),
+    [skyOverlayForChart],
+  );
+  const liveSkyGateSet = useMemo(
+    () => new Set(liveSkyMarks.transitGates),
+    [liveSkyMarks],
+  );
+  const liveSkyBridgeCount = liveSkyMarks.bridges.length;
   const transitGateSet = useMemo(
-    () => new Set(skyLayerOn ? skyMarks(skyOverlayForChart).transitGates : []),
-    [skyLayerOn, skyOverlayForChart],
+    () => new Set(skyLayerOn ? liveSkyMarks.transitGates : []),
+    [skyLayerOn, liveSkyMarks],
   );
   // "you" only on your own chart. Everyone else, including an unsaved preview, gets their name.
   const chartPersonName = chartVoiceName({
@@ -2255,6 +2264,9 @@ function ProfilePage() {
     personName: chartPersonName,
     timeUnknown: environmentApprox,
     variableArrows: chart ? variableArrowsFromChart(chart) : undefined,
+    liveSkyGateSet,
+    skyLayerOn,
+    onShowSkyLayer: () => setSkyLayerOn(true),
   };
 
   return (
@@ -2510,6 +2522,9 @@ function ProfilePage() {
                   defEssayExpandToken={defEssayExpandToken}
                   centerExpandRequest={centerExpandRequest}
                   channelExpandRequest={channelExpandRequest}
+                  liveSkyGateSet={liveSkyGateSet}
+                  liveSkyBridgeCount={liveSkyBridgeCount}
+                  onActivateSkyLens={() => setSkyLayerOn(true)}
                   compareTypesSlot={
                     <ChartTypeBox
                       actualType={typeKey}

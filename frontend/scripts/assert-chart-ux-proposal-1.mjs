@@ -415,4 +415,264 @@ for (const line of compactLines) {
   assert.ok(!badCssOp.test(line), `ShareBaselineButton compact branch uses CSS-var opacity modifier: ${line}`);
 }
 
+// --- 6. Chart next-level synthesis, open-center check-ins, and hanging-gate/sky-bridge checks ---
+const {
+  buildChartSynthesis,
+  pickKeyOpenCenter,
+  typeCompassInfo,
+} = await import("../src/lib/chartSynthesisCopy.ts");
+const {
+  openCenterQuestionKey,
+  openCenterQuestionOtherKey,
+} = await import("../src/lib/openCenterQuestions.ts");
+const { ChartProposalTabs } = await import("../src/components/ChartProposalTabs.tsx");
+const { ChartInspectorPanel } = await import("../src/components/ChartInspectorPanel.tsx");
+const { messages: enMessages } = await import("../src/lib/i18n/messages/en.ts");
+const { messages: nlMessages } = await import("../src/lib/i18n/messages/nl.ts");
+
+assert.equal(pickKeyOpenCenter(["Spleen", "Root", "Solar_Plexus"]), "Heart");
+assert.equal(pickKeyOpenCenter(["Heart", "Solar_Plexus", "Sacral"]), "G");
+assert.equal(
+  pickKeyOpenCenter(["Head", "Ajna", "Throat", "G", "Heart", "Solar_Plexus", "Sacral", "Spleen", "Root"]),
+  null,
+);
+
+const enSecondPerson = /\b(you|your|yours)\b/i;
+const nlSecondPerson = /\b(je|jij|jouw|jou)\b/i;
+const allTypes = ["Projector", "Manifesting Generator", "Generator", "Manifestor", "Reflector"];
+const allAuthorities = [
+  "Emotional (Solar Plexus)",
+  "Sacral",
+  "Splenic",
+  "Ego / Heart",
+  "Self-Projected",
+  "Lunar",
+  "Mental / Environmental (Outer Authority)",
+];
+const allDefinitions = ["Single", "Split", "Triple Split", "Quadruple Split", "None (Reflector)"];
+
+for (const loc of ["en", "nl"]) {
+  const secondRe = loc === "nl" ? nlSecondPerson : enSecondPerson;
+  for (const tName of allTypes) {
+    for (const auth of allAuthorities) {
+      for (const def of allDefinitions) {
+        const selfSynth = buildChartSynthesis({
+          typeKey: tName,
+          profileStr: "6/2",
+          authorityStr: auth,
+          definitionStr: def,
+          definedCenters: ["Spleen", "Root"],
+          joiningCount: def === "Split" ? 1 : 0,
+          locale: loc,
+        });
+        assert.ok(selfSynth.headline && selfSynth.body && selfSynth.kicker);
+        assert.ok(!/[\u2013\u2014]/.test(selfSynth.headline + selfSynth.body + selfSynth.kicker));
+
+        const otherSynth = buildChartSynthesis({
+          typeKey: tName,
+          profileStr: "6/2",
+          authorityStr: auth,
+          definitionStr: def,
+          definedCenters: ["Spleen", "Root"],
+          joiningCount: def === "Split" ? 2 : 0,
+          locale: loc,
+          personName: "Juno $&",
+        });
+        const joined = [
+          otherSynth.kicker,
+          otherSynth.headline,
+          otherSynth.body,
+          otherSynth.compass.inFlowDesc,
+          otherSynth.compass.offTrackDesc,
+          otherSynth.compass.summary,
+        ].join(" ");
+        assert.ok(!joined.includes("{name}"), `${loc} ${tName} ${auth} ${def} leaked {name}`);
+        assert.ok(joined.includes("Juno $&"), `${loc} ${tName} ${auth} ${def} handles $& safely`);
+        assert.ok(!secondRe.test(joined), `${loc} ${tName} ${auth} ${def} leaked 2nd person: ${joined}`);
+        assert.ok(!/[\u2013\u2014]/.test(joined), `${loc} synthesis has en/em dash`);
+      }
+    }
+    const otherCompass = typeCompassInfo(tName, loc, "Maya");
+    const cText = `${otherCompass.inFlowDesc} ${otherCompass.offTrackDesc} ${otherCompass.summary}`;
+    assert.ok(!secondRe.test(cText), `${loc} compass ${tName} leaked 2nd person: ${cText}`);
+  }
+}
+
+for (const center of CENTER_READING_ORDER) {
+  const selfKey = openCenterQuestionKey(center);
+  const otherKey = openCenterQuestionOtherKey(center);
+  assert.ok(selfKey && enMessages[selfKey] && nlMessages[selfKey], `self openCenter key ${center}`);
+  assert.ok(otherKey && enMessages[otherKey] && nlMessages[otherKey], `other openCenter key ${center}`);
+  assert.ok(enMessages[otherKey].includes("{name}"), `EN other key ${center} has {name}`);
+  assert.ok(nlMessages[otherKey].includes("{name}"), `NL other key ${center} has {name}`);
+  assert.ok(!enSecondPerson.test(enMessages[otherKey]), `EN other key ${center} avoids 2nd person`);
+  assert.ok(!nlSecondPerson.test(nlMessages[otherKey]), `NL other key ${center} avoids 2nd person`);
+  assert.ok(!/[\u2013\u2014]/.test(enMessages[otherKey] + nlMessages[otherKey]), `openCenter other dash ${center}`);
+}
+
+const tabsBaseProps = {
+  tab: "essentials",
+  onTabChange: () => {},
+  selection: null,
+  onSelect: () => {},
+  chart: {},
+  personality: samplePersonality,
+  design: sampleDesign,
+  definedCenters: ["Spleen", "Root", "Solar_Plexus"],
+  activeChannels: activeChList,
+  hangingGates: hangingList,
+  activatedGates: activatedSet,
+  personalityGates: new Set([55, 59]),
+  designGates: new Set([39, 48]),
+  typeKey: "Projector",
+  profileStr: "6/2",
+  strategyStr: "Wait for the Invitation",
+  authorityStr: "Emotional (Solar Plexus)",
+  definitionStr: "Split",
+  timeUnknown: false,
+  mindStyleEnabled: false,
+  mindStyleChartId: null,
+  onCoachJump: () => {},
+};
+
+const tabsSelfEn = renderWithLocale(
+  "en",
+  React.createElement(ChartProposalTabs, {
+    ...tabsBaseProps,
+    liveSkyGateSet: new Set([16]),
+    liveSkyBridgeCount: 1,
+  }),
+);
+assert.ok(tabsSelfEn.includes('data-testid="chart-essentials-synthesis"'), "Essentials renders synthesis card");
+assert.ok(tabsSelfEn.includes('data-testid="chart-essentials-compass"'), "Essentials renders Inner Compass");
+assert.ok(tabsSelfEn.includes('data-testid="chart-synthesis-open-antenna"'), "Essentials renders Key Open Antenna");
+assert.ok(tabsSelfEn.includes("+1 sky today"), "Essentials shows live sky bridge pill");
+assert.ok(tabsSelfEn.includes("chart-synth-title display-serif"), "Synthesis headline uses display-serif");
+
+const tabsOtherNl = renderWithLocale(
+  "nl",
+  React.createElement(ChartProposalTabs, {
+    ...tabsBaseProps,
+    personName: "Maya",
+    tab: "centers",
+  }),
+);
+assert.ok(tabsOtherNl.includes("Let op bij Maya"), "Centers NL third-person check-in kicker");
+assert.ok(tabsOtherNl.includes("Belooft Maya te veel om eigen waarde te bewijzen?"), "Centers NL third-person Heart question");
+
+const tabsChannelsSky = renderWithLocale(
+  "en",
+  React.createElement(ChartProposalTabs, {
+    ...tabsBaseProps,
+    tab: "channels",
+    liveSkyGateSet: new Set([16]),
+  }),
+);
+assert.ok(tabsChannelsSky.includes('data-sky-bridged="true"'), "Hanging gate marks sky-bridged chip");
+assert.ok(tabsChannelsSky.includes("border-dashed"), "Hanging gate chip uses dashed border");
+
+const inspectorBaseProps = {
+  variant: "desktop",
+  onSelect: () => {},
+  onOpenVisualKey: () => {},
+  chart: {},
+  definedCenters: ["Spleen", "Root", "Solar_Plexus"],
+  activeChannels: activeChList,
+  activatedGates: activatedSet,
+  joiningGateSet: new Set(),
+  transitGateSet: new Set(),
+  personality: samplePersonality,
+  design: sampleDesign,
+  personalityGates: new Set([55, 59]),
+  designGates: new Set([39, 48]),
+  typeName: "Projector",
+  strategy: "Wait for the Invitation",
+  authority: "Emotional (Solar Plexus)",
+};
+
+const inspOpenSelf = renderWithLocale(
+  "en",
+  React.createElement(ChartInspectorPanel, {
+    ...inspectorBaseProps,
+    selection: { kind: "center", center: "Heart" },
+  }),
+);
+assert.ok(inspOpenSelf.includes('data-testid="chart-inspector-open-checkin"'), "Open Center inspector renders check-in");
+assert.ok(inspOpenSelf.includes("Am I trying to prove my worth?"), "Open Center self question renders");
+
+const inspOpenOther = renderWithLocale(
+  "en",
+  React.createElement(ChartInspectorPanel, {
+    ...inspectorBaseProps,
+    personName: "Maya",
+    selection: { kind: "center", center: "Heart" },
+  }),
+);
+assert.ok(inspOpenOther.includes("Is Maya overcommitting just to prove their worth?"), "Open Center other question renders");
+
+const inspGateHangingSky = renderWithLocale(
+  "en",
+  React.createElement(ChartInspectorPanel, {
+    ...inspectorBaseProps,
+    selection: { kind: "gate", gate: 48 },
+    liveSkyGateSet: new Set([16]),
+    skyLayerOn: false,
+    onShowSkyLayer: () => {},
+  }),
+);
+assert.ok(inspGateHangingSky.includes('data-channel-state="sky-bridge"'), "Gate 48 bridged by sky shows sky-bridge pill");
+assert.ok(inspGateHangingSky.includes('data-testid="chart-inspector-show-sky"'), "Gate 48 bridged offers Show on Sky lens");
+
+const inspGateHanging = renderWithLocale(
+  "en",
+  React.createElement(ChartInspectorPanel, {
+    ...inspectorBaseProps,
+    selection: { kind: "gate", gate: 48 },
+    liveSkyGateSet: new Set(),
+  }),
+);
+assert.ok(inspGateHanging.includes('data-channel-state="hanging"'), "Gate 48 unbridged shows hanging pill");
+assert.ok(inspGateHanging.includes("Needs Gate 16"), "Gate 48 unbridged names missing gate 16");
+
+const inspGateComplete = renderWithLocale(
+  "en",
+  React.createElement(ChartInspectorPanel, {
+    ...inspectorBaseProps,
+    selection: { kind: "gate", gate: 55 },
+  }),
+);
+assert.ok(inspGateComplete.includes('data-channel-state="complete"'), "Gate 55 complete shows complete pill");
+assert.ok(inspGateComplete.includes("Active channel"), "Gate 55 complete shows Active channel label");
+
+const inspPlanetMoon = renderWithLocale(
+  "en",
+  React.createElement(ChartInspectorPanel, {
+    ...inspectorBaseProps,
+    selection: { kind: "planet", side: "design", planet: "Moon" },
+    liveSkyGateSet: new Set(),
+  }),
+);
+assert.ok(inspPlanetMoon.includes('data-channel-state="hanging"'), "Planet Moon shows hanging reach pill");
+assert.ok(inspPlanetMoon.includes("Inspect Gate 48"), "Planet Moon links to Gate 48 inspector");
+
+const inspSignalOther = renderWithLocale(
+  "en",
+  React.createElement(ChartInspectorPanel, {
+    ...inspectorBaseProps,
+    personName: "Maya",
+    selection: { kind: "signal", signal: "signature" },
+  }),
+);
+assert.ok(inspSignalOther.includes("Maya") && !enSecondPerson.test(inspSignalOther), "Signal inspector uses third-person");
+
+for (const rel of [
+  "src/lib/chartSynthesisCopy.ts",
+  "src/lib/openCenterQuestions.ts",
+  "src/components/MindStyleSection.tsx",
+]) {
+  const src = read(rel);
+  assert.ok(!/[\u2013\u2014]/.test(src), `${rel} contains en/em dash`);
+  assert.ok(!badCssOp.test(src), `${rel} contains CSS-var opacity modifier`);
+}
+
 console.log(`PASS assert-chart-ux-proposal-1 (${enP1.size} EN/NL chart.p1.* keys verified)`);

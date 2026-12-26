@@ -856,7 +856,7 @@ export function ChartBodygraph({
       {/* Compact Identity Header above BodyGraph card */}
       <div className="chart-p1-id-header">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="chart-v9-title">
+          <h2 className="chart-v9-title display-serif">
             <span className="chart-v9-title-type">{typeName}</span>
             {profile ? <span className="chart-v9-title-profile">{profile}</span> : null}
           </h2>

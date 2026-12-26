@@ -9,7 +9,8 @@ import { MindStyleSection } from "@/components/MindStyleSection";
 import LiteracyCoach from "@/components/LiteracyCoach";
 import { profilePresentation } from "@/lib/profilePresentation";
 import { displayCenter, type CenterKey } from "@/lib/hdCore";
-import { openCenterQuestionKey } from "@/lib/openCenterQuestions";
+import { openCenterQuestionKey, openCenterQuestionOtherKey } from "@/lib/openCenterQuestions";
+import { buildChartSynthesis } from "@/lib/chartSynthesisCopy";
 import {
   snapshotDefinitionCopy,
   snapshotDefinitionOtherCopy,
@@ -108,6 +109,9 @@ export type ChartProposalTabsProps = {
   defEssayExpandToken?: number;
   centerExpandRequest?: { center: CenterKey; seq: number } | null;
   channelExpandRequest?: { key: string; seq: number } | null;
+  liveSkyGateSet?: Set<number>;
+  liveSkyBridgeCount?: number;
+  onActivateSkyLens?: () => void;
   mindStyleEnabled: boolean;
   mindStyleChartId: number | null;
   onCoachJump: (targetId: string, domain?: "core" | "centers" | "channels" | "planets") => void;
@@ -176,6 +180,9 @@ export function ChartProposalTabs({
   defEssayExpandToken = 0,
   centerExpandRequest = null,
   channelExpandRequest = null,
+  liveSkyGateSet,
+  liveSkyBridgeCount = 0,
+  onActivateSkyLens,
   mindStyleEnabled,
   mindStyleChartId,
   onCoachJump,
@@ -249,6 +256,19 @@ export function ChartProposalTabs({
     ];
   });
 
+  const synthesis = typeKey
+    ? buildChartSynthesis({
+        typeKey,
+        profileStr,
+        authorityStr,
+        definitionStr,
+        definedCenters,
+        joiningCount: joins.length,
+        locale,
+        personName: name || undefined,
+      })
+    : null;
+
   const localizedChannelName = (key: string, fallback: string) =>
     locale === "nl" && NL_SOUL_CHANNEL_NAMES[key]
       ? NL_SOUL_CHANNEL_NAMES[key]
@@ -303,6 +323,113 @@ export function ChartProposalTabs({
       <div role="tabpanel" aria-labelledby={`chart-p1-tab-${tab}`} className="space-y-3">
         {tab === "essentials" ? (
           <>
+            {synthesis ? (
+              <div
+                data-testid="chart-essentials-synthesis"
+                className="chart-synth-card space-y-3"
+              >
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-growth">
+                    {synthesis.kicker}
+                  </p>
+                  <h3 className="chart-synth-title display-serif mt-1">
+                    {synthesis.headline}
+                  </h3>
+                </div>
+                <p className="text-sm leading-relaxed text-fg-secondary">
+                  {synthesis.body}
+                </p>
+
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => onTabChange("centers")}
+                    className="inline-flex min-h-8 items-center rounded-full border border-border bg-elevated px-2.5 py-1 text-xs font-medium text-fg transition hover:border-growth"
+                  >
+                    {t("chart.p1.synthStatCenters", { def: defCount, open: openCount })}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onTabChange("channels")}
+                    className="inline-flex min-h-8 items-center rounded-full border border-border bg-elevated px-2.5 py-1 text-xs font-medium text-fg transition hover:border-growth"
+                  >
+                    {activeChannels.length === 1
+                      ? t("chart.p1.synthStatChannelsOne")
+                      : t("chart.p1.synthStatChannels", { n: activeChannels.length })}
+                  </button>
+                  {liveSkyBridgeCount > 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => onActivateSkyLens?.()}
+                      className="inline-flex min-h-8 items-center rounded-full border border-dashed border-energy bg-energy-soft px-2.5 py-1 text-xs font-semibold text-energy-ink transition hover:opacity-90"
+                    >
+                      {t("chart.p1.synthStatSkyBridges", { n: liveSkyBridgeCount })}
+                    </button>
+                  ) : null}
+                </div>
+
+                <div
+                  data-testid="chart-essentials-compass"
+                  className="space-y-2 border-t border-border pt-3"
+                >
+                  <p className="text-xs font-semibold uppercase tracking-wide text-fg-muted">
+                    {name
+                      ? t("chart.p1.compassTitleOther", { name })
+                      : t("chart.p1.compassTitle")}
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="rounded-xl border border-growth bg-elevated p-3">
+                      <p className="text-xs font-semibold text-growth">
+                        {t("chart.p1.inFlowLabel")}
+                      </p>
+                      <p className="mt-0.5 text-sm font-semibold text-fg">
+                        {synthesis.compass.inFlowLabel}
+                      </p>
+                      <p className="mt-0.5 text-xs leading-snug text-fg-secondary">
+                        {synthesis.compass.inFlowDesc}
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-energy bg-elevated p-3">
+                      <p className="text-xs font-semibold text-energy-ink">
+                        {t("chart.p1.offTrackLabel")}
+                      </p>
+                      <p className="mt-0.5 text-sm font-semibold text-fg">
+                        {synthesis.compass.offTrackLabel}
+                      </p>
+                      <p className="mt-0.5 text-xs leading-snug text-fg-secondary">
+                        {synthesis.compass.offTrackDesc}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {synthesis.keyOpenCenter ? (
+                  <button
+                    type="button"
+                    data-testid="chart-synthesis-open-antenna"
+                    onClick={() =>
+                      onSelect({ kind: "center", center: synthesis.keyOpenCenter! })
+                    }
+                    className="flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-xl border border-dashed border-border bg-elevated px-3 py-2.5 text-left transition hover:border-energy"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs text-fg-muted">
+                        {t("chart.p1.keyOpenAntenna")}
+                      </p>
+                      <p className="text-xs font-semibold text-fg">
+                        {t("chart.p1.openCenterName", {
+                          center: displayCenter(synthesis.keyOpenCenter),
+                        })}
+                      </p>
+                    </div>
+                    <span className="shrink-0 whitespace-nowrap text-xs font-semibold text-growth">
+                      {t("chart.p1.seeCheckInQuestion")} →
+                    </span>
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+
             {/* Type & Strategy card */}
             <div id="deep-dive-type" className="rounded-2xl border border-border bg-elevated p-4">
               <p className="flex items-center justify-between text-xs font-semibold text-growth">
@@ -528,7 +655,12 @@ export function ChartProposalTabs({
                 const isSel = selection?.kind === "center" && selection.center === ck;
                 const copy = CENTER_COPY[ck];
                 const gCount = (CENTER_GATES[ck] || []).filter((g) => activatedGates.has(g)).length;
-                const openQKey = !isDef ? openCenterQuestionKey(ck) : null;
+                const openQKey = !isDef
+                  ? name
+                    ? openCenterQuestionOtherKey(ck)
+                    : openCenterQuestionKey(ck)
+                  : null;
+                const openQuestion = openQKey ? (name ? t(openQKey, { name }) : t(openQKey)) : null;
                 const otherOpenTip = !isDef && name ? snapshotCenterOtherTip(ck, locale, name) : null;
                 const essayKey = `center-${ck}`;
                 return (
@@ -561,8 +693,17 @@ export function ChartProposalTabs({
                       <p className="mt-1 text-sm leading-relaxed text-fg-secondary">
                         {otherOpenTip || (isDef ? copy?.defined : copy?.open) || ""}
                       </p>
-                      {openQKey ? (
-                        <p className="mt-1.5 text-xs italic text-fg-muted">{t(openQKey)}</p>
+                      {openQuestion ? (
+                        <div className="chart-checkin-box mt-2.5 space-y-0.5">
+                          <p className="text-xs font-semibold uppercase tracking-wide text-energy-ink">
+                            {name
+                              ? t("chart.p1.notSelfCheckInOther", { name })
+                              : t("chart.p1.notSelfCheckIn")}
+                          </p>
+                          <p className="chart-checkin-quote display-serif">
+                            &ldquo;{openQuestion}&rdquo;
+                          </p>
+                        </div>
                       ) : null}
                     </button>
                     {isDef ? (
@@ -664,25 +805,50 @@ export function ChartProposalTabs({
                     : t("chart.p1.hangingGatesSub", { n: hangingGates.length })}
                 </span>
               </p>
+              <p className="mt-1 text-xs leading-relaxed text-fg-muted">
+                {name
+                  ? t("chart.v9.hangingHint.other", { name })
+                  : t("chart.v9.hangingHint")}
+              </p>
               {hangingGates.length > 0 ? (
                 <div className="mt-2.5 flex flex-wrap gap-1.5">
                   {hangingGates.map((h) => {
                     const held = Number(h.held);
+                    const missing = Number(h.missing);
                     if (!Number.isFinite(held) || held <= 0) return null;
                     const d = designGates.has(held);
                     const p = personalityGates.has(held);
+                    const skyBridged =
+                      Number.isFinite(missing) &&
+                      missing > 0 &&
+                      Boolean(liveSkyGateSet?.has(missing));
                     return (
                       <button
                         key={`${held}-${String(h.missing)}`}
                         type="button"
+                        data-sky-bridged={skyBridged ? "true" : undefined}
                         onClick={() => onSelect({ kind: "gate", gate: held })}
-                        className={`rounded-full border px-2.5 py-1 text-xs font-medium transition hover:border-growth ${
-                          d && !p
-                            ? "border-energy bg-energy-soft text-energy-ink"
-                            : "border-border bg-sunken text-fg"
+                        className={`inline-flex items-center gap-1.5 rounded-full border border-dashed px-2.5 py-1 text-xs font-medium transition ${
+                          skyBridged
+                            ? "border-energy bg-energy-soft font-semibold text-energy-ink hover:opacity-90"
+                            : "border-border bg-sunken text-fg hover:border-fg-muted"
                         }`}
                       >
-                        {held} · {crossGateMeaning(held).shortName}
+                        <span
+                          aria-hidden="true"
+                          className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full ${
+                            skyBridged
+                              ? "bg-energy"
+                              : d && !p
+                                ? "bg-energy"
+                                : "bg-fg"
+                          }`}
+                        />
+                        <span>
+                          {held} · {crossGateMeaning(held).shortName}
+                          {Number.isFinite(missing) && missing > 0 ? ` → ${missing}` : ""}
+                          {skyBridged ? ` · ${t("chart.p1.skyTagShort")}` : ""}
+                        </span>
                       </button>
                     );
                   })}

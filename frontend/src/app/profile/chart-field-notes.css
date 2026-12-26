@@ -386,6 +386,75 @@ html.dark .chart-v9::before,
   color: var(--fg-secondary);
 }
 
+.chart-v9-title.display-serif,
+.display-serif-scope .chart-v9-title.display-serif {
+  font-family: var(--font-display, Georgia, "Times New Roman", serif);
+  font-weight: 500;
+  font-size: 1.62rem;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+
+.chart-v9-title.display-serif .chart-v9-title-type {
+  font-weight: 500;
+}
+
+.chart-v9-title.display-serif .chart-v9-title-profile {
+  font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+  font-size: 1.05rem;
+  font-weight: 460;
+  color: var(--fg-secondary);
+  letter-spacing: 0;
+}
+
+/* Essentials synthesis portrait card matching Soul editorial voice */
+.chart-synth-card {
+  border-radius: 1rem;
+  padding: 1rem;
+  background: linear-gradient(155deg, var(--growth-soft) 0%, var(--elevated) 60%);
+  border: 1px solid color-mix(in srgb, var(--growth) 52%, var(--border));
+}
+
+html.dark .chart-synth-card,
+.dark .chart-synth-card {
+  background: linear-gradient(155deg, var(--growth-soft) 0%, var(--elevated) 62%);
+  border-color: color-mix(in srgb, var(--growth) 64%, var(--border));
+}
+
+.chart-synth-title,
+.display-serif-scope .chart-synth-title.display-serif {
+  font-family: var(--font-display, Georgia, "Times New Roman", serif);
+  font-weight: 500;
+  font-size: 1.5rem;
+  line-height: 1.18;
+  letter-spacing: -0.005em;
+  color: var(--growth-ink);
+  text-wrap: balance;
+}
+
+@media (min-width: 640px) {
+  .chart-synth-title,
+  .display-serif-scope .chart-synth-title.display-serif {
+    font-size: 1.68rem;
+  }
+}
+
+.chart-checkin-box {
+  border-radius: 0.75rem;
+  border: 1px solid var(--energy);
+  background: var(--energy-soft);
+  padding: 0.625rem 0.75rem;
+}
+
+.chart-checkin-quote,
+.display-serif-scope .chart-checkin-quote.display-serif {
+  font-family: var(--font-display, Georgia, "Times New Roman", serif);
+  font-weight: 500;
+  font-size: 1rem;
+  line-height: 1.32;
+  color: var(--fg);
+}
+
 /* Layer lens bar inside Field Notes card */
 .chart-p1-lens-row {
   display: flex;
