@@ -380,6 +380,10 @@ function ProfilePage() {
   const [demoBirthActive, setDemoBirthActive] = useState(false);
   const [p1Tab, setP1Tab] = useState<ChartTab>("essentials");
   const [typeEssayExpandToken, setTypeEssayExpandToken] = useState(0);
+  const [defEssayExpandToken, setDefEssayExpandToken] = useState(0);
+  const [centerExpandRequest, setCenterExpandRequest] = useState<{ center: CenterKey; seq: number } | null>(null);
+  const [channelExpandRequest, setChannelExpandRequest] = useState<{ key: string; seq: number } | null>(null);
+  const desktopInspectorRef = useRef<HTMLDivElement>(null);
   const [p1Selection, setP1Selection] = useState<ChartSelection | null>(() => {
     const initialCenter = centerKeyFromSlug(searchParams.get("center"));
     return initialCenter ? { kind: "center", center: initialCenter } : null;
@@ -1460,7 +1464,7 @@ function ProfilePage() {
       return {
         testId: "editing-banner" as const,
         className:
-          "rounded-xl border border-energy/50 bg-energy-soft px-4 py-3 text-sm text-energy-ink",
+          "rounded-xl border border-energy bg-energy-soft px-4 py-3 text-sm text-energy-ink",
         body: (
           <>
             <span className="font-semibold">{t("chart.people.editingYourChart")}</span> {t("chart.people.peopleUnchanged")}
@@ -1472,7 +1476,7 @@ function ProfilePage() {
       return {
         testId: "editing-banner" as const,
         className:
-          "rounded-xl border border-growth/40 bg-growth-soft px-4 py-3 text-sm text-growth-ink",
+          "rounded-xl border border-growth bg-growth-soft px-4 py-3 text-sm text-growth-ink",
         body: (
           <>
             <span className="font-semibold">
@@ -1536,8 +1540,8 @@ function ProfilePage() {
                       onClick={() => selectPerson(youRow)}
                       className={`min-h-11 flex-1 rounded-xl border px-4 py-2.5 text-left text-sm transition sm:flex-none ${
                         editingChartId === youRow.id && viewMode === "saved"
-                          ? "border-growth bg-growth-soft font-semibold text-growth-ink ring-2 ring-growth/30"
-                          : "border-growth/40 bg-growth-soft/60 text-growth-ink hover:border-growth"
+                          ? "border-growth bg-growth-soft font-semibold text-growth-ink ring-2 ring-growth"
+                          : "border-growth bg-growth-soft text-growth-ink hover:border-growth"
                       }`}
                     >
                       <span className="font-semibold">{t("chart.people.youBadge")}</span>
@@ -1594,8 +1598,8 @@ function ProfilePage() {
                             onClick={() => selectPerson(row)}
                             className={`min-h-10 rounded-full border px-3 py-2 text-left text-xs transition ${
                               active
-                                ? "border-energy bg-energy-soft font-semibold text-energy-ink ring-2 ring-energy/30"
-                                : "border-border bg-sunken text-fg hover:border-energy/50"
+                                ? "border-energy bg-energy-soft font-semibold text-energy-ink ring-2 ring-energy"
+                                : "border-border bg-sunken text-fg hover:border-energy"
                             }`}
                           >
                             <span className="font-medium">{name}</span>
@@ -1643,8 +1647,8 @@ function ProfilePage() {
                             onClick={() => selectPerson(row)}
                             className={`min-h-10 rounded-full border px-3 py-2 text-left text-xs transition ${
                               active
-                                ? "border-growth bg-growth-soft text-growth-ink ring-2 ring-growth/30"
-                                : "border-border bg-sunken text-fg-muted hover:border-growth/40"
+                                ? "border-growth bg-growth-soft text-growth-ink ring-2 ring-growth"
+                                : "border-border bg-sunken text-fg-muted hover:border-growth"
                             }`}
                           >
                             <span className="font-medium">
@@ -1680,7 +1684,7 @@ function ProfilePage() {
                   data-testid="add-new-person"
                   disabled={busy}
                   onClick={startNewPerson}
-                  className="min-h-10 rounded-full border border-border bg-sunken px-3 py-2 text-xs font-medium text-fg hover:border-growth/50 disabled:opacity-60"
+                  className="min-h-10 rounded-full border border-border bg-sunken px-3 py-2 text-xs font-medium text-fg hover:border-growth disabled:opacity-60"
                 >
                   {t("chart.people.addNewPerson")}
                 </button>
@@ -1717,7 +1721,7 @@ function ProfilePage() {
         <div
           role="status"
           data-testid="demo-chart-banner"
-          className="flex flex-col gap-2 rounded-xl border border-energy/40 bg-energy/10 px-4 py-3 text-sm text-energy-ink sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-2 rounded-xl border border-energy bg-energy-soft px-4 py-3 text-sm text-energy-ink sm:flex-row sm:items-center sm:justify-between"
         >
           <p>
             <span className="font-semibold">{t("chart.people.demoChart")}</span> {t("chart.people.demoCaption")}
@@ -1727,7 +1731,7 @@ function ProfilePage() {
             data-testid="clear-demo-chart"
             disabled={busy}
             onClick={clearDemoBirth}
-            className="min-h-10 shrink-0 rounded-lg border border-energy-ink/40 px-3 py-2 text-xs font-medium hover:bg-energy/15 disabled:opacity-60"
+            className="min-h-10 shrink-0 rounded-lg border border-energy-ink px-3 py-2 text-xs font-medium hover:bg-energy-soft disabled:opacity-60"
           >
             {t("chart.people.clearDemo")}
           </button>
@@ -1741,7 +1745,7 @@ function ProfilePage() {
             data-testid="try-demo-chart"
             disabled={busy}
             onClick={() => applyDemoBirth()}
-            className="min-h-10 rounded-full border border-border bg-sunken px-3 py-2 text-xs font-medium text-fg hover:border-growth/50 disabled:opacity-60"
+            className="min-h-10 rounded-full border border-border bg-sunken px-3 py-2 text-xs font-medium text-fg hover:border-growth disabled:opacity-60"
           >
             {t("chart.people.tryDemo")} (Ra Uru Hu)
           </button>
@@ -1844,19 +1848,19 @@ function ProfilePage() {
               />
             </label>
             {updatingExistingUi ? (
-              <span className="mb-2 inline-flex min-h-10 items-center rounded-lg border border-border bg-sunken/80 px-3 py-2 text-sm text-fg-muted">
+              <span className="mb-2 inline-flex min-h-10 items-center rounded-lg border border-border bg-sunken px-3 py-2 text-sm text-fg-muted">
                 {t("chart.people.roleFixed", {
                   role: frozenSlot === "self" ? t("chart.people.youLabel") : t("chart.people.personFallback"),
                 })}
               </span>
             ) : showMeFriendSegment ? (
-              <div className="flex gap-1 rounded-xl border border-border bg-sunken/80 p-1">
+              <div className="flex gap-1 rounded-xl border border-border bg-sunken p-1">
                 <button
                   type="button"
                   disabled={!formReady || busy}
                   onClick={() => setSaveAs("self")}
                   className={`min-h-10 rounded-lg px-3 py-2 text-sm ${
-                    saveAs === "self" ? "bg-growth/25 text-growth-ink" : "text-fg-muted"
+                    saveAs === "self" ? "bg-growth-soft text-growth-ink" : "text-fg-muted"
                   }`}
                 >
                   {t("chart.people.meLabel")}
@@ -1866,22 +1870,22 @@ function ProfilePage() {
                   disabled={!formReady || busy}
                   onClick={() => setSaveAs("friend")}
                   className={`min-h-10 rounded-lg px-3 py-2 text-sm ${
-                    saveAs === "friend" ? "bg-growth/25 text-growth-ink" : "text-fg-muted"
+                    saveAs === "friend" ? "bg-growth-soft text-growth-ink" : "text-fg-muted"
                   }`}
                 >
                   {t("chart.people.personFallback")}
                 </button>
               </div>
             ) : isNewPersonUi && !hasSelfSaved ? (
-              <span className="mb-2 inline-flex min-h-10 items-center rounded-lg border border-growth/40 bg-growth-soft px-3 py-2 text-sm text-growth-ink">
+              <span className="mb-2 inline-flex min-h-10 items-center rounded-lg border border-growth bg-growth-soft px-3 py-2 text-sm text-growth-ink">
                 {t("chart.people.savingAsYou")}
               </span>
             ) : isNewPersonUi && !canCreatePeople ? (
-              <span className="mb-2 inline-flex min-h-10 items-center rounded-lg border border-border bg-sunken/80 px-3 py-2 text-sm text-fg-muted">
+              <span className="mb-2 inline-flex min-h-10 items-center rounded-lg border border-border bg-sunken px-3 py-2 text-sm text-fg-muted">
                 {t("chart.people.peopleUnlockWithPro")}
               </span>
             ) : (
-              <span className="mb-2 inline-flex min-h-10 items-center rounded-lg border border-energy/40 bg-energy-soft px-3 py-2 text-sm text-energy-ink">
+              <span className="mb-2 inline-flex min-h-10 items-center rounded-lg border border-energy bg-energy-soft px-3 py-2 text-sm text-energy-ink">
                 {t("chart.people.savingAsPerson")}
               </span>
             )}
@@ -1890,7 +1894,7 @@ function ProfilePage() {
                 canCreatePeople &&
                 (saveAs === "friend" || hasSelfSaved))) && (
               <div
-                className="flex gap-1 rounded-xl border border-border bg-sunken/80 p-1"
+                className="flex gap-1 rounded-xl border border-border bg-sunken p-1"
                 data-testid="person-role-control"
                 title={t("chart.people.relationshipLabel")}
               >
@@ -1943,7 +1947,7 @@ function ProfilePage() {
                   data-testid="calculate-save"
                   disabled={busy || !formReady}
                   onClick={() => void submit("update")}
-                  className="min-h-10 rounded-xl border border-border bg-sunken px-4 py-2.5 text-sm font-medium text-fg hover:border-energy/50 disabled:cursor-wait disabled:opacity-60"
+                  className="min-h-10 rounded-xl border border-border bg-sunken px-4 py-2.5 text-sm font-medium text-fg hover:border-energy disabled:cursor-wait disabled:opacity-60"
                 >
                   {busyMode === "save" ? t("common.saving") : t("chart.people.updateYourChart")}
                 </button>
@@ -1967,7 +1971,7 @@ function ProfilePage() {
                     data-testid="save-as-new-friend"
                     disabled={createFriendDisabled}
                     onClick={() => void submit("create", "friend")}
-                    className="min-h-10 rounded-xl border border-border bg-sunken px-4 py-2.5 text-sm font-medium text-fg hover:border-growth/50 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="min-h-10 rounded-xl border border-border bg-sunken px-4 py-2.5 text-sm font-medium text-fg hover:border-growth disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {t("chart.people.saveAsAnotherPerson")}
                   </button>
@@ -2016,7 +2020,7 @@ function ProfilePage() {
               <span className="self-center text-xs text-fg-muted">{t("chart.people.asUser", { name: user.display_name })}</span>
             )}
             {viewMode === "preview" && chart && (
-              <span className="self-center rounded-full border border-energy/50 bg-energy/10 px-2.5 py-1 text-xs text-energy-ink">
+              <span className="self-center rounded-full border border-energy bg-energy-soft px-2.5 py-1 text-xs text-energy-ink">
                 {t("chart.people.previewNotSaved", {
                   suffix: natalChartId ? t("chart.people.priorSaved", { id: natalChartId }) : "",
                 })}
@@ -2029,12 +2033,12 @@ function ProfilePage() {
         </div>
 
         {formDirtyVsSaved && viewMode === "saved" && (
-          <p className="md:col-span-4 rounded-lg border border-energy/40 bg-energy/10 px-3 py-2 text-xs text-energy-ink">
+          <p className="md:col-span-4 rounded-lg border border-energy bg-energy-soft px-3 py-2 text-xs text-energy-ink">
             {t("chart.people.formMismatch")}
           </p>
         )}
         {error && (
-          <p className="md:col-span-4 whitespace-pre-wrap rounded-lg border border-danger/50 bg-danger/10 px-3 py-2 text-sm text-danger">
+          <p className="md:col-span-4 whitespace-pre-wrap rounded-lg border border-danger bg-sunken px-3 py-2 text-sm text-danger">
             {error}
           </p>
         )}
@@ -2219,10 +2223,22 @@ function ProfilePage() {
     onSelect: handleP1Select,
     onOpenVisualKey: () => setVisualKeyOpen(true),
     onJumpToCenterDeepDive: (center: CenterKey) => {
-      handleP1Select({ kind: "center", center });
+      handleP1Select(null);
       setP1Tab("centers");
+      setCenterExpandRequest((prev) => ({ center, seq: (prev?.seq ?? 0) + 1 }));
+      jumpToSection("deep-dive", "centers");
     },
-    onJumpToTab: (next: ChartTab) => setP1Tab(next),
+    onJumpToChannelDeepDive: (key: string) => {
+      handleP1Select(null);
+      setP1Tab("channels");
+      setChannelExpandRequest((prev) => ({ key, seq: (prev?.seq ?? 0) + 1 }));
+      jumpToSection("deep-dive", "channels");
+    },
+    onJumpToTab: (next: ChartTab) => {
+      handleP1Select(null);
+      setP1Tab(next);
+      jumpToSection("deep-dive");
+    },
     chart: chart ?? {},
     definedCenters: defined,
     activeChannels: activeChannelList,
@@ -2268,13 +2284,13 @@ function ProfilePage() {
 
         {usersLoading && !usersError ? <ChartAccountSkeleton /> : null}
         {(usersError || (!usersLoading && !user)) && (
-          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-energy/50 bg-energy/10 px-4 py-3 text-sm text-energy-ink">
+          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-energy bg-energy-soft px-4 py-3 text-sm text-energy-ink">
             {usersError && <span>{t("chart.people.accountLoadIssue", { error: usersError })}</span>}
             {!usersLoading && !user && <span>{t("chart.people.noDevUser")}</span>}
             {(usersError || (!usersLoading && !user)) && (
               <button
                 type="button"
-                className="min-h-10 rounded-lg border border-energy-ink px-3 py-2.5 text-sm hover:bg-energy/15"
+                className="min-h-10 rounded-lg border border-energy-ink px-3 py-2.5 text-sm hover:bg-energy-soft"
                 onClick={() => refreshUsers()}
               >
                 {t("chart.people.retryUser")}
@@ -2283,60 +2299,63 @@ function ProfilePage() {
           </div>
         )}
 
+        {chart ? (
+          <ChartUtilityBar
+            hasMultiplePeople={hasMultiplePeople}
+            visibleRows={visibleSwitchRows}
+            overflowRows={overflowSwitchRows}
+            activeChartId={activeQuickSwitchId}
+            activePersonLabel={activePersonLabel}
+            isPreview={viewMode === "preview"}
+            moreOpen={morePeopleOpen}
+            onToggleMore={() => {
+              setPersonEditorOpen(false);
+              setMorePeopleOpen((v) => !v);
+            }}
+            onCloseMore={() => setMorePeopleOpen(false)}
+            onSelectPerson={selectPerson}
+            editorOpen={personEditorOpen}
+            onToggleEditor={() => {
+              setMorePeopleOpen(false);
+              const nextOpen = !personEditorOpen;
+              setPersonEditorOpen(nextOpen);
+              if (nextOpen) void refreshPeopleOnOpen();
+            }}
+            onOpenEditorAndFocus={() => {
+              setMorePeopleOpen(false);
+              birthDateFocusPendingRef.current = true;
+              setPersonEditorOpen(true);
+              void refreshPeopleOnOpen();
+              if (personEditorOpen) {
+                birthDateFocusPendingRef.current = false;
+                birthDateInputRef.current?.focus();
+              }
+            }}
+            canCreatePeople={canCreatePeople}
+            busy={busy}
+            onAddPerson={startNewPerson}
+            shareSlot={compactShareButton}
+            barAriaLabel={
+              firstRunYouReveal
+                ? t("chart.firstRun.editDetails")
+                : t("chart.people.editSwitchPerson")
+            }
+            getChipName={(row) =>
+              isSelfRow(row)
+                ? youChipLabel(row, t("chart.people.youLabel"))
+                : friendChipLabel(row, t("chart.people.personFallback"))
+            }
+            isSelfRow={isSelfRow}
+          />
+        ) : null}
+
         <div
           id="people-form"
           ref={peopleFormRef}
-          className={`relative scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] ${chart ? "space-y-2" : "space-y-4"}`}
+          className={`relative scroll-mt-[calc(var(--app-header-h,4.5rem)+var(--chart-section-nav-h,3.25rem)+0.5rem)] ${chart ? "space-y-2" : "space-y-4"}`}
         >
           {chart ? (
             <>
-              <ChartUtilityBar
-                hasMultiplePeople={hasMultiplePeople}
-                visibleRows={visibleSwitchRows}
-                overflowRows={overflowSwitchRows}
-                activeChartId={activeQuickSwitchId}
-                activePersonLabel={activePersonLabel}
-                isPreview={viewMode === "preview"}
-                moreOpen={morePeopleOpen}
-                onToggleMore={() => {
-                  setPersonEditorOpen(false);
-                  setMorePeopleOpen((v) => !v);
-                }}
-                onCloseMore={() => setMorePeopleOpen(false)}
-                onSelectPerson={selectPerson}
-                editorOpen={personEditorOpen}
-                onToggleEditor={() => {
-                  setMorePeopleOpen(false);
-                  const nextOpen = !personEditorOpen;
-                  setPersonEditorOpen(nextOpen);
-                  if (nextOpen) void refreshPeopleOnOpen();
-                }}
-                onOpenEditorAndFocus={() => {
-                  setMorePeopleOpen(false);
-                  birthDateFocusPendingRef.current = true;
-                  setPersonEditorOpen(true);
-                  void refreshPeopleOnOpen();
-                  if (personEditorOpen) {
-                    birthDateFocusPendingRef.current = false;
-                    birthDateInputRef.current?.focus();
-                  }
-                }}
-                canCreatePeople={canCreatePeople}
-                busy={busy}
-                onAddPerson={startNewPerson}
-                shareSlot={compactShareButton}
-                barAriaLabel={
-                  firstRunYouReveal
-                    ? t("chart.firstRun.editDetails")
-                    : t("chart.people.editSwitchPerson")
-                }
-                getChipName={(row) =>
-                  isSelfRow(row)
-                    ? youChipLabel(row, t("chart.people.youLabel"))
-                    : friendChipLabel(row, t("chart.people.personFallback"))
-                }
-                isSelfRow={isSelfRow}
-              />
               {personEditorOpen ? (
                 <div className="space-y-4 rounded-2xl border border-border bg-elevated px-4 py-4">
                   <p className="type-meta">
@@ -2386,6 +2405,7 @@ function ProfilePage() {
                   onOpenJoiningGate={() => {
                     handleP1Select(null);
                     setP1Tab("essentials");
+                    setDefEssayExpandToken((v) => v + 1);
                     jumpToSection("deep-dive-definition");
                   }}
                   onOpenVisualKey={() => setVisualKeyOpen(true)}
@@ -2424,12 +2444,51 @@ function ProfilePage() {
                     </Link>
                   </div>
                 ) : null}
-                <ChartInspectorPanel variant="desktop" {...inspectorSharedProps} />
+                <div
+                  ref={desktopInspectorRef}
+                  className="scroll-mt-[calc(var(--app-header-h,5.5rem)+var(--chart-section-nav-h,3.25rem)+0.5rem)]"
+                >
+                  <ChartInspectorPanel variant="desktop" {...inspectorSharedProps} />
+                </div>
+                {viewMode === "saved" && savedTimeUnknown ? (
+                  <p
+                    data-testid="chart-time-unknown-caveat"
+                    className="rounded-xl border border-border bg-sunken px-3.5 py-2.5 text-xs leading-relaxed text-fg-secondary"
+                  >
+                    {chartPersonName
+                      ? t("chart.timeUnknownCaveat.other", { name: chartPersonName })
+                      : t("chart.timeUnknownCaveat")}
+                  </p>
+                ) : null}
                 <ChartProposalTabs
                   tab={p1Tab}
                   onTabChange={setP1Tab}
                   selection={p1Selection}
-                  onSelect={handleP1Select}
+                  onSelect={(next) => {
+                    handleP1Select(next);
+                    if (
+                      next &&
+                      typeof window !== "undefined" &&
+                      window.innerWidth >= 1024 &&
+                      desktopInspectorRef.current
+                    ) {
+                      const headerH =
+                        parseFloat(
+                          getComputedStyle(document.documentElement).getPropertyValue("--app-header-h"),
+                        ) || 88;
+                      const utilH =
+                        parseFloat(
+                          getComputedStyle(document.documentElement).getPropertyValue("--chart-section-nav-h"),
+                        ) || 52;
+                      const rect = desktopInspectorRef.current.getBoundingClientRect();
+                      if (rect.top < headerH + utilH) {
+                        desktopInspectorRef.current.scrollIntoView({
+                          behavior: motionScrollBehavior(),
+                          block: "nearest",
+                        });
+                      }
+                    }
+                  }}
                   chart={chart}
                   personality={personality}
                   design={design}
@@ -2448,6 +2507,9 @@ function ProfilePage() {
                   variableArrows={variableArrowsFromChart(chart)}
                   timeUnknown={environmentApprox}
                   typeEssayExpandToken={typeEssayExpandToken}
+                  defEssayExpandToken={defEssayExpandToken}
+                  centerExpandRequest={centerExpandRequest}
+                  channelExpandRequest={channelExpandRequest}
                   compareTypesSlot={
                     <ChartTypeBox
                       actualType={typeKey}

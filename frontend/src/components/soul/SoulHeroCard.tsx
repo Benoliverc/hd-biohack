@@ -105,8 +105,8 @@ export default function SoulHeroCard({
             data-testid="soul-signature-tier"
             className={
               isPartner
-                ? "type-chip rounded-full border border-energy/35 bg-energy/5 px-2.5 py-0.5 uppercase tracking-wide text-energy-ink"
-                : "type-chip rounded-full border border-growth/50 bg-growth/20 px-2.5 py-0.5 uppercase tracking-wide text-growth"
+                ? "type-chip rounded-full border border-energy bg-energy-soft px-2.5 py-0.5 uppercase tracking-wide text-energy-ink"
+                : "type-chip rounded-full border border-growth bg-growth-soft px-2.5 py-0.5 uppercase tracking-wide text-growth-ink"
             }
           >
             {t("soul.sig.magnetic_alchemy.chip")}

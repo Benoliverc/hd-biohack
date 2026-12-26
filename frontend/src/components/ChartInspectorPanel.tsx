@@ -61,6 +61,7 @@ export type ChartInspectorPanelProps = {
   onSelect: (next: ChartSelection | null) => void;
   onOpenVisualKey: () => void;
   onJumpToCenterDeepDive?: (center: CenterKey) => void;
+  onJumpToChannelDeepDive?: (channelKey: string) => void;
   onJumpToTab?: (tab: "essentials" | "centers" | "channels" | "advanced") => void;
   chart: Record<string, unknown>;
   definedCenters: string[];
@@ -128,6 +129,7 @@ export function ChartInspectorPanel({
   onSelect,
   onOpenVisualKey,
   onJumpToCenterDeepDive,
+  onJumpToChannelDeepDive,
   onJumpToTab,
   chart,
   definedCenters,
@@ -274,6 +276,7 @@ export function ChartInspectorPanel({
             type="button"
             data-testid="chart-center-inspector-deep-dive"
             onClick={() => {
+              onSelect(null);
               if (onJumpToCenterDeepDive) onJumpToCenterDeepDive(selection.center);
               else onJumpToTab?.("centers");
             }}
@@ -339,7 +342,12 @@ export function ChartInspectorPanel({
             </button>
             <button
               type="button"
-              onClick={() => onJumpToTab?.("channels")}
+              data-testid="chart-channel-inspector-deep-dive"
+              onClick={() => {
+                onSelect(null);
+                if (onJumpToChannelDeepDive) onJumpToChannelDeepDive(selection.key);
+                else onJumpToTab?.("channels");
+              }}
               className="inline-flex items-center px-1 text-xs font-semibold text-growth hover:underline"
             >
               {t("chart.p1.readFullEssay")} →
@@ -367,6 +375,7 @@ export function ChartInspectorPanel({
       }
       const isJoin = joiningGateSet.has(g) && origins.length === 0;
       const isSky = transitGateSet.has(g) && origins.length === 0;
+      const isNatalAndSky = transitGateSet.has(g) && origins.length > 0;
       const homeCenter = GATE_TO_CENTER[g] as CenterKey | undefined;
       const pairs = CHANNELS.filter(([a, b]) => a === g || b === g).map(([a, b]) => ({
         a: Math.min(a, b),
@@ -384,9 +393,19 @@ export function ChartInspectorPanel({
                   ? t("chart.p1.transitGateKicker")
                   : `Gate ${g}${homeCenter ? ` · ${displayCenter(homeCenter)}` : ""}`}
             </p>
-            <h3 id={titleId} className="mt-0.5 text-lg font-semibold tracking-tight text-fg">
-              Gate {g}: {gInfo.shortName}
-            </h3>
+            <div className="mt-0.5 flex flex-wrap items-center gap-2">
+              <h3 id={titleId} className="text-lg font-semibold tracking-tight text-fg">
+                Gate {g}: {gInfo.shortName}
+              </h3>
+              {isNatalAndSky ? (
+                <span
+                  data-testid="chart-inspector-sky-active"
+                  className="inline-flex items-center rounded-full border border-energy bg-energy-soft px-2 py-0.5 text-[11px] font-semibold text-energy-ink"
+                >
+                  {t("chart.p1.activeInTodaySky")}
+                </span>
+              ) : null}
+            </div>
           </div>
           <p className="text-sm leading-relaxed text-fg-secondary">
             {isJoin

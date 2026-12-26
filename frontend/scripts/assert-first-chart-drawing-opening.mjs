@@ -253,9 +253,9 @@ const frozen = {
   "src/lib/bodygraphGeometry.ts": "cc8c5433776ee2e8758f95f868597a5821f8077eec8a92ec7bcb6cad15f1b743",
   "src/lib/bodygraphGeometryV2.ts": "2e21789f16656487f39876bddcf5ad6ca0fea372e1e9aa9e03f1a1f795725d02",
   "src/lib/bodygraphSilhouetteV2.ts": "e27e9339e69eff86caffa085f206323973dcdc18efc5f14c4a88ef8dd94106bf",
-  // ChartBodygraph, chart-field-notes.css, and ShareBaselineButton pins moved for Chart UX Proposal 1 and compact top-bar Share button.
-  "src/components/ChartBodygraph.tsx": "4778da7a2fb3e6144a64fd9bd248af3a8d851783043f466802d737b9fc4632e2",
-  "src/app/profile/chart-field-notes.css": "6ed71f6bf5dabd73480458b8706e2863ec61b5dbae78738ad6acf82e9b86eb5b",
+  // ChartBodygraph, chart-field-notes.css, and ShareBaselineButton pins moved for Chart UX Proposal 1, compact top-bar Share button, and QA polish fixes.
+  "src/components/ChartBodygraph.tsx": "2a7bca8d7f66f92af7d4a825c50c0e86c59e9fb8bab6ff50fae99cb2e34dc7f3",
+  "src/app/profile/chart-field-notes.css": "b1bdb1c1254a48b4c1d2f6126fe96dcd6924406aaf6f4795ec7dd82ae00db7aa",
   // ChartDeepDive pin moved for the quarter essays.
   "src/components/ChartDeepDive.tsx": "5170e251aa0fd04679a82e36e26f8b170ba5979000bb1e20a4cd3c835195dc0a",
   "src/components/TodayIndication.tsx": "1cc5a208c38a8c2f29ae34c665528b3852ae939c1fabe5cfb62f97361d49f197",
@@ -267,8 +267,8 @@ const frozen = {
   "src/lib/i18n/messages/es.ts": "5aa67622e8577f4e1425ca6a3aa847a474864bbd98b3d500fee8e23b69b96160",
   "src/lib/i18n/messages/fr.ts": "ecd437456c90388fb61550c9c900d816012530b5fb664f8bd826ceed0a7f807d",
   "src/components/FirstRunChartForm.tsx": "4720036a24f55d725a37c21da7aa1b7a61ec66000fa040c0e00cd5394729156b",
-  // Soul page pin moved for Soul UX Proposal 1 (sticky utility bar, compact ribbon, flat section tabs).
-  "src/app/soul/page.tsx": "6be50e72f0033f2e52776c67169fc997119b6984ac5c521e1efaf2f95ee1f552",
+  // Soul page pin moved for Soul UX Proposal 1 and QA polish fixes.
+  "src/app/soul/page.tsx": "0cf44a28b3b722c08a1ca47d15193cdb485209987860314525a2acfa52ccd6cb",
   // Share assert pin moved: Today no longer mounts ShareBaselineButton. Chart mount stays.
   "scripts/assert-share-baseline.mjs": "e261e777d26a7dcfc251fd35c596fccb58d27701703a2de74779e8583d3c66c7",
   "scripts/assert-chart-channel-bridge-glow.mjs": "059d9e92d88f5d14254b847b7873d9bbb597d3c3de723c4c60b88b9abd749a44",

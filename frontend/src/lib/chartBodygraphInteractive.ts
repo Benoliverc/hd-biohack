@@ -452,13 +452,17 @@ export function strategyShortLabel(strategy: string, locale: Locale): string {
   if (lower.startsWith("wait for the invitation") || lower.startsWith("wait for invitation")) {
     return locale === "nl" ? "Wacht · Uitnodiging" : "Wait · Invite";
   }
-  if (lower.startsWith("respond, then inform")) {
+  if (
+    lower.startsWith("respond, then inform") ||
+    lower.startsWith("to respond (then inform)") ||
+    (lower.includes("respond") && lower.includes("inform"))
+  ) {
     return locale === "nl" ? "Reageer + Informeer" : "Respond + Inform";
   }
-  if (lower.startsWith("wait to respond")) {
+  if (lower.startsWith("wait to respond") || lower.startsWith("to respond")) {
     return locale === "nl" ? "Reageer" : "Respond";
   }
-  if (lower.startsWith("inform")) {
+  if (lower.startsWith("inform") || lower.startsWith("to inform")) {
     return locale === "nl" ? "Informeer eerst" : "Inform first";
   }
   if (lower.includes("lunar")) {
@@ -549,12 +553,15 @@ export function typeSignatureInfo(typeName: string, locale: Locale): {
 export function definitionShortLabel(definition: string, locale: Locale): string {
   const d = definition.trim();
   if (!d) return "";
+  const lower = d.toLowerCase();
+  if (lower === "no definition" || lower === "none" || lower === "none (reflector)") {
+    return locale === "nl" ? "Open" : "None";
+  }
   if (locale === "nl") {
     if (d === "Single") return "Enkel";
     if (d === "Split") return "Split";
     if (d === "Triple Split") return "3-split";
     if (d === "Quadruple Split") return "4-split";
-    if (d === "No Definition" || d === "None") return "Open";
   }
   return d;
 }

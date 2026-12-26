@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useApp } from "@/lib/store";
 import { clearSession, readSessionToken, readSessionUserId } from "@/lib/session";
@@ -22,13 +22,17 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { sessionReady, user, usersError, natalChart, natalBindingLoading } = useApp();
   const { t } = useI18n();
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => {
+    setHydrated(true);
+  }, []);
   const isPublic = PUBLIC_PATHS.has(pathname);
   const signedInOnLogin = Boolean(
     sessionReady && user && pathname === "/login" && readSessionUserId() && readSessionToken()
   );
   // Cover the form only while hydrating a stored token; once sessionReady && !user, show Sign in.
   const storedSessionHydrating =
-    pathname === "/login" && Boolean(readSessionToken()) && !sessionReady;
+    hydrated && pathname === "/login" && Boolean(readSessionToken()) && !sessionReady;
 
   useLayoutEffect(() => {
     if (typeof document === "undefined") return;

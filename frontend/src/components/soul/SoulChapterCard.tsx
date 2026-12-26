@@ -34,15 +34,15 @@ export default function SoulChapterCard({
   hideTitleWhenOpen = false,
 }: Props) {
   const border =
-    accent === "energy" ? "border-energy/55" : "border-border";
+    accent === "energy" ? "border-energy" : "border-border";
   const headerBg =
     accent === "energy"
       ? open
         ? "bg-transparent"
-        : "bg-transparent hover:bg-energy/10"
+        : "bg-transparent hover:bg-energy-soft"
       : open
         ? "bg-elevated"
-        : "bg-elevated/80 hover:bg-elevated";
+        : "bg-elevated hover:bg-sunken";
   const shell =
     accent === "energy"
       ? `soul-love-guidance-chapter overflow-hidden rounded-2xl border ${border}`
@@ -85,7 +85,7 @@ export default function SoulChapterCard({
         />
       </button>
       {open ? (
-        <div className="border-t border-border/80 px-4 py-4">{children}</div>
+        <div className="border-t border-border px-4 py-4">{children}</div>
       ) : null}
     </div>
   );

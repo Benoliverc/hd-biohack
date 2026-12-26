@@ -547,6 +547,7 @@ function SoulUnlockedContent() {
   );
 
   useEffect(() => {
+    if (viewMode !== "connections") return;
     if (!user?.id || meId == null || friendId == null || meId === friendId) {
       setReading(null);
       return;
@@ -596,7 +597,7 @@ function SoulUnlockedContent() {
     return () => {
       cancelled = true;
     };
-  }, [user?.id, meId, friendId, context, syncEpoch]);
+  }, [user?.id, meId, friendId, context, syncEpoch, viewMode]);
 
   // Keep activeSection valid when Partner Love overview is absent.
   useEffect(() => {
@@ -709,6 +710,7 @@ function SoulUnlockedContent() {
               meRow={meRow}
               personOptions={personOptions}
               initialSelectedId={friendId}
+              onSelectNode={handleSelectPerson}
               onOpenReading={(nextId) => {
                 handleSelectPerson(nextId);
                 setViewMode("connections");
@@ -735,9 +737,9 @@ function SoulUnlockedContent() {
               </Link>
             </div>
           ) : (
-            <div className="space-y-3 md:grid md:grid-cols-[minmax(0,390px)_minmax(0,1fr)] md:items-start md:gap-5 md:space-y-0">
+            <div className="space-y-3 lg:grid lg:grid-cols-[minmax(0,390px)_minmax(0,1fr)] lg:items-start lg:gap-5 lg:space-y-0">
               {/* Left Column on desktop / Top stack on mobile: Pair Ribbon + Hero Card */}
-              <div className="space-y-3">
+              <div className="space-y-3 lg:sticky lg:top-[calc(var(--app-header-h,5.5rem)+var(--soul-utility-bar-h,52px)+0.5rem)] lg:max-h-[calc(100vh-var(--app-header-h,5.5rem)-var(--soul-utility-bar-h,52px)-1rem)] lg:overflow-y-auto lg:pb-2 lg:[scrollbar-width:none] lg:[&::-webkit-scrollbar]:hidden">
                 <SoulPairCard
                   meRow={meRow}
                   personOptions={personOptions}

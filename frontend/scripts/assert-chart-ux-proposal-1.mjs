@@ -377,12 +377,35 @@ const proposalFiles = [
   "src/components/ChartBodygraph.tsx",
   "src/app/profile/chart-field-notes.css",
 ];
-const badCssOp = /(?:border|bg|ring|text)-(?:growth|energy|growth-soft|energy-soft|sunken|elevated|canvas|fg|border)\/\d+/;
+const badCssOp = /(?:border|bg|ring|text)-(?:growth|energy|growth-soft|energy-soft|sunken|elevated|canvas|fg|border|danger)\/\d+/;
 for (const rel of proposalFiles) {
   const src = read(rel);
   assert.ok(!/[\u2013\u2014]/.test(src), `${rel} contains en/em dash`);
   assert.ok(!badCssOp.test(src), `${rel} contains CSS-var opacity modifier`);
 }
+for (const rel of [
+  "src/app/profile/page.tsx",
+  "src/components/LiteracyCoach.tsx",
+  "src/components/Header.tsx",
+]) {
+  assert.ok(!badCssOp.test(read(rel)), `${rel} contains CSS-var opacity modifier`);
+}
+
+// --- 5. QA polish regression guards ---
+assert.equal(strategyShortLabel("To Respond", "en"), "Respond");
+assert.equal(strategyShortLabel("To Respond", "nl"), "Reageer");
+assert.equal(strategyShortLabel("To Respond (then inform)", "en"), "Respond + Inform");
+assert.equal(strategyShortLabel("To Respond (then inform)", "nl"), "Reageer + Informeer");
+assert.equal(strategyShortLabel("To Inform", "en"), "Inform first");
+assert.equal(strategyShortLabel("To Inform", "nl"), "Informeer eerst");
+assert.equal(definitionShortLabel("None (Reflector)", "en"), "None");
+assert.equal(definitionShortLabel("None (Reflector)", "nl"), "Open");
+
+const profileSrc = read("src/app/profile/page.tsx");
+assert.ok(profileSrc.includes('data-testid="chart-time-unknown-caveat"'), "profile keeps unknown-birth-time caveat");
+assert.ok(profileSrc.includes("defEssayExpandToken"), "profile wires defEssayExpandToken");
+assert.ok(read("src/components/ChartBodygraph.tsx").includes('t("chart.v9.splitNoJoin")'), "ChartBodygraph restores splitNoJoin");
+assert.ok(read("src/components/ChartInspectorPanel.tsx").includes('data-testid="chart-inspector-sky-active"'), "Inspector shows activeInTodaySky badge on natal+sky gates");
 
 const shareBtnSrc = read("src/components/share/ShareBaselineButton.tsx");
 assert.ok(!/[\u2013\u2014]/.test(shareBtnSrc), "ShareBaselineButton.tsx contains en/em dash");
