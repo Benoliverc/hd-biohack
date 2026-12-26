@@ -1,0 +1,395 @@
+/**
+ * Chart UX Proposal 1 assertions:
+ * - Pure interactive geometry & cross-highlight engine unit checks
+ * - EN/NL SSR renders of ChartBodygraph (all 5 lenses) and ChartUtilityBar + compact Share button
+ * - chart.p1.* i18n parity, zero em/en dashes, zero CSS-var opacity modifiers on new/compact chrome
+ * Run: npx tsx scripts/assert-chart-ux-proposal-1.mjs
+ */
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+
+globalThis.React = React;
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const read = (rel) => readFileSync(resolve(root, rel), "utf8");
+
+const {
+  CENTER_LABEL_LAYOUT,
+  CHANNEL_CIRCUIT,
+  LINE_META,
+  PLANET_META,
+  UPGRADED_VIEWBOX,
+  channelBadgeOffset,
+  computeBodygraphHighlight,
+  curveMidpoint,
+  definitionShortLabel,
+  insetPoly,
+  normalizeActiveChannels,
+  strategyShortLabel,
+  typeSignatureInfo,
+} = await import("../src/lib/chartBodygraphInteractive.ts");
+const {
+  CENTER_READING_ORDER,
+  CHANNELS,
+  HD_PLANET_ORDER,
+  SILHOUETTE_D,
+  channelKey,
+} = await import("../src/lib/bodygraphGeometryV2.ts");
+const { ChartBodygraph } = await import("../src/components/ChartBodygraph.tsx");
+const { ChartUtilityBar } = await import("../src/components/ChartUtilityBar.tsx");
+const { ShareBaselineButton } = await import("../src/components/share/ShareBaselineButton.tsx");
+const { I18nLocaleRoot, ensureLocaleCatalog } = await import("../src/lib/i18n/I18nProvider.tsx");
+
+await ensureLocaleCatalog("nl");
+
+// --- 1. Pure helper & metadata unit checks ---
+assert.equal(UPGRADED_VIEWBOX, "-64 -4 548 784", "Upgraded viewBox leaves room for 13-planet columns");
+
+for (const center of CENTER_READING_ORDER) {
+  const spec = CENTER_LABEL_LAYOUT[center];
+  assert.ok(spec, `CENTER_LABEL_LAYOUT has ${center}`);
+  assert.ok(spec.short.length > 0 && spec.size > 0, `CENTER_LABEL_LAYOUT.${center} has label and size`);
+}
+
+assert.equal(HD_PLANET_ORDER.length, 13, "HD_PLANET_ORDER has 13 planets");
+for (const planet of HD_PLANET_ORDER) {
+  const meta = PLANET_META[planet];
+  assert.ok(meta, `PLANET_META includes ${planet}`);
+  assert.ok(meta.name.en && meta.name.nl, `PLANET_META.${planet} has EN/NL names`);
+  assert.ok(meta.weight.en && meta.weight.nl, `PLANET_META.${planet} has EN/NL weights`);
+  assert.ok(meta.desc.en && meta.desc.nl, `PLANET_META.${planet} has EN/NL descriptions`);
+}
+
+for (const line of [1, 2, 3, 4, 5, 6]) {
+  assert.ok(LINE_META[line]?.en && LINE_META[line]?.nl, `LINE_META[${line}] has EN/NL copy`);
+}
+
+assert.equal(CHANNELS.length, 36, "bodygraphGeometryV2 defines 36 channels");
+for (const [a, b] of CHANNELS) {
+  const key = channelKey(a, b);
+  assert.ok(CHANNEL_CIRCUIT[key], `CHANNEL_CIRCUIT includes ${key}`);
+}
+
+const poly = [
+  [0, 0],
+  [10, 0],
+  [10, 10],
+  [0, 10],
+];
+const shrunk = insetPoly(poly, 0.5);
+assert.deepEqual(
+  shrunk,
+  [
+    [2.5, 2.5],
+    [7.5, 2.5],
+    [7.5, 7.5],
+    [2.5, 7.5],
+  ],
+  "insetPoly shrinks polygon toward centroid",
+);
+
+const mid = curveMidpoint([
+  [0, 0],
+  [10, 10],
+  [20, 0],
+]);
+assert.equal(mid.length, 2, "curveMidpoint returns [x, y]");
+assert.deepEqual(channelBadgeOffset("11-56"), [44, 0], "channelBadgeOffset nudges vertical upper channels");
+assert.deepEqual(channelBadgeOffset("17-62"), [-44, 0], "channelBadgeOffset nudges 17-62 left");
+assert.deepEqual(channelBadgeOffset("20-34"), [0, 0], "channelBadgeOffset defaults to [0, 0]");
+
+const normalized = normalizeActiveChannels(
+  [
+    { gates: [55, 39], name: "Emoting" },
+    { gates: [39, 55], name: "Duplicate" },
+  ],
+  {},
+);
+assert.equal(normalized.length, 1, "normalizeActiveChannels deduplicates reversed gates");
+assert.equal(normalized[0].key, "39-55");
+
+const samplePersonality = [
+  { planet: "Sun", gate: 55, line: 6, label: "55.6" },
+  { planet: "Earth", gate: 59, line: 6, label: "59.6" },
+];
+const sampleDesign = [
+  { planet: "Sun", gate: 39, line: 2, label: "39.2" },
+  { planet: "Moon", gate: 48, line: 4, label: "48.4" },
+];
+const activatedSet = new Set([55, 59, 39, 48]);
+const activeChList = normalizeActiveChannels([{ gates: [39, 55], name: "Emoting" }], {});
+const hangingList = [{ held: 48, missing: 16, channel: "The Wavelength" }];
+
+const hlEmpty = computeBodygraphHighlight({
+  selection: null,
+  activated: activatedSet,
+  activeChannels: activeChList,
+  hangingGates: hangingList,
+  personality: samplePersonality,
+  design: sampleDesign,
+});
+assert.equal(hlEmpty.hasFocus, false);
+
+const hlCenter = computeBodygraphHighlight({
+  selection: { kind: "center", center: "Solar_Plexus" },
+  activated: activatedSet,
+  activeChannels: activeChList,
+  hangingGates: hangingList,
+  personality: samplePersonality,
+  design: sampleDesign,
+});
+assert.ok(hlCenter.hasFocus && hlCenter.centers.has("Solar_Plexus"));
+assert.ok(hlCenter.gates.has(55));
+assert.ok(hlCenter.channels.has("39-55"));
+assert.ok(hlCenter.planets.has("personality:Sun"));
+
+const hlChannel = computeBodygraphHighlight({
+  selection: { kind: "channel", key: "39-55", a: 39, b: 55 },
+  activated: activatedSet,
+  activeChannels: activeChList,
+  hangingGates: hangingList,
+  personality: samplePersonality,
+  design: sampleDesign,
+});
+assert.ok(hlChannel.centers.has("Root") && hlChannel.centers.has("Solar_Plexus"));
+assert.ok(hlChannel.gates.has(39) && hlChannel.gates.has(55));
+assert.ok(hlChannel.planets.has("design:Sun") && hlChannel.planets.has("personality:Sun"));
+
+const hlGate = computeBodygraphHighlight({
+  selection: { kind: "gate", gate: 48 },
+  activated: activatedSet,
+  activeChannels: activeChList,
+  hangingGates: hangingList,
+  personality: samplePersonality,
+  design: sampleDesign,
+});
+assert.ok(hlGate.centers.has("Spleen"));
+assert.ok(hlGate.channels.has("16-48"));
+assert.ok(hlGate.planets.has("design:Moon"));
+
+const hlPlanet = computeBodygraphHighlight({
+  selection: { kind: "planet", side: "personality", planet: "Sun" },
+  activated: activatedSet,
+  activeChannels: activeChList,
+  hangingGates: hangingList,
+  personality: samplePersonality,
+  design: sampleDesign,
+});
+assert.ok(hlPlanet.planets.has("personality:Sun"));
+assert.ok(hlPlanet.channels.has("39-55"));
+assert.ok(hlPlanet.gates.has(39) && hlPlanet.gates.has(55));
+
+assert.equal(strategyShortLabel("Wait for the invitation", "en"), "Wait · Invite");
+assert.equal(strategyShortLabel("Wait for the invitation", "nl"), "Wacht · Uitnodiging");
+assert.equal(typeSignatureInfo("Projector", "en").short, "Success");
+assert.equal(typeSignatureInfo("Projector", "nl").short, "Succes");
+assert.equal(definitionShortLabel("Single", "nl"), "Enkel");
+assert.equal(definitionShortLabel("Split", "en"), "Split");
+
+// --- 2. SSR render checks: ChartBodygraph across all 5 lenses (EN & NL) ---
+const makeFullActivations = (offset) =>
+  HD_PLANET_ORDER.map((planet, idx) => {
+    const gate = ((idx + offset) % 64) + 1;
+    const line = (idx % 6) + 1;
+    return { planet, gate, line, label: `${gate}.${line}` };
+  });
+
+const graphProps = {
+  definedCenters: ["Spleen", "Root", "Solar_Plexus"],
+  channels: [
+    { gates: [39, 55], name: "Emoting" },
+    { gates: [18, 58], name: "Judgement" },
+  ],
+  activatedGates: [16, 18, 28, 38, 39, 48, 55, 58],
+  hangingGates: [
+    { held: 48, missing: 16, channel: "The Wavelength" },
+    { held: 28, missing: 38, channel: "Struggle" },
+  ],
+  personalityGates: [55, 18, 48],
+  designGates: [39, 58, 28],
+  personality: makeFullActivations(0),
+  design: makeFullActivations(13),
+  typeName: "Projector",
+  profile: "6/2",
+  authority: "Emotional Authority",
+  strategy: "Wait for the invitation",
+  definition: "Split",
+  crossLabel: "Right Angle Cross of the Vessel of Love",
+  variableArrows: {
+    digestion: "left",
+    environment: "right",
+    perspective: "right",
+    motivation: "left",
+  },
+  todaySky: {
+    transit_gates: [16, 38, 41],
+    bridged_channels: [{ gates: [16, 48], name: "The Wavelength" }],
+  },
+  todaySkyStatus: "ready",
+  showSignalStrip: true,
+};
+
+function renderWithLocale(locale, el) {
+  return renderToStaticMarkup(React.createElement(I18nLocaleRoot, { locale }, el));
+}
+
+const basicsEn = renderWithLocale(
+  "en",
+  React.createElement(ChartBodygraph, { ...graphProps, initialLens: "basics" }),
+);
+assert.ok(basicsEn.includes(`viewBox="${UPGRADED_VIEWBOX}"`), "ChartBodygraph uses upgraded viewBox");
+assert.ok(basicsEn.includes(SILHOUETTE_D), "ChartBodygraph uses locked SILHOUETTE_D");
+assert.ok(basicsEn.includes('data-today-sky="off"'), "Today's Sky defaults OFF in basics lens");
+assert.ok(basicsEn.includes("HEAD") && basicsEn.includes("SACRAL") && basicsEn.includes("SOLAR"), "Engraved center labels render");
+assert.equal(
+  [...basicsEn.matchAll(/data-testid="chart-planet-personality-/g)].length,
+  13,
+  "13 Personality planet rows render",
+);
+assert.equal(
+  [...basicsEn.matchAll(/data-testid="chart-planet-design-/g)].length,
+  13,
+  "13 Design planet rows render",
+);
+assert.ok(basicsEn.includes('data-testid="chart-signal-strip"'), "3-pill signal strip renders");
+
+const basicsNl = renderWithLocale(
+  "nl",
+  React.createElement(ChartBodygraph, { ...graphProps, initialLens: "basics" }),
+);
+assert.ok(basicsNl.includes("Succes"), "Dutch signal strip uses localized signature");
+assert.ok(basicsNl.includes("Wacht · Uitnodiging"), "Dutch signal strip uses localized strategy");
+assert.ok(basicsNl.includes("Basis"), "Dutch lens label renders");
+
+const opennessEn = renderWithLocale(
+  "en",
+  React.createElement(ChartBodygraph, { ...graphProps, initialLens: "openness" }),
+);
+assert.ok(opennessEn.includes('aria-selected="true"'), "Openness lens marks active tab");
+
+const channelsEn = renderWithLocale(
+  "en",
+  React.createElement(ChartBodygraph, { ...graphProps, initialLens: "channels" }),
+);
+assert.ok(channelsEn.includes("chart-v9-ch-pill"), "Channels lens renders floating channel pills");
+
+const skyEn = renderWithLocale(
+  "en",
+  React.createElement(ChartBodygraph, { ...graphProps, initialLens: "sky" }),
+);
+assert.ok(skyEn.includes('data-today-sky="on"'), "Sky lens turns Today's Sky ON");
+assert.ok(skyEn.includes("chart-today-sky-bridge-16-48"), "Sky lens renders amber bridged channel");
+
+const arrowsEn = renderWithLocale(
+  "en",
+  React.createElement(ChartBodygraph, { ...graphProps, initialLens: "arrows" }),
+);
+assert.ok(arrowsEn.includes('data-testid="chart-variable-arrows"'), "Arrows lens renders variable arrows group");
+for (const v of ["digestion", "environment", "perspective", "motivation"]) {
+  assert.ok(arrowsEn.includes(`data-testid="chart-arrow-${v}"`), `Arrows lens renders ${v} badge`);
+}
+
+// --- 3. SSR render checks: ChartUtilityBar + compact ShareBaselineButton ---
+const sampleRows = [
+  { id: 1, slot_kind: "self", role: "self", label: "Ben", type: "Projector", profile: "6/2" },
+  { id: 2, slot_kind: "friend", role: "partner", label: "Maya", type: "Manifesting Generator", profile: "3/5" },
+  { id: 3, slot_kind: "friend", role: "person", label: "Nadia", type: "Generator", profile: "2/4" },
+];
+const overflowRows = [
+  { id: 4, slot_kind: "friend", role: "person", label: "Albert", type: "Manifestor", profile: "5/1" },
+];
+
+for (const loc of ["en", "nl"]) {
+  const shareEl = React.createElement(ShareBaselineButton, {
+    appearance: "compact",
+    variant: "natal",
+    typeLabel: "Projector",
+    profileLabel: "6/2",
+    strategyLabel: "Wait for the invitation",
+    firstName: "Ben",
+    graph: { definedCenters: ["Spleen", "Root"], channels: [{ gates: [39, 55], name: "Emoting" }] },
+  });
+  const barHtml = renderWithLocale(
+    loc,
+    React.createElement(ChartUtilityBar, {
+      hasMultiplePeople: true,
+      visibleRows: sampleRows,
+      overflowRows,
+      activeChartId: 1,
+      activePersonLabel: "Ben",
+      isPreview: false,
+      moreOpen: false,
+      onToggleMore: () => {},
+      onCloseMore: () => {},
+      onSelectPerson: () => {},
+      editorOpen: false,
+      onToggleEditor: () => {},
+      onOpenEditorAndFocus: () => {},
+      canCreatePeople: true,
+      busy: false,
+      onAddPerson: () => {},
+      shareSlot: shareEl,
+      barAriaLabel: "Edit or switch person",
+      getChipName: (row) => row.label,
+      isSelfRow: (row) => row.slot_kind === "self",
+    }),
+  );
+  assert.ok(barHtml.includes('data-testid="chart-person-bar"'), `${loc} utility bar testid`);
+  assert.ok(barHtml.includes('data-testid="chart-quick-switcher"'), `${loc} quick switcher testid`);
+  assert.ok(barHtml.includes('data-testid="chart-more-people-toggle"'), `${loc} +N toggle testid`);
+  assert.ok(barHtml.includes('data-testid="share-baseline-primary"'), `${loc} compact share primary`);
+  assert.ok(barHtml.includes('data-testid="share-baseline-menu"'), `${loc} compact share caret`);
+  assert.ok(
+    barHtml.includes(loc === "nl" ? ">Deel<" : ">Share<"),
+    `${loc} compact share short label`,
+  );
+}
+
+// --- 4. EN/NL chart.p1.* key parity, zero em/en dashes, zero CSS-var opacity modifiers ---
+function p1Entries(src) {
+  const map = new Map();
+  const re = /^\s*["'](chart\.p1\.[^"']+)["']\s*:\s*(["'])([\s\S]*?)\2\s*,/gm;
+  let m;
+  while ((m = re.exec(src))) map.set(m[1], m[3]);
+  return map;
+}
+const enP1 = p1Entries(read("src/lib/i18n/messages/en.ts"));
+const nlP1 = p1Entries(read("src/lib/i18n/messages/nl.ts"));
+assert.ok(enP1.size >= 80, `Expected >= 80 chart.p1.* EN keys, got ${enP1.size}`);
+assert.deepEqual(
+  [...enP1.keys()].sort(),
+  [...nlP1.keys()].sort(),
+  "EN and NL chart.p1.* keys must have exact parity",
+);
+for (const [key, val] of [...enP1.entries(), ...nlP1.entries()]) {
+  assert.ok(!/[\u2013\u2014]/.test(val), `i18n key ${key} contains en/em dash`);
+}
+
+const proposalFiles = [
+  "src/lib/chartBodygraphInteractive.ts",
+  "src/components/ChartUtilityBar.tsx",
+  "src/components/ChartInspectorPanel.tsx",
+  "src/components/ChartProposalTabs.tsx",
+  "src/components/ChartBodygraph.tsx",
+  "src/app/profile/chart-field-notes.css",
+];
+const badCssOp = /(?:border|bg|ring|text)-(?:growth|energy|growth-soft|energy-soft|sunken|elevated|canvas|fg|border)\/\d+/;
+for (const rel of proposalFiles) {
+  const src = read(rel);
+  assert.ok(!/[\u2013\u2014]/.test(src), `${rel} contains en/em dash`);
+  assert.ok(!badCssOp.test(src), `${rel} contains CSS-var opacity modifier`);
+}
+
+const shareBtnSrc = read("src/components/share/ShareBaselineButton.tsx");
+assert.ok(!/[\u2013\u2014]/.test(shareBtnSrc), "ShareBaselineButton.tsx contains en/em dash");
+const compactLines = shareBtnSrc.match(/compact\s*\?\s*["'][^"']+["']/g) || [];
+assert.ok(compactLines.length >= 2, "ShareBaselineButton compact branch present");
+for (const line of compactLines) {
+  assert.ok(!badCssOp.test(line), `ShareBaselineButton compact branch uses CSS-var opacity modifier: ${line}`);
+}
+
+console.log(`PASS assert-chart-ux-proposal-1 (${enP1.size} EN/NL chart.p1.* keys verified)`);

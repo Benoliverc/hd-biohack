@@ -9,8 +9,8 @@ import {
 import type { ShareAspect } from "@/lib/share/palette";
 import type { ShareGraphProps } from "@/components/share/ShareBaselineCard";
 
-/** Pill is the Today control. Eyebrow is the Chart bodygraph header only. */
-type ShareAppearance = "pill" | "eyebrow";
+/** Pill is the Today control. Eyebrow is the legacy chart header. Compact sits in the top Chart bar. */
+type ShareAppearance = "pill" | "eyebrow" | "compact";
 
 type NatalBtn = {
   variant: "natal";
@@ -68,7 +68,9 @@ export function ShareBaselineButton(props: ShareBaselineButtonProps) {
   }, [menuOpen]);
 
   const eyebrow = props.appearance === "eyebrow";
+  const compact = props.appearance === "compact";
   const label = busy ? t("share.sharing") : t("share.myBaseline");
+  const compactLabel = busy ? t("share.sharing") : t("chart.p1.shareShort");
 
   const run = useCallback(
     async (aspect: ShareAspect) => {
@@ -129,23 +131,31 @@ export function ShareBaselineButton(props: ShareBaselineButtonProps) {
         className={
           eyebrow
             ? "chart-v9-share"
-            : "inline-flex items-stretch overflow-hidden rounded-full border border-border bg-elevated shadow-soft"
+            : compact
+              ? "inline-flex items-stretch overflow-hidden rounded-full border border-border bg-elevated"
+              : "inline-flex items-stretch overflow-hidden rounded-full border border-border bg-elevated shadow-soft"
         }
       >
         <button
           type="button"
           data-testid="share-baseline-primary"
           disabled={props.disabled || busy}
-          onClick={() => void run("story")}
+          aria-label={compact ? label : undefined}
+          onClick={(e) => {
+            e.stopPropagation();
+            void run("story");
+          }}
           className={
             eyebrow
               ? "chart-v9-share-primary"
-              : "inline-flex min-h-10 items-center gap-2 px-3.5 text-sm font-semibold text-fg transition hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-growth/40 disabled:cursor-wait disabled:opacity-60"
+              : compact
+                ? "inline-flex min-h-8 items-center gap-1 px-1.5 text-xs font-medium text-fg transition hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-growth disabled:cursor-wait disabled:opacity-60 sm:min-h-9 sm:px-2.5"
+                : "inline-flex min-h-10 items-center gap-2 px-3.5 text-sm font-semibold text-fg transition hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-growth/40 disabled:cursor-wait disabled:opacity-60"
           }
           title={t("share.stories")}
         >
-          {eyebrow ? null : <Share2 className="h-4 w-4 shrink-0 text-growth" aria-hidden />}
-          <span>{label}</span>
+          {eyebrow ? null : <Share2 className={compact ? "h-3.5 w-3.5 shrink-0 text-growth" : "h-4 w-4 shrink-0 text-growth"} aria-hidden />}
+          <span className={compact ? "hidden sm:inline" : undefined}>{compact ? compactLabel : label}</span>
         </button>
         <button
           type="button"
@@ -154,11 +164,16 @@ export function ShareBaselineButton(props: ShareBaselineButtonProps) {
           aria-expanded={menuOpen}
           aria-haspopup="menu"
           aria-label={t("share.moreSizes")}
-          onClick={() => setMenuOpen((o) => !o)}
+          onClick={(e) => {
+            e.stopPropagation();
+            setMenuOpen((o) => !o);
+          }}
           className={
             eyebrow
               ? "chart-v9-share-menu"
-              : "inline-flex min-h-10 items-center border-l border-border px-2.5 text-fg-muted transition hover:bg-sunken hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-growth/40 disabled:opacity-60"
+              : compact
+                ? "inline-flex min-h-8 items-center border-l border-border px-1 text-fg-muted transition hover:bg-sunken hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-growth disabled:opacity-60 sm:min-h-9 sm:px-1.5"
+                : "inline-flex min-h-10 items-center border-l border-border px-2.5 text-fg-muted transition hover:bg-sunken hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-growth/40 disabled:opacity-60"
           }
         >
           <span aria-hidden className={eyebrow ? undefined : "text-xs"}>
@@ -170,7 +185,7 @@ export function ShareBaselineButton(props: ShareBaselineButtonProps) {
         <div
           role="menu"
           data-testid="share-baseline-menu-panel"
-          className="absolute right-0 top-full z-40 mt-1 min-w-[11rem] overflow-hidden rounded-xl border border-border bg-elevated py-1 shadow-soft"
+          className="absolute right-0 top-full z-50 mt-1.5 min-w-[11rem] overflow-hidden rounded-xl border border-border bg-elevated py-1 shadow-soft"
         >
           <button
             type="button"

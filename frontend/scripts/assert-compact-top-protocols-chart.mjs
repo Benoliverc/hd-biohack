@@ -150,19 +150,15 @@ assert.ok(
   profile.includes('className={chart ? "-mt-5 space-y-2 sm:-mt-3 sm:space-y-2.5" : "space-y-6"}'),
   "Chart wrapper tightens spacing when a chart is loaded",
 );
-const chartSectionNavStart = profile.indexOf("function ChartSectionNav(");
-const chartSectionNavEnd = profile.indexOf("function ProfilePage(", chartSectionNavStart);
-assert.ok(chartSectionNavStart >= 0 && chartSectionNavEnd > chartSectionNavStart);
-const chartSectionNav = profile.slice(chartSectionNavStart, chartSectionNavEnd);
+const utilityBar = read("src/components/ChartUtilityBar.tsx");
 assert.ok(
-  !chartSectionNav.includes("-mx-1"),
-  "ChartSectionNav aligns flush without -mx-1 overhang",
+  profile.includes("<ChartUtilityBar"),
+  "profile/page.tsx renders ChartUtilityBar",
 );
-
-const chartReturnStart = profile.indexOf("const quickSwitchRows = [");
-const sectionNavCall = profile.indexOf("<ChartSectionNav onJump={jumpToSection} />", chartReturnStart);
-assert.ok(chartReturnStart >= 0 && sectionNavCall > chartReturnStart, "Chart top slice found");
-const chartTop = profile.slice(chartReturnStart, sectionNavCall);
+const chartTopStart = profile.indexOf("const quickSwitchRows = [");
+const chartBodyStart = profile.indexOf("<ChartProposalTabs", chartTopStart);
+assert.ok(chartTopStart >= 0 && chartBodyStart > chartTopStart, "Chart top slice found");
+const chartTop = profile.slice(chartTopStart, chartBodyStart);
 
 const srH1Idx = chartTop.indexOf('<h1 className="sr-only">');
 const wrapperIdx = chartTop.indexOf('<div className={chart ? "-mt-5 space-y-2');
@@ -171,60 +167,57 @@ assert.ok(
   "Chart sr-only H1 sits outside the space-y-2 wrapper",
 );
 assert.ok(
-  chartTop.includes('data-testid="chart-person-bar"'),
-  "Chart renders compact person bar summary",
-);
-const quickSwitcherStart = chartTop.indexOf("const quickSwitcher = (");
-const moreMenuStart = chartTop.indexOf("const morePeopleMenu =");
-const returnStart = chartTop.indexOf("\n  return (", moreMenuStart);
-assert.ok(quickSwitcherStart >= 0 && moreMenuStart > quickSwitcherStart && returnStart > moreMenuStart);
-const quickSwitcherSlice = chartTop.slice(quickSwitcherStart, moreMenuStart);
-const moreMenuSlice = chartTop.slice(moreMenuStart, returnStart);
-
-assert.ok(
-  quickSwitcherSlice.includes('data-testid="chart-quick-switcher"'),
-  "Chart renders direct quick switcher group",
+  utilityBar.includes('data-testid="chart-person-bar"'),
+  "ChartUtilityBar renders compact person bar summary",
 );
 assert.ok(
-  !quickSwitcherSlice.includes("overflow-x-auto"),
-  "Chart quick switcher drops overflow-x-auto so no scrollbar appears",
+  utilityBar.includes('data-testid="chart-quick-switcher"'),
+  "ChartUtilityBar renders direct quick switcher group",
 );
 assert.ok(
-  quickSwitcherSlice.includes("visibleSwitchRows.map((row) =>"),
-  "Chart quick switcher renders only visibleSwitchRows (max 3)",
+  !utilityBar.includes("overflow-x-auto"),
+  "ChartUtilityBar drops overflow-x-auto so no scrollbar appears",
 );
 assert.ok(
-  quickSwitcherSlice.includes('data-testid="chart-more-people-toggle"'),
-  "Chart quick switcher renders +N expandable menu toggle",
+  utilityBar.includes("visibleRows.map((row) =>"),
+  "ChartUtilityBar renders only visibleRows (max 3)",
 );
 assert.ok(
-  moreMenuSlice.includes('data-testid="chart-more-people-menu"') &&
-    moreMenuSlice.includes("chart-more-switch-") &&
-    moreMenuSlice.includes('role="menu"') &&
-    moreMenuSlice.includes('role="menuitem"'),
-  "Chart renders accessible expandable menu for overflow people",
+  utilityBar.includes('data-testid="chart-more-people-toggle"'),
+  "ChartUtilityBar renders +N expandable menu toggle",
 );
 assert.ok(
-  profile.includes('e.key === "Escape"') && profile.includes("pointerdown"),
-  "Chart expandable menu closes on Escape and outside click",
+  utilityBar.includes('data-testid="chart-more-people-menu"') &&
+    utilityBar.includes("chart-more-switch-") &&
+    utilityBar.includes('role="menu"') &&
+    utilityBar.includes('role="menuitem"'),
+  "ChartUtilityBar renders accessible expandable menu for overflow people",
+);
+assert.ok(
+  utilityBar.includes('e.key === "Escape"') && utilityBar.includes("pointerdown"),
+  "ChartUtilityBar expandable menu closes on Escape and outside click",
+);
+assert.ok(
+  utilityBar.includes("shareSlot") && chartTop.includes("shareSlot={compactShareButton}"),
+  "ChartUtilityBar mounts compactShareButton in shareSlot",
 );
 for (const badToken of ["border-growth/", "border-energy/", "bg-growth-soft/", "bg-energy-soft/", "bg-sunken/", "ring-growth/"]) {
   assert.ok(
-    !quickSwitcherSlice.includes(badToken) && !moreMenuSlice.includes(badToken),
-    `Chart switcher/menu avoids CSS-var opacity modifier ${badToken}`,
+    !utilityBar.includes(badToken),
+    `ChartUtilityBar avoids CSS-var opacity modifier ${badToken}`,
   );
 }
 assert.ok(
-  chartTop.includes("chart-quick-switch-"),
-  "Chart renders per-person quick switch buttons",
+  utilityBar.includes("chart-quick-switch-"),
+  "ChartUtilityBar renders per-person quick switch buttons",
 );
 assert.ok(
-  chartTop.includes("selectPerson(row)"),
-  "Quick switch buttons reuse selectPerson(row)",
+  chartTop.includes("onSelectPerson={selectPerson}"),
+  "Quick switch buttons reuse selectPerson",
 );
 assert.ok(
-  chartTop.includes("Pencil") && chartTop.includes("Plus") && chartTop.includes("ChevronDown"),
-  "Chart person bar renders Pencil, Plus, and ChevronDown icons",
+  utilityBar.includes("Pencil") && utilityBar.includes("Plus") && utilityBar.includes("ChevronDown"),
+  "ChartUtilityBar renders Pencil, Plus, and ChevronDown icons",
 );
 assert.ok(
   chartTop.includes('t("chart.firstRun.editDetails")') &&
@@ -232,16 +225,16 @@ assert.ok(
   "Chart person bar aria-label preserves edit/switch titles",
 );
 assert.ok(
-  chartTop.includes('data-testid="chart-edit-birth-details"'),
-  "Chart keeps Edit birth details control",
+  utilityBar.includes('data-testid="chart-edit-birth-details"'),
+  "ChartUtilityBar keeps Edit birth details control",
 );
 assert.ok(
-  chartTop.includes('data-testid="add-new-person"'),
-  "Chart keeps Add new person button in summary bar",
+  utilityBar.includes('data-testid="add-new-person"'),
+  "ChartUtilityBar keeps Add new person button in summary bar",
 );
 assert.ok(
-  chartTop.includes('t("chart.people.show")') && chartTop.includes('t("chart.people.hide")'),
-  "Chart keeps Show/Hide labels",
+  utilityBar.includes('t("chart.people.show")') && utilityBar.includes('t("chart.people.hide")'),
+  "ChartUtilityBar keeps Show/Hide labels",
 );
 assert.ok(
   chartTop.includes("scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)]"),
@@ -252,12 +245,11 @@ assert.ok(
   leadMatches.length >= 4,
   `Chart keeps pageLead (self and other) for !chart and inside expanded drawer, found ${leadMatches.length}`,
 );
-
-const detailsBodyStart = chartTop.indexOf("</summary>");
-const detailsBody = chartTop.slice(detailsBodyStart);
+const drawerStart = chartTop.indexOf("{personEditorOpen ? (");
+const drawerBody = chartTop.slice(drawerStart, chartTop.indexOf("{peopleAndForm}", drawerStart));
 assert.ok(
-  detailsBody.includes('t("chart.people.pageLead", { max: MAX_PEOPLE })') &&
-    detailsBody.includes('t("chart.people.pageLead.other", { max: MAX_PEOPLE, name: chartPersonName })'),
+  drawerBody.includes('t("chart.people.pageLead", { max: MAX_PEOPLE })') &&
+    drawerBody.includes('t("chart.people.pageLead.other", { max: MAX_PEOPLE, name: chartPersonName })'),
   "Expanded people-form drawer displays pageLead",
 );
 
