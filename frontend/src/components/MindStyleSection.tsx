@@ -115,7 +115,7 @@ export function MindStyleSection({ enabled, chartId }: { enabled: boolean; chart
         />
       ) : (
         <div
-          className="rounded-xl border border-dashed border-border bg-elevated/60 px-3 py-3"
+          className="rounded-xl border border-dashed border-border bg-sunken px-3 py-3"
           data-testid="mind-style-invite"
         >
           <p className="text-sm text-fg">
@@ -131,7 +131,7 @@ export function MindStyleSection({ enabled, chartId }: { enabled: boolean; chart
             {state.status === "paused" ? (
               <button
                 type="button"
-                className="inline-flex min-h-11 items-center rounded-full border border-growth/40 bg-canvas px-4 text-sm font-medium text-growth"
+                className="inline-flex min-h-11 items-center rounded-full border border-growth bg-canvas px-4 text-sm font-medium text-growth"
                 data-testid="mind-style-turn-on"
                 onClick={() => {
                   setActionError(null);
@@ -146,7 +146,7 @@ export function MindStyleSection({ enabled, chartId }: { enabled: boolean; chart
             ) : (
               <button
                 type="button"
-                className="inline-flex min-h-11 items-center rounded-full border border-growth/40 bg-canvas px-4 text-sm font-medium text-growth"
+                className="inline-flex min-h-11 items-center rounded-full border border-growth bg-canvas px-4 text-sm font-medium text-growth"
                 data-testid="mind-style-add"
                 onClick={openSheet}
               >
@@ -316,7 +316,7 @@ export function MindStyleSheet({
       <div className="fixed inset-x-0 bottom-0 max-h-[90vh] overflow-y-auto rounded-t-[20px] border-t border-border bg-canvas px-5 pb-[max(1.75rem,env(safe-area-inset-bottom))] pt-2.5">
         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-border" />
         {sheetError ? (
-          <p className="mb-3 rounded-lg border border-danger/40 bg-elevated px-3 py-2 text-xs text-danger" role="alert">
+          <p className="mb-3 rounded-lg border border-danger bg-elevated px-3 py-2 text-xs text-danger" role="alert">
             {sheetError}
           </p>
         ) : null}
