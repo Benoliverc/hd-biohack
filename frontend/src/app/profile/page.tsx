@@ -16,12 +16,18 @@ import { ChartTypeBox } from "@/components/ChartTypeBox";
 import { ChartUtilityBar } from "@/components/ChartUtilityBar";
 import { ChartInspectorPanel, ChartVisualKeyModal } from "@/components/ChartInspectorPanel";
 import { ChartProposalTabs } from "@/components/ChartProposalTabs";
+import { ChartRelationalBridgeCard } from "@/components/ChartRelationalBridgeCard";
+import {
+  buildRelationalBridgeSummary,
+  type RelationalBridgeChip,
+} from "@/lib/chartCircleBridge";
 import {
   CHANNEL_NAMES,
   joiningGates,
 } from "@/lib/bodygraphGeometryV2";
 import {
   normalizeActiveChannels,
+  type ChartMapLayer,
   type ChartSelection,
   type ChartTab,
 } from "@/lib/chartBodygraphInteractive";
@@ -285,7 +291,7 @@ function replacePersonParam(personId: number | null) {
 }
 
 function ProfilePage() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const searchParams = useSearchParams();
   const personQueryRaw = Number(searchParams.get("person") || "");
   const requestedPersonId =
@@ -390,6 +396,10 @@ function ProfilePage() {
   });
   const [visualKeyOpen, setVisualKeyOpen] = useState(false);
   const [skyLayerOn, setSkyLayerOn] = useState(false);
+  const [p1CenterFilter, setP1CenterFilter] = useState<"all" | "defined" | "open">("all");
+  const [mapLayer, setMapLayer] = useState<ChartMapLayer>("chart");
+  const [activeBridgeChipId, setActiveBridgeChipId] = useState<string | null>(null);
+  const [showAllBridges, setShowAllBridges] = useState(false);
   const selectedCenter: CenterKey | null =
     p1Selection?.kind === "center" ? p1Selection.center : null;
   const centerQuery = searchParams.get("center");
@@ -844,6 +854,10 @@ function ProfilePage() {
   if (seenNavKey !== chartNavKey) {
     setSeenNavKey(chartNavKey);
     setSkyLayerOn(false);
+    setMapLayer("chart");
+    setP1CenterFilter("all");
+    setActiveBridgeChipId(null);
+    setShowAllBridges(false);
     setP1Selection(null);
   }
 
@@ -1318,13 +1332,25 @@ function ProfilePage() {
     }
   };
 
+  const handleTabChange = (next: ChartTab) => {
+    setP1Tab(next);
+    setMapLayer("chart");
+    setSkyLayerOn(false);
+  };
+
+  const handleCenterFilterChange = (next: "all" | "defined" | "open") => {
+    setP1CenterFilter(next);
+    setMapLayer("chart");
+    setSkyLayerOn(false);
+  };
+
   const jumpToSection = (id: string, domain?: DeepDiveDomain) => {
-    if (domain) setP1Tab(tabFromDomain(domain));
-    else if (id === "centers") setP1Tab("centers");
-    else if (id === "channels") setP1Tab("channels");
-    else if (id === "planets" || id === "activations") setP1Tab("advanced");
+    if (domain) handleTabChange(tabFromDomain(domain));
+    else if (id === "centers") handleTabChange("centers");
+    else if (id === "channels") handleTabChange("channels");
+    else if (id === "planets" || id === "activations") handleTabChange("advanced");
     else if (id.startsWith("deep-dive-")) {
-      setP1Tab(id === "deep-dive-incarnation-cross" ? "advanced" : "essentials");
+      handleTabChange(id === "deep-dive-incarnation-cross" ? "advanced" : "essentials");
     }
     const url = `${window.location.pathname}${window.location.search}#${id}`;
     window.history.replaceState(null, "", url);
@@ -1334,6 +1360,8 @@ function ProfilePage() {
 
   const handleP1Select = (next: ChartSelection | null) => {
     setP1Selection(next);
+    if (next == null) setActiveBridgeChipId(null);
+    else setShowAllBridges(false);
     if (next?.kind === "center") replaceCenterParam(slugFromCenterKey(next.center));
     else replaceCenterParam(null);
   };
@@ -1346,7 +1374,7 @@ function ProfilePage() {
   const onInspectCenter = (center: string) => {
     if (!isCenterKey(center)) return;
     handleP1Select({ kind: "center", center });
-    setP1Tab("centers");
+    handleTabChange("centers");
   };
 
   const personality = useMemo(
@@ -1445,14 +1473,75 @@ function ProfilePage() {
   const editingFriend =
     updatingExistingUi && selectedSavedRow != null && frozenSlot === "friend";
 
-  const youRow = (() => {
+  const youRow = useMemo(() => {
     if (!savedPeople.length) return null;
     if (natalChartId != null) {
       const bound = savedPeople.find((r) => r.id === natalChartId && isSelfRow(r));
       if (bound) return bound;
     }
     return savedPeople.find((r) => isSelfRow(r)) ?? null;
-  })();
+  }, [savedPeople, natalChartId]);
+  const personFallbackLabel = t("chart.people.personFallback");
+  const relationalBridge = useMemo(() => {
+    if (
+      viewMode !== "saved" ||
+      selectedSavedRow == null ||
+      isSelfRow(selectedSavedRow) ||
+      youRow == null
+    ) {
+      return null;
+    }
+    return buildRelationalBridgeSummary({
+      selfRow: youRow,
+      otherRow: selectedSavedRow,
+      locale,
+      personFallback: personFallbackLabel,
+    });
+  }, [viewMode, selectedSavedRow, youRow, locale, personFallbackLabel]);
+  const relationalHighlight = useMemo(() => {
+    if (!showAllBridges || !relationalBridge) return null;
+    return {
+      active: true,
+      gates: new Set(relationalBridge.highlightGates),
+      channels: new Set(relationalBridge.highlightChannels),
+      onClear: () => setShowAllBridges(false),
+    };
+  }, [showAllBridges, relationalBridge]);
+  const handleSelectBridgeChip = (chip: RelationalBridgeChip) => {
+    if (activeBridgeChipId === chip.id) {
+      setActiveBridgeChipId(null);
+      handleP1Select(null);
+      return;
+    }
+    setActiveBridgeChipId(chip.id);
+    setShowAllBridges(false);
+    setMapLayer("chart");
+    setSkyLayerOn(false);
+    if (chip.kind === "gate" && chip.gate != null) {
+      handleP1Select({ kind: "gate", gate: chip.gate });
+    } else if (
+      chip.kind === "channel" &&
+      chip.channelKey &&
+      chip.a != null &&
+      chip.b != null
+    ) {
+      handleP1Select({ kind: "channel", key: chip.channelKey, a: chip.a, b: chip.b });
+    } else if (chip.kind === "center" && chip.center) {
+      handleP1Select({ kind: "center", center: chip.center });
+    }
+  };
+  const handleToggleShowAllBridges = () => {
+    setShowAllBridges((prev) => {
+      const next = !prev;
+      if (next) {
+        setActiveBridgeChipId(null);
+        handleP1Select(null);
+        setMapLayer("chart");
+        setSkyLayerOn(false);
+      }
+      return next;
+    });
+  };
   const friendRows = savedPeople.filter((r) => r.slot_kind === "friend");
   const storeHasYou = natalChartId != null;
   const isFirstRun = !storeHasYou && formReady && !hasSelfSaved && Boolean(user);
@@ -2233,19 +2322,19 @@ function ProfilePage() {
     onOpenVisualKey: () => setVisualKeyOpen(true),
     onJumpToCenterDeepDive: (center: CenterKey) => {
       handleP1Select(null);
-      setP1Tab("centers");
+      handleTabChange("centers");
       setCenterExpandRequest((prev) => ({ center, seq: (prev?.seq ?? 0) + 1 }));
       jumpToSection("deep-dive", "centers");
     },
     onJumpToChannelDeepDive: (key: string) => {
       handleP1Select(null);
-      setP1Tab("channels");
+      handleTabChange("channels");
       setChannelExpandRequest((prev) => ({ key, seq: (prev?.seq ?? 0) + 1 }));
       jumpToSection("deep-dive", "channels");
     },
     onJumpToTab: (next: ChartTab) => {
       handleP1Select(null);
-      setP1Tab(next);
+      handleTabChange(next);
       jumpToSection("deep-dive");
     },
     chart: chart ?? {},
@@ -2266,7 +2355,21 @@ function ProfilePage() {
     variableArrows: chart ? variableArrowsFromChart(chart) : undefined,
     liveSkyGateSet,
     skyLayerOn,
-    onShowSkyLayer: () => setSkyLayerOn(true),
+    onShowSkyLayer: () => {
+      setMapLayer("sky");
+      setSkyLayerOn(true);
+      setShowAllBridges(false);
+      setActiveBridgeChipId(null);
+    },
+    savedPeople,
+    currentChartId: viewMode === "saved" ? editingChartId : null,
+    onSwitchPersonById: (id: number) => {
+      const row = savedPeople.find((r) => r.id === id);
+      if (row) selectPerson(row);
+    },
+    onOpenSoulForPerson: (id: number) => {
+      if (user) writeSoulLastPersonId(user.id, id);
+    },
   };
 
   return (
@@ -2416,7 +2519,7 @@ function ProfilePage() {
                   onInspectDeepDive={onInspectCenter}
                   onOpenJoiningGate={() => {
                     handleP1Select(null);
-                    setP1Tab("essentials");
+                    handleTabChange("essentials");
                     setDefEssayExpandToken((v) => v + 1);
                     jumpToSection("deep-dive-definition");
                   }}
@@ -2430,11 +2533,44 @@ function ProfilePage() {
                     }
                   }}
                   showSignalStrip
+                  syncedTab={p1Tab}
+                  syncedCenterFilter={p1CenterFilter}
+                  mapLayer={mapLayer}
+                  onMapLayerChange={(layer) => {
+                    setMapLayer(layer);
+                    setSkyLayerOn(layer === "sky");
+                    if (layer !== "chart") {
+                      setShowAllBridges(false);
+                      setActiveBridgeChipId(null);
+                    }
+                  }}
+                  liveSkyBridgeCount={liveSkyBridgeCount}
+                  relationalHighlight={relationalHighlight}
+                  relationalBridgeSlot={
+                    relationalBridge && selectedSavedRow && !isSelfRow(selectedSavedRow) ? (
+                      <ChartRelationalBridgeCard
+                        summary={relationalBridge}
+                        soulHref="/soul"
+                        onOpenSoul={() => {
+                          if (user && selectedSavedRow) {
+                            writeSoulLastPersonId(user.id, selectedSavedRow.id);
+                          }
+                        }}
+                        activeChipId={activeBridgeChipId}
+                        showAllOnMap={showAllBridges}
+                        onSelectChip={handleSelectBridgeChip}
+                        onToggleShowAll={handleToggleShowAllBridges}
+                      />
+                    ) : null
+                  }
                   todaySky={skyOverlayForChart}
                   todaySkyStatus={skyStatusForChart}
                   todaySkyChartKey={chartNavKey}
                   todaySkyOn={skyLayerOn}
-                  onTodaySkyOnChange={setSkyLayerOn}
+                  onTodaySkyOnChange={(on) => {
+                    setSkyLayerOn(on);
+                    setMapLayer((prev) => (on ? "sky" : prev === "sky" ? "chart" : prev));
+                  }}
                 />
               </div>
 
@@ -2474,7 +2610,17 @@ function ProfilePage() {
                 ) : null}
                 <ChartProposalTabs
                   tab={p1Tab}
-                  onTabChange={setP1Tab}
+                  onTabChange={handleTabChange}
+                  centerFilter={p1CenterFilter}
+                  onCenterFilterChange={handleCenterFilterChange}
+                  onActivateVariablesLayer={() => {
+                    setMapLayer("variables");
+                    setSkyLayerOn(false);
+                    setShowAllBridges(false);
+                    setActiveBridgeChipId(null);
+                  }}
+                  savedPeople={savedPeople}
+                  currentChartId={viewMode === "saved" ? editingChartId : null}
                   selection={p1Selection}
                   onSelect={(next) => {
                     handleP1Select(next);
@@ -2524,7 +2670,12 @@ function ProfilePage() {
                   channelExpandRequest={channelExpandRequest}
                   liveSkyGateSet={liveSkyGateSet}
                   liveSkyBridgeCount={liveSkyBridgeCount}
-                  onActivateSkyLens={() => setSkyLayerOn(true)}
+                  onActivateSkyLens={() => {
+                    setMapLayer("sky");
+                    setSkyLayerOn(true);
+                    setShowAllBridges(false);
+                    setActiveBridgeChipId(null);
+                  }}
                   compareTypesSlot={
                     <ChartTypeBox
                       actualType={typeKey}
@@ -2536,7 +2687,7 @@ function ProfilePage() {
                       }
                       initialOpen={viewMode === "preview" && previewJustGenerated}
                       onReadMoreInDeepDive={() => {
-                        setP1Tab("essentials");
+                        handleTabChange("essentials");
                         setTypeEssayExpandToken((v) => v + 1);
                         jumpToSection("deep-dive-type");
                       }}

@@ -274,7 +274,7 @@ export function MindStylePointCard({
       >
         <span>{open ? t("mindStyle.hideLetters") : t("mindStyle.seeEachLetter")}</span>
         <span
-          className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-energy/15 text-energy-ink"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-energy-soft text-energy-ink"
           aria-hidden
         >
           <Chevron open={open} />

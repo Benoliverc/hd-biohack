@@ -71,6 +71,8 @@ import {
   normCenter,
   type GraphChannel,
 } from "@/lib/bodygraphGeometryV2";
+import type { SavedChartRow } from "@/lib/api";
+import { findCircleGateBridges } from "@/lib/chartCircleBridge";
 import {
   PLANET_META,
   channelCircuitLabel,
@@ -85,6 +87,11 @@ type Activation = Record<string, unknown>;
 export type ChartProposalTabsProps = {
   tab: ChartTab;
   onTabChange: (next: ChartTab) => void;
+  centerFilter?: "all" | "defined" | "open";
+  onCenterFilterChange?: (next: "all" | "defined" | "open") => void;
+  onActivateVariablesLayer?: () => void;
+  savedPeople?: readonly SavedChartRow[];
+  currentChartId?: number | null;
   selection: ChartSelection | null;
   onSelect: (next: ChartSelection | null) => void;
   chart: Record<string, unknown>;
@@ -156,6 +163,11 @@ function ExpandButton({
 export function ChartProposalTabs({
   tab,
   onTabChange,
+  centerFilter: controlledCenterFilter,
+  onCenterFilterChange,
+  onActivateVariablesLayer,
+  savedPeople = [],
+  currentChartId = null,
   selection,
   onSelect,
   chart,
@@ -197,7 +209,12 @@ export function ChartProposalTabs({
     channelMeaning,
   } = useHdCopyLazy();
 
-  const [centerFilter, setCenterFilter] = useState<"all" | "defined" | "open">("all");
+  const [internalCenterFilter, setInternalCenterFilter] = useState<"all" | "defined" | "open">("all");
+  const centerFilter = controlledCenterFilter ?? internalCenterFilter;
+  const setCenterFilter = (next: "all" | "defined" | "open") => {
+    if (controlledCenterFilter === undefined) setInternalCenterFilter(next);
+    onCenterFilterChange?.(next);
+  };
   const [expandedEssays, setExpandedEssays] = useState<Record<string, boolean>>({});
   const [seenExpandToken, setSeenExpandToken] = useState(typeEssayExpandToken);
   const [seenDefExpandToken, setSeenDefExpandToken] = useState(defEssayExpandToken);
@@ -822,16 +839,34 @@ export function ChartProposalTabs({
                       Number.isFinite(missing) &&
                       missing > 0 &&
                       Boolean(liveSkyGateSet?.has(missing));
+                    const circleHits =
+                      Number.isFinite(missing) && missing > 0 && savedPeople.length > 0
+                        ? findCircleGateBridges({
+                            targetMissingGate: missing,
+                            channelKey: `${Math.min(held, missing)}-${Math.max(held, missing)}`,
+                            channelName: h.channel || "",
+                            isSplitBridge: false,
+                            currentChartId,
+                            savedPeople,
+                            personFallback: t("chart.people.personFallback"),
+                            youLabel: t("chart.people.youLabel"),
+                          })
+                        : [];
+                    const firstCircle = circleHits.find((c) => !c.isSelf) ?? (name ? circleHits[0] : null);
+                    const hasCircle = Boolean(firstCircle);
                     return (
                       <button
                         key={`${held}-${String(h.missing)}`}
                         type="button"
                         data-sky-bridged={skyBridged ? "true" : undefined}
+                        data-circle-bridged={hasCircle ? "true" : undefined}
                         onClick={() => onSelect({ kind: "gate", gate: held })}
                         className={`inline-flex items-center gap-1.5 rounded-full border border-dashed px-2.5 py-1 text-xs font-medium transition ${
                           skyBridged
                             ? "border-energy bg-energy-soft font-semibold text-energy-ink hover:opacity-90"
-                            : "border-border bg-sunken text-fg hover:border-fg-muted"
+                            : hasCircle
+                              ? "border-growth bg-growth-soft font-medium text-growth-ink hover:opacity-90"
+                              : "border-border bg-sunken text-fg hover:border-fg-muted"
                         }`}
                       >
                         <span
@@ -839,15 +874,18 @@ export function ChartProposalTabs({
                           className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full ${
                             skyBridged
                               ? "bg-energy"
-                              : d && !p
-                                ? "bg-energy"
-                                : "bg-fg"
+                              : hasCircle
+                                ? "bg-growth"
+                                : d && !p
+                                  ? "bg-energy"
+                                  : "bg-fg"
                           }`}
                         />
                         <span>
                           {held} · {crossGateMeaning(held).shortName}
                           {Number.isFinite(missing) && missing > 0 ? ` → ${missing}` : ""}
                           {skyBridged ? ` · ${t("chart.p1.skyTagShort")}` : ""}
+                          {firstCircle ? ` · ${firstCircle.name}` : ""}
                         </span>
                       </button>
                     );
@@ -957,7 +995,10 @@ export function ChartProposalTabs({
                     <button
                       key={item.key}
                       type="button"
-                      onClick={() => onSelect({ kind: "variable", variable: item.key })}
+                      onClick={() => {
+                        onActivateVariablesLayer?.();
+                        onSelect({ kind: "variable", variable: item.key });
+                      }}
                       className={`flex flex-col items-start rounded-xl border p-2.5 text-left transition ${
                         isSel
                           ? "border-growth bg-growth-soft"

@@ -263,7 +263,7 @@ const basicsNl = renderWithLocale(
 );
 assert.ok(basicsNl.includes("Succes"), "Dutch signal strip uses localized signature");
 assert.ok(basicsNl.includes("Wacht · Uitnodiging"), "Dutch signal strip uses localized strategy");
-assert.ok(basicsNl.includes("Basis"), "Dutch lens label renders");
+assert.ok(basicsNl.includes("Kaart"), "Dutch 3-layer map label renders");
 
 const opennessEn = renderWithLocale(
   "en",
@@ -371,10 +371,13 @@ for (const [key, val] of [...enP1.entries(), ...nlP1.entries()]) {
 
 const proposalFiles = [
   "src/lib/chartBodygraphInteractive.ts",
+  "src/lib/chartCircleBridge.ts",
   "src/components/ChartUtilityBar.tsx",
   "src/components/ChartInspectorPanel.tsx",
   "src/components/ChartProposalTabs.tsx",
   "src/components/ChartBodygraph.tsx",
+  "src/components/ChartRelationalBridgeCard.tsx",
+  "src/components/MindStylePointCard.tsx",
   "src/app/profile/chart-field-notes.css",
 ];
 const badCssOp = /(?:border|bg|ring|text)-(?:growth|energy|growth-soft|energy-soft|sunken|elevated|canvas|fg|border|danger)\/\d+/;
@@ -674,5 +677,300 @@ for (const rel of [
   assert.ok(!/[\u2013\u2014]/.test(src), `${rel} contains en/em dash`);
   assert.ok(!badCssOp.test(src), `${rel} contains CSS-var opacity modifier`);
 }
+
+// --- 7. Chart Round 2: circle bridge helpers, 3-layer map sync, relational bridge card ---
+const {
+  openCenterContrast,
+  findCircleGateBridges,
+  findCircleCenterDefiners,
+  buildRelationalBridgeSummary,
+} = await import("../src/lib/chartCircleBridge.ts");
+const { ChartRelationalBridgeCard } = await import("../src/components/ChartRelationalBridgeCard.tsx");
+
+const formalNlRe = /(^|[^A-Za-zÀ-ÿ])[uU]w?\b/;
+for (const center of CENTER_READING_ORDER) {
+  for (const loc of ["en", "nl"]) {
+    const c = openCenterContrast(center, loc);
+    assert.ok(c.grounded && c.amplified, `openCenterContrast ${center} ${loc}`);
+    assert.ok(!/[\u2013\u2014]/.test(c.grounded + c.amplified), `openCenterContrast dash ${center} ${loc}`);
+    if (loc === "nl") {
+      assert.ok(!formalNlRe.test(c.grounded) && !formalNlRe.test(c.amplified), `openCenterContrast NL informal ${center}`);
+    }
+  }
+}
+
+const makeSaved = (id, slot_kind, role, label, gates, definedCenters, channels = []) => ({
+  id,
+  slot_kind,
+  role,
+  label,
+  birth_city: "Amsterdam",
+  type: definedCenters.length === 0 ? "Reflector" : "Projector",
+  profile: "6/2",
+  chart: {
+    defined_centers: definedCenters,
+    activated_gates: gates,
+    channels,
+    type: definedCenters.length === 0 ? "Reflector" : "Projector",
+    profile: "6/2",
+  },
+});
+
+const selfSaved = makeSaved(
+  1,
+  "self",
+  "self",
+  "Ben",
+  [18, 58, 39, 55, 48],
+  ["Spleen", "Root", "Solar_Plexus"],
+  [
+    { gates: [18, 58], name: "Judgement" },
+    { gates: [39, 55], name: "Emoting" },
+  ],
+);
+const mayaPartner = makeSaved(
+  2,
+  "friend",
+  "partner",
+  "Maya",
+  [16, 20, 34, 57, 10, 18, 58],
+  ["Throat", "Sacral", "G", "Spleen"],
+  [
+    { gates: [20, 34], name: "Charisma" },
+    { gates: [18, 58], name: "Judgement" },
+  ],
+);
+const nadiaFriend = makeSaved(
+  3,
+  "friend",
+  "person",
+  "Nadia",
+  [21, 45, 16, 48],
+  ["Heart", "Throat"],
+  [{ gates: [21, 45], name: "Money" }],
+);
+const junoDollar = makeSaved(
+  4,
+  "friend",
+  "person",
+  "Juno$&",
+  [48, 39, 55],
+  ["Root", "Solar_Plexus"],
+  [{ gates: [39, 55], name: "Emoting" }],
+);
+const reflectorFriend = makeSaved(5, "friend", "person", "Rene", [11, 22], [], []);
+const savedCircle = [selfSaved, nadiaFriend, mayaPartner];
+
+const gateHitsSelf = findCircleGateBridges({
+  targetMissingGate: 16,
+  channelKey: "16-48",
+  channelName: "The Wavelength",
+  isSplitBridge: true,
+  currentChartId: 1,
+  savedPeople: savedCircle,
+  personFallback: "Person",
+  youLabel: "You",
+});
+assert.equal(gateHitsSelf.length, 2, "findCircleGateBridges finds Maya and Nadia");
+assert.equal(gateHitsSelf[0].name, "Maya", "partner sorts before non-partner friend");
+
+const gateHitsOther = findCircleGateBridges({
+  targetMissingGate: 48,
+  channelKey: "16-48",
+  channelName: "The Wavelength",
+  isSplitBridge: false,
+  currentChartId: 2,
+  savedPeople: savedCircle,
+  personFallback: "Person",
+  youLabel: "You",
+});
+assert.equal(gateHitsOther[0].isSelf, true, "self sorts first when viewing another person");
+assert.equal(gateHitsOther[0].name, "You");
+
+const heartDefiners = findCircleCenterDefiners({
+  center: "Heart",
+  currentChartId: 1,
+  savedPeople: savedCircle,
+  personFallback: "Person",
+  youLabel: "You",
+});
+assert.deepEqual(
+  heartDefiners.map((h) => h.name),
+  ["Nadia"],
+  "findCircleCenterDefiners finds Nadia for open Heart",
+);
+
+const splitPairSelf = makeSaved(
+  10,
+  "self",
+  "self",
+  "Ben",
+  [18, 58, 39, 55, 48, 21, 45],
+  ["Spleen", "Root", "Solar_Plexus", "Heart", "Throat"],
+  [
+    { gates: [18, 58], name: "Judgement" },
+    { gates: [39, 55], name: "Emoting" },
+    { gates: [21, 45], name: "Money" },
+  ],
+);
+const splitPairMaya = makeSaved(
+  11,
+  "friend",
+  "partner",
+  "Maya",
+  [16, 18, 58],
+  ["Spleen", "Root"],
+  [{ gates: [18, 58], name: "Judgement" }],
+);
+for (const loc of ["en", "nl"]) {
+  const splitSum = buildRelationalBridgeSummary({
+    selfRow: splitPairSelf,
+    otherRow: splitPairMaya,
+    locale: loc,
+    personFallback: "Person",
+  });
+  assert.ok(splitSum.headline.includes("16") || splitSum.headline.includes("Maya"), `split summary ${loc}`);
+  assert.ok(splitSum.chips.length > 0 && splitSum.highlightGates.includes(16));
+  assert.ok(!/[\u2013\u2014]/.test(splitSum.headline), `split headline dash ${loc}`);
+
+  const emSum = buildRelationalBridgeSummary({
+    selfRow: selfSaved,
+    otherRow: mayaPartner,
+    locale: loc,
+    personFallback: "Person",
+  });
+  assert.ok(emSum.highlightChannels.includes("16-48"), `em spark channel ${loc}`);
+  assert.ok(!/[\u2013\u2014]/.test(emSum.headline), `em headline dash ${loc}`);
+
+  const compSum = buildRelationalBridgeSummary({
+    selfRow: selfSaved,
+    otherRow: junoDollar,
+    locale: loc,
+    personFallback: "Person",
+  });
+  assert.ok(compSum.headline.includes("Juno$&"), `comp safe $& replacement ${loc}: ${compSum.headline}`);
+
+  const reflSum = buildRelationalBridgeSummary({
+    selfRow: selfSaved,
+    otherRow: reflectorFriend,
+    locale: loc,
+    personFallback: "Person",
+  });
+  assert.ok(reflSum.headline.toLowerCase().includes("reflector"), `reflector summary ${loc}`);
+  assert.ok(reflSum.chips.some((c) => c.id === "mirror-open"));
+}
+
+const bridgeCardEn = renderWithLocale(
+  "en",
+  React.createElement(ChartRelationalBridgeCard, {
+    summary: buildRelationalBridgeSummary({
+      selfRow: selfSaved,
+      otherRow: mayaPartner,
+      locale: "en",
+      personFallback: "Person",
+    }),
+    soulHref: "/soul",
+    activeChipId: null,
+    showAllOnMap: false,
+    onSelectChip: () => {},
+    onToggleShowAll: () => {},
+  }),
+);
+assert.ok(bridgeCardEn.includes('data-testid="chart-relational-bridge"'));
+assert.ok(bridgeCardEn.includes('data-testid="chart-open-in-soul"'));
+assert.ok(bridgeCardEn.includes('data-testid="chart-bridge-show-map"'));
+assert.ok(bridgeCardEn.includes("With your chart"));
+
+const bridgeCardNl = renderWithLocale(
+  "nl",
+  React.createElement(ChartRelationalBridgeCard, {
+    summary: buildRelationalBridgeSummary({
+      selfRow: selfSaved,
+      otherRow: mayaPartner,
+      locale: "nl",
+      personFallback: "Persoon",
+    }),
+    soulHref: "/soul",
+    activeChipId: null,
+    showAllOnMap: true,
+    onSelectChip: () => {},
+    onToggleShowAll: () => {},
+  }),
+);
+assert.ok(bridgeCardNl.includes("Met jouw chart"));
+
+const r2LayersHtml = renderWithLocale(
+  "en",
+  React.createElement(ChartBodygraph, {
+    ...graphProps,
+    mapLayer: "chart",
+    syncedTab: "centers",
+    syncedCenterFilter: "open",
+    liveSkyBridgeCount: 1,
+    relationalHighlight: {
+      active: true,
+      gates: new Set([16, 48]),
+      channels: new Set(["16-48"]),
+    },
+    relationalBridgeSlot: React.createElement("div", { "data-testid": "bridge-slot-marker" }, "Bridge"),
+  }),
+);
+assert.ok(r2LayersHtml.includes('data-testid="chart-map-layers"'), "3-layer segmented bar renders");
+assert.ok(r2LayersHtml.includes('data-testid="chart-layer-chart"'), "Chart layer pill renders");
+assert.ok(r2LayersHtml.includes('data-testid="chart-today-sky-toggle"'), "Sky layer pill renders");
+assert.ok(r2LayersHtml.includes('data-testid="chart-layer-variables"'), "Variables layer pill renders");
+assert.ok(r2LayersHtml.includes('data-testid="bridge-slot-marker"'), "Relational bridge slot renders");
+
+const r2ChannelsSyncHtml = renderWithLocale(
+  "en",
+  React.createElement(ChartBodygraph, {
+    ...graphProps,
+    mapLayer: "chart",
+    syncedTab: "channels",
+  }),
+);
+assert.ok(r2ChannelsSyncHtml.includes("chart-v9-ch-pill"), "Channels lower tab passively syncs channel pills");
+
+const inspOpenCircle = renderWithLocale(
+  "en",
+  React.createElement(ChartInspectorPanel, {
+    ...inspectorBaseProps,
+    savedPeople: savedCircle,
+    currentChartId: 1,
+    selection: { kind: "center", center: "Heart" },
+  }),
+);
+assert.ok(inspOpenCircle.includes('data-testid="chart-inspector-open-contrast"'), "Open Heart shows Grounded vs Amplified contrast");
+assert.ok(inspOpenCircle.includes('data-testid="chart-inspector-circle-cond"'), "Open Heart shows circle conditioning");
+assert.ok(inspOpenCircle.includes("Nadia"), "Open Heart names Nadia");
+
+const inspGateCircleSelf = renderWithLocale(
+  "en",
+  React.createElement(ChartInspectorPanel, {
+    ...inspectorBaseProps,
+    savedPeople: savedCircle,
+    currentChartId: 1,
+    selection: { kind: "gate", gate: 48 },
+    liveSkyGateSet: new Set(),
+  }),
+);
+assert.ok(inspGateCircleSelf.includes('data-testid="chart-inspector-circle-bridge"'), "Gate 48 shows circle bridge hits");
+assert.ok(inspGateCircleSelf.includes("Maya"), "Gate 48 names Maya");
+
+const inspGateCircleOther = renderWithLocale(
+  "en",
+  React.createElement(ChartInspectorPanel, {
+    ...inspectorBaseProps,
+    personName: "Maya",
+    savedPeople: savedCircle,
+    currentChartId: 2,
+    activatedGates: new Set([16, 20, 34, 57, 10, 18, 58]),
+    activeChannels: normalizeActiveChannels([{ gates: [18, 58], name: "Judgement" }], {}),
+    selection: { kind: "gate", gate: 16 },
+    liveSkyGateSet: new Set(),
+  }),
+);
+assert.ok(inspGateCircleOther.includes('data-testid="chart-inspector-circle-bridge"'), "Other Gate 16 shows self bridge");
+assert.ok(inspGateCircleOther.includes("You complete this for Maya"), "Other Gate 16 flips perspective to You");
 
 console.log(`PASS assert-chart-ux-proposal-1 (${enP1.size} EN/NL chart.p1.* keys verified)`);

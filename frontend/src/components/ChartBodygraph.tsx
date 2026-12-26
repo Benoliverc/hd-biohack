@@ -50,7 +50,9 @@ import {
   strategyShortLabel,
   typeSignatureInfo,
   type ChartLens,
+  type ChartMapLayer,
   type ChartSelection,
+  type ChartTab,
   type SignalKey,
   type VariableKey,
 } from "@/lib/chartBodygraphInteractive";
@@ -60,6 +62,13 @@ type Activation = {
   gate?: unknown;
   line?: unknown;
   label?: unknown;
+};
+
+export type RelationalHighlight = {
+  active: boolean;
+  gates: ReadonlySet<number>;
+  channels: ReadonlySet<string>;
+  onClear?: () => void;
 };
 
 export type ChartBodygraphProps = {
@@ -101,6 +110,19 @@ export type ChartBodygraphProps = {
   onSelectSignal?: (signal: SignalKey) => void;
   /** Controlled or uncontrolled lens override (useful for SSR tests). */
   initialLens?: ChartLens;
+  /** Controlled lower tab for passive cross-highlighting on Chart layer. */
+  syncedTab?: ChartTab;
+  /** Controlled Centers tab filter for passive open/defined highlighting. */
+  syncedCenterFilter?: "all" | "defined" | "open";
+  /** Controlled 3-layer map mode (Chart | Sky | Variables). */
+  mapLayer?: ChartMapLayer;
+  onMapLayerChange?: (layer: ChartMapLayer) => void;
+  /** Optional count badge shown inside the Sky layer pill. */
+  liveSkyBridgeCount?: number;
+  /** Cross-chart bridge highlight overlay when viewing another saved person. */
+  relationalHighlight?: RelationalHighlight | null;
+  /** Compact "With your chart" Relational Bridge Card slot beneath BodyGraph. */
+  relationalBridgeSlot?: ReactNode;
   /** Today's sky overlay from GET /transits/today. */
   todaySky?: TodaySkyOverlay | null;
   todaySkyStatus?: TodaySkyStatus;
@@ -191,6 +213,13 @@ export function ChartBodygraph({
   showSignalStrip = false,
   onSelectSignal,
   initialLens = "basics",
+  syncedTab,
+  syncedCenterFilter = "all",
+  mapLayer,
+  onMapLayerChange,
+  liveSkyBridgeCount,
+  relationalHighlight = null,
+  relationalBridgeSlot,
   todaySky = null,
   todaySkyStatus,
   todaySkyChartKey = "",
@@ -204,23 +233,44 @@ export function ChartBodygraph({
   const skyCopy = todaySkyCopy(locale);
   const uid = useId().replace(/:/g, "");
 
-  const [lens, setLens] = useState<ChartLens>(initialLens);
+  const initialLayer: ChartMapLayer =
+    initialLens === "sky" ? "sky" : initialLens === "arrows" ? "variables" : "chart";
+  const [internalLayer, setInternalLayer] = useState<ChartMapLayer>(initialLayer);
   const [showLabels, setShowLabels] = useState<boolean>(initialLens !== "channels");
   const [internalSel, setInternalSel] = useState<ChartSelection | null>(null);
   const [skyOn, setSkyOn] = useState<boolean>(TODAY_SKY_DEFAULT_ON || initialLens === "sky");
   const [skyChartKey, setSkyChartKey] = useState<string>(todaySkyChartKey);
 
+  const layerControlled = mapLayer !== undefined;
   const skyControlled = todaySkyOn !== undefined;
   let skyIsOn = skyOn;
+  let currentLayer: ChartMapLayer = layerControlled ? mapLayer : internalLayer;
   if (skyChartKey !== todaySkyChartKey) {
     setSkyChartKey(todaySkyChartKey);
     if (!skyControlled) {
       setSkyOn(TODAY_SKY_DEFAULT_ON);
       skyIsOn = TODAY_SKY_DEFAULT_ON;
     }
-    if (lens === "sky") setLens("basics");
+    if (!layerControlled && currentLayer === "sky") {
+      setInternalLayer("chart");
+      currentLayer = "chart";
+    }
   }
-  const skyVisible = skyControlled ? Boolean(todaySkyOn) : skyIsOn || lens === "sky";
+  const skyVisible = skyControlled ? Boolean(todaySkyOn) : skyIsOn || currentLayer === "sky";
+  const activeMapLayer: ChartMapLayer =
+    currentLayer === "variables"
+      ? "variables"
+      : skyVisible || currentLayer === "sky"
+        ? "sky"
+        : "chart";
+
+  let lens: ChartLens | "defined" | "advanced" = initialLens;
+  if (activeMapLayer === "sky") lens = "sky";
+  else if (activeMapLayer === "variables") lens = "arrows";
+  else if (syncedTab === "centers" && syncedCenterFilter === "open") lens = "openness";
+  else if (syncedTab === "centers" && syncedCenterFilter === "defined") lens = "defined";
+  else if (syncedTab === "channels") lens = "channels";
+  else if (syncedTab === "advanced") lens = "advanced";
 
   const selectionControlled = selection !== undefined;
   const legacyCenterControlled = selectedCenter !== undefined;
@@ -278,13 +328,13 @@ export function ChartBodygraph({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [activeSelection]);
 
-  const setActiveLens = (nextLens: ChartLens) => {
+  const setActiveMapLayer = (nextLayer: ChartMapLayer) => {
     void triggerHaptic("light");
-    setLens(nextLens);
-    setShowLabels(nextLens !== "channels");
-    const nextSky = nextLens === "sky";
+    if (!layerControlled) setInternalLayer(nextLayer);
+    onMapLayerChange?.(nextLayer);
+    const nextSky = nextLayer === "sky";
     if (!skyControlled) setSkyOn(nextSky);
-    onTodaySkyOnChange?.(nextSky);
+    if (!onMapLayerChange) onTodaySkyOnChange?.(nextSky);
   };
 
   const personalitySet = useMemo(() => new Set(nums(personalityGates)), [personalityGates]);
@@ -365,10 +415,19 @@ export function ChartBodygraph({
         variableArrows.motivation),
   );
 
+  const relActive = Boolean(!activeSelection && relationalHighlight?.active);
+  const skyBadgeCount =
+    liveSkyBridgeCount !== undefined
+      ? liveSkyBridgeCount
+      : skyStatus === "ready"
+        ? skyMarks(todaySky).bridges.length
+        : 0;
+
   // Build dynamic 1-line lens banner copy
   let bannerText = t("chart.p1.bannerBasics");
   let bannerAction: ReactNode = null;
   let bannerSky = false;
+  let bannerBridge = false;
 
   if (activeSelection) {
     let focusLabel = "";
@@ -399,12 +458,38 @@ export function ChartBodygraph({
         {t("chart.p1.clearFocus")}
       </button>
     );
+  } else if (relActive) {
+    bannerBridge = true;
+    bannerText = t("chart.p1.bannerRelationalMap", { name: name || t("chart.people.personFallback") });
+    if (relationalHighlight?.onClear) {
+      bannerAction = (
+        <button
+          type="button"
+          className="chart-p1-banner-link"
+          onClick={relationalHighlight.onClear}
+        >
+          {t("chart.p1.clearFocus")}
+        </button>
+      );
+    }
   } else if (lens === "openness") {
-    bannerText = t("chart.p1.bannerOpen", { n: Math.max(0, 9 - defined.size) });
+    bannerText =
+      syncedTab === "centers"
+        ? t("chart.p1.bannerSyncedOpen", { n: Math.max(0, 9 - defined.size) })
+        : t("chart.p1.bannerOpen", { n: Math.max(0, 9 - defined.size) });
+  } else if (lens === "defined") {
+    bannerText = t("chart.p1.bannerSyncedDefined", { n: defined.size });
   } else if (lens === "channels") {
-    bannerText = joins.length
-      ? t("chart.p1.bannerChannelsSplit", { n: activeChannelList.length, joins: joins.length })
-      : t("chart.p1.bannerChannels", { n: activeChannelList.length });
+    bannerText =
+      syncedTab === "channels"
+        ? joins.length
+          ? t("chart.p1.bannerSyncedChannelsSplit", { n: activeChannelList.length, joins: joins.length })
+          : t("chart.p1.bannerSyncedChannels", { n: activeChannelList.length })
+        : joins.length
+          ? t("chart.p1.bannerChannelsSplit", { n: activeChannelList.length, joins: joins.length })
+          : t("chart.p1.bannerChannels", { n: activeChannelList.length });
+  } else if (lens === "advanced") {
+    bannerText = t("chart.p1.bannerSyncedAdvanced");
   } else if (lens === "sky" || skyVisible) {
     bannerSky = true;
     if (skyStatus === "loading") bannerText = skyCopy.loading;
@@ -422,6 +507,11 @@ export function ChartBodygraph({
     );
   } else if (lens === "arrows") {
     bannerText = t("chart.p1.bannerArrows");
+  } else if (syncedTab === "centers") {
+    bannerText = t("chart.p1.bannerSyncedCenters", {
+      def: defined.size,
+      open: Math.max(0, 9 - defined.size),
+    });
   }
 
   // Build SVG channel layers
@@ -441,8 +531,9 @@ export function ChartBodygraph({
     if (!curve) continue;
     const onA = activated.has(a);
     const onB = activated.has(b);
-    const isHl = hl.channels.has(key);
-    const dimOther = hl.hasFocus && !isHl;
+    const isRelCh = relActive && Boolean(relationalHighlight?.channels.has(key));
+    const isHl = hl.channels.has(key) || isRelCh;
+    const dimOther = (hl.hasFocus || relActive) && !isHl;
     const chName = localizedChannelTitle(key, nameByKey.get(key) || hangingName.get(key) || "", locale);
 
     if (!(onA && onB)) {
@@ -450,9 +541,10 @@ export function ChartBodygraph({
         <path
           key={`hair-${key}`}
           d={curve.d}
-          stroke="var(--v9-hair)"
-          strokeOpacity={lens === "openness" ? 0.16 : "var(--v9-hair-op)"}
-          strokeWidth={HAIRLINE_WEIGHT}
+          stroke={isRelCh ? "var(--v9-growth)" : "var(--v9-hair)"}
+          strokeOpacity={isRelCh ? 0.9 : lens === "openness" ? 0.16 : "var(--v9-hair-op)"}
+          strokeWidth={isRelCh ? 2.6 : HAIRLINE_WEIGHT}
+          strokeDasharray={isRelCh ? "5 3.5" : undefined}
         />,
       );
     }
@@ -736,8 +828,8 @@ export function ChartBodygraph({
         y += 19.6;
         return;
       }
-      const isActive = hl.planets.has(`${side}:${planet}`);
       const isBig4 = idx < 4;
+      const isActive = hl.planets.has(`${side}:${planet}`) || (lens === "advanced" && !hl.hasFocus && isBig4);
       const glyph = PLANET_GLYPH[planet] || "";
       const rowTextColor = isActive ? (isLeft ? "var(--v9-clay)" : "var(--v9-fg)") : "var(--v9-fg)";
       const pm = PLANET_META[planet];
@@ -861,7 +953,7 @@ export function ChartBodygraph({
             {profile ? <span className="chart-v9-title-profile">{profile}</span> : null}
           </h2>
           <div className="flex items-center gap-2 text-xs text-fg-secondary">
-            {name && soulHref ? (
+            {name && soulHref && !relationalBridgeSlot ? (
               <Link
                 href={soulHref}
                 onClick={onOpenSoul}
@@ -886,7 +978,7 @@ export function ChartBodygraph({
             className="mt-0.5 break-words text-xs font-normal leading-snug text-fg-muted"
           >
             {crossLabel}
-            {name && soulHref && (authority || definition)
+            {name && soulHref && !relationalBridgeSlot && (authority || definition)
               ? ` · ${[authorityShortLabel(authority), definitionShortLabel(definition, locale)].filter(Boolean).join(" · ")}`
               : ""}
           </p>
@@ -901,55 +993,46 @@ export function ChartBodygraph({
         data-today-sky-default={TODAY_SKY_DEFAULT_ON ? "on" : "off"}
       >
         <div className="chart-v9-inner">
-          {/* 5 Layer Lenses + Aa labels + ? key */}
-          <div className="chart-p1-lens-row">
-            <div className="chart-p1-lens-scroll" role="tablist" aria-label={t("chart.people.chartSections")}>
+          {/* 3-Layer Map Bar (Chart | Sky +N | Variables) + Aa labels + ? key */}
+          <div className="chart-r2-layer-row" data-testid="chart-map-layers">
+            <div
+              className={`chart-r2-layer-seg ${hasAnyArrows ? "" : "is-two"}`}
+              role="tablist"
+              aria-label={t("chart.people.chartSections")}
+            >
               <button
                 type="button"
                 role="tab"
-                aria-selected={lens === "basics"}
-                className={`chart-p1-lens-btn ${lens === "basics" ? "is-active" : ""}`}
-                onClick={() => setActiveLens("basics")}
+                data-testid="chart-layer-chart"
+                aria-selected={activeMapLayer === "chart"}
+                className={`chart-r2-layer-btn ${activeMapLayer === "chart" ? "is-active" : ""}`}
+                onClick={() => setActiveMapLayer("chart")}
               >
-                {t("chart.p1.lensBasics")}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={lens === "openness"}
-                className={`chart-p1-lens-btn ${lens === "openness" ? "is-active" : ""}`}
-                onClick={() => setActiveLens("openness")}
-              >
-                {t("chart.p1.lensOpen")}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={lens === "channels"}
-                className={`chart-p1-lens-btn ${lens === "channels" ? "is-active" : ""}`}
-                onClick={() => setActiveLens("channels")}
-              >
-                {t("chart.p1.lensChannels")}
+                {t("chart.p1.layerChart")}
               </button>
               <button
                 type="button"
                 role="switch"
                 aria-checked={skyVisible}
                 data-testid="chart-today-sky-toggle"
-                className={`chart-p1-lens-btn is-sky ${lens === "sky" || skyVisible ? "is-active" : ""}`}
-                onClick={() => setActiveLens(lens === "sky" ? "basics" : "sky")}
+                className={`chart-r2-layer-btn is-sky ${skyVisible || activeMapLayer === "sky" ? "is-active" : ""}`}
+                onClick={() => setActiveMapLayer(activeMapLayer === "sky" ? "chart" : "sky")}
               >
-                {t("chart.p1.lensSky")}
+                <span>{t("chart.p1.layerSky")}</span>
+                {skyBadgeCount > 0 ? (
+                  <span className="chart-r2-sky-badge">+{skyBadgeCount}</span>
+                ) : null}
               </button>
               {hasAnyArrows ? (
                 <button
                   type="button"
                   role="tab"
-                  aria-selected={lens === "arrows"}
-                  className={`chart-p1-lens-btn ${lens === "arrows" ? "is-active" : ""}`}
-                  onClick={() => setActiveLens("arrows")}
+                  data-testid="chart-layer-variables"
+                  aria-selected={activeMapLayer === "variables"}
+                  className={`chart-r2-layer-btn ${activeMapLayer === "variables" ? "is-active" : ""}`}
+                  onClick={() => setActiveMapLayer("variables")}
                 >
-                  {t("chart.p1.lensArrows")}
+                  {t("chart.p1.layerVariables")}
                 </button>
               ) : null}
             </div>
@@ -979,8 +1062,11 @@ export function ChartBodygraph({
           </div>
 
           {/* 1-line dynamic lens context strip */}
-          <div className={`chart-p1-banner ${bannerSky ? "is-sky" : ""}`} data-testid="chart-lens-banner">
-            <span className="min-w-0 flex-1">{bannerText}</span>
+          <div
+            className={`chart-p1-banner ${bannerSky ? "is-sky" : bannerBridge ? "is-bridge" : ""}`}
+            data-testid="chart-lens-banner"
+          >
+            <span className="min-w-0 flex-1 leading-snug">{bannerText}</span>
             {bannerAction}
           </div>
 
@@ -1098,6 +1184,7 @@ export function ChartBodygraph({
 
                   let cOp = 1;
                   if (lens === "openness") cOp = isDef ? 0.3 : 1;
+                  else if (lens === "defined") cOp = isDef ? 1 : 0.36;
                   else if (lens === "channels") cOp = isDef ? 0.72 : 0.48;
                   if (hl.hasFocus && !isSelCenter) cOp *= 0.62;
 
@@ -1249,11 +1336,12 @@ export function ChartBodygraph({
                   const isActive = p || d || activated.has(gate);
                   const isJoin = joinSet.has(gate);
                   const isSky = skyGateSet.has(gate);
-                  const isHl = hl.gates.has(gate);
+                  const isRelGate = relActive && Boolean(relationalHighlight?.gates.has(gate));
+                  const isHl = hl.gates.has(gate) || isRelGate;
                   if (!isActive && !isJoin && !isSky) return null;
 
                   const gOp =
-                    hl.hasFocus && !isHl && !isSky
+                    (hl.hasFocus || relActive) && !isHl && !isSky
                       ? 0.36
                       : lens === "openness" && !isSky && !isHl
                         ? 0.42
@@ -1521,6 +1609,8 @@ export function ChartBodygraph({
           ) : null}
         </div>
       </section>
+
+      {relationalBridgeSlot ? <div className="mt-2.5">{relationalBridgeSlot}</div> : null}
 
       {/* Compact 3-pill strip directly below BodyGraph */}
       {showSignalStrip ? (
