@@ -253,13 +253,13 @@ const frozen = {
   "src/lib/bodygraphGeometry.ts": "cc8c5433776ee2e8758f95f868597a5821f8077eec8a92ec7bcb6cad15f1b743",
   "src/lib/bodygraphGeometryV2.ts": "2e21789f16656487f39876bddcf5ad6ca0fea372e1e9aa9e03f1a1f795725d02",
   "src/lib/bodygraphSilhouetteV2.ts": "e27e9339e69eff86caffa085f206323973dcdc18efc5f14c4a88ef8dd94106bf",
-  // ChartBodygraph pin moved for the merge of official #205 Incarnation Cross / Variable arrows with Today's sky marks.
-  "src/components/ChartBodygraph.tsx": "03b79f23686034485208a3b99abcf990b90c94845143bae8d59554749d5eafa1",
-  "src/app/profile/chart-field-notes.css": "f0b11079ff6cb566cafa6f77ed90e31fc310e45f9904208d274e78fff0d5d23c",
+  // ChartBodygraph, chart-field-notes.css, and ShareBaselineButton pins moved for Chart UX Proposal 1 and compact top-bar Share button.
+  "src/components/ChartBodygraph.tsx": "4778da7a2fb3e6144a64fd9bd248af3a8d851783043f466802d737b9fc4632e2",
+  "src/app/profile/chart-field-notes.css": "6ed71f6bf5dabd73480458b8706e2863ec61b5dbae78738ad6acf82e9b86eb5b",
   // ChartDeepDive pin moved for the quarter essays.
   "src/components/ChartDeepDive.tsx": "5170e251aa0fd04679a82e36e26f8b170ba5979000bb1e20a4cd3c835195dc0a",
   "src/components/TodayIndication.tsx": "1cc5a208c38a8c2f29ae34c665528b3852ae939c1fabe5cfb62f97361d49f197",
-  "src/components/share/ShareBaselineButton.tsx": "d6063a452df53449a8fcfabf80a84c51e933fbe9e610f619fa631db090ec31bb",
+  "src/components/share/ShareBaselineButton.tsx": "42276f226f5edbf86c36c4f722803586e5861c8d660592706f6d5793ac1134e3",
   "package-lock.json": "5213ab41dfe51e66aed18c2eeecbc3c9a245f259e21deae2086daa6e3cd8025b",
   "src/app/globals.css": "dc5144154859857e5d39d3e704a61d92e0227eabc4085f33f504a8acf2ba0230",
   "scripts/assert-scoped-display-serif.mjs": "927725f94538831ddd719b9855dec8a79b2d0d7ec1ba6f36b869b97b818f9676",
@@ -323,11 +323,11 @@ assert.match(reduceBlock, /\.first-chart-drawing-dot \{[^}]*animation:\s*none/);
 assert.match(reduceBlock, /\.first-chart-drawing-dot \{[^}]*opacity:\s*var\(--ink/);
 assert.match(reduceBlock, /\.first-chart-drawing-dot \{[^}]*transform:\s*none/);
 
-// --- scripts: 106 total, 98 assert keys, each once ---
+// --- scripts: 116 total, 108 assert keys, each once ---
 const scriptKeys = Object.keys(pkg.scripts);
 const assertKeys = scriptKeys.filter((key) => key.startsWith("assert:"));
-assert.equal(scriptKeys.length, 115, "package.json scripts");
-assert.equal(assertKeys.length, 107, "assert:* keys");
+assert.equal(scriptKeys.length, 116, "package.json scripts");
+assert.equal(assertKeys.length, 108, "assert:* keys");
 assert.equal(new Set(assertKeys).size, assertKeys.length, "each assert:* key once");
 assert.equal(
   pkg.scripts["assert:first-chart-drawing-opening"],

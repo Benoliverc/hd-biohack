@@ -1,65 +1,46 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ChevronDown, Pencil, Plus } from "lucide-react";
 import { api, SavedChartRow, type TransitOverlay } from "@/lib/api";
-import type { TodaySkyStatus } from "@/lib/chartTodaySky";
-import { useI18n, type MessageKey } from "@/lib/i18n";
+import { skyMarks, type TodaySkyStatus } from "@/lib/chartTodaySky";
+import { useI18n } from "@/lib/i18n";
 import { useApp } from "@/lib/store";
 import { CityPicker } from "@/components/CityPicker";
 import { FirstRunChartForm, type FirstRunBirth } from "@/components/FirstRunChartForm";
 import type { DeepDiveDomain } from "@/components/ChartDeepDive";
-import { SnapshotProfileBody } from "@/components/SnapshotProfileBody";
-import { profilePresentation } from "@/lib/profilePresentation";
-import { ChartBodygraph, WouldJoinSentence } from "@/components/ChartBodygraph";
-import { joiningGates } from "@/lib/bodygraphGeometryV2";
-import { openCenterQuestionKey } from "@/lib/openCenterQuestions";
-import "./chart-field-notes.css";
+import { ChartBodygraph } from "@/components/ChartBodygraph";
 import { ChartTypeBox } from "@/components/ChartTypeBox";
-import { ChartDisclosure, SnapshotExclusiveGroup } from "@/components/ChartDisclosure";
-import { MindStyleSection } from "@/components/MindStyleSection";
-import { ChartSnapshotLiteracy } from "@/components/ChartSnapshotLiteracy";
-import { ReadMoreInDeepDive, type DeepDiveRowId } from "@/components/ReadMoreInDeepDive";
+import { ChartUtilityBar } from "@/components/ChartUtilityBar";
+import { ChartInspectorPanel, ChartVisualKeyModal } from "@/components/ChartInspectorPanel";
+import { ChartProposalTabs } from "@/components/ChartProposalTabs";
 import {
-  SNAPSHOT_EMOTIONAL_RESPOND_CONNECTOR,
-  SNAPSHOT_EMOTIONAL_RESPOND_CONNECTOR_OTHER,
-  needsEmotionalRespondConnector,
-  snapshotDefinitionCopy,
-  snapshotDefinitionOtherCopy,
-  snapshotStrategyCopy,
-  snapshotStrategyOtherCopy,
-} from "@/lib/essays/snapshotShortCopy";
+  CHANNEL_NAMES,
+  joiningGates,
+} from "@/lib/bodygraphGeometryV2";
 import {
-  snapshotAuthorityOtherPlain,
-  snapshotCenterOtherTip,
-  snapshotCentersOtherHelp,
-} from "@/lib/essays/snapshotOtherPersonCopy";
-import { snapshotProfileLine } from "@/lib/essays/snapshotProfileVoice";
-import {
-  SNAPSHOT_ENVIRONMENT_APPROX_CAVEAT,
-  isEnvironmentName,
-  snapshotEnvironmentCopy,
-  snapshotEnvironmentValue,
-} from "@/lib/essays/snapshotEnvironmentCopy";
+  normalizeActiveChannels,
+  type ChartSelection,
+  type ChartTab,
+} from "@/lib/chartBodygraphInteractive";
+import "./chart-field-notes.css";
 import { variableArrowsFromChart } from "@/lib/chartVariables";
 import { chartHeaderCross } from "@/lib/incarnationCross";
 import { ShareBaselineButton } from "@/components/share/ShareBaselineButton";
 import { graphFromChart } from "@/lib/share/graphFromChart";
-import LiteracyCoach from "@/components/LiteracyCoach";
 import {
   ChartAccountSkeleton,
   ChartFormSkeleton,
   ChartSkeleton,
 } from "@/components/PageSkeleton";
 import { formatTimezoneLabel, toTimeInputValue } from "@/lib/timezone";
-import { displayCenter, type CenterKey } from "@/lib/hdCore";
-import { useHdCopyLazy } from "@/lib/essays/useHdCopyLazy";
+import { type CenterKey } from "@/lib/hdCore";
 import { youChipLabel } from "@/lib/youChipLabel";
 import { chartVoiceName } from "@/lib/chartVoice";
 import { writeChartTypeOpenIfNull } from "@/lib/chartTypeOpen";
+import { writeSoulLastPersonId } from "@/lib/soulLastSelected";
 import {
   chartUrlAfterPersonSwitch,
   personIdForChartSwitch,
@@ -74,11 +55,6 @@ import {
 
 const FirstChartDrawing = dynamic(
   () => import("@/components/FirstChartDrawing").then((m) => m.FirstChartDrawing),
-  { ssr: false },
-);
-
-const ChartDeepDive = dynamic(
-  () => import("@/components/ChartDeepDive").then((m) => m.ChartDeepDive),
   { ssr: false },
 );
 
@@ -142,17 +118,6 @@ function friendChipLabel(row: SavedChartRow, personFallback: string): string {
   return label;
 }
 
-const SECTION_NAV: {
-  id: string;
-  labelKey: MessageKey;
-  shortLabelKey?: MessageKey;
-}[] = [
-  { id: "people-form", labelKey: "chart.people.sectionsPeopleForm", shortLabelKey: "chart.people.peopleLabel" },
-  { id: "bodygraph", labelKey: "chart.people.bodygraph", shortLabelKey: "chart.people.bodyShort" },
-  { id: "snapshot", labelKey: "chart.people.snapshot", shortLabelKey: "chart.people.snapShort" },
-  { id: "deep-dive", labelKey: "chart.people.deepDive", shortLabelKey: "chart.people.deepShort" },
-];
-
 const DEEP_SECTION_IDS = new Set([
   "deep-dive",
   "core",
@@ -162,21 +127,16 @@ const DEEP_SECTION_IDS = new Set([
   "planets",
 ]);
 
-/** Core row hashes. Not domain aliases: each opens that row, not just the section. */
-const DEEP_DIVE_ROW_IDS = new Set<DeepDiveRowId>([
-  "deep-dive-type",
-  "deep-dive-profile",
-  "deep-dive-strategy",
-  "deep-dive-definition",
-]);
-
-function isDeepDiveRowId(id: string): id is DeepDiveRowId {
-  return DEEP_DIVE_ROW_IDS.has(id as DeepDiveRowId);
-}
-
 function motionScrollBehavior(): ScrollBehavior {
   if (typeof window.matchMedia !== "function") return "smooth";
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+}
+
+function tabFromDomain(domain?: DeepDiveDomain | null): ChartTab {
+  if (domain === "centers") return "centers";
+  if (domain === "channels") return "channels";
+  if (domain === "planets") return "advanced";
+  return "essentials";
 }
 
 function domainFromHash(hash: string): DeepDiveDomain | null {
@@ -261,66 +221,6 @@ async function scrollChartSectionIntoView(
   go(behavior);
 }
 
-function ChartSectionNav({
-  onJump,
-}: {
-  onJump: (id: string, domain?: DeepDiveDomain) => void;
-}) {
-  const { t } = useI18n();
-  const navRef = useRef<HTMLElement>(null);
-  const lastHeightRef = useRef<number>(-1);
-
-  useEffect(() => {
-    const el = navRef.current;
-    if (!el) return;
-    const publish = () => {
-      const h = Math.round(el.getBoundingClientRect().height);
-      if (h === lastHeightRef.current) return;
-      lastHeightRef.current = h;
-      document.documentElement.style.setProperty("--chart-section-nav-h", `${h}px`);
-    };
-    publish();
-    const ro = new ResizeObserver(publish);
-    ro.observe(el);
-    return () => {
-      ro.disconnect();
-    };
-  }, []);
-
-  return (
-    <nav
-      ref={navRef}
-      aria-label={t("chart.people.chartSections")}
-      className="chart-section-nav sticky z-30 overflow-x-clip rounded-xl border border-border bg-canvas px-1.5 py-1 sm:px-2"
-      style={{ top: "var(--app-header-h)" }}
-    >
-      <ul className="flex w-full min-w-0 flex-nowrap gap-0.5 sm:w-max sm:gap-1">
-        {SECTION_NAV.map((item) => (
-          <li key={item.id} className="min-w-0 flex-1 sm:flex-none sm:shrink-0">
-            <a
-              href={`#${item.id}`}
-              onClick={(e) => {
-                e.preventDefault();
-                onJump(item.id);
-              }}
-              className="inline-flex min-h-11 w-full min-w-0 items-center justify-center rounded-full border border-transparent px-2 py-1.5 text-xs text-fg-secondary transition hover:border-border hover:bg-sunken hover:text-fg focus-visible:relative sm:w-auto sm:px-3 sm:text-sm"
-            >
-              {item.shortLabelKey ? (
-                <>
-                  <span className="truncate sm:hidden">{t(item.shortLabelKey)}</span>
-                  <span className="hidden sm:inline">{t(item.labelKey)}</span>
-                </>
-              ) : (
-                t(item.labelKey)
-              )}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
-}
-
 const CENTER_BY_SLUG = {
   head: "Head",
   ajna: "Ajna",
@@ -385,7 +285,7 @@ function replacePersonParam(personId: number | null) {
 }
 
 function ProfilePage() {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const searchParams = useSearchParams();
   const personQueryRaw = Number(searchParams.get("person") || "");
   const requestedPersonId =
@@ -395,11 +295,6 @@ function ProfilePage() {
     requestedPersonId == null && searchParams.get("new") === "person";
   const wantsEditYou =
     requestedPersonId == null && searchParams.get("edit") === "me";
-  const {
-    AUTHORITY_PLAIN,
-    AUTHORITY_COPY,
-    centersToWatch,
-  } = useHdCopyLazy();
   const {
     user,
     usersLoading,
@@ -459,7 +354,6 @@ function ProfilePage() {
   const [recentPersonIds, setRecentPersonIds] = useState<number[]>([]);
   const [morePeopleOpen, setMorePeopleOpen] = useState(false);
   const peopleFormRef = useRef<HTMLDivElement | null>(null);
-  const morePeopleToggleRef = useRef<HTMLButtonElement | null>(null);
   const userId = user?.id ?? null;
 
   useEffect(() => {
@@ -477,27 +371,6 @@ function ProfilePage() {
     setRecentPersonIds(next);
   }, [userId, editingChartId, viewMode]);
 
-  useEffect(() => {
-    if (!morePeopleOpen) return;
-    const onPointerDown = (e: PointerEvent) => {
-      const root = peopleFormRef.current;
-      if (root && e.target instanceof Node && !root.contains(e.target)) {
-        setMorePeopleOpen(false);
-      }
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setMorePeopleOpen(false);
-        morePeopleToggleRef.current?.focus();
-      }
-    };
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [morePeopleOpen]);
   /** True after a You natal is first saved in this session — drives the first-run reveal. */
   const [firstRunYouReveal, setFirstRunYouReveal] = useState(false);
   /** First-chart ink ritual for this session's You save. Not persisted. */
@@ -505,15 +378,16 @@ function ProfilePage() {
   const drawingRevealFocusRef = useRef(false);
   /** True while DEMO_BIRTH is loaded into the form (never implied as "your" chart). */
   const [demoBirthActive, setDemoBirthActive] = useState(false);
-  const [deepDiveDomain, setDeepDiveDomain] = useState<DeepDiveDomain>("core");
-  /** Open Core row. Null means every Core row is closed. Not persisted. */
-  const [deepDiveRow, setDeepDiveRow] = useState<string | null>(null);
-  /** Center inspector on the v9 figure. Synced to ?center= while the chart is on screen. */
-  const [selectedCenter, setSelectedCenter] = useState<CenterKey | null>(() =>
-    centerKeyFromSlug(searchParams.get("center")),
-  );
-  /** Deep Dive center row opened from the inspector. Only a defined center expands. */
-  const [openCenter, setOpenCenter] = useState<CenterKey | null>(null);
+  const [p1Tab, setP1Tab] = useState<ChartTab>("essentials");
+  const [typeEssayExpandToken, setTypeEssayExpandToken] = useState(0);
+  const [p1Selection, setP1Selection] = useState<ChartSelection | null>(() => {
+    const initialCenter = centerKeyFromSlug(searchParams.get("center"));
+    return initialCenter ? { kind: "center", center: initialCenter } : null;
+  });
+  const [visualKeyOpen, setVisualKeyOpen] = useState(false);
+  const [skyLayerOn, setSkyLayerOn] = useState(false);
+  const selectedCenter: CenterKey | null =
+    p1Selection?.kind === "center" ? p1Selection.center : null;
   const centerQuery = searchParams.get("center");
   const centerSearchKey = searchParams.toString();
   const appliedCenterSearch = useRef<string | null>(null);
@@ -567,7 +441,8 @@ function ProfilePage() {
     if (!chart) return;
     if (appliedCenterSearch.current === centerSearchKey) return;
     appliedCenterSearch.current = centerSearchKey;
-    setSelectedCenter(centerKeyFromSlug(centerQuery));
+    const c = centerKeyFromSlug(centerQuery);
+    setP1Selection(c ? { kind: "center", center: c } : null);
   }, [chart, centerSearchKey, centerQuery]);
 
   const refreshPeople = useCallback(async (userId: number) => {
@@ -925,22 +800,23 @@ function ProfilePage() {
   useEffect(() => {
     const apply = (scroll: boolean) => {
       const raw = window.location.hash.replace(/^#/, "");
-      if (isDeepDiveRowId(raw)) {
-        setDeepDiveDomain("core");
-        setDeepDiveRow(raw);
+      const fromHash = domainFromHash(raw);
+      if (fromHash) {
+        setP1Tab(tabFromDomain(fromHash));
+        if (scroll) {
+          void (async () => {
+            await waitTwoFrames();
+            await scrollChartSectionIntoView("deep-dive", motionScrollBehavior());
+          })();
+        }
+      } else if (raw.startsWith("deep-dive-")) {
+        setP1Tab(raw === "deep-dive-incarnation-cross" ? "advanced" : "essentials");
         if (scroll) {
           void (async () => {
             await waitTwoFrames();
             await scrollChartSectionIntoView(raw, motionScrollBehavior());
           })();
         }
-        return;
-      }
-      const fromHash = domainFromHash(raw);
-      if (fromHash) {
-        setDeepDiveDomain(fromHash);
-        // Domain hashes switch tabs. They do not open a Core row.
-        if (fromHash !== "core") setDeepDiveRow(null);
       }
     };
     apply(false);
@@ -963,26 +839,21 @@ function ProfilePage() {
   const [seenNavKey, setSeenNavKey] = useState(chartNavKey);
   if (seenNavKey !== chartNavKey) {
     setSeenNavKey(chartNavKey);
-    const raw = typeof window !== "undefined" ? window.location.hash.replace(/^#/, "") : "";
-    if (!isDeepDiveRowId(raw)) setDeepDiveRow(null);
+    setSkyLayerOn(false);
+    setP1Selection(null);
   }
 
   // After chart hydrates, honor deep-link hash once sticky stack heights are measured.
-  // Domain hashes scroll to #deep-dive. Row hashes scroll to that row and open it.
-  // A person switch or view-mode change starts rows closed unless a row hash is present.
   useEffect(() => {
     if (!chart) return;
     const raw = window.location.hash.replace(/^#/, "");
-    if (isDeepDiveRowId(raw)) {
-      setDeepDiveDomain("core");
-      setDeepDiveRow(raw);
-    } else {
-      setDeepDiveRow(null);
-      const fromHash = domainFromHash(raw);
-      if (fromHash) setDeepDiveDomain(fromHash);
+    const fromHash = domainFromHash(raw);
+    if (fromHash) setP1Tab(tabFromDomain(fromHash));
+    else if (raw.startsWith("deep-dive-")) {
+      setP1Tab(raw === "deep-dive-incarnation-cross" ? "advanced" : "essentials");
     }
     if (!raw) return;
-    const targetId = isDeepDiveRowId(raw) ? raw : DEEP_SECTION_IDS.has(raw) ? "deep-dive" : raw;
+    const targetId = DEEP_SECTION_IDS.has(raw) ? "deep-dive" : raw;
     let cancelled = false;
     void (async () => {
       await waitTwoFrames();
@@ -1444,55 +1315,87 @@ function ProfilePage() {
   };
 
   const jumpToSection = (id: string, domain?: DeepDiveDomain) => {
-    const rowJump = isDeepDiveRowId(id);
-    if (rowJump) {
-      setDeepDiveDomain("core");
-      setDeepDiveRow(id);
-    } else if (domain) {
-      setDeepDiveDomain(domain);
-      if (domain !== "core") setDeepDiveRow(null);
+    if (domain) setP1Tab(tabFromDomain(domain));
+    else if (id === "centers") setP1Tab("centers");
+    else if (id === "channels") setP1Tab("channels");
+    else if (id === "planets" || id === "activations") setP1Tab("advanced");
+    else if (id.startsWith("deep-dive-")) {
+      setP1Tab(id === "deep-dive-incarnation-cross" ? "advanced" : "essentials");
     }
     const url = `${window.location.pathname}${window.location.search}#${id}`;
     window.history.replaceState(null, "", url);
-    // Row ids are not domain aliases: scroll to the row, not only the section heading.
-    const targetId = rowJump ? id : DEEP_SECTION_IDS.has(id) ? "deep-dive" : id;
-    if (rowJump) {
-      void (async () => {
-        await waitTwoFrames();
-        await scrollChartSectionIntoView(targetId, motionScrollBehavior());
-      })();
-      return;
-    }
-    void scrollChartSectionIntoView(targetId, "smooth");
+    const targetId = DEEP_SECTION_IDS.has(id) ? "deep-dive" : id;
+    void scrollChartSectionIntoView(targetId, motionScrollBehavior());
+  };
+
+  const handleP1Select = (next: ChartSelection | null) => {
+    setP1Selection(next);
+    if (next?.kind === "center") replaceCenterParam(slugFromCenterKey(next.center));
+    else replaceCenterParam(null);
   };
 
   const onSelectCenter = (next: string | null) => {
     const center = isCenterKey(next) ? next : null;
-    setSelectedCenter(center);
-    replaceCenterParam(center ? slugFromCenterKey(center) : null);
+    handleP1Select(center ? { kind: "center", center } : null);
   };
 
   const onInspectCenter = (center: string) => {
     if (!isCenterKey(center)) return;
-    // Defined centers expand in Deep Dive. Open centers stay in the Body inspector.
-    const definedCenters = (chart?.defined_centers as string[]) || [];
-    setOpenCenter(definedCenters.includes(center) ? center : null);
-    setSelectedCenter(null);
-    replaceCenterParam(null);
-    jumpToSection("deep-dive", "centers");
+    handleP1Select({ kind: "center", center });
+    setP1Tab("centers");
   };
 
-  const personality = (chart?.personality as Array<Record<string, unknown>>) || [];
-  const design = (chart?.design as Array<Record<string, unknown>>) || [];
-  const defined = (chart?.defined_centers as string[]) || [];
-  const undefinedCenters = (chart?.undefined_centers as string[]) || [];
-  const channels =
-    ((chart?.channels as Array<{ gates: number[]; name?: string; centers?: string[] }>) || []);
-  const activatedGates = (chart?.activated_gates as number[]) || [];
-  const hangingGates =
-    (chart?.hanging_gates as Array<{ held?: number; missing?: number; channel?: string }>) || [];
-  const watch = centersToWatch(undefinedCenters, 3);
-  // Brief 17353706…: "you" only on your own chart. Everyone else, including an unsaved preview, gets their name.
+  const personality = useMemo(
+    () => (chart?.personality as Array<Record<string, unknown>>) || [],
+    [chart],
+  );
+  const design = useMemo(
+    () => (chart?.design as Array<Record<string, unknown>>) || [],
+    [chart],
+  );
+  const defined = useMemo(
+    () => (chart?.defined_centers as string[]) || [],
+    [chart],
+  );
+  const channels = useMemo(
+    () => (chart?.channels as Array<{ gates: number[]; name?: string; centers?: string[] }>) || [],
+    [chart],
+  );
+  const activatedGates = useMemo(
+    () => (chart?.activated_gates as number[]) || [],
+    [chart],
+  );
+  const hangingGates = useMemo(
+    () => (chart?.hanging_gates as Array<{ held?: number; missing?: number; channel?: string }>) || [],
+    [chart],
+  );
+  const personalityGateSet = useMemo(
+    () => new Set(personality.map((a) => Number(a.gate)).filter((g) => Number.isFinite(g) && g > 0)),
+    [personality],
+  );
+  const designGateSet = useMemo(
+    () => new Set(design.map((a) => Number(a.gate)).filter((g) => Number.isFinite(g) && g > 0)),
+    [design],
+  );
+  const activatedGateSet = useMemo(() => {
+    const set = new Set(activatedGates.map(Number).filter((g) => Number.isFinite(g) && g > 0));
+    personalityGateSet.forEach((g) => set.add(g));
+    designGateSet.forEach((g) => set.add(g));
+    return set;
+  }, [activatedGates, personalityGateSet, designGateSet]);
+  const activeChannelList = useMemo(
+    () => normalizeActiveChannels(channels, CHANNEL_NAMES),
+    [channels],
+  );
+  const joiningGateSet = useMemo(
+    () => new Set(joiningGates(defined, channels, Array.from(activatedGateSet)).map((j) => j.gate)),
+    [defined, channels, activatedGateSet],
+  );
+  const transitGateSet = useMemo(
+    () => new Set(skyLayerOn ? skyMarks(skyOverlayForChart).transitGates : []),
+    [skyLayerOn, skyOverlayForChart],
+  );
+  // "you" only on your own chart. Everyone else, including an unsaved preview, gets their name.
   const chartPersonName = chartVoiceName({
     selectedRow: selectedSavedRow,
     viewMode,
@@ -1502,18 +1405,11 @@ function ProfilePage() {
     friendName,
     personFallback: t("chart.people.personFallback"),
   });
-  const snapshotPersonName = chartPersonName;
   const typeKey = String(chart?.type || "");
   const profileStr = String(chart?.profile || "");
   const authorityStr = String(chart?.authority || "");
   const strategyStr = String(chart?.strategy || "");
   const definitionStr = String(chart?.definition || "");
-  const definitionJoins =
-    definitionStr === "Split" || definitionStr === "Triple Split" || definitionStr === "Quadruple Split"
-      ? joiningGates(defined, channels, activatedGates)
-      : [];
-  // Environment (Color of the Design Nodes) from the API; omitted when the backend could not derive it.
-  const environmentName = isEnvironmentName(chart?.environment) ? chart.environment : null;
   const environmentApprox =
     viewMode === "saved" ? savedTimeUnknown : viewMode === "preview" ? previewTimeUnknown : false;
 
@@ -2305,142 +2201,45 @@ function ProfilePage() {
       activeId: activeQuickSwitchId,
       maxVisible: MAX_RECENT_SWITCHER_PEOPLE,
     });
-  const quickSwitcher = (
-    <div
-      className="flex min-w-0 flex-1 items-center gap-1"
-      role="group"
-      aria-label={t("chart.people.savedPeople")}
-      data-testid="chart-quick-switcher"
-    >
-      {hasMultiplePeople ? (
-        visibleSwitchRows.map((row) => {
-          const isSelf = isSelfRow(row);
-          const active = editingChartId === row.id && viewMode === "saved";
-          const chipName = isSelf ? youChipLabel(row, t("chart.people.youLabel")) : friendChipLabel(row, t("chart.people.personFallback"));
-          const keepUnclipped = chipName.length <= 4 && row.role !== "partner";
-          return (
-            <button
-              key={row.id}
-              type="button"
-              data-testid={`chart-quick-switch-${row.id}`}
-              aria-pressed={active}
-              title={chipName}
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                selectPerson(row);
-              }}
-              className={`inline-flex min-h-9 min-w-0 max-w-[7.5rem] items-center gap-1 rounded-full border px-2 text-xs transition sm:max-w-[9.5rem] sm:px-2.5 ${keepUnclipped ? "shrink-0" : ""} ${
-                active
-                  ? isSelf
-                    ? "border-growth bg-growth-soft font-semibold text-growth-ink"
-                    : "border-energy bg-energy-soft font-semibold text-energy-ink"
-                  : "border-border bg-canvas font-medium text-fg-secondary hover:border-growth hover:text-fg"
-              }`}
-            >
-              <span className="truncate">{chipName}</span>
-              {row.role === "partner" ? <span className="shrink-0" aria-hidden>♡</span> : null}
-            </button>
-          );
-        })
-      ) : (
-        <span className="inline-flex min-h-9 min-w-0 items-center truncate rounded-full border border-growth bg-growth-soft px-2.5 text-xs font-semibold text-growth-ink">
-          <span className="truncate">
-            {activePersonLabel}
-            {viewMode === "preview" ? ` · ${t("chart.people.preview")}` : ""}
-          </span>
-        </span>
-      )}
-      {hasMultiplePeople && overflowSwitchRows.length > 0 ? (
-        <button
-          ref={morePeopleToggleRef}
-          type="button"
-          data-testid="chart-more-people-toggle"
-          aria-expanded={morePeopleOpen}
-          aria-haspopup="menu"
-          aria-controls="chart-more-people-menu"
-          aria-label={`${t("chart.people.savedPeople")} (+${overflowSwitchRows.length})`}
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            setPersonEditorOpen(false);
-            setMorePeopleOpen((v) => !v);
-          }}
-          className={`inline-flex min-h-9 shrink-0 items-center gap-0.5 whitespace-nowrap rounded-full border px-1.5 text-xs transition sm:px-2 ${
-            morePeopleOpen
-              ? "border-growth bg-growth-soft font-semibold text-growth-ink"
-              : "border-border bg-sunken font-medium text-fg-secondary hover:border-growth hover:text-fg"
-          }`}
-        >
-          <span className="tabular-nums">+{overflowSwitchRows.length}</span>
-          <ChevronDown
-            className={`h-3 w-3 transition-transform sm:h-3.5 sm:w-3.5 ${morePeopleOpen ? "rotate-180" : ""}`}
-            aria-hidden
-          />
-        </button>
-      ) : null}
-      {hasMultiplePeople && viewMode === "preview" ? (
-        <span className="inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full border border-border bg-sunken px-2.5 text-xs font-medium text-fg-secondary">
-          {t("chart.people.preview")}
-        </span>
-      ) : null}
-    </div>
-  );
-  const morePeopleMenu =
-    morePeopleOpen && overflowSwitchRows.length > 0 ? (
-      <div
-        id="chart-more-people-menu"
-        role="menu"
-        aria-label={t("chart.people.savedPeople")}
-        data-testid="chart-more-people-menu"
-        className="absolute inset-x-0 top-[calc(100%+0.375rem)] z-[35] max-h-[min(60vh,22rem)] overflow-y-auto rounded-xl border border-border bg-elevated p-1.5 shadow-soft"
-      >
-        <div className="flex items-center justify-between px-2.5 pb-1 pt-1 text-[11px] font-medium uppercase tracking-wide text-fg-secondary">
-          <span>{t("chart.people.savedPeople")}</span>
-          <span className="tabular-nums">{overflowSwitchRows.length}</span>
-        </div>
-        <div className="space-y-0.5">
-          {overflowSwitchRows.map((row) => {
-            const isSelf = isSelfRow(row);
-            const name = isSelf
-              ? youChipLabel(row, t("chart.people.youLabel"))
-              : friendChipLabel(row, t("chart.people.personFallback"));
-            const meta = [row.type, row.profile]
-              .filter((v) => typeof v === "string" && v.trim() && v !== "n/a")
-              .join(" · ");
-            return (
-              <button
-                key={row.id}
-                type="button"
-                role="menuitem"
-                data-testid={`chart-more-switch-${row.id}`}
-                onClick={() => {
-                  setMorePeopleOpen(false);
-                  selectPerson(row);
-                }}
-                className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-sm transition hover:bg-sunken focus-visible:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-growth"
-              >
-                <span className="flex min-w-0 items-center gap-2">
-                  <span className="truncate font-medium text-fg">{name}</span>
-                  {isSelf ? (
-                    <span className="shrink-0 rounded-full border border-growth bg-growth-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-growth-ink">
-                      {t("chart.people.youBadge")}
-                    </span>
-                  ) : row.role === "partner" ? (
-                    <span className="shrink-0 rounded-full border border-energy bg-energy-soft px-2 py-0.5 text-[10px] font-medium text-energy-ink">
-                      ♡ {t("chart.people.partnerRole")}
-                    </span>
-                  ) : null}
-                </span>
-                {meta ? (
-                  <span className="shrink-0 text-xs text-fg-secondary">{meta}</span>
-                ) : null}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+  const compactShareButton =
+    canShareNatal && shareGraph ? (
+      <ShareBaselineButton
+        appearance="compact"
+        variant="natal"
+        typeLabel={typeKey}
+        profileLabel={profileStr}
+        strategyLabel={strategyStr}
+        firstName={shareFirstName}
+        graph={shareGraph}
+      />
     ) : null;
+
+  const inspectorSharedProps = {
+    selection: p1Selection,
+    onSelect: handleP1Select,
+    onOpenVisualKey: () => setVisualKeyOpen(true),
+    onJumpToCenterDeepDive: (center: CenterKey) => {
+      handleP1Select({ kind: "center", center });
+      setP1Tab("centers");
+    },
+    onJumpToTab: (next: ChartTab) => setP1Tab(next),
+    chart: chart ?? {},
+    definedCenters: defined,
+    activeChannels: activeChannelList,
+    activatedGates: activatedGateSet,
+    joiningGateSet,
+    transitGateSet,
+    personality,
+    design,
+    personalityGates: personalityGateSet,
+    designGates: designGateSet,
+    typeName: typeKey,
+    strategy: strategyStr,
+    authority: authorityStr,
+    personName: chartPersonName,
+    timeUnknown: environmentApprox,
+    variableArrows: chart ? variableArrowsFromChart(chart) : undefined,
+  };
 
   return (
     <>
@@ -2467,378 +2266,220 @@ function ProfilePage() {
           </div>
         ) : null}
 
-      {usersLoading && !usersError ? <ChartAccountSkeleton /> : null}
-      {(usersError || (!usersLoading && !user)) && (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-energy/50 bg-energy/10 px-4 py-3 text-sm text-energy-ink">
-          {usersError && <span>{t("chart.people.accountLoadIssue", { error: usersError })}</span>}
-          {!usersLoading && !user && <span>{t("chart.people.noDevUser")}</span>}
-          {(usersError || (!usersLoading && !user)) && (
-            <button
-              type="button"
-              className="min-h-10 rounded-lg border border-energy-ink px-3 py-2.5 text-sm hover:bg-energy/15"
-              onClick={() => refreshUsers()}
-            >
-              {t("chart.people.retryUser")}
-            </button>
+        {usersLoading && !usersError ? <ChartAccountSkeleton /> : null}
+        {(usersError || (!usersLoading && !user)) && (
+          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-energy/50 bg-energy/10 px-4 py-3 text-sm text-energy-ink">
+            {usersError && <span>{t("chart.people.accountLoadIssue", { error: usersError })}</span>}
+            {!usersLoading && !user && <span>{t("chart.people.noDevUser")}</span>}
+            {(usersError || (!usersLoading && !user)) && (
+              <button
+                type="button"
+                className="min-h-10 rounded-lg border border-energy-ink px-3 py-2.5 text-sm hover:bg-energy/15"
+                onClick={() => refreshUsers()}
+              >
+                {t("chart.people.retryUser")}
+              </button>
+            )}
+          </div>
+        )}
+
+        <div
+          id="people-form"
+          ref={peopleFormRef}
+          className={`relative scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] ${chart ? "space-y-2" : "space-y-4"}`}
+        >
+          {chart ? (
+            <>
+              <ChartUtilityBar
+                hasMultiplePeople={hasMultiplePeople}
+                visibleRows={visibleSwitchRows}
+                overflowRows={overflowSwitchRows}
+                activeChartId={activeQuickSwitchId}
+                activePersonLabel={activePersonLabel}
+                isPreview={viewMode === "preview"}
+                moreOpen={morePeopleOpen}
+                onToggleMore={() => {
+                  setPersonEditorOpen(false);
+                  setMorePeopleOpen((v) => !v);
+                }}
+                onCloseMore={() => setMorePeopleOpen(false)}
+                onSelectPerson={selectPerson}
+                editorOpen={personEditorOpen}
+                onToggleEditor={() => {
+                  setMorePeopleOpen(false);
+                  const nextOpen = !personEditorOpen;
+                  setPersonEditorOpen(nextOpen);
+                  if (nextOpen) void refreshPeopleOnOpen();
+                }}
+                onOpenEditorAndFocus={() => {
+                  setMorePeopleOpen(false);
+                  birthDateFocusPendingRef.current = true;
+                  setPersonEditorOpen(true);
+                  void refreshPeopleOnOpen();
+                  if (personEditorOpen) {
+                    birthDateFocusPendingRef.current = false;
+                    birthDateInputRef.current?.focus();
+                  }
+                }}
+                canCreatePeople={canCreatePeople}
+                busy={busy}
+                onAddPerson={startNewPerson}
+                shareSlot={compactShareButton}
+                barAriaLabel={
+                  firstRunYouReveal
+                    ? t("chart.firstRun.editDetails")
+                    : t("chart.people.editSwitchPerson")
+                }
+                getChipName={(row) =>
+                  isSelfRow(row)
+                    ? youChipLabel(row, t("chart.people.youLabel"))
+                    : friendChipLabel(row, t("chart.people.personFallback"))
+                }
+                isSelfRow={isSelfRow}
+              />
+              {personEditorOpen ? (
+                <div className="space-y-4 rounded-2xl border border-border bg-elevated px-4 py-4">
+                  <p className="type-meta">
+                    {chartPersonName
+                      ? t("chart.people.pageLead.other", { max: MAX_PEOPLE, name: chartPersonName })
+                      : t("chart.people.pageLead", { max: MAX_PEOPLE })}
+                  </p>
+                  {peopleAndForm}
+                </div>
+              ) : null}
+            </>
+          ) : (
+            peopleAndForm
           )}
         </div>
-      )}
 
-      <div id="people-form" ref={peopleFormRef} className={`relative scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] ${chart ? "space-y-2" : "space-y-4"}`}>
         {chart ? (
           <>
-          <details
-            className="group rounded-xl border border-border bg-elevated open:bg-elevated"
-            open={personEditorOpen}
-            onToggle={(e) => { const open = (e.target as HTMLDetailsElement).open; setPersonEditorOpen(open); if (open) { setMorePeopleOpen(false); void refreshPeopleOnOpen(); } }}
-          >
-            <summary
-              data-testid="chart-person-bar"
-              aria-label={firstRunYouReveal ? t("chart.firstRun.editDetails") : t("chart.people.editSwitchPerson")}
-              className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-1.5 px-1.5 py-1 marker:content-none sm:gap-2 sm:px-2 [&::-webkit-details-marker]:hidden"
-            >
-              {quickSwitcher}
-              <div className="flex shrink-0 items-center gap-0.5 border-l border-border pl-1 sm:gap-1 sm:pl-1.5">
-                <button type="button" data-testid="chart-edit-birth-details" title={t("chart.people.editBirth")} className="inline-flex min-h-11 min-w-8 shrink-0 items-center justify-center gap-1 rounded-full px-1.5 text-xs font-medium text-fg-secondary hover:bg-sunken hover:text-fg sm:min-w-9 sm:px-2" aria-label={t("chart.people.editBirthAria", { name: activePersonLabel })} onClick={(e) => { e.preventDefault(); e.stopPropagation(); setMorePeopleOpen(false); birthDateFocusPendingRef.current = true; setPersonEditorOpen(true); if (personEditorOpen) { birthDateFocusPendingRef.current = false; birthDateInputRef.current?.focus(); } }}>
-                  <Pencil className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                  <span className={hasMultiplePeople ? "sr-only sm:not-sr-only" : ""}>{t("chart.people.editBirth")}</span>
-                </button>
-                {canCreatePeople ? (
-                  <button type="button" data-testid="add-new-person" disabled={busy} title={t("chart.people.addNewPerson")} aria-label={t("chart.people.addNewPerson")} onClick={(e) => { e.preventDefault(); e.stopPropagation(); startNewPerson(); }} className={`inline-flex min-h-10 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-border bg-sunken text-xs font-medium text-fg hover:border-growth disabled:opacity-60 ${hasMultiplePeople ? "w-8 sm:w-auto sm:px-2.5" : "px-2.5 py-1.5"}`}>
-                    <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                    <span className={hasMultiplePeople ? "sr-only sm:not-sr-only" : ""}>{t("chart.people.addNewPerson")}</span>
-                  </button>
-                ) : null}
-                <span className="inline-flex h-9 w-6 shrink-0 items-center justify-center rounded-full text-fg-secondary hover:bg-sunken hover:text-fg sm:w-7">
-                  <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden />
-                  <span className="sr-only group-open:hidden">{t("chart.people.show")}</span>
-                  <span className="sr-only hidden group-open:inline">{t("chart.people.hide")}</span>
-                </span>
-              </div>
-            </summary>
-            <div className="space-y-4 border-t border-border px-4 py-4">
-              <p className="type-meta">
-                {chartPersonName
-                  ? t("chart.people.pageLead.other", { max: MAX_PEOPLE, name: chartPersonName })
-                  : t("chart.people.pageLead", { max: MAX_PEOPLE })}
-              </p>
-              {peopleAndForm}
-            </div>
-          </details>
-          {morePeopleMenu}
-          </>
-        ) : (
-          peopleAndForm
-        )}
-      </div>
-
-      {chart && (
-        <>
-          <ChartSectionNav onJump={jumpToSection} />
-
-          {/* Narrow: Bodygraph above coach so map enters first viewport @~375.
-              sm+: coach teaches first (desktop Ship Gate already green). */}
-          <div className="flex flex-col gap-4">
-          <div className="order-2 sm:order-1">
-          <LiteracyCoach
-            variant="chart"
-            personName={chartPersonName}
-            onJump={(targetId, meta) =>
-              jumpToSection(targetId, meta?.deepDiveTab)
-            }
-          />
-          </div>
-
-          <div className="order-1 sm:order-2 grid gap-6 lg:grid-cols-[minmax(0,640px)_minmax(0,1fr)]">
-            <div
-              id="bodygraph"
-              tabIndex={-1}
-              className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)]"
-            >
-              <ChartBodygraph
-                afterSvg={
-                  <ChartTypeBox
-                    key={`${viewMode}:${selectedSavedRow?.id ?? "unsaved"}:${searchParams.toString()}`}
-                    actualType={typeKey}
-                    personName={chartPersonName}
-                    openStorageKey={
-                      user && viewMode === "saved" && selectedSavedRow
-                        ? { userId: user.id, chartId: selectedSavedRow.id }
-                        : undefined
-                    }
-                    initialOpen={viewMode === "preview" && previewJustGenerated}
-                    onReadMoreInDeepDive={() => jumpToSection("deep-dive-type")}
-                  />
-                }
-                definedCenters={defined}
-                channels={channels}
-                activatedGates={activatedGates}
-                hangingGates={hangingGates}
-                personalityGates={personality
-                  .map((a) => Number(a.gate))
-                  .filter((g) => Number.isFinite(g) && g > 0)}
-                designGates={design
-                  .map((a) => Number(a.gate))
-                  .filter((g) => Number.isFinite(g) && g > 0)}
-                personality={personality}
-                design={design}
-                typeName={typeKey}
-                profile={profileStr}
-                authority={authorityStr}
-                definition={definitionStr}
-                ownerName={chartPersonName}
-                crossLabel={chartHeaderCross(chart) ?? ""}
-                variableArrows={variableArrowsFromChart(chart)}
-                headerAction={
-                  canShareNatal && shareGraph ? (
-                    <ShareBaselineButton
-                      appearance="eyebrow"
-                      variant="natal"
-                      typeLabel={typeKey}
-                      profileLabel={profileStr}
-                      strategyLabel={strategyStr}
-                      firstName={shareFirstName}
-                      graph={shareGraph}
-                    />
-                  ) : null
-                }
-                selectedCenter={selectedCenter}
-                onSelectCenter={onSelectCenter}
-                onInspectDeepDive={onInspectCenter}
-                onOpenJoiningGate={() => {
-                  if (selectedCenter) {
-                    setSelectedCenter(null);
-                    replaceCenterParam(null);
-                  }
-                  jumpToSection("deep-dive-definition");
-                }}
-                todaySky={skyOverlayForChart}
-                todaySkyStatus={skyStatusForChart}
-                todaySkyChartKey={chartNavKey}
-              />
-            </div>
-
-            <div id="snapshot" className="space-y-4">
-              {firstRunYouReveal && (
-                <div className="space-y-2" data-testid="first-run-natal-reveal">
-                  <p
-                    className="type-body text-fg"
-                    data-testid="first-run-natal-line"
-                    tabIndex={-1}
-                  >
-                    {t("chart.firstRun.natalLine")}
-                  </p>
-                </div>
-              )}
-              <SnapshotExclusiveGroup key={chartNavKey}>
-              <div className="grid items-start gap-3 sm:grid-cols-2">
-                <ChartDisclosure
-                  testId="snapshot-profile"
-                  value={<span className="min-w-0 break-words">{profilePresentation(profileStr).value}</span>}
-                  label={t("chart.people.profile")}
-                >
-                  <SnapshotProfileBody
-                    profile={profileStr}
-                    copy={snapshotProfileLine(profileStr, locale, snapshotPersonName)}
-                  />
-                  <ReadMoreInDeepDive
-                    label={t("chart.people.readMoreInDeepDive")}
-                    ariaLabel={t("chart.people.readMoreAboutProfileInDeepDive")}
-                    testId="snapshot-profile-deep-dive-pointer"
-                    rowId="deep-dive-profile"
-                    onJump={() => jumpToSection("deep-dive-profile")}
-                  />
-                </ChartDisclosure>
-                <ChartDisclosure
-                  testId="snapshot-how-you-decide"
-                  value={`${authorityStr} · ${strategyStr}`}
-                  label={
-                    chartPersonName
-                      ? t("chart.people.howYouDecide.other", { name: chartPersonName })
-                      : t("chart.people.howYouDecide")
-                  }
-                >
-                  <div className="type-caption uppercase tracking-wide text-fg-secondary">
-                    {t("chart.people.strategy")}
-                  </div>
-                  <p className="mt-1 type-body text-fg-secondary" data-testid="snapshot-strategy-copy">
-                    {(snapshotPersonName
-                      ? snapshotStrategyOtherCopy(strategyStr, locale, snapshotPersonName)
-                      : snapshotStrategyCopy(strategyStr, locale)) ?? strategyStr}
-                  </p>
-                  <div className="mt-3 type-caption uppercase tracking-wide text-fg-secondary">
-                    {t("chart.people.authority")}
-                  </div>
-                  <p className="mt-1 type-body text-fg-secondary" data-testid="snapshot-authority-copy">
-                    {(snapshotPersonName && snapshotAuthorityOtherPlain(authorityStr, locale, snapshotPersonName)) ||
-                      AUTHORITY_PLAIN[authorityStr] ||
-                      AUTHORITY_COPY[authorityStr]?.summary ||
-                      authorityStr}
-                  </p>
-                  {needsEmotionalRespondConnector(strategyStr, authorityStr) ? (
-                    <p className="mt-2 type-body text-fg-secondary" data-testid="snapshot-emotional-respond-connector">
-                      {snapshotPersonName
-                        ? SNAPSHOT_EMOTIONAL_RESPOND_CONNECTOR_OTHER[locale]
-                        : SNAPSHOT_EMOTIONAL_RESPOND_CONNECTOR[locale]}
-                    </p>
-                  ) : null}
-                  {viewMode === "saved" && savedTimeUnknown ? (
-                    <p
-                      className="mt-3 type-body text-fg-secondary"
-                      data-testid="chart-time-unknown-caveat"
-                    >
-                      {chartPersonName
-                        ? t("chart.timeUnknownCaveat.other", { name: chartPersonName })
-                        : t("chart.timeUnknownCaveat")}
-                    </p>
-                  ) : null}
-                  <ReadMoreInDeepDive
-                    label={t("chart.people.readMoreInDeepDive")}
-                    ariaLabel={t("chart.people.readMoreAboutStrategyInDeepDive")}
-                    testId="snapshot-how-you-decide-deep-dive-pointer"
-                    rowId="deep-dive-strategy"
-                    onJump={() => jumpToSection("deep-dive-strategy")}
-                  />
-                </ChartDisclosure>
-              </div>
-
-              {firstRunYouReveal && (
-                <p>
-                  <Link
-                    href="/transits"
-                    data-testid="first-run-see-todays-move"
-                    className="type-body text-growth underline-offset-2 hover:underline"
-                  >
-                    {t("chart.firstRun.seeTodaysMove")}
-                  </Link>
-                </p>
-              )}
-
-              {watch.length > 0 && (
-                <ChartDisclosure
-                  id="snapshot-centers"
-                  testId="snapshot-centers"
-                  openOnHash
-                  value={watch.map((w) => displayCenter(w.center)).join(" · ")}
-                  label={t("chart.people.centersToWatch")}
-                >
-                  <p className="mb-2 type-caption text-fg-secondary">
-                    {snapshotPersonName
-                      ? snapshotCentersOtherHelp(locale, snapshotPersonName)
-                      : t("chart.people.openCentersHelp")}
-                  </p>
-                  <ul className="space-y-2">
-                    {watch.map((w) => {
-                      const questionKey = openCenterQuestionKey(w.center);
-                      return (
-                        <li key={w.center} className="type-body text-fg-secondary">
-                          <span className="font-medium text-fg">{displayCenter(w.center)}</span>
-                          {": "}
-                          {(snapshotPersonName && snapshotCenterOtherTip(w.center, locale, snapshotPersonName)) || w.tip}
-                          {questionKey ? (
-                            <p className="mt-1" data-testid={`snapshot-open-center-question-${w.center}`}>
-                              {t(questionKey)}
-                            </p>
-                          ) : null}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </ChartDisclosure>
-              )}
-
-              <ChartDisclosure
-                id="snapshot-definition"
-                testId="snapshot-definition"
-                openOnHash
-                value={definitionStr}
-                label={t("chart.people.definition")}
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,470px)_minmax(0,1fr)] lg:items-start lg:gap-5">
+              <div
+                id="bodygraph"
+                tabIndex={-1}
+                className="min-w-0 max-w-full scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] lg:sticky lg:top-[calc(var(--app-header-h,5.5rem)+var(--chart-section-nav-h,3.25rem)+0.5rem)]"
               >
-                <p className="type-body text-fg-secondary" data-testid="snapshot-definition-copy">
-                  {(snapshotPersonName
-                    ? snapshotDefinitionOtherCopy(definitionStr, locale, snapshotPersonName)
-                    : snapshotDefinitionCopy(definitionStr, locale)) ?? definitionStr}
-                </p>
-                {definitionJoins.length > 0 ? (
-                  <p className="mt-2 type-body text-fg-secondary" data-testid="snapshot-definition-would-join">
-                    <WouldJoinSentence
-                      gates={definitionJoins.map((join) => join.gate)}
-                      onOpen={() => {
-                        if (selectedCenter) {
-                          setSelectedCenter(null);
-                          replaceCenterParam(null);
-                        }
-                        jumpToSection("deep-dive-definition");
+                <ChartBodygraph
+                  definedCenters={defined}
+                  channels={channels}
+                  activatedGates={activatedGates}
+                  hangingGates={hangingGates}
+                  personalityGates={Array.from(personalityGateSet)}
+                  designGates={Array.from(designGateSet)}
+                  personality={personality}
+                  design={design}
+                  typeName={typeKey}
+                  profile={profileStr}
+                  authority={authorityStr}
+                  strategy={strategyStr}
+                  definition={definitionStr}
+                  ownerName={chartPersonName}
+                  crossLabel={chartHeaderCross(chart) ?? ""}
+                  variableArrows={variableArrowsFromChart(chart)}
+                  selectedCenter={selectedCenter}
+                  onSelectCenter={onSelectCenter}
+                  selection={p1Selection}
+                  onSelect={handleP1Select}
+                  onInspectDeepDive={onInspectCenter}
+                  onOpenJoiningGate={() => {
+                    handleP1Select(null);
+                    setP1Tab("essentials");
+                    jumpToSection("deep-dive-definition");
+                  }}
+                  onOpenVisualKey={() => setVisualKeyOpen(true)}
+                  soulHref={
+                    selectedSavedRow && !isSelfRow(selectedSavedRow) ? "/soul" : undefined
+                  }
+                  onOpenSoul={() => {
+                    if (user && selectedSavedRow && !isSelfRow(selectedSavedRow)) {
+                      writeSoulLastPersonId(user.id, selectedSavedRow.id);
+                    }
+                  }}
+                  showSignalStrip
+                  todaySky={skyOverlayForChart}
+                  todaySkyStatus={skyStatusForChart}
+                  todaySkyChartKey={chartNavKey}
+                  todaySkyOn={skyLayerOn}
+                  onTodaySkyOnChange={setSkyLayerOn}
+                />
+              </div>
+
+              <div id="snapshot" className="min-w-0 space-y-3 scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)]">
+                {firstRunYouReveal ? (
+                  <div
+                    data-testid="first-run-natal-reveal"
+                    className="rounded-2xl border border-growth bg-growth-soft p-3.5 text-sm text-growth-ink"
+                  >
+                    <p data-testid="first-run-natal-line" tabIndex={-1}>
+                      {t("chart.firstRun.natalLine")}
+                    </p>
+                    <Link
+                      href="/transits"
+                      data-testid="first-run-see-todays-move"
+                      className="mt-1.5 inline-block font-semibold underline underline-offset-2"
+                    >
+                      {t("chart.firstRun.seeTodaysMove")}
+                    </Link>
+                  </div>
+                ) : null}
+                <ChartInspectorPanel variant="desktop" {...inspectorSharedProps} />
+                <ChartProposalTabs
+                  tab={p1Tab}
+                  onTabChange={setP1Tab}
+                  selection={p1Selection}
+                  onSelect={handleP1Select}
+                  chart={chart}
+                  personality={personality}
+                  design={design}
+                  definedCenters={defined}
+                  activeChannels={activeChannelList}
+                  hangingGates={hangingGates}
+                  activatedGates={activatedGateSet}
+                  personalityGates={personalityGateSet}
+                  designGates={designGateSet}
+                  typeKey={typeKey}
+                  profileStr={profileStr}
+                  strategyStr={strategyStr}
+                  authorityStr={authorityStr}
+                  definitionStr={definitionStr}
+                  personName={chartPersonName}
+                  variableArrows={variableArrowsFromChart(chart)}
+                  timeUnknown={environmentApprox}
+                  typeEssayExpandToken={typeEssayExpandToken}
+                  compareTypesSlot={
+                    <ChartTypeBox
+                      actualType={typeKey}
+                      personName={chartPersonName}
+                      openStorageKey={
+                        user && viewMode === "saved" && selectedSavedRow
+                          ? { userId: user.id, chartId: selectedSavedRow.id }
+                          : undefined
+                      }
+                      initialOpen={viewMode === "preview" && previewJustGenerated}
+                      onReadMoreInDeepDive={() => {
+                        setP1Tab("essentials");
+                        setTypeEssayExpandToken((v) => v + 1);
+                        jumpToSection("deep-dive-type");
                       }}
                     />
-                  </p>
-                ) : null}
-                <ReadMoreInDeepDive
-                  label={t("chart.people.readMoreInDeepDive")}
-                  ariaLabel={t("chart.people.readMoreAboutDefinitionInDeepDive")}
-                  testId="snapshot-definition-deep-dive-pointer"
-                  rowId="deep-dive-definition"
-                  onJump={() => jumpToSection("deep-dive-definition")}
+                  }
+                  mindStyleEnabled={
+                    viewMode === "saved" &&
+                    selectedSavedRow != null &&
+                    isSelfRow(selectedSavedRow)
+                  }
+                  mindStyleChartId={selectedSavedRow?.id ?? null}
+                  onCoachJump={(targetId, domain) => jumpToSection(targetId, domain)}
                 />
-              </ChartDisclosure>
-
-              <ChartSnapshotLiteracy
-                chart={chart}
-                locale={locale}
-                personName={snapshotPersonName}
-                timeUnknown={environmentApprox}
-              />
-
-              {environmentName && (
-                <ChartDisclosure
-                  testId="snapshot-environment"
-                  value={snapshotEnvironmentValue(environmentName, locale, environmentApprox)}
-                  label={t("chart.people.environment")}
-                >
-                  {environmentApprox ? (
-                    <p
-                      className="mb-2 type-body text-fg-secondary"
-                      data-testid="snapshot-environment-approx-caveat"
-                    >
-                      {SNAPSHOT_ENVIRONMENT_APPROX_CAVEAT[locale]}
-                    </p>
-                  ) : null}
-                  <p className="type-body text-fg-secondary" data-testid="snapshot-environment-copy">
-                    {snapshotEnvironmentCopy(environmentName, locale, snapshotPersonName)}
-                  </p>
-                </ChartDisclosure>
-              )}
-              <MindStyleSection
-                enabled={
-                  viewMode === "saved" &&
-                  selectedSavedRow != null &&
-                  isSelfRow(selectedSavedRow)
-                }
-                chartId={selectedSavedRow?.id ?? null}
-              />
-              </SnapshotExclusiveGroup>
+              </div>
             </div>
-          </div>
-          </div>
 
-          <ChartDeepDive
-            personName={snapshotPersonName}
-            key={chartNavKey}
-            chart={chart}
-            personality={personality}
-            design={design}
-            domain={deepDiveDomain}
-            onDomainChange={(next) => {
-              setDeepDiveDomain(next);
-              if (next !== "core") setDeepDiveRow(null);
-            }}
-            openCoreRow={deepDiveRow}
-            onOpenCoreRow={setDeepDiveRow}
-            openCenter={openCenter}
-            onOpenCenter={setOpenCenter}
-          />
-        </>
-      )}
+            <ChartInspectorPanel variant="sheet" {...inspectorSharedProps} />
+            <ChartVisualKeyModal open={visualKeyOpen} onClose={() => setVisualKeyOpen(false)} />
+          </>
+        ) : null}
       </div>
     </>
   );

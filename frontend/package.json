@@ -125,7 +125,8 @@
     "assert:soul-ux-proposal-1": "npx tsx scripts/assert-soul-ux-proposal-1.mjs",
     "assert:soul-pair-card": "npx tsx scripts/assert-soul-pair-card.mjs",
     "assert:top-bar-frosted-capsule": "node scripts/assert-top-bar-frosted-capsule.mjs",
-    "assert:mind-style-proposal-1": "npx tsx scripts/assert-mind-style-proposal-1.mjs"
+    "assert:mind-style-proposal-1": "npx tsx scripts/assert-mind-style-proposal-1.mjs",
+    "assert:chart-ux-proposal-1": "npx tsx scripts/assert-chart-ux-proposal-1.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.7.1",
