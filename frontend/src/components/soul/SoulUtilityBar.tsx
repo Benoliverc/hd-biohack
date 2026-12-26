@@ -37,9 +37,29 @@ export default function SoulUtilityBar({
 }: Props) {
   const { t } = useI18n();
   const [menuOpen, setMenuOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
   const menuWrapRef = useRef<HTMLDivElement>(null);
   const moreBtnRef = useRef<HTMLButtonElement>(null);
   const fallback = t("chart.people.personFallback");
+
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    const rootStyle = document.documentElement.style;
+    const publish = () => {
+      const h = el.getBoundingClientRect().height;
+      if (h > 0) rootStyle.setProperty("--soul-utility-bar-h", `${Math.ceil(h)}px`);
+    };
+    publish();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(publish) : null;
+    ro?.observe(el);
+    window.addEventListener("resize", publish);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", publish);
+      rootStyle.removeProperty("--soul-utility-bar-h");
+    };
+  }, []);
 
   const { visible, overflow } = useMemo(
     () =>
@@ -78,14 +98,14 @@ export default function SoulUtilityBar({
   }, [menuOpen]);
 
   return (
-    <div className="soul-utility-bar" data-testid="soul-utility-bar">
-      <div className="flex items-center justify-between gap-1.5 sm:gap-2">
+    <div ref={rootRef} className="soul-utility-bar" data-testid="soul-utility-bar">
+      <div className="flex items-center justify-between gap-1 sm:gap-2">
         <div
           ref={menuWrapRef}
           className="relative flex min-w-0 flex-1 items-center gap-1 sm:gap-1.5"
         >
           {visible.length > 0 ? (
-            <div className="flex min-w-0 items-center gap-1 sm:gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className="flex min-w-0 items-center gap-1 sm:gap-1.5">
               {visible.map((row) => {
                 const name = soulPersonDisplayName(row.label, fallback);
                 const isActive = row.id === selectedId;
@@ -102,7 +122,7 @@ export default function SoulUtilityBar({
                       if (row.id !== selectedId) onSelectPerson(row.id);
                     }}
                     className={[
-                      "soul-recent-chip",
+                      "soul-recent-chip min-w-0 shrink",
                       isActive ? "is-active" : "",
                       isActive && isPartner ? "is-partner" : "",
                     ]
@@ -110,7 +130,7 @@ export default function SoulUtilityBar({
                       .join(" ")}
                   >
                     <span className="truncate">{name}</span>
-                    {isPartner ? <span aria-hidden>♡</span> : null}
+                    {isPartner ? <span className="shrink-0" aria-hidden>♡</span> : null}
                   </button>
                 );
               })}

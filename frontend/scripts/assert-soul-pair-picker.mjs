@@ -21,11 +21,11 @@ const nl = read("src/lib/i18n/messages/nl.ts");
 const pkg = read("package.json");
 
 const COPY = {
-  "soul.pair.you": { en: "you", nl: "you" },
+  "soul.pair.you": { en: "you", nl: "jij" },
   "soul.pair.us": { en: "us", nl: "samen" },
   "soul.pair.headline": { en: "You and {name}", nl: "You en {name}" },
   "soul.pair.meet": { en: "Where your two charts meet.", nl: "Waar jullie twee charts elkaar ontmoeten." },
-  "soul.pair.openChartNamed": { en: "Open {name}'s chart", nl: "{name}s Chart openen" },
+  "soul.pair.openChartNamed": { en: "Open {name}'s chart", nl: "Chart van {name} openen" },
   "soul.pair.switchA11y": { en: "Switch person, currently {name}", nl: "Wissel van persoon, nu {name}" },
   "soul.sheet.title": { en: "Connect with", nl: "Verbind met" },
   "soul.sheet.lead": {

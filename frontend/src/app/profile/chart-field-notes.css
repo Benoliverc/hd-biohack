@@ -410,12 +410,14 @@ html.dark .chart-v9::before,
 }
 
 .chart-p1-lens-btn {
+  position: relative;
   appearance: none;
   border: 1px solid transparent;
   background: transparent;
   color: var(--v9-fg2);
   font-size: 12px;
   font-weight: 560;
+  min-height: 34px;
   padding: 4px 6.5px;
   border-radius: 999px;
   cursor: pointer;
@@ -426,10 +428,16 @@ html.dark .chart-v9::before,
     color 160ms ease;
 }
 
+.chart-p1-lens-btn::before {
+  content: "";
+  position: absolute;
+  inset: -5px -1px;
+}
+
 @media (max-width: 639px) {
   .chart-p1-lens-btn {
-    font-size: 11.5px;
-    padding: 4px 5.5px;
+    font-size: 11px;
+    padding: 4px 4.5px;
   }
 }
 
@@ -458,18 +466,34 @@ html.dark .chart-v9::before,
 }
 
 .chart-p1-util-chip {
+  position: relative;
   appearance: none;
   border: 1px solid var(--border);
   background: var(--v9-well);
   color: var(--v9-fg2);
   font-size: 12px;
   font-weight: 620;
-  min-width: 26px;
-  height: 26px;
+  min-width: 28px;
+  height: 28px;
   padding: 0 5px;
   border-radius: 999px;
   cursor: pointer;
   transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
+}
+
+.chart-p1-util-chip::before {
+  content: "";
+  position: absolute;
+  inset: -8px -4px;
+}
+
+@media (max-width: 639px) {
+  .chart-p1-util-chip {
+    min-width: 26px;
+    height: 26px;
+    font-size: 11px;
+    padding: 0 4px;
+  }
 }
 
 .chart-p1-util-chip:hover {

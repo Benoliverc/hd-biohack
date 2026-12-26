@@ -8,7 +8,7 @@ import { DeepDiveEssayBody } from "@/components/DeepDiveEssayBody";
 import { MindStyleSection } from "@/components/MindStyleSection";
 import LiteracyCoach from "@/components/LiteracyCoach";
 import { profilePresentation } from "@/lib/profilePresentation";
-import { displayCenter } from "@/lib/hdCore";
+import { displayCenter, type CenterKey } from "@/lib/hdCore";
 import { openCenterQuestionKey } from "@/lib/openCenterQuestions";
 import {
   snapshotDefinitionCopy,
@@ -105,6 +105,9 @@ export type ChartProposalTabsProps = {
   timeUnknown: boolean;
   compareTypesSlot?: ReactNode;
   typeEssayExpandToken?: number;
+  defEssayExpandToken?: number;
+  centerExpandRequest?: { center: CenterKey; seq: number } | null;
+  channelExpandRequest?: { key: string; seq: number } | null;
   mindStyleEnabled: boolean;
   mindStyleChartId: number | null;
   onCoachJump: (targetId: string, domain?: "core" | "centers" | "channels" | "planets") => void;
@@ -170,6 +173,9 @@ export function ChartProposalTabs({
   timeUnknown,
   compareTypesSlot,
   typeEssayExpandToken = 0,
+  defEssayExpandToken = 0,
+  centerExpandRequest = null,
+  channelExpandRequest = null,
   mindStyleEnabled,
   mindStyleChartId,
   onCoachJump,
@@ -187,12 +193,30 @@ export function ChartProposalTabs({
   const [centerFilter, setCenterFilter] = useState<"all" | "defined" | "open">("all");
   const [expandedEssays, setExpandedEssays] = useState<Record<string, boolean>>({});
   const [seenExpandToken, setSeenExpandToken] = useState(typeEssayExpandToken);
+  const [seenDefExpandToken, setSeenDefExpandToken] = useState(defEssayExpandToken);
+  const [seenCenterExpandSeq, setSeenCenterExpandSeq] = useState(centerExpandRequest?.seq ?? 0);
+  const [seenChannelExpandSeq, setSeenChannelExpandSeq] = useState(channelExpandRequest?.seq ?? 0);
   const [compareOpen, setCompareOpen] = useState(false);
   const [showAllPlanets, setShowAllPlanets] = useState(false);
 
   if (seenExpandToken !== typeEssayExpandToken) {
     setSeenExpandToken(typeEssayExpandToken);
     setExpandedEssays((prev) => ({ ...prev, type: true }));
+  }
+
+  if (seenDefExpandToken !== defEssayExpandToken) {
+    setSeenDefExpandToken(defEssayExpandToken);
+    setExpandedEssays((prev) => ({ ...prev, def: true }));
+  }
+
+  if (centerExpandRequest && seenCenterExpandSeq !== centerExpandRequest.seq) {
+    setSeenCenterExpandSeq(centerExpandRequest.seq);
+    setExpandedEssays((prev) => ({ ...prev, [`center-${centerExpandRequest.center}`]: true }));
+  }
+
+  if (channelExpandRequest && seenChannelExpandSeq !== channelExpandRequest.seq) {
+    setSeenChannelExpandSeq(channelExpandRequest.seq);
+    setExpandedEssays((prev) => ({ ...prev, [`ch-${channelExpandRequest.key}`]: true }));
   }
 
   const toggleEssay = (key: string) =>
@@ -570,7 +594,7 @@ export function ChartProposalTabs({
                 const isSel = selection?.kind === "channel" && selection.key === ch.key;
                 const pHas = personalityGates.has(ch.a) || personalityGates.has(ch.b);
                 const dHas = designGates.has(ch.a) || designGates.has(ch.b);
-                const ownTag = pHas && dHas ? "Both" : dHas ? "Design" : "Personality";
+                const ownTag = pHas && dHas ? t("chart.p1.bothLabel") : dHas ? "Design" : "Personality";
                 const essayKey = `ch-${ch.key}`;
                 return (
                   <div
@@ -635,7 +659,9 @@ export function ChartProposalTabs({
               <p className="flex items-center justify-between text-xs font-semibold">
                 <span className="text-growth">{t("chart.p1.hangingGatesTitle")}</span>
                 <span className="text-fg-muted">
-                  {t("chart.p1.hangingGatesSub", { n: hangingGates.length })}
+                  {hangingGates.length === 1
+                    ? t("chart.p1.hangingGatesSubOne")
+                    : t("chart.p1.hangingGatesSub", { n: hangingGates.length })}
                 </span>
               </p>
               {hangingGates.length > 0 ? (
@@ -686,9 +712,9 @@ export function ChartProposalTabs({
                 {expandedEssays.cross ? (
                   <div className="mt-3 space-y-2 border-t border-border pt-3 text-sm leading-relaxed text-fg-secondary">
                     <p className="text-xs text-fg-muted">
-                      Angle: {cross.angle} · Sun {crossGateLabel(cross.personality_sun)} / Earth{" "}
-                      {crossGateLabel(cross.personality_earth)} · Design Sun{" "}
-                      {crossGateLabel(cross.design_sun)} / Earth {crossGateLabel(cross.design_earth)}
+                      {t("chart.p1.crossAngle", { angle: cross.angle })} · {t("chart.p1.sunLabel")} {crossGateLabel(cross.personality_sun)} / {t("chart.p1.earthLabel")}{" "}
+                      {crossGateLabel(cross.personality_earth)} · Design {t("chart.p1.sunLabel")}{" "}
+                      {crossGateLabel(cross.design_sun)} / {t("chart.p1.earthLabel")} {crossGateLabel(cross.design_earth)}
                     </p>
                     {(() => {
                       const essay = deepDiveIncarnationCrossEssay(cross.key, locale, name || undefined);
@@ -777,6 +803,11 @@ export function ChartProposalTabs({
                         {dir === "left" ? "◀ " : dir === "right" ? "▶ " : ""}
                         {item.value || (dir === "left" ? t("chart.p1.activeDir") : dir === "right" ? t("chart.p1.receptiveDir") : "-")}
                       </span>
+                      {timeUnknown && item.caveat ? (
+                        <span className="mt-1 text-[11px] leading-snug text-fg-muted">
+                          {item.caveat}
+                        </span>
+                      ) : null}
                     </button>
                   );
                 })}
@@ -795,7 +826,7 @@ export function ChartProposalTabs({
                 <table className="w-full border-collapse text-sm" style={{ fontVariantNumeric: "tabular-nums" }}>
                   <thead>
                     <tr className="border-b border-border text-xs text-fg-muted">
-                      <th className="py-1.5 text-left font-semibold">Planet</th>
+                      <th className="py-1.5 text-left font-semibold">{t("chart.p1.planetCol")}</th>
                       <th className="py-1.5 text-center font-semibold">Design</th>
                       <th className="py-1.5 text-center font-semibold">Personality</th>
                     </tr>

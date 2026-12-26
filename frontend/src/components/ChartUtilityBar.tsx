@@ -197,7 +197,7 @@ export function ChartUtilityBar({
               void triggerHaptic("light");
               onOpenEditorAndFocus();
             }}
-            className="inline-flex min-h-8 w-7 shrink-0 items-center justify-center gap-1 rounded-full text-xs font-medium text-fg-secondary transition hover:bg-sunken hover:text-fg sm:min-h-9 sm:w-auto sm:min-w-9 sm:px-2"
+            className="relative inline-flex min-h-8 w-7 shrink-0 items-center justify-center gap-1 rounded-full text-xs font-medium text-fg-secondary transition before:absolute before:-inset-x-1 before:-inset-y-1.5 before:content-[''] hover:bg-sunken hover:text-fg sm:min-h-9 sm:w-auto sm:min-w-9 sm:px-2"
           >
             <Pencil className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span className="sr-only sm:not-sr-only">{t("chart.p1.editToggle")}</span>
@@ -214,7 +214,7 @@ export function ChartUtilityBar({
                 void triggerHaptic("light");
                 onAddPerson();
               }}
-              className="inline-flex min-h-8 w-7 shrink-0 items-center justify-center gap-1 rounded-full border border-border bg-sunken text-xs font-medium text-fg transition hover:border-growth disabled:opacity-60 sm:min-h-9 sm:w-auto sm:px-2.5"
+              className="relative inline-flex min-h-8 w-7 shrink-0 items-center justify-center gap-1 rounded-full border border-border bg-sunken text-xs font-medium text-fg transition before:absolute before:-inset-x-1 before:-inset-y-1.5 before:content-[''] hover:border-growth disabled:opacity-60 sm:min-h-9 sm:w-auto sm:px-2.5"
             >
               <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="sr-only sm:not-sr-only">{t("chart.people.addNewPerson")}</span>
@@ -229,7 +229,7 @@ export function ChartUtilityBar({
               void triggerHaptic("light");
               onToggleEditor();
             }}
-            className="inline-flex h-8 w-5 shrink-0 items-center justify-center rounded-full text-fg-secondary transition hover:bg-sunken hover:text-fg sm:h-9 sm:w-7"
+            className="relative inline-flex h-8 w-7 shrink-0 items-center justify-center rounded-full text-fg-secondary transition before:absolute before:-inset-x-1 before:-inset-y-1.5 before:content-[''] hover:bg-sunken hover:text-fg sm:h-9 sm:w-7"
           >
             <ChevronDown
               className={`h-4 w-4 transition-transform ${editorOpen ? "rotate-180" : ""}`}

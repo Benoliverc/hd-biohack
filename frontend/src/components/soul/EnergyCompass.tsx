@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import type { SavedChartRow } from "@/lib/api";
@@ -19,17 +19,19 @@ type Props = {
   meRow: SavedChartRow;
   personOptions: SavedChartRow[];
   initialSelectedId?: number | null;
+  onSelectNode?: (friendId: number) => void;
   onOpenReading: (friendId: number) => void;
 };
 
 const VIEW_SIZE = 360;
 const CENTER = VIEW_SIZE / 2;
 const PLOT_RADIUS = 138;
+const NODE_PLOT_RADIUS = 122;
 
 function toSvgCoord(displayX: number, displayY: number): { cx: number; cy: number } {
   return {
-    cx: CENTER + displayX * PLOT_RADIUS,
-    cy: CENTER - displayY * PLOT_RADIUS,
+    cx: CENTER + displayX * NODE_PLOT_RADIUS,
+    cy: CENTER - displayY * NODE_PLOT_RADIUS,
   };
 }
 
@@ -55,6 +57,7 @@ export default function EnergyCompass({
   meRow,
   personOptions,
   initialSelectedId = null,
+  onSelectNode,
   onOpenReading,
 }: Props) {
   const { t } = useI18n();
@@ -62,13 +65,17 @@ export default function EnergyCompass({
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [activeQuadrant, setActiveQuadrant] = useState<CompassQuadrant | "all">("all");
   const [isDesktop, setIsDesktop] = useState(false);
+  const lastSyncedInitialRef = useRef<number | null>(initialSelectedId);
 
   useEffect(() => {
-    if (initialSelectedId != null) {
-      setSelectedId(initialSelectedId);
-      setMobileSheetOpen(false);
+    if (initialSelectedId != null && initialSelectedId !== lastSyncedInitialRef.current) {
+      lastSyncedInitialRef.current = initialSelectedId;
+      if (initialSelectedId !== selectedId) {
+        setSelectedId(initialSelectedId);
+        setMobileSheetOpen(false);
+      }
     }
-  }, [initialSelectedId]);
+  }, [initialSelectedId, selectedId]);
 
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return;
@@ -130,13 +137,21 @@ export default function EnergyCompass({
   const handleSelectNode = (node: CompassNode) => {
     void triggerHaptic("light");
     if (isDesktop) {
-      setSelectedId((prev) => (prev === node.id ? null : node.id));
+      if (selectedId === node.id) {
+        setSelectedId(null);
+      } else {
+        setSelectedId(node.id);
+        lastSyncedInitialRef.current = node.id;
+        onSelectNode?.(node.id);
+      }
     } else if (selectedId === node.id && mobileSheetOpen) {
       setMobileSheetOpen(false);
       setSelectedId(null);
     } else {
       setSelectedId(node.id);
       setMobileSheetOpen(true);
+      lastSyncedInitialRef.current = node.id;
+      onSelectNode?.(node.id);
     }
   };
 

@@ -83,6 +83,10 @@ export function Header() {
   const scrollSentinelRef = useRef<HTMLDivElement>(null);
   const lastHeaderHeightRef = useRef<number>(-1);
   const [scrolled, setScrolled] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => {
+    setHydrated(true);
+  }, []);
   const howToRead = useLiteracyHowToReadOptional();
   const protocolsHowToUse = pathname === "/biohack";
   const literacyRoute =
@@ -125,7 +129,8 @@ export function Header() {
     );
   const tierBadge = tierIsPro ? t("tier.pro") : t("tier.free");
   const sessionPending = Boolean(
-    !user &&
+    hydrated &&
+      !user &&
       (readSessionToken() ||
         (typeof document !== "undefined" &&
           document.documentElement.getAttribute("data-baseline-session-pending") === "1"))
@@ -241,7 +246,7 @@ export function Header() {
                       title={t("nav.admin")}
                       className={`inline-flex min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-lg px-2 py-2 ${
                         pathname === "/admin"
-                          ? "bg-growth/15 text-growth-ink"
+                          ? "bg-growth-soft text-growth-ink"
                           : "bg-transparent text-fg-secondary hover:text-fg"
                       }`}
                     >
@@ -256,7 +261,7 @@ export function Header() {
                     aria-label={t("nav.settings")}
                     className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-1 whitespace-nowrap rounded-lg px-2 py-2 ${
                       pathname === "/settings" || pathname.startsWith("/settings/")
-                        ? "bg-growth/15 text-growth-ink"
+                        ? "bg-growth-soft text-growth-ink"
                         : "bg-transparent text-fg-secondary hover:text-fg"
                     }`}
                   >
@@ -304,7 +309,7 @@ export function Header() {
                     className={`rounded-full px-2 py-1 ${
                       tierIsPro
                         ? "bg-growth-soft text-growth-ink"
-                        : "bg-energy/15 text-energy-ink"
+                        : "bg-energy-soft text-energy-ink"
                     }`}
                   >
                     {tierBadge}

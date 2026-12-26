@@ -137,19 +137,19 @@ assert.doesNotMatch(profile, /fallback=\{null\}/);
 assert.match(profile, /\{user && !formReady && <ChartFormSkeleton \/>\}/);
 assert.match(profile, /\{usersLoading && !usersError \? <ChartAccountSkeleton \/> : null\}/);
 assert.match(profile, /<Suspense fallback=\{<ChartSkeleton \/>\}>/);
-const amber = `        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-energy/50 bg-energy/10 px-4 py-3 text-sm text-energy-ink">
-          {usersError && <span>{t("chart.people.accountLoadIssue", { error: usersError })}</span>}
-          {!usersLoading && !user && <span>{t("chart.people.noDevUser")}</span>}
-          {(usersError || (!usersLoading && !user)) && (
-            <button
-              type="button"
-              className="min-h-10 rounded-lg border border-energy-ink px-3 py-2.5 text-sm hover:bg-energy/15"
-              onClick={() => refreshUsers()}
-            >
-              {t("chart.people.retryUser")}
-            </button>
-          )}
-        </div>`;
+const amber = `          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-energy bg-energy-soft px-4 py-3 text-sm text-energy-ink">
+            {usersError && <span>{t("chart.people.accountLoadIssue", { error: usersError })}</span>}
+            {!usersLoading && !user && <span>{t("chart.people.noDevUser")}</span>}
+            {(usersError || (!usersLoading && !user)) && (
+              <button
+                type="button"
+                className="min-h-10 rounded-lg border border-energy-ink px-3 py-2.5 text-sm hover:bg-energy-soft"
+                onClick={() => refreshUsers()}
+              >
+                {t("chart.people.retryUser")}
+              </button>
+            )}
+          </div>`;
 assert.ok(profile.includes(amber), "amber banner text and button stay byte-identical");
 assert.ok(
   profile.includes("{(usersError || (!usersLoading && !user)) && ("),

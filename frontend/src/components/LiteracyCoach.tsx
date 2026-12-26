@@ -244,7 +244,7 @@ function LiteracyReaderOverlay({
               type="button"
               onClick={() => jumpToSection(step.id)}
               data-testid={`${testId}-rail-${step.id}`}
-              className="inline-flex min-h-9 items-center rounded-full border border-border bg-elevated px-2.5 py-1 text-xs font-medium text-fg transition hover:border-growth/40 hover:bg-sunken"
+              className="inline-flex min-h-9 items-center rounded-full border border-border bg-elevated px-2.5 py-1 text-xs font-medium text-fg transition hover:border-growth hover:bg-sunken"
             >
               {step.title}
             </button>
@@ -263,7 +263,7 @@ function LiteracyReaderOverlay({
               id={`${testId}-section-${step.id}`}
               data-testid={`${testId}-step-${step.id}`}
               data-literacy-step={step.id}
-              className="border-b border-border/60 py-6 first:pt-0 last:border-b-0"
+              className="border-b border-border py-6 first:pt-0 last:border-b-0"
               style={{ scrollMarginTop: `${chromeH + 8}px` }}
             >
               <h3 className="type-section text-fg">{step.title}</h3>
@@ -276,7 +276,7 @@ function LiteracyReaderOverlay({
                 type="button"
                 onClick={() => onJumpStep(step)}
                 data-testid={`${testId}-jump-${step.id}`}
-                className="mt-4 inline-flex min-h-10 items-center rounded-full border border-border bg-elevated px-3 py-2 text-xs font-medium text-fg transition hover:border-growth/40 hover:text-growth-ink"
+                className="mt-4 inline-flex min-h-10 items-center rounded-full border border-border bg-elevated px-3 py-2 text-xs font-medium text-fg transition hover:border-growth hover:text-growth-ink"
               >
                 {t("literacy.chrome.jump", { label: step.jumpLabel })}
               </button>
@@ -612,8 +612,8 @@ export default function LiteracyCoach({ variant, onJump, personName }: Props) {
 
   const chipLabel = dismissed ? reopenLabel : title;
   const chipClass = dismissed
-    ? "inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border bg-elevated px-3 py-2 text-xs font-medium text-fg transition hover:border-growth/40 hover:text-growth-ink"
-    : "inline-flex min-h-10 items-center gap-1.5 rounded-full border border-growth/40 bg-elevated px-3 py-2 text-xs font-medium text-fg transition hover:border-growth/40 hover:text-growth-ink";
+    ? "inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border bg-elevated px-3 py-2 text-xs font-medium text-fg transition hover:border-growth hover:text-growth-ink"
+    : "inline-flex min-h-10 items-center gap-1.5 rounded-full border border-growth bg-elevated px-3 py-2 text-xs font-medium text-fg transition hover:border-growth hover:text-growth-ink";
 
   return (
     <div

@@ -410,8 +410,10 @@ export function ChartBodygraph({
     if (skyStatus === "loading") bannerText = skyCopy.loading;
     else if (skyStatus === "unavailable") bannerText = skyCopy.needsSaved;
     else if (skyStatus === "error") bannerText = skyCopy.error;
-    else if (sky.bridges.length > 0) bannerText = t("chart.p1.bannerSkyBridged", { n: sky.bridges.length });
-    else if (sky.transitGates.length > 0) bannerText = t("chart.p1.bannerSkyActive", { n: sky.transitGates.length });
+    else if (sky.bridges.length === 1) bannerText = t("chart.p1.bannerSkyBridgedOne");
+    else if (sky.bridges.length > 1) bannerText = t("chart.p1.bannerSkyBridged", { n: sky.bridges.length });
+    else if (sky.transitGates.length === 1) bannerText = t("chart.p1.bannerSkyActiveOne");
+    else if (sky.transitGates.length > 1) bannerText = t("chart.p1.bannerSkyActive", { n: sky.transitGates.length });
     else bannerText = t("chart.p1.bannerSkyQuiet");
     bannerAction = (
       <Link href="/transits" className="chart-p1-banner-link">
@@ -1514,6 +1516,8 @@ export function ChartBodygraph({
             <p className="chart-v9-note">
               <WouldJoinSentence gates={joins.map((j) => j.gate)} onOpen={onOpenJoiningGate} />
             </p>
+          ) : areas.length >= 2 && joins.length === 0 ? (
+            <p className="chart-v9-note">{t("chart.v9.splitNoJoin")}</p>
           ) : null}
         </div>
       </section>

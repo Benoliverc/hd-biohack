@@ -191,6 +191,9 @@ for (const [label, src] of [
   ["SoulPairCard.tsx", pair],
   ["SoulUtilityBar.tsx", utility],
   ["SoulQuadrantGraphic.tsx", quadSvg],
+  ["SoulHeroCard.tsx", hero],
+  ["SoulChapterCard.tsx", read("src/components/soul/SoulChapterCard.tsx")],
+  ["PartnerNuanceBlock.tsx", read("src/components/soul/PartnerNuanceBlock.tsx")],
 ]) {
   assert.doesNotMatch(
     src,
@@ -198,5 +201,13 @@ for (const [label, src] of [
     `${label} avoids Tailwind /opacity on CSS-variable tokens`,
   );
 }
+
+// --- 8. QA polish regression guards ---
+assert.ok(utility.includes("--soul-utility-bar-h"), "SoulUtilityBar publishes --soul-utility-bar-h");
+assert.ok(navCss.includes("var(--soul-utility-bar-h"), "soul-nav.css uses --soul-utility-bar-h");
+assert.ok(page.includes("onSelectNode={handleSelectPerson}"), "EnergyCompass syncs node taps with SoulUtilityBar");
+assert.ok(page.includes('if (viewMode !== "connections") return;'), "soul/sync skips wasted fetches on Compass view");
+assert.ok(page.includes("lg:grid lg:grid-cols-[minmax(0,390px)_minmax(0,1fr)]"), "Soul switches to 2-column grid at lg");
+assert.ok(navCss.includes("@media (min-width: 1024px)"), "soul-nav.css switches section tabs at 1024px");
 
 console.log("PASS assert-soul-ux-proposal-1");
