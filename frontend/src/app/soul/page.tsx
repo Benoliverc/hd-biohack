@@ -8,7 +8,6 @@ import {
   type SoulCard,
   type SoulContext,
   type SoulPartnerNuance,
-  type SoulSpectrum,
   type SoulSyncResult,
 } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
@@ -18,23 +17,28 @@ import { readSessionToken } from "@/lib/session";
 import { displayCenter } from "@/lib/hdCore";
 import { bothOpenDefinedTogether, soulCenterCounts } from "@/lib/soulCenterCounts";
 import { useTogetherCountText } from "@/components/soul/TogetherCountLine";
-import { ChevronDown, Compass, Users } from "lucide-react";
+import { ChevronDown, Heart } from "lucide-react";
 import { triggerHaptic } from "@/lib/haptics";
 import LiteracyCoach from "@/components/LiteracyCoach";
 import { BiohackingEntitlementGate } from "@/components/BiohackingEntitlementGate";
 import { SoulSkeleton } from "@/components/PageSkeleton";
 import PartnerOverviewCard from "@/components/soul/PartnerOverviewCard";
 import PartnerNuanceBlock from "@/components/soul/PartnerNuanceBlock";
-import SoulChapterCard from "@/components/soul/SoulChapterCard";
 import {
   pickSoulOpenPerson,
   readSoulLastPersonId,
+  readSoulRecentPersonIds,
+  recordSoulRecentPersonId,
   writeSoulLastPersonId,
+  writeSoulRecentPersonIds,
 } from "@/lib/soulLastSelected";
 import { partnerFirstNameFromLabel } from "@/lib/soulPairNames";
+import { computeCompassCoordinates } from "@/lib/soulEnergyCompass";
 import SoulPairCard from "@/components/soul/SoulPairCard";
+import SoulUtilityBar from "@/components/soul/SoulUtilityBar";
 import EnergyCompass from "@/components/soul/EnergyCompass";
 import SoulHeroCard from "@/components/soul/SoulHeroCard";
+import "@/components/soul/soul-nav.css";
 
 /** Default playbook context (tabs removed, single Playbook view). */
 const PLAYBOOK_CONTEXT: SoulContext = "life";
@@ -49,39 +53,6 @@ const LIFE_CARD_ORDER = [
 
 function isAuraSchema(res: SoulSyncResult): boolean {
   return Boolean(res?.signature?.id) && res.natural_fit == null;
-}
-
-function SpectrumBar({ spectrum }: { spectrum: SoulSpectrum }) {
-  const sc = useSoulCopy();
-  const isPacing = spectrum.id === "somatic_pacing";
-  const fillPct = Math.max(0, Math.min(100, Number(spectrum.position) || 0));
-  const fillClass = isPacing ? "bg-energy" : "bg-growth";
-  const highClass = isPacing ? "text-energy-ink" : "text-growth";
-  return (
-    <div
-      data-testid={`soul-spectrum-${spectrum.id}`}
-      className="rounded-xl border border-border bg-sunken/40 p-4"
-    >
-      <div className="mb-1 flex items-baseline justify-between gap-2">
-        <span className="type-meta font-semibold text-fg">{sc(spectrum.label_part, spectrum.label)}</span>
-        <span className={`text-xs font-medium tabular-nums ${highClass}`}>
-          {fillPct}%
-        </span>
-      </div>
-      <div className="mb-2 flex justify-between gap-2 type-caption uppercase tracking-wide text-fg-secondary">
-        <span>{sc(spectrum.low_label_part, spectrum.low_label)}</span>
-        <span className={isPacing ? "text-energy-ink" : undefined}>{sc(spectrum.high_label_part, spectrum.high_label)}</span>
-      </div>
-      <div className="mb-2 h-2.5 overflow-hidden rounded-full bg-elevated">
-        <div
-          className={`h-full rounded-full transition-[width] ${fillClass}`}
-          style={{ width: `${fillPct}%` }}
-          data-testid={`soul-spectrum-fill-${spectrum.id}`}
-        />
-      </div>
-      <p className="type-body text-fg-secondary max-w-prose">{sc(spectrum.summary_part, spectrum.summary)}</p>
-    </div>
-  );
 }
 
 function asPartnerNuance(raw: unknown): SoulPartnerNuance | null {
@@ -108,6 +79,20 @@ function asPartnerNuance(raw: unknown): SoulPartnerNuance | null {
   };
 }
 
+function truncateLine(text: string | null | undefined, max = 96): string | null {
+  const raw = (text || "").trim();
+  if (!raw) return null;
+  const sentence = raw.match(/^[^.!?]+[.!?]/);
+  if (sentence && sentence[0].trim().length <= max) {
+    return sentence[0].trim();
+  }
+  if (raw.length <= max) return raw;
+  const slice = raw.slice(0, max - 1);
+  const sp = slice.lastIndexOf(" ");
+  const cut = (sp >= 16 ? slice.slice(0, sp) : slice).trimEnd();
+  return `${cut}...`;
+}
+
 function InsightCard({
   card,
   showPartnerNuance,
@@ -121,40 +106,55 @@ function InsightCard({
 }) {
   const { t } = useI18n();
   const sc = useSoulCopy();
+  const firstBlock = card.body_blocks[0];
+  const leadPreview = firstBlock
+    ? truncateLine(sc(firstBlock.headline_part, firstBlock.headline)) ||
+      truncateLine(sc(firstBlock.body_part, firstBlock.body))
+    : null;
+
   return (
     <div
       id={`soul-card-${card.id}`}
-      className="overflow-hidden rounded-2xl border border-border bg-elevated"
+      className="soul-panel-card overflow-hidden"
       data-testid={`soul-card-${card.id}`}
     >
       <button
         type="button"
         aria-expanded={open}
         onClick={onToggle}
-        className="flex min-h-11 w-full cursor-pointer items-center gap-3 px-5 py-3 text-left outline-none transition-colors hover:bg-sunken/40 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
+        className="flex min-h-11 w-full cursor-pointer items-start justify-between gap-3 px-4 py-3.5 text-left outline-none transition-colors hover:bg-sunken focus-visible:ring-2 focus-visible:ring-focus"
       >
-        <h2 className="min-w-0 flex-1 type-caption font-semibold uppercase tracking-wide text-fg-secondary">
-          {sc(card.title_part, card.title)}
-        </h2>
+        <div className="min-w-0 flex-1">
+          <h2 className="type-caption font-semibold uppercase tracking-wide text-growth">
+            {sc(card.title_part, card.title)}
+          </h2>
+          {!open && leadPreview ? (
+            <p className="mt-1 text-sm leading-snug text-fg">{leadPreview}</p>
+          ) : null}
+        </div>
         <ChevronDown
           aria-hidden
-          className={`h-4 w-4 shrink-0 text-fg-muted transition-transform ${
+          className={`mt-0.5 h-4 w-4 shrink-0 text-fg-muted transition-transform ${
             open ? "rotate-180" : ""
           }`}
         />
       </button>
       {open ? (
-        <div className="border-t border-border/70 px-5 pb-5 pt-3">
+        <div className="border-t border-border px-4 pb-4 pt-3 soul-p1-enter">
           <ul className="space-y-3">
             {card.body_blocks.map((blk, i) => (
               <li key={`${card.id}-${i}`}>
-                <p className="type-body font-medium text-fg">{sc(blk.headline_part, blk.headline)}</p>
-                <p className="mt-0.5 type-body text-fg-secondary max-w-prose">{sc(blk.body_part, blk.body)}</p>
+                <p className="type-body font-medium text-fg">
+                  {sc(blk.headline_part, blk.headline)}
+                </p>
+                <p className="mt-0.5 max-w-prose type-body text-fg-secondary">
+                  {sc(blk.body_part, blk.body)}
+                </p>
               </li>
             ))}
           </ul>
           {card.id === "circuit_bridge" && card.bridges && card.bridges.length > 0 && (
-            <ul className="mt-3 space-y-2 border-t border-border/60 pt-3 type-caption text-fg-secondary">
+            <ul className="mt-3 space-y-2 border-t border-border pt-3 type-caption text-fg-secondary">
               {card.bridges.map((b) => {
                 const nuance =
                   showPartnerNuance ? asPartnerNuance(b.partner_nuance) : null;
@@ -194,7 +194,7 @@ function CompletedChannelsList({
   return (
     <div
       id="soul-completed-channels"
-      className="rounded-2xl border border-border bg-elevated p-5"
+      className="soul-panel-card p-4 sm:p-5"
       data-testid="soul-completed-channels"
     >
       <h2 className="mb-1 type-caption font-semibold uppercase tracking-wide text-fg-secondary">
@@ -203,7 +203,7 @@ function CompletedChannelsList({
       <p className="mb-3 type-caption text-fg-secondary">
         {t("soul.chrome.completedChannelsHelp")}
       </p>
-      <ul className="space-y-3">
+      <ul className="space-y-2.5">
         {em.map((ch, i) => {
           const gates = Array.isArray(ch.gates) ? (ch.gates as number[]) : [];
           const name = resolveSoulChannelNickname(
@@ -216,13 +216,18 @@ function CompletedChannelsList({
           return (
             <li
               key={`em-${name}-${gateTxt}-${i}`}
-              className="rounded-xl border border-border/70 bg-sunken/40 px-3 py-2.5"
+              className="soul-channel-tile"
               data-testid={`soul-channel-em-${gateTxt || i}`}
             >
-              <p className="type-body font-medium text-fg">
-                {name}
-                {gateTxt ? ` (${gateTxt})` : ""} {t("soul.chrome.sparkChip")}
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="type-body font-medium text-fg">
+                  {name}
+                  {gateTxt ? <span className="ml-1 text-xs tabular-nums text-fg-muted">({gateTxt})</span> : null}
+                </p>
+                <span className="inline-flex items-center rounded-full border border-energy bg-energy-soft px-2.5 py-0.5 text-xs font-medium text-energy-ink">
+                  {t("soul.chrome.sparkChip").replace(/^[·•]\s*/, "")}
+                </span>
+              </div>
               {nuance ? <PartnerNuanceBlock nuance={nuance} /> : null}
             </li>
           );
@@ -239,13 +244,18 @@ function CompletedChannelsList({
           return (
             <li
               key={`comp-${name}-${gateTxt}-${i}`}
-              className="rounded-xl border border-border/70 bg-sunken/40 px-3 py-2.5"
+              className="soul-channel-tile"
               data-testid={`soul-channel-comp-${gateTxt || i}`}
             >
-              <p className="type-body font-medium text-fg">
-                {name}
-                {gateTxt ? ` (${gateTxt})` : ""} {t("soul.chrome.sharedBaselineChip")}
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="type-body font-medium text-fg">
+                  {name}
+                  {gateTxt ? <span className="ml-1 text-xs tabular-nums text-fg-muted">({gateTxt})</span> : null}
+                </p>
+                <span className="inline-flex items-center rounded-full border border-growth bg-growth-soft px-2.5 py-0.5 text-xs font-medium text-growth-ink">
+                  {t("soul.chrome.sharedBaselineChip").replace(/^[·•]\s*/, "")}
+                </span>
+              </div>
               {nuance ? <PartnerNuanceBlock nuance={nuance} /> : null}
             </li>
           );
@@ -287,66 +297,38 @@ async function jumpSoulSection(id: string) {
   }
 }
 
-type SoulChapterId = "love" | "spectrums" | "playbook" | "channels" | "centers";
+type SoulSectionId = "love" | "playbook" | "channels" | "centers";
 
 type SoulJumpPlan = {
-  chapter: SoulChapterId | null;
+  section: SoulSectionId | null;
   playbookCard: string | null;
+  scrollOnlySpectrums?: boolean;
 };
 
 function planSoulJump(targetId: string): SoulJumpPlan {
   if (targetId === "soul-chapter-love") {
-    return { chapter: "love", playbookCard: null };
+    return { section: "love", playbookCard: null };
   }
   if (targetId === "soul-hero") {
-    return { chapter: null, playbookCard: null };
+    return { section: null, playbookCard: null };
   }
   if (targetId === "soul-spectrums") {
-    return { chapter: "spectrums", playbookCard: null };
+    return { section: null, playbookCard: null, scrollOnlySpectrums: true };
   }
   if (targetId === "soul-completed-channels") {
-    return { chapter: "channels", playbookCard: null };
+    return { section: "channels", playbookCard: null };
   }
   if (targetId === "soul-conditioning") {
-    return { chapter: "centers", playbookCard: null };
+    return { section: "centers", playbookCard: null };
   }
   if (targetId === "soul-cards") {
-    return { chapter: "playbook", playbookCard: null };
+    return { section: "playbook", playbookCard: null };
   }
   const cardMatch = /^soul-card-(.+)$/.exec(targetId);
   if (cardMatch) {
-    return { chapter: "playbook", playbookCard: cardMatch[1] };
+    return { section: "playbook", playbookCard: cardMatch[1] };
   }
-  return { chapter: null, playbookCard: null };
-}
-
-function truncateTease(text: string | null | undefined, max = 96): string | null {
-  const raw = (text || "").trim();
-  if (!raw) return null;
-  const sentence = raw.match(/^[^.!?]+[.!?]/);
-  if (sentence && sentence[0].trim().length <= max) {
-    return sentence[0].trim();
-  }
-  if (raw.length <= max) return raw;
-  const slice = raw.slice(0, max - 1);
-  const sp = slice.lastIndexOf(" ");
-  const cut = (sp >= 16 ? slice.slice(0, sp) : slice).trimEnd();
-  return `${cut}…`;
-}
-
-/** Love closed tease: first sentence if it fits, otherwise a mid-word-safe cut. */
-function truncateLoveTease(text: string | null | undefined, max = 96): string | null {
-  const raw = (text || "").trim();
-  if (!raw) return null;
-  const sentence = raw.match(/^[^.!?]+[.!?]/);
-  if (sentence && sentence[0].trim().length <= max) {
-    return sentence[0].trim();
-  }
-  if (raw.length <= max) return raw;
-  const slice = raw.slice(0, max - 1);
-  const sp = slice.lastIndexOf(" ");
-  const cut = (sp >= 16 ? slice.slice(0, sp) : slice).trimEnd();
-  return `${cut}…`;
+  return { section: null, playbookCard: null };
 }
 
 function SoulUnlockedContent() {
@@ -358,6 +340,7 @@ function SoulUnlockedContent() {
   const [chartsError, setChartsError] = useState<string | null>(null);
 
   const [friendId, setFriendId] = useState<number | null>(null);
+  const [recentPersonIds, setRecentPersonIds] = useState<number[]>([]);
   const context = PLAYBOOK_CONTEXT;
 
   // A reading is stored with the person it was requested for; render only when that is
@@ -369,7 +352,8 @@ function SoulUnlockedContent() {
   const [syncError, setSyncError] = useState<string | null>(null);
   const [apiMissing, setApiMissing] = useState(false);
   const [schemaLag, setSchemaLag] = useState(false);
-  const [openChapter, setOpenChapter] = useState<SoulChapterId | null>(null);
+  const [activeSection, setActiveSection] = useState<SoulSectionId>("playbook");
+  const [selectedSpectrumId, setSelectedSpectrumId] = useState<string | null>(null);
   const [openPlaybookCard, setOpenPlaybookCard] = useState<string | null>(null);
   const [markingPartner, setMarkingPartner] = useState(false);
   const [markPartnerError, setMarkPartnerError] = useState<string | null>(null);
@@ -388,20 +372,31 @@ function SoulUnlockedContent() {
     }
   }, []);
 
+  useEffect(() => {
+    if (user?.id == null) {
+      setRecentPersonIds([]);
+      return;
+    }
+    setRecentPersonIds(readSoulRecentPersonIds(user.id));
+  }, [user?.id]);
+
   const applySoulJumpPlan = useCallback((targetId: string) => {
     const plan = planSoulJump(targetId);
-    if (plan.chapter) {
-      setOpenChapter(plan.chapter);
-      if (plan.chapter === "playbook") {
+    if (plan.section) {
+      setViewMode("connections");
+      setActiveSection(plan.section);
+      if (plan.section === "playbook") {
         setOpenPlaybookCard(plan.playbookCard);
       }
+    } else if (plan.scrollOnlySpectrums) {
+      setViewMode("connections");
     }
   }, []);
 
   const handleSoulJump = useCallback(
     async (targetId: string) => {
       applySoulJumpPlan(targetId);
-      // Let React commit open chapter / nested card before scrolling.
+      // Let React commit active tab / nested card before scrolling.
       await waitTwoFrames();
       await waitTwoFrames();
       await jumpSoulSection(targetId);
@@ -437,7 +432,7 @@ function SoulUnlockedContent() {
 
   const meRow = useMemo(
     () => pickMeRow(charts, natalChartId),
-    [charts, natalChartId]
+    [charts, natalChartId],
   );
   const meId = meRow?.id ?? null;
 
@@ -468,20 +463,36 @@ function SoulUnlockedContent() {
     );
   }, [personOptions, meId, user?.id]);
 
-  // Changing person resets the map so we don't leak Love open into a friend chart.
+  const selectedFriend = useMemo(
+    () => personOptions.find((r) => r.id === friendId) ?? null,
+    [personOptions, friendId],
+  );
+  const isPartnerSelected = selectedFriend?.role === "partner";
+
+  // Changing person resets nested states and selects Love (for Partner) or Playbook.
   useEffect(() => {
-    setOpenChapter(null);
     setOpenPlaybookCard(null);
+    setSelectedSpectrumId(null);
     setMarkPartnerError(null);
     setRemovePartnerError(null);
     hashJumpDoneRef.current = false;
-  }, [friendId]);
+    setActiveSection(selectedFriend?.role === "partner" ? "love" : "playbook");
+  }, [friendId, selectedFriend?.role]);
 
-  const selectedFriend = useMemo(
-    () => personOptions.find((r) => r.id === friendId) ?? null,
-    [personOptions, friendId]
+  const handleSelectPerson = useCallback(
+    (next: number) => {
+      setFriendId(next);
+      if (user?.id != null) {
+        writeSoulLastPersonId(user.id, next);
+        setRecentPersonIds((prev) => {
+          const updated = recordSoulRecentPersonId(prev, next);
+          writeSoulRecentPersonIds(user.id, updated);
+          return updated;
+        });
+      }
+    },
+    [user?.id],
   );
-  const isPartnerSelected = selectedFriend?.role === "partner";
 
   const handleMarkAsPartner = useCallback(async () => {
     if (!selectedFriend || markingPartner) return;
@@ -489,13 +500,14 @@ function SoulUnlockedContent() {
     setMarkPartnerError(null);
     try {
       await api.renameChart(selectedFriend.id, selectedFriend.label || "", "partner");
-      // Quiet charts refresh (avoid soul-loading flash) so picker gains · Partner.
+      // Quiet charts refresh (avoid soul-loading flash) so switcher & ribbon gain Partner.
       if (user?.id) {
         const rows = await api.charts(user.id);
         setCharts(rows);
       }
       // Re-sync so Love can mount under existing partner gates.
       setSyncEpoch((n) => n + 1);
+      setActiveSection("love");
     } catch (e) {
       setMarkPartnerError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -515,6 +527,7 @@ function SoulUnlockedContent() {
         setCharts(rows);
       }
       setSyncEpoch((n) => n + 1);
+      setActiveSection((prev) => (prev === "love" ? "playbook" : prev));
     } catch (e) {
       setRemovePartnerError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -527,6 +540,11 @@ function SoulUnlockedContent() {
     ? soulCenterCounts(result.conditioning_strip, result.composite)
     : null;
   const togetherCountText = useTogetherCountText(centerCounts);
+
+  const activeCompassCoords = useMemo(
+    () => (meRow && selectedFriend ? computeCompassCoordinates(meRow, selectedFriend) : null),
+    [meRow, selectedFriend],
+  );
 
   useEffect(() => {
     if (!user?.id || meId == null || friendId == null || meId === friendId) {
@@ -580,7 +598,17 @@ function SoulUnlockedContent() {
     };
   }, [user?.id, meId, friendId, context, syncEpoch]);
 
-  // Deep-link: open matching chapter then scroll once result is ready.
+  // Keep activeSection valid when Partner Love overview is absent.
+  useEffect(() => {
+    if (!result) return;
+    const loveAvailable =
+      result.friend?.role === "partner" && Boolean(result.partner_overview);
+    if (!loveAvailable && activeSection === "love") {
+      setActiveSection("playbook");
+    }
+  }, [result, activeSection]);
+
+  // Deep-link: activate matching tab/card then scroll once result is ready.
   useEffect(() => {
     if (!result || hashJumpDoneRef.current) return;
     if (typeof window === "undefined") return;
@@ -615,8 +643,34 @@ function SoulUnlockedContent() {
     return ordered;
   }, [result]);
 
+  const handleJumpToCompass = useCallback(() => {
+    void triggerHaptic("light");
+    setViewMode("compass");
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, []);
+
+  const isPartner = Boolean(
+    result && result.friend?.role === "partner" && Boolean(result.partner_overview),
+  );
+  const currentSection: SoulSectionId =
+    activeSection === "love" && !isPartner ? "playbook" : activeSection;
+
+  const sectionTabs: Array<{ id: SoulSectionId; label: string; isLove?: boolean }> = [];
+  if (isPartner) {
+    sectionTabs.push({ id: "love", label: t("soul.nav.tabLove"), isLove: true });
+  }
+  sectionTabs.push(
+    { id: "playbook", label: t("soul.nav.tabPlaybook") },
+    { id: "channels", label: t("soul.nav.tabChannels") },
+    { id: "centers", label: t("soul.nav.tabCenters") },
+  );
+
+  const selectedSpectrum = result?.spectrums.find((s) => s.id === selectedSpectrumId) ?? null;
+
   return (
-    <div className="space-y-4 sm:space-y-5" data-testid="soul-unlocked">
+    <div className="space-y-3 sm:space-y-4" data-testid="soul-unlocked">
       {!sessionReady || chartsLoading || Boolean(!user && readSessionToken()) ? (
         <SoulSkeleton data-testid="soul-loading" />
       ) : chartsError ? (
@@ -633,7 +687,7 @@ function SoulUnlockedContent() {
           </p>
           <Link
             href="/profile"
-            className="inline-flex min-h-11 items-center rounded-xl bg-growth/20 px-4 py-2.5 text-sm font-medium text-growth hover:bg-growth/30"
+            className="inline-flex min-h-11 items-center rounded-xl bg-growth px-4 py-2.5 text-sm font-medium text-fg-inverse hover:bg-growth-deep"
             data-testid="soul-cta-me"
           >
             {t("soul.chrome.openChartSaveMe")}
@@ -641,53 +695,22 @@ function SoulUnlockedContent() {
         </div>
       ) : (
         <>
-          <div className="flex justify-center">
-            <div
-              className="soul-view-toggle"
-              role="group"
-              aria-label={t("soul.view.toggleAria")}
-              data-testid="soul-view-toggle"
-            >
-              <button
-                type="button"
-                aria-pressed={viewMode === "connections"}
-                data-testid="soul-tab-connections"
-                onClick={() => {
-                  if (viewMode !== "connections") {
-                    void triggerHaptic("light");
-                    setViewMode("connections");
-                  }
-                }}
-                className={`soul-view-toggle-btn${viewMode === "connections" ? " is-active" : ""}`}
-              >
-                <Users className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                <span>{t("soul.view.connections")}</span>
-              </button>
-              <button
-                type="button"
-                aria-pressed={viewMode === "compass"}
-                data-testid="soul-tab-compass"
-                onClick={() => {
-                  if (viewMode !== "compass") {
-                    void triggerHaptic("light");
-                    setViewMode("compass");
-                  }
-                }}
-                className={`soul-view-toggle-btn${viewMode === "compass" ? " is-active" : ""}`}
-              >
-                <Compass className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                <span>{t("soul.view.compass")}</span>
-              </button>
-            </div>
-          </div>
+          <SoulUtilityBar
+            personOptions={personOptions}
+            selectedId={friendId}
+            recentIds={recentPersonIds}
+            viewMode={viewMode}
+            onSelectPerson={handleSelectPerson}
+            onChangeViewMode={setViewMode}
+          />
 
           {viewMode === "compass" && meRow ? (
             <EnergyCompass
               meRow={meRow}
               personOptions={personOptions}
+              initialSelectedId={friendId}
               onOpenReading={(nextId) => {
-                setFriendId(nextId);
-                if (user?.id != null) writeSoulLastPersonId(user.id, nextId);
+                handleSelectPerson(nextId);
                 setViewMode("connections");
               }}
             />
@@ -705,142 +728,225 @@ function SoulUnlockedContent() {
               <Link
                 href="/profile?new=person#people-form"
                 data-soul-cta-add-person="soul-cta-add-person"
-                className="inline-flex min-h-11 items-center rounded-xl bg-growth/20 px-4 py-2.5 text-sm font-medium text-growth hover:bg-growth/30"
+                className="inline-flex min-h-11 items-center rounded-xl bg-growth px-4 py-2.5 text-sm font-medium text-fg-inverse hover:bg-growth-deep"
                 data-testid="soul-cta-chart"
               >
                 {t("soul.chrome.addPersonOnChart")}
               </Link>
             </div>
           ) : (
-            <>
-          <SoulPairCard
-            meRow={meRow}
-            personOptions={personOptions}
-            selectedFriend={selectedFriend}
-            isPartnerSelected={Boolean(isPartnerSelected)}
-            markingPartner={markingPartner}
-            removingPartner={removingPartner}
-            markPartnerError={markPartnerError}
-            removePartnerError={removePartnerError}
-            onSelectPerson={(next) => {
-              setFriendId(next);
-              if (user?.id != null) writeSoulLastPersonId(user.id, next);
-            }}
-            onMarkAsPartner={() => {
-              void handleMarkAsPartner();
-            }}
-            onRemoveAsPartner={() => {
-              void handleRemoveAsPartner();
-            }}
-          />
-
-          <div data-testid="soul-playbook" className="space-y-4 sm:space-y-5">
-          {(apiMissing || schemaLag) && (
-            <div
-              className="rounded-2xl border border-border bg-growth/10 p-5"
-              data-testid="soul-api-missing"
-            >
-              <p className="type-body text-fg-secondary">
-                {t("soul.chrome.staleApi")}
-              </p>
-            </div>
-          )}
-
-          {syncError && (
-            <p className="text-sm text-danger" data-testid="soul-sync-error">
-              {syncError}
-            </p>
-          )}
-
-          {syncLoading && !result && (
-            <div
-              className="rounded-2xl border border-border bg-elevated p-5"
-              data-testid="soul-sync-loading"
-            >
-              <p className="type-meta">{t("soul.chrome.readingMeet")}</p>
-            </div>
-          )}
-
-          {result && (
-            <>
-              {result.friend?.role === "partner" && !result.partner_overview ? (
-                <div
-                  className="rounded-2xl border border-border bg-elevated p-4"
-                  data-testid="soul-partner-overview-missing"
-                >
-                  <p className="type-body text-fg-secondary">
-                    {t("soul.chrome.partnerOnNeedsSync")}
-                  </p>
-                </div>
-              ) : null}
-
-              <div id="soul-hero">
-                <SoulHeroCard
-                  result={result}
-                  isPartner={result.friend?.role === "partner"}
-                  friendLabel={selectedFriend?.label}
-                  disclaimer={sc(result.disclaimer_part, result.disclaimer)}
+            <div className="space-y-3 md:grid md:grid-cols-[minmax(0,390px)_minmax(0,1fr)] md:items-start md:gap-5 md:space-y-0">
+              {/* Left Column on desktop / Top stack on mobile: Pair Ribbon + Hero Card */}
+              <div className="space-y-3">
+                <SoulPairCard
+                  meRow={meRow}
+                  personOptions={personOptions}
+                  selectedFriend={selectedFriend}
+                  isPartnerSelected={Boolean(isPartnerSelected)}
+                  markingPartner={markingPartner}
+                  removingPartner={removingPartner}
+                  markPartnerError={markPartnerError}
+                  removePartnerError={removePartnerError}
+                  compassQuadrant={activeCompassCoords?.quadrant ?? null}
+                  onJumpToCompass={handleJumpToCompass}
+                  onSelectPerson={handleSelectPerson}
+                  onMarkAsPartner={() => {
+                    void handleMarkAsPartner();
+                  }}
+                  onRemoveAsPartner={() => {
+                    void handleRemoveAsPartner();
+                  }}
                 />
+
+                <div data-testid="soul-playbook" className="space-y-3">
+                  {(apiMissing || schemaLag) && (
+                    <div className="soul-muted-banner" data-testid="soul-api-missing">
+                      <p className="type-body text-fg-secondary">
+                        {t("soul.chrome.staleApi")}
+                      </p>
+                    </div>
+                  )}
+
+                  {syncError && (
+                    <p className="text-sm text-danger" data-testid="soul-sync-error">
+                      {syncError}
+                    </p>
+                  )}
+
+                  {syncLoading && !result && (
+                    <div
+                      className="soul-panel-card p-5"
+                      data-testid="soul-sync-loading"
+                    >
+                      <p className="type-meta">{t("soul.chrome.readingMeet")}</p>
+                    </div>
+                  )}
+
+                  {result ? (
+                    <>
+                      {result.friend?.role === "partner" && !result.partner_overview ? (
+                        <div
+                          className="soul-panel-card p-4"
+                          data-testid="soul-partner-overview-missing"
+                        >
+                          <p className="type-body text-fg-secondary">
+                            {t("soul.chrome.partnerOnNeedsSync")}
+                          </p>
+                        </div>
+                      ) : null}
+
+                      <div id="soul-hero">
+                        <SoulHeroCard
+                          result={result}
+                          isPartner={result.friend?.role === "partner"}
+                          friendLabel={selectedFriend?.label}
+                          disclaimer={sc(result.disclaimer_part, result.disclaimer)}
+                          compassQuadrant={activeCompassCoords?.quadrant ?? null}
+                        />
+                      </div>
+
+                      {result.friend?.role === "partner" ? (
+                        <p
+                          className="type-caption text-center tracking-wide text-fg-secondary"
+                          data-testid="soul-explore-bond"
+                        >
+                          {t("soul.chrome.exploreBond")}
+                        </p>
+                      ) : null}
+
+                      <LiteracyCoach
+                        variant="soul"
+                        onJump={(targetId) => {
+                          const loveJump =
+                            targetId === "soul-pickers" || targetId === "soul-chapter-love";
+                          if (loveJump) {
+                            const partnerReady =
+                              result.friend?.role === "partner" &&
+                              Boolean(result.partner_overview);
+                            void handleSoulJump(
+                              partnerReady ? "soul-chapter-love" : "soul-pickers",
+                            );
+                            return;
+                          }
+                          void handleSoulJump(targetId);
+                        }}
+                      />
+                    </>
+                  ) : null}
+                </div>
               </div>
 
-              {result.friend?.role === "partner" ? (
-                <p
-                  className="type-caption text-center tracking-wide text-fg-secondary"
-                  data-testid="soul-explore-bond"
-                >
-                  {t("soul.chrome.exploreBond")}
-                </p>
-              ) : null}
-
-              <LiteracyCoach
-                variant="soul"
-                onJump={(targetId) => {
-                  const loveJump =
-                    targetId === "soul-pickers" || targetId === "soul-chapter-love";
-                  if (loveJump) {
-                    const partnerReady =
-                      result.friend?.role === "partner" &&
-                      Boolean(result.partner_overview);
-                    void handleSoulJump(
-                      partnerReady ? "soul-chapter-love" : "soul-pickers",
-                    );
-                    return;
-                  }
-                  void handleSoulJump(targetId);
-                }}
-              />
-
-              {(() => {
-                const isPartner =
-                  result.friend?.role === "partner" &&
-                  Boolean(result.partner_overview);
-                const loveTease =
-                  truncateLoveTease(sc(result.partner_overview?.hook_part, result.partner_overview?.hook || "")) ||
-                  t("soul.chrome.loveHarmonize");
-                const playbookTease =
-                  truncateTease(sc(result.playbook?.lede_part, result.playbook?.lede || "")) ||
-                  truncateTease(sc(result.playbook?.focus_hint_part, result.playbook?.focus_hint || "")) ||
-                  t("soul.chrome.playbookLead");
-                const toggleChapter = (id: SoulChapterId) => {
-                  setOpenChapter((prev) => (prev === id ? null : id));
-                  // Chapter header toggles start Playbook nested cards closed.
-                  setOpenPlaybookCard(null);
-                };
-
-                return (
+              {/* Right Column on desktop / Below Hero on mobile: Glanceable Spectrums + Flat Section Tabs */}
+              {result ? (
+                <div className="min-w-0 space-y-3">
                   <div
-                    className="space-y-3"
+                    id="soul-spectrums"
+                    className="space-y-2"
+                    data-testid="soul-spectrums"
+                  >
+                    <div className="soul-spectrum-strip">
+                      {result.spectrums.map((s) => {
+                        const isPace = s.id === "somatic_pacing";
+                        const fillPct = Math.max(0, Math.min(100, Number(s.position) || 0));
+                        const isSelected = selectedSpectrumId === s.id;
+                        return (
+                          <button
+                            key={s.id}
+                            type="button"
+                            data-testid={`soul-spectrum-${s.id}`}
+                            aria-pressed={isSelected}
+                            onClick={() => {
+                              void triggerHaptic("light");
+                              setSelectedSpectrumId((prev) => (prev === s.id ? null : s.id));
+                            }}
+                            className={[
+                              "soul-spectrum-mini",
+                              isPace ? "is-pace" : "",
+                              isSelected ? "is-selected" : "",
+                            ]
+                              .filter(Boolean)
+                              .join(" ")}
+                          >
+                            <div className="flex items-baseline justify-between gap-1">
+                              <span className="truncate text-xs font-medium text-fg">
+                                {sc(s.label_part, s.label)}
+                              </span>
+                              <span
+                                className={`shrink-0 text-xs font-semibold tabular-nums ${
+                                  isPace ? "text-energy-ink" : "text-growth"
+                                }`}
+                              >
+                                {fillPct}%
+                              </span>
+                            </div>
+                            <div className="soul-spectrum-track mt-2">
+                              <div
+                                className="soul-spectrum-fill"
+                                style={{ width: `${fillPct}%` }}
+                                data-testid={`soul-spectrum-fill-${s.id}`}
+                              />
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {selectedSpectrum ? (
+                      <div
+                        className="soul-panel-card px-3.5 py-2.5 text-xs leading-relaxed text-fg-secondary soul-p1-enter"
+                        data-testid="soul-spectrum-detail"
+                      >
+                        <span className="font-semibold text-fg">
+                          {sc(selectedSpectrum.label_part, selectedSpectrum.label)}:
+                        </span>{" "}
+                        {sc(selectedSpectrum.summary_part, selectedSpectrum.summary)}
+                      </div>
+                    ) : null}
+                  </div>
+
+                  {/* Sticky flat section tabs (uses role="group" + aria-pressed) */}
+                  <div
+                    className="soul-section-tabs"
+                    role="group"
+                    aria-label={t("soul.nav.sectionsAria")}
                     data-testid="soul-chapter-map"
                   >
-                    {isPartner && result.partner_overview ? (
-                      <SoulChapterCard
-                        testId="soul-chapter-love"
-                        title={t("soul.chrome.partnerMode")}
-                        tease={loveTease}
-                        open={openChapter === "love"}
-                        onToggle={() => toggleChapter("love")}
-                        accent="energy"
-                        hideTitleWhenOpen
+                    {sectionTabs.map((tab) => {
+                      const active = currentSection === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          data-testid={`soul-tab-${tab.id}`}
+                          aria-pressed={active}
+                          onClick={() => {
+                            void triggerHaptic("light");
+                            setActiveSection(tab.id);
+                          }}
+                          className={[
+                            "soul-section-tab",
+                            tab.isLove ? "is-love" : "",
+                            active ? "is-active" : "",
+                          ]
+                            .filter(Boolean)
+                            .join(" ")}
+                        >
+                          {tab.isLove ? (
+                            <Heart className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                          ) : null}
+                          <span>{tab.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Flat active section panel */}
+                  <div className="soul-p1-enter" key={currentSection}>
+                    {currentSection === "love" && isPartner && result.partner_overview ? (
+                      <div
+                        id="soul-chapter-love"
+                        data-testid="soul-chapter-love"
+                        className="soul-love-guidance-chapter rounded-2xl border border-energy p-4"
                       >
                         <PartnerOverviewCard
                           overview={result.partner_overview}
@@ -849,200 +955,164 @@ function SoulUnlockedContent() {
                           )}
                           yourType={result.self?.type}
                           theirType={result.friend?.type}
-                          chapterActive={openChapter === "love"}
+                          chapterActive
                           togetherCountText={togetherCountText}
                           compositeDefinedCenters={result.composite?.defined_centers ?? null}
                           conditioningStrip={result.conditioning_strip}
                         />
-                        {openChapter === "love" ? (
-                          <button
-                            type="button"
-                            className="mt-3 type-caption font-medium text-fg-secondary underline-offset-2 hover:underline"
-                            onClick={() => setOpenChapter(null)}
-                          >
-                            {t("soul.chrome.backToChapters")}
-                          </button>
-                        ) : null}
-                      </SoulChapterCard>
+                      </div>
                     ) : null}
 
-                    <SoulChapterCard
-                      testId="soul-chapter-spectrums"
-                      title={t("soul.literacy.spectrums.jump")}
-                      tease={t("soul.chrome.pace")}
-                      open={openChapter === "spectrums"}
-                      onToggle={() => toggleChapter("spectrums")}
-                    >
+                    {currentSection === "playbook" ? (
                       <div
-                        id="soul-spectrums"
-                        className="grid gap-3 md:grid-cols-3"
-                        data-testid="soul-spectrums"
-                      >
-                        {result.spectrums.map((s) => (
-                          <SpectrumBar key={s.id} spectrum={s} />
-                        ))}
-                      </div>
-                    </SoulChapterCard>
-
-                    <SoulChapterCard
-                      testId="soul-chapter-playbook"
-                      title={t("soul.chrome.playbookTitle")}
-                      tease={playbookTease}
-                      open={openChapter === "playbook"}
-                      onToggle={() => toggleChapter("playbook")}
-                    >
-                      {(result.playbook?.lede || result.playbook?.focus_hint) && (
-                        <div
-                          className="mb-4 rounded-2xl border border-growth/30 bg-growth/10 p-4"
-                          data-testid="soul-playbook-lede"
-                        >
-                          {result.playbook.focus_hint ? (
-                            <p className="mb-1 type-chip uppercase tracking-wide text-growth">
-                              {sc(result.playbook.focus_hint_part, result.playbook.focus_hint)}
-                            </p>
-                          ) : null}
-                          {result.playbook.lede ? (
-                            <p className="type-body text-fg-secondary">
-                              {sc(result.playbook.lede_part, result.playbook.lede)}
-                            </p>
-                          ) : null}
-                        </div>
-                      )}
-                      <div
-                        id="soul-cards"
+                        id="soul-chapter-playbook"
+                        data-testid="soul-chapter-playbook"
                         className="space-y-3"
-                        data-testid="soul-cards"
                       >
-                        {orderedCards.map((card) => (
-                          <InsightCard
-                            key={card.id}
-                            card={card}
-                            showPartnerNuance={result.friend?.role === "partner"}
-                            open={openPlaybookCard === card.id}
-                            onToggle={() =>
-                              setOpenPlaybookCard((prev) =>
-                                prev === card.id ? null : card.id,
-                              )
-                            }
-                          />
-                        ))}
-                      </div>
-                    </SoulChapterCard>
-
-                    <SoulChapterCard
-                      testId="soul-chapter-channels"
-                      title={t("soul.chrome.channelsTitle")}
-                      tease={t("soul.chrome.sparkBaseline")}
-                      open={openChapter === "channels"}
-                      onToggle={() => toggleChapter("channels")}
-                    >
-                      <CompletedChannelsList
-                        channelRoles={result.channel_roles || {}}
-                        showPartnerNuance={result.friend?.role === "partner"}
-                      />
-                      {!(
-                        (result.channel_roles?.electromagnetic || []).length ||
-                        (result.channel_roles?.companionship || []).length
-                      ) ? (
-                        <p
-                          id="soul-completed-channels"
-                          className="type-body text-fg-secondary"
-                          data-testid="soul-completed-channels"
-                        >
-                          {t("soul.chrome.noSparkWires")}
-                        </p>
-                      ) : null}
-                    </SoulChapterCard>
-
-                    <SoulChapterCard
-                      testId="soul-chapter-centers"
-                      title={t("soul.chrome.centersTitle")}
-                      tease={t("soul.chrome.alwaysOn")}
-                      open={openChapter === "centers"}
-                      onToggle={() => toggleChapter("centers")}
-                    >
-                      <div
-                        id="soul-conditioning"
-                        className="space-y-3"
-                        data-testid="soul-conditioning"
-                      >
-                        {togetherCountText ? (
-                          <p
-                            className="type-body text-fg max-w-prose"
-                            data-testid="soul-centers-together-count"
+                        {(result.playbook?.lede || result.playbook?.focus_hint) && (
+                          <div
+                            className="soul-lede-banner"
+                            data-testid="soul-playbook-lede"
                           >
-                            {togetherCountText}
+                            {result.playbook.focus_hint ? (
+                              <p className="mb-1 type-chip uppercase tracking-wide text-growth">
+                                {sc(result.playbook.focus_hint_part, result.playbook.focus_hint)}
+                              </p>
+                            ) : null}
+                            {result.playbook.lede ? (
+                              <p className="type-body text-fg-secondary">
+                                {sc(result.playbook.lede_part, result.playbook.lede)}
+                              </p>
+                            ) : null}
+                          </div>
+                        )}
+                        <div
+                          id="soul-cards"
+                          className="space-y-2.5"
+                          data-testid="soul-cards"
+                        >
+                          {orderedCards.map((card) => (
+                            <InsightCard
+                              key={card.id}
+                              card={card}
+                              showPartnerNuance={result.friend?.role === "partner"}
+                              open={openPlaybookCard === card.id}
+                              onToggle={() =>
+                                setOpenPlaybookCard((prev) =>
+                                  prev === card.id ? null : card.id,
+                                )
+                              }
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    ) : null}
+
+                    {currentSection === "channels" ? (
+                      <div
+                        id="soul-chapter-channels"
+                        data-testid="soul-chapter-channels"
+                      >
+                        <CompletedChannelsList
+                          channelRoles={result.channel_roles || {}}
+                          showPartnerNuance={result.friend?.role === "partner"}
+                        />
+                        {!(
+                          (result.channel_roles?.electromagnetic || []).length ||
+                          (result.channel_roles?.companionship || []).length
+                        ) ? (
+                          <p
+                            id="soul-completed-channels"
+                            className="soul-panel-card p-4 type-body text-fg-secondary"
+                            data-testid="soul-completed-channels"
+                          >
+                            {t("soul.chrome.noSparkWires")}
                           </p>
                         ) : null}
-                        <ul className="space-y-2">
-                          {result.conditioning_strip.map((row) => {
-                            const arrow =
-                              row.direction === "friend_to_self"
-                                ? t("soul.chrome.personToYou")
-                                : row.direction === "self_to_friend"
-                                  ? t("soul.chrome.youToPerson")
-                                  : row.direction === "both_defined"
-                                    ? t("soul.chrome.bothDefined")
-                                    : bothOpenDefinedTogether(
-                                          row.direction,
-                                          row.center,
-                                          result.composite?.defined_centers,
-                                        )
-                                      ? t("soul.chrome.bothOpenDefinedTogether")
-                                      : t("soul.chrome.bothOpen");
-                            return (
-                              <li
-                                key={row.center}
-                                className="rounded-lg border border-border/70 bg-canvas/50 px-3 py-2 text-sm"
-                                data-testid={`soul-center-${row.center}`}
-                              >
-                                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                                  <span className="font-medium text-fg">
+                      </div>
+                    ) : null}
+
+                    {currentSection === "centers" ? (
+                      <div
+                        id="soul-chapter-centers"
+                        data-testid="soul-chapter-centers"
+                      >
+                        <div
+                          id="soul-conditioning"
+                          className="soul-panel-card space-y-3 p-4 sm:p-5"
+                          data-testid="soul-conditioning"
+                        >
+                          {togetherCountText ? (
+                            <p
+                              className="max-w-prose type-body text-fg"
+                              data-testid="soul-centers-together-count"
+                            >
+                              {togetherCountText}
+                            </p>
+                          ) : null}
+                          <ul className="soul-center-grid">
+                            {result.conditioning_strip.map((row) => {
+                              const arrow =
+                                row.direction === "friend_to_self"
+                                  ? t("soul.chrome.personToYou")
+                                  : row.direction === "self_to_friend"
+                                    ? t("soul.chrome.youToPerson")
+                                    : row.direction === "both_defined"
+                                      ? t("soul.chrome.bothDefined")
+                                      : bothOpenDefinedTogether(
+                                            row.direction,
+                                            row.center,
+                                            result.composite?.defined_centers,
+                                          )
+                                        ? t("soul.chrome.bothOpenDefinedTogether")
+                                        : t("soul.chrome.bothOpen");
+                              return (
+                                <li
+                                  key={row.center}
+                                  className="soul-center-tile text-sm"
+                                  data-testid={`soul-center-${row.center}`}
+                                >
+                                  <div className="font-medium text-fg">
                                     {displayCenter(row.center)}
-                                  </span>
-                                  <span className="type-caption text-fg-secondary">
+                                  </div>
+                                  <div className="mt-0.5 type-caption text-fg-secondary">
                                     {arrow}
-                                  </span>
-                                </div>
-                                <p className="mt-0.5 text-xs text-fg-secondary">
-                                  {t("soul.chrome.youPersonStatus", {
-                                    self:
-                                      row.self === "defined"
-                                        ? t("chart.status.defined")
-                                        : row.self === "open"
-                                          ? t("chart.status.open")
-                                          : row.self,
-                                    friend:
-                                      row.friend === "defined"
-                                        ? t("chart.status.defined")
-                                        : row.friend === "open"
-                                          ? t("chart.status.open")
-                                          : row.friend,
-                                  })}
-                                </p>
-                                {row.hint ? (
-                                  <p className="mt-1 type-caption text-fg-secondary">
-                                    {sc(row.hint_part, row.hint)}
+                                  </div>
+                                  <p className="mt-1 text-xs text-fg-muted">
+                                    {t("soul.chrome.youPersonStatus", {
+                                      self:
+                                        row.self === "defined"
+                                          ? t("chart.status.defined")
+                                          : row.self === "open"
+                                            ? t("chart.status.open")
+                                            : row.self,
+                                      friend:
+                                        row.friend === "defined"
+                                          ? t("chart.status.defined")
+                                          : row.friend === "open"
+                                            ? t("chart.status.open")
+                                            : row.friend,
+                                    })}
                                   </p>
-                                ) : null}
-                              </li>
-                            );
-                          })}
-                        </ul>
-                        <div className="space-y-2 type-body text-fg-secondary max-w-prose">
-                          <p>
+                                  {row.hint ? (
+                                    <p className="mt-1 type-caption text-fg-secondary">
+                                      {sc(row.hint_part, row.hint)}
+                                    </p>
+                                  ) : null}
+                                </li>
+                              );
+                            })}
+                          </ul>
+                          <p className="max-w-prose type-body text-fg-secondary">
                             {t("soul.chrome.spectrumNote")}
                           </p>
                         </div>
                       </div>
-                    </SoulChapterCard>
+                    ) : null}
                   </div>
-                );
-              })()}
-            </>
-          )}
-          </div>
-            </>
+                </div>
+              ) : null}
+            </div>
           )}
         </>
       )}
@@ -1050,25 +1120,28 @@ function SoulUnlockedContent() {
   );
 }
 
-
 function LockedSoulMock() {
   const { t } = useI18n();
   return (
     <div className="space-y-4" aria-hidden data-testid="soul-locked-mock">
       <div className="rounded-2xl border border-border bg-elevated p-5">
-        <p className="type-caption uppercase tracking-wide text-fg-secondary">{t("soul.chrome.auraSignature")}</p>
-        <p className="mt-1 text-3xl font-bold text-growth">⚡ {t("soul.sig.magnetic_alchemy.title")}</p>
+        <p className="type-caption uppercase tracking-wide text-fg-secondary">
+          {t("soul.chrome.auraSignature")}
+        </p>
+        <p className="mt-1 text-3xl font-bold text-growth">
+          ⚡ {t("soul.sig.magnetic_alchemy.title")}
+        </p>
         <p className="mt-2 text-sm text-fg-secondary">
           {t("soul.chrome.staticPreview")}
         </p>
-        <div className="mt-3 h-12 rounded-xl border border-growth/30 bg-growth/5" />
+        <div className="mt-3 h-12 rounded-xl border border-border bg-sunken" />
       </div>
       <div className="grid gap-3 md:grid-cols-3">
         {[1, 2, 3].map((n) => (
-          <div key={n} className="rounded-xl border border-border bg-sunken/40 p-4">
-            <div className="mb-2 h-3 w-24 rounded bg-elevated/80" />
+          <div key={n} className="rounded-xl border border-border bg-sunken p-4">
+            <div className="mb-2 h-3 w-24 rounded bg-elevated" />
             <div className="h-2 rounded-full bg-elevated" />
-            <div className="mt-2 h-8 rounded bg-elevated/60" />
+            <div className="mt-2 h-8 rounded bg-elevated" />
           </div>
         ))}
       </div>
@@ -1078,7 +1151,7 @@ function LockedSoulMock() {
         </p>
         <div className="mt-3 space-y-2">
           {[1, 2, 3].map((n) => (
-            <div key={n} className="h-16 rounded-xl border border-border bg-sunken/50" />
+            <div key={n} className="h-16 rounded-xl border border-border bg-sunken" />
           ))}
         </div>
       </div>

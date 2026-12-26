@@ -3,10 +3,12 @@
 import Image from "next/image";
 import type { SoulSyncResult } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
+import type { CompassQuadrant } from "@/lib/soulEnergyCompass";
 import {
   composeSoulClosedCard,
   composeSoulWhySections,
 } from "@/lib/soulPairCardCopy";
+import SoulQuadrantGraphic from "@/components/soul/SoulQuadrantGraphic";
 import "./soul-pair.css";
 
 type SoulHeroCardProps = {
@@ -14,6 +16,7 @@ type SoulHeroCardProps = {
   isPartner: boolean;
   friendLabel: string | null | undefined;
   disclaimer: string;
+  compassQuadrant?: CompassQuadrant | null;
 };
 
 export default function SoulHeroCard({
@@ -21,6 +24,7 @@ export default function SoulHeroCard({
   isPartner,
   friendLabel,
   disclaimer,
+  compassQuadrant = null,
 }: SoulHeroCardProps) {
   const { t, locale } = useI18n();
   const mode = isPartner ? "partner" : "person";
@@ -48,14 +52,25 @@ export default function SoulHeroCard({
 
   return (
     <div
-      className="rounded-2xl border border-border bg-elevated p-5"
+      className="rounded-2xl border border-border bg-elevated p-4 sm:p-5"
       data-testid="soul-hero"
     >
       <p className="soul-hero-kicker type-caption uppercase tracking-wide text-fg-secondary">
         {kicker}
       </p>
 
-      {closed.artworkSrc ? (
+      {compassQuadrant ? (
+        <div
+          className="soul-hero-art soul-hero-art-quadrant"
+          data-testid="soul-hero-art"
+        >
+          <SoulQuadrantGraphic
+            quadrant={compassQuadrant}
+            unframed
+            svgClassName="block h-[64px] w-full"
+          />
+        </div>
+      ) : closed.artworkSrc ? (
         <div className="soul-hero-art" data-testid="soul-hero-art">
           <Image
             src={closed.artworkSrc}

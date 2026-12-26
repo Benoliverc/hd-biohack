@@ -1,0 +1,584 @@
+/* Soul UX Proposal 1 navigation, compact pair ribbon, spectrum strip, and flat section tabs.
+   Strictly uses existing Linen (light) and Basalt (dark) theme tokens via CSS variables. */
+
+.soul-utility-bar {
+  position: sticky;
+  top: var(--app-header-h, 5.5rem);
+  z-index: 25;
+  margin-left: -0.75rem;
+  margin-right: -0.75rem;
+  padding: 0.45rem 0.75rem;
+  background: var(--topbar-frost-fill);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 88%, transparent);
+}
+
+@media (min-width: 640px) {
+  .soul-utility-bar {
+    margin-left: -1rem;
+    margin-right: -1rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+}
+
+.soul-recent-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 36px;
+  max-width: 92px;
+  padding: 0 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  color: var(--fg-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.soul-recent-chip::before {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+
+@media (max-width: 639px) {
+  .soul-utility-bar {
+    padding-top: 0.4rem;
+    padding-bottom: 0.4rem;
+  }
+  .soul-utility-bar .soul-recent-chip {
+    min-height: 32px;
+    max-width: 72px;
+    padding: 0 0.45rem;
+    font-size: 11.5px;
+    gap: 0.2rem;
+  }
+  .soul-utility-bar .soul-recent-chip.is-icon {
+    max-width: none;
+    padding: 0 0.42rem;
+  }
+  .soul-utility-bar .soul-view-toggle {
+    padding: 2px;
+    gap: 1px;
+  }
+  .soul-utility-bar .soul-view-toggle-btn {
+    min-height: 32px;
+    padding: 0 9px;
+    gap: 4px;
+    font-size: 12px;
+  }
+}
+
+@media (min-width: 640px) {
+  .soul-recent-chip {
+    max-width: 132px;
+    padding: 0 0.75rem;
+  }
+}
+
+.soul-recent-chip:hover {
+  color: var(--fg);
+  border-color: var(--growth);
+}
+
+.soul-recent-chip.is-active {
+  background: var(--growth-soft);
+  border-color: var(--growth);
+  color: var(--growth-ink);
+  font-weight: 600;
+}
+
+.soul-recent-chip.is-active.is-partner {
+  background: var(--energy-soft);
+  border-color: var(--energy);
+  color: var(--energy-ink);
+}
+
+.soul-recent-chip.is-icon {
+  max-width: none;
+  padding: 0 0.6rem;
+}
+
+.soul-more-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 40;
+  width: min(260px, calc(100vw - 2rem));
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  padding: 0.375rem;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+}
+
+html.dark .soul-more-dropdown,
+.dark .soul-more-dropdown {
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
+}
+
+.soul-more-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 42px;
+  padding: 0.45rem 0.625rem;
+  border-radius: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  text-align: left;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.soul-more-row:hover {
+  background: var(--sunken);
+}
+
+.soul-more-row.is-active {
+  background: var(--growth-soft);
+  color: var(--growth-ink);
+  font-weight: 600;
+}
+
+.soul-more-avatar {
+  display: inline-flex;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--canvas);
+  font-family: var(--font-display, Georgia, "Times New Roman", serif);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+/* Compact Pair Ribbon */
+.soul-ribbon {
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  padding: 0.75rem 0.875rem;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.soul-ribbon.is-partner {
+  border-color: color-mix(in srgb, var(--energy) 44%, transparent);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--energy-soft) 92%, var(--elevated)),
+    var(--elevated)
+  );
+}
+
+.soul-ribbon-you {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--growth) 52%, transparent);
+  background: var(--growth-soft);
+  color: var(--growth-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.soul-ribbon-switch {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 36px;
+  padding: 0.1rem 0.35rem;
+  border-radius: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.soul-ribbon-switch:hover {
+  background: color-mix(in srgb, var(--sunken) 70%, transparent);
+}
+
+.soul-ribbon-name {
+  font-family: var(--font-display, Georgia, "Times New Roman", serif);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--fg);
+}
+
+.soul-ribbon-row2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.55rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
+}
+
+.soul-quad-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 30px;
+  padding: 0 0.625rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--canvas);
+  color: var(--fg-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease;
+}
+
+.soul-quad-pill:hover {
+  transform: translateY(-1px);
+}
+
+.soul-quad-pill.q-magnetic_allies {
+  border-color: color-mix(in srgb, var(--energy) 58%, transparent);
+  background: var(--energy-soft);
+  color: var(--energy-ink);
+}
+
+.soul-quad-pill.q-safe_harbors {
+  border-color: color-mix(in srgb, var(--growth) 58%, transparent);
+  background: var(--growth-soft);
+  color: var(--growth-ink);
+}
+
+.soul-quad-pill.q-wildcards {
+  border-color: color-mix(in srgb, var(--danger) 55%, transparent);
+  background: color-mix(in srgb, var(--danger) 12%, var(--canvas));
+  color: var(--danger);
+}
+
+.soul-quad-pill.q-mirrors {
+  border-color: color-mix(in srgb, var(--fg-secondary) 45%, transparent);
+  background: var(--sunken);
+  color: var(--fg);
+}
+
+.soul-partner-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 32px;
+  padding: 0 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--canvas);
+  color: var(--fg-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.soul-partner-toggle::before {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+
+.soul-partner-toggle.is-on {
+  border-color: var(--energy);
+  background: var(--energy-soft);
+  color: var(--energy-ink);
+  font-weight: 600;
+}
+
+.soul-partner-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.soul-quadrant-graphic {
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--sunken) 75%, var(--canvas));
+  overflow: hidden;
+}
+
+.soul-hero-art.soul-hero-art-quadrant {
+  border-color: var(--border);
+  background: color-mix(in srgb, var(--sunken) 78%, var(--canvas));
+  box-shadow: none;
+}
+
+html.dark .soul-hero-art.soul-hero-art-quadrant,
+.dark .soul-hero-art.soul-hero-art-quadrant {
+  border-color: var(--border);
+  background: color-mix(in srgb, var(--sunken) 78%, var(--canvas));
+  box-shadow: none;
+}
+
+/* Glanceable 3-Spectrum strip */
+.soul-spectrum-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.soul-spectrum-mini {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  min-height: 54px;
+  padding: 0.5rem 0.625rem;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--sunken) 78%, var(--canvas));
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.soul-spectrum-mini:hover {
+  border-color: color-mix(in srgb, var(--growth) 50%, var(--border));
+}
+
+.soul-spectrum-mini.is-selected {
+  border-color: var(--growth);
+  background: var(--elevated);
+}
+
+.soul-spectrum-mini.is-pace.is-selected {
+  border-color: var(--energy);
+}
+
+.soul-spectrum-track {
+  height: 6px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--canvas);
+}
+
+.soul-spectrum-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--growth);
+  transition: width 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.soul-spectrum-mini.is-pace .soul-spectrum-fill {
+  background: var(--energy);
+}
+
+/* Sticky flat section tabs */
+.soul-section-tabs {
+  position: sticky;
+  top: calc(var(--app-header-h, 5.5rem) + 46px);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-left: -0.75rem;
+  margin-right: -0.75rem;
+  padding: 0 0.75rem;
+  background: var(--topbar-frost-fill);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  border-bottom: 1px solid var(--border);
+}
+
+.soul-section-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .soul-section-tabs {
+    position: static;
+    margin-left: 0;
+    margin-right: 0;
+    padding: 0 0.25rem;
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+.soul-section-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 44px;
+  padding: 0 0.8rem;
+  border: 0;
+  background: transparent;
+  color: var(--fg-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 180ms ease;
+}
+
+.soul-section-tab:hover {
+  color: var(--fg);
+}
+
+.soul-section-tab.is-active {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.soul-section-tab.is-active::after {
+  content: "";
+  position: absolute;
+  left: 0.65rem;
+  right: 0.65rem;
+  bottom: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--growth-text);
+}
+
+.soul-section-tab.is-love {
+  color: var(--energy-ink);
+}
+
+.soul-section-tab.is-love.is-active::after {
+  background: var(--energy);
+}
+
+.soul-center-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+@media (min-width: 640px) {
+  .soul-center-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.soul-center-tile {
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--border) 82%, transparent);
+  background: color-mix(in srgb, var(--canvas) 72%, var(--elevated));
+  padding: 0.6rem 0.7rem;
+}
+
+.soul-channel-tile {
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  background: color-mix(in srgb, var(--sunken) 65%, var(--canvas));
+  padding: 0.65rem 0.8rem;
+}
+
+.soul-panel-card {
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+}
+
+.soul-lede-banner {
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--growth) 32%, transparent);
+  background: color-mix(in srgb, var(--growth-soft) 68%, var(--elevated));
+  padding: 0.85rem 1rem;
+}
+
+.soul-muted-banner {
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--growth-soft) 45%, var(--elevated));
+  padding: 0.9rem 1rem;
+}
+
+.soul-add-header-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 28px;
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--growth) 55%, transparent);
+  background: var(--growth-soft);
+  color: var(--growth-ink);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: opacity 150ms ease;
+}
+
+.soul-add-header-pill:hover {
+  opacity: 0.9;
+}
+
+.soul-p1-enter {
+  animation: soul-p1-in 190ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes soul-p1-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .soul-p1-enter {
+    animation: none !important;
+  }
+  .soul-recent-chip,
+  .soul-ribbon,
+  .soul-quad-pill,
+  .soul-partner-toggle,
+  .soul-spectrum-mini,
+  .soul-spectrum-fill,
+  .soul-section-tab {
+    transition: none !important;
+  }
+}

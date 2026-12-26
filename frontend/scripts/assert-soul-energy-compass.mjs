@@ -288,6 +288,7 @@ const compassTsx = read("src/components/soul/EnergyCompass.tsx");
 const sheetTsx = read("src/components/soul/EnergyCompassSheet.tsx");
 const compassCss = read("src/components/soul/energy-compass.css");
 const soulPage = read("src/app/soul/page.tsx");
+const utilityBar = read("src/components/soul/SoulUtilityBar.tsx");
 const pkg = read("package.json");
 
 for (const [name, src] of [
@@ -307,7 +308,11 @@ for (const badToken of ["bg-growth/", "border-growth/", "bg-energy/", "border-en
 
 assert.ok(compassCss.includes("min-width: 44px") && compassCss.includes("min-height: 44px"), "Compass nodes keep >= 44px touch targets");
 assert.ok(compassCss.includes("prefers-reduced-motion"), "Compass animations respect reduced motion");
-assert.ok(soulPage.includes('data-testid="soul-view-toggle"'), "Soul mounts Connections | Compass toggle");
+assert.ok(
+  soulPage.includes('data-testid="soul-view-toggle"') ||
+    (soulPage.includes("<SoulUtilityBar") && utilityBar.includes('data-testid="soul-view-toggle"')),
+  "Soul mounts Connections | Compass toggle",
+);
 assert.ok(soulPage.includes("<EnergyCompass"), "Soul mounts EnergyCompass");
 assert.ok(pkg.includes('"assert:soul-energy-compass"'), "package.json wires assert:soul-energy-compass");
 

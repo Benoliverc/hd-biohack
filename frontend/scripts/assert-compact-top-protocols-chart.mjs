@@ -282,11 +282,13 @@ assert.ok(
   "SoulPage removes redundant subtitle above pair card",
 );
 assert.ok(
-  soul.includes('className="space-y-4 sm:space-y-5" data-testid="soul-unlocked"'),
+  soul.includes('className="space-y-3 sm:space-y-4" data-testid="soul-unlocked"') ||
+    soul.includes('className="space-y-4 sm:space-y-5" data-testid="soul-unlocked"'),
   "SoulUnlockedContent uses tightened section rhythm",
 );
 assert.ok(
-  soul.includes('data-testid="soul-playbook" className="space-y-4 sm:space-y-5"'),
+  soul.includes('data-testid="soul-playbook" className="space-y-3"') ||
+    soul.includes('data-testid="soul-playbook" className="space-y-4 sm:space-y-5"'),
   "soul-playbook uses tightened section rhythm",
 );
 assert.ok(
