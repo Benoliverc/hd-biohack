@@ -7,6 +7,7 @@ import { ArrowUpRight, Sparkles, X } from "lucide-react";
 import { useI18n, type MessageKey } from "@/lib/i18n";
 import { displayCenter } from "@/lib/hdCore";
 import type { CompassNode, CompassQuadrant } from "@/lib/soulEnergyCompass";
+import SoulQuadrantGraphic from "@/components/soul/SoulQuadrantGraphic";
 
 type Props = {
   node: CompassNode | null;
@@ -176,6 +177,7 @@ function InspectionBody({
         >
           {t(quadrantTakeawayKey(node.quadrant))}
         </p>
+        <SoulQuadrantGraphic quadrant={node.quadrant} className="mt-2.5" />
       </div>
 
       {/* Axis telemetry readouts */}

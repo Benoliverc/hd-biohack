@@ -84,3 +84,53 @@ export function pickSoulOpenPerson(args: {
   }
   return pickDefaultFriend(options, meId);
 }
+
+export const SOUL_RECENT_PEOPLE_KEY_PREFIX = "hd-biohack:soul-recent-people:";
+
+export function soulRecentPeopleKey(userId: number): string {
+  return `${SOUL_RECENT_PEOPLE_KEY_PREFIX}${userId}`;
+}
+
+function dedupeFiniteIds(ids: unknown[]): number[] {
+  const seen = new Set<number>();
+  const out: number[] = [];
+  for (const raw of ids) {
+    if (typeof raw !== "number" || !Number.isFinite(raw)) continue;
+    if (seen.has(raw)) continue;
+    seen.add(raw);
+    out.push(raw);
+  }
+  return out;
+}
+
+export function readSoulRecentPersonIds(userId: number): number[] {
+  try {
+    const raw = getLocalStorage()?.getItem(soulRecentPeopleKey(userId));
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return dedupeFiniteIds(parsed);
+  } catch {
+    return [];
+  }
+}
+
+export function writeSoulRecentPersonIds(userId: number, ids: number[]): void {
+  try {
+    const ls = getLocalStorage();
+    if (!ls) return;
+    ls.setItem(soulRecentPeopleKey(userId), JSON.stringify(dedupeFiniteIds(ids)));
+  } catch {
+    /* ignore quota / private mode */
+  }
+}
+
+/** Place `id` at the front of the recency list, deduplicated and capped. */
+export function recordSoulRecentPersonId(
+  prevIds: number[],
+  id: number,
+  maxStored = 20,
+): number[] {
+  if (!Number.isFinite(id)) return dedupeFiniteIds(prevIds).slice(0, maxStored);
+  return dedupeFiniteIds([id, ...prevIds]).slice(0, maxStored);
+}

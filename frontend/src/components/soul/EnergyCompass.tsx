@@ -54,12 +54,21 @@ function projectionStrokeFor(q: CompassQuadrant): string {
 export default function EnergyCompass({
   meRow,
   personOptions,
+  initialSelectedId = null,
   onOpenReading,
 }: Props) {
   const { t } = useI18n();
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [selectedId, setSelectedId] = useState<number | null>(initialSelectedId);
+  const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [activeQuadrant, setActiveQuadrant] = useState<CompassQuadrant | "all">("all");
   const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    if (initialSelectedId != null) {
+      setSelectedId(initialSelectedId);
+      setMobileSheetOpen(false);
+    }
+  }, [initialSelectedId]);
 
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return;
@@ -120,7 +129,15 @@ export default function EnergyCompass({
 
   const handleSelectNode = (node: CompassNode) => {
     void triggerHaptic("light");
-    setSelectedId((prev) => (prev === node.id ? null : node.id));
+    if (isDesktop) {
+      setSelectedId((prev) => (prev === node.id ? null : node.id));
+    } else if (selectedId === node.id && mobileSheetOpen) {
+      setMobileSheetOpen(false);
+      setSelectedId(null);
+    } else {
+      setSelectedId(node.id);
+      setMobileSheetOpen(true);
+    }
   };
 
   const handleSelectFilter = (next: CompassQuadrant | "all") => {
@@ -128,6 +145,7 @@ export default function EnergyCompass({
     setActiveQuadrant(next);
     if (next !== "all" && selectedNode && selectedNode.quadrant !== next) {
       setSelectedId(null);
+      setMobileSheetOpen(false);
     }
   };
 
@@ -151,12 +169,22 @@ export default function EnergyCompass({
               </span>
             </div>
             {!isEmpty ? (
-              <span
-                className="shrink-0 rounded-full border border-border bg-canvas px-2.5 py-0.5 text-[11px] font-medium tabular-nums text-fg-secondary"
-                data-testid="compass-mapped-count"
-              >
-                {t("soul.compass.countPeople", { n: nodes.length })}
-              </span>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <span
+                  className="shrink-0 rounded-full border border-border bg-canvas px-2.5 py-0.5 text-[11px] font-medium tabular-nums text-fg-secondary"
+                  data-testid="compass-mapped-count"
+                >
+                  {t("soul.compass.countPeople", { n: nodes.length })}
+                </span>
+                <Link
+                  href="/profile?new=person#people-form"
+                  data-testid="compass-header-add"
+                  className="soul-add-header-pill"
+                >
+                  <Plus className="h-3 w-3 shrink-0" aria-hidden />
+                  <span>{t("soul.nav.addShort")}</span>
+                </Link>
+              </div>
             ) : null}
           </div>
 
@@ -167,6 +195,7 @@ export default function EnergyCompass({
             onClick={(e) => {
               if (e.target === e.currentTarget && selectedId != null) {
                 setSelectedId(null);
+                setMobileSheetOpen(false);
               }
             }}
           >
@@ -501,9 +530,11 @@ export default function EnergyCompass({
       {/* Mobile bottom inspection sheet */}
       {!isEmpty && !isDesktop ? (
         <EnergyCompassSheet
-          node={selectedNode}
+          node={mobileSheetOpen ? selectedNode : null}
           mode="sheet"
-          onClose={() => setSelectedId(null)}
+          onClose={() => {
+            setMobileSheetOpen(false);
+          }}
           onOpenReading={onOpenReading}
         />
       ) : null}

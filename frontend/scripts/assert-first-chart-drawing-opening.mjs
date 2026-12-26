@@ -267,8 +267,8 @@ const frozen = {
   "src/lib/i18n/messages/es.ts": "5aa67622e8577f4e1425ca6a3aa847a474864bbd98b3d500fee8e23b69b96160",
   "src/lib/i18n/messages/fr.ts": "ecd437456c90388fb61550c9c900d816012530b5fb664f8bd826ceed0a7f807d",
   "src/components/FirstRunChartForm.tsx": "4720036a24f55d725a37c21da7aa1b7a61ec66000fa040c0e00cd5394729156b",
-  // Soul page pin moved for Energy Compass Connections | Compass view toggle merged with Option A hero card.
-  "src/app/soul/page.tsx": "36d65b77b79d35bf125cfe34c30bcfe985263693aa435165db219d23dc78af75",
+  // Soul page pin moved for Soul UX Proposal 1 (sticky utility bar, compact ribbon, flat section tabs).
+  "src/app/soul/page.tsx": "6be50e72f0033f2e52776c67169fc997119b6984ac5c521e1efaf2f95ee1f552",
   // Share assert pin moved: Today no longer mounts ShareBaselineButton. Chart mount stays.
   "scripts/assert-share-baseline.mjs": "e261e777d26a7dcfc251fd35c596fccb58d27701703a2de74779e8583d3c66c7",
   "scripts/assert-chart-channel-bridge-glow.mjs": "059d9e92d88f5d14254b847b7873d9bbb597d3c3de723c4c60b88b9abd749a44",
@@ -326,8 +326,8 @@ assert.match(reduceBlock, /\.first-chart-drawing-dot \{[^}]*transform:\s*none/);
 // --- scripts: 106 total, 98 assert keys, each once ---
 const scriptKeys = Object.keys(pkg.scripts);
 const assertKeys = scriptKeys.filter((key) => key.startsWith("assert:"));
-assert.equal(scriptKeys.length, 114, "package.json scripts");
-assert.equal(assertKeys.length, 106, "assert:* keys");
+assert.equal(scriptKeys.length, 115, "package.json scripts");
+assert.equal(assertKeys.length, 107, "assert:* keys");
 assert.equal(new Set(assertKeys).size, assertKeys.length, "each assert:* key once");
 assert.equal(
   pkg.scripts["assert:first-chart-drawing-opening"],
