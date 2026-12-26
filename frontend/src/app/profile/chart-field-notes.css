@@ -825,7 +825,7 @@ html.dark .chart-synth-card,
 /* 3-pill strip directly under BodyGraph */
 .chart-p1-signal-strip {
   display: grid;
-  grid-template-columns: 1.24fr 0.96fr 0.8fr;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 6px;
   margin-top: 8px;
 }
@@ -835,7 +835,7 @@ html.dark .chart-synth-card,
   border: 1px solid var(--border);
   background: var(--elevated);
   border-radius: 12px;
-  padding: 7px 9px;
+  padding: 7px 8px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -1026,4 +1026,165 @@ html.dark .chart-synth-card,
 
 .chart-v9-note a:hover {
   text-decoration: underline;
+}
+
+/* Chart Round 2: 3-Layer Segmented Map Bar + Relational Bridge Card */
+.chart-r2-layer-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 2px 6px;
+}
+
+.chart-r2-layer-seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--border) 88%, transparent);
+  background: var(--v9-well);
+}
+
+.chart-r2-layer-seg.is-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.chart-r2-layer-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--v9-fg2);
+  font-size: 12px;
+  font-weight: 560;
+  min-height: 34px;
+  padding: 0 8px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.chart-r2-layer-btn:hover {
+  color: var(--v9-fg);
+}
+
+.chart-r2-layer-btn.is-active {
+  background: var(--growth-soft);
+  color: var(--growth-ink);
+  border-color: color-mix(in srgb, var(--v9-sage-stroke) 62%, transparent);
+  font-weight: 620;
+}
+
+.chart-r2-layer-btn.is-sky.is-active {
+  background: var(--v9-sky-soft);
+  color: var(--v9-sky);
+  border-color: var(--v9-sky-border);
+}
+
+.chart-r2-layer-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.chart-r2-sky-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 1px 6px;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.25;
+  background: var(--v9-sky-soft);
+  color: var(--v9-sky);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-p1-banner.is-bridge {
+  background: var(--growth-soft);
+  border-color: color-mix(in srgb, var(--v9-sage-stroke) 55%, transparent);
+  color: var(--growth-ink);
+}
+
+.chart-r2-bridge-card {
+  border-radius: 18px;
+  padding: 12px 13px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+}
+
+.chart-r2-bridge-card.q-safe_harbors {
+  border-color: color-mix(in srgb, var(--growth) 62%, var(--border));
+  background: linear-gradient(160deg, var(--growth-soft) 0%, var(--elevated) 72%);
+}
+
+.chart-r2-bridge-card.q-magnetic_allies {
+  border-color: color-mix(in srgb, var(--energy) 64%, var(--border));
+  background: linear-gradient(160deg, var(--energy-soft) 0%, var(--elevated) 72%);
+}
+
+.chart-r2-bridge-card.q-wildcards {
+  border-color: color-mix(in srgb, var(--danger) 58%, var(--border));
+  background: linear-gradient(160deg, color-mix(in srgb, var(--danger) 12%, var(--elevated)) 0%, var(--elevated) 74%);
+}
+
+.chart-r2-bridge-card.q-mirrors {
+  border-color: var(--border);
+  background: linear-gradient(160deg, var(--sunken) 0%, var(--elevated) 78%);
+}
+
+.chart-r2-bridge-chip {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--canvas);
+  color: var(--fg);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.chart-r2-bridge-chip:hover {
+  border-color: var(--growth);
+}
+
+.chart-r2-bridge-chip.is-active {
+  border-color: var(--growth);
+  background: var(--growth-soft);
+  color: var(--growth-ink);
+  font-weight: 600;
+}
+
+.chart-r2-bridge-chip.is-spark.is-active {
+  border-color: var(--energy);
+  background: var(--energy-soft);
+  color: var(--energy-ink);
+}
+
+@media (max-width: 420px) {
+  .chart-p1-sig-pill {
+    padding: 7px 6px;
+  }
+  .chart-r2-layer-btn {
+    padding: 0 6px;
+    font-size: 11.5px;
+  }
 }

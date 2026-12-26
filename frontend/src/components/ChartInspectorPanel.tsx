@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useId } from "react";
 import { X } from "lucide-react";
+import type { SavedChartRow } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useHdCopyLazy } from "@/lib/essays/useHdCopyLazy";
 import { centerInspectorCopy } from "@/lib/essays/chartVoiceInspector";
@@ -30,6 +32,11 @@ import { NL_SOUL_CHANNEL_NAMES } from "@/lib/i18n/soulChannelNames.nl";
 import { displayCenter, type CenterKey } from "@/lib/hdCore";
 import { openCenterQuestionKey, openCenterQuestionOtherKey } from "@/lib/openCenterQuestions";
 import { typeCompassInfo } from "@/lib/chartSynthesisCopy";
+import {
+  findCircleCenterDefiners,
+  findCircleGateBridges,
+  openCenterContrast,
+} from "@/lib/chartCircleBridge";
 import {
   CENTER_GATES,
   CHANNEL_NAMES,
@@ -83,6 +90,10 @@ export type ChartInspectorPanelProps = {
   liveSkyGateSet?: Set<number>;
   skyLayerOn?: boolean;
   onShowSkyLayer?: () => void;
+  savedPeople?: readonly SavedChartRow[];
+  currentChartId?: number | null;
+  onSwitchPersonById?: (personId: number) => void;
+  onOpenSoulForPerson?: (personId: number) => void;
 };
 
 function readGateLine(row: Activation): { gate: number; line: number | null } | null {
@@ -154,6 +165,10 @@ export function ChartInspectorPanel({
   liveSkyGateSet,
   skyLayerOn = false,
   onShowSkyLayer,
+  savedPeople = [],
+  currentChartId = null,
+  onSwitchPersonById,
+  onOpenSoulForPerson,
 }: ChartInspectorPanelProps) {
   const { t, locale } = useI18n();
   const { CENTER_COPY, AUTHORITY_PLAIN, AUTHORITY_COPY, channelMeaning } = useHdCopyLazy();
@@ -215,6 +230,19 @@ export function ChartInspectorPanel({
           : openCenterQuestionKey(selection.center)
         : null;
       const openQuestion = openQKey ? (name ? t(openQKey, { name }) : t(openQKey)) : null;
+      const contrast = !isDef ? openCenterContrast(selection.center, locale) : null;
+      const circleDefiners =
+        !isDef && savedPeople.length > 0
+          ? findCircleCenterDefiners({
+              center: selection.center,
+              currentChartId,
+              savedPeople,
+              personFallback: t("chart.people.personFallback"),
+              youLabel: t("chart.people.youLabel"),
+            })
+          : [];
+      const selfDefinesForOther = Boolean(name && circleDefiners.some((h) => h.isSelf));
+      const friendDefiners = circleDefiners.filter((h) => !h.isSelf);
       const activeHere = (CENTER_GATES[selection.center] || []).filter((g) => activatedGates.has(g));
       const chHere = activeChannels.filter(
         (c) => GATE_TO_CENTER[c.a] === selection.center || GATE_TO_CENTER[c.b] === selection.center,
@@ -248,6 +276,62 @@ export function ChartInspectorPanel({
               <p className="chart-checkin-quote display-serif">
                 &ldquo;{openQuestion}&rdquo;
               </p>
+            </div>
+          ) : null}
+          {contrast ? (
+            <div
+              data-testid="chart-inspector-open-contrast"
+              className="grid grid-cols-2 gap-2"
+            >
+              <div className="rounded-xl border border-growth bg-canvas p-2.5">
+                <p className="text-xs font-semibold text-growth">
+                  {t("chart.p1.whenGrounded")}
+                </p>
+                <p className="mt-0.5 text-xs leading-snug text-fg-secondary">
+                  {contrast.grounded}
+                </p>
+              </div>
+              <div className="rounded-xl border border-energy bg-canvas p-2.5">
+                <p className="text-xs font-semibold text-energy-ink">
+                  {t("chart.p1.whenAmplified")}
+                </p>
+                <p className="mt-0.5 text-xs leading-snug text-fg-secondary">
+                  {contrast.amplified}
+                </p>
+              </div>
+            </div>
+          ) : null}
+          {selfDefinesForOther ? (
+            <div
+              data-testid="chart-inspector-circle-cond"
+              className="rounded-xl border border-growth bg-growth-soft px-3 py-2 text-xs text-growth-ink"
+            >
+              <span className="font-semibold">{t("chart.p1.definedByYou")}</span>{" "}
+              {t("chart.p1.definedByYouBody", {
+                name,
+                center: displayCenter(selection.center),
+              })}
+            </div>
+          ) : friendDefiners.length > 0 ? (
+            <div
+              data-testid="chart-inspector-circle-cond"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-sunken px-3 py-2 text-xs text-fg-secondary"
+            >
+              <span>
+                {t("chart.p1.definedInCircle")}{" "}
+                <strong className="text-fg">
+                  {friendDefiners.map((h) => h.name).join(", ")}
+                </strong>
+              </span>
+              {onSwitchPersonById ? (
+                <button
+                  type="button"
+                  onClick={() => onSwitchPersonById(friendDefiners[0].personId)}
+                  className="font-semibold text-growth underline underline-offset-2"
+                >
+                  {t("chart.p1.viewPerson", { name: friendDefiners[0].name })} →
+                </button>
+              ) : null}
             </div>
           ) : null}
           {copy ? (
@@ -605,6 +689,67 @@ export function ChartInspectorPanel({
               ) : null}
             </div>
           ) : null}
+          {featuredReach && savedPeople.length > 0 ? (() => {
+            const bridgeHits = findCircleGateBridges({
+              targetMissingGate: featuredReach.partnerGate,
+              channelKey: featuredReach.key,
+              channelName: localizedChannelName(featuredReach.key, "", locale),
+              isSplitBridge: joiningGateSet.has(featuredReach.partnerGate),
+              currentChartId,
+              savedPeople,
+              personFallback: t("chart.people.personFallback"),
+              youLabel: t("chart.people.youLabel"),
+            });
+            if (bridgeHits.length === 0) return null;
+            const youHit = Boolean(name && bridgeHits.some((h) => h.isSelf));
+            const others = bridgeHits.filter((h) => !h.isSelf);
+            const namesText = others.map((h) => h.name).join(", ");
+            const soulTargetId = youHit ? currentChartId : others[0]?.personId ?? null;
+            const bodyText = youHit
+              ? t("chart.p1.youHoldGateBody", {
+                  missing: featuredReach.partnerGate,
+                  key: featuredReach.key,
+                  channel: localizedChannelName(featuredReach.key, "", locale),
+                })
+              : (others.length === 1
+                  ? t("chart.p1.circleHoldsGate", {
+                      names: namesText,
+                      missing: featuredReach.partnerGate,
+                    })
+                  : t("chart.p1.circleHoldsGatePlural", {
+                      names: namesText,
+                      missing: featuredReach.partnerGate,
+                    })) +
+                (joiningGateSet.has(featuredReach.partnerGate)
+                  ? t("chart.p1.circleSplitSuffix")
+                  : "");
+            if (!youHit && others.length === 0) return null;
+            return (
+              <div
+                data-testid="chart-inspector-circle-bridge"
+                className="space-y-1 rounded-xl border border-growth bg-growth-soft p-2.5 text-xs text-growth-ink"
+              >
+                <p className="font-semibold">
+                  ✦{" "}
+                  {youHit
+                    ? t("chart.p1.youCompleteFor", { name })
+                    : t("chart.p1.bridgedInCircle")}
+                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span>{bodyText}</span>
+                  <Link
+                    href="/soul"
+                    onClick={() => {
+                      if (soulTargetId != null) onOpenSoulForPerson?.(soulTargetId);
+                    }}
+                    className="shrink-0 font-semibold underline underline-offset-2"
+                  >
+                    {t("chart.p1.openInSoul")} ↗
+                  </Link>
+                </div>
+              </div>
+            );
+          })() : null}
           {origins.length ? (
             <div className="space-y-1 rounded-xl border border-border bg-sunken p-2.5 text-xs text-fg-secondary">
               {origins.map((o) => {
