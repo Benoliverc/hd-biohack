@@ -1139,6 +1139,261 @@ html.dark .soul-driver-chip.is-more,
   }
 }
 
+/* Rewritten Soul Playbook cards */
+.soul-playbook-count {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--sunken);
+  color: var(--fg-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.soul-playbook-item {
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--canvas);
+}
+
+.soul-playbook-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.soul-playbook-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  color: var(--fg-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.soul-cue-pill {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: baseline;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin-right: 0.35rem;
+  background: color-mix(in srgb, var(--growth) 14%, var(--elevated));
+  color: var(--growth-ink);
+}
+
+.soul-cue-pill.is-warm {
+  background: color-mix(in srgb, var(--energy) 18%, var(--elevated));
+  color: var(--energy-ink);
+}
+
+.soul-playbook-action {
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--growth-soft) 40%, var(--elevated));
+  padding: 0.7rem 1rem;
+  color: var(--fg);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.soul-playbook-action.is-tuning {
+  border-top-color: color-mix(in srgb, var(--energy) 32%, var(--border));
+  background: color-mix(in srgb, var(--energy-soft) 52%, var(--elevated));
+}
+
+/* Rewritten Soul Love surface */
+.soul-love-kicker {
+  color: var(--fg-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.soul-love-try {
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--growth-soft) 40%, var(--elevated));
+  padding: 0.7rem 1rem;
+  color: var(--fg);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.soul-love-try.is-warm {
+  border-top-color: color-mix(in srgb, var(--energy) 32%, var(--border));
+  background: color-mix(in srgb, var(--energy-soft) 52%, var(--elevated));
+}
+
+.soul-love-voice {
+  border-top: 1px solid var(--border);
+  padding-top: 0.625rem;
+}
+
+.soul-love-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--fg-muted);
+}
+
+.soul-love-dot.is-you,
+.soul-love-dot.is-click {
+  background: var(--growth);
+}
+
+.soul-love-dot.is-them,
+.soul-love-dot.is-scrape {
+  background: var(--energy);
+}
+
+.soul-love-list-card {
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+}
+
+.soul-love-segment {
+  display: flex;
+  gap: 0.35rem;
+  padding: 0.45rem;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--sunken) 65%, var(--elevated));
+}
+
+.soul-love-segment-btn {
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.45rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--fg-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.25;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.soul-love-segment-btn:hover {
+  background: var(--elevated);
+  color: var(--fg);
+}
+
+.soul-love-segment-btn:focus-visible {
+  box-shadow: 0 0 0 2px var(--focus);
+}
+
+.soul-love-segment-btn.is-active {
+  border-color: color-mix(in srgb, var(--growth) 48%, var(--border));
+  background: color-mix(in srgb, var(--growth-soft) 72%, var(--elevated));
+  color: var(--growth-ink);
+  font-weight: 600;
+}
+
+.soul-love-segment-btn.is-scrape.is-active {
+  border-color: color-mix(in srgb, var(--energy) 50%, var(--border));
+  background: color-mix(in srgb, var(--energy-soft) 76%, var(--elevated));
+  color: var(--energy-ink);
+}
+
+.soul-love-segment-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--sunken);
+  color: var(--fg-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.soul-love-segment-btn.is-active .soul-love-segment-count {
+  background: color-mix(in srgb, var(--growth) 22%, var(--elevated));
+  color: var(--growth-ink);
+}
+
+.soul-love-segment-btn.is-scrape.is-active .soul-love-segment-count {
+  background: color-mix(in srgb, var(--energy) 24%, var(--elevated));
+  color: var(--energy-ink);
+}
+
+.soul-love-hard-card {
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--energy) 42%, var(--border));
+  background: color-mix(in srgb, var(--energy-soft) 52%, var(--elevated));
+}
+
+html.dark .soul-playbook-item,
+.dark .soul-playbook-item {
+  background: color-mix(in srgb, var(--canvas) 72%, var(--elevated));
+}
+
+html.dark .soul-cue-pill,
+.dark .soul-cue-pill {
+  background: color-mix(in srgb, var(--growth) 26%, var(--elevated));
+}
+
+html.dark .soul-cue-pill.is-warm,
+.dark .soul-cue-pill.is-warm {
+  background: color-mix(in srgb, var(--energy) 24%, var(--elevated));
+}
+
+html.dark .soul-playbook-action,
+.dark .soul-playbook-action,
+html.dark .soul-love-try,
+.dark .soul-love-try {
+  background: color-mix(in srgb, var(--growth-soft) 55%, var(--elevated));
+}
+
+html.dark .soul-playbook-action.is-tuning,
+.dark .soul-playbook-action.is-tuning,
+html.dark .soul-love-try.is-warm,
+.dark .soul-love-try.is-warm {
+  background: color-mix(in srgb, var(--energy-soft) 48%, var(--elevated));
+}
+
+html.dark .soul-love-hard-card,
+.dark .soul-love-hard-card {
+  border-color: color-mix(in srgb, var(--energy) 38%, var(--border));
+  background: color-mix(in srgb, var(--energy-soft) 32%, var(--elevated));
+}
+
+html.dark .soul-love-segment-btn.is-active,
+.dark .soul-love-segment-btn.is-active {
+  background: color-mix(in srgb, var(--growth-soft) 48%, var(--elevated));
+}
+
+html.dark .soul-love-segment-btn.is-scrape.is-active,
+.dark .soul-love-segment-btn.is-scrape.is-active {
+  background: color-mix(in srgb, var(--energy-soft) 48%, var(--elevated));
+}
+
 @media (prefers-reduced-motion: reduce) {
   .soul-p1-enter,
   .soul-channel-tile.is-highlighted,
@@ -1161,6 +1416,7 @@ html.dark .soul-driver-chip.is-more,
   .soul-accordion-toggle,
   .soul-channel-tile,
   .soul-center-tile,
+  .soul-love-segment-btn,
   .soul-section-tab {
     transition: none !important;
   }

@@ -1,9 +1,14 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useI18n } from "@/lib/i18n";
 import { displayCenter } from "@/lib/hdCore";
+import { triggerHaptic } from "@/lib/haptics";
 import { useSoulCopy } from "@/lib/soulCopy";
+import {
+  resolveLoveEditorialText,
+  stripDuplicateLead,
+} from "@/lib/soulEditorialCopy";
 import {
   definedTogetherCenterKey,
   shouldSkipTheCurrent,
@@ -20,7 +25,7 @@ type Props = {
   partnerFirstName?: string | null;
   yourType?: string | null;
   theirType?: string | null;
-  /** One-line reason + Chart link (optional — usually shown with pickers). */
+  /** One-line reason + Chart link (optional, usually shown with pickers). */
   reasonLine?: ReactNode;
   /**
    * Kept for call-site compatibility. The chapter is now one open surface
@@ -35,73 +40,95 @@ type Props = {
   conditioningStrip?: readonly ConditioningRow[] | null;
 };
 
+type ClickScrapeTab = "harmonies" | "frictions";
+
 function hasText(value?: string | null): boolean {
   return Boolean(value && value.trim());
 }
 
-function TryLine({ text, testId }: { text?: string | null; testId?: string }) {
+function TryLine({
+  text,
+  testId,
+  warm = false,
+}: {
+  text?: string | null;
+  testId?: string;
+  warm?: boolean;
+}) {
   const { t } = useI18n();
   if (!hasText(text)) return null;
   return (
-    <p className="mt-2 type-body text-fg max-w-prose" data-testid={testId}>
-      <span className="font-semibold text-fg">{t("soul.partner.try")}:</span> {text}
+    <p
+      className={`soul-love-try type-body text-fg${warm ? " is-warm" : ""}`}
+      data-testid={testId}
+    >
+      <span className={`soul-cue-pill${warm ? " is-warm" : ""}`}>
+        {t("soul.partner.try")}
+      </span>
+      {text}
     </p>
   );
-}
-
-function foldTitleIntoBody(titleRaw: string, bodyRaw: string): string {
-  const title = titleRaw.trim();
-  const body = bodyRaw.trim();
-  if (!title) return body;
-  if (!body) return title.endsWith(".") ? title : `${title}.`;
-  if (body.startsWith(title) || body.includes(title)) return body;
-  const lead = title.endsWith(".") ? title : `${title}.`;
-  return `${lead} ${body}`;
 }
 
 function GuidanceBlock({
   testId,
   itemTestIdPrefix,
-  heading,
   items,
+  tone,
   definedCenters,
   conditioningStrip,
+  partnerFirstName,
+  yourType,
+  theirType,
 }: {
   testId: string;
   itemTestIdPrefix: string;
-  heading: string;
   items: SoulLoveGuidanceItem[];
+  tone: ClickScrapeTab;
   definedCenters: readonly string[] | null;
   conditioningStrip: readonly ConditioningRow[] | null;
+  partnerFirstName?: string | null;
+  yourType?: string | null;
+  theirType?: string | null;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const sc = useSoulCopy();
   if (!items.length) return null;
+  const dotClass = tone === "harmonies" ? "soul-love-dot is-click" : "soul-love-dot is-scrape";
+  const opts = { name: partnerFirstName, youType: yourType, theyType: theirType };
   return (
     <section className="pt-0" data-testid={testId}>
-      <h3 className="text-sm font-semibold text-fg">{heading}</h3>
-      <ul className="mt-3 space-y-3">
+      <ul className="divide-y divide-border">
         {items.map((item) => {
           const centerKey = definedTogetherCenterKey(item.id, definedCenters, conditioningStrip);
           const centerName = centerKey ? displayCenter(centerKey) : "";
+          const bodyText = centerKey
+            ? t("soul.partner.definedTogether.body")
+            : resolveLoveEditorialText(
+                locale,
+                item.body_part,
+                sc(item.body_part, item.body),
+                opts,
+              );
           return (
             <li
               key={item.id}
-              className="rounded-xl border border-border bg-elevated px-3.5 py-3"
+              className="py-3 first:pt-1 last:pb-1"
               data-testid={`${itemTestIdPrefix}-${item.id}`}
             >
-              <p className="text-sm font-semibold text-fg">
-                {centerKey
-                  ? t("soul.partner.definedTogether.title", { center: centerName })
-                  : sc(item.title_part, item.title)}
+              <p className="flex items-center gap-2 text-sm font-semibold text-fg">
+                <span className={dotClass} aria-hidden />
+                <span>
+                  {centerKey
+                    ? t("soul.partner.definedTogether.title", { center: centerName })
+                    : sc(item.title_part, item.title)}
+                </span>
               </p>
-              <p className="mt-1.5 type-body text-fg max-w-prose">
-                {centerKey
-                  ? t("soul.partner.definedTogether.body")
-                  : sc(item.body_part, item.body)}
+              <p className="mt-1 pl-4 type-body text-fg max-w-prose">
+                {bodyText}
               </p>
               {centerKey ? (
-                <p className="mt-2 type-body text-fg max-w-prose">
+                <p className="mt-1.5 pl-4 text-xs leading-relaxed text-fg-secondary max-w-prose">
                   {t("soul.partner.definedTogether.try")}
                 </p>
               ) : null}
@@ -114,9 +141,8 @@ function GuidanceBlock({
 }
 
 /**
- * Partner-only Love guidance. Mount only when friend.role === "partner"
- * and partner_overview is present. One open chapter: hook, together count,
- * decide, talk, how you / they love, where you click / scrape, when it's hard.
+ * Calm, scannable Partner Love guidance. Mount only when friend.role === "partner"
+ * and partner_overview is present.
  */
 export default function PartnerOverviewCard({
   overview,
@@ -128,28 +154,84 @@ export default function PartnerOverviewCard({
   compositeDefinedCenters = null,
   conditioningStrip = null,
 }: Props) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const sc = useSoulCopy();
+  const harmonies = overview.harmonies ?? [];
+  const frictions = overview.frictions ?? [];
+  const [clickTab, setClickTab] = useState<ClickScrapeTab>(() =>
+    harmonies.length > 0 ? "harmonies" : "frictions",
+  );
+
+  const opts = { name: partnerFirstName, youType: yourType, theyType: theirType };
   const hook = sc(overview.hook_part, overview.hook);
   const theCurrent = sc(overview.the_current_part, overview.the_current);
-  const howYouLove = sc(overview.how_you_love_part, overview.how_you_love);
-  const howTheyLove = sc(overview.how_they_love_part, overview.how_they_love);
+  const howYouLove = resolveLoveEditorialText(
+    locale,
+    overview.how_you_love_part,
+    sc(overview.how_you_love_part, overview.how_you_love),
+    opts,
+  );
+  const howTheyLove = resolveLoveEditorialText(
+    locale,
+    overview.how_they_love_part,
+    sc(overview.how_they_love_part, overview.how_they_love),
+    opts,
+  );
   const whatThisAsks = sc(overview.what_this_asks_part, overview.what_this_asks);
   const tenderSpots = sc(overview.tender_spots_part, overview.tender_spots);
   const tryThis = sc(overview.try_this_part, overview.try_this);
   const decide = overview.how_you_decide;
   const communicate = overview.how_you_communicate;
   const decideTitle = decide ? sc(decide.title_part, decide.title) : "";
-  const decideBody = decide ? sc(decide.body_part, decide.body) : "";
+  const decideBodyRaw = decide
+    ? resolveLoveEditorialText(
+        locale,
+        decide.body_part,
+        sc(decide.body_part, decide.body),
+        opts,
+      )
+    : "";
+  const decideBody = stripDuplicateLead(decideTitle, decideBodyRaw);
   const decideTry = decide ? sc(decide.try_part, decide.try) : "";
-  const talkBody = communicate ? sc(communicate.body_part, communicate.body) : "";
-  const talkVoice = communicate ? sc(communicate.voice_part, communicate.voice || "") : "";
-  const talkTry = communicate ? sc(communicate.try_part, communicate.try) : "";
+  const talkBody = communicate
+    ? resolveLoveEditorialText(
+        locale,
+        communicate.body_part,
+        sc(communicate.body_part, communicate.body),
+        opts,
+      )
+    : "";
+  const talkVoice = communicate
+    ? resolveLoveEditorialText(
+        locale,
+        communicate.voice_part,
+        sc(communicate.voice_part, communicate.voice || ""),
+        opts,
+      )
+    : "";
+  const talkTry = communicate
+    ? resolveLoveEditorialText(
+        locale,
+        communicate.try_part,
+        sc(communicate.try_part, communicate.try),
+        opts,
+      )
+    : "";
   const clashBody = overview.when_you_clash
-    ? sc(overview.when_you_clash.body_part, overview.when_you_clash.body)
+    ? resolveLoveEditorialText(
+        locale,
+        overview.when_you_clash.body_part,
+        sc(overview.when_you_clash.body_part, overview.when_you_clash.body),
+        opts,
+      )
     : "";
   const clashTryText = overview.when_you_clash
-    ? sc(overview.when_you_clash.try_part, overview.when_you_clash.try)
+    ? resolveLoveEditorialText(
+        locale,
+        overview.when_you_clash.try_part,
+        sc(overview.when_you_clash.try_part, overview.when_you_clash.try),
+        opts,
+      )
     : "";
   const title = partnerFirstName?.trim()
     ? t("soul.partner.youAnd", { name: partnerFirstName.trim() })
@@ -161,8 +243,6 @@ export default function PartnerOverviewCard({
     yourType && theirType
       ? t("soul.partner.typesAnd", { yourType, theirType })
       : null;
-  const harmonies = overview.harmonies ?? [];
-  const frictions = overview.frictions ?? [];
   const definedCenters = compositeDefinedCenters ?? null;
 
   const hasCurrent = hasText(theCurrent) && !shouldSkipTheCurrent(hook, theCurrent);
@@ -180,30 +260,40 @@ export default function PartnerOverviewCard({
   const hasMeetBand = hasDecide || hasCommunicate;
   const hasClickBand = hasHarmonyFriction || hasWhenItsHard;
 
+  const activeClickTab: ClickScrapeTab =
+    clickTab === "harmonies" && harmonies.length === 0
+      ? "frictions"
+      : clickTab === "frictions" && frictions.length === 0
+        ? "harmonies"
+        : clickTab;
+
   return (
     <div
-      className="rounded-2xl bg-transparent p-5 sm:p-6"
+      className="rounded-2xl bg-transparent p-1 sm:p-2"
       data-testid="soul-partner-overview"
       data-love-guidance="true"
     >
-      <h2 className="text-2xl font-semibold text-fg" data-testid="soul-partner-pair-title">
+      <h2
+        className="display-serif text-2xl font-medium text-fg sm:text-[26px]"
+        data-testid="soul-partner-pair-title"
+      >
         {title}
       </h2>
       {typeLine ? (
-        <p className="mt-2 inline-block rounded-md bg-elevated px-2 py-0.5 text-sm font-medium text-fg">
+        <p className="mt-2 inline-block rounded-full border border-border bg-elevated px-2.5 py-0.5 text-xs font-medium text-fg-secondary">
           {typeLine}
         </p>
       ) : null}
       {reasonLine ? <div className="mt-2">{reasonLine}</div> : null}
       <p
-        className="mt-4 type-section text-fg"
+        className="mt-3 max-w-prose text-[15px] leading-relaxed text-fg"
         data-testid="soul-partner-hook"
       >
         {hook}
       </p>
       {hasCurrent ? (
         <p
-          className="mt-2 type-body text-fg max-w-prose"
+          className="mt-1.5 type-body text-fg-secondary max-w-prose"
           data-testid="soul-partner-the-current"
         >
           {theCurrent}
@@ -211,47 +301,60 @@ export default function PartnerOverviewCard({
       ) : null}
       {togetherCountText ? (
         <p
-          className="mt-4 type-body text-fg max-w-prose"
+          className="mt-3 flex items-center gap-2 text-xs leading-relaxed text-fg-muted max-w-prose"
           data-testid="soul-love-together-count"
         >
-          {togetherCountText}
+          <span className="soul-love-dot is-click" aria-hidden />
+          <span>{togetherCountText}</span>
         </p>
       ) : null}
 
-      <div className="mt-5 space-y-6">
+      <div className="mt-5 space-y-4">
         {hasMeetBand ? (
-          <div className="space-y-4">
+          <div className="space-y-3">
             {hasDecide && decide ? (
               <section
                 id="soul-love-decide"
-                className="rounded-xl border border-border bg-elevated px-4 py-3.5"
+                className="overflow-hidden rounded-xl border border-border bg-elevated"
                 data-testid="soul-love-decide"
               >
-                <h3 className="text-sm font-semibold text-fg">{t("soul.partner.howYouDecide")}</h3>
-                <p className="mt-1.5 type-body text-fg max-w-prose">
-                  {foldTitleIntoBody(decideTitle, decideBody)}
-                </p>
+                <div className="px-4 py-3.5">
+                  <h3 className="soul-love-kicker">{t("soul.partner.howYouDecide")}</h3>
+                  {decideTitle ? (
+                    <p className="mt-1 text-[15px] font-semibold leading-snug text-fg">
+                      {decideTitle}
+                    </p>
+                  ) : null}
+                  <p className="mt-1.5 type-body text-fg max-w-prose">
+                    {decideBody}
+                  </p>
+                </div>
                 <TryLine text={decideTry} />
               </section>
             ) : null}
 
             {hasCommunicate && communicate ? (
               <section
-                className="rounded-xl border border-border bg-elevated px-4 py-3.5"
+                className="overflow-hidden rounded-xl border border-border bg-elevated"
                 data-testid="soul-love-communicate"
               >
-                <h3 className="text-sm font-semibold text-fg">{t("soul.partner.howYouTalk")}</h3>
-                <p className="mt-1.5 type-body text-fg max-w-prose">
-                  {talkBody}
-                </p>
-                {hasText(talkVoice) ? (
-                  <p
-                    className="mt-1.5 type-body text-fg max-w-prose"
-                    data-testid="soul-love-communicate-voice"
-                  >
-                    {talkVoice}
+                <div className="px-4 py-3.5">
+                  <h3 className="soul-love-kicker">{t("soul.partner.howYouTalk")}</h3>
+                  <p className="mt-1.5 type-body text-fg max-w-prose">
+                    {talkBody}
                   </p>
-                ) : null}
+                  {hasText(talkVoice) ? (
+                    <p
+                      className="soul-love-voice mt-2.5 text-xs leading-relaxed text-fg-secondary max-w-prose"
+                      data-testid="soul-love-communicate-voice"
+                    >
+                      <span className="font-semibold text-fg">
+                        {t("soul.partner.voiceNote")}:
+                      </span>{" "}
+                      {talkVoice}
+                    </p>
+                  ) : null}
+                </div>
                 <TryLine text={talkTry} />
               </section>
             ) : null}
@@ -259,10 +362,13 @@ export default function PartnerOverviewCard({
         ) : null}
 
         {hasHowYouLove ? (
-          <section className="grid gap-4 sm:grid-cols-2">
+          <section className="grid gap-3 sm:grid-cols-2">
             {hasText(howYouLove) ? (
               <div className="rounded-xl border border-border bg-elevated px-4 py-3.5">
-                <h3 className="text-sm font-semibold text-fg">{t("soul.partner.howYouLove")}</h3>
+                <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-fg-secondary">
+                  <span className="soul-love-dot is-you" aria-hidden />
+                  <span>{t("soul.partner.howYouLove")}</span>
+                </h3>
                 <p
                   className="mt-1.5 type-body text-fg max-w-prose"
                   data-testid="soul-partner-how-you-love"
@@ -273,7 +379,10 @@ export default function PartnerOverviewCard({
             ) : null}
             {hasText(howTheyLove) ? (
               <div className="rounded-xl border border-border bg-elevated px-4 py-3.5">
-                <h3 className="text-sm font-semibold text-fg">{theyHeading}</h3>
+                <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-fg-secondary">
+                  <span className="soul-love-dot is-them" aria-hidden />
+                  <span>{theyHeading}</span>
+                </h3>
                 <p
                   className="mt-1.5 type-body text-fg max-w-prose"
                   data-testid="soul-partner-how-they-love"
@@ -286,44 +395,99 @@ export default function PartnerOverviewCard({
         ) : null}
 
         {hasClickBand ? (
-          <div className="space-y-4">
+          <div className="space-y-3">
             {hasHarmonyFriction ? (
-              <div className="space-y-4" data-testid="soul-love-click-scrape">
-                <GuidanceBlock
-                  testId="soul-love-harmonies"
-                  itemTestIdPrefix="soul-love-harmony"
-                  heading={t("soul.partner.whereYouClick")}
-                  items={harmonies}
-                  definedCenters={definedCenters}
-                  conditioningStrip={conditioningStrip}
-                />
-                <GuidanceBlock
-                  testId="soul-love-frictions"
-                  itemTestIdPrefix="soul-love-friction"
-                  heading={t("soul.partner.whereItScrapes")}
-                  items={frictions}
-                  definedCenters={definedCenters}
-                  conditioningStrip={conditioningStrip}
-                />
+              <div className="soul-love-list-card" data-testid="soul-love-click-scrape">
+                <div
+                  className="soul-love-segment"
+                  role="group"
+                  aria-label={t("soul.partner.clickScrapeAria")}
+                >
+                  {harmonies.length > 0 ? (
+                    <button
+                      type="button"
+                      data-testid="soul-love-segment-harmonies"
+                      aria-pressed={activeClickTab === "harmonies"}
+                      onClick={() => {
+                        void triggerHaptic("light");
+                        setClickTab("harmonies");
+                      }}
+                      className={`soul-love-segment-btn${
+                        activeClickTab === "harmonies" ? " is-active" : ""
+                      }`}
+                    >
+                      <span>{t("soul.partner.whereYouClick")}</span>
+                      <span className="soul-love-segment-count">{harmonies.length}</span>
+                    </button>
+                  ) : null}
+                  {frictions.length > 0 ? (
+                    <button
+                      type="button"
+                      data-testid="soul-love-segment-frictions"
+                      aria-pressed={activeClickTab === "frictions"}
+                      onClick={() => {
+                        void triggerHaptic("light");
+                        setClickTab("frictions");
+                      }}
+                      className={`soul-love-segment-btn is-scrape${
+                        activeClickTab === "frictions" ? " is-active" : ""
+                      }`}
+                    >
+                      <span>{t("soul.partner.whereItScrapes")}</span>
+                      <span className="soul-love-segment-count">{frictions.length}</span>
+                    </button>
+                  ) : null}
+                </div>
+
+                <div className="px-4 pb-3 pt-2 soul-p1-enter" key={activeClickTab}>
+                  {activeClickTab === "harmonies" ? (
+                    <GuidanceBlock
+                      testId="soul-love-harmonies"
+                      itemTestIdPrefix="soul-love-harmony"
+                      items={harmonies}
+                      tone="harmonies"
+                      definedCenters={definedCenters}
+                      conditioningStrip={conditioningStrip}
+                      partnerFirstName={partnerFirstName}
+                      yourType={yourType}
+                      theirType={theirType}
+                    />
+                  ) : (
+                    <GuidanceBlock
+                      testId="soul-love-frictions"
+                      itemTestIdPrefix="soul-love-friction"
+                      items={frictions}
+                      tone="frictions"
+                      definedCenters={definedCenters}
+                      conditioningStrip={conditioningStrip}
+                      partnerFirstName={partnerFirstName}
+                      yourType={yourType}
+                      theirType={theirType}
+                    />
+                  )}
+                </div>
               </div>
             ) : null}
 
             {hasWhenItsHard ? (
               <section
-                className="rounded-xl border border-border bg-elevated px-4 py-3.5"
+                className="soul-love-hard-card"
                 data-testid="soul-love-hard"
               >
-                <h3 className="text-sm font-semibold text-fg">{t("soul.partner.whenItsHard")}</h3>
-                {hasText(hardWhy) ? (
-                  <p
-                    className="mt-1.5 type-body text-fg max-w-prose"
-                    data-testid="soul-love-clash"
-                  >
-                    {hardWhy}
-                  </p>
-                ) : null}
+                <div className="px-4 py-3.5">
+                  <h3 className="soul-love-kicker">{t("soul.partner.whenItsHard")}</h3>
+                  {hasText(hardWhy) ? (
+                    <p
+                      className="mt-1.5 type-body text-fg max-w-prose"
+                      data-testid="soul-love-clash"
+                    >
+                      {hardWhy}
+                    </p>
+                  ) : null}
+                </div>
                 <TryLine
                   text={hardTry}
+                  warm
                   testId={hasText(clashTryText) ? undefined : "soul-partner-try-this"}
                 />
               </section>

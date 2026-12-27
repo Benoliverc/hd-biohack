@@ -1502,6 +1502,13 @@ export const messages = {
   "today.sky.clearSpotlight": "Clear",
   "today.ahead.tomorrow": "Tomorrow",
   "today.ahead.next7Days": "Next 7 days",
+  "soul.playbook.tryLabel": "Try",
+  "soul.playbook.habitLabel": "Habit",
+  "soul.playbook.notesOne": "1 note",
+  "soul.playbook.notesMany": "{n} notes",
+  "soul.playbook.bridgesLabel": "Gates that bridge you",
+  "soul.partner.clickScrapeAria": "Switch between where you click and where it scrapes",
+  "soul.partner.voiceNote": "Voice note",
   ...todaySoulMessages,
 } as const;
 
