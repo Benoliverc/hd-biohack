@@ -1,0 +1,328 @@
+/* Today Simple Editorial styles. Uses Linen Light and Basalt Dark tokens only. */
+
+.today-shell-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.today-move-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .today-shell-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .today-move-col {
+    position: sticky;
+    top: calc(var(--app-header-h, 5.5rem) + 0.75rem);
+  }
+}
+
+/* Calm Editorial Move Card */
+.today-move-card {
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  transition: background-color 240ms ease, background-image 240ms ease, border-color 240ms ease;
+}
+
+.today-move-card.today-move-achieved {
+  border-color: color-mix(in srgb, var(--growth) 32%, var(--border));
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--growth-soft) 68%, var(--canvas)) 0%,
+    var(--elevated) 74%
+  );
+}
+
+html.dark .today-move-card.today-move-achieved,
+.dark .today-move-card.today-move-achieved {
+  border-color: color-mix(in srgb, var(--growth-text) 34%, var(--border));
+  background: linear-gradient(
+    155deg,
+    var(--growth-soft) 0%,
+    var(--elevated) 76%
+  );
+}
+
+/* Explicit Mark done / Done pill button (preserves .today-move-done-btn animations) */
+.today-done-pill {
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--growth);
+  background: var(--canvas);
+  color: var(--growth-ink);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.today-done-pill:hover:not(:disabled):not([aria-pressed="true"]) {
+  background: var(--growth-soft);
+}
+
+html.dark .today-done-pill:not([aria-pressed="true"]),
+.dark .today-done-pill:not([aria-pressed="true"]) {
+  border-color: var(--growth-text);
+  color: var(--growth-text);
+}
+
+.today-done-pill[aria-pressed="true"] {
+  border-color: var(--growth);
+  background: var(--growth);
+  color: var(--fg-inverse);
+}
+
+html.dark .today-done-pill[aria-pressed="true"],
+.dark .today-done-pill[aria-pressed="true"] {
+  border-color: #7fa088;
+  background: #7fa088;
+  color: #121513;
+}
+
+/* Minimal flat underlined section tabs (Today | Sky | Ahead) */
+.today-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.today-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.today-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 44px;
+  padding: 0 0.8rem;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--fg-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color 160ms ease;
+}
+
+.today-tab:hover {
+  color: var(--fg);
+}
+
+.today-tab.is-active {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.today-tab.is-active::after {
+  content: "";
+  position: absolute;
+  left: 0.55rem;
+  right: 0.55rem;
+  bottom: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--growth-text);
+}
+
+.today-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--energy-soft);
+  border: 1px solid color-mix(in srgb, var(--energy) 44%, var(--border));
+  color: var(--energy-ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* Quiet spotlight banner inside Sky */
+.today-spotlight-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--growth) 32%, var(--border));
+  background: var(--growth-soft);
+  padding: 0.5rem 0.75rem;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--growth-ink);
+}
+
+html.dark .today-spotlight-bar,
+.dark .today-spotlight-bar {
+  color: var(--growth-text);
+}
+
+/* Bridged channel card */
+.today-bridge-card {
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--canvas);
+  padding: 0.85rem;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.today-bridge-card.is-highlighted {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus) 28%, transparent);
+}
+
+/* Temporarily lit open center reflection card */
+.today-center-card {
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--energy) 42%, var(--border));
+  border-left: 3px solid var(--energy);
+  background: var(--energy-soft);
+  padding: 0.8rem 0.9rem;
+}
+
+.today-center-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--energy) 44%, var(--border));
+  background: var(--energy-soft);
+  padding: 0.25rem 0.65rem;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--energy-ink);
+}
+
+/* Collapsed Planetary positions accordion button (matches Soul accordion) */
+.today-accordion-btn {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--sunken);
+  padding: 0.7rem 0.9rem;
+  text-align: left;
+  transition: border-color 160ms ease;
+}
+
+.today-accordion-btn:hover {
+  border-color: color-mix(in srgb, var(--growth) 45%, var(--border));
+}
+
+/* Airy 7-day timeline inside Ahead tab */
+.today-timeline {
+  display: flex;
+  flex-direction: column;
+  margin-top: 0.5rem;
+}
+
+.today-timeline-row {
+  display: grid;
+  grid-template-columns: 48px 14px minmax(0, 1fr);
+  gap: 0.55rem;
+  align-items: start;
+  padding-bottom: 0.75rem;
+}
+
+.today-timeline-row:last-child {
+  padding-bottom: 0;
+}
+
+.today-timeline-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  padding-top: 0.35rem;
+}
+
+.today-timeline-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--growth-text);
+  flex-shrink: 0;
+}
+
+.today-timeline-dot.is-amber {
+  background: var(--energy);
+}
+
+.today-timeline-line {
+  width: 1px;
+  flex: 1 1 0;
+  min-height: 16px;
+  background: var(--border);
+  margin-top: 4px;
+}
+
+.today-timeline-row:last-child .today-timeline-line {
+  display: none;
+}
+
+.today-panel-enter {
+  animation: today-panel-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes today-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Non-CSS-var safe helper for quiet chip inside TodaySoulHighlight / bridge highlight */
+.today-sky-bridge-group {
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--growth) 24%, var(--border));
+  background: var(--growth-soft);
+}
+
+.today-soul-card-frame {
+  border: 1px solid color-mix(in srgb, var(--growth) 26%, var(--border));
+  background: var(--growth-soft);
+}
+
+.today-soul-pill {
+  border: 1px solid color-mix(in srgb, var(--growth) 24%, var(--border));
+  background: var(--growth-soft);
+  color: var(--growth-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .today-panel-enter {
+    animation: none;
+  }
+  .today-move-card,
+  .today-tab,
+  .today-bridge-card,
+  .today-accordion-btn {
+    transition: none;
+  }
+}

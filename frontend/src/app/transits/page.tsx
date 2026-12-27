@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
-import { Hexagon } from "lucide-react";
+import { ArrowRight, ChevronDown, Hexagon } from "lucide-react";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, type BridgedChannel, type SavedChartRow, type TransitResponse } from "@/lib/api";
@@ -13,7 +13,6 @@ import {
   bridgeOwnershipText,
   bridgeWindowCaption,
   bridgeWindowText,
-  skyDetailsSummaryKey,
 } from "@/lib/bridgedChannels";
 import {
   useApp,
@@ -29,6 +28,7 @@ import LiteracyCoach from "@/components/LiteracyCoach";
 import { useLiteracyHowToReadOptional } from "@/components/LiteracyHowToReadContext";
 import { authorityFromChart, strategyFromChart, typeFromChart } from "@/lib/share/graphFromChart";
 import { formatPlanetLabel } from "@/lib/vsYesterdayDisplay";
+import "@/components/today-editorial.css";
 
 function isSelfRow(row: { slot_kind?: string }): boolean {
   return row.slot_kind !== "friend";
@@ -59,8 +59,9 @@ function resolveYouChart(
   return rows.find((r) => isSelfRow(r)) ?? null;
 }
 
-const TODAY_SKY_DETAILS_OPEN_KEY_PREFIX = "hd-biohack:today-sky-details-open:";
-const SKY_DETAILS_JUMP_IDS = new Set([
+type TodayTabId = "today" | "sky" | "ahead";
+
+const SKY_TAB_JUMP_IDS = new Set([
   "today-sky-details",
   "today-sun-earth",
   "today-bridged-channels",
@@ -68,9 +69,11 @@ const SKY_DETAILS_JUMP_IDS = new Set([
   "today-planetary-gates",
   "today-also-today",
   "today-sky-block",
-  "today-coming-up",
   "today-change-line",
   "today-new-signal",
+]);
+const AHEAD_TAB_JUMP_IDS = new Set([
+  "today-coming-up",
   "today-vs-yesterday",
 ]);
 const WHY_THIS_JUMP_IDS = new Set([
@@ -78,32 +81,18 @@ const WHY_THIS_JUMP_IDS = new Set([
   "today-in-your-chart",
 ]);
 
-function skyDetailsOpenKey(userId: number): string {
-  return `${TODAY_SKY_DETAILS_OPEN_KEY_PREFIX}${userId}`;
-}
-
-function readSkyDetailsOpen(userId: number): boolean {
-  try {
-    return window.localStorage.getItem(skyDetailsOpenKey(userId)) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function writeSkyDetailsOpen(userId: number, open: boolean): void {
-  try {
-    window.localStorage.setItem(skyDetailsOpenKey(userId), open ? "1" : "0");
-  } catch {
-    /* ignore quota / private mode */
-  }
-}
-
 function scrollToTodaySection(targetId: string): void {
   const el = document.getElementById(targetId);
   if (!el) return;
   const url = `${window.location.pathname}${window.location.search}#${targetId}`;
   window.history.replaceState(window.history.state, "", url);
-  el.scrollIntoView({ behavior: "auto", block: "start" });
+  el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function waitTwoFrames(cb: () => void): void {
+  requestAnimationFrame(() => {
+    requestAnimationFrame(cb);
+  });
 }
 
 /** Row id from bridgeChannelTestId: today-bridged-channel-{a}-{b}. */
@@ -127,55 +116,50 @@ export default function TransitsPage() {
   const todayReq = useRef(0);
   const inventoryStatusRef = useRef(inventoryStatus);
   inventoryStatusRef.current = inventoryStatus;
-  const skyDetailsRef = useRef<HTMLDetailsElement>(null);
-  const [skyDetailsOpen, setSkyDetailsOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<TodayTabId>("today");
+  const [spotlightBridgeId, setSpotlightBridgeId] = useState<string | null>(null);
+  const [planetsOpen, setPlanetsOpen] = useState(false);
 
-  useEffect(() => {
-    if (user?.id == null) {
-      setSkyDetailsOpen(false);
+  const jumpToTodaySection = useCallback((targetId: string) => {
+    if (WHY_THIS_JUMP_IDS.has(targetId)) {
+      const why = document.querySelector('[data-testid="main-action-why-details"]');
+      if (why instanceof HTMLDetailsElement) why.open = true;
+      waitTwoFrames(() => {
+        scrollToTodaySection(targetId);
+      });
       return;
     }
-    setSkyDetailsOpen(readSkyDetailsOpen(user.id));
-  }, [user?.id]);
-
-  const persistSkyDetailsOpen = useCallback(
-    (open: boolean) => {
-      setSkyDetailsOpen(open);
-      if (user?.id != null) writeSkyDetailsOpen(user.id, open);
-    },
-    [user?.id]
-  );
-
-  const jumpToTodaySection = useCallback(
-    (targetId: string) => {
-      if (WHY_THIS_JUMP_IDS.has(targetId)) {
-        const why = document.querySelector('[data-testid="main-action-why-details"]');
-        if (why instanceof HTMLDetailsElement) why.open = true;
-        requestAnimationFrame(() => {
+    if (AHEAD_TAB_JUMP_IDS.has(targetId)) {
+      setSpotlightBridgeId(null);
+      setActiveTab("ahead");
+      waitTwoFrames(() => {
+        scrollToTodaySection(targetId);
+      });
+      return;
+    }
+    if (SKY_TAB_JUMP_IDS.has(targetId) || isBridgedChannelRowTarget(targetId)) {
+      setActiveTab("sky");
+      if (targetId === "today-planetary-gates") {
+        setPlanetsOpen(true);
+      }
+      if (isBridgedChannelRowTarget(targetId)) {
+        setSpotlightBridgeId(targetId);
+      } else {
+        setSpotlightBridgeId(null);
+      }
+      waitTwoFrames(() => {
+        if (document.getElementById(targetId)) {
           scrollToTodaySection(targetId);
-        });
-        return;
-      }
-      if (SKY_DETAILS_JUMP_IDS.has(targetId) || isBridgedChannelRowTarget(targetId)) {
-        if (skyDetailsRef.current && !skyDetailsRef.current.open) {
-          skyDetailsRef.current.open = true;
+          return;
         }
-        persistSkyDetailsOpen(true);
-        requestAnimationFrame(() => {
-          if (document.getElementById(targetId)) {
-            scrollToTodaySection(targetId);
-            return;
-          }
-          if (isBridgedChannelRowTarget(targetId)) {
-            scrollToTodaySection("today-bridged-channels");
-          }
-        });
-        return;
-      }
-      scrollToTodaySection(targetId);
-    },
-    [persistSkyDetailsOpen]
-  );
+        if (isBridgedChannelRowTarget(targetId)) {
+          scrollToTodaySection("today-bridged-channels");
+        }
+      });
+      return;
+    }
+    scrollToTodaySection(targetId);
+  }, []);
 
   // Resolve You natal independently of friend sticky; never pass a friend id to the API.
   const activeUserId = user?.id ?? null;
@@ -365,262 +349,381 @@ export default function TransitsPage() {
   const noveltyYear = noveltyDay && /^\d{4}-/.test(noveltyDay)
     ? Number(noveltyDay.slice(0, 4))
     : new Date().getFullYear();
-  const skyDetailsLabel = t(skyDetailsSummaryKey(bridgedChannels.length), {
-    n: bridgedChannels.length,
-  });
   const resolvingYou = natalBindingLoading || !youReady;
+  const bridgeCount = bridgedChannels.length;
+
+  const tabsBar = (
+    <div
+      className="today-tabs"
+      role="group"
+      aria-label={t("today.tabs.aria")}
+      data-testid="today-section-tabs"
+    >
+      <button
+        type="button"
+        data-testid="today-tab-today"
+        aria-pressed={activeTab === "today"}
+        onClick={() => setActiveTab("today")}
+        className={`today-tab${activeTab === "today" ? " is-active" : ""}`}
+      >
+        <span>{t("today.tabs.today")}</span>
+      </button>
+      <button
+        type="button"
+        data-testid="today-tab-sky"
+        aria-pressed={activeTab === "sky"}
+        onClick={() => setActiveTab("sky")}
+        className={`today-tab${activeTab === "sky" ? " is-active" : ""}`}
+      >
+        <span>{t("today.tabs.sky")}</span>
+        {bridgeCount > 0 ? (
+          <span className="today-tab-count" data-testid="today-tab-sky-count">
+            {bridgeCount}
+          </span>
+        ) : null}
+      </button>
+      <button
+        type="button"
+        data-testid="today-tab-ahead"
+        aria-pressed={activeTab === "ahead"}
+        onClick={() => setActiveTab("ahead")}
+        className={`today-tab${activeTab === "ahead" ? " is-active" : ""}`}
+      >
+        <span>{t("today.tabs.ahead")}</span>
+      </button>
+    </div>
+  );
+
+  const skyTabContent = (
+    <div className="space-y-4 today-panel-enter" data-testid="today-panel-sky">
+      {spotlightBridgeId ? (
+        <div className="today-spotlight-bar" data-testid="today-spotlight-bar">
+          <span>
+            {t("today.sky.spotlightLabel")}:{" "}
+            <strong>{spotlightBridgeId.replace("today-bridged-channel-", "")}</strong>
+          </span>
+          <button
+            type="button"
+            onClick={() => setSpotlightBridgeId(null)}
+            className="rounded-md px-2 py-1 text-xs font-semibold text-fg-secondary hover:bg-sunken hover:text-fg"
+            data-testid="today-spotlight-clear"
+          >
+            {t("today.sky.clearSpotlight")}
+          </button>
+        </div>
+      ) : null}
+
+      <div className="rounded-2xl border border-border bg-elevated p-4 sm:p-5 space-y-3">
+        {data?.indication ? (
+          <TodaySkyAhead
+            mode="sky"
+            indication={data.indication}
+            chartId={youChart?.id ?? null}
+            userId={user?.id ?? null}
+            natalType={typeFromChart(youChartPayload)}
+            definedCenters={((youChartPayload?.defined_centers as string[]) || [])}
+            newlyDefinedCenters={newlyDefinedCenters}
+            bridgedChannels={bridgedChannels}
+            noveltyDay={noveltyDay}
+          />
+        ) : null}
+        <p className="type-caption text-fg-secondary" data-testid="conditioning-caption">
+          {t("today.conditioningCaptionFallback")}
+        </p>
+        <div>
+          <Link
+            href="/profile?layer=sky"
+            className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-growth underline underline-offset-4 hover:opacity-90"
+            data-testid="today-open-chart-sky"
+          >
+            <span>{t("today.sky.openOnChart")}</span>
+            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
+          </Link>
+        </div>
+      </div>
+
+      <div
+        id="today-bridged-channels"
+        className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] rounded-2xl border border-border bg-elevated p-4 sm:p-5"
+      >
+        <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-energy-ink">
+          {t("page.today.bridgedChannels")}
+        </h2>
+        <p className="mb-3 text-xs text-fg-secondary">{t("page.today.bridgesLead")}</p>
+        <ul className="space-y-3">
+          {bridgedChannels.length === 0 && (
+            <li className="text-sm text-fg-secondary">{t("page.today.bridgesNone")}</li>
+          )}
+          {bridgedChannels.map((c) => {
+            const caption = bridgeWindowCaption(c, noveltyDay, t);
+            const rowId = bridgeChannelTestId(c.gates);
+            const isHighlighted = spotlightBridgeId === rowId;
+            return (
+              <li
+                key={rowId}
+                id={rowId}
+                data-testid={rowId}
+                data-highlighted={isHighlighted ? "true" : undefined}
+                className={`today-bridge-card scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] space-y-1.5${
+                  isHighlighted ? " is-highlighted" : ""
+                }`}
+              >
+                <p className="font-semibold text-fg">
+                  {c.name} (Bridge {bridgeChannelSlug(c.gates)})
+                </p>
+                <p className="text-sm text-fg">{bridgeMeaningText(c, t)}</p>
+                <p className="text-sm text-fg-secondary">{bridgeOwnershipText(c, t)}</p>
+                <p className="text-sm text-fg-secondary">
+                  {bridgeWindowText(c, t, locale, noveltyYear)}
+                </p>
+                {caption ? (
+                  <p className="type-caption text-fg-secondary">{caption}</p>
+                ) : null}
+                {bridgeUsesJoiningGate(c, joiningGateNumbers) ? (
+                  <p className="text-sm text-fg" data-testid="today-bridge-joins-split">
+                    {t("today.bridge.joinsSplit")}
+                  </p>
+                ) : null}
+                <TodayBridgeEndsPanel channel={c} />
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <div
+        id="today-newly-defined"
+        className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] space-y-2.5"
+      >
+        <div className="px-0.5">
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-energy-ink">
+            {t("page.today.newlyDefined")}
+          </h2>
+          <p className="mt-0.5 text-xs text-fg-secondary">{t("page.today.newlyDefinedLead")}</p>
+        </div>
+        {newlyDefinedCenters.length === 0 ? (
+          <p className="rounded-2xl border border-border bg-elevated px-4 py-3 text-sm text-fg-secondary">
+            {t("page.today.newlyDefinedNone")}
+          </p>
+        ) : (
+          <div className="space-y-2.5">
+            {newlyDefinedCenters.map((c) => {
+              const questionKey = openCenterQuestionKey(c);
+              return (
+                <article key={c} className="today-center-card space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="today-center-pill">
+                      <Hexagon className="h-3 w-3 shrink-0 opacity-80" aria-hidden />
+                      {displayCenter(c)}
+                    </span>
+                    <span className="text-xs font-semibold text-energy-ink">
+                      {t("today.sky.tempBadge")}
+                    </span>
+                  </div>
+                  {questionKey ? (
+                    <p
+                      className="display-serif text-[17px] leading-snug text-fg"
+                      data-testid={`today-open-center-question-${c}`}
+                    >
+                      {t(questionKey)}
+                    </p>
+                  ) : null}
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      <div
+        id="today-sun-earth"
+        className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] rounded-2xl border border-border bg-elevated p-4 sm:p-5"
+      >
+        <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-energy-ink">
+          {t("page.today.sunEarth")}
+        </h2>
+        {sunEarth ? (
+          <p className="text-base font-medium text-fg">
+            Sun{" "}
+            {formatGateLine(
+              (sunEarth.sun.gate as number | undefined) ?? String(sunEarth.sun.label ?? ""),
+              sunEarth.sun.line as number | undefined,
+              t
+            )}{" "}
+            · Earth{" "}
+            {formatGateLine(
+              (sunEarth.earth.gate as number | undefined) ?? String(sunEarth.earth.label ?? ""),
+              sunEarth.earth.line as number | undefined,
+              t
+            )}
+          </p>
+        ) : null}
+        <p className="mt-1 text-xs text-fg-secondary">{t("page.today.sunEarthLead")}</p>
+      </div>
+
+      <div
+        id="today-planetary-gates"
+        className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)]"
+      >
+        <button
+          type="button"
+          data-testid="today-planetary-gates-toggle"
+          aria-expanded={planetsOpen}
+          aria-controls={planetsOpen ? "today-planetary-gates-panel" : undefined}
+          onClick={() => setPlanetsOpen((prev) => !prev)}
+          className="today-accordion-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+        >
+          <span className="min-w-0">
+            <span className="block text-sm font-semibold text-fg">
+              {t("page.today.planetaryGates")}
+            </span>
+            <span className="block text-xs text-fg-secondary">
+              {t("page.today.gatesLead")}
+            </span>
+          </span>
+          <ChevronDown
+            aria-hidden
+            className={`h-4 w-4 shrink-0 text-fg-muted transition-transform ${
+              planetsOpen ? "rotate-180" : ""
+            }`}
+          />
+        </button>
+
+        {planetsOpen ? (
+          <div
+            id="today-planetary-gates-panel"
+            className="mt-2 rounded-2xl border border-border bg-elevated p-4 sm:p-5 today-panel-enter"
+            data-testid="today-planetary-gates-panel"
+          >
+            <table className="w-full text-left text-sm">
+              <thead className="text-xs text-fg-secondary">
+                <tr>
+                  <th className="pr-4 py-2">{t("page.today.gatesPlanet")}</th>
+                  <th className="pr-4 py-2">{t("page.today.gatesGateLine")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {loading && activations.length === 0 && (
+                  <tr>
+                    <td colSpan={2} className="pr-4 py-6 text-sm text-fg">
+                      {t("page.today.gatesLoading")}
+                    </td>
+                  </tr>
+                )}
+                {!loading && activations.length === 0 && !error && (
+                  <tr>
+                    <td colSpan={2} className="pr-4 py-6 text-sm text-fg">
+                      {t("page.today.gatesEmpty")}
+                    </td>
+                  </tr>
+                )}
+                {activations.map((r) => (
+                  <tr key={String(r.planet)} className="border-t border-border">
+                    <td className="pr-4 py-1.5 text-fg">{formatPlanetLabel(String(r.planet))}</td>
+                    <td className="pr-4 py-1.5 text-energy-ink font-medium">
+                      {formatGateLine(
+                        (r.gate as number | undefined) ?? String(r.label ?? ""),
+                        r.line as number | undefined,
+                        t
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+
+  const aheadTabContent = (
+    <div className="today-panel-enter" data-testid="today-panel-ahead">
+      {data?.indication ? (
+        <TodaySkyAhead
+          mode="ahead"
+          indication={data.indication}
+          chartId={youChart?.id ?? null}
+          userId={user?.id ?? null}
+          natalType={typeFromChart(youChartPayload)}
+          definedCenters={((youChartPayload?.defined_centers as string[]) || [])}
+          newlyDefinedCenters={newlyDefinedCenters}
+          bridgedChannels={bridgedChannels}
+          noveltyDay={noveltyDay}
+        />
+      ) : null}
+    </div>
+  );
 
   return (
     <>
       {/* Visually hidden so the page still has a heading without a gap above Move. */}
       <h1 className="sr-only">{t("page.today.h1")}</h1>
-      <div className="mx-auto max-w-2xl space-y-5">
-      {resolvingYou ? (
-        <p className="type-meta">{t("page.today.lookingUp")}</p>
-      ) : null}
+      <div className={`mx-auto ${youChart ? "max-w-5xl" : "max-w-2xl"} space-y-5`}>
+        {resolvingYou ? (
+          <p className="type-meta">{t("page.today.lookingUp")}</p>
+        ) : null}
 
-      {!resolvingYou && !youChart && (
-        <div
-          className="rounded-2xl border border-dashed border-border bg-elevated/60 px-5 py-8 text-center"
-          data-testid="today-empty-no-you"
-        >
-          <p className="text-base font-semibold text-fg">{t("page.today.emptyTitle")}</p>
-          <p className="mx-auto mt-2 max-w-md text-sm text-fg-secondary">
-            {t("page.today.emptyBody")}
-          </p>
-          <Link
-            href="/profile"
-            className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl bg-growth px-4 py-2.5 text-sm font-medium text-fg-inverse"
-            data-testid="today-empty-open-chart"
+        {!resolvingYou && !youChart && (
+          <div
+            className="rounded-2xl border border-dashed border-border bg-elevated px-5 py-8 text-center"
+            data-testid="today-empty-no-you"
           >
-            {t("page.today.openChart")}
-          </Link>
-        </div>
-      )}
-
-      {error && youChart ? <p className="text-sm text-danger">{error}</p> : null}
-
-      {youChart ? (
-        <TodayIndication
-          indication={data?.indication}
-          loading={loading && !data}
-          error={error}
-          bindingLoading={resolvingYou}
-          userId={user?.id ?? null}
-          chartId={youChart?.id ?? null}
-          preferredTimezone={user?.preferred_timezone ?? null}
-          createdAt={user?.created_at ?? null}
-          natalType={typeFromChart(youChartPayload)}
-          natalAuthority={authorityFromChart(youChartPayload)}
-          natalStrategy={strategyFromChart(youChartPayload)}
-          timeUnknown={youChart.time_unknown === true}
-          protocolsUnlocked={biohackingUnlocked}
-          inventoryStatus={inventoryStatus}
-          inventoryCount={inventoryCount}
-          onAddToKit={addToKit}
-          onRetryInventory={retryInventory}
-          onHowToRead={(stepId, returnFocus) =>
-            howToRead?.open({ stepId, returnFocus })
-          }
-          bridgedChannels={bridgedChannels}
-          noveltyDay={noveltyDay}
-          newlyDefinedCenters={newlyDefinedCenters.length ? newlyDefinedCenters : undefined}
-          transitGates={overlay?.transit_gates ?? null}
-          sunGate={sunGate}
-          moonGate={moonGate}
-          onOpenSkyDetails={jumpToTodaySection}
-          literacyCoach={
-            <LiteracyCoach variant="today" onJump={jumpToTodaySection} />
-          }
-        />
-      ) : null}
-
-      {youChart ? (
-        <details
-          ref={skyDetailsRef}
-          id="today-sky-details"
-          className="disclosure group scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] border-t border-border pt-4"
-          data-testid="today-sky-details"
-          open={skyDetailsOpen}
-          onToggle={(e) => {
-            const next = e.currentTarget.open;
-            if (next !== skyDetailsOpen) persistSkyDetailsOpen(next);
-          }}
-        >
-          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg text-sm font-semibold text-fg transition hover:text-fg marker:content-none [&::-webkit-details-marker]:hidden">
-            <span
-              aria-hidden
-              data-disclosure-chevron
-              className={`inline-block text-fg-muted transition-transform ${skyDetailsOpen ? "rotate-90" : ""}`}
-            >
-              ▸
-            </span>
-            <span>{skyDetailsLabel}</span>
-          </summary>
-
-          <div className="mt-4 space-y-4">
-            <p className="type-caption text-fg-secondary" data-testid="conditioning-caption">
-              {t("today.conditioningCaptionFallback")}
+            <p className="text-base font-semibold text-fg">{t("page.today.emptyTitle")}</p>
+            <p className="mx-auto mt-2 max-w-md text-sm text-fg-secondary">
+              {t("page.today.emptyBody")}
             </p>
-            {data?.indication ? (
-              <div className="rounded-2xl border border-border bg-elevated p-5">
-                <TodaySkyAhead
-                  indication={data.indication}
-                  chartId={youChart?.id ?? null}
-                  userId={user?.id ?? null}
-                  natalType={typeFromChart(youChartPayload)}
-                  definedCenters={((youChartPayload?.defined_centers as string[]) || [])}
-                  newlyDefinedCenters={newlyDefinedCenters}
-                  bridgedChannels={bridgedChannels}
-                  noveltyDay={noveltyDay}
-                />
-              </div>
-            ) : null}
-            <div
-              id="today-sun-earth"
-              className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] rounded-2xl border border-border bg-elevated p-5"
+            <Link
+              href="/profile"
+              className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl bg-growth px-4 py-2.5 text-sm font-medium text-fg-inverse"
+              data-testid="today-empty-open-chart"
             >
-              <h2 className="mb-1 text-sm uppercase tracking-wide text-energy-ink">
-                {t("page.today.sunEarth")}
-              </h2>
-              <p className="mb-2 text-xs text-fg-secondary">{t("page.today.sunEarthLead")}</p>
-              {sunEarth ? (
-                <p className="text-lg text-fg">
-                  Sun{" "}
-                  {formatGateLine(
-                    (sunEarth.sun.gate as number | undefined) ?? String(sunEarth.sun.label ?? ""),
-                    sunEarth.sun.line as number | undefined,
-                    t
-                  )}{" "}
-                  · Earth{" "}
-                  {formatGateLine(
-                    (sunEarth.earth.gate as number | undefined) ?? String(sunEarth.earth.label ?? ""),
-                    sunEarth.earth.line as number | undefined,
-                    t
-                  )}
-                </p>
-              ) : null}
-            </div>
-
-            <div
-              id="today-bridged-channels"
-              className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] rounded-2xl border border-border bg-elevated p-5"
-            >
-              <h2 className="mb-2 text-sm uppercase tracking-wide text-energy-ink">{t("page.today.bridgedChannels")}</h2>
-              <p className="mb-2 text-xs text-fg-secondary">{t("page.today.bridgesLead")}</p>
-              <ul className="space-y-3">
-                {bridgedChannels.length === 0 && (
-                  <li className="text-sm text-fg">{t("page.today.bridgesNone")}</li>
-                )}
-                {bridgedChannels.map((c) => {
-                  const caption = bridgeWindowCaption(c, noveltyDay, t);
-                  return (
-                    <li
-                      key={bridgeChannelTestId(c.gates)}
-                      id={bridgeChannelTestId(c.gates)}
-                      data-testid={bridgeChannelTestId(c.gates)}
-                      className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] space-y-1 rounded-xl border border-border px-3 py-3"
-                    >
-                      <p className="font-semibold text-fg">{c.name} (Bridge {bridgeChannelSlug(c.gates)})</p>
-                      <p className="text-sm text-fg">{bridgeMeaningText(c, t)}</p>
-                      <p className="text-sm text-fg-secondary">{bridgeOwnershipText(c, t)}</p>
-                      <p className="text-sm text-fg-secondary">
-                        {bridgeWindowText(c, t, locale, noveltyYear)}
-                      </p>
-                      {caption ? (
-                        <p className="type-caption text-fg-secondary">{caption}</p>
-                      ) : null}
-                      {bridgeUsesJoiningGate(c, joiningGateNumbers) ? (
-                        <p className="text-sm text-fg" data-testid="today-bridge-joins-split">
-                          {t("today.bridge.joinsSplit")}
-                        </p>
-                      ) : null}
-                      <TodayBridgeEndsPanel channel={c} />
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-            <div
-              id="today-newly-defined"
-              className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] rounded-2xl border border-border bg-elevated p-5"
-            >
-              <h2 className="mb-2 text-sm uppercase tracking-wide text-energy-ink">
-                {t("page.today.newlyDefined")}
-              </h2>
-              <p className="mb-2 text-xs text-fg-secondary">{t("page.today.newlyDefinedLead")}</p>
-              <div className="flex flex-col gap-2">
-                {newlyDefinedCenters.length === 0 && (
-                  <span className="text-sm text-fg">{t("page.today.newlyDefinedNone")}</span>
-                )}
-                {newlyDefinedCenters.map((c) => {
-                  const questionKey = openCenterQuestionKey(c);
-                  return (
-                    <div key={c} className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-energy/30 bg-energy/15 px-3 py-1.5 text-xs font-medium text-energy-ink">
-                        <Hexagon className="h-3 w-3 shrink-0 opacity-80" aria-hidden />
-                        {displayCenter(c)}
-                      </span>
-                      {questionKey ? (
-                        <span className="text-sm text-fg" data-testid={`today-open-center-question-${c}`}>
-                          {t(questionKey)}
-                        </span>
-                      ) : null}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div
-              id="today-planetary-gates"
-              className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] rounded-2xl border border-border bg-elevated p-5"
-            >
-              <h2 className="mb-1 text-sm uppercase tracking-wide text-energy-ink">
-                {t("page.today.planetaryGates")}
-              </h2>
-              <p className="mb-2 text-xs text-fg-secondary">{t("page.today.gatesLead")}</p>
-              <table className="w-full text-left text-sm">
-                <thead className="text-xs text-fg-muted">
-                  <tr>
-                    <th className="pr-4 py-2">{t("page.today.gatesPlanet")}</th>
-                    <th className="pr-4 py-2">{t("page.today.gatesGateLine")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {loading && activations.length === 0 && (
-                    <tr>
-                      <td colSpan={2} className="pr-4 py-6 text-sm text-fg">
-                        {t("page.today.gatesLoading")}
-                      </td>
-                    </tr>
-                  )}
-                  {!loading && activations.length === 0 && !error && (
-                    <tr>
-                      <td colSpan={2} className="pr-4 py-6 text-sm text-fg">
-                        {t("page.today.gatesEmpty")}
-                      </td>
-                    </tr>
-                  )}
-                  {activations.map((r) => (
-                    <tr key={String(r.planet)} className="border-t border-border">
-                      <td className="pr-4 py-1.5 text-fg">{formatPlanetLabel(String(r.planet))}</td>
-                      <td className="pr-4 py-1.5 text-energy-ink">
-                        {formatGateLine(
-                          (r.gate as number | undefined) ?? String(r.label ?? ""),
-                          r.line as number | undefined,
-                          t
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+              {t("page.today.openChart")}
+            </Link>
           </div>
-        </details>
-      ) : null}
-    </div>
+        )}
+
+        {error && youChart ? <p className="text-sm text-danger">{error}</p> : null}
+
+        {youChart ? (
+          <TodayIndication
+            indication={data?.indication}
+            loading={loading && !data}
+            error={error}
+            bindingLoading={resolvingYou}
+            userId={user?.id ?? null}
+            chartId={youChart?.id ?? null}
+            preferredTimezone={user?.preferred_timezone ?? null}
+            createdAt={user?.created_at ?? null}
+            natalType={typeFromChart(youChartPayload)}
+            natalAuthority={authorityFromChart(youChartPayload)}
+            natalStrategy={strategyFromChart(youChartPayload)}
+            timeUnknown={youChart.time_unknown === true}
+            protocolsUnlocked={biohackingUnlocked}
+            inventoryStatus={inventoryStatus}
+            inventoryCount={inventoryCount}
+            onAddToKit={addToKit}
+            onRetryInventory={retryInventory}
+            onHowToRead={(stepId, returnFocus) =>
+              howToRead?.open({ stepId, returnFocus })
+            }
+            bridgedChannels={bridgedChannels}
+            noveltyDay={noveltyDay}
+            newlyDefinedCenters={newlyDefinedCenters.length ? newlyDefinedCenters : undefined}
+            transitGates={overlay?.transit_gates ?? null}
+            sunGate={sunGate}
+            moonGate={moonGate}
+            onOpenSkyDetails={jumpToTodaySection}
+            literacyCoach={
+              <LiteracyCoach variant="today" onJump={jumpToTodaySection} />
+            }
+            tabsBar={tabsBar}
+            activeTab={activeTab}
+            skyTabContent={skyTabContent}
+            aheadTabContent={aheadTabContent}
+          />
+        ) : null}
+      </div>
     </>
   );
 }

@@ -1490,6 +1490,18 @@ export const messages = {
   "chart.p1.circleHoldsGate": "{names} holds Gate {missing}",
   "chart.p1.circleHoldsGatePlural": "{names} hold Gate {missing}",
   "chart.p1.circleSplitSuffix": " · bridges your Split",
+  "today.tabs.aria": "Today sections",
+  "today.tabs.today": "Today",
+  "today.tabs.sky": "Sky",
+  "today.tabs.ahead": "Ahead",
+  "today.move.markDone": "Mark done",
+  "today.move.done": "Done",
+  "today.sky.openOnChart": "View live sky on your Chart",
+  "today.sky.tempBadge": "Temporarily lit",
+  "today.sky.spotlightLabel": "Showing linked bridge",
+  "today.sky.clearSpotlight": "Clear",
+  "today.ahead.tomorrow": "Tomorrow",
+  "today.ahead.next7Days": "Next 7 days",
   ...todaySoulMessages,
 } as const;
 

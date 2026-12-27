@@ -61,7 +61,10 @@ import {
   skyCompletesPick,
 } from "@/lib/bridgedChannels";
 import TodaySoulHighlight from "@/components/TodaySoulHighlight";
+import "./today-editorial.css";
 type TFn = (key: MessageKey, vars?: Record<string, string | number>) => string;
+
+type TodayTabId = "today" | "sky" | "ahead";
 
 type Props = {
   indication: TodayIndicationPayload | null | undefined;
@@ -108,6 +111,11 @@ type Props = {
   transitGates?: number[] | null;
   /** Opens Sky deep dive and scrolls to a section (page owns the disclosure). */
   onOpenSkyDetails?: (targetId: string) => void;
+  /** Flat underlined section tabs (Today | Sky | Ahead) rendered in the right column on desktop. */
+  tabsBar?: ReactNode;
+  activeTab?: TodayTabId;
+  skyTabContent?: ReactNode;
+  aheadTabContent?: ReactNode;
 };
 
 const EMPTY_BRIDGED_CHANNELS: BridgedChannel[] = [];
@@ -123,7 +131,7 @@ function whenLabel(slot: string | null | undefined, t: TFn): string {
 const KIT_CARD =
   "rounded-2xl border border-border bg-elevated p-5";
 const KIT_CTA =
-  "mt-3 inline-flex min-h-11 items-center rounded-xl border border-border bg-elevated px-4 py-2 text-sm text-fg transition hover:border-growth/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg/30";
+  "mt-3 inline-flex min-h-11 items-center rounded-xl border border-border bg-canvas px-4 py-2 text-sm text-fg transition hover:border-growth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus";
 
 
 export default function TodayIndication({
@@ -137,6 +145,7 @@ export default function TodayIndication({
   createdAt = null,
   natalType = null,
   natalAuthority = null,
+  natalStrategy = null,
   timeUnknown = false,
   protocolsUnlocked = false,
   inventoryStatus = "unknown",
@@ -152,6 +161,10 @@ export default function TodayIndication({
   moonGate = null,
   transitGates = null,
   onOpenSkyDetails,
+  tabsBar,
+  activeTab = "today",
+  skyTabContent,
+  aheadTabContent,
 }: Props) {
   const { t, locale } = useI18n();
   const dayKey = dayKeyInZone(preferredTimezone || DEFAULT_PROTOCOLS_TZ);
@@ -466,7 +479,7 @@ export default function TodayIndication({
   if (error) {
     return (
       <div
-        className="rounded-2xl border border-danger/40 bg-elevated p-5"
+        className="rounded-2xl border border-danger bg-elevated p-5"
         data-testid="today-indication-error"
       >
         <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-fg-muted">
@@ -486,7 +499,7 @@ export default function TodayIndication({
   if (!indication.has_natal) {
     return (
       <div
-        className="rounded-2xl border border-dashed border-border bg-elevated/60 px-5 py-8 text-center"
+        className="rounded-2xl border border-dashed border-border bg-elevated px-5 py-8 text-center"
         data-testid="today-indication-needs-natal"
       >
         <p className="text-base font-semibold text-fg">{t("page.today.emptyTitle")}</p>
@@ -549,206 +562,110 @@ export default function TodayIndication({
   const showMoveNoteField = noteFieldOpen || Boolean(savedMoveNote);
   const skyBridgeHighlights = skyBridgeHighlightChannels(bridgedChannels, noveltyDay);
 
-  return (
+  const moveCard = (
     <div
-      className="flex flex-col gap-5"
-      data-testid="today-indication"
+      id="main-action"
+      className={`today-move-card scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] p-5 sm:p-6 ${
+        moveDone ? "today-move-achieved" : ""
+      }`}
+      data-testid="main-action"
+      data-achieved={moveDone ? "true" : "false"}
     >
-      {/* Move content. The achieved wash ends before the sky and Show-up. */}
-      <div
-        id="main-action"
-        className={`scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] rounded-2xl border border-border bg-elevated p-5 transition-[background-color,background-image] duration-300 ease-out sm:p-6 ${
-          moveDone ? "today-move-achieved" : ""
-        }`}
-        data-testid="main-action"
-        data-achieved={moveDone ? "true" : "false"}
-      >
-            {(() => {
-              const canTap = Boolean(userId && chartId);
-              return (
-                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-3">
-                  <div className="col-span-2">
-                  <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-growth">
-                    {t("today.moveForToday")}
-                  </h3>
-                  <div className="flex items-start gap-3">
-                    <button
-                      type="button"
-                      disabled={!canTap}
-                      aria-pressed={moveDone}
-                      aria-label={t("today.iDidIt")}
-                      data-testid="today-move-done"
-                      data-done={moveDone ? "true" : "false"}
-                      data-just-checked={moveCheckPulse ? "true" : "false"}
-                      onClick={() =>
-                        persistToggle(moveId, moveText || t("today.move"))
-                      }
-                      className={`today-move-done-btn inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-growth/40 ${!canTap ? "opacity-50" : ""}`}
-                    >
-                      <svg className="h-5 w-5" viewBox="0 0 20 20" fill="none" aria-hidden>
-                        <path
-                          className="today-move-check-draw"
-                          d="M4.5 10.5 8.2 14.2 15.5 6.2"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </button>
-                    <p
-                      className="text-2xl sm:text-[26px] leading-snug text-fg"
-                      data-testid="main-action-text"
-                    >
-                      {moveText}
-                    </p>
-                  </div>
-                  </div>
+      {(() => {
+        const canTap = Boolean(userId && chartId);
+        return (
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-3">
+            <div className="col-span-2">
+              <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-growth">
+                {t("today.moveForToday")}
+              </h3>
+              <p
+                className="display-serif text-[22px] sm:text-[25px] leading-[1.24] text-fg"
+                data-testid="main-action-text"
+              >
+                {moveText}
+              </p>
+            </div>
 
-                  {recallCopy && !moveReflection ? (
-                    <div className="col-span-2">
-                      <div
-                        className="mt-2.5 border-l-2 border-growth pl-3 py-0.5"
-                        data-testid="today-reflection-recall"
-                      >
-                        <p className="type-chip uppercase tracking-wide text-fg-muted">
-                          {t("today.reflection.recallLabel")}
-                        </p>
-                        <p
-                          className="mt-0.5 text-xs leading-relaxed text-fg-secondary"
-                          data-testid="today-reflection-recall-line"
-                        >
-                          {recallCopy.headline}
-                        </p>
-                        {recallCopy.quote ? (
-                          <>
-                            {recallCopy.noteLabel ? (
-                              <p className="mt-0.5 type-chip uppercase tracking-wide text-fg-muted">
-                                {recallCopy.noteLabel}
-                              </p>
-                            ) : null}
-                            <p
-                              className="mt-0.5 text-xs italic text-fg-muted"
-                              data-testid="today-reflection-recall-quote"
-                            >
-                              {recallCopy.quote}
-                            </p>
-                          </>
-                        ) : null}
-                      </div>
-                    </div>
-                  ) : null}
+            {hideBottomAside ? null : (
+              <aside
+                id="main-action-status"
+                className="col-span-2"
+                data-testid="main-action-status"
+                aria-label={supportingText}
+              >
+                <p
+                  className={`w-full text-sm leading-relaxed text-fg-secondary ${moveDone ? "opacity-[0.85]" : ""}`}
+                  data-testid="main-action-weather-meaning"
+                >
+                  {supportingText}
+                </p>
+              </aside>
+            )}
 
-                  {hideBottomAside ? null : (
-                  <aside
-                    id="main-action-status"
-                    className="col-span-2"
-                    data-testid="main-action-status"
-                    aria-label={supportingText}
+            {typeLine && typeLabel ? (
+              <div className="col-span-2">
+                <div
+                  className="border-l-2 border-growth pl-3"
+                  data-testid="today-move-type-block"
+                >
+                  <p className="text-xs font-semibold uppercase tracking-wide text-fg-secondary">
+                    {t("today.moveTypeAs", { type: typeLabel })}
+                    {natalStrategy ? (
+                      <span className="font-normal normal-case tracking-normal text-fg-muted">
+                        {" "}· {natalStrategy}
+                      </span>
+                    ) : null}
+                  </p>
+                  <p
+                    className="mt-0.5 text-sm leading-relaxed text-fg"
+                    data-testid="today-move-type-line"
                   >
-                      <p
-                        className={`w-full text-sm text-fg-secondary ${moveDone ? "opacity-[0.85]" : ""}`}
-                        data-testid="main-action-weather-meaning"
-                      >
-                        {supportingText}
-                      </p>
-                  </aside>
-                  )}
+                    {typeLine}
+                  </p>
+                </div>
+              </div>
+            ) : null}
 
-                  {typeLine && typeLabel ? (
-                    <div className="col-span-2">
-                      <div
-                        className="border-l-2 border-growth pl-3"
-                        data-testid="today-move-type-block"
-                      >
-                        <p className="text-[11px] font-semibold uppercase tracking-wide text-fg-muted">
-                          {t("today.moveTypeAs", { type: typeLabel })}
-                        </p>
-                        <p
-                          className="mt-0.5 text-sm leading-relaxed text-fg"
-                          data-testid="today-move-type-line"
-                        >
-                          {typeLine}
-                        </p>
-                      </div>
-                    </div>
-                  ) : null}
-
-                  {skyBridgeHighlights.length === 1 ? (
-                    <div className="col-span-2">
-                      <div
-                        className="flex flex-col items-start gap-2"
-                        data-testid="today-sky-bridge-highlights"
-                      >
-                        {skyBridgeHighlights.map((channel) => {
-                          const label = skyBridgeHighlightLabel(channel, noveltyDay, t);
-                          return (
-                            <button
-                              key={bridgeChannelTestId(channel.gates)}
-                              type="button"
-                              data-testid={`today-sky-bridge-highlight-${bridgeChannelSlug(channel.gates)}`}
-                              className="today-sky-bridge-chip inline-flex min-h-11 max-w-full items-center rounded-lg border border-border bg-growth-soft px-2.5 py-1 text-left text-xs text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-growth/40"
-                              onClick={() => {
-                                if (onOpenSkyDetails) onOpenSkyDetails(bridgeChannelTestId(channel.gates));
-                              }}
-                            >
-                              {label}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ) : skyBridgeHighlights.length > 1 ? (
-                    <div className="col-span-2">
-                      <div
-                        className="rounded-xl border border-growth/20 bg-growth-soft px-3 py-2.5"
-                        data-testid="today-sky-bridge-highlights"
-                        data-grouped="true"
-                      >
-                        <p
-                          className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-growth-ink"
-                          data-testid="today-sky-bridge-highlights-label"
-                        >
-                          {skyBridgeHighlightGroupedLabel(t)}
-                        </p>
-                        <div className="flex flex-wrap items-center gap-2">
-                          {skyBridgeHighlights.map((channel) => {
-                            const chip = skyBridgeHighlightGroupedChip(channel, noveltyDay, t);
-                            return (
-                              <button
-                                key={bridgeChannelTestId(channel.gates)}
-                                type="button"
-                                data-testid={`today-sky-bridge-highlight-${bridgeChannelSlug(channel.gates)}`}
-                                className="today-sky-bridge-chip inline-flex min-h-11 max-w-full items-center rounded-lg border border-border bg-canvas px-2.5 py-1 text-left text-xs text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-growth/40"
-                                onClick={() => {
-                                  if (onOpenSkyDetails) onOpenSkyDetails(bridgeChannelTestId(channel.gates));
-                                }}
-                              >
-                                <span>{chip.name}</span>
-                                {chip.suffix ? (
-                                  <span className="ml-1 text-[10px] font-normal text-fg-muted">
-                                    {chip.suffix}
-                                  </span>
-                                ) : null}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    </div>
-                  ) : null}
-                  <div className="today-move-complete-divider col-span-2 flex flex-col gap-3 border-t border-border pt-4 mt-5">
-                    {moveDone ? (
-                      showMoveClosure ? (
-                      <div
-                        className="today-move-closure-in w-full"
-                        data-testid="today-move-closure"
-                        role="status"
-                      >
-                        <p
-                          className="type-body font-medium text-growth-ink"
-                          data-testid="today-move-receipt"
-                        >
+            <div className="today-move-complete-divider col-span-2 flex flex-col gap-3 border-t border-border pt-4 mt-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  disabled={!canTap}
+                  aria-pressed={moveDone}
+                  aria-label={t("today.iDidIt")}
+                  data-testid="today-move-done"
+                  data-done={moveDone ? "true" : "false"}
+                  data-just-checked={moveCheckPulse ? "true" : "false"}
+                  onClick={() =>
+                    persistToggle(moveId, moveText || t("today.move"))
+                  }
+                  className={`today-move-done-btn today-done-pill inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full border px-4 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${!canTap ? "opacity-50" : ""}`}
+                >
+                  <svg className="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="none" aria-hidden>
+                    <path
+                      className="today-move-check-draw"
+                      d="M4.5 10.5 8.2 14.2 15.5 6.2"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  <span>{moveDone ? t("today.move.done") : t("today.move.markDone")}</span>
+                </button>
+              </div>
+              {moveDone ? (
+                showMoveClosure ? (
+                <div
+                  className="today-move-closure-in w-full"
+                  data-testid="today-move-closure"
+                  role="status"
+                >
+                  <p
+                    className="type-body font-medium text-growth-ink"
+                    data-testid="today-move-receipt"
+                  >
                           {t("today.moveComplete")}
                         </p>
                         <div className="mt-2.5" data-testid="today-move-reflection">
@@ -940,6 +857,96 @@ export default function TodayIndication({
                               {whyLayers.strategyLine}
                             </p>
                           ) : null}
+                          {recallCopy && !moveReflection ? (
+                            <div
+                              className="mt-3 border-l-2 border-growth pl-3 py-0.5"
+                              data-testid="today-reflection-recall"
+                            >
+                              <p className="type-chip uppercase tracking-wide text-fg-muted">
+                                {t("today.reflection.recallLabel")}
+                              </p>
+                              <p
+                                className="mt-0.5 text-xs leading-relaxed text-fg-secondary"
+                                data-testid="today-reflection-recall-line"
+                              >
+                                {recallCopy.headline}
+                              </p>
+                              {recallCopy.quote ? (
+                                <>
+                                  {recallCopy.noteLabel ? (
+                                    <p className="mt-0.5 type-chip uppercase tracking-wide text-fg-muted">
+                                      {recallCopy.noteLabel}
+                                    </p>
+                                  ) : null}
+                                  <p
+                                    className="mt-0.5 text-xs italic text-fg-muted"
+                                    data-testid="today-reflection-recall-quote"
+                                  >
+                                    {recallCopy.quote}
+                                  </p>
+                                </>
+                              ) : null}
+                            </div>
+                          ) : null}
+                          {skyBridgeHighlights.length === 1 ? (
+                            <div
+                              className="mt-3 flex flex-col items-start gap-2"
+                              data-testid="today-sky-bridge-highlights"
+                            >
+                              {skyBridgeHighlights.map((channel) => {
+                                const label = skyBridgeHighlightLabel(channel, noveltyDay, t);
+                                return (
+                                  <button
+                                    key={bridgeChannelTestId(channel.gates)}
+                                    type="button"
+                                    data-testid={`today-sky-bridge-highlight-${bridgeChannelSlug(channel.gates)}`}
+                                    className="today-sky-bridge-chip inline-flex min-h-11 max-w-full items-center rounded-lg border border-border bg-growth-soft px-2.5 py-1 text-left text-xs text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                                    onClick={() => {
+                                      if (onOpenSkyDetails) onOpenSkyDetails(bridgeChannelTestId(channel.gates));
+                                    }}
+                                  >
+                                    {label}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          ) : skyBridgeHighlights.length > 1 ? (
+                            <div
+                              className="today-sky-bridge-group mt-3 px-3 py-2.5"
+                              data-testid="today-sky-bridge-highlights"
+                              data-grouped="true"
+                            >
+                              <p
+                                className="mb-2 text-xs font-semibold uppercase tracking-wide text-growth-ink"
+                                data-testid="today-sky-bridge-highlights-label"
+                              >
+                                {skyBridgeHighlightGroupedLabel(t)}
+                              </p>
+                              <div className="flex flex-wrap items-center gap-2">
+                                {skyBridgeHighlights.map((channel) => {
+                                  const chip = skyBridgeHighlightGroupedChip(channel, noveltyDay, t);
+                                  return (
+                                    <button
+                                      key={bridgeChannelTestId(channel.gates)}
+                                      type="button"
+                                      data-testid={`today-sky-bridge-highlight-${bridgeChannelSlug(channel.gates)}`}
+                                      className="today-sky-bridge-chip inline-flex min-h-11 max-w-full items-center rounded-lg border border-border bg-canvas px-2.5 py-1 text-left text-xs text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                                      onClick={() => {
+                                        if (onOpenSkyDetails) onOpenSkyDetails(bridgeChannelTestId(channel.gates));
+                                      }}
+                                    >
+                                      <span>{chip.name}</span>
+                                      {chip.suffix ? (
+                                        <span className="ml-1 text-xs font-normal text-fg-muted">
+                                          {chip.suffix}
+                                        </span>
+                                      ) : null}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          ) : null}
           {skyPick && skyParts ? (
             <div
               id="today-sky-completes"
@@ -1002,7 +1009,7 @@ export default function TodayIndication({
                                 </span>
                                 <span>{t("today.whyChartTerms")}</span>
                               </summary>
-                              <div className="mt-3.5 rounded-[10px] border border-[rgba(74,107,83,0.16)] bg-canvas/55 px-3 py-2.5 dark:border-border dark:bg-sunken">
+                              <div className="mt-3.5 rounded-[10px] border border-border bg-sunken px-3 py-2.5">
                                 {whyLayers.chartLines.map((line, index) => (
                                   <p
                                     key={`${index}:${line}`}
@@ -1043,35 +1050,39 @@ export default function TodayIndication({
               );
             })()}
       </div>
+  );
 
-      <div className="space-y-3">
-            {timeUnknown ? (
-              <p
-                className="mt-3 type-body text-fg-secondary"
-                data-testid="today-time-unknown-caveat"
-              >
-                {t("chart.timeUnknownCaveat")}{" "}
-                <Link
-                  href="/profile?edit=me#people-form"
-                  className="type-body text-fg-secondary underline-offset-2 hover:underline"
-                >
-                  {t("chart.timeUnknownEdit")}
-                </Link>
-              </p>
-            ) : null}
-            {indication.save_chart_cta ? (
-              <Link
-                href="/profile"
-                className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-growth px-4 py-2.5 text-sm font-medium text-fg-inverse hover:bg-growth-deep"
-                data-testid="indication-save-chart-cta"
-              >
-                {t("today.saveNatal")}
-              </Link>
-            ) : null}
-      </div>
+  const metaNotices = (
+    <div className="space-y-3">
+      {timeUnknown ? (
+        <p
+          className="mt-1 type-body text-fg-secondary"
+          data-testid="today-time-unknown-caveat"
+        >
+          {t("chart.timeUnknownCaveat")}{" "}
+          <Link
+            href="/profile?edit=me#people-form"
+            className="type-body text-fg-secondary underline-offset-2 hover:underline"
+          >
+            {t("chart.timeUnknownEdit")}
+          </Link>
+        </p>
+      ) : null}
+      {indication.save_chart_cta ? (
+        <Link
+          href="/profile"
+          className="inline-flex min-h-11 items-center rounded-xl bg-growth px-4 py-2.5 text-sm font-medium text-fg-inverse hover:bg-growth-deep"
+          data-testid="indication-save-chart-cta"
+        >
+          {t("today.saveNatal")}
+        </Link>
+      ) : null}
+      {literacyCoach ? <div>{literacyCoach}</div> : null}
+    </div>
+  );
 
-      <div>{literacyCoach}</div>
-
+  const todayCards = (
+    <div className="space-y-4 today-panel-enter" data-testid="today-panel-daily">
       <TodaySoulHighlight
         userId={userId}
         chartId={chartId}
@@ -1212,7 +1223,7 @@ export default function TodayIndication({
                     type="button"
                     disabled={kitAdding}
                     onClick={() => void addKitItem(name)}
-                    className="type-chip rounded-full border border-border bg-sunken px-2.5 py-1 text-fg hover:border-fg-muted disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg/30"
+                    className="type-chip rounded-full border border-border bg-sunken px-2.5 py-1 text-fg hover:border-fg-muted disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                     data-testid={`today-kit-starter-${starterSlug(name)}`}
                   >
                     + {name}
@@ -1235,13 +1246,13 @@ export default function TodayIndication({
                   disabled={kitAdding}
                   autoComplete="off"
                   data-testid="today-kit-setup-input"
-                  className="min-h-9 min-w-[12rem] flex-1 rounded-lg border border-border bg-sunken px-2.5 py-1.5 type-body text-fg placeholder:text-fg-muted disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg/30"
+                  className="min-h-9 min-w-[12rem] flex-1 rounded-lg border border-border bg-sunken px-2.5 py-1.5 type-body text-fg placeholder:text-fg-muted disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 />
                 <button
                   type="submit"
                   disabled={kitAdding || !kitName.trim()}
                   data-testid="today-kit-setup-add"
-                  className="inline-flex min-h-9 items-center rounded-lg border border-border bg-sunken px-3 py-1.5 type-body text-fg hover:border-fg-muted disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg/30"
+                  className="inline-flex min-h-9 items-center rounded-lg border border-border bg-sunken px-3 py-1.5 type-body text-fg hover:border-fg-muted disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
                   {kitAdding ? t("today.kitSetupAdding") : t("today.kitSetupAdd")}
                 </button>
@@ -1284,11 +1295,41 @@ export default function TodayIndication({
 
       {/* Quiet disclaimer, centered under Block 4. */}
       <p
-        className="mt-6 border-t border-border/40 pt-4 text-center type-caption leading-relaxed text-fg-secondary"
+        className="mt-4 border-t border-border pt-4 text-center type-caption leading-relaxed text-fg-secondary"
         data-testid="indication-disclaimer"
       >
         {localizeDisclaimer(indication, t)}
       </p>
+    </div>
+  );
+
+  if (tabsBar) {
+    return (
+      <div className="today-shell-grid" data-testid="today-indication">
+        <div className="today-move-col">
+          {moveCard}
+          {metaNotices}
+        </div>
+        <div className="min-w-0 space-y-4">
+          {tabsBar}
+          {activeTab === "sky"
+            ? skyTabContent
+            : activeTab === "ahead"
+              ? aheadTabContent
+              : todayCards}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="flex flex-col gap-5"
+      data-testid="today-indication"
+    >
+      {moveCard}
+      {metaNotices}
+      {todayCards}
     </div>
   );
 }
