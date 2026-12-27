@@ -11,7 +11,7 @@ import {
   type SoulSyncResult,
 } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
-import { resolveSoulChannelNickname, useSoulCopy } from "@/lib/soulCopy";
+import { useSoulCopy } from "@/lib/soulCopy";
 import { useApp } from "@/lib/store";
 import { readSessionToken } from "@/lib/session";
 import { displayCenter } from "@/lib/hdCore";
@@ -38,6 +38,9 @@ import SoulPairCard from "@/components/soul/SoulPairCard";
 import SoulUtilityBar from "@/components/soul/SoulUtilityBar";
 import EnergyCompass from "@/components/soul/EnergyCompass";
 import SoulHeroCard from "@/components/soul/SoulHeroCard";
+import SoulSpectrumsPanel from "@/components/soul/SoulSpectrumsPanel";
+import SoulChannelsExplorer from "@/components/soul/SoulChannelsExplorer";
+import type { SoulChannelJump } from "@/lib/soulMechanicsUpgrade";
 import "@/components/soul/soul-nav.css";
 
 /** Default playbook context (tabs removed, single Playbook view). */
@@ -180,91 +183,6 @@ function InsightCard({
   );
 }
 
-function CompletedChannelsList({
-  channelRoles,
-  showPartnerNuance,
-}: {
-  channelRoles: Record<string, Array<Record<string, unknown>>>;
-  showPartnerNuance: boolean;
-}) {
-  const { t, locale } = useI18n();
-  const em = channelRoles.electromagnetic || [];
-  const comp = channelRoles.companionship || [];
-  if (!em.length && !comp.length) return null;
-  return (
-    <div
-      id="soul-completed-channels"
-      className="soul-panel-card p-4 sm:p-5"
-      data-testid="soul-completed-channels"
-    >
-      <h2 className="mb-1 type-caption font-semibold uppercase tracking-wide text-fg-secondary">
-        {t("soul.chrome.completedChannels")}
-      </h2>
-      <p className="mb-3 type-caption text-fg-secondary">
-        {t("soul.chrome.completedChannelsHelp")}
-      </p>
-      <ul className="space-y-2.5">
-        {em.map((ch, i) => {
-          const gates = Array.isArray(ch.gates) ? (ch.gates as number[]) : [];
-          const name = resolveSoulChannelNickname(
-            locale,
-            gates,
-            String(ch.channel || t("soul.chrome.channelFallback")),
-          );
-          const gateTxt = gates.length ? gates.join("-") : "";
-          const nuance = showPartnerNuance ? asPartnerNuance(ch.partner_nuance) : null;
-          return (
-            <li
-              key={`em-${name}-${gateTxt}-${i}`}
-              className="soul-channel-tile"
-              data-testid={`soul-channel-em-${gateTxt || i}`}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="type-body font-medium text-fg">
-                  {name}
-                  {gateTxt ? <span className="ml-1 text-xs tabular-nums text-fg-muted">({gateTxt})</span> : null}
-                </p>
-                <span className="inline-flex items-center rounded-full border border-energy bg-energy-soft px-2.5 py-0.5 text-xs font-medium text-energy-ink">
-                  {t("soul.chrome.sparkChip").replace(/^[·•]\s*/, "")}
-                </span>
-              </div>
-              {nuance ? <PartnerNuanceBlock nuance={nuance} /> : null}
-            </li>
-          );
-        })}
-        {comp.map((ch, i) => {
-          const gates = Array.isArray(ch.gates) ? (ch.gates as number[]) : [];
-          const name = resolveSoulChannelNickname(
-            locale,
-            gates,
-            String(ch.channel || t("soul.chrome.channelFallback")),
-          );
-          const gateTxt = gates.length ? gates.join("-") : "";
-          const nuance = showPartnerNuance ? asPartnerNuance(ch.partner_nuance) : null;
-          return (
-            <li
-              key={`comp-${name}-${gateTxt}-${i}`}
-              className="soul-channel-tile"
-              data-testid={`soul-channel-comp-${gateTxt || i}`}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="type-body font-medium text-fg">
-                  {name}
-                  {gateTxt ? <span className="ml-1 text-xs tabular-nums text-fg-muted">({gateTxt})</span> : null}
-                </p>
-                <span className="inline-flex items-center rounded-full border border-growth bg-growth-soft px-2.5 py-0.5 text-xs font-medium text-growth-ink">
-                  {t("soul.chrome.sharedBaselineChip").replace(/^[·•]\s*/, "")}
-                </span>
-              </div>
-              {nuance ? <PartnerNuanceBlock nuance={nuance} /> : null}
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
-
 function isSelfSlot(row: SavedChartRow): boolean {
   return row.slot_kind !== "friend";
 }
@@ -353,7 +271,7 @@ function SoulUnlockedContent() {
   const [apiMissing, setApiMissing] = useState(false);
   const [schemaLag, setSchemaLag] = useState(false);
   const [activeSection, setActiveSection] = useState<SoulSectionId>("playbook");
-  const [selectedSpectrumId, setSelectedSpectrumId] = useState<string | null>(null);
+  const [channelJump, setChannelJump] = useState<SoulChannelJump | null>(null);
   const [openPlaybookCard, setOpenPlaybookCard] = useState<string | null>(null);
   const [markingPartner, setMarkingPartner] = useState(false);
   const [markPartnerError, setMarkPartnerError] = useState<string | null>(null);
@@ -472,7 +390,7 @@ function SoulUnlockedContent() {
   // Changing person resets nested states and selects Love (for Partner) or Playbook.
   useEffect(() => {
     setOpenPlaybookCard(null);
-    setSelectedSpectrumId(null);
+    setChannelJump(null);
     setMarkPartnerError(null);
     setRemovePartnerError(null);
     hashJumpDoneRef.current = false;
@@ -668,7 +586,6 @@ function SoulUnlockedContent() {
     { id: "centers", label: t("soul.nav.tabCenters") },
   );
 
-  const selectedSpectrum = result?.spectrums.find((s) => s.id === selectedSpectrumId) ?? null;
 
   return (
     <div className="space-y-3 sm:space-y-4" data-testid="soul-unlocked">
@@ -846,64 +763,14 @@ function SoulUnlockedContent() {
                     className="space-y-2"
                     data-testid="soul-spectrums"
                   >
-                    <div className="soul-spectrum-strip">
-                      {result.spectrums.map((s) => {
-                        const isPace = s.id === "somatic_pacing";
-                        const fillPct = Math.max(0, Math.min(100, Number(s.position) || 0));
-                        const isSelected = selectedSpectrumId === s.id;
-                        return (
-                          <button
-                            key={s.id}
-                            type="button"
-                            data-testid={`soul-spectrum-${s.id}`}
-                            aria-pressed={isSelected}
-                            onClick={() => {
-                              void triggerHaptic("light");
-                              setSelectedSpectrumId((prev) => (prev === s.id ? null : s.id));
-                            }}
-                            className={[
-                              "soul-spectrum-mini",
-                              isPace ? "is-pace" : "",
-                              isSelected ? "is-selected" : "",
-                            ]
-                              .filter(Boolean)
-                              .join(" ")}
-                          >
-                            <div className="flex items-baseline justify-between gap-1">
-                              <span className="truncate text-xs font-medium text-fg">
-                                {sc(s.label_part, s.label)}
-                              </span>
-                              <span
-                                className={`shrink-0 text-xs font-semibold tabular-nums ${
-                                  isPace ? "text-energy-ink" : "text-growth"
-                                }`}
-                              >
-                                {fillPct}%
-                              </span>
-                            </div>
-                            <div className="soul-spectrum-track mt-2">
-                              <div
-                                className="soul-spectrum-fill"
-                                style={{ width: `${fillPct}%` }}
-                                data-testid={`soul-spectrum-fill-${s.id}`}
-                              />
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {selectedSpectrum ? (
-                      <div
-                        className="soul-panel-card px-3.5 py-2.5 text-xs leading-relaxed text-fg-secondary soul-p1-enter"
-                        data-testid="soul-spectrum-detail"
-                      >
-                        <span className="font-semibold text-fg">
-                          {sc(selectedSpectrum.label_part, selectedSpectrum.label)}:
-                        </span>{" "}
-                        {sc(selectedSpectrum.summary_part, selectedSpectrum.summary)}
-                      </div>
-                    ) : null}
+                    <SoulSpectrumsPanel
+                      spectrums={result.spectrums}
+                      channelRoles={result.channel_roles || {}}
+                      onJumpToChannel={(jump) => {
+                        setChannelJump(jump);
+                        setActiveSection("channels");
+                      }}
+                    />
                   </div>
 
                   {/* Sticky flat section tabs (uses role="group" + aria-pressed) */}
@@ -1015,22 +882,13 @@ function SoulUnlockedContent() {
                         id="soul-chapter-channels"
                         data-testid="soul-chapter-channels"
                       >
-                        <CompletedChannelsList
+                        <SoulChannelsExplorer
                           channelRoles={result.channel_roles || {}}
                           showPartnerNuance={result.friend?.role === "partner"}
+                          selfType={result.self?.type}
+                          friendType={result.friend?.type}
+                          highlight={channelJump}
                         />
-                        {!(
-                          (result.channel_roles?.electromagnetic || []).length ||
-                          (result.channel_roles?.companionship || []).length
-                        ) ? (
-                          <p
-                            id="soul-completed-channels"
-                            className="soul-panel-card p-4 type-body text-fg-secondary"
-                            data-testid="soul-completed-channels"
-                          >
-                            {t("soul.chrome.noSparkWires")}
-                          </p>
-                        ) : null}
                       </div>
                     ) : null}
 
