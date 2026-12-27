@@ -110,7 +110,11 @@ assert.ok(page.includes("<SoulUtilityBar"));
 assert.ok(page.includes("computeCompassCoordinates"));
 assert.ok(page.includes("initialSelectedId={friendId}"));
 assert.ok(page.includes('data-testid="soul-spectrums"'));
-assert.ok(page.includes('data-testid="soul-spectrum-detail"'));
+assert.ok(page.includes("<SoulSpectrumsPanel"), "Soul page renders SoulSpectrumsPanel");
+assert.ok(
+  read("src/components/soul/SoulSpectrumsPanel.tsx").includes('data-testid="soul-spectrum-detail"'),
+  "SoulSpectrumsPanel owns the spectrum detail test id",
+);
 assert.ok(page.includes('data-testid="soul-chapter-map"'));
 assert.ok(page.includes("soul-tab-${tab.id}"));
 assert.ok(page.includes('id: "love"'));
