@@ -223,6 +223,7 @@ export default function PartnerOverviewCard({
           <div className="space-y-4">
             {hasDecide && decide ? (
               <section
+                id="soul-love-decide"
                 className="rounded-xl border border-border bg-elevated px-4 py-3.5"
                 data-testid="soul-love-decide"
               >

@@ -17,7 +17,7 @@ import { readSessionToken } from "@/lib/session";
 import { displayCenter } from "@/lib/hdCore";
 import { bothOpenDefinedTogether, soulCenterCounts } from "@/lib/soulCenterCounts";
 import { useTogetherCountText } from "@/components/soul/TogetherCountLine";
-import { ChevronDown, Heart } from "lucide-react";
+import { ChevronDown, Heart, X } from "lucide-react";
 import { triggerHaptic } from "@/lib/haptics";
 import LiteracyCoach from "@/components/LiteracyCoach";
 import { BiohackingEntitlementGate } from "@/components/BiohackingEntitlementGate";
@@ -33,14 +33,14 @@ import {
   writeSoulRecentPersonIds,
 } from "@/lib/soulLastSelected";
 import { partnerFirstNameFromLabel } from "@/lib/soulPairNames";
-import { computeCompassCoordinates } from "@/lib/soulEnergyCompass";
+import { computeCompassCoordinates, extractChartMechanics } from "@/lib/soulEnergyCompass";
 import SoulPairCard from "@/components/soul/SoulPairCard";
 import SoulUtilityBar from "@/components/soul/SoulUtilityBar";
 import EnergyCompass from "@/components/soul/EnergyCompass";
 import SoulHeroCard from "@/components/soul/SoulHeroCard";
 import SoulSpectrumsPanel from "@/components/soul/SoulSpectrumsPanel";
 import SoulChannelsExplorer from "@/components/soul/SoulChannelsExplorer";
-import type { SoulChannelJump } from "@/lib/soulMechanicsUpgrade";
+import { soulUpgradeText, type SoulChannelJump } from "@/lib/soulMechanicsUpgrade";
 import "@/components/soul/soul-nav.css";
 
 /** Default playbook context (tabs removed, single Playbook view). */
@@ -250,7 +250,7 @@ function planSoulJump(targetId: string): SoulJumpPlan {
 }
 
 function SoulUnlockedContent() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const sc = useSoulCopy();
   const { user, natalChartId, sessionReady } = useApp();
   const [charts, setCharts] = useState<SavedChartRow[]>([]);
@@ -272,6 +272,7 @@ function SoulUnlockedContent() {
   const [schemaLag, setSchemaLag] = useState(false);
   const [activeSection, setActiveSection] = useState<SoulSectionId>("playbook");
   const [channelJump, setChannelJump] = useState<SoulChannelJump | null>(null);
+  const [highlightedCenter, setHighlightedCenter] = useState<string | null>(null);
   const [openPlaybookCard, setOpenPlaybookCard] = useState<string | null>(null);
   const [markingPartner, setMarkingPartner] = useState(false);
   const [markPartnerError, setMarkPartnerError] = useState<string | null>(null);
@@ -391,6 +392,7 @@ function SoulUnlockedContent() {
   useEffect(() => {
     setOpenPlaybookCard(null);
     setChannelJump(null);
+    setHighlightedCenter(null);
     setMarkPartnerError(null);
     setRemovePartnerError(null);
     hashJumpDoneRef.current = false;
@@ -462,6 +464,22 @@ function SoulUnlockedContent() {
   const activeCompassCoords = useMemo(
     () => (meRow && selectedFriend ? computeCompassCoordinates(meRow, selectedFriend) : null),
     [meRow, selectedFriend],
+  );
+
+  const selfGates = useMemo(
+    () => (meRow ? extractChartMechanics(meRow).gates : null),
+    [meRow],
+  );
+  const friendGates = useMemo(
+    () => (selectedFriend ? extractChartMechanics(selectedFriend).gates : null),
+    [selectedFriend],
+  );
+  const friendFirstName = partnerFirstNameFromLabel(
+    result?.friend?.label || selectedFriend?.label,
+  );
+  const allBridges = useMemo(
+    () => [...(result?.split_bridges ?? []), ...(result?.friend_split_bridges ?? [])],
+    [result],
   );
 
   useEffect(() => {
@@ -764,11 +782,45 @@ function SoulUnlockedContent() {
                     data-testid="soul-spectrums"
                   >
                     <SoulSpectrumsPanel
+                      key={`spectrums-${friendId ?? "none"}`}
                       spectrums={result.spectrums}
                       channelRoles={result.channel_roles || {}}
+                      bridges={allBridges}
+                      isPartner={isPartner}
                       onJumpToChannel={(jump) => {
+                        setHighlightedCenter(null);
                         setChannelJump(jump);
                         setActiveSection("channels");
+                      }}
+                      onJumpToCenter={(center) => {
+                        setChannelJump(null);
+                        setHighlightedCenter(center);
+                        setActiveSection("centers");
+                        void (async () => {
+                          await waitTwoFrames();
+                          await waitTwoFrames();
+                          document
+                            .getElementById(`soul-center-${center}`)
+                            ?.scrollIntoView({ behavior: "smooth", block: "center" });
+                        })();
+                      }}
+                      onJumpToPlaybookCard={(cardId) => {
+                        setChannelJump(null);
+                        setHighlightedCenter(null);
+                        void handleSoulJump(`soul-card-${cardId}`);
+                      }}
+                      onJumpToLove={(elementId) => {
+                        setChannelJump(null);
+                        setHighlightedCenter(null);
+                        setActiveSection("love");
+                        void (async () => {
+                          await waitTwoFrames();
+                          await waitTwoFrames();
+                          (
+                            document.getElementById(elementId) ??
+                            document.getElementById("soul-chapter-love")
+                          )?.scrollIntoView({ behavior: "smooth", block: "center" });
+                        })();
                       }}
                     />
                   </div>
@@ -883,11 +935,21 @@ function SoulUnlockedContent() {
                         data-testid="soul-chapter-channels"
                       >
                         <SoulChannelsExplorer
+                          key={`channels-${friendId ?? "none"}`}
                           channelRoles={result.channel_roles || {}}
+                          cards={result.cards}
                           showPartnerNuance={result.friend?.role === "partner"}
                           selfType={result.self?.type}
                           friendType={result.friend?.type}
+                          friendName={friendFirstName}
+                          selfGates={selfGates}
+                          friendGates={friendGates}
                           highlight={channelJump}
+                          onClearHighlight={() => setChannelJump(null)}
+                          onOpenCenters={() => {
+                            void triggerHaptic("light");
+                            setActiveSection("centers");
+                          }}
                         />
                       </div>
                     ) : null}
@@ -926,14 +988,40 @@ function SoulUnlockedContent() {
                                           )
                                         ? t("soul.chrome.bothOpenDefinedTogether")
                                         : t("soul.chrome.bothOpen");
+                              const isHighlighted = highlightedCenter === row.center;
                               return (
                                 <li
                                   key={row.center}
-                                  className="soul-center-tile text-sm"
+                                  id={`soul-center-${row.center}`}
+                                  data-highlighted={isHighlighted ? "true" : undefined}
+                                  className={`soul-center-tile text-sm${
+                                    isHighlighted ? " is-highlighted" : ""
+                                  }`}
                                   data-testid={`soul-center-${row.center}`}
                                 >
-                                  <div className="font-medium text-fg">
-                                    {displayCenter(row.center)}
+                                  <div className="flex items-start justify-between gap-1.5">
+                                    <div className="font-medium text-fg">
+                                      {displayCenter(row.center)}
+                                    </div>
+                                    {isHighlighted ? (
+                                      <button
+                                        type="button"
+                                        onClick={() => setHighlightedCenter(null)}
+                                        aria-label={soulUpgradeText(
+                                          locale,
+                                          "soul.upgrade.channels.clearHighlight",
+                                        )}
+                                        className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-growth bg-growth-soft px-1.5 py-0.5 text-[10px] font-semibold text-growth-ink hover:bg-canvas focus-visible:ring-2 focus-visible:ring-focus"
+                                      >
+                                        <span>
+                                          {soulUpgradeText(
+                                            locale,
+                                            "soul.upgrade.centers.highlighted",
+                                          )}
+                                        </span>
+                                        <X className="h-2.5 w-2.5 shrink-0" aria-hidden />
+                                      </button>
+                                    ) : null}
                                   </div>
                                   <div className="mt-0.5 type-caption text-fg-secondary">
                                     {arrow}
