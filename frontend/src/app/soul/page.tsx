@@ -716,6 +716,11 @@ function SoulUnlockedContent() {
                           friendLabel={selectedFriend?.label}
                           disclaimer={sc(result.disclaimer_part, result.disclaimer)}
                           compassQuadrant={activeCompassCoords?.quadrant ?? null}
+                          onJumpToChannel={handleJumpToChannel}
+                          onJumpToCenter={handleJumpToCenter}
+                          onJumpToPlaybookCard={handleJumpToPlaybookCard}
+                          onJumpToLove={handleJumpToLove}
+                          onJumpSection={handleSoulJump}
                         />
                       </div>
 

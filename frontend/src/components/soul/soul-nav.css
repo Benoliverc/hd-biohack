@@ -1394,6 +1394,494 @@ html.dark .soul-love-segment-btn.is-scrape.is-active,
   background: color-mix(in srgb, var(--energy-soft) 48%, var(--elevated));
 }
 
+/* Upgraded Soul "Why it feels this way" beginner explainer (zero left bars) */
+.soul-why-summary-pill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 0.55rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--growth) 34%, var(--border));
+  background: color-mix(in srgb, var(--growth-soft) 64%, var(--elevated));
+  color: var(--growth-ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.soul-why-section-kicker {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg-secondary);
+}
+
+.soul-why-overview-card {
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--canvas);
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.soul-why-equation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.soul-why-eq-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--growth) 35%, var(--border));
+  background: color-mix(in srgb, var(--growth-soft) 58%, var(--elevated));
+  color: var(--growth-ink);
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.soul-why-eq-chip.is-them {
+  border-color: color-mix(in srgb, var(--energy) 40%, var(--border));
+  background: color-mix(in srgb, var(--energy-soft) 68%, var(--elevated));
+  color: var(--energy-ink);
+}
+
+.soul-why-eq-chip.is-together {
+  border-color: var(--border);
+  background: var(--elevated);
+  color: var(--fg);
+}
+
+.soul-why-eq-op {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg-muted);
+}
+
+.soul-why-overview-grid {
+  display: grid;
+  gap: 0.85rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 520px) {
+  .soul-why-overview-grid {
+    grid-template-columns: minmax(156px, 0.9fr) minmax(0, 1.1fr);
+    align-items: start;
+  }
+}
+
+.soul-why-mini-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.soul-why-mini-stage {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.65rem;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+}
+
+@media (min-width: 520px) {
+  .soul-why-mini-stage {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+}
+
+.soul-why-mini-svg {
+  width: 96px;
+  height: auto;
+  flex: none;
+  display: block;
+}
+
+.soul-why-mini-lines line {
+  stroke: var(--border);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.soul-why-center-node {
+  cursor: pointer;
+  outline: none;
+  stroke-width: 1.6;
+  transition: transform 140ms ease, stroke-width 140ms ease, opacity 140ms ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.soul-why-center-node.is-steady {
+  fill: var(--growth-soft);
+  stroke: var(--growth);
+}
+
+.soul-why-center-node.is-switched-on {
+  fill: var(--energy-soft);
+  stroke: var(--energy);
+  stroke-width: 2;
+}
+
+.soul-why-center-node.is-open {
+  fill: var(--canvas);
+  stroke: var(--fg-muted);
+  stroke-dasharray: 3 2;
+}
+
+.soul-why-center-node.is-selected {
+  stroke-width: 2.6;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--focus) 38%, transparent));
+}
+
+.soul-why-center-node:focus-visible {
+  stroke: var(--focus);
+  stroke-width: 2.8;
+}
+
+.soul-why-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.soul-why-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 12px;
+  line-height: 1.25;
+  color: var(--fg-secondary);
+}
+
+.soul-why-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex: none;
+}
+
+.soul-why-swatch.is-steady {
+  background: var(--growth-soft);
+  border: 1.5px solid var(--growth);
+}
+
+.soul-why-swatch.is-switched-on {
+  background: var(--energy-soft);
+  border: 1.5px solid var(--energy);
+}
+
+.soul-why-swatch.is-open {
+  background: var(--canvas);
+  border: 1.5px dashed var(--fg-muted);
+}
+
+.soul-why-inspector {
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  padding: 0.6rem 0.75rem;
+}
+
+.soul-why-state-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.soul-why-state-pill.is-sage {
+  background: color-mix(in srgb, var(--growth) 14%, var(--elevated));
+  color: var(--growth-ink);
+}
+
+.soul-why-state-pill.is-warm {
+  background: color-mix(in srgb, var(--energy) 18%, var(--elevated));
+  color: var(--energy-ink);
+}
+
+.soul-why-state-pill.is-open {
+  background: var(--sunken);
+  color: var(--fg-secondary);
+}
+
+.soul-why-inline-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--growth-ink);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+}
+
+.soul-why-inline-link:hover {
+  text-decoration: underline;
+}
+
+.soul-why-inline-link:focus-visible {
+  box-shadow: 0 0 0 2px var(--focus);
+  border-radius: 6px;
+}
+
+.soul-why-recipe-btn {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  cursor: pointer;
+  outline: none;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.soul-why-recipe-btn:disabled {
+  cursor: default;
+}
+
+.soul-why-recipe-btn:not(:disabled):hover {
+  border-color: color-mix(in srgb, var(--growth) 42%, var(--border));
+}
+
+.soul-why-recipe-btn:focus-visible {
+  box-shadow: 0 0 0 2px var(--focus);
+}
+
+.soul-why-recipe-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 22px;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  flex: none;
+  background: var(--sunken);
+  color: var(--fg-secondary);
+}
+
+.soul-why-recipe-badge.tone-sage {
+  background: color-mix(in srgb, var(--growth) 16%, var(--elevated));
+  color: var(--growth-ink);
+}
+
+.soul-why-recipe-badge.tone-warm {
+  background: color-mix(in srgb, var(--energy) 20%, var(--elevated));
+  color: var(--energy-ink);
+}
+
+.soul-why-card {
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--canvas);
+}
+
+.soul-why-card-footer {
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--growth-soft) 40%, var(--elevated));
+  padding: 0.7rem 0.9rem;
+}
+
+.soul-why-card-footer.is-warm {
+  border-top-color: color-mix(in srgb, var(--energy) 32%, var(--border));
+  background: color-mix(in srgb, var(--energy-soft) 52%, var(--elevated));
+}
+
+.soul-why-cat-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.48rem;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  background: var(--sunken);
+  color: var(--fg-secondary);
+}
+
+.soul-why-cat-pill.tone-sage {
+  background: color-mix(in srgb, var(--growth) 15%, var(--elevated));
+  color: var(--growth-ink);
+}
+
+.soul-why-cat-pill.tone-warm {
+  background: color-mix(in srgb, var(--energy) 20%, var(--elevated));
+  color: var(--energy-ink);
+}
+
+.soul-why-term-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  color: var(--fg-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.soul-why-jump-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  min-height: 36px;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--growth) 38%, var(--border));
+  background: var(--elevated);
+  color: var(--growth-ink);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.soul-why-jump-btn.is-warm {
+  border-color: color-mix(in srgb, var(--energy) 44%, var(--border));
+  color: var(--energy-ink);
+}
+
+.soul-why-jump-btn:hover {
+  background: var(--canvas);
+}
+
+.soul-why-jump-btn:focus-visible {
+  box-shadow: 0 0 0 2px var(--focus);
+}
+
+.soul-why-explore-grid {
+  display: grid;
+  gap: 0.55rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 440px) {
+  .soul-why-explore-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.soul-why-explore-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 44px;
+  padding: 0.7rem 0.75rem;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--canvas);
+  cursor: pointer;
+  outline: none;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.soul-why-explore-tile:not(:disabled):hover {
+  border-color: color-mix(in srgb, var(--growth) 42%, var(--border));
+  background: var(--elevated);
+}
+
+.soul-why-explore-tile.tone-warm:not(:disabled):hover {
+  border-color: color-mix(in srgb, var(--energy) 46%, var(--border));
+}
+
+.soul-why-explore-tile:focus-visible {
+  box-shadow: 0 0 0 2px var(--focus);
+}
+
+html.dark .soul-why-overview-card,
+.dark .soul-why-overview-card,
+html.dark .soul-why-card,
+.dark .soul-why-card,
+html.dark .soul-why-explore-tile,
+.dark .soul-why-explore-tile {
+  background: color-mix(in srgb, var(--canvas) 72%, var(--elevated));
+}
+
+html.dark .soul-why-card-footer,
+.dark .soul-why-card-footer {
+  background: color-mix(in srgb, var(--growth-soft) 55%, var(--elevated));
+}
+
+html.dark .soul-why-card-footer.is-warm,
+.dark .soul-why-card-footer.is-warm {
+  background: color-mix(in srgb, var(--energy-soft) 48%, var(--elevated));
+}
+
+html.dark .soul-why-center-node.is-open,
+.dark .soul-why-center-node.is-open,
+html.dark .soul-why-swatch.is-open,
+.dark .soul-why-swatch.is-open {
+  background: var(--canvas);
+  fill: var(--canvas);
+}
+
+html.dark .soul-why-summary-pill,
+.dark .soul-why-summary-pill,
+html.dark .soul-why-eq-chip,
+.dark .soul-why-eq-chip {
+  background: color-mix(in srgb, var(--growth-soft) 68%, var(--elevated));
+}
+
+html.dark .soul-why-eq-chip.is-them,
+.dark .soul-why-eq-chip.is-them {
+  background: color-mix(in srgb, var(--energy-soft) 62%, var(--elevated));
+}
+
+html.dark .soul-why-state-pill.is-sage,
+.dark .soul-why-state-pill.is-sage,
+html.dark .soul-why-recipe-badge.tone-sage,
+.dark .soul-why-recipe-badge.tone-sage,
+html.dark .soul-why-cat-pill.tone-sage,
+.dark .soul-why-cat-pill.tone-sage {
+  background: color-mix(in srgb, var(--growth) 26%, var(--elevated));
+}
+
+html.dark .soul-why-state-pill.is-warm,
+.dark .soul-why-state-pill.is-warm,
+html.dark .soul-why-recipe-badge.tone-warm,
+.dark .soul-why-recipe-badge.tone-warm,
+html.dark .soul-why-cat-pill.tone-warm,
+.dark .soul-why-cat-pill.tone-warm {
+  background: color-mix(in srgb, var(--energy) 24%, var(--elevated));
+}
+
 @media (prefers-reduced-motion: reduce) {
   .soul-p1-enter,
   .soul-channel-tile.is-highlighted,
@@ -1417,6 +1905,10 @@ html.dark .soul-love-segment-btn.is-scrape.is-active,
   .soul-channel-tile,
   .soul-center-tile,
   .soul-love-segment-btn,
+  .soul-why-center-node,
+  .soul-why-recipe-btn,
+  .soul-why-jump-btn,
+  .soul-why-explore-tile,
   .soul-section-tab {
     transition: none !important;
   }

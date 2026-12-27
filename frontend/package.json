@@ -130,7 +130,8 @@
     "assert:mind-style-proposal-1": "npx tsx scripts/assert-mind-style-proposal-1.mjs",
     "assert:chart-ux-proposal-1": "npx tsx scripts/assert-chart-ux-proposal-1.mjs",
     "assert:soul-spectrums-channels-upgrade": "npx tsx scripts/assert-soul-spectrums-channels-upgrade.mjs",
-    "assert:soul-love-playbook-rewrite": "npx tsx scripts/assert-soul-love-playbook-rewrite.mjs"
+    "assert:soul-love-playbook-rewrite": "npx tsx scripts/assert-soul-love-playbook-rewrite.mjs",
+    "assert:soul-why-beginner-upgrade": "npx tsx scripts/assert-soul-why-beginner-upgrade.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.7.1",
