@@ -18,14 +18,17 @@ import {
   SOUL_CHANNEL_ROLES,
   SPECTRUM_DRIVER_KINDS,
   channelConnectedCenters,
+  dedupeSpectrumDrivers,
   driverTone,
   extractCompromiseTuningByChannel,
   extractDynamicIntro,
   extractTryThis,
   resolveChannelGateSplit,
+  resolveDriverChannelJump,
   resolveDriverTarget,
   spectrumBand,
   spectrumDriverTestId,
+  spectrumPolarityLabel,
 } from "../src/lib/soulMechanicsUpgrade.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -289,15 +292,92 @@ for (const token of [
 }
 
 // --- 6. Component & CSS invariants ---
+assert.ok(!("soul.upgrade.spectrum.points" in en), "EN must omit removed points key");
+assert.ok(!("soul.upgrade.spectrum.points" in nl), "NL must omit removed points key");
+
+assert.ok(
+  spectrumPolarityLabel({ id: "auric_charge", position: 10 }, { low: "Calmer", high: "High intensity" }, "en") === "Calmer",
+);
+assert.ok(
+  spectrumPolarityLabel({ id: "auric_charge", position: 48 }, { low: "Calmer", high: "High intensity" }, "en") === "Steady spark",
+);
+assert.ok(
+  spectrumPolarityLabel({ id: "auric_charge", position: 82 }, { low: "Calmer", high: "High intensity" }, "en") === "High intensity",
+);
+assert.ok(
+  spectrumPolarityLabel({ id: "auric_charge", position: 10 }, { low: "Kalmer", high: "Hoge intensiteit" }, "nl") === "Kalmer",
+);
+assert.ok(
+  spectrumPolarityLabel({ id: "auric_charge", position: 48 }, { low: "Kalmer", high: "Hoge intensiteit" }, "nl") === "Merkbare vonk",
+);
+assert.ok(
+  spectrumPolarityLabel({ id: "auric_charge", position: 82 }, { low: "Kalmer", high: "Hoge intensiteit" }, "nl") === "Hoge intensiteit",
+);
+assert.equal(
+  spectrumPolarityLabel({ id: "circuit_continuity", position: 46 }, { low: "More separate", high: "One loop" }, "en"),
+  "Mixed loop",
+);
+assert.equal(
+  spectrumPolarityLabel({ id: "circuit_continuity", position: 46 }, { low: "Meer apart", high: "Eén lus" }, "nl"),
+  "Gemengde lus",
+);
+assert.equal(
+  spectrumPolarityLabel({ id: "somatic_pacing", position: 42 }, { low: "Easy pace", high: "Needs pacing" }, "en"),
+  "Shared pace",
+);
+assert.equal(
+  spectrumPolarityLabel({ id: "somatic_pacing", position: 42 }, { low: "Makkelijk tempo", high: "Vraagt pacing" }, "nl"),
+  "Bewust tempo",
+);
+assert.equal(
+  spectrumPolarityLabel({ id: "somatic_pacing", position: 81 }, { low: "Makkelijk tempo", high: "Vraagt pacing" }, "nl"),
+  "Vraagt pacing",
+);
+
+const dedupedWithChannel = dedupeSpectrumDrivers([
+  { kind: "electromagnetic", channel: "The Beat", gates: [2, 14], pts: 18 },
+  { kind: "hanging_bridge", gate: 2, pts: 15 },
+  { kind: "hanging_bridge", gate: 14, pts: 15 },
+  { kind: "hanging_bridge", gate: 19, pts: 15 },
+  { kind: "hanging_bridge", gate: 19, pts: 15 },
+  { kind: "intimacy_lock", pts: 12 },
+]);
+assert.equal(dedupedWithChannel.length, 3, "dedupeSpectrumDrivers collapses covered and duplicate bridge gates");
+assert.equal(dedupedWithChannel[1].gate, 19, "distinct bridge gate preserved");
+
+const dedupedBridgesOnly = dedupeSpectrumDrivers([
+  { kind: "hanging_bridge", gate: 19, pts: 15 },
+  { kind: "hanging_bridge", gate: 41, pts: 15 },
+]);
+assert.equal(dedupedBridgesOnly.length, 2, "preserves all bridges when no channel covers them");
+
+const compJump = resolveDriverChannelJump(
+  { kind: "compromise", channel: "Concentration", gates: [9, 52], pts: 12 },
+  mockRoles,
+);
+assert.equal(compJump.expandGrowth, true, "compromise jump sets expandGrowth");
+
 assert.ok(panel.includes('data-testid="soul-spectrum-detail"'));
 assert.ok(panel.includes('aria-controls={isOpen ? "soul-spectrum-detail" : undefined}'));
 assert.ok(panel.includes("spectrumDriverTestId("));
 assert.ok(panel.includes("soul-spectrum-ruler"));
+assert.ok(panel.includes("dedupeSpectrumDrivers"));
+assert.ok(panel.includes("spectrumPolarityLabel"));
+assert.ok(panel.includes("soul-spectrum-drivers-more"));
+assert.ok(panel.includes('"auric_charge"'));
+assert.doesNotMatch(panel, /(?<!\$)\{fillPct\}%/, "SoulSpectrumsPanel must not render {fillPct}%");
+assert.doesNotMatch(panel, /(?<!\$)\{openPct\}%/, "SoulSpectrumsPanel must not render {openPct}%");
+assert.ok(!panel.includes("formatSpectrumDriverPoints"), "SoulSpectrumsPanel must not use formatSpectrumDriverPoints");
 assert.ok(!panel.includes('role="tablist"'));
 
 assert.ok(explorer.includes('id="soul-completed-channels"'));
 assert.ok(explorer.includes('data-testid="soul-completed-channels"'));
+assert.ok(explorer.includes('data-testid="soul-growth-edge-toggle"'));
+assert.ok(explorer.includes('aria-controls={growthExpanded ? "soul-growth-edge" : undefined}'));
+assert.ok(explorer.includes("soul.upgrade.channels.growthExplainer"));
+assert.ok(explorer.includes('data-testid="soul-solo-strengths-toggle"'));
 assert.ok(explorer.includes('aria-controls={soloExpanded ? "soul-solo-strengths" : undefined}'));
+assert.ok(explorer.includes("soul.upgrade.channels.soloExplainer"));
 assert.ok(explorer.includes('role="group"'));
 assert.ok(explorer.includes("aria-pressed={pressed}"));
 assert.ok(explorer.includes("soul-ch-dist-bar"));

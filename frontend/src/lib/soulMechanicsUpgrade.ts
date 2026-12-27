@@ -74,6 +74,8 @@ export type SoulChannelJump = {
   channelName: string | null;
   /** DOM id of the channel tile, or "soul-completed-channels" for the section. */
   elementId: string;
+  /** True when the target sits inside the Growth Edge accordion. */
+  expandGrowth?: boolean;
   /** True when the target sits inside the Solo Strengths accordion. */
   expandSolo: boolean;
 };
@@ -218,18 +220,12 @@ export function formatSpectrumDriver(
   }
   let label = soulUpgradeText(locale, `soul.upgrade.driver.${kind}`, vars);
   if (!gateTxt) {
-    label = label.replace(/\s*\(\)/, "");
+    label = label.replace(/\s*·\s*$/, "").replace(/\s*\(\)/, "");
   }
   if (kind === "hanging_bridge" && driver.gate == null) {
     label = label.replace(/\s*\{gate\}/, "").trim();
   }
   return label;
-}
-
-export function formatSpectrumDriverPoints(driver: SoulDriver, locale: string): string {
-  const pts = Number(driver.pts);
-  if (!Number.isFinite(pts)) return "";
-  return soulUpgradeText(locale, "soul.upgrade.spectrum.points", { pts });
 }
 
 /**
@@ -299,6 +295,65 @@ export function spectrumBand(position: number): "low" | "mid" | "high" {
   if (n >= 60) return "high";
   if (n >= 30) return "mid";
   return "low";
+}
+
+export function spectrumMidLabel(spectrumId: string, locale: string): string {
+  if (spectrumId === "auric_charge") {
+    return soulUpgradeText(locale, "soul.upgrade.spectrum.mid.auric_charge");
+  }
+  if (spectrumId === "circuit_continuity") {
+    return soulUpgradeText(locale, "soul.upgrade.spectrum.mid.circuit_continuity");
+  }
+  if (spectrumId === "somatic_pacing") {
+    return soulUpgradeText(locale, "soul.upgrade.spectrum.mid.somatic_pacing");
+  }
+  return soulUpgradeText(locale, "soul.upgrade.spectrum.mid.default");
+}
+
+export function spectrumPolarityLabel(
+  spectrum: { id: string; position: number },
+  poles: { low: string; high: string },
+  locale: string,
+): string {
+  const band = spectrumBand(spectrum.position);
+  if (band === "low") return poles.low;
+  if (band === "high") return poles.high;
+  return spectrumMidLabel(spectrum.id, locale);
+}
+
+/**
+ * Collapse hanging_bridge drivers whose gate is already covered by a channel
+ * driver on the same spectrum, and drop duplicate bridge entries for the same gate.
+ */
+export function dedupeSpectrumDrivers(drivers: readonly SoulDriver[]): SoulDriver[] {
+  const coveredGates = new Set<number>();
+  for (const d of drivers) {
+    if (
+      d.kind === "electromagnetic" ||
+      d.kind === "companionship" ||
+      d.kind === "compromise" ||
+      d.kind === "dominance"
+    ) {
+      for (const g of readGates(d.gates)) {
+        coveredGates.add(g);
+      }
+    }
+  }
+  const seenBridgeGates = new Set<number>();
+  const out: SoulDriver[] = [];
+  for (const d of drivers) {
+    if (d.kind === "hanging_bridge" && d.gate != null) {
+      const g = Number(d.gate);
+      if (Number.isFinite(g)) {
+        if (coveredGates.has(g) || seenBridgeGates.has(g)) {
+          continue;
+        }
+        seenBridgeGates.add(g);
+      }
+    }
+    out.push(d);
+  }
+  return out;
 }
 
 export function spectrumDriverTestId(
@@ -426,6 +481,7 @@ function jumpForEntry(entry: SoulChannelEntry): SoulChannelJump {
     channelId: entry.channelId || null,
     channelName: entry.channel || null,
     elementId: soulChannelElementId(entry),
+    expandGrowth: entry.role === "compromise",
     expandSolo: entry.role === "dominance",
   };
 }
@@ -454,6 +510,7 @@ export function resolveDriverChannelJump(
     channelId: null,
     channelName: null,
     elementId: SOUL_CHANNELS_SECTION_ID,
+    expandGrowth: false,
     expandSolo: false,
   };
   const gates = readGates(driver.gates);
@@ -475,6 +532,7 @@ export function resolveDriverChannelJump(
         channelId: channelId || null,
         channelName: channelName || null,
         elementId: SOUL_CHANNELS_SECTION_ID,
+        expandGrowth: preferred === "compromise",
         expandSolo: preferred === "dominance",
       };
     }
