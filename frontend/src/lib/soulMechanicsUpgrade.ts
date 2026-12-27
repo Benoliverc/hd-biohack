@@ -4,6 +4,7 @@ import type {
   SoulDriver,
   SoulPartnerNuance,
 } from "@/lib/api";
+import { GATE_TO_CENTER } from "@/lib/bodygraphGeometryV2";
 import { todaySoulMessages as todaySoulEn } from "@/lib/i18n/messages/todaySoul.en";
 import { todaySoulMessages as todaySoulNl } from "@/lib/i18n/messages/todaySoul.nl";
 
@@ -81,6 +82,8 @@ export type CompromiseTuning = {
   channelId: string;
   headline: string;
   body: string;
+  /** Paragraph(s) before "What to do" / "Wat te doen". */
+  dynamicIntro: string;
   /** The "What to do" / "Wat te doen" guidance, without that lead-in. */
   tryThis: string;
   headlinePart: CopyPart | null;
@@ -273,6 +276,15 @@ export function computeChannelOwnershipLabel(
 
 const TRY_LEAD = /(?:^|\n)\s*(?:What to do|Wat te doen)\s*:\s*/i;
 
+export function extractDynamicIntro(body: string): string {
+  const match = TRY_LEAD.exec(body);
+  if (match) {
+    return match.index > 0 ? body.slice(0, match.index).trim() : "";
+  }
+  const parts = body.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  return parts.length > 1 ? parts.slice(0, -1).join("\n\n").trim() : "";
+}
+
 export function extractTryThis(body: string): string {
   const match = TRY_LEAD.exec(body);
   if (!match) {
@@ -280,6 +292,32 @@ export function extractTryThis(body: string): string {
     return (parts.length > 1 ? parts[parts.length - 1] : body).trim();
   }
   return body.slice(match.index + match[0].length).trim();
+}
+
+export function spectrumBand(position: number): "low" | "mid" | "high" {
+  const n = Number.isFinite(position) ? position : 0;
+  if (n >= 60) return "high";
+  if (n >= 30) return "mid";
+  return "low";
+}
+
+export function spectrumDriverTestId(
+  spectrumId: string,
+  driver: Pick<SoulDriver, "kind">,
+  index: number,
+): string {
+  return `soul-spectrum-driver-${spectrumId}-${driver.kind}-${index}`;
+}
+
+export function channelConnectedCenters(
+  gates: readonly number[],
+  locale: string,
+): [string, string] | null {
+  if (gates.length < 2) return null;
+  const c1 = GATE_TO_CENTER[gates[0]];
+  const c2 = GATE_TO_CENTER[gates[1]];
+  if (!c1 || !c2) return null;
+  return [formatCenterName(c1, locale), formatCenterName(c2, locale)];
 }
 
 function partChannelId(part: CopyPart | null | undefined): string {
@@ -313,11 +351,13 @@ export function extractCompromiseTuningByChannel(
     const bodyPart = block.body_part ?? null;
     const channelId = partChannelId(bodyPart) || partChannelId(headlinePart);
     const name = partChannelName(bodyPart) || partChannelName(headlinePart);
+    const rawBody = block.body ?? "";
     const tuning: CompromiseTuning = {
       channelId,
       headline: block.headline ?? "",
-      body: block.body ?? "",
-      tryThis: extractTryThis(block.body ?? ""),
+      body: rawBody,
+      dynamicIntro: extractDynamicIntro(rawBody),
+      tryThis: extractTryThis(rawBody),
       headlinePart,
       bodyPart,
     };
@@ -394,6 +434,15 @@ export const SOUL_CHANNELS_SECTION_ID = "soul-completed-channels";
 
 export const SOUL_CHANNEL_JUMP_EVENT = "soul-upgrade-jump-channel";
 
+const INTEGRATION_TRIAD_CHANNEL_IDS = [
+  "10-20",
+  "20-34",
+  "10-34",
+  "10-57",
+  "20-57",
+  "34-57",
+] as const;
+
 /** Where a driver chip should land in Channels. */
 export function resolveDriverChannelJump(
   driver: SoulDriver,
@@ -449,9 +498,266 @@ export function resolveDriverChannelJump(
     if (hit) return jumpForEntry(hit);
   }
 
+  if (driver.kind === "integration_triad") {
+    for (const cid of INTEGRATION_TRIAD_CHANNEL_IDS) {
+      const hit = findEntryByChannel(channelRoles, cid, "");
+      if (hit) return jumpForEntry(hit);
+    }
+  }
+
   return section;
 }
 
 export function driverLinksToChannel(jump: SoulChannelJump): boolean {
   return Boolean(jump.channelId || jump.channelName || jump.role);
+}
+
+export type SoulDriverTarget =
+  | { kind: "channel"; jump: SoulChannelJump }
+  | { kind: "center"; center: string }
+  | { kind: "playbook"; cardId: "circuit_bridge" | "somatic_playbook" }
+  | { kind: "love"; elementId: string }
+  | { kind: "none" };
+
+export function resolveDriverTarget(
+  driver: SoulDriver,
+  channelRoles: ChannelRolesInput,
+  bridges?: readonly SoulBridgeRef[] | null,
+  options?: { isPartner?: boolean },
+): SoulDriverTarget {
+  const jump = resolveDriverChannelJump(driver, channelRoles, bridges);
+  if (driverLinksToChannel(jump)) {
+    return { kind: "channel", jump };
+  }
+  if (driver.kind === "hanging_bridge") {
+    return { kind: "playbook", cardId: "circuit_bridge" };
+  }
+  if (driver.kind === "new_motor" && driver.center?.trim()) {
+    return { kind: "center", center: driver.center.trim() };
+  }
+  if (driver.kind === "shared_compass") {
+    return { kind: "center", center: "G" };
+  }
+  if (driver.kind === "mutual_or_single_flow") {
+    return { kind: "playbook", cardId: "circuit_bridge" };
+  }
+  if (
+    driver.kind === "sacral_asymmetry" ||
+    driver.kind === "double_emotional" ||
+    driver.kind === "authority_speed_gap"
+  ) {
+    return { kind: "playbook", cardId: "somatic_playbook" };
+  }
+  if (driver.kind === "shared_authority") {
+    return options?.isPartner
+      ? { kind: "love", elementId: "soul-love-decide" }
+      : { kind: "none" };
+  }
+  return { kind: "none" };
+}
+
+export type SoulDriverTone = "spark" | "shared" | "growth" | "solo" | "neutral";
+
+export function driverTone(driver: SoulDriver, target: SoulDriverTarget): SoulDriverTone {
+  if (target.kind === "channel") {
+    if (target.jump.role === "electromagnetic") return "spark";
+    if (target.jump.role === "companionship") return "shared";
+    if (target.jump.role === "compromise") return "growth";
+    if (target.jump.role === "dominance") return "solo";
+  }
+  switch (driver.kind) {
+    case "electromagnetic":
+    case "intimacy_lock":
+    case "hanging_bridge":
+    case "new_motor":
+      return "spark";
+    case "companionship":
+    case "mutual_or_single_flow":
+    case "shared_authority":
+    case "shared_compass":
+    case "integration_triad":
+      return "shared";
+    case "compromise":
+    case "sacral_asymmetry":
+    case "double_emotional":
+    case "authority_speed_gap":
+      return "growth";
+    case "dominance":
+      return "solo";
+    default:
+      return "neutral";
+  }
+}
+
+export type ChannelGateSplit = {
+  selfLabel: string;
+  friendLabel: string;
+  selfTone: "full" | "half" | "open";
+  friendTone: "full" | "half" | "open";
+  connector: "spark" | "shared" | "edge" | "solo";
+  summary: string;
+};
+
+export function resolveChannelGateSplit(
+  entry: Pick<SoulChannelEntry, "role" | "gates" | "holder" | "full">,
+  locale: string,
+  options?: {
+    friendName?: string | null;
+    selfGates?: ReadonlySet<number> | null;
+    friendGates?: ReadonlySet<number> | null;
+  },
+): ChannelGateSplit {
+  const gates = [...entry.gates].sort((a, b) => a - b);
+  const gateTxt = gates.length ? gates.join("-") : "";
+  const friendName = (options?.friendName ?? "").trim();
+  const themLabel = friendName || soulUpgradeText(locale, "soul.upgrade.channels.them");
+  const selfGates = options?.selfGates ?? null;
+  const friendGates = options?.friendGates ?? null;
+
+  if (entry.role === "electromagnetic") {
+    const sHits = gates.filter((g) => selfGates?.has(g));
+    const fHits = gates.filter((g) => friendGates?.has(g));
+    if (sHits.length === 1 && fHits.length === 1 && sHits[0] !== fHits[0]) {
+      const selfGate = sHits[0];
+      const friendGate = fHits[0];
+      return {
+        selfLabel: soulUpgradeText(locale, "soul.upgrade.channels.gateSingle", { gate: selfGate }),
+        friendLabel: soulUpgradeText(locale, "soul.upgrade.channels.gateSingle", {
+          gate: friendGate,
+        }),
+        selfTone: "half",
+        friendTone: "half",
+        connector: "spark",
+        summary: soulUpgradeText(locale, "soul.upgrade.channels.split.electromagnetic.named", {
+          selfGate,
+          friendGate,
+          name: themLabel,
+        }),
+      };
+    }
+    return {
+      selfLabel: soulUpgradeText(locale, "soul.upgrade.channels.gateOne"),
+      friendLabel: soulUpgradeText(locale, "soul.upgrade.channels.gateOne"),
+      selfTone: "half",
+      friendTone: "half",
+      connector: "spark",
+      summary: computeChannelOwnershipLabel("electromagnetic", entry, locale),
+    };
+  }
+
+  if (entry.role === "companionship") {
+    const bothLabel = soulUpgradeText(locale, "soul.upgrade.channels.gateBoth", { gates: gateTxt });
+    return {
+      selfLabel: bothLabel,
+      friendLabel: bothLabel,
+      selfTone: "full",
+      friendTone: "full",
+      connector: "shared",
+      summary: friendName
+        ? soulUpgradeText(locale, "soul.upgrade.channels.split.companionship.named", {
+            gates: gateTxt,
+            name: friendName,
+          })
+        : computeChannelOwnershipLabel("companionship", entry, locale),
+    };
+  }
+
+  if (entry.role === "compromise") {
+    const fullLabel = soulUpgradeText(locale, "soul.upgrade.channels.gateFull", { gates: gateTxt });
+    if (entry.full === "self") {
+      const fHits = gates.filter((g) => friendGates?.has(g));
+      const hangingGate = fHits.length === 1 ? fHits[0] : null;
+      return {
+        selfLabel: fullLabel,
+        friendLabel:
+          hangingGate != null
+            ? soulUpgradeText(locale, "soul.upgrade.channels.gateOnly", { gate: hangingGate })
+            : soulUpgradeText(locale, "soul.upgrade.channels.gateOne"),
+        selfTone: "full",
+        friendTone: "half",
+        connector: "edge",
+        summary:
+          friendName && hangingGate != null
+            ? soulUpgradeText(locale, "soul.upgrade.channels.split.compromise.youNamed", {
+                gates: gateTxt,
+                hangingGate,
+                name: friendName,
+              })
+            : friendName
+              ? soulUpgradeText(locale, "soul.upgrade.channels.split.compromise.youNamedNoGate", {
+                  gates: gateTxt,
+                  name: friendName,
+                })
+              : computeChannelOwnershipLabel("compromise", entry, locale),
+      };
+    }
+    if (entry.full === "friend") {
+      const sHits = gates.filter((g) => selfGates?.has(g));
+      const hangingGate = sHits.length === 1 ? sHits[0] : null;
+      return {
+        selfLabel:
+          hangingGate != null
+            ? soulUpgradeText(locale, "soul.upgrade.channels.gateOnly", { gate: hangingGate })
+            : soulUpgradeText(locale, "soul.upgrade.channels.gateOne"),
+        friendLabel: fullLabel,
+        selfTone: "half",
+        friendTone: "full",
+        connector: "edge",
+        summary:
+          friendName && hangingGate != null
+            ? soulUpgradeText(locale, "soul.upgrade.channels.split.compromise.theyNamed", {
+                gates: gateTxt,
+                hangingGate,
+                name: friendName,
+              })
+            : friendName
+              ? soulUpgradeText(locale, "soul.upgrade.channels.split.compromise.theyNamedNoGate", {
+                  gates: gateTxt,
+                  name: friendName,
+                })
+              : computeChannelOwnershipLabel("compromise", entry, locale),
+      };
+    }
+    return {
+      selfLabel: soulUpgradeText(locale, "soul.upgrade.channels.gateOne"),
+      friendLabel: fullLabel,
+      selfTone: "half",
+      friendTone: "full",
+      connector: "edge",
+      summary: computeChannelOwnershipLabel("compromise", entry, locale),
+    };
+  }
+
+  // dominance
+  const fullLabel = soulUpgradeText(locale, "soul.upgrade.channels.gateFull", { gates: gateTxt });
+  const openLabel = soulUpgradeText(locale, "soul.upgrade.channels.gateOpen");
+  if (entry.holder === "friend") {
+    return {
+      selfLabel: openLabel,
+      friendLabel: fullLabel,
+      selfTone: "open",
+      friendTone: "full",
+      connector: "solo",
+      summary: friendName
+        ? soulUpgradeText(locale, "soul.upgrade.channels.split.dominance.theyNamed", {
+            gates: gateTxt,
+            name: friendName,
+          })
+        : computeChannelOwnershipLabel("dominance", entry, locale),
+    };
+  }
+  return {
+    selfLabel: fullLabel,
+    friendLabel: openLabel,
+    selfTone: "full",
+    friendTone: "open",
+    connector: "solo",
+    summary:
+      entry.holder === "self" && friendName
+        ? soulUpgradeText(locale, "soul.upgrade.channels.split.dominance.youNamed", {
+            gates: gateTxt,
+            name: friendName,
+          })
+        : computeChannelOwnershipLabel("dominance", entry, locale),
+  };
 }

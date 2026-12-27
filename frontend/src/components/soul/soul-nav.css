@@ -361,12 +361,13 @@ html.dark .soul-hero-art.soul-hero-art-quadrant,
 }
 
 .soul-spectrum-mini {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   min-width: 0;
-  min-height: 54px;
-  padding: 0.5rem 0.625rem;
+  min-height: 64px;
+  padding: 0.55rem 0.65rem;
   border-radius: 14px;
   border: 1px solid var(--border);
   background: color-mix(in srgb, var(--sunken) 78%, var(--canvas));
@@ -374,28 +375,42 @@ html.dark .soul-hero-art.soul-hero-art-quadrant,
   cursor: pointer;
   transition:
     border-color 180ms ease,
-    background-color 180ms ease;
+    background-color 180ms ease,
+    box-shadow 180ms ease;
 }
 
 .soul-spectrum-mini:hover {
-  border-color: color-mix(in srgb, var(--growth) 50%, var(--border));
+  border-color: color-mix(in srgb, var(--growth) 52%, var(--border));
+  background: color-mix(in srgb, var(--elevated) 88%, var(--canvas));
 }
 
 .soul-spectrum-mini.is-selected {
   border-color: var(--growth);
   background: var(--elevated);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--growth) 14%, transparent);
 }
 
 .soul-spectrum-mini.is-pace.is-selected {
   border-color: var(--energy);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--energy) 18%, transparent);
+}
+
+.soul-spectrum-pct {
+  color: var(--growth-text);
+}
+
+.soul-spectrum-mini.is-pace .soul-spectrum-pct {
+  color: var(--energy-ink);
 }
 
 .soul-spectrum-track {
+  position: relative;
   height: 6px;
   width: 100%;
-  overflow: hidden;
+  overflow: visible;
   border-radius: 999px;
   background: var(--canvas);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border) 65%, transparent);
 }
 
 .soul-spectrum-fill {
@@ -407,6 +422,215 @@ html.dark .soul-hero-art.soul-hero-art-quadrant,
 
 .soul-spectrum-mini.is-pace .soul-spectrum-fill {
   background: var(--energy);
+}
+
+.soul-spectrum-thumb {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--growth);
+  border: 2px solid var(--elevated);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: left 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.soul-spectrum-mini.is-pace .soul-spectrum-thumb {
+  background: var(--energy);
+}
+
+/* Expanded Spectrum Detail Card */
+.soul-spectrum-detail-card {
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--growth) 34%, var(--border));
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--growth-soft) 44%, var(--elevated)) 0%,
+    var(--elevated) 55%
+  );
+  padding: 0.9rem 1rem 1rem;
+}
+
+.soul-spectrum-detail-card.is-pace {
+  border-color: color-mix(in srgb, var(--energy) 38%, var(--border));
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--energy-soft) 62%, var(--elevated)) 0%,
+    var(--elevated) 58%
+  );
+}
+
+.soul-spectrum-band {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid color-mix(in srgb, var(--growth) 42%, var(--border));
+  background: var(--growth-soft);
+  color: var(--growth-ink);
+}
+
+.soul-spectrum-detail-card.is-pace .soul-spectrum-band {
+  border-color: color-mix(in srgb, var(--energy) 48%, var(--border));
+  background: var(--energy-soft);
+  color: var(--energy-ink);
+}
+
+.soul-spectrum-ruler {
+  position: relative;
+  height: 8px;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--canvas);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border) 75%, transparent);
+}
+
+.soul-spectrum-midpoint {
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  bottom: -2px;
+  width: 1.5px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fg-muted) 48%, transparent);
+  pointer-events: none;
+}
+
+.soul-spectrum-ruler-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--growth);
+  transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.soul-spectrum-detail-card.is-pace .soul-spectrum-ruler-fill {
+  background: var(--energy);
+}
+
+.soul-spectrum-ruler-thumb {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--growth);
+  border: 2.5px solid var(--elevated);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: left 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.soul-spectrum-detail-card.is-pace .soul-spectrum-ruler-thumb {
+  background: var(--energy);
+}
+
+/* Spectrum Driver Chips */
+.soul-driver-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 34px;
+  max-width: 100%;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--canvas);
+  color: var(--fg);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: left;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    transform 160ms ease;
+}
+
+.soul-driver-chip.is-interactive {
+  cursor: pointer;
+}
+
+.soul-driver-chip.is-interactive:hover {
+  border-color: var(--growth);
+  background: color-mix(in srgb, var(--elevated) 75%, var(--canvas));
+}
+
+.soul-driver-chip.tone-spark.is-interactive:hover {
+  border-color: var(--energy);
+}
+
+.soul-driver-chip.tone-growth.is-interactive:hover {
+  border-color: var(--danger);
+}
+
+.soul-driver-chip.is-static {
+  background: color-mix(in srgb, var(--sunken) 70%, var(--canvas));
+  color: var(--fg-secondary);
+}
+
+.soul-driver-dot {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--fg-muted);
+}
+
+.soul-driver-chip.tone-spark .soul-driver-dot {
+  background: var(--energy);
+}
+
+.soul-driver-chip.tone-shared .soul-driver-dot {
+  background: var(--growth);
+}
+
+.soul-driver-chip.tone-growth .soul-driver-dot {
+  background: var(--danger);
+}
+
+.soul-driver-chip.tone-solo .soul-driver-dot {
+  background: color-mix(in srgb, var(--fg-secondary) 70%, var(--border));
+}
+
+.soul-driver-pts {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0 5px;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--sunken);
+  color: var(--fg-secondary);
+}
+
+.soul-driver-dest {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+
+.soul-driver-chip.tone-spark .soul-driver-dest {
+  color: var(--energy-ink);
+}
+
+.soul-driver-chip.tone-shared .soul-driver-dest {
+  color: var(--growth-text);
+}
+
+.soul-driver-chip.tone-growth .soul-driver-dest {
+  color: var(--danger);
 }
 
 /* Sticky flat section tabs */
@@ -505,14 +729,252 @@ html.dark .soul-hero-art.soul-hero-art-quadrant,
   border-radius: 12px;
   border: 1px solid color-mix(in srgb, var(--border) 82%, transparent);
   background: color-mix(in srgb, var(--canvas) 72%, var(--elevated));
-  padding: 0.6rem 0.7rem;
+  padding: 0.65rem 0.75rem;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease;
 }
 
+.soul-center-tile.is-highlighted {
+  border-color: var(--focus);
+  background: color-mix(in srgb, var(--growth-soft) 58%, var(--canvas));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus) 28%, transparent);
+  animation: soul-highlight-pulse 900ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+/* Channel distribution ribbon */
+.soul-ch-dist-bar {
+  display: flex;
+  height: 6px;
+  width: 100%;
+  gap: 2px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--sunken);
+}
+
+.soul-ch-dist-seg {
+  height: 100%;
+  min-width: 6px;
+  border-radius: 999px;
+  transition: flex-grow 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.soul-ch-dist-seg.seg-spark {
+  background: var(--energy);
+}
+
+.soul-ch-dist-seg.seg-shared {
+  background: var(--growth);
+}
+
+.soul-ch-dist-seg.seg-growth {
+  background: var(--danger);
+}
+
+.soul-ch-dist-seg.seg-solo {
+  background: color-mix(in srgb, var(--fg-muted) 42%, var(--border));
+}
+
+/* Channel role filter pills */
+.soul-ch-filter {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--sunken);
+  padding: 0.25rem 0.72rem;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fg-secondary);
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.soul-ch-filter:hover {
+  border-color: color-mix(in srgb, var(--fg-muted) 55%, var(--border));
+  color: var(--fg);
+}
+
+.soul-ch-filter.is-zero {
+  opacity: 0.56;
+}
+
+.soul-ch-filter.is-active.role-all {
+  border-color: var(--fg);
+  background: var(--fg);
+  color: var(--canvas);
+  font-weight: 600;
+}
+
+.soul-ch-filter.is-active.role-spark {
+  border-color: var(--energy);
+  background: var(--energy-soft);
+  color: var(--energy-ink);
+  font-weight: 600;
+}
+
+.soul-ch-filter.is-active.role-shared {
+  border-color: var(--growth);
+  background: var(--growth-soft);
+  color: var(--growth-ink);
+  font-weight: 600;
+}
+
+.soul-ch-filter.is-active.role-growth {
+  border-color: color-mix(in srgb, var(--danger) 68%, var(--border));
+  background: color-mix(in srgb, var(--danger) 14%, var(--canvas));
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.soul-ch-filter.is-active.role-solo {
+  border-color: color-mix(in srgb, var(--fg-secondary) 55%, var(--border));
+  background: var(--canvas);
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.soul-ch-filter-count {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+/* Channel tiles with role-colored left accent bar */
 .soul-channel-tile {
-  border-radius: 14px;
-  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
-  background: color-mix(in srgb, var(--sunken) 65%, var(--canvas));
-  padding: 0.65rem 0.8rem;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--border) 86%, transparent);
+  border-left-width: 3px;
+  border-left-color: var(--border);
+  background: color-mix(in srgb, var(--canvas) 74%, var(--elevated));
+  padding: 0.9rem 1rem;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.soul-channel-tile.role-electromagnetic {
+  border-left-color: var(--energy);
+}
+
+.soul-channel-tile.role-companionship {
+  border-left-color: var(--growth);
+}
+
+.soul-channel-tile.role-compromise {
+  border-left-color: var(--danger);
+}
+
+.soul-channel-tile.role-dominance {
+  border-left-color: color-mix(in srgb, var(--fg-muted) 45%, var(--border));
+}
+
+.soul-channel-tile.is-highlighted {
+  border-color: var(--focus);
+  border-left-color: var(--focus);
+  background: color-mix(in srgb, var(--growth-soft) 58%, var(--canvas));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus) 28%, transparent);
+  animation: soul-highlight-pulse 900ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+/* Channel role pill badge */
+.soul-ch-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--sunken);
+  padding: 0.12rem 0.62rem;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fg-secondary);
+  white-space: nowrap;
+}
+
+.soul-ch-badge.role-electromagnetic {
+  border-color: color-mix(in srgb, var(--energy) 58%, transparent);
+  background: var(--energy-soft);
+  color: var(--energy-ink);
+}
+
+.soul-ch-badge.role-companionship {
+  border-color: color-mix(in srgb, var(--growth) 58%, transparent);
+  background: var(--growth-soft);
+  color: var(--growth-ink);
+}
+
+.soul-ch-badge.role-compromise {
+  border-color: color-mix(in srgb, var(--danger) 50%, transparent);
+  background: color-mix(in srgb, var(--danger) 12%, var(--canvas));
+  color: var(--danger);
+}
+
+.soul-ch-badge.role-dominance {
+  border-color: var(--border);
+  background: var(--sunken);
+  color: var(--fg-secondary);
+}
+
+/* Visual 2-side gate ownership split */
+.soul-gate-split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.soul-gate-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--canvas);
+  padding: 0.25rem 0.55rem;
+  font-size: 12px;
+  line-height: 1.25;
+  color: var(--fg-secondary);
+}
+
+.soul-gate-node.is-full {
+  border-color: color-mix(in srgb, var(--growth) 48%, var(--border));
+  background: color-mix(in srgb, var(--growth-soft) 68%, var(--canvas));
+  color: var(--growth-ink);
+}
+
+.soul-gate-node.is-half {
+  border-color: color-mix(in srgb, var(--energy) 52%, var(--border));
+  background: color-mix(in srgb, var(--energy-soft) 78%, var(--canvas));
+  color: var(--energy-ink);
+}
+
+.soul-gate-node.is-open {
+  border-style: dashed;
+  border-color: var(--border);
+  background: color-mix(in srgb, var(--sunken) 50%, var(--canvas));
+  color: var(--fg-muted);
+}
+
+.soul-gate-sep {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg-muted);
+}
+
+/* Growth Edge Try this coaching box */
+.soul-ch-try-box {
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--energy) 52%, var(--border));
+  background: color-mix(in srgb, var(--energy-soft) 84%, var(--elevated));
+  padding: 0.7rem 0.85rem;
 }
 
 .soul-panel-card {
@@ -571,8 +1033,22 @@ html.dark .soul-hero-art.soul-hero-art-quadrant,
   }
 }
 
+@keyframes soul-highlight-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--focus) 45%, transparent);
+  }
+  55% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--focus) 14%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus) 28%, transparent);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .soul-p1-enter {
+  .soul-p1-enter,
+  .soul-channel-tile.is-highlighted,
+  .soul-center-tile.is-highlighted {
     animation: none !important;
   }
   .soul-recent-chip,
@@ -581,6 +1057,14 @@ html.dark .soul-hero-art.soul-hero-art-quadrant,
   .soul-partner-toggle,
   .soul-spectrum-mini,
   .soul-spectrum-fill,
+  .soul-spectrum-thumb,
+  .soul-spectrum-ruler-fill,
+  .soul-spectrum-ruler-thumb,
+  .soul-driver-chip,
+  .soul-ch-dist-seg,
+  .soul-ch-filter,
+  .soul-channel-tile,
+  .soul-center-tile,
   .soul-section-tab {
     transition: none !important;
   }
