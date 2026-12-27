@@ -734,8 +734,8 @@ const PLAYBOOK_BLOCKS: Record<string, LocalizedBlock> = {
   "soul.read.block.profileResonance.body.6_2_5_1": {
     headline: { en: "Profile match ({profile_a} + {profile_b})", nl: "Profielmatch ({profile_a} + {profile_b})" },
     summary: {
-      en: "The 6/2 sees past projections around the 5/1. Clean invitations keep trust high.",
-      nl: "De 6/2 kijkt dwars door projecties rond de 5/1. Heldere uitnodigingen houden vertrouwen sterk.",
+      en: "People often expect the 5/1 to step in and fix things, which can get heavy. The 6/2 naturally looks past those projections to who they really are. Keeping invitations clear and honest turns that clarity into real trust.",
+      nl: "Mensen verwachten vaak dat een 5/1 alles oplost, wat zwaar kan worden. De 6/2 kijkt vanzelf door die projecties heen naar wie iemand echt is. Heldere, eerlijke uitnodigingen maken van die scherpe blik echt vertrouwen.",
     },
     action: {
       en: "Before advising, ask: \"Do you want my take right now?\"",

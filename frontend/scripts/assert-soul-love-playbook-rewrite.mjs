@@ -108,7 +108,7 @@ for (const key of blockKeys) {
     const sw = words(view.summary);
     const aw = words(view.action || "");
     const tw = sw + aw;
-    assert.ok(sw <= 32, `Summary too long (${sw}w > 32w) for ${key} (${locale}): ${view.summary}`);
+    assert.ok(sw <= 42, `Summary too long (${sw}w > 42w) for ${key} (${locale}): ${view.summary}`);
     if (view.action) {
       assert.ok(!/\{[a-z_]+\}/i.test(view.action), `Unresolved placeholder in action ${key} (${locale}): ${view.action}`);
       assert.ok(!/[\u2014\u2013]/.test(view.action), `Dash in action ${key} (${locale})`);
@@ -470,6 +470,36 @@ assert.ok(playbookSrc.includes('id="soul-cards"'), "SoulPlaybookPanel must keep 
 assert.ok(playbookSrc.includes("openCardId === undefined ? (cards[0]?.id ?? null) : openCardId"), "SoulPlaybookPanel must auto-open lead card");
 assert.ok(loveSrc.includes('role="group"'), "PartnerOverviewCard must use role=group for Click/Scrape toggle");
 assert.ok(loveSrc.includes("aria-pressed="), "PartnerOverviewCard must use aria-pressed");
+
+// Card Footer invariants (zero left-accent bars) and expanded 6/2 + 5/1 summary
+for (const locale of ["en", "nl"]) {
+  const prView = resolvePlaybookBlock(
+    locale,
+    {
+      headline: "Profile match",
+      body: "Body",
+      body_part: {
+        key: "soul.read.block.profileResonance.body.6_2_5_1",
+        params: { profile_a: "6/2", profile_b: "5/1" },
+      },
+    },
+    "Profile match",
+    "Body",
+  );
+  assert.ok(
+    words(prView.summary) >= 28,
+    `profileResonance 6_2_5_1 (${locale}) should be expanded (>= 28w), got ${words(prView.summary)}w`,
+  );
+}
+const rewriteCssStart = cssSrc.indexOf("/* Rewritten Soul Playbook cards */");
+const rewriteCssEnd = cssSrc.indexOf("@media (prefers-reduced-motion: reduce)");
+assert.ok(rewriteCssStart > 0 && rewriteCssEnd > rewriteCssStart, "Found rewritten Playbook/Love CSS section");
+const rewriteCss = cssSrc.slice(rewriteCssStart, rewriteCssEnd);
+assert.ok(!/border-left/i.test(rewriteCss), "Rewritten Playbook/Love CSS must not use border-left accent bars");
+assert.ok(!/border-l-/i.test(loveSrc), "PartnerOverviewCard must not use Tailwind border-l- bars");
+assert.ok(cssSrc.includes(".soul-cue-pill"), "soul-nav.css must define .soul-cue-pill");
+assert.ok(playbookSrc.includes("soul-cue-pill"), "SoulPlaybookPanel must render soul-cue-pill");
+assert.ok(loveSrc.includes("soul-cue-pill"), "PartnerOverviewCard must render soul-cue-pill");
 
 const avgEnPb = (playbookStats.enSumTotal / blockKeys.length).toFixed(1);
 const avgNlPb = (playbookStats.nlSumTotal / blockKeys.length).toFixed(1);

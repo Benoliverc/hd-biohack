@@ -151,26 +151,28 @@ export default function SoulPlaybookPanel({
                     {blocks.map((item, idx) => (
                       <li
                         key={`${card.id}-${idx}`}
-                        className="soul-playbook-item space-y-2"
+                        className="soul-playbook-item"
                       >
-                        <div>
-                          <p className="text-sm font-semibold text-fg">
-                            {item.headline}
-                          </p>
-                          <p className="mt-1 max-w-prose text-sm leading-relaxed text-fg">
-                            {item.summary}
-                          </p>
-                        </div>
-
-                        {item.tags && item.tags.length > 0 ? (
-                          <div className="soul-playbook-tags">
-                            {item.tags.map((tag) => (
-                              <span key={tag} className="soul-playbook-tag">
-                                {tag}
-                              </span>
-                            ))}
+                        <div className="space-y-2 px-3.5 py-3">
+                          <div>
+                            <p className="text-sm font-semibold text-fg">
+                              {item.headline}
+                            </p>
+                            <p className="mt-1 max-w-prose text-sm leading-relaxed text-fg-secondary">
+                              {item.summary}
+                            </p>
                           </div>
-                        ) : null}
+
+                          {item.tags && item.tags.length > 0 ? (
+                            <div className="soul-playbook-tags">
+                              {item.tags.map((tag) => (
+                                <span key={tag} className="soul-playbook-tag">
+                                  {tag}
+                                </span>
+                              ))}
+                            </div>
+                          ) : null}
+                        </div>
 
                         {item.action ? (
                           <p
@@ -178,12 +180,15 @@ export default function SoulPlaybookPanel({
                               isTuningCard ? " is-tuning" : ""
                             }`}
                           >
-                            <span className="font-semibold text-fg">
+                            <span
+                              className={`soul-cue-pill${
+                                isTuningCard ? " is-warm" : ""
+                              }`}
+                            >
                               {item.actionKind === "habit"
                                 ? t("soul.playbook.habitLabel")
                                 : t("soul.playbook.tryLabel")}
-                              :
-                            </span>{" "}
+                            </span>
                             {item.action}
                           </p>
                         ) : null}

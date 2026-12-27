@@ -46,12 +46,26 @@ function hasText(value?: string | null): boolean {
   return Boolean(value && value.trim());
 }
 
-function TryLine({ text, testId }: { text?: string | null; testId?: string }) {
+function TryLine({
+  text,
+  testId,
+  warm = false,
+}: {
+  text?: string | null;
+  testId?: string;
+  warm?: boolean;
+}) {
   const { t } = useI18n();
   if (!hasText(text)) return null;
   return (
-    <p className="soul-love-try mt-3 type-body text-fg max-w-prose" data-testid={testId}>
-      <span className="font-semibold text-fg">{t("soul.partner.try")}:</span> {text}
+    <p
+      className={`soul-love-try type-body text-fg${warm ? " is-warm" : ""}`}
+      data-testid={testId}
+    >
+      <span className={`soul-cue-pill${warm ? " is-warm" : ""}`}>
+        {t("soul.partner.try")}
+      </span>
+      {text}
     </p>
   );
 }
@@ -287,10 +301,11 @@ export default function PartnerOverviewCard({
       ) : null}
       {togetherCountText ? (
         <p
-          className="mt-3 border-l-2 border-border pl-3 text-xs leading-relaxed text-fg-secondary max-w-prose"
+          className="mt-3 flex items-center gap-2 text-xs leading-relaxed text-fg-muted max-w-prose"
           data-testid="soul-love-together-count"
         >
-          {togetherCountText}
+          <span className="soul-love-dot is-click" aria-hidden />
+          <span>{togetherCountText}</span>
         </p>
       ) : null}
 
@@ -300,42 +315,46 @@ export default function PartnerOverviewCard({
             {hasDecide && decide ? (
               <section
                 id="soul-love-decide"
-                className="rounded-xl border border-border bg-elevated px-4 py-3.5"
+                className="overflow-hidden rounded-xl border border-border bg-elevated"
                 data-testid="soul-love-decide"
               >
-                <h3 className="soul-love-kicker">{t("soul.partner.howYouDecide")}</h3>
-                {decideTitle ? (
-                  <p className="mt-1 text-[15px] font-semibold leading-snug text-fg">
-                    {decideTitle}
+                <div className="px-4 py-3.5">
+                  <h3 className="soul-love-kicker">{t("soul.partner.howYouDecide")}</h3>
+                  {decideTitle ? (
+                    <p className="mt-1 text-[15px] font-semibold leading-snug text-fg">
+                      {decideTitle}
+                    </p>
+                  ) : null}
+                  <p className="mt-1.5 type-body text-fg max-w-prose">
+                    {decideBody}
                   </p>
-                ) : null}
-                <p className="mt-1.5 type-body text-fg max-w-prose">
-                  {decideBody}
-                </p>
+                </div>
                 <TryLine text={decideTry} />
               </section>
             ) : null}
 
             {hasCommunicate && communicate ? (
               <section
-                className="rounded-xl border border-border bg-elevated px-4 py-3.5"
+                className="overflow-hidden rounded-xl border border-border bg-elevated"
                 data-testid="soul-love-communicate"
               >
-                <h3 className="soul-love-kicker">{t("soul.partner.howYouTalk")}</h3>
-                <p className="mt-1.5 type-body text-fg max-w-prose">
-                  {talkBody}
-                </p>
-                {hasText(talkVoice) ? (
-                  <p
-                    className="soul-love-voice mt-2.5 text-sm leading-relaxed text-fg-secondary max-w-prose"
-                    data-testid="soul-love-communicate-voice"
-                  >
-                    <span className="font-semibold text-fg">
-                      {t("soul.partner.voiceNote")}:
-                    </span>{" "}
-                    {talkVoice}
+                <div className="px-4 py-3.5">
+                  <h3 className="soul-love-kicker">{t("soul.partner.howYouTalk")}</h3>
+                  <p className="mt-1.5 type-body text-fg max-w-prose">
+                    {talkBody}
                   </p>
-                ) : null}
+                  {hasText(talkVoice) ? (
+                    <p
+                      className="soul-love-voice mt-2.5 text-xs leading-relaxed text-fg-secondary max-w-prose"
+                      data-testid="soul-love-communicate-voice"
+                    >
+                      <span className="font-semibold text-fg">
+                        {t("soul.partner.voiceNote")}:
+                      </span>{" "}
+                      {talkVoice}
+                    </p>
+                  ) : null}
+                </div>
                 <TryLine text={talkTry} />
               </section>
             ) : null}
@@ -452,20 +471,23 @@ export default function PartnerOverviewCard({
 
             {hasWhenItsHard ? (
               <section
-                className="soul-love-hard-card px-4 py-3.5"
+                className="soul-love-hard-card"
                 data-testid="soul-love-hard"
               >
-                <h3 className="soul-love-kicker">{t("soul.partner.whenItsHard")}</h3>
-                {hasText(hardWhy) ? (
-                  <p
-                    className="mt-1.5 type-body text-fg max-w-prose"
-                    data-testid="soul-love-clash"
-                  >
-                    {hardWhy}
-                  </p>
-                ) : null}
+                <div className="px-4 py-3.5">
+                  <h3 className="soul-love-kicker">{t("soul.partner.whenItsHard")}</h3>
+                  {hasText(hardWhy) ? (
+                    <p
+                      className="mt-1.5 type-body text-fg max-w-prose"
+                      data-testid="soul-love-clash"
+                    >
+                      {hardWhy}
+                    </p>
+                  ) : null}
+                </div>
                 <TryLine
                   text={hardTry}
+                  warm
                   testId={hasText(clashTryText) ? undefined : "soul-partner-try-this"}
                 />
               </section>
