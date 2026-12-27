@@ -1,10 +1,10 @@
 /**
- * Regression assertions for upgraded Soul "Why it feels this way" beginner explainer:
+ * Regression assertions for upgraded Soul "Why it feels this way" (V2 Human & Simple):
  * - Pure TS soulWhyExplainer.ts covers all 5 signatures, 5 undertones, and 8 badge IDs (EN + NL)
- * - Word budgets, zero em/en dashes, zero %, informal Dutch only, zero forbidden phrases
- * - Exact 9-center mini schematic states (switched_on, steady, open), localized live channel tags
- * - Valid jump targets on every badge/recipe/explore tile; partner vs non-partner explore tiles
- * - Preserved disclosure pattern, SoulHeroCard invariants, Card Footer (no border-left)
+ * - Everyday trigger pill, 1-sentence mentalModel, human-first center labels, zero electrical jargon
+ * - Zero untranslated English inside Dutch copy, informal Dutch only, zero em/en dashes, zero %
+ * - Exact 9-center mini schematic states (switched_on, steady, open) + valid jump targets
+ * - Preserved disclosure pattern, SoulHeroCard invariants, Card Footer (zero border-left bars)
  * Run: npx tsx scripts/assert-soul-why-beginner-upgrade.mjs
  */
 import assert from "node:assert/strict";
@@ -53,7 +53,7 @@ const STRIP_8_1 = [
   { center: "Head", self: "open", friend: "open", direction: "both_open", hint: "" },
   { center: "Ajna", self: "defined", friend: "open", direction: "self_to_friend", hint: "" },
   { center: "Throat", self: "open", friend: "defined", direction: "friend_to_self", hint: "" },
-  { center: "G", self: "open", friend: "open", direction: "both_open", hint: "" }, // switched on in composite
+  { center: "G", self: "open", friend: "open", direction: "both_open", hint: "" },
   { center: "Heart", self: "defined", friend: "open", direction: "self_to_friend", hint: "" },
   { center: "Solar_Plexus", self: "defined", friend: "defined", direction: "both_defined", hint: "" },
   { center: "Sacral", self: "defined", friend: "open", direction: "self_to_friend", hint: "" },
@@ -93,6 +93,8 @@ function makeResult({ signatureId, secondaryId, badges, role = "partner" }) {
 }
 
 const FORBIDDEN = /[\u2013\u2014]|\bplain language\b|\bmostly open\b|\bgrotendeels open\b|\bburnout\b|\bexhaustion\b|8 defined, 1 open|\d+\s*%/i;
+const JARGON = /\bwiring\b|\bcircuit\b|\bsnaps on\b|\banchored\b/i;
+const NL_ENGLISH_LEAK = /Split \+ Split|Single together/i;
 const FORMAL_NL = /(^|[^A-Za-zÀ-ÿ\\])[uU][wW]?(?![A-Za-zÀ-ÿ])/;
 
 // 1. Validate all 5 signatures + 5 secondary undertones + all badges in EN and NL
@@ -108,52 +110,67 @@ for (let i = 0; i < SIGNATURES.length; i += 1) {
     });
 
     assert.equal(model.centers.length, 9, `9 centers required for ${sig}/${locale}`);
-    assert.equal(model.centers.find((c) => c.key === "G")?.state, "switched_on", "G must be switched_on");
-    assert.equal(model.centers.find((c) => c.key === "Head")?.state, "open", "Head must be open");
-    assert.equal(model.centers.find((c) => c.key === "Solar_Plexus")?.state, "steady", "Solar_Plexus must be steady");
-    assert.equal(model.defaultCenterKey, "G", "defaultCenterKey picks first switched_on center");
+    assert.equal(model.centers.find((c) => c.key === "G")?.state, "switched_on");
+    assert.equal(model.centers.find((c) => c.key === "G")?.label, locale === "nl" ? "Richting (G-center)" : "Direction (G Center)");
+    assert.equal(model.centers.find((c) => c.key === "Head")?.state, "open");
+    assert.equal(model.centers.find((c) => c.key === "Solar_Plexus")?.state, "steady");
+    assert.equal(model.defaultCenterKey, "G");
     assert.equal(model.selfDefinedCount, 5);
     assert.equal(model.friendDefinedCount, 3);
     assert.equal(model.compositeDefined, 8);
     assert.equal(model.compositeOpen, 1);
 
-    // Summary preview pill
-    assert.ok(model.summaryPill.length > 0 && !FORBIDDEN.test(model.summaryPill), `bad summaryPill: ${model.summaryPill}`);
-    assert.match(model.summaryPill, locale === "nl" ? /2 vonken · 8\/9 aan/ : /2 sparks · 8\/9 on/);
+    // V2 mental model & readable pill
+    assert.ok(model.mentalModel.includes("Maya"), "mentalModel speaks directly about friendName");
+    assert.ok(wc(model.mentalModel) <= 38, `mentalModel concise (${wc(model.mentalModel)}w)`);
+    assert.equal(model.summaryPill, locale === "nl" ? "2 vonken · 8 van 9 actief" : "2 sparks · 8 of 9 active");
+
+    // Open-typography 3 summary rows
+    assert.equal(model.summaryRows.length, 3, "3 summary rows expected");
+    for (const r of model.summaryRows) {
+      assert.doesNotMatch(`${r.title} ${r.body}`, FORBIDDEN);
+      assert.doesNotMatch(`${r.title} ${r.body}`, JARGON);
+      if (locale === "nl") {
+        assert.doesNotMatch(`${r.title} ${r.body}`, FORMAL_NL);
+      }
+    }
+
+    // Center captions free of jargon
+    for (const c of model.centers) {
+      assert.doesNotMatch(c.detailLine, FORBIDDEN);
+      assert.doesNotMatch(c.detailLine, JARGON);
+      if (locale === "nl") {
+        assert.doesNotMatch(c.detailLine, FORMAL_NL);
+      }
+    }
 
     // Main pattern + undertone
-    assert.ok(model.mainPattern, `mainPattern missing for ${sig}`);
-    assert.ok(model.mainPattern.undertone, `undertone missing for ${sec}`);
-    assert.ok(wc(model.mainPattern.explanation) <= 36);
-    assert.ok(wc(model.mainPattern.undertone.explanation) <= 36);
-    assert.ok(model.mainPattern.activeTags.length >= 1 && model.mainPattern.activeTags.length <= 3);
-
-    // Verify localized channel tags for magnetic_alchemy
-    if (sig === "magnetic_alchemy") {
-      assert.ok(
-        model.mainPattern.activeTags.includes(locale === "nl" ? "Intimiteit (6-59)" : "Intimacy (6-59)"),
-        `Expected localized Intimacy (6-59) tag in ${locale}, got ${JSON.stringify(model.mainPattern.activeTags)}`,
-      );
-    }
+    assert.ok(model.mainPattern?.explanation && model.mainPattern.undertone);
+    assert.ok(wc(model.mainPattern.explanation) <= 30);
+    assert.ok(wc(model.mainPattern.undertone) <= 24);
+    assert.doesNotMatch(`${model.mainPattern.explanation} ${model.mainPattern.undertone}`, FORBIDDEN);
+    assert.doesNotMatch(`${model.mainPattern.explanation} ${model.mainPattern.undertone}`, JARGON);
 
     // All 10 badge variants (8 known + composite triad + unknown)
     assert.equal(model.signals.length, BADGES.length);
     for (const s of model.signals) {
       assert.ok(s.title.trim().length > 0, `Empty title for ${s.id}`);
       assert.ok(s.whatItFeelsLike.trim().length > 0, `Empty copy for ${s.id}`);
-      assert.ok(s.hdTerm.trim().length > 0, `Empty hdTerm for ${s.id}`);
+      assert.ok(s.footnote.trim().length > 0, `Empty footnote for ${s.id}`);
       assert.ok(s.takeaway.trim().length > 0, `Empty takeaway for ${s.id}`);
       assert.ok(s.ctaLabel.trim().length > 0, `Empty ctaLabel for ${s.id}`);
       assert.ok(wc(s.whatItFeelsLike) <= 34, `whatItFeelsLike too long (${wc(s.whatItFeelsLike)}w) for ${s.id} (${locale})`);
       assert.ok(wc(s.takeaway) <= 20, `takeaway too long (${wc(s.takeaway)}w) for ${s.id} (${locale})`);
       assert.ok(s.target && s.target.kind, `Missing jump target for ${s.id}`);
-      assert.doesNotMatch(`${s.title} ${s.whatItFeelsLike} ${s.hdTerm} ${s.takeaway} ${s.ctaLabel}`, FORBIDDEN, `Forbidden token in ${s.id} (${locale})`);
+      const all = `${s.title} ${s.whatItFeelsLike} ${s.footnote} ${s.takeaway} ${s.ctaLabel}`;
+      assert.doesNotMatch(all, FORBIDDEN, `Forbidden token in ${s.id} (${locale})`);
+      assert.doesNotMatch(all, JARGON, `Electrical jargon in ${s.id} (${locale}): ${all}`);
       if (locale === "nl") {
-        assert.doesNotMatch(`${s.title} ${s.whatItFeelsLike} ${s.takeaway} ${s.ctaLabel}`, FORMAL_NL, `Formal Dutch in ${s.id}`);
+        assert.doesNotMatch(all, FORMAL_NL, `Formal Dutch in ${s.id}`);
+        assert.doesNotMatch(all, NL_ENGLISH_LEAK, `Untranslated English in Dutch ${s.id}: ${all}`);
       }
     }
 
-    // Specific jump targets
     const byId = new Map(model.signals.map((s) => [s.id, s]));
     assert.equal(byId.get("mutual_split_bridge").target.kind, "playbook");
     assert.equal(byId.get("mutual_split_bridge").target.cardId, "circuit_bridge");
@@ -162,15 +179,14 @@ for (let i = 0; i < SIGNATURES.length; i += 1) {
     assert.equal(byId.get("intimacy_lock").target.elementId, "soul-channel-em-6-59");
     assert.equal(byId.get("tribal_bond").target.elementId, "soul-channel-comp-19-49");
 
-    // Partner explore tiles include Love, Channels, Centers
     assert.deepEqual(
-      model.exploreTiles.map((t) => t.id),
-      ["explore-love", "explore-channels", "explore-centers"],
+      model.bridgePills.map((p) => p.id),
+      ["bridge-love", "bridge-channels", "bridge-centers"],
     );
   }
 }
 
-// 2. Non-partner explore tiles replace Love with Playbook + fallback summaryPill with 0 sparks
+// 2. Non-partner bridge pills replace Love with Playbook + fallback summaryPill with 0 sparks
 const friendModel = buildSoulWhyModel({
   locale: "en",
   result: {
@@ -181,12 +197,12 @@ const friendModel = buildSoulWhyModel({
   friendLabel: "Sam Lee",
 });
 assert.deepEqual(
-  friendModel.exploreTiles.map((t) => t.id),
-  ["explore-playbook", "explore-channels", "explore-centers"],
+  friendModel.bridgePills.map((p) => p.id),
+  ["bridge-playbook", "bridge-channels", "bridge-centers"],
 );
-assert.equal(friendModel.summaryPill, "1 shared · 8/9 on");
+assert.equal(friendModel.summaryPill, "1 shared · 8 of 9 active");
 
-// 3. Static hygiene, Card Footer (no border-left), disclosure & wiring invariants
+// 3. Static hygiene, Card Footer (zero border-left), disclosure & wiring invariants
 for (const [name, src] of [
   ["soulWhyExplainer.ts", explainerSrc],
   ["SoulWhyMiniChart.tsx", miniSrc],
@@ -219,10 +235,11 @@ assert.ok(heroSrc.includes('className="disclosure group soul-hero-why"'), "SoulH
 assert.ok(heroSrc.includes("data-disclosure-chevron"), "SoulHeroCard has data-disclosure-chevron");
 assert.ok(heroSrc.includes("soul-why-summary-pill"), "SoulHeroCard shows summary preview pill");
 assert.ok(heroSrc.includes("<SoulWhyMiniChart"), "SoulHeroCard renders SoulWhyMiniChart");
-assert.ok(heroSrc.includes("onJumpToChannel={handleJumpToChannel}") || pageSrc.includes("onJumpToChannel={handleJumpToChannel}"), "page wires onJumpToChannel");
-assert.ok(pageSrc.includes("onJumpToCenter={handleJumpToCenter}"), "page wires onJumpToCenter");
-assert.ok(pageSrc.includes("onJumpToPlaybookCard={handleJumpToPlaybookCard}"), "page wires onJumpToPlaybookCard");
-assert.ok(pageSrc.includes("onJumpToLove={handleJumpToLove}"), "page wires onJumpToLove");
-assert.ok(pageSrc.includes("onJumpSection={handleSoulJump}"), "page wires onJumpSection");
+assert.ok(heroSrc.includes("soul-why-bridge-pill"), "SoulHeroCard renders compact bridge pills");
+assert.ok(pageSrc.includes("onJumpToChannel={handleJumpToChannel}"));
+assert.ok(pageSrc.includes("onJumpToCenter={handleJumpToCenter}"));
+assert.ok(pageSrc.includes("onJumpToPlaybookCard={handleJumpToPlaybookCard}"));
+assert.ok(pageSrc.includes("onJumpToLove={handleJumpToLove}"));
+assert.ok(pageSrc.includes("onJumpSection={handleSoulJump}"));
 
-console.log("PASS assert-soul-why-beginner-upgrade");
+console.log("PASS assert-soul-why-beginner-upgrade (V2 Human & Simple)");

@@ -1,13 +1,13 @@
 /**
  * Pure TypeScript view-model builder for the Soul "Why it feels this way" drawer.
- * Turns raw SoulSyncResult mechanics into beginner-friendly explanations, live
- * 9-center schematic states, Card Footer takeaways, and deep-link jump targets.
+ * V2 "Human & Simple" edition shaped by beginner usability reviews:
+ * - One-sentence mental model before any chart terms
+ * - Human-first center names with HD names in parentheses
+ * - Warm, everyday language (no electrical jargon, no pill spam)
+ * - Clean Dutch localization (no untranslated English inside NL copy)
  * Zero React dependency, zero em/en dashes, informal Dutch (je/jij/jullie).
  */
 import type { SoulBadge, SoulSyncResult } from "@/lib/api";
-import { CHANNEL_NAMES } from "@/lib/bodygraphGeometryV2";
-import { displayCenter } from "@/lib/hdCore";
-import { NL_SOUL_CHANNEL_NAMES } from "@/lib/i18n/soulChannelNames.nl";
 import { soulCenterCounts } from "@/lib/soulCenterCounts";
 import {
   soulChannelElementId,
@@ -32,63 +32,51 @@ export type MiniCenterState = "switched_on" | "steady" | "open";
 export type MiniCenterNode = {
   key: string;
   label: string;
+  shortLabel: string;
   state: MiniCenterState;
   stateLabel: string;
   detailLine: string;
 };
 
-export type WhyRecipeRow = {
+export type WhySummaryRow = {
   id: string;
-  badge: string;
-  label: string;
-  explanation: string;
-  tone: "sage" | "warm" | "neutral";
+  title: string;
+  body: string;
+  tone: "warm" | "sage" | "open";
   target: WhyJumpTarget;
 };
 
 export type WhySignalCard = {
   id: string;
-  category: string;
   title: string;
   whatItFeelsLike: string;
-  hdTerm: string;
+  footnote: string;
   takeaway: string;
   ctaLabel: string;
-  tone: "sage" | "warm" | "neutral";
+  warm: boolean;
   target: WhyJumpTarget;
 };
 
-export type WhyExploreTile = {
+export type WhyBridgePill = {
   id: string;
-  title: string;
-  subtitle: string;
-  countBadge?: string;
-  tone: "sage" | "warm" | "neutral";
+  label: string;
+  meta: string;
+  warm: boolean;
   target: WhyJumpTarget;
 };
 
 export type WhyLabels = {
-  you: string;
-  together: string;
-  howChartsCombine: string;
   tapCenterHint: string;
   legendSteady: string;
   legendSwitchedOn: string;
   legendOpen: string;
   seeInCenters: string;
-  keySignals: string;
-  keepReading: string;
-  whatThisMeans: string;
-  mainPattern: string;
-  undertone: string;
-  activeLinks: string;
-  inHdTerms: string;
+  bridgeTitle: string;
 };
 
 export type SoulWhyViewModel = {
   summaryPill: string;
-  selfType: string;
-  friendType: string;
+  mentalModel: string;
   friendName: string;
   selfDefinedCount: number;
   friendDefinedCount: number;
@@ -96,20 +84,13 @@ export type SoulWhyViewModel = {
   compositeOpen: number | null;
   centers: MiniCenterNode[];
   defaultCenterKey: string;
-  recipeRows: WhyRecipeRow[];
+  summaryRows: WhySummaryRow[];
   mainPattern: {
-    eyebrow: string;
-    title: string;
     explanation: string;
-    activeTags: string[];
-    undertone?: {
-      eyebrow: string;
-      title: string;
-      explanation: string;
-    };
+    undertone?: string;
   } | null;
   signals: WhySignalCard[];
-  exploreTiles: WhyExploreTile[];
+  bridgePills: WhyBridgePill[];
   labels: WhyLabels;
 };
 
@@ -127,92 +108,82 @@ const CANONICAL_CENTER_ORDER = [
   "Root",
 ] as const;
 
-const CENTER_NAMES_NL: Record<string, string> = {
-  Head: "Hoofd",
-  Ajna: "Ajna",
-  Throat: "Keel",
-  G: "G / Identiteit",
-  Heart: "Ego / Hart",
-  Solar_Plexus: "Zonnevlecht",
-  Sacral: "Sacraal",
-  Spleen: "Milt",
-  Root: "Wortel",
+const CENTER_HUMAN_LABELS: Record<string, LocalizedPair> = {
+  Head: { en: "Mind (Head)", nl: "Hoofd (Mind)" },
+  Ajna: { en: "Thinking (Ajna)", nl: "Denken (Ajna)" },
+  Throat: { en: "Voice (Throat)", nl: "Stem (Keel)" },
+  G: { en: "Direction (G Center)", nl: "Richting (G-center)" },
+  Heart: { en: "Willpower (Heart)", nl: "Wilskracht (Hart)" },
+  Solar_Plexus: { en: "Emotions (Solar Plexus)", nl: "Gevoel (Zonnevlecht)" },
+  Sacral: { en: "Energy (Sacral)", nl: "Energie (Sacraal)" },
+  Spleen: { en: "Instinct (Spleen)", nl: "Intuïtie (Milt)" },
+  Root: { en: "Drive (Root)", nl: "Drijfveer (Wortel)" },
 };
 
-const CENTER_THEME_SHORT: Record<string, LocalizedPair> = {
-  Head: { en: "questions and mental sparks", nl: "vragen en ideeën" },
-  Ajna: { en: "structured thinking", nl: "helder denken en structuur" },
-  Throat: { en: "voice and clear expression", nl: "stem en duidelijke expressie" },
-  G: { en: "identity, love, and direction", nl: "identiteit, richting en houvast" },
-  Heart: { en: "willpower and promises", nl: "wilskracht en beloftes" },
-  Solar_Plexus: { en: "mood waves and emotional tone", nl: "emotionele golven en sfeer" },
-  Sacral: { en: "work-and-play battery energy", nl: "energie en fysiek uithoudingsvermogen" },
-  Spleen: { en: "instinct and gut warnings", nl: "intuïtie en scherp aanvoelen" },
-  Root: { en: "drive, urgency, and pace", nl: "druk, tempo en daadkracht" },
+const CENTER_SHORT_NAMES: Record<string, LocalizedPair> = {
+  Head: { en: "Mind", nl: "Hoofd" },
+  Ajna: { en: "Thinking", nl: "Denken" },
+  Throat: { en: "Voice", nl: "Stem" },
+  G: { en: "Direction", nl: "Richting" },
+  Heart: { en: "Willpower", nl: "Wilskracht" },
+  Solar_Plexus: { en: "Emotions", nl: "Gevoel" },
+  Sacral: { en: "Energy", nl: "Energie" },
+  Spleen: { en: "Instinct", nl: "Intuïtie" },
+  Root: { en: "Drive", nl: "Drijfveer" },
 };
 
-const SIGNATURE_EXPLAINER: Record<
+const SIGNATURE_COPY: Record<
   string,
-  { title: LocalizedPair; explanation: LocalizedPair; undertoneTitle: LocalizedPair; undertoneExplanation: LocalizedPair }
+  { main: LocalizedPair; undertone: LocalizedPair }
 > = {
   magnetic_alchemy: {
-    title: { en: "Opposite halves snap together", nl: "Tegenpolen klikken direct in elkaar" },
-    explanation: {
-      en: "Each chart brings missing pieces the other does not carry alone, creating fast pull and real charge when you meet.",
-      nl: "Elke chart brengt precies een stukje mee dat de ander mist, waardoor er snel aantrekking en lading ontstaat.",
+    main: {
+      en: "You and {name} bring pieces the other does not carry alone, so the chemistry wakes up quickly.",
+      nl: "Jij en {name} brengen stukken mee die de ander alleen niet heeft, waardoor de aantrekking snel wakker wordt.",
     },
-    undertoneTitle: { en: "Fast magnetic pull", nl: "Snelle aantrekkingskracht" },
-    undertoneExplanation: {
-      en: "Underneath the main theme, closeness builds fast here. Name when you want space before making big promises.",
-      nl: "Onder het hoofdthema groeit nabijheid hier snel. Zeg wanneer je ruimte wilt voordat je grote beloftes doet.",
+    undertone: {
+      en: "Also underneath: closeness builds fast here, so say when you need space before big promises.",
+      nl: "Ook onderliggend: nabijheid groeit hier snel, dus zeg wanneer je ruimte wilt voor grote beloftes.",
     },
   },
   integrated_flow: {
-    title: { en: "Separate islands become one circuit", nl: "Losse delen worden samen een stroom" },
-    explanation: {
-      en: "Parts that feel separate when you are solo bridge across the two charts, so clarity and momentum arrive together.",
-      nl: "Delen die alleen apart blijven, verbinden via jullie twee charts, waardoor rust en vaart vanzelf opkomen.",
+    main: {
+      en: "Parts that feel disconnected when you are solo come together naturally with {name}, making momentum feel effortless.",
+      nl: "Delen die alleen wat los van elkaar voelen, sluiten bij {name} vanzelf op elkaar aan, zodat vaart licht voelt.",
     },
-    undertoneTitle: { en: "Linked flow undertone", nl: "Verbonden onderstroom" },
-    undertoneExplanation: {
-      en: "Underneath, meeting each other helps unfinished ideas move smoothly from thought into clear action.",
-      nl: "Onderliggend helpt elkaars aanwezigheid om losse ideeën soepel om te zetten in duidelijke actie.",
+    undertone: {
+      en: "Also underneath: spending time together helps unfinished ideas turn into clear next steps.",
+      nl: "Ook onderliggend: tijd samen helpt losse ideeën omzetten in heldere vervolgstappen.",
     },
   },
   harmonic_sanctuary: {
-    title: { en: "Familiar rhythm built right in", nl: "Vertrouwd ritme zit er al in" },
-    explanation: {
-      en: "Both charts share steady common ground, so being side by side feels natural without forcing chemistry.",
-      nl: "Jullie charts delen veel vertrouwde basis, zodat samen zijn natuurlijk voelt zonder iets te forceren.",
+    main: {
+      en: "You and {name} share familiar common ground, so being side by side feels natural without forcing it.",
+      nl: "Jij en {name} delen veel vertrouwde basis, zodat samen zijn natuurlijk voelt zonder iets te forceren.",
     },
-    undertoneTitle: { en: "Quiet familiarity", nl: "Rustige vertrouwdheid" },
-    undertoneExplanation: {
-      en: "Underneath, you naturally get each other's timing and daily pace before explaining a word.",
-      nl: "Onderliggend voel je elkaars timing en dagelijkse tempo vaak al aan voordat er iets gezegd is.",
+    undertone: {
+      en: "Also underneath: you already get each other's timing before talking it through.",
+      nl: "Ook onderliggend: jullie voelen elkaars timing vaak al aan voordat er iets gezegd is.",
     },
   },
   catalytic_growth: {
-    title: { en: "High activation that stretches both", nl: "Veel activiteit die jullie laat groeien" },
-    explanation: {
-      en: "Many areas switch on together, including spots where one person naturally sets the pace and the other adjusts.",
-      nl: "Veel gebieden gaan samen aan, inclusief plekken waar de een het tempo bepaalt en de ander meebeweegt.",
+    main: {
+      en: "A lot wakes up when you and {name} meet, including places where one sets the pace and the other adjusts.",
+      nl: "Er wordt veel wakker zodra jij en {name} elkaar zien, ook op plekken waar de een het tempo zet en de ander meebeweegt.",
     },
-    undertoneTitle: { en: "Growth through friction", nl: "Groei door wrijving" },
-    undertoneExplanation: {
-      en: "Underneath, differences over who leads push honest conversations and sharper boundaries over time.",
-      nl: "Onderliggend zorgen verschillen in tempo voor eerlijke gesprekken en heldere grenzen.",
+    undertone: {
+      en: "Also underneath: small differences in who leads can stretch you both into clearer boundaries.",
+      nl: "Ook onderliggend: kleine verschillen in wie leidt brengen jullie samen naar heldere grenzen.",
     },
   },
   spacious_explorers: {
-    title: { en: "Open air between two charts", nl: "Lucht en ruimte tussen twee charts" },
-    explanation: {
-      en: "Fewer areas lock in automatically when you meet, so connection stays fresh, curious, and chosen on purpose.",
-      nl: "Minder gebieden schakelen automatisch aan, waardoor contact fris, nieuwsgierig en bewust gekozen blijft.",
+    main: {
+      en: "You and {name} leave generous room between you, so connection stays fresh, curious, and chosen on purpose.",
+      nl: "Jij en {name} laten veel lucht tussen elkaar, waardoor contact fris, nieuwsgierig en bewust gekozen blijft.",
     },
-    undertoneTitle: { en: "Spacious undertone", nl: "Open onderstroom" },
-    undertoneExplanation: {
-      en: "Underneath, shared freedom keeps things light. Plan small rituals when you want steadier closeness.",
-      nl: "Onderliggend houdt vrijheid het licht. Plan kleine rituelen als je bewust meer nabijheid wilt.",
+    undertone: {
+      en: "Also underneath: shared freedom keeps things light, and simple rituals add steady closeness.",
+      nl: "Ook onderliggend: gedeelde vrijheid houdt het licht, en kleine rituelen brengen vaste nabijheid.",
     },
   },
 };
@@ -225,6 +196,10 @@ function pick(locale: string, pair: LocalizedPair): string {
   return isDutch(locale) ? pair.nl : pair.en;
 }
 
+function fillName(tpl: string, name: string): string {
+  return tpl.replace(/\{name\}/g, name);
+}
+
 function normalizeGates(raw: unknown): number[] {
   if (!Array.isArray(raw)) return [];
   const nums = raw
@@ -233,31 +208,33 @@ function normalizeGates(raw: unknown): number[] {
   return [...nums].sort((a, b) => a - b);
 }
 
-function channelNickname(locale: string, gates: number[]): string {
-  const id = gates.join("-");
-  if (!id) return "";
-  if (isDutch(locale)) return NL_SOUL_CHANNEL_NAMES[id] || id;
-  return CHANNEL_NAMES[id] || id;
-}
-
-function formatChannelTag(locale: string, gates: number[]): string {
-  const id = gates.join("-");
-  if (!id) return "";
-  const nick = channelNickname(locale, gates);
-  return nick && nick !== id ? `${nick} (${id})` : id;
-}
-
-function formatCenterLabel(key: string, locale: string): string {
-  if (isDutch(locale)) return CENTER_NAMES_NL[key] || displayCenter(key);
-  return displayCenter(key);
-}
-
 function normalizeCenterKey(raw: string): string {
   const clean = raw.trim();
   const hit = CANONICAL_CENTER_ORDER.find(
     (k) => k.toLowerCase() === clean.toLowerCase(),
   );
   return hit || clean;
+}
+
+function shortCenterName(key: string, locale: string): string {
+  const pair = CENTER_SHORT_NAMES[key];
+  if (pair) return pick(locale, pair);
+  return key.replace(/_/g, " ");
+}
+
+function humanCenterLabel(key: string, locale: string): string {
+  const pair = CENTER_HUMAN_LABELS[key];
+  if (pair) return pick(locale, pair);
+  return key.replace(/_/g, " ");
+}
+
+function joinList(items: string[], locale: string): string {
+  if (items.length <= 1) return items[0] || "";
+  if (items.length === 2) {
+    return `${items[0]} ${isDutch(locale) ? "en" : "and"} ${items[1]}`;
+  }
+  const conj = isDutch(locale) ? "en" : "and";
+  return `${items.slice(0, -1).join(", ")}, ${conj} ${items[items.length - 1]}`;
 }
 
 function readRoleRows(
@@ -280,43 +257,25 @@ function readRoleRows(
 function buildLabels(locale: string): WhyLabels {
   if (isDutch(locale)) {
     return {
-      you: "Jij",
-      together: "Samen",
-      howChartsCombine: "Hoe jullie twee charts samenkomen",
-      tapCenterHint: "Tik op een center om te zien wat hier gebeurt",
-      legendSteady: "Vast bij een of beiden",
-      legendSwitchedOn: "Gaat samen aan",
+      tapCenterHint: "Tik op een gebied om te zien wat hier gebeurt",
+      legendSteady: "Stabiel",
+      legendSwitchedOn: "Licht samen op",
       legendOpen: "Open ruimte",
       seeInCenters: "Bekijk bij Centers",
-      keySignals: "Belangrijkste signalen in jullie chart",
-      keepReading: "Ontdek meer hieronder",
-      whatThisMeans: "Wat dit betekent",
-      mainPattern: "Hoofdpatroon",
-      undertone: "Ondertoon",
-      activeLinks: "Actief bij jullie",
-      inHdTerms: "In HD-termen",
+      bridgeTitle: "Kijk hoe dit uitpakt hieronder",
     };
   }
   return {
-    you: "You",
-    together: "Together",
-    howChartsCombine: "How your two charts combine",
-    tapCenterHint: "Tap a center to see what happens here",
-    legendSteady: "Consistent",
-    legendSwitchedOn: "Switched on together",
-    legendOpen: "Open space",
+    tapCenterHint: "Tap an area to see what happens here",
+    legendSteady: "Steady",
+    legendSwitchedOn: "Lights up together",
+    legendOpen: "Open to breathe",
     seeInCenters: "See in Centers",
-    keySignals: "Key chart signals",
-    keepReading: "Keep reading below",
-    whatThisMeans: "What this means",
-    mainPattern: "Main pattern",
-    undertone: "Undertone",
-    activeLinks: "Active in your pair",
-    inHdTerms: "In HD terms",
+    bridgeTitle: "See how this plays out below",
   };
 }
 
-function buildMiniCenterDetail(
+function buildCenterCaption(
   locale: string,
   key: string,
   selfState: string,
@@ -324,63 +283,269 @@ function buildMiniCenterDetail(
   state: MiniCenterState,
   friendName: string,
 ): { stateLabel: string; detailLine: string } {
-  const theme = pick(
-    locale,
-    CENTER_THEME_SHORT[key] || { en: "this energy area", nl: "dit energiegebied" },
-  );
+  const nl = isDutch(locale);
+  const bothDefined = selfState === "defined" && friendState === "defined";
+  const selfOnly = selfState === "defined" && friendState !== "defined";
+
+  const captions: Record<
+    string,
+    {
+      switchedOn: LocalizedPair;
+      open: LocalizedPair;
+      both: LocalizedPair;
+      you: LocalizedPair;
+      them: LocalizedPair;
+    }
+  > = {
+    Head: {
+      switchedOn: {
+        en: "Open for both of you alone, yet ideas start humming when you meet.",
+        nl: "Alleen bij allebei open, maar samen komen er snel nieuwe ideeën op gang.",
+      },
+      open: {
+        en: "Open for both of you. A light place to let ideas pass without holding on.",
+        nl: "Open bij jullie allebei. Een lichte plek om ideeën rustig te laten gaan.",
+      },
+      both: {
+        en: "You both carry steady mental curiosity, so brainstorming stays lively.",
+        nl: "Jullie hebben allebei veel nieuwsgierigheid, waardoor sparren levendig blijft.",
+      },
+      you: {
+        en: "Your questions spark new thoughts when {name} is around.",
+        nl: "Jouw vragen brengen nieuwe gedachten op gang als {name} dichtbij is.",
+      },
+      them: {
+        en: "{name} brings steady questions that keep your thinking fresh.",
+        nl: "{name} brengt fijne vragen mee die jouw denken fris houden.",
+      },
+    },
+    Ajna: {
+      switchedOn: {
+        en: "Open for both of you alone, yet ideas click into clear shape together.",
+        nl: "Alleen bij allebei open, maar samen vallen gedachten ineens op hun plek.",
+      },
+      open: {
+        en: "Open for both of you. Nice flexibility in how you brainstorm together.",
+        nl: "Open bij jullie allebei. Veel vrijheid in hoe jullie samen sparren.",
+      },
+      both: {
+        en: "You both have firm ways of thinking, so staying curious keeps talks easy.",
+        nl: "Jullie denken allebei op een eigen vaste manier; nieuwsgierig blijven helpt.",
+      },
+      you: {
+        en: "You bring steady structure here, and {name} gets to borrow it.",
+        nl: "Jij brengt hier vaste structuur, en {name} merkt dat direct.",
+      },
+      them: {
+        en: "{name} brings steady structure that helps your ideas feel organized.",
+        nl: "{name} brengt vaste structuur die jouw ideeën overzicht geeft.",
+      },
+    },
+    Throat: {
+      switchedOn: {
+        en: "Open for both of you alone, yet conversations flow more easily together.",
+        nl: "Alleen bij allebei open, maar samen komen woorden makkelijker naar buiten.",
+      },
+      open: {
+        en: "Open for both of you. Plenty of space to speak when timing feels right.",
+        nl: "Open bij jullie allebei. Ruimte om te spreken als het moment klopt.",
+      },
+      both: {
+        en: "You both bring a clear voice here, making teamwork feel natural.",
+        nl: "Jullie hebben allebei een vaste stem, wat samenwerken natuurlijk maakt.",
+      },
+      you: {
+        en: "You bring a steady voice here, helping thoughts turn into words.",
+        nl: "Jij brengt hier een vaste stem, zodat gedachten helder worden uitgesproken.",
+      },
+      them: {
+        en: "{name} brings a steady voice here, and you feel it around them.",
+        nl: "{name} brengt hier een vaste stem, wat jou helpt om scherp te zijn.",
+      },
+    },
+    G: {
+      switchedOn: {
+        en: "Open for both of you alone, yet your sense of direction turns on together.",
+        nl: "Alleen voor allebei open, maar samen licht jullie gevoel van richting op.",
+      },
+      open: {
+        en: "Open for both of you. You can explore new places and chapters freely.",
+        nl: "Open bij jullie allebei. Ruimte om nieuwe plekken en keuzes vrij te verkennen.",
+      },
+      both: {
+        en: "You both know your own lane, so respecting both paths keeps trust steady.",
+        nl: "Jullie hebben allebei een eigen koers; beide paden eren houdt rust.",
+      },
+      you: {
+        en: "You bring a steady sense of direction that {name} naturally feels.",
+        nl: "Jij brengt vaste richting mee waarop {name} rustig kan meeleunen.",
+      },
+      them: {
+        en: "{name} brings a steady sense of direction when you are side by side.",
+        nl: "{name} brengt vaste richting mee zodra jullie samen zijn.",
+      },
+    },
+    Heart: {
+      switchedOn: {
+        en: "Open for both of you alone, yet commitment feels stronger together.",
+        nl: "Alleen bij allebei open, maar samen voelt daadkracht ineens sterker.",
+      },
+      open: {
+        en: "Open for both of you. Keep promises gentle so neither feels pressured.",
+        nl: "Open bij jullie allebei. Houd beloftes licht zodat niemand druk voelt.",
+      },
+      both: {
+        en: "You both bring strong drive around promises; agree clearly upfront.",
+        nl: "Jullie hebben allebei veel wilskracht; maak afspraken vooraf helder.",
+      },
+      you: {
+        en: "You carry steady follow-through here, which {name} naturally feels.",
+        nl: "Jij brengt hier vaste daadkracht die {name} natuurlijk oppikt.",
+      },
+      them: {
+        en: "{name} brings steady follow-through here, which helps plans move.",
+        nl: "{name} brengt hier vaste daadkracht mee die plannen in beweging zet.",
+      },
+    },
+    Solar_Plexus: {
+      switchedOn: {
+        en: "Open for both of you alone, yet feelings feel richer when you meet.",
+        nl: "Alleen bij allebei open, maar samen voelen emoties warmer en sterker.",
+      },
+      open: {
+        en: "Open for both of you. Calm emotional space to reset without drama.",
+        nl: "Open bij jullie allebei. Rustige plek om emotioneel op adem te komen.",
+      },
+      both: {
+        en: "You both carry emotional waves here, so you already recognize this rhythm.",
+        nl: "Jullie hebben allebei emotionele golven en herkennen dat ritme.",
+      },
+      you: {
+        en: "Your moods set the emotional weather; flag when you just need time.",
+        nl: "Jouw stemming kleurt de sfeer; zeg het gewoon als je even tijd nodig hebt.",
+      },
+      them: {
+        en: "{name}'s emotional waves set the tone; give feelings time to settle.",
+        nl: "De golven van {name} kleuren de sfeer; geef gevoelens rustig de tijd.",
+      },
+    },
+    Sacral: {
+      switchedOn: {
+        en: "Open for both of you alone, yet extra physical energy wakes up together.",
+        nl: "Alleen bij allebei open, maar samen komt er extra energie vrij.",
+      },
+      open: {
+        en: "Open for both of you. Short rests help you both keep energy steady.",
+        nl: "Open bij jullie allebei. Korte pauzes houden jullie energie fijn in balans.",
+      },
+      both: {
+        en: "You both bring steady daily stamina, so active days feel natural.",
+        nl: "Jullie hebben allebei een vaste batterij, waardoor actieve dagen makkelijk voelen.",
+      },
+      you: {
+        en: "Your steady daily energy sets a lively pace when {name} is nearby.",
+        nl: "Jouw vaste batterij geeft een levendig tempo als {name} dichtbij is.",
+      },
+      them: {
+        en: "{name} brings steady daily energy; remember to pause when you are full.",
+        nl: "{name} brengt vaste energie mee; neem pauze zodra het voor jou genoeg is.",
+      },
+    },
+    Spleen: {
+      switchedOn: {
+        en: "Open for both of you alone, yet gut instincts sharpen when you meet.",
+        nl: "Alleen bij allebei open, maar samen voel je dingen scherper aan.",
+      },
+      open: {
+        en: "Open for both of you. Slow down before locking in sudden plans.",
+        nl: "Open bij jullie allebei. Neem rustig de tijd voor snelle keuzes.",
+      },
+      both: {
+        en: "You both rely on quick gut instincts; listen closely when timing shifts.",
+        nl: "Jullie vertrouwen allebei op scherp aanvoelen; luister naar subtiele signalen.",
+      },
+      you: {
+        en: "You bring quick gut instincts here that {name} can rely on.",
+        nl: "Jij brengt hier scherp aanvoelen mee waarop {name} kan vertrouwen.",
+      },
+      them: {
+        en: "{name} brings quick gut instincts here, helping you notice what feels right.",
+        nl: "{name} brengt hier scherp aanvoelen mee over wat goed klopt.",
+      },
+    },
+    Root: {
+      switchedOn: {
+        en: "Open for both of you alone, yet urgency and drive pick up together.",
+        nl: "Alleen bij allebei open, maar samen neemt de vaart duidelijk toe.",
+      },
+      open: {
+        en: "Open for both of you. A calm spot to move without rushing.",
+        nl: "Open bij jullie allebei. Een rustige plek zonder onnodige haast.",
+      },
+      both: {
+        en: "You both share steady momentum, so pacing feels surprisingly aligned.",
+        nl: "Jullie delen een vaste vaart, waardoor het tempo vanzelf klopt.",
+      },
+      you: {
+        en: "You bring steady momentum here, which {name} can lean on or pause.",
+        nl: "Jij brengt hier vaste vaart waarop {name} kan meebewegen of pauzeren.",
+      },
+      them: {
+        en: "{name} brings steady momentum here; pause before rushing along.",
+        nl: "{name} brengt vaste vaart mee; check eerst of het tempo voor jou klopt.",
+      },
+    },
+  };
+
+  const entry = captions[key];
   if (state === "switched_on") {
-    return isDutch(locale)
-      ? {
-          stateLabel: "Gaat samen aan",
-          detailLine: `Beiden open alleen, samen actief rond ${theme}.`,
-        }
-      : {
-          stateLabel: "Switched on together",
-          detailLine: `Open alone for both, yet lit up together around ${theme}.`,
-        };
+    return {
+      stateLabel: nl ? "Licht samen op" : "Lights up together",
+      detailLine: entry
+        ? fillName(pick(locale, entry.switchedOn), friendName)
+        : nl
+          ? "Alleen bij allebei open, samen duidelijk actief."
+          : "Open for both alone, active when you meet.",
+    };
   }
   if (state === "open") {
-    return isDutch(locale)
-      ? {
-          stateLabel: "Open ruimte",
-          detailLine: `Open bij jullie allebei rond ${theme}. Fijne plek om druk los te laten.`,
-        }
-      : {
-          stateLabel: "Open space",
-          detailLine: `Open for both around ${theme}. Great spot to breathe and stay flexible.`,
-        };
+    return {
+      stateLabel: nl ? "Open ruimte" : "Open to breathe",
+      detailLine: entry
+        ? fillName(pick(locale, entry.open), friendName)
+        : nl
+          ? "Open bij jullie allebei om het licht te houden."
+          : "Open for both of you to stay flexible.",
+    };
   }
-  if (selfState === "defined" && friendState === "defined") {
-    return isDutch(locale)
-      ? {
-          stateLabel: "Samen vast",
-          detailLine: `Beiden hebben dit vast rond ${theme}. Sterk gedeeld ritme.`,
-        }
-      : {
-          stateLabel: "Consistent for both",
-          detailLine: `Both hold this steadily around ${theme}. Strong common ground.`,
-        };
+  if (bothDefined) {
+    return {
+      stateLabel: nl ? "Samen stabiel" : "Steady for both",
+      detailLine: entry
+        ? fillName(pick(locale, entry.both), friendName)
+        : nl
+          ? "Jullie brengen dit allebei stabiel mee."
+          : "You both carry this steadily.",
+    };
   }
-  if (selfState === "defined") {
-    return isDutch(locale)
-      ? {
-          stateLabel: "Vast via jou",
-          detailLine: `Jij brengt vaste energie rond ${theme}; ${friendName} pikt dit mee.`,
-        }
-      : {
-          stateLabel: "Anchored by you",
-          detailLine: `You bring steady ${theme}; ${friendName} experiences it with you.`,
-        };
+  if (selfOnly) {
+    return {
+      stateLabel: nl ? "Via jou" : "From you",
+      detailLine: entry
+        ? fillName(pick(locale, entry.you), friendName)
+        : nl
+          ? `Jij brengt dit stabiel mee bij ${friendName}.`
+          : `You bring this steadily with ${friendName}.`,
+    };
   }
-  return isDutch(locale)
-    ? {
-        stateLabel: `Vast via ${friendName}`,
-        detailLine: `${friendName} brengt vaste energie rond ${theme}; jij pikt dit mee.`,
-      }
-    : {
-        stateLabel: `Anchored by ${friendName}`,
-        detailLine: `${friendName} brings steady ${theme}; you experience it with them.`,
-      };
+  return {
+    stateLabel: nl ? `Via ${friendName}` : `From ${friendName}`,
+    detailLine: entry
+      ? fillName(pick(locale, entry.them), friendName)
+      : nl
+        ? `${friendName} brengt dit stabiel mee.`
+        : `${friendName} brings this steadily.`,
+  };
 }
 
 function buildSignalCard(args: {
@@ -394,6 +559,7 @@ function buildSignalCard(args: {
   const nl = isDutch(locale);
   const id = badge.id;
   const detailLower = (badge.detail || "").toLowerCase();
+  const openShort = firstOpenCenter ? shortCenterName(firstOpenCenter, locale) : "";
 
   const findChannel = (role: SoulChannelRole, targetId: string) =>
     roleRows[role].find((r) => r.id === targetId) || null;
@@ -402,40 +568,34 @@ function buildSignalCard(args: {
     case "mutual_split_bridge":
       return {
         id,
-        category: nl ? "Verbinding" : "Connection",
         title: nl ? "Jullie vullen elkaars gaten aan" : "You close each other's gaps",
         whatItFeelsLike: nl
-          ? "Alleen voelt je energie soms opgedeeld in losse eilandjes. Samen met " +
-            friendName +
-            " valt dat snel op zijn plek, waardoor denken en kiezen soepeler voelen."
-          : "On your own, parts of your energy can feel split apart. Together with " +
-            friendName +
-            ", missing links click shut so clarity feels quicker.",
-        hdTerm:
-          badge.detail?.trim() ||
-          (nl ? "Split + Split wordt samen Single" : "Split + Split, Single together"),
+          ? `Alleen hebben jij en ${friendName} allebei stukjes die niet helemaal op elkaar aansluiten. Samen verbindt dat wel, waardoor kiezen makkelijker voelt.`
+          : `On your own, you and ${friendName} each have spots that feel slightly disconnected. Together, everything connects so thinking and deciding feel easier.`,
+        footnote: nl
+          ? "Twee losse delen worden een geheel"
+          : "Two separate parts becoming one flow",
         takeaway: nl
-          ? "Neem soms solo-tijd zodat je je eigen ritme blijft herkennen."
-          : "Take short solo breaks so you still remember your own rhythm.",
-        ctaLabel: nl ? "Open Draaiboek" : "See in Playbook",
-        tone: "sage",
+          ? "Neem af en toe een korte pauze alleen zodat je je eigen tempo blijft horen."
+          : "Take short breaks on your own so you still hear your own pace.",
+        ctaLabel: nl ? "Bekijk bruggen in Draaiboek" : "See bridges in Playbook",
+        warm: false,
         target: { kind: "playbook", cardId: "circuit_bridge" },
       };
 
     case "shared_compass":
       return {
         id,
-        category: nl ? "Richting" : "Direction",
-        title: nl ? "Samen vinden jullie richting" : "A shared inner compass",
+        title: nl ? "Een gedeeld gevoel van richting" : "A shared sense of direction",
         whatItFeelsLike: nl
-          ? "Geen van jullie heeft alleen een vast gevoel van richting. Samen klikt een gedeeld kompas aan, waardoor doelen en plekken sneller kloppend voelen."
-          : "Neither chart holds a fixed direction alone. Together your identity area switches on, making next steps and places feel clearer.",
-        hdTerm: nl ? "Open G + Open G wordt samen aan" : "Open G + Open G, G switched on",
+          ? "Alleen heeft geen van beiden een vast innerlijk kompas. Samen licht Richting op, waardoor plekken en vervolgstappen vanzelf kloppen."
+          : "Alone, neither of you has a fixed inner compass. Together, Direction lights up, so places and next steps can suddenly feel obvious.",
+        footnote: nl ? "G-center · open + open" : "G Center · open + open",
         takeaway: nl
-          ? "Check af en toe wat echt jouw keuze is buiten het paar."
-          : "Check in solo now and then so your own compass stays clear.",
-        ctaLabel: nl ? "Bekijk G-center" : "See G Center",
-        tone: "warm",
+          ? "Check af en toe alleen wat echt jouw eigen pad blijft."
+          : "Pause on your own now and then to check what still feels true for you.",
+        ctaLabel: nl ? "Bekijk Richting bij Centers" : "See Direction in Centers",
+        warm: true,
         target: { kind: "center", center: "G" },
       };
 
@@ -443,22 +603,23 @@ function buildSignalCard(args: {
       const ch = findChannel("electromagnetic", "6-59");
       return {
         id,
-        category: nl ? "Vonk" : "Spark",
-        title: nl ? "Sterke aantrekkingskracht" : "Closeness runs strong",
+        title: nl ? "Nabijheid groeit snel" : "Closeness builds fast",
         whatItFeelsLike: nl
-          ? "Jullie brengen elk een helft van een krachtig nabijheids-kanaal mee. Dat geeft warmte, aantrekkingskracht en soms snelle gevoeligheid rond afwijzing."
-          : "Each chart holds half of the intimacy wiring. Together it snaps on, bringing real pull, warmth, and extra sensitivity around rejection.",
-        hdTerm: nl ? "Kanaal 6-59 (Intimiteit)" : "Channel 6-59 (Intimacy)",
+          ? `Jij en ${friendName} brengen elk een helft van een krachtig nabijheidsthema mee. Samen wordt het snel warm en kan gevoeligheid harder binnenkomen.`
+          : `You and ${friendName} each bring half of an intense closeness theme. Together it warms up fast and can make sensitivity feel louder too.`,
+        footnote: nl ? "Intimiteit · 6-59" : "Intimacy · 6-59",
         takeaway: nl
-          ? "Spreek duidelijk uit wanneer je dichtbij wilt zijn of rust zoekt."
-          : "Say out loud when you want closeness and when you need a reset.",
-        ctaLabel: nl ? "Open Kanaal 6-59" : "See Channel 6-59",
-        tone: "warm",
+          ? "Zeg op tijd wanneer je dichtbij wilt zijn en wanneer je even rust zoekt."
+          : "Say early when you want closeness and when you want a quiet reset.",
+        ctaLabel: nl ? "Bekijk 6-59 bij Kanalen" : "See 6-59 in Channels",
+        warm: true,
         target: {
           kind: "channels",
           role: "electromagnetic",
           channelId: "6-59",
-          elementId: ch?.elementId || soulChannelElementId({ role: "electromagnetic", gates: [6, 59], index: 0 }),
+          elementId:
+            ch?.elementId ||
+            soulChannelElementId({ role: "electromagnetic", gates: [6, 59], index: 0 }),
         },
       };
     }
@@ -467,25 +628,22 @@ function buildSignalCard(args: {
       const isComposite = detailLower.includes("composite");
       return {
         id,
-        category: nl ? "Kracht" : "Momentum",
-        title: nl
-          ? "Identiteit, stem en actie sluiten aan"
-          : "Identity, voice, and drive link up",
+        title: nl ? "Sterk in samen dingen waarmaken" : "Built for getting things done",
         whatItFeelsLike: nl
-          ? "Wie je bent, wat je uitspreekt en je drang om te handelen koppelen samen. Dat geeft een scherp, zelfredzaam gevoel als jullie iets opbouwen."
-          : "Who you are, how you speak, and the drive to act wire up across both charts. Together you feel capable, sharp, and switched on.",
-        hdTerm: isComposite
+          ? "Samen komen wie je bent, wat je zegt en je drang om te handelen mooi bij elkaar. Dat geeft een scherp en daadkrachtig gevoel."
+          : "Together, who you are, how you speak, and your drive to act line up cleanly. That gives both of you a sharp, capable energy.",
+        footnote: isComposite
           ? nl
-            ? "Samengestelde 10-20-34 triade"
-            : "Composite 10-20-34 triad"
+            ? "Poorten 10, 20 en 34 samen"
+            : "Gates 10, 20, and 34 linked"
           : nl
             ? "Poort 10 ontmoet 20-34"
             : "Gate 10 meets 20-34",
         takeaway: nl
-          ? "Dit gaat over daadkracht en focus, niet alleen over nabijheid."
-          : "This powers capability and momentum rather than emotional closeness.",
-        ctaLabel: nl ? "Bekijk Kanalen" : "Explore Channels",
-        tone: "sage",
+          ? "Gebruik deze kracht voor gedeelde plannen, niet alleen voor emotie."
+          : "Use this strength for shared projects rather than expecting pure emotional heat.",
+        ctaLabel: nl ? "Bekijk bij Kanalen" : "See in Channels",
+        warm: false,
         target: {
           kind: "channels",
           role: null,
@@ -499,22 +657,23 @@ function buildSignalCard(args: {
       const ch = findChannel("companionship", "19-49");
       return {
         id,
-        category: nl ? "Basis" : "Care",
-        title: nl ? "Jullie zorgen vanzelf voor elkaar" : "Natural care for daily needs",
+        title: nl ? "Praktische zorg gaat vanzelf" : "Practical care comes easy",
         whatItFeelsLike: nl
-          ? "Jullie delen allebei dezelfde warme basisdraad. Eten, comfort en checken of het goed gaat met de ander voelen hier heel natuurlijk."
-          : "Both charts carry the full care-and-comfort wiring. Practical gestures like food, warmth, and quick check-ins come naturally here.",
-        hdTerm: nl ? "Kanaal 19-49 (Synthese)" : "Channel 19-49 (Synthesis)",
+          ? `Jij en ${friendName} delen dezelfde warme, betrouwbare basis. Even checken of alles goed gaat of samen eten voelt hier heel natuurlijk.`
+          : `You and ${friendName} both carry the same warm, dependable streak. Small gestures like checking in or sharing food feel effortless here.`,
+        footnote: nl ? "Synthese · 19-49" : "Synthesis · 19-49",
         takeaway: nl
-          ? "Kleine praktische zorg helpt vaak meer dan een lang gesprek."
-          : "Practical kindness often helps more than over-talking moods.",
-        ctaLabel: nl ? "Open Kanaal 19-49" : "See Channel 19-49",
-        tone: "sage",
+          ? "Kleine praktische hulp landt vaak beter dan een lang gesprek."
+          : "Simple practical help often lands better than long talks.",
+        ctaLabel: nl ? "Bekijk 19-49 bij Kanalen" : "See 19-49 in Channels",
+        warm: false,
         target: {
           kind: "channels",
           role: "companionship",
           channelId: "19-49",
-          elementId: ch?.elementId || soulChannelElementId({ role: "companionship", gates: [19, 49], index: 0 }),
+          elementId:
+            ch?.elementId ||
+            soulChannelElementId({ role: "companionship", gates: [19, 49], index: 0 }),
         },
       };
     }
@@ -522,63 +681,60 @@ function buildSignalCard(args: {
     case "mirror_gates":
       return {
         id,
-        category: nl ? "Spiegel" : "Mirror",
-        title: nl ? "Dezelfde open thema's" : "You share the same open themes",
+        title: nl ? "Dezelfde open thema's" : "You recognize the same doubts",
         whatItFeelsLike: nl
-          ? "In open gebieden hebben jullie dezelfde losse poorten. Dat voelt als snelle herkenning, al kunnen jullie elkaars onzekerheid ook vergroten."
-          : "Both charts carry matching single gates inside open areas. It sparks instant recognition, and can sometimes echo the same doubts.",
-        hdTerm: badge.detail?.trim() || (nl ? "Gedeelde losse poorten" : "Shared hanging gates"),
+          ? `In open gebieden delen jij en ${friendName} dezelfde thema's. Dat geeft snelle herkenning, al kunnen zorgen elkaar soms ook versterken.`
+          : `In open areas, you and ${friendName} share the same themes. It feels immediately familiar, though worries can echo back and forth too.`,
+        footnote: nl ? "Gedeelde open poorten" : "Shared open gates",
         takeaway: nl
-          ? "Vraag bij spanning rustig: 'Van wie is dit verhaal eigenlijk?'"
+          ? "Vraag bij spanning rustig: 'Van wie begon dit gevoel eigenlijk?'"
           : "When a worry spikes, pause and ask whose feeling started it.",
-        ctaLabel: firstOpenCenter
+        ctaLabel: openShort
           ? nl
-            ? `Bekijk ${formatCenterLabel(firstOpenCenter, locale)}`
-            : `See ${formatCenterLabel(firstOpenCenter, locale)}`
+            ? `Bekijk ${openShort} bij Centers`
+            : `See ${openShort} in Centers`
           : nl
-            ? "Bekijk Centers"
-            : "See Centers",
-        tone: "neutral",
+            ? "Bekijk bij Centers"
+            : "See in Centers",
+        warm: false,
         target: { kind: "center", center: firstOpenCenter },
       };
 
     case "composite_8_1":
       return {
         id,
-        category: nl ? "Energie" : "Energy",
-        title: nl ? "Bijna alles staat aan samen" : "Almost everything lights up together",
+        title: nl ? "Bijna alles gaat samen aan" : "Almost everything switches on",
         whatItFeelsLike: nl
-          ? "Samen schakelen acht van de negen energiegebieden aan. Het kan heel volledig voelen, met een open plek die als ventiel blijft ademen."
-          : "Eight of the nine energy centers turn on when you meet. It can feel electric and complete, leaving one open spot to breathe.",
-        hdTerm: nl ? "8 aan, 1 open samen" : "8 active, 1 open together",
+          ? "Acht van de negen energiegebieden worden actief zodra jullie elkaar zien. Dat voelt heel volledig, met een open plek om te ademen."
+          : "Eight of your nine energy areas come alive when you meet. It can feel wonderfully full, with one open area left to breathe.",
+        footnote: nl ? "8 van 9 actief" : "8 of 9 active",
         takeaway: nl
-          ? "Plan bewust wat tijd apart zodat je je eigen energie houdt."
-          : "Keep small pockets of solo time so the bond stays refreshing.",
-        ctaLabel: firstOpenCenter
+          ? "Bewaar kleine momenten voor jezelf zodat het fris blijft."
+          : "Keep small pockets of solo time so the bond stays fresh.",
+        ctaLabel: openShort
           ? nl
-            ? "Bekijk de open plek"
-            : "See the open spot"
+            ? `Bekijk ${openShort} bij Centers`
+            : `See ${openShort} in Centers`
           : nl
-            ? "Bekijk Centers"
-            : "See Centers",
-        tone: "warm",
+            ? "Bekijk bij Centers"
+            : "See in Centers",
+        warm: true,
         target: { kind: "center", center: firstOpenCenter },
       };
 
     case "composite_9_0":
       return {
         id,
-        category: nl ? "Energie" : "Energy",
-        title: nl ? "Alle negen gebieden gaan aan" : "Every center turns on together",
+        title: nl ? "Alle negen gebieden gaan aan" : "All nine areas light up together",
         whatItFeelsLike: nl
-          ? "Wanneer jullie samen zijn, zijn alle negen energiegebieden gevuld. Dat geeft een krachtig, alles-in-een gevoel dat ook intens kan worden."
-          : "Meeting fills all nine energy centers between you. It feels whole and magnetic, though staying together nonstop can feel intense.",
-        hdTerm: nl ? "9 aan, 0 open samen" : "9 active, 0 open together",
+          ? "Zodra jullie samen zijn, zijn alle negen energiegebieden gevuld. Dat geeft een krachtig, vol gevoel dat soms ook intens kan worden."
+          : "When you meet, all nine energy areas come alive between you. It feels whole and magnetic, though constant togetherness can feel intense.",
+        footnote: nl ? "9 van 9 actief" : "9 of 9 active",
         takeaway: nl
-          ? "Houd eigen hobby's en pauzes apart om fris en helder te blijven."
-          : "Protect solo downtime and habits so both of you stay grounded.",
-        ctaLabel: nl ? "Bekijk Centers" : "See Centers",
-        tone: "warm",
+          ? "Houd eigen hobby's en pauzes apart om fris en rustig te blijven."
+          : "Protect simple solo time and habits so both of you stay grounded.",
+        ctaLabel: nl ? "Bekijk bij Centers" : "See in Centers",
+        warm: true,
         target: { kind: "center", center: null },
       };
 
@@ -586,15 +742,14 @@ function buildSignalCard(args: {
       if (!badge.label && !badge.description) return null;
       return {
         id,
-        category: nl ? "Signaal" : "Signal",
         title: badge.label || id,
         whatItFeelsLike: badge.description || "",
-        hdTerm: badge.detail?.trim() || (nl ? "Chart-signaal" : "Chart signal"),
+        footnote: badge.detail?.trim() || (nl ? "Uit jullie chart" : "From your charts"),
         takeaway: nl
-          ? "Bekijk de details hieronder voor praktische tips."
+          ? "Kijk hieronder verder voor praktische tips."
           : "Explore the tabs below for practical takeaways.",
-        ctaLabel: nl ? "Bekijk Centers" : "See Centers",
-        tone: "neutral",
+        ctaLabel: nl ? "Bekijk bij Centers" : "See in Centers",
+        warm: false,
         target: { kind: "center", center: firstOpenCenter },
       };
   }
@@ -614,8 +769,9 @@ export function buildSoulWhyModel(args: {
     partnerFirstNameFromLabel(friendLabel || result.friend?.label) ||
     (isPartner ? (nl ? "je partner" : "your partner") : nl ? "de ander" : "them");
 
-  const selfType = result.self?.type || (nl ? "Jouw chart" : "Your chart");
-  const friendType = result.friend?.type || (nl ? "Hun chart" : "Their chart");
+  const mentalModel = nl
+    ? `Een chart laat 9 energiegebieden zien. Als jij en ${friendName} samen zijn, overlappen jullie charts: sommige blijven stabiel, nieuwe lichten op en open plekken geven ruimte.`
+    : `A chart maps 9 areas of energy. When you and ${friendName} are together, your charts overlap: some areas stay steady, new ones light up, and open ones give you room to breathe.`;
 
   const strip = Array.isArray(result.conditioning_strip)
     ? result.conditioning_strip
@@ -659,7 +815,7 @@ export function buildSoulWhyModel(args: {
       state = "open";
     }
 
-    const { stateLabel, detailLine } = buildMiniCenterDetail(
+    const { stateLabel, detailLine } = buildCenterCaption(
       locale,
       key,
       selfState,
@@ -670,15 +826,18 @@ export function buildSoulWhyModel(args: {
 
     return {
       key,
-      label: formatCenterLabel(key, locale),
+      label: humanCenterLabel(key, locale),
+      shortLabel: shortCenterName(key, locale),
       state,
       stateLabel,
       detailLine,
     };
   });
 
-  const firstSwitchedOn = centers.find((c) => c.state === "switched_on")?.key || null;
-  const firstOpenCenter = centers.find((c) => c.state === "open")?.key || null;
+  const switchedOnCenters = centers.filter((c) => c.state === "switched_on");
+  const openCenters = centers.filter((c) => c.state === "open");
+  const firstSwitchedOn = switchedOnCenters[0]?.key || null;
+  const firstOpenCenter = openCenters[0]?.key || null;
   const defaultCenterKey = firstSwitchedOn || firstOpenCenter || "G";
 
   const roleRows: Record<
@@ -699,78 +858,84 @@ export function buildSoulWhyModel(args: {
     roleRows.compromise.length +
     roleRows.dominance.length;
 
-  // Compact live pill shown right on the collapsed summary trigger
-  const onPart =
-    compositeDefined != null ? `${compositeDefined}/9 ${nl ? "aan" : "on"}` : "";
+  // Everyday readable trigger pill
+  const activePart =
+    compositeDefined != null
+      ? nl
+        ? `${compositeDefined} van 9 actief`
+        : `${compositeDefined} of 9 active`
+      : "";
   let summaryPill = "";
   if (sparkCount > 0) {
     const sparkWord =
-      sparkCount === 1
-        ? nl
-          ? "vonk"
-          : "spark"
-        : nl
-          ? "vonken"
-          : "sparks";
-    summaryPill = onPart ? `${sparkCount} ${sparkWord} · ${onPart}` : `${sparkCount} ${sparkWord}`;
+      sparkCount === 1 ? (nl ? "vonk" : "spark") : nl ? "vonken" : "sparks";
+    summaryPill = activePart
+      ? `${sparkCount} ${sparkWord} · ${activePart}`
+      : `${sparkCount} ${sparkWord}`;
   } else if (sharedCount > 0) {
-    const sharedWord = nl ? "gedeeld" : "shared";
-    summaryPill = onPart ? `${sharedCount} ${sharedWord} · ${onPart}` : `${sharedCount} ${sharedWord}`;
-  } else if (onPart) {
-    summaryPill = onPart;
+    summaryPill = activePart
+      ? `${sharedCount} ${nl ? "gedeeld" : "shared"} · ${activePart}`
+      : `${sharedCount} ${nl ? "gedeeld" : "shared"}`;
+  } else if (activePart) {
+    summaryPill = activePart;
   } else {
     const sigCount = (result.badges || []).length;
     summaryPill =
       sigCount > 0
-        ? `${sigCount} ${sigCount === 1 ? (nl ? "signaal" : "signal") : nl ? "signalen" : "signals"}`
+        ? `${sigCount} ${sigCount === 1 ? (nl ? "reden" : "reason") : nl ? "redenen" : "reasons"}`
         : nl
           ? "Uitleg"
           : "Inside";
   }
 
-  // 3 beginner recipe rows explaining how the two charts combine
-  const recipeRows: WhyRecipeRow[] = [];
+  // Beat 1: 3 clean open-typography summary rows
+  const summaryRows: WhySummaryRow[] = [];
   if (sparkCount > 0) {
-    recipeRows.push({
-      id: "recipe-sparks",
-      badge: `${sparkCount}`,
-      label: sparkCount === 1 ? (nl ? "vonk-kanaal" : "spark link") : nl ? "vonk-kanalen" : "spark links",
-      explanation: nl
-        ? "Jullie maken samen kanalen af die niemand alleen heeft."
-        : "Half-and-half wiring that snaps on when you meet.",
+    summaryRows.push({
+      id: "summary-sparks",
+      title: nl
+        ? `${sparkCount} ${sparkCount === 1 ? "vonk" : "vonken"} tussen jullie`
+        : `${sparkCount} ${sparkCount === 1 ? "spark" : "sparks"} between you`,
+      body: nl
+        ? "Jullie brengen elk een helft mee die pas samen tot leven komt."
+        : "You each bring half of a connection that only turns on together.",
       tone: "warm",
       target: {
         kind: "channels",
         role: "electromagnetic",
         channelId: roleRows.electromagnetic[0]?.id || null,
-        elementId: roleRows.electromagnetic[0]?.elementId || "soul-completed-channels",
+        elementId:
+          roleRows.electromagnetic[0]?.elementId || "soul-completed-channels",
       },
     });
   } else if (sharedCount > 0) {
-    recipeRows.push({
-      id: "recipe-shared",
-      badge: `${sharedCount}`,
-      label: sharedCount === 1 ? (nl ? "gedeeld kanaal" : "shared link") : nl ? "gedeelde kanalen" : "shared links",
-      explanation: nl
-        ? "Jullie hebben allebei al precies dezelfde basisdraad."
-        : "Natural rhythm you both already carry solo.",
+    summaryRows.push({
+      id: "summary-shared",
+      title: nl
+        ? `${sharedCount} ${sharedCount === 1 ? "gedeeld ritme" : "gedeelde ritmes"}`
+        : `${sharedCount} shared ${sharedCount === 1 ? "rhythm" : "rhythms"}`,
+      body: nl
+        ? "Jullie dragen allebei dezelfde vaste kracht al in je eentje."
+        : "You both already carry the same steady strength on your own.",
       tone: "sage",
       target: {
         kind: "channels",
         role: "companionship",
         channelId: roleRows.companionship[0]?.id || null,
-        elementId: roleRows.companionship[0]?.elementId || "soul-completed-channels",
+        elementId:
+          roleRows.companionship[0]?.elementId || "soul-completed-channels",
       },
     });
   } else {
-    recipeRows.push({
-      id: "recipe-channels",
-      badge: `${totalChannels}`,
-      label: nl ? "kanalen" : "links",
-      explanation: nl
-        ? "Bekijk hoe jullie poorten en kanalen op elkaar reageren."
-        : "See how your gates and solo strengths interact.",
-      tone: "neutral",
+    summaryRows.push({
+      id: "summary-links",
+      title: nl
+        ? `${totalChannels} ${totalChannels === 1 ? "verbinding" : "verbindingen"}`
+        : `${totalChannels} ${totalChannels === 1 ? "connection" : "connections"}`,
+      body: nl
+        ? "Bekijk hoe jullie poorten en sterke kanten op elkaar reageren."
+        : "See how your gates and solo strengths meet each other.",
+      tone: "sage",
       target: {
         kind: "channels",
         role: null,
@@ -780,96 +945,92 @@ export function buildSoulWhyModel(args: {
     });
   }
 
-  const switchedOnCount = centers.filter((c) => c.state === "switched_on").length;
-  if (switchedOnCount > 0) {
-    recipeRows.push({
-      id: "recipe-switched-on",
-      badge: `+${switchedOnCount}`,
-      label: switchedOnCount === 1 ? (nl ? "center gaat aan" : "center turns on") : nl ? "centers gaan aan" : "centers turn on",
-      explanation: nl
-        ? "Open in jullie eigen chart, maar actief zodra jullie samen zijn."
-        : "Open solo for both, yet lit up together.",
+  if (switchedOnCenters.length > 0) {
+    const names = joinList(
+      switchedOnCenters.slice(0, 2).map((c) => c.shortLabel),
+      locale,
+    );
+    summaryRows.push({
+      id: "summary-lit",
+      title: nl
+        ? `${names} ${switchedOnCenters.length === 1 ? "licht samen op" : "lichten samen op"}`
+        : `${names} ${switchedOnCenters.length === 1 ? "lights up" : "light up"}`,
+      body: nl
+        ? "Alleen bij allebei open, samen voelt het ineens helder."
+        : "Open for both of you alone, clear when you are side by side.",
       tone: "warm",
       target: { kind: "center", center: firstSwitchedOn },
     });
   } else if (compositeDefined != null) {
-    recipeRows.push({
-      id: "recipe-total-on",
-      badge: `${compositeDefined}/9`,
-      label: nl ? "centers aan" : "centers active",
-      explanation: nl
-        ? "Zoveel energiegebieden lopen samen stabiel door."
-        : "How many energy areas run steadily when you meet.",
+    summaryRows.push({
+      id: "summary-steady",
+      title: nl
+        ? `${compositeDefined} van 9 gebieden stabiel`
+        : `${compositeDefined} of 9 areas steady`,
+      body: nl
+        ? "Genoeg overlap om vlot samen te werken zonder dat het vol voelt."
+        : "Enough overlap to move smoothly together without feeling crowded.",
       tone: "sage",
       target: { kind: "center", center: defaultCenterKey },
     });
   }
 
-  const openCount = compositeOpen ?? centers.filter((c) => c.state === "open").length;
-  if (openCount > 0) {
-    recipeRows.push({
-      id: "recipe-open",
-      badge: `${openCount}`,
-      label: openCount === 1 ? (nl ? "open plek" : "open spot") : nl ? "open plekken" : "open spots",
-      explanation: nl
-        ? "Ruimte om te ademen en niet alles persoonlijk te nemen."
-        : "Shared breathing room where pressure can release.",
-      tone: "sage",
+  const openCount = compositeOpen ?? openCenters.length;
+  if (openCount === 1 && openCenters[0]) {
+    const name = openCenters[0].shortLabel;
+    summaryRows.push({
+      id: "summary-open",
+      title: nl ? `1 open plek (${name})` : `1 open space (${name})`,
+      body: nl
+        ? "Jullie gedeelde ruimte om het licht te houden en druk los te laten."
+        : "Your shared spot to stay light and let pressure go.",
+      tone: "open",
+      target: { kind: "center", center: openCenters[0].key },
+    });
+  } else if (openCount > 1) {
+    const names = joinList(
+      openCenters.slice(0, 3).map((c) => c.shortLabel),
+      locale,
+    );
+    summaryRows.push({
+      id: "summary-open",
+      title: nl ? `${openCount} open plekken` : `${openCount} open spaces`,
+      body: names
+        ? nl
+          ? `Veel ruimte rond ${names} om flexibel te blijven.`
+          : `Plenty of room around ${names} to stay flexible.`
+        : nl
+          ? "Ruimte om te ademen en druk los te laten."
+          : "Shared breathing room where pressure can release.",
+      tone: "open",
       target: { kind: "center", center: firstOpenCenter },
     });
   } else {
-    recipeRows.push({
-      id: "recipe-solo",
-      badge: "0",
-      label: nl ? "open plekken" : "open spots",
-      explanation: nl
-        ? "Alles staat aan samen, dus korte solo-pauzes geven lucht."
-        : "Every center fills together, so solo resets matter.",
+    summaryRows.push({
+      id: "summary-open",
+      title: nl ? "Alle 9 gebieden actief" : "All 9 areas active",
+      body: nl
+        ? "Geen open plekken samen, dus korte solo-pauzes geven lucht."
+        : "No open spaces left together, so short solo breaks bring fresh air.",
       tone: "warm",
       target: { kind: "center", center: null },
     });
   }
 
-  // Main signature pattern + real live channel tags + optional undertone
+  // Beat 2: Main pattern prose + quiet undertone
   const sigId = result.signature?.id || "";
-  const sigInfo = SIGNATURE_EXPLAINER[sigId];
   const secId = result.secondary_signature?.id || "";
-  const secInfo = SIGNATURE_EXPLAINER[secId];
-
-  const liveTags: string[] = [];
-  const tagPool =
-    sigId === "harmonic_sanctuary"
-      ? [...roleRows.companionship, ...roleRows.electromagnetic]
-      : sigId === "catalytic_growth"
-        ? [...roleRows.compromise, ...roleRows.dominance, ...roleRows.electromagnetic]
-        : [...roleRows.electromagnetic, ...roleRows.companionship, ...roleRows.compromise];
-  for (const row of tagPool) {
-    if (liveTags.length >= 3) break;
-    const tag = formatChannelTag(locale, row.gates);
-    if (tag && !liveTags.includes(tag)) liveTags.push(tag);
-  }
-
-  const mainPattern = sigInfo
+  const sigEntry = SIGNATURE_COPY[sigId];
+  const secEntry = SIGNATURE_COPY[secId];
+  const mainPattern = sigEntry
     ? {
-        eyebrow: labels.mainPattern,
-        title: pick(locale, sigInfo.title),
-        explanation: pick(locale, sigInfo.explanation),
-        activeTags: liveTags,
-        undertone: secInfo
-          ? {
-              eyebrow: labels.undertone,
-              title: pick(locale, secInfo.undertoneTitle),
-              explanation: pick(locale, secInfo.undertoneExplanation),
-            }
+        explanation: fillName(pick(locale, sigEntry.main), friendName),
+        undertone: secEntry
+          ? fillName(pick(locale, secEntry.undertone), friendName)
           : undefined,
       }
-    : result.signature?.label
-      ? {
-          eyebrow: labels.mainPattern,
-          title: result.signature.label,
-          explanation: result.signature.subtext || "",
-          activeTags: liveTags,
-        }
+    : result.signature?.subtext
+      ? { explanation: result.signature.subtext }
       : null;
 
   const signals: WhySignalCard[] = [];
@@ -884,25 +1045,21 @@ export function buildSoulWhyModel(args: {
     if (card) signals.push(card);
   }
 
-  const exploreTiles: WhyExploreTile[] = isPartner
+  // Beat 3: Compact bridge pills
+  const bridgePills: WhyBridgePill[] = isPartner
     ? [
         {
-          id: "explore-love",
-          title: nl ? "Liefde" : "Love",
-          subtitle: nl
-            ? "Hoe jullie besluiten, praten en verbinden."
-            : "How you decide, talk, and click.",
-          tone: "warm",
+          id: "bridge-love",
+          label: nl ? "Liefde" : "Love",
+          meta: "",
+          warm: true,
           target: { kind: "love", elementId: "soul-chapter-love" },
         },
         {
-          id: "explore-channels",
-          title: nl ? "Kanalen" : "Channels",
-          subtitle: nl
-            ? "Elke vonk, gedeelde basis en groeirand."
-            : "Every spark, shared link, and growth edge.",
-          countBadge: totalChannels > 0 ? `${totalChannels}` : undefined,
-          tone: "sage",
+          id: "bridge-channels",
+          label: nl ? "Kanalen" : "Channels",
+          meta: totalChannels > 0 ? `${totalChannels}` : "",
+          warm: false,
           target: {
             kind: "channels",
             role: null,
@@ -911,34 +1068,26 @@ export function buildSoulWhyModel(args: {
           },
         },
         {
-          id: "explore-centers",
-          title: "Centers",
-          subtitle: nl
-            ? "Waar jullie elkaar opladen en rust vinden."
-            : "Where you amplify each other and rest.",
-          countBadge: compositeDefined != null ? `${compositeDefined}/9` : undefined,
-          tone: "neutral",
+          id: "bridge-centers",
+          label: "Centers",
+          meta: compositeDefined != null ? `${compositeDefined}/9` : "",
+          warm: false,
           target: { kind: "center", center: defaultCenterKey },
         },
       ]
     : [
         {
-          id: "explore-playbook",
-          title: nl ? "Draaiboek" : "Playbook",
-          subtitle: nl
-            ? "Korte tips voor ritme, focus en rust."
-            : "Short tips for pace, focus, and resets.",
-          tone: "sage",
+          id: "bridge-playbook",
+          label: nl ? "Draaiboek" : "Playbook",
+          meta: "",
+          warm: false,
           target: { kind: "playbook", cardId: null },
         },
         {
-          id: "explore-channels",
-          title: nl ? "Kanalen" : "Channels",
-          subtitle: nl
-            ? "Elke vonk, gedeelde basis en groeirand."
-            : "Every spark, shared link, and growth edge.",
-          countBadge: totalChannels > 0 ? `${totalChannels}` : undefined,
-          tone: "warm",
+          id: "bridge-channels",
+          label: nl ? "Kanalen" : "Channels",
+          meta: totalChannels > 0 ? `${totalChannels}` : "",
+          warm: true,
           target: {
             kind: "channels",
             role: null,
@@ -947,21 +1096,17 @@ export function buildSoulWhyModel(args: {
           },
         },
         {
-          id: "explore-centers",
-          title: "Centers",
-          subtitle: nl
-            ? "Waar jullie elkaar opladen en rust vinden."
-            : "Where you amplify each other and rest.",
-          countBadge: compositeDefined != null ? `${compositeDefined}/9` : undefined,
-          tone: "neutral",
+          id: "bridge-centers",
+          label: "Centers",
+          meta: compositeDefined != null ? `${compositeDefined}/9` : "",
+          warm: false,
           target: { kind: "center", center: defaultCenterKey },
         },
       ];
 
   return {
     summaryPill,
-    selfType,
-    friendType,
+    mentalModel,
     friendName,
     selfDefinedCount,
     friendDefinedCount,
@@ -969,10 +1114,10 @@ export function buildSoulWhyModel(args: {
     compositeOpen,
     centers,
     defaultCenterKey,
-    recipeRows,
+    summaryRows,
     mainPattern,
     signals,
-    exploreTiles,
+    bridgePills,
     labels,
   };
 }
