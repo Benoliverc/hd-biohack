@@ -78,6 +78,7 @@ type Props = {
   newlyDefinedCenters?: string[] | null;
   bridgedChannels?: BridgedChannel[];
   noveltyDay?: string | null;
+  mode?: "all" | "sky" | "ahead";
 };
 
 export default function TodaySkyAhead({
@@ -89,9 +90,10 @@ export default function TodaySkyAhead({
   newlyDefinedCenters = [],
   bridgedChannels = [],
   noveltyDay = null,
+  mode = "all",
 }: Props) {
   const { t, locale } = useI18n();
-  const [upcomingOpen, setUpcomingOpen] = useState(false);
+  const [upcomingOpen, setUpcomingOpen] = useState(mode === "ahead");
   const [upcomingStatus, setUpcomingStatus] = useState<"idle" | "loading" | "error" | "ready">("idle");
   const [upcomingPayload, setUpcomingPayload] = useState<UpcomingSkyPayload | null>(null);
   const upcomingReq = useRef(0);
@@ -117,17 +119,17 @@ export default function TodaySkyAhead({
   }, []);
 
   useEffect(() => {
-    if (upcomingOpen && upcomingStatus === "idle") {
+    if ((upcomingOpen || mode === "ahead") && upcomingStatus === "idle") {
       void loadUpcoming();
     }
-  }, [upcomingOpen, upcomingStatus, loadUpcoming]);
+  }, [upcomingOpen, mode, upcomingStatus, loadUpcoming]);
 
   useEffect(() => {
     upcomingReq.current += 1;
     setUpcomingPayload(null);
     setUpcomingStatus("idle");
-    setUpcomingOpen(false);
-  }, [chartId, userId]);
+    setUpcomingOpen(mode === "ahead");
+  }, [chartId, userId, mode]);
 
   const upcomingRows = useMemo(() => {
     if (!upcomingPayload?.days?.length) return [];
@@ -195,6 +197,229 @@ export default function TodaySkyAhead({
   const showAlso = alsoLines.length > 0;
   const showComing = Boolean(tomorrowText);
   const showVs = vs.length > 0;
+
+  if (mode === "sky") {
+    return (
+      <div
+        id="today-sky-block"
+        className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)]"
+        data-testid="today-sky-block"
+      >
+        <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-energy-ink">
+          {t("page.today.skyAhead")}
+        </h2>
+
+        {showChange || showCue ? (
+          <div
+            className="min-h-[1.625rem] space-y-1.5"
+            data-testid="today-change-line"
+            data-change-source={changeLine?.source || "reserved"}
+          >
+            {showChange && changeLine ? (
+              <>
+                <p className={changeLine.quiet ? "text-sm text-fg-secondary" : "display-serif text-[17px] leading-snug text-fg"}>
+                  {changeLine.text}
+                </p>
+                {changeTerms ? (
+                  <p className="mt-0.5 type-caption text-fg-secondary" data-testid="today-change-line-terms">
+                    {changeTerms}
+                  </p>
+                ) : null}
+              </>
+            ) : null}
+            {showCue ? (
+              <div
+                id="today-new-signal"
+                className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)]"
+                data-testid="daily-signal"
+              >
+                <p className="text-sm text-fg" data-testid="daily-signal-body">
+                  {cueBody}
+                </p>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+
+        {showContrast ? (
+          <p className="mt-2 text-sm text-fg-secondary" data-testid="today-sky-contrast">
+            {skyContrastText}
+          </p>
+        ) : null}
+
+        {showAlso ? (
+          <div
+            className="mt-3 border-t border-border pt-3"
+            data-testid="sky-story"
+            aria-labelledby="today-also-today"
+          >
+            <p
+              id="today-also-today"
+              className="mb-1 text-xs font-semibold tracking-wide text-fg-muted"
+              data-testid="today-also-today"
+            >
+              {t("today.alsoToday")}
+            </p>
+            <div className="space-y-1.5">
+              {alsoLines.map((line, i) => (
+                <p
+                  key={`${i}-${line.slice(0, 24)}`}
+                  className="text-sm text-fg"
+                  data-testid="sky-story-line"
+                >
+                  {line}
+                </p>
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
+  if (mode === "ahead") {
+    return (
+      <div className="space-y-3" data-testid="today-sky-ahead-panel">
+        {showComing ? (
+          <article className="rounded-2xl border border-border bg-elevated p-4 sm:p-5">
+            <p
+              id="today-coming-up"
+              className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] text-xs font-semibold uppercase tracking-wide text-energy-ink"
+              data-testid="today-coming-up"
+            >
+              {t("today.ahead.tomorrow")}
+            </p>
+            <p
+              className="display-serif mt-1.5 text-[18px] leading-snug text-fg"
+              data-testid="sky-story-tomorrow"
+            >
+              {tomorrowText}
+            </p>
+          </article>
+        ) : null}
+
+        <article className="rounded-2xl border border-border bg-elevated p-4 sm:p-5">
+          <p className="text-xs font-semibold uppercase tracking-wide text-growth">
+            {t("today.ahead.next7Days")}
+          </p>
+          <div className="today-timeline" data-testid="today-upcoming">
+            {upcomingStatus === "loading" || upcomingStatus === "idle" ? (
+              <p className="text-sm text-fg-secondary" data-testid="today-upcoming-loading">
+                {t("today.upcoming.loading")}
+              </p>
+            ) : upcomingStatus === "error" ? (
+              <div data-testid="today-upcoming-error">
+                <p className="text-sm text-fg-secondary">{t("today.upcoming.error")}</p>
+                <button
+                  type="button"
+                  onClick={() => void loadUpcoming()}
+                  className="mt-1 inline-flex min-h-11 items-center text-sm font-medium text-fg underline underline-offset-2"
+                  data-testid="today-upcoming-retry"
+                >
+                  {t("today.upcoming.retry")}
+                </button>
+              </div>
+            ) : upcomingRows.length === 0 ? (
+              <p className="text-sm text-fg-secondary">{t("today.upcoming.empty")}</p>
+            ) : (
+              upcomingRows.map((row) =>
+                row.type === "hold" ? (
+                  <div
+                    key={`hold-${row.throughDay}`}
+                    className="today-timeline-row"
+                    data-testid="today-upcoming-row"
+                  >
+                    <span className="text-xs font-semibold text-fg-secondary">
+                      {row.weekday}
+                    </span>
+                    <span className="today-timeline-rail" aria-hidden>
+                      <span className="today-timeline-dot" />
+                      <span className="today-timeline-line" />
+                    </span>
+                    <p className="text-sm leading-relaxed text-fg-secondary">
+                      {t("today.upcoming.sunThemeHoldsThrough", { weekday: row.weekday })}
+                    </p>
+                  </div>
+                ) : (
+                  <div
+                    key={row.day}
+                    className="today-timeline-row"
+                    data-testid="today-upcoming-row"
+                  >
+                    <span className="text-xs font-semibold text-fg-secondary">
+                      {row.leads[0]?.weekday ?? row.day}
+                    </span>
+                    <span className="today-timeline-rail" aria-hidden>
+                      <span className="today-timeline-dot is-amber" />
+                      <span className="today-timeline-line" />
+                    </span>
+                    <div className="space-y-1">
+                      {row.leads.map((lead, i) => {
+                        const sentence = upcomingLeadSentence(
+                          lead.kind,
+                          lead.weekday,
+                          t,
+                          lead.gate,
+                        );
+                        const leadNamesGate =
+                          lead.gate != null && sentence.includes(String(lead.gate));
+                        const showOfficialLabel = Boolean(lead.label) && !leadNamesGate;
+                        return (
+                          <div key={`${row.day}-${lead.kind}-${i}`}>
+                            <p className="text-sm leading-relaxed text-fg">
+                              {sentence}
+                            </p>
+                            {showOfficialLabel ? (
+                              <p className="text-xs text-fg-secondary">{lead.label}</p>
+                            ) : null}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )
+              )
+            )}
+          </div>
+        </article>
+
+        {showVs ? (
+          <details
+            id="today-vs-yesterday"
+            className="disclosure group rounded-2xl border border-border bg-elevated px-4 py-3"
+            data-testid="vs-yesterday"
+          >
+            <summary className="inline-flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-lg text-xs font-semibold tracking-wide text-fg-secondary transition hover:text-fg marker:content-none [&::-webkit-details-marker]:hidden">
+              <span
+                aria-hidden
+                data-disclosure-chevron
+                className="inline-block text-fg-muted transition-transform group-open:rotate-90"
+              >
+                ▸
+              </span>
+              <span>{t("today.vsYesterday")}</span>
+            </summary>
+            <div
+              className="mt-2.5 flex flex-wrap gap-2"
+              role="list"
+              aria-label={t("today.vsYesterday")}
+            >
+              {vs.map((d) => (
+                <span
+                  key={`${d.field}-${d.from}-${d.to}`}
+                  role="listitem"
+                  className="inline-flex min-h-9 items-center rounded-full border border-border bg-sunken px-3 py-1.5 text-xs text-fg-secondary"
+                  data-testid={`vs-${d.field}`}
+                >
+                  {vsPillLabel(d, t)}
+                </span>
+              ))}
+            </div>
+          </details>
+        ) : null}
+      </div>
+    );
+  }
 
   return (
     <div

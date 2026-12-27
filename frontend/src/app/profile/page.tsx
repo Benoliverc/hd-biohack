@@ -395,9 +395,12 @@ function ProfilePage() {
     return initialCenter ? { kind: "center", center: initialCenter } : null;
   });
   const [visualKeyOpen, setVisualKeyOpen] = useState(false);
-  const [skyLayerOn, setSkyLayerOn] = useState(false);
+  const layerQuery = searchParams.get("layer");
+  const [skyLayerOn, setSkyLayerOn] = useState(() => layerQuery === "sky");
   const [p1CenterFilter, setP1CenterFilter] = useState<"all" | "defined" | "open">("all");
-  const [mapLayer, setMapLayer] = useState<ChartMapLayer>("chart");
+  const [mapLayer, setMapLayer] = useState<ChartMapLayer>(() =>
+    layerQuery === "sky" ? "sky" : "chart",
+  );
   const [activeBridgeChipId, setActiveBridgeChipId] = useState<string | null>(null);
   const [showAllBridges, setShowAllBridges] = useState(false);
   const selectedCenter: CenterKey | null =
@@ -405,6 +408,7 @@ function ProfilePage() {
   const centerQuery = searchParams.get("center");
   const centerSearchKey = searchParams.toString();
   const appliedCenterSearch = useRef<string | null>(null);
+  const appliedLayerSearchRef = useRef<string | null>(null);
   const hadChartRef = useRef(false);
   const peopleFetchGen = useRef(0);
   /** Imperative selection for async refreshPeopleOnOpen (avoid stale Me overwrite after create). */
@@ -458,6 +462,16 @@ function ProfilePage() {
     const c = centerKeyFromSlug(centerQuery);
     setP1Selection(c ? { kind: "center", center: c } : null);
   }, [chart, centerSearchKey, centerQuery]);
+
+  useEffect(() => {
+    if (!chart) return;
+    if (appliedLayerSearchRef.current === centerSearchKey) return;
+    appliedLayerSearchRef.current = centerSearchKey;
+    if (layerQuery === "sky") {
+      setMapLayer("sky");
+      setSkyLayerOn(true);
+    }
+  }, [chart, centerSearchKey, layerQuery]);
 
   const refreshPeople = useCallback(async (userId: number) => {
     const rows = await api.charts(userId);

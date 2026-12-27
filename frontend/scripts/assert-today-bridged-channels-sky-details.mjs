@@ -96,24 +96,12 @@ assert.ok(
   "package.json wires assert:today-bridged-channels-sky-details"
 );
 
-// --- Default collapsed ---
-assert.match(transits, /data-testid="today-sky-details"/);
-assert.match(transits, /useState\(false\)/, "Sky details starts closed in state");
-assert.match(transits, /hd-biohack:today-sky-details-open:/, "open/close memory key prefix stays");
-assert.match(
-  transits,
-  /localStorage\.getItem\(skyDetailsOpenKey\(userId\)\) === "1"/,
-  "absent localStorage is not treated as open"
-);
-assert.match(transits, /setSkyDetailsOpen\(false\)/, "missing user defaults closed");
-assert.doesNotMatch(
-  transits,
-  /defaultOpen|open=\{true\}/,
-  "Sky details is not default-open"
-);
-
-// --- Collapsed label ---
-assert.match(transits, /skyDetailsSummaryKey\(bridgedChannels\.length\)/, "collapsed label depends on count");
+// --- Flat Sky tab replaces mega-accordion; Planetary positions starts collapsed ---
+assert.match(transits, /data-testid="today-tab-sky"/);
+assert.match(transits, /data-testid="today-panel-sky"/);
+assert.match(transits, /useState<TodayTabId>\("today"\)/, "Today tab opens by default");
+assert.match(transits, /useState\(false\)/, "Planetary positions starts collapsed");
+assert.match(transits, /data-testid="today-planetary-gates-toggle"/, "Planetary positions toggle stays wired");
 assert.equal(skyDetailsSummaryKey(0), "page.today.skyDetails");
 assert.equal(skyDetailsSummaryKey(1), "page.today.skyDetailsBorrowedOne");
 assert.equal(skyDetailsSummaryKey(2), "page.today.skyDetailsBorrowedMany");
@@ -128,7 +116,7 @@ const listBlock = transits.slice(listIdx, transits.indexOf('id="today-newly-defi
 assert.match(listBlock, /font-semibold text-fg/, "name is font-semibold text-fg");
 assert.match(
   listBlock,
-  /<p className="font-semibold text-fg">\{c\.name\} \(Bridge \{bridgeChannelSlug\(c\.gates\)\}\)<\/p>/,
+  /<p className="font-semibold text-fg">\s*\{c\.name\} \(Bridge \{bridgeChannelSlug\(c\.gates\)\}\)\s*<\/p>/,
   "Sky details title is {name} (Bridge a-b)"
 );
 assert.equal(bridgeChannelSlug([20, 10]), "10-20");
@@ -138,10 +126,14 @@ assert.match(listBlock, /bridgeWindowText/, "window line is wired");
 assert.match(listBlock, /TodayBridgeEndsPanel/, "each bridge card can show the ends panel");
 assert.match(transits, /import TodayBridgeEndsPanel from "@\/components\/TodayBridgeEndsPanel"/);
 assert.match(listBlock, /text-sm text-fg-secondary/, "ownership/window use quiet secondary color");
-assert.match(listBlock, /data-testid=\{bridgeChannelTestId\(c\.gates\)\}/, "stable row test id");
 assert.match(
   listBlock,
-  /id=\{bridgeChannelTestId\(c\.gates\)\}/,
+  /const rowId = bridgeChannelTestId\(c\.gates\);[\s\S]{0,200}data-testid=\{rowId\}/,
+  "stable row test id"
+);
+assert.match(
+  listBlock,
+  /id=\{rowId\}/,
   "row id reuses the test id helper for the highlight scroll target"
 );
 assert.doesNotMatch(listBlock, /join\(["'`][–-]["'`]\)/, "rows do not lead with gate numbers");
@@ -548,13 +540,15 @@ assert.match(windows, /BRIDGE_WINDOW_CAP = 900/, "window cap is at least 900");
 assert.match(windows, /hkt_bucket_instant/, "window walk uses the 07:00 bucket helper");
 assert.match(routes, /annotate_bridged_channel_windows\(/, "GET /transits/today attaches windows");
 assert.match(transits, /<TodayIndication/, "TodayIndication remains on the page");
-const detailsIdx = transits.indexOf('data-testid="today-sky-details"');
-const returnIdx = transits.indexOf("return (");
-assert.ok(detailsIdx > returnIdx, "Sky details is in the render tree");
+const skyContentIdx = transits.indexOf("const skyTabContent");
+const aheadContentIdx = transits.indexOf("const aheadTabContent");
+const returnIdx = transits.indexOf("return (", aheadContentIdx);
+assert.ok(skyContentIdx > 0 && aheadContentIdx > skyContentIdx && returnIdx > aheadContentIdx, "tab panels precede render return");
+assert.match(transits.slice(skyContentIdx, aheadContentIdx), /data-testid="today-panel-sky"/, "Sky panel holds bridged list");
 assert.doesNotMatch(
-  transits.slice(returnIdx, detailsIdx),
+  transits.slice(returnIdx),
   /bridgeMeaningText|bridgeOwnershipText|today-bridged-channel-/,
-  "bridged list is not promoted above Sky details"
+  "bridged list is not rendered directly in the default Today Move view"
 );
 
 console.log("assert-today-bridged-channels-sky-details: ok");

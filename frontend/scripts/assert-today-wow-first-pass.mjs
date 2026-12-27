@@ -59,7 +59,7 @@ const actionTextIdx = todayInd.indexOf('data-testid="main-action-text"');
 assert.ok(actionTextIdx > 0, "main-action-text present");
 const actionOpen = todayInd.lastIndexOf("<p", actionTextIdx);
 const actionTag = todayInd.slice(actionOpen, todayInd.indexOf(">", actionTextIdx) + 1);
-assert.match(actionTag, /text-2xl sm:text-\[26px\] leading-snug text-fg/, "main-action-text uses the locked Move sentence classes");
+assert.match(actionTag, /display-serif text-\[22px\] sm:text-\[25px\] leading-\[1\.24\] text-fg/, "main-action-text uses the editorial serif Move sentence classes");
 assert.doesNotMatch(actionTag, /type-statement/, "main-action-text does not use type-statement");
 assert.doesNotMatch(actionTag, /type-display/, "main-action-text does not use type-display");
 assert.doesNotMatch(actionTag, /type-body/, "main-action-text does not use type-body");
@@ -87,7 +87,8 @@ assert.ok(
   "today-move-done is a 44px target"
 );
 assert.doesNotMatch(tickTag, /h-7 w-7/, "tick is no longer h-7 w-7");
-assert.match(tickTag, /rounded-full/, "tick stays a circle");
+assert.match(tickTag, /rounded-full/, "done pill keeps rounded-full shape");
+assert.match(tickTag, /today-done-pill/, "done button uses the explicit pill class");
 assert.match(todayInd, /data-testid="today-move-done"/, "I did it stays visible when the move is done");
 assert.match(tickTag, /aria-pressed=\{moveDone\}/, "aria-pressed follows the saved done state");
 assert.match(tickTag, /aria-label=\{t\("today\.iDidIt"\)\}/, "aria-label stays today.iDidIt");
@@ -119,33 +120,15 @@ assert.match(
 assert.doesNotMatch(transits, /main-action-status/, "Energy/Space aside is not moved into Sky details");
 assert.doesNotMatch(transits, /energy_space_slot/, "energy_space_slot is not consulted on the transits page");
 
-// --- Sky details disclosure ---
-assert.match(transits, /data-testid="today-sky-details"/);
-assert.match(transits, /<details/, "Sky details is a disclosure");
-const detailsIdx = transits.indexOf('data-testid="today-sky-details"');
-const detailsOpen = transits.lastIndexOf("<details", detailsIdx);
-const detailsClose = (() => {
-  let depth = 0;
-  const re = /<details\b|<\/details>/g;
-  re.lastIndex = detailsOpen;
-  let match;
-  while ((match = re.exec(transits))) {
-    if (match[0] === "</details>") {
-      depth -= 1;
-      if (depth === 0) return match.index;
-    } else {
-      depth += 1;
-    }
-  }
-  return -1;
-})();
-assert.ok(detailsOpen >= 0 && detailsClose > detailsOpen, "Sky details details block found");
-const detailsBlock = transits.slice(detailsOpen, detailsClose + "</details>".length);
-assert.match(detailsBlock, /open=\{skyDetailsOpen\}/, "disclosure open state is controlled");
-assert.match(transits, /hd-biohack:today-sky-details-open:/, "per-user localStorage key prefix is present");
-assert.match(transits, /=== "1"/, "remembered open value is 1");
-assert.match(transits, /"0"/, "remembered closed value is 0");
-assert.match(transits, /setSkyDetailsOpen\(false\)/, "absent / missing user defaults closed");
+// --- Flat Sky tab replaces mega-accordion disclosure ---
+assert.match(transits, /data-testid="today-tab-sky"/);
+assert.match(transits, /data-testid="today-panel-sky"/);
+assert.match(transits, /useState<TodayTabId>\("today"\)/, "Today tab opens by default");
+assert.match(transits, /data-testid="today-planetary-gates-toggle"/, "Planetary positions toggle stays wired");
+assert.match(transits, /const \[planetsOpen, setPlanetsOpen\] = useState\(false\)/, "Planetary positions defaults collapsed");
+const skyPanelIdx = transits.indexOf("const skyTabContent");
+assert.ok(skyPanelIdx >= 0, "skyTabContent block found");
+const skyPanelBlock = transits.slice(skyPanelIdx, transits.indexOf("const aheadTabContent", skyPanelIdx));
 
 for (const id of [
   "today-sun-earth",
@@ -153,31 +136,31 @@ for (const id of [
   "today-newly-defined",
   "today-planetary-gates",
 ]) {
-  assert.match(detailsBlock, new RegExp(`id="${id}"`), `${id} is inside Sky details`);
+  assert.match(skyPanelBlock, new RegExp(`id="${id}"`), `${id} is inside Sky tab`);
   assert.match(
-    detailsBlock,
+    skyPanelBlock,
     new RegExp(`id="${id}"[\\s\\S]{0,200}scroll-mt-\\[calc\\(var\\(--app-header-h,4\\.5rem\\)\\+0\\.75rem\\)\\]`),
     `${id} keeps header scroll margin`
   );
 }
 
 const coachIdx = transits.indexOf("<LiteracyCoach");
-assert.ok(coachIdx > 0 && coachIdx < detailsOpen, "LiteracyCoach stays outside and before Sky details");
-assert.doesNotMatch(detailsBlock, /LiteracyCoach/, "LiteracyCoach is not inside Sky details");
+assert.ok(coachIdx > 0 && coachIdx > skyPanelIdx, "LiteracyCoach is passed separately to TodayIndication, not inside skyTabContent");
+assert.doesNotMatch(skyPanelBlock, /LiteracyCoach/, "LiteracyCoach is not inside Sky tab content");
 assert.match(transits, /onJump=\{jumpToTodaySection\}/, "Today LiteracyCoach is wired with onJump");
 
-// How to read jump expands the disclosure before scrolling
+// How to read jump switches to the Sky tab before scrolling
 const jumpFnIdx = transits.indexOf("const jumpToTodaySection");
 assert.ok(jumpFnIdx > 0, "jumpToTodaySection is real source");
-const jumpFn = transits.slice(jumpFnIdx, transits.indexOf("[persistSkyDetailsOpen]", jumpFnIdx));
-assert.match(jumpFn, /SKY_DETAILS_JUMP_IDS\.has\(targetId\)/, "jump detects Sky details ids");
+const jumpFn = transits.slice(jumpFnIdx, transits.indexOf("}, []);", jumpFnIdx));
+assert.match(jumpFn, /SKY_TAB_JUMP_IDS\.has\(targetId\)/, "jump detects Sky tab ids");
 assert.match(jumpFn, /WHY_THIS_JUMP_IDS\.has\(targetId\)/, "jump opens Why this for completes anchors");
 assert.doesNotMatch(jumpFn, /MORE_SKY_JUMP_IDS|setMoreSkyOpen/, "jump no longer opens More sky");
-const skyJump = jumpFn.slice(jumpFn.indexOf("SKY_DETAILS_JUMP_IDS.has(targetId)"));
-const persistIdx = skyJump.search(/persistSkyDetailsOpen\(true\)|skyDetailsRef[\s\S]{0,80}\.open = true/);
+const skyJump = jumpFn.slice(jumpFn.indexOf("SKY_TAB_JUMP_IDS.has(targetId)"));
+const tabSwitchIdx = skyJump.indexOf('setActiveTab("sky")');
 const scrollIdx = skyJump.search(/scrollToTodaySection\(|scrollIntoView/);
-assert.ok(persistIdx >= 0, "jump expands Sky details in source");
-assert.ok(scrollIdx > persistIdx, "jump expands the disclosure before scrolling");
+assert.ok(tabSwitchIdx >= 0, "jump switches to Sky tab in source");
+assert.ok(scrollIdx > tabSwitchIdx, "jump switches to Sky tab before scrolling");
 
 // --- First-filled invitation ---
 assert.match(todayInd, /data-testid="today-first-filled-invite"/);

@@ -146,7 +146,7 @@ export default function TodaySoulHighlight({
 
   return (
     <aside
-      className="today-soul-highlight rounded-2xl border border-growth/25 bg-growth-soft"
+      className="today-soul-highlight today-soul-card-frame rounded-2xl"
       data-testid="today-soul-highlight"
       data-state={view.state}
       data-person-id={String(view.personId)}
@@ -176,7 +176,7 @@ export default function TodaySoulHighlight({
           {view.line}
         </p>
         <div
-          className="mt-3 rounded-xl bg-elevated/80 px-3.5 py-2.5"
+          className="mt-3 rounded-xl border border-border bg-canvas px-3.5 py-2.5"
           data-testid="today-soul-highlight-action"
         >
           <p className="text-sm leading-relaxed text-fg">
@@ -187,7 +187,7 @@ export default function TodaySoulHighlight({
         <div className="mt-3 flex items-center justify-between gap-3">
           {view.pill ? (
             <span
-              className="inline-flex items-center rounded-full bg-growth-soft px-2.5 py-1 text-xs font-medium text-growth-ink ring-1 ring-growth/20"
+              className="today-soul-pill inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium"
               data-testid="today-soul-highlight-pill"
             >
               {view.pill}
