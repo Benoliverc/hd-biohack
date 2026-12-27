@@ -1,14 +1,19 @@
 "use client";
 
+import { useMemo } from "react";
 import Image from "next/image";
 import type { SoulSyncResult } from "@/lib/api";
+import { triggerHaptic } from "@/lib/haptics";
 import { useI18n } from "@/lib/i18n";
 import type { CompassQuadrant } from "@/lib/soulEnergyCompass";
+import type { SoulChannelJump } from "@/lib/soulMechanicsUpgrade";
 import {
   composeSoulClosedCard,
   composeSoulWhySections,
 } from "@/lib/soulPairCardCopy";
+import { buildSoulWhyModel, type WhyJumpTarget } from "@/lib/soulWhyExplainer";
 import SoulQuadrantGraphic from "@/components/soul/SoulQuadrantGraphic";
+import SoulWhyMiniChart from "@/components/soul/SoulWhyMiniChart";
 import "./soul-pair.css";
 
 type SoulHeroCardProps = {
@@ -17,6 +22,11 @@ type SoulHeroCardProps = {
   friendLabel: string | null | undefined;
   disclaimer: string;
   compassQuadrant?: CompassQuadrant | null;
+  onJumpToChannel?: (jump: SoulChannelJump) => void;
+  onJumpToCenter?: (center: string) => void;
+  onJumpToPlaybookCard?: (cardId: string) => void;
+  onJumpToLove?: (elementId: string) => void;
+  onJumpSection?: (targetId: string) => void;
 };
 
 export default function SoulHeroCard({
@@ -25,6 +35,11 @@ export default function SoulHeroCard({
   friendLabel,
   disclaimer,
   compassQuadrant = null,
+  onJumpToChannel,
+  onJumpToCenter,
+  onJumpToPlaybookCard,
+  onJumpToLove,
+  onJumpSection,
 }: SoulHeroCardProps) {
   const { t, locale } = useI18n();
   const mode = isPartner ? "partner" : "person";
@@ -45,10 +60,68 @@ export default function SoulHeroCard({
     secondaryFallbackBody: result.secondary_signature?.subtext || "",
     badges: result.badges,
   });
+  const whyModel = useMemo(
+    () => buildSoulWhyModel({ locale, result, isPartner, friendLabel }),
+    [locale, result, isPartner, friendLabel],
+  );
   const showChip =
     result.signature?.tier === "highest" || result.signature?.id === "magnetic_alchemy";
-  const showWhy = whySections.length > 0;
+  const showWhy =
+    whySections.length > 0 ||
+    whyModel.signals.length > 0 ||
+    Boolean(whyModel.mainPattern);
   const kicker = isPartner ? t("soul.chrome.betweenYou") : t("soul.chrome.auraSignature");
+  const canJump = Boolean(
+    onJumpToChannel ||
+      onJumpToCenter ||
+      onJumpToPlaybookCard ||
+      onJumpToLove ||
+      onJumpSection,
+  );
+
+  function handleWhyJump(target: WhyJumpTarget) {
+    void triggerHaptic("light");
+    if (target.kind === "channels") {
+      if (onJumpToChannel) {
+        onJumpToChannel({
+          role: target.role ?? null,
+          channelId: target.channelId ?? null,
+          channelName: null,
+          elementId: target.elementId || "soul-completed-channels",
+          expandGrowth: target.role === "compromise",
+          expandSolo: target.role === "dominance",
+        });
+      } else {
+        onJumpSection?.(target.elementId || "soul-completed-channels");
+      }
+      return;
+    }
+    if (target.kind === "center") {
+      if (target.center && onJumpToCenter) {
+        onJumpToCenter(target.center);
+      } else {
+        onJumpSection?.("soul-conditioning");
+      }
+      return;
+    }
+    if (target.kind === "playbook") {
+      if (target.cardId && onJumpToPlaybookCard) {
+        onJumpToPlaybookCard(target.cardId);
+      } else {
+        onJumpSection?.("soul-cards");
+      }
+      return;
+    }
+    if (target.kind === "love") {
+      if (onJumpToLove) {
+        onJumpToLove(target.elementId || "soul-chapter-love");
+      } else {
+        onJumpSection?.(target.elementId || "soul-chapter-love");
+      }
+      return;
+    }
+    onJumpSection?.("soul-spectrums");
+  }
 
   return (
     <div
@@ -139,44 +212,168 @@ export default function SoulHeroCard({
             <span aria-hidden data-disclosure-chevron className="soul-hero-why-chevron">
               ▸
             </span>
-            <span className="soul-hero-why-summary-text">
+            <span className="soul-hero-why-summary-text min-w-0 flex-1">
               <span className="soul-hero-why-label">{t("soul.chrome.whyItFeels")}</span>
               <span className="soul-hero-why-hint">{t("soul.chrome.whyHint")}</span>
             </span>
+            {whyModel.summaryPill ? (
+              <span
+                className="soul-why-summary-pill"
+                data-testid="soul-why-summary-pill"
+              >
+                {whyModel.summaryPill}
+              </span>
+            ) : null}
           </summary>
+
           <div
-            className="soul-hero-why-body"
+            className="soul-hero-why-body space-y-4 pt-1"
             data-testid={result.badges.length > 0 ? "soul-badges" : undefined}
           >
-            {whySections.map((section) => (
-              <section
-                key={section.key}
-                className="soul-hero-why-section"
-                data-testid={
-                  section.kind === "badge"
-                    ? `soul-badge-${section.key.replace("badge-", "")}`
-                    : section.kind === "secondary"
-                      ? "soul-secondary-signature"
-                      : "soul-hero-why-line"
-                }
+            {/* Beat 1: One-sentence mental model + open 9-center map + 3 hairline summary rows */}
+            <section className="space-y-3.5" data-testid="soul-why-overview">
+              <p className="text-[15px] leading-relaxed text-fg max-w-prose">
+                {whyModel.mentalModel}
+              </p>
+
+              <SoulWhyMiniChart
+                centers={whyModel.centers}
+                defaultCenterKey={whyModel.defaultCenterKey}
+                labels={whyModel.labels}
+                onJumpToCenter={onJumpToCenter}
               >
-                {section.heading ? (
-                  <h3 className="soul-hero-why-heading">{section.heading}</h3>
-                ) : null}
-                {section.body ? (
-                  <p
-                    className={
-                      section.kind === "why" ? "soul-hero-why-lead" : "soul-hero-why-copy"
-                    }
-                  >
-                    {section.body}
+                <ul className="soul-why-summary-list">
+                  {whyModel.summaryRows.map((row) => (
+                    <li key={row.id} className="soul-why-summary-row">
+                      <span
+                        className={`soul-why-summary-dot tone-${row.tone}`}
+                        aria-hidden
+                      />
+                      <div className="min-w-0 flex-1">
+                        {canJump ? (
+                          <button
+                            type="button"
+                            onClick={() => handleWhyJump(row.target)}
+                            className="soul-why-row-btn"
+                          >
+                            <span className="block text-sm font-semibold leading-snug text-fg">
+                              {row.title}
+                            </span>
+                            <span className="mt-0.5 block text-xs leading-relaxed text-fg-secondary">
+                              {row.body}
+                            </span>
+                          </button>
+                        ) : (
+                          <>
+                            <p className="text-sm font-semibold leading-snug text-fg">
+                              {row.title}
+                            </p>
+                            <p className="mt-0.5 text-xs leading-relaxed text-fg-secondary">
+                              {row.body}
+                            </p>
+                          </>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </SoulWhyMiniChart>
+            </section>
+
+            {/* Beat 2: Warm main pattern prose + Card Footer highlights */}
+            <section className="space-y-3 border-t border-border pt-3.5">
+              {whyModel.mainPattern ? (
+                <div className="space-y-1.5" data-testid="soul-hero-why-line">
+                  <p className="text-sm leading-relaxed text-fg max-w-prose">
+                    {whyModel.mainPattern.explanation}
                   </p>
-                ) : null}
-                {section.footer ? (
-                  <p className="soul-hero-why-foot">{section.footer}</p>
-                ) : null}
-              </section>
-            ))}
+                  {whyModel.mainPattern.undertone ? (
+                    <p
+                      className="text-xs leading-relaxed text-fg-secondary max-w-prose"
+                      data-testid="soul-secondary-signature"
+                    >
+                      {whyModel.mainPattern.undertone}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
+
+              {whyModel.signals.length > 0 ? (
+                <div className="space-y-2.5">
+                  {whyModel.signals.map((signal) => (
+                    <article
+                      key={signal.id}
+                      className="soul-why-card"
+                      data-testid={`soul-badge-${signal.id}`}
+                    >
+                      <div className="space-y-1.5 px-4 py-3.5">
+                        <h3 className="text-[15px] font-semibold leading-snug text-fg">
+                          {signal.title}
+                        </h3>
+                        <p className="text-sm leading-relaxed text-fg-secondary max-w-prose">
+                          {signal.whatItFeelsLike}
+                        </p>
+                        {signal.footnote ? (
+                          <p className="pt-0.5 text-xs text-fg-muted">
+                            {signal.footnote}
+                          </p>
+                        ) : null}
+                      </div>
+
+                      <div
+                        className={`soul-why-card-footer${
+                          signal.warm ? " is-warm" : ""
+                        }`}
+                      >
+                        <p className="text-xs leading-relaxed text-fg max-w-prose">
+                          {signal.takeaway}
+                        </p>
+                        {canJump ? (
+                          <button
+                            type="button"
+                            onClick={() => handleWhyJump(signal.target)}
+                            className={`soul-why-inline-link${
+                              signal.warm ? " is-warm" : ""
+                            }`}
+                          >
+                            <span>{signal.ctaLabel}</span>
+                            <span aria-hidden>→</span>
+                          </button>
+                        ) : null}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ) : null}
+            </section>
+
+            {/* Beat 3: Calm bridge pills */}
+            <section className="space-y-2 pt-1" data-testid="soul-why-explore">
+              <p className="type-caption font-semibold uppercase tracking-wide text-fg-secondary">
+                {whyModel.labels.bridgeTitle}
+              </p>
+              <div className="soul-why-bridge-strip">
+                {whyModel.bridgePills.map((pill) => (
+                  <button
+                    key={pill.id}
+                    type="button"
+                    onClick={() => handleWhyJump(pill.target)}
+                    disabled={!canJump}
+                    className={`soul-why-bridge-pill${
+                      pill.warm ? " is-warm" : ""
+                    }`}
+                  >
+                    <span>{pill.label}</span>
+                    {pill.meta ? (
+                      <span className="soul-why-bridge-meta">{pill.meta}</span>
+                    ) : null}
+                    <span className="text-fg-muted" aria-hidden>
+                      →
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </section>
           </div>
         </details>
       ) : null}

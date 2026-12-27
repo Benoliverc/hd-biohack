@@ -1394,6 +1394,337 @@ html.dark .soul-love-segment-btn.is-scrape.is-active,
   background: color-mix(in srgb, var(--energy-soft) 48%, var(--elevated));
 }
 
+/* Upgraded Soul "Why it feels this way" V2 Human & Simple (zero left bars) */
+.soul-why-summary-pill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--growth) 30%, var(--border));
+  background: color-mix(in srgb, var(--growth-soft) 64%, var(--elevated));
+  color: var(--growth-ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.soul-why-v2-map-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+  align-items: start;
+}
+
+@media (min-width: 500px) {
+  .soul-why-v2-map-grid {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: center;
+  }
+}
+
+.soul-why-v2-figure {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+@media (min-width: 500px) {
+  .soul-why-v2-figure {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.55rem;
+  }
+}
+
+.soul-why-mini-svg {
+  width: 92px;
+  height: auto;
+  flex: none;
+  display: block;
+}
+
+.soul-why-mini-lines line {
+  stroke: var(--border);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.soul-why-center-node {
+  cursor: pointer;
+  outline: none;
+  stroke-width: 1.5;
+  transition: stroke-width 140ms ease, opacity 140ms ease;
+}
+
+.soul-why-center-node.is-steady {
+  fill: var(--growth-soft);
+  stroke: var(--growth);
+}
+
+.soul-why-center-node.is-switched-on {
+  fill: var(--energy-soft);
+  stroke: var(--energy);
+  stroke-width: 2;
+}
+
+.soul-why-center-node.is-open {
+  fill: var(--canvas);
+  stroke: var(--fg-muted);
+  stroke-dasharray: 3 2;
+}
+
+.soul-why-center-node.is-selected {
+  stroke-width: 2.6;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--focus) 38%, transparent));
+}
+
+.soul-why-center-node:focus-visible {
+  stroke: var(--focus);
+  stroke-width: 2.8;
+}
+
+.soul-why-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.soul-why-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 12px;
+  line-height: 1.25;
+  color: var(--fg-secondary);
+}
+
+.soul-why-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex: none;
+}
+
+.soul-why-swatch.is-steady {
+  background: var(--growth-soft);
+  border: 1.5px solid var(--growth);
+}
+
+.soul-why-swatch.is-switched-on {
+  background: var(--energy-soft);
+  border: 1.5px solid var(--energy);
+}
+
+.soul-why-swatch.is-open {
+  background: var(--canvas);
+  border: 1.5px dashed var(--fg-muted);
+}
+
+.soul-why-summary-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.soul-why-summary-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.625rem 0;
+}
+
+.soul-why-summary-row + .soul-why-summary-row {
+  border-top: 1px solid var(--border);
+}
+
+.soul-why-summary-dot {
+  width: 9px;
+  height: 9px;
+  margin-top: 6px;
+  border-radius: 999px;
+  flex: none;
+}
+
+.soul-why-summary-dot.tone-warm {
+  background: var(--energy);
+}
+
+.soul-why-summary-dot.tone-sage {
+  background: var(--growth);
+}
+
+.soul-why-summary-dot.tone-open {
+  background: var(--canvas);
+  border: 1.5px dashed var(--fg-muted);
+}
+
+.soul-why-row-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  border-radius: 6px;
+}
+
+.soul-why-row-btn:hover span:first-child {
+  text-decoration: underline;
+}
+
+.soul-why-row-btn:focus-visible {
+  box-shadow: 0 0 0 2px var(--focus);
+}
+
+.soul-why-center-caption {
+  border-top: 1px solid var(--border);
+  padding-top: 0.7rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+}
+
+.soul-why-card {
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--canvas);
+}
+
+.soul-why-card-footer {
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--growth-soft) 38%, var(--elevated));
+  padding: 0.72rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.soul-why-card-footer.is-warm {
+  border-top-color: color-mix(in srgb, var(--energy) 30%, var(--border));
+  background: color-mix(in srgb, var(--energy-soft) 50%, var(--elevated));
+}
+
+.soul-why-inline-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  align-self: flex-start;
+  min-height: 30px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--growth-ink);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+}
+
+.soul-why-inline-link.is-warm {
+  color: var(--energy-ink);
+}
+
+.soul-why-inline-link:hover {
+  text-decoration: underline;
+}
+
+.soul-why-inline-link:focus-visible {
+  box-shadow: 0 0 0 2px var(--focus);
+  border-radius: 6px;
+}
+
+.soul-why-bridge-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.soul-why-bridge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--canvas);
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.soul-why-bridge-pill:disabled {
+  cursor: default;
+}
+
+.soul-why-bridge-pill:not(:disabled):hover {
+  border-color: color-mix(in srgb, var(--growth) 48%, var(--border));
+  background: color-mix(in srgb, var(--growth-soft) 45%, var(--elevated));
+}
+
+.soul-why-bridge-pill.is-warm:not(:disabled):hover {
+  border-color: color-mix(in srgb, var(--energy) 50%, var(--border));
+  background: color-mix(in srgb, var(--energy-soft) 55%, var(--elevated));
+}
+
+.soul-why-bridge-pill:focus-visible {
+  box-shadow: 0 0 0 2px var(--focus);
+}
+
+.soul-why-bridge-meta {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fg-secondary);
+}
+
+html.dark .soul-why-card,
+.dark .soul-why-card,
+html.dark .soul-why-bridge-pill,
+.dark .soul-why-bridge-pill {
+  background: color-mix(in srgb, var(--canvas) 72%, var(--elevated));
+}
+
+html.dark .soul-why-card-footer,
+.dark .soul-why-card-footer {
+  background: color-mix(in srgb, var(--growth-soft) 55%, var(--elevated));
+}
+
+html.dark .soul-why-card-footer.is-warm,
+.dark .soul-why-card-footer.is-warm {
+  background: color-mix(in srgb, var(--energy-soft) 48%, var(--elevated));
+}
+
+html.dark .soul-why-summary-pill,
+.dark .soul-why-summary-pill {
+  background: color-mix(in srgb, var(--growth-soft) 68%, var(--elevated));
+}
+
+html.dark .soul-why-center-node.is-open,
+.dark .soul-why-center-node.is-open,
+html.dark .soul-why-swatch.is-open,
+.dark .soul-why-swatch.is-open,
+html.dark .soul-why-summary-dot.tone-open,
+.dark .soul-why-summary-dot.tone-open {
+  background: var(--canvas);
+  fill: var(--canvas);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .soul-p1-enter,
   .soul-channel-tile.is-highlighted,
@@ -1417,6 +1748,8 @@ html.dark .soul-love-segment-btn.is-scrape.is-active,
   .soul-channel-tile,
   .soul-center-tile,
   .soul-love-segment-btn,
+  .soul-why-center-node,
+  .soul-why-bridge-pill,
   .soul-section-tab {
     transition: none !important;
   }
