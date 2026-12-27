@@ -26,6 +26,8 @@ export default function SoulConnectSheet({
   const titleId = useId();
   const sheetRef = useRef<HTMLDivElement>(null);
   const grabStartY = useRef<number | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
@@ -45,7 +47,7 @@ export default function SoulConnectSheet({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (event.key !== "Tab") return;
@@ -69,7 +71,7 @@ export default function SoulConnectSheet({
       document.body.style.overflow = previousOverflow;
       previouslyFocused?.focus();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open || typeof document === "undefined") return null;
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, ChevronDown, Heart } from "lucide-react";
 import type { SavedChartRow } from "@/lib/api";
@@ -56,10 +56,10 @@ export default function SoulPairCard({
   const personMeta = quietTypeProfile(selectedFriend?.type, selectedFriend?.profile);
   const busy = markingPartner || removingPartner || !selectedFriend;
 
-  const closeSheet = () => {
+  const closeSheet = useCallback(() => {
     setSheetOpen(false);
     requestAnimationFrame(() => switchRef.current?.focus());
-  };
+  }, []);
 
   return (
     <>

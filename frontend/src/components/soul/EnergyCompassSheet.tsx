@@ -297,6 +297,8 @@ export default function EnergyCompassSheet({
   const titleId = useId();
   const sheetRef = useRef<HTMLDivElement>(null);
   const grabStartY = useRef<number | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   const isSheetOpen = mode === "sheet" && node != null;
 
@@ -308,7 +310,7 @@ export default function EnergyCompassSheet({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
       }
     };
     document.addEventListener("keydown", onKeyDown);
@@ -318,7 +320,7 @@ export default function EnergyCompassSheet({
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = prevOverflow;
     };
-  }, [isSheetOpen, onClose]);
+  }, [isSheetOpen]);
 
   if (mode === "docked") {
     return (

@@ -58,6 +58,15 @@ function isAuraSchema(res: SoulSyncResult): boolean {
   return Boolean(res?.signature?.id) && res.natural_fit == null;
 }
 
+function soulSyncCacheKey(
+  userId: number,
+  selfChartId: number,
+  friendChartId: number,
+  ctx: SoulContext,
+): string {
+  return `${userId}:${selfChartId}:${friendChartId}:${ctx}`;
+}
+
 function asPartnerNuance(raw: unknown): SoulPartnerNuance | null {
   if (!raw || typeof raw !== "object") return null;
   const o = raw as Record<string, unknown>;
@@ -281,6 +290,7 @@ function SoulUnlockedContent() {
   const [syncEpoch, setSyncEpoch] = useState(0);
   const [viewMode, setViewMode] = useState<"connections" | "compass">("connections");
   const hashJumpDoneRef = useRef(false);
+  const syncCacheRef = useRef<Map<string, SoulSyncResult>>(new Map());
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -367,6 +377,9 @@ function SoulUnlockedContent() {
   useEffect(() => {
     const userChanged = lastUserIdRef.current !== (user?.id ?? null);
     lastUserIdRef.current = user?.id ?? null;
+    if (userChanged) {
+      syncCacheRef.current.clear();
+    }
     if (!personOptions.length) {
       setFriendId(null);
       return;
@@ -401,6 +414,16 @@ function SoulUnlockedContent() {
 
   const handleSelectPerson = useCallback(
     (next: number) => {
+      if (user?.id != null && meId != null) {
+        const hit = syncCacheRef.current.get(
+          soulSyncCacheKey(user.id, meId, next, context),
+        );
+        if (hit) {
+          setReading({ friendId: next, data: hit });
+          setSyncLoading(false);
+          setSyncError(null);
+        }
+      }
       setFriendId(next);
       if (user?.id != null) {
         writeSoulLastPersonId(user.id, next);
@@ -411,7 +434,7 @@ function SoulUnlockedContent() {
         });
       }
     },
-    [user?.id],
+    [user?.id, meId, context],
   );
 
   const handleMarkAsPartner = useCallback(async () => {
@@ -426,6 +449,7 @@ function SoulUnlockedContent() {
         setCharts(rows);
       }
       // Re-sync so Love can mount under existing partner gates.
+      syncCacheRef.current.clear();
       setSyncEpoch((n) => n + 1);
       setActiveSection("love");
     } catch (e) {
@@ -446,6 +470,7 @@ function SoulUnlockedContent() {
         const rows = await api.charts(user.id);
         setCharts(rows);
       }
+      syncCacheRef.current.clear();
       setSyncEpoch((n) => n + 1);
       setActiveSection((prev) => (prev === "love" ? "playbook" : prev));
     } catch (e) {
@@ -489,6 +514,20 @@ function SoulUnlockedContent() {
       return;
     }
     const requestedFor = friendId;
+    const cacheKey = soulSyncCacheKey(user.id, meId, friendId, context);
+    const cached = syncCacheRef.current.get(cacheKey);
+    if (cached) {
+      setReading((prev) =>
+        prev?.friendId === requestedFor && prev.data === cached
+          ? prev
+          : { friendId: requestedFor, data: cached },
+      );
+      setSyncLoading(false);
+      setSyncError(null);
+      setApiMissing(false);
+      setSchemaLag(false);
+      return;
+    }
     let cancelled = false;
     setSyncLoading(true);
     setSyncError(null);
@@ -510,6 +549,7 @@ function SoulUnlockedContent() {
         }
         // Drop a payload that names a different person than the one requested.
         if (res.friend?.id != null && res.friend.id !== requestedFor) return;
+        syncCacheRef.current.set(cacheKey, res);
         setReading({ friendId: requestedFor, data: res });
       })
       .catch((e) => {
@@ -534,6 +574,57 @@ function SoulUnlockedContent() {
       cancelled = true;
     };
   }, [user?.id, meId, friendId, context, syncEpoch, viewMode]);
+
+  const handleJumpToChannel = useCallback((jump: SoulChannelJump) => {
+    setHighlightedCenter(null);
+    setChannelJump(jump);
+    setActiveSection("channels");
+  }, []);
+
+  const handleJumpToCenter = useCallback((center: string) => {
+    setChannelJump(null);
+    setHighlightedCenter(center);
+    setActiveSection("centers");
+    void (async () => {
+      await waitTwoFrames();
+      await waitTwoFrames();
+      document
+        .getElementById(`soul-center-${center}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    })();
+  }, []);
+
+  const handleJumpToPlaybookCard = useCallback(
+    (cardId: string) => {
+      setChannelJump(null);
+      setHighlightedCenter(null);
+      void handleSoulJump(`soul-card-${cardId}`);
+    },
+    [handleSoulJump],
+  );
+
+  const handleJumpToLove = useCallback((elementId: string) => {
+    setChannelJump(null);
+    setHighlightedCenter(null);
+    setActiveSection("love");
+    void (async () => {
+      await waitTwoFrames();
+      await waitTwoFrames();
+      (
+        document.getElementById(elementId) ??
+        document.getElementById("soul-chapter-love")
+      )?.scrollIntoView({ behavior: "smooth", block: "center" });
+    })();
+  }, []);
+
+  const handleClearChannelJump = useCallback(() => {
+    setChannelJump(null);
+  }, []);
+
+  const handleOpenCentersFromChannels = useCallback(() => {
+    void triggerHaptic("light");
+    setActiveSection("centers");
+  }, []);
 
   // Keep activeSection valid when Partner Love overview is absent.
   useEffect(() => {
@@ -787,41 +878,10 @@ function SoulUnlockedContent() {
                       channelRoles={result.channel_roles || {}}
                       bridges={allBridges}
                       isPartner={isPartner}
-                      onJumpToChannel={(jump) => {
-                        setHighlightedCenter(null);
-                        setChannelJump(jump);
-                        setActiveSection("channels");
-                      }}
-                      onJumpToCenter={(center) => {
-                        setChannelJump(null);
-                        setHighlightedCenter(center);
-                        setActiveSection("centers");
-                        void (async () => {
-                          await waitTwoFrames();
-                          await waitTwoFrames();
-                          document
-                            .getElementById(`soul-center-${center}`)
-                            ?.scrollIntoView({ behavior: "smooth", block: "center" });
-                        })();
-                      }}
-                      onJumpToPlaybookCard={(cardId) => {
-                        setChannelJump(null);
-                        setHighlightedCenter(null);
-                        void handleSoulJump(`soul-card-${cardId}`);
-                      }}
-                      onJumpToLove={(elementId) => {
-                        setChannelJump(null);
-                        setHighlightedCenter(null);
-                        setActiveSection("love");
-                        void (async () => {
-                          await waitTwoFrames();
-                          await waitTwoFrames();
-                          (
-                            document.getElementById(elementId) ??
-                            document.getElementById("soul-chapter-love")
-                          )?.scrollIntoView({ behavior: "smooth", block: "center" });
-                        })();
-                      }}
+                      onJumpToChannel={handleJumpToChannel}
+                      onJumpToCenter={handleJumpToCenter}
+                      onJumpToPlaybookCard={handleJumpToPlaybookCard}
+                      onJumpToLove={handleJumpToLove}
                     />
                   </div>
 
@@ -945,11 +1005,8 @@ function SoulUnlockedContent() {
                           selfGates={selfGates}
                           friendGates={friendGates}
                           highlight={channelJump}
-                          onClearHighlight={() => setChannelJump(null)}
-                          onOpenCenters={() => {
-                            void triggerHaptic("light");
-                            setActiveSection("centers");
-                          }}
+                          onClearHighlight={handleClearChannelJump}
+                          onOpenCenters={handleOpenCentersFromChannels}
                         />
                       </div>
                     ) : null}
