@@ -1,7 +1,8 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
-import type { CopyPart, SoulCard, SoulPartnerNuance } from "@/lib/api";
+import { ArrowUpRight, ChevronDown } from "lucide-react";
+import type { CopyPart, SoulCard } from "@/lib/api";
+import { triggerHaptic } from "@/lib/haptics";
 import { useI18n } from "@/lib/i18n";
 import { useSoulCopy } from "@/lib/soulCopy";
 import {
@@ -9,7 +10,11 @@ import {
   resolvePlaybookCardTitle,
   resolvePlaybookLede,
 } from "@/lib/soulEditorialCopy";
-import PartnerNuanceBlock from "@/components/soul/PartnerNuanceBlock";
+import {
+  resolveDriverChannelJump,
+  type ChannelRolesInput,
+  type SoulChannelJump,
+} from "@/lib/soulMechanicsUpgrade";
 
 type Props = {
   cards: SoulCard[];
@@ -17,35 +22,12 @@ type Props = {
   ledePart?: CopyPart | null;
   focusHint?: string | null;
   focusHintPart?: CopyPart | null;
-  showPartnerNuance: boolean;
+  channelRoles?: ChannelRolesInput;
   /** undefined = auto-open lead card; null = all collapsed; string = specific open card. */
   openCardId: string | null | undefined;
   onToggleCard: (cardId: string) => void;
+  onJumpToChannel?: (jump: SoulChannelJump) => void;
 };
-
-function asPartnerNuance(raw: unknown): SoulPartnerNuance | null {
-  if (!raw || typeof raw !== "object") return null;
-  const o = raw as Record<string, unknown>;
-  const gift =
-    typeof o.gift_in_love === "string" && o.gift_in_love.trim()
-      ? o.gift_in_love
-      : typeof o.romantic_synergy === "string"
-        ? o.romantic_synergy
-        : null;
-  const tender =
-    typeof o.tender_spot === "string" && o.tender_spot.trim()
-      ? o.tender_spot
-      : typeof o.romantic_friction === "string"
-        ? o.romantic_friction
-        : null;
-  if (!gift?.trim() || !tender?.trim()) return null;
-  return {
-    romantic_synergy: gift,
-    romantic_friction: tender,
-    gift_in_love: gift,
-    tender_spot: tender,
-  };
-}
 
 export default function SoulPlaybookPanel({
   cards,
@@ -53,9 +35,10 @@ export default function SoulPlaybookPanel({
   ledePart,
   focusHint,
   focusHintPart,
-  showPartnerNuance,
+  channelRoles,
   openCardId,
   onToggleCard,
+  onJumpToChannel,
 }: Props) {
   const { t, locale } = useI18n();
   const sc = useSoulCopy();
@@ -204,16 +187,24 @@ export default function SoulPlaybookPanel({
                         {t("soul.playbook.bridgesLabel")}
                       </p>
                       <ul className="space-y-2 text-xs text-fg-secondary">
-                        {card.bridges.map((b) => {
-                          const nuance = showPartnerNuance
-                            ? asPartnerNuance(b.partner_nuance)
-                            : null;
-                          return (
-                            <li
-                              key={`${b.missing_for}-${b.gate}`}
-                              className="rounded-lg border border-border bg-canvas px-3 py-2"
+                        {card.bridges.map((b) => (
+                          <li key={`${b.missing_for}-${b.gate}`}>
+                            <button
+                              type="button"
+                              data-testid={`soul-playbook-bridge-${b.gate}`}
+                              onClick={() => {
+                                void triggerHaptic("light");
+                                onJumpToChannel?.(
+                                  resolveDriverChannelJump(
+                                    { kind: "hanging_bridge", gate: b.gate, pts: 0 },
+                                    channelRoles,
+                                    card.bridges,
+                                  ),
+                                );
+                              }}
+                              className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-lg border border-border bg-canvas px-3 py-2 text-left transition-colors hover:bg-sunken focus-visible:ring-2 focus-visible:ring-focus"
                             >
-                              <p className="text-fg">
+                              <span className="text-fg">
                                 {t(
                                   b.missing_for === "self"
                                     ? "soul.chrome.bridgeCompletesYou"
@@ -225,13 +216,14 @@ export default function SoulPlaybookPanel({
                                       t("soul.chrome.channelFallbackLower"),
                                   },
                                 )}
-                              </p>
-                              {nuance ? (
-                                <PartnerNuanceBlock nuance={nuance} />
-                              ) : null}
-                            </li>
-                          );
-                        })}
+                              </span>
+                              <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-growth-ink">
+                                <span>{t("soul.playbook.viewInChannels")}</span>
+                                <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                              </span>
+                            </button>
+                          </li>
+                        ))}
                       </ul>
                     </div>
                   ) : null}

@@ -71,6 +71,7 @@ const CHROME_KEYS = [
   "soul.playbook.notesOne",
   "soul.playbook.notesMany",
   "soul.playbook.bridgesLabel",
+  "soul.playbook.viewInChannels",
   "soul.partner.clickScrapeAria",
   "soul.partner.voiceNote",
 ];
@@ -468,6 +469,15 @@ assert.ok(pageSrc.includes("key={`love-${friendId ?? \"none\"}`}"), "soul/page.t
 assert.ok(playbookSrc.includes('id="soul-chapter-playbook"'), "SoulPlaybookPanel must keep soul-chapter-playbook id");
 assert.ok(playbookSrc.includes('id="soul-cards"'), "SoulPlaybookPanel must keep soul-cards id");
 assert.ok(playbookSrc.includes("openCardId === undefined ? (cards[0]?.id ?? null) : openCardId"), "SoulPlaybookPanel must auto-open lead card");
+assert.ok(playbookSrc.includes('t("soul.playbook.bridgesLabel")'), "SoulPlaybookPanel must keep bridgesLabel");
+assert.ok(playbookSrc.includes("resolveDriverChannelJump"), "SoulPlaybookPanel must resolve bridge channel jumps");
+assert.ok(playbookSrc.includes('t("soul.playbook.viewInChannels")'), "SoulPlaybookPanel must render viewInChannels label");
+assert.ok(!playbookSrc.includes("PartnerNuanceBlock"), "SoulPlaybookPanel must not duplicate PartnerNuanceBlock inside bridges");
+assert.ok(
+  pageSrc.includes("onJumpToChannel={handleJumpToChannel}") &&
+    pageSrc.indexOf("onJumpToChannel={handleJumpToChannel}", pageSrc.indexOf("<SoulPlaybookPanel")) > pageSrc.indexOf("<SoulPlaybookPanel"),
+  "soul/page.tsx must pass onJumpToChannel={handleJumpToChannel} to SoulPlaybookPanel",
+);
 assert.ok(loveSrc.includes('role="group"'), "PartnerOverviewCard must use role=group for Click/Scrape toggle");
 assert.ok(loveSrc.includes("aria-pressed="), "PartnerOverviewCard must use aria-pressed");
 
