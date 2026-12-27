@@ -213,9 +213,9 @@ export default function SoulChannelsExplorer({
   const showSpark = filter === "all" || filter === "spark";
   const showShared = filter === "all" || filter === "shared";
   const showGrowth = (filter === "all" && byRole.compromise.length > 0) || filter === "growth";
-  const growthExpanded = filter === "growth" || growthOpen;
+  const growthExpanded = growthOpen;
   const showSolo = (filter === "all" && byRole.dominance.length > 0) || filter === "solo";
-  const soloExpanded = filter === "solo" || soloOpen;
+  const soloExpanded = soloOpen;
 
   const visibleCount =
     (showSpark ? byRole.electromagnetic.length : 0) +

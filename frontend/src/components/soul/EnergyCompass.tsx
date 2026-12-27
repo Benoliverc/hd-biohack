@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import type { SavedChartRow } from "@/lib/api";
@@ -9,6 +9,7 @@ import { triggerHaptic } from "@/lib/haptics";
 import {
   buildCompassNodes,
   COMPASS_QUADRANTS,
+  pickNearestCompassNode,
   type CompassNode,
   type CompassQuadrant,
 } from "@/lib/soulEnergyCompass";
@@ -26,7 +27,7 @@ type Props = {
 const VIEW_SIZE = 360;
 const CENTER = VIEW_SIZE / 2;
 const PLOT_RADIUS = 138;
-const NODE_PLOT_RADIUS = 122;
+const NODE_PLOT_RADIUS = 130;
 
 function toSvgCoord(displayX: number, displayY: number): { cx: number; cy: number } {
   return {
@@ -66,6 +67,9 @@ export default function EnergyCompass({
   const [activeQuadrant, setActiveQuadrant] = useState<CompassQuadrant | "all">("all");
   const [isDesktop, setIsDesktop] = useState(false);
   const lastSyncedInitialRef = useRef<number | null>(initialSelectedId);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const handleCloseDocked = useCallback(() => setSelectedId(null), []);
+  const handleCloseMobileSheet = useCallback(() => setMobileSheetOpen(false), []);
 
   useEffect(() => {
     if (initialSelectedId != null && initialSelectedId !== lastSyncedInitialRef.current) {
@@ -205,6 +209,7 @@ export default function EnergyCompass({
 
           {/* Interactive circular compass field */}
           <div
+            ref={stageRef}
             className="energy-compass-stage"
             data-testid="compass-canvas"
             onClick={(e) => {
@@ -428,6 +433,20 @@ export default function EnergyCompass({
                   style={{ left: pos.left, top: pos.top }}
                   onClick={(e) => {
                     e.stopPropagation();
+                    if (e.detail > 0 && stageRef.current) {
+                      const rect = stageRef.current.getBoundingClientRect();
+                      if (rect.width > 0 && rect.height > 0) {
+                        const nearest = pickNearestCompassNode({
+                          nodes,
+                          tapNormX: (e.clientX - rect.left) / rect.width,
+                          tapNormY: (e.clientY - rect.top) / rect.height,
+                          nodePlotRatio: NODE_PLOT_RADIUS / VIEW_SIZE,
+                          activeQuadrant,
+                        });
+                        handleSelectNode(nearest ?? node);
+                        return;
+                      }
+                    }
                     handleSelectNode(node);
                   }}
                   className={[
@@ -536,7 +555,7 @@ export default function EnergyCompass({
           <EnergyCompassSheet
             node={selectedNode}
             mode="docked"
-            onClose={() => setSelectedId(null)}
+            onClose={handleCloseDocked}
             onOpenReading={onOpenReading}
           />
         ) : null}
@@ -547,9 +566,7 @@ export default function EnergyCompass({
         <EnergyCompassSheet
           node={mobileSheetOpen ? selectedNode : null}
           mode="sheet"
-          onClose={() => {
-            setMobileSheetOpen(false);
-          }}
+          onClose={handleCloseMobileSheet}
           onOpenReading={onOpenReading}
         />
       ) : null}

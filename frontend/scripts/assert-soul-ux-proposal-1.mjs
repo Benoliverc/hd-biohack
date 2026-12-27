@@ -103,7 +103,11 @@ assert.ok(quadSvg.includes("A108,42"), "Safe Harbors uses concentric sanctuary a
 assert.ok(quadSvg.includes("strokeDasharray=\"4 3\""), "Mirrors uses reflected dashed curve");
 assert.ok(sheet.includes("<SoulQuadrantGraphic"), "Compass sheet displays quadrant graphic");
 assert.ok(hero.includes("SoulQuadrantGraphic"), "SoulHeroCard supports quadrant graphic fallback");
-assert.ok(hero.includes("compassQuadrant ?"), "SoulHeroCard renders compassQuadrant graphic first");
+assert.ok(
+  hero.includes("closed.artworkSrc ?") &&
+    hero.indexOf("closed.artworkSrc ?") < hero.indexOf(": compassQuadrant ?"),
+  "SoulHeroCard renders signature artwork first with compassQuadrant fallback",
+);
 
 // --- 5. Soul page Proposal 1 wiring & invariants ---
 assert.ok(page.includes("<SoulUtilityBar"));

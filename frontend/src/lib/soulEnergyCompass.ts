@@ -648,10 +648,10 @@ export function resolveCompassCollisions<T extends { id: number; x: number; y: n
 ): Array<T & { displayX: number; displayY: number }> {
   const minOriginRadius = options?.minOriginRadius ?? 0.22;
   const maxRadius = options?.maxRadius ?? 0.85;
-  const iterations = options?.iterations ?? 64;
+  const iterations = options?.iterations ?? 96;
   const count = items.length;
-  const minDistX = count <= 6 ? 0.36 : count <= 10 ? 0.32 : 0.255;
-  const minDistY = count <= 6 ? 0.44 : count <= 10 ? 0.39 : 0.255;
+  const minDistX = count <= 6 ? 0.37 : count <= 10 ? 0.345 : count <= 14 ? 0.34 : 0.29;
+  const minDistY = count <= 6 ? 0.44 : count <= 10 ? 0.40 : count <= 14 ? 0.34 : 0.29;
 
   const working = items.map((item) => {
     let dx = Number.isFinite(item.x) ? item.x : 0;
@@ -794,4 +794,49 @@ export function buildCompassNodes(args: {
   });
 
   return resolveCompassCollisions(scored);
+}
+
+/**
+ * Resolve a pointer tap on the Compass stage to the node center strictly closest
+ * to the tap point (preferring nodes matching the active quadrant filter).
+ */
+export function pickNearestCompassNode<
+  T extends { id: number; displayX: number; displayY: number; quadrant: CompassQuadrant },
+>(args: {
+  nodes: readonly T[];
+  tapNormX: number;
+  tapNormY: number;
+  nodePlotRatio: number;
+  maxRadiusNorm?: number;
+  activeQuadrant?: CompassQuadrant | "all";
+}): T | null {
+  const {
+    nodes,
+    tapNormX,
+    tapNormY,
+    nodePlotRatio,
+    maxRadiusNorm = 32 / 360,
+    activeQuadrant = "all",
+  } = args;
+  let bestActive: T | null = null;
+  let bestActiveDist = maxRadiusNorm;
+  let bestAny: T | null = null;
+  let bestAnyDist = maxRadiusNorm;
+
+  for (const node of nodes) {
+    const cx = 0.5 + node.displayX * nodePlotRatio;
+    const cy = 0.5 - node.displayY * nodePlotRatio;
+    const d = Math.hypot(tapNormX - cx, tapNormY - cy);
+    if (d <= bestAnyDist) {
+      bestAnyDist = d;
+      bestAny = node;
+    }
+    if (activeQuadrant === "all" || node.quadrant === activeQuadrant) {
+      if (d <= bestActiveDist) {
+        bestActiveDist = d;
+        bestActive = node;
+      }
+    }
+  }
+  return bestActive ?? bestAny;
 }

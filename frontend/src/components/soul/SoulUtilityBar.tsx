@@ -119,7 +119,13 @@ export default function SoulUtilityBar({
                     onClick={() => {
                       void triggerHaptic("light");
                       setMenuOpen(false);
-                      if (row.id !== selectedId) onSelectPerson(row.id);
+                      if (row.id !== selectedId) {
+                        onSelectPerson(row.id);
+                      } else if (viewMode === "compass") {
+                        onChangeViewMode("connections");
+                      } else if (typeof window !== "undefined" && window.scrollY > 120) {
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }
                     }}
                     className={[
                       "soul-recent-chip min-w-0 shrink",
@@ -198,7 +204,13 @@ export default function SoulUtilityBar({
                       onClick={() => {
                         void triggerHaptic("light");
                         setMenuOpen(false);
-                        onSelectPerson(row.id);
+                        if (row.id !== selectedId) {
+                          onSelectPerson(row.id);
+                        } else if (viewMode === "compass") {
+                          onChangeViewMode("connections");
+                        } else if (typeof window !== "undefined" && window.scrollY > 120) {
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }
                       }}
                       className={`soul-more-row${isActive ? " is-active" : ""}`}
                     >

@@ -59,19 +59,12 @@ export default function SoulHeroCard({
         {kicker}
       </p>
 
-      {compassQuadrant ? (
+      {closed.artworkSrc ? (
         <div
-          className="soul-hero-art soul-hero-art-quadrant"
+          className="soul-hero-art"
           data-testid="soul-hero-art"
+          data-signature-id={result.signature?.id ?? ""}
         >
-          <SoulQuadrantGraphic
-            quadrant={compassQuadrant}
-            unframed
-            svgClassName="block h-[64px] w-full"
-          />
-        </div>
-      ) : closed.artworkSrc ? (
-        <div className="soul-hero-art" data-testid="soul-hero-art">
           <Image
             src={closed.artworkSrc}
             alt=""
@@ -82,6 +75,7 @@ export default function SoulHeroCard({
                 ? "soul-hero-art-img soul-hero-art-img-light"
                 : "soul-hero-art-img"
             }
+            unoptimized
           />
           {closed.darkArtworkSrc ? (
             <Image
@@ -93,6 +87,17 @@ export default function SoulHeroCard({
               unoptimized
             />
           ) : null}
+        </div>
+      ) : compassQuadrant ? (
+        <div
+          className="soul-hero-art soul-hero-art-quadrant"
+          data-testid="soul-hero-art"
+        >
+          <SoulQuadrantGraphic
+            quadrant={compassQuadrant}
+            unframed
+            svgClassName="block h-[64px] w-full"
+          />
         </div>
       ) : null}
 
