@@ -7,7 +7,6 @@ import {
   type SavedChartRow,
   type SoulCard,
   type SoulContext,
-  type SoulPartnerNuance,
   type SoulSyncResult,
 } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
@@ -17,13 +16,13 @@ import { readSessionToken } from "@/lib/session";
 import { displayCenter } from "@/lib/hdCore";
 import { bothOpenDefinedTogether, soulCenterCounts } from "@/lib/soulCenterCounts";
 import { useTogetherCountText } from "@/components/soul/TogetherCountLine";
-import { ChevronDown, Heart, X } from "lucide-react";
+import { Heart, X } from "lucide-react";
 import { triggerHaptic } from "@/lib/haptics";
 import LiteracyCoach from "@/components/LiteracyCoach";
 import { BiohackingEntitlementGate } from "@/components/BiohackingEntitlementGate";
 import { SoulSkeleton } from "@/components/PageSkeleton";
 import PartnerOverviewCard from "@/components/soul/PartnerOverviewCard";
-import PartnerNuanceBlock from "@/components/soul/PartnerNuanceBlock";
+import SoulPlaybookPanel from "@/components/soul/SoulPlaybookPanel";
 import {
   pickSoulOpenPerson,
   readSoulLastPersonId,
@@ -65,131 +64,6 @@ function soulSyncCacheKey(
   ctx: SoulContext,
 ): string {
   return `${userId}:${selfChartId}:${friendChartId}:${ctx}`;
-}
-
-function asPartnerNuance(raw: unknown): SoulPartnerNuance | null {
-  if (!raw || typeof raw !== "object") return null;
-  const o = raw as Record<string, unknown>;
-  const gift =
-    typeof o.gift_in_love === "string" && o.gift_in_love.trim()
-      ? o.gift_in_love
-      : typeof o.romantic_synergy === "string"
-        ? o.romantic_synergy
-        : null;
-  const tender =
-    typeof o.tender_spot === "string" && o.tender_spot.trim()
-      ? o.tender_spot
-      : typeof o.romantic_friction === "string"
-        ? o.romantic_friction
-        : null;
-  if (!gift?.trim() || !tender?.trim()) return null;
-  return {
-    romantic_synergy: gift,
-    romantic_friction: tender,
-    gift_in_love: gift,
-    tender_spot: tender,
-  };
-}
-
-function truncateLine(text: string | null | undefined, max = 96): string | null {
-  const raw = (text || "").trim();
-  if (!raw) return null;
-  const sentence = raw.match(/^[^.!?]+[.!?]/);
-  if (sentence && sentence[0].trim().length <= max) {
-    return sentence[0].trim();
-  }
-  if (raw.length <= max) return raw;
-  const slice = raw.slice(0, max - 1);
-  const sp = slice.lastIndexOf(" ");
-  const cut = (sp >= 16 ? slice.slice(0, sp) : slice).trimEnd();
-  return `${cut}...`;
-}
-
-function InsightCard({
-  card,
-  showPartnerNuance,
-  open,
-  onToggle,
-}: {
-  card: SoulCard;
-  showPartnerNuance: boolean;
-  open: boolean;
-  onToggle: () => void;
-}) {
-  const { t } = useI18n();
-  const sc = useSoulCopy();
-  const firstBlock = card.body_blocks[0];
-  const leadPreview = firstBlock
-    ? truncateLine(sc(firstBlock.headline_part, firstBlock.headline)) ||
-      truncateLine(sc(firstBlock.body_part, firstBlock.body))
-    : null;
-
-  return (
-    <div
-      id={`soul-card-${card.id}`}
-      className="soul-panel-card overflow-hidden"
-      data-testid={`soul-card-${card.id}`}
-    >
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={onToggle}
-        className="flex min-h-11 w-full cursor-pointer items-start justify-between gap-3 px-4 py-3.5 text-left outline-none transition-colors hover:bg-sunken focus-visible:ring-2 focus-visible:ring-focus"
-      >
-        <div className="min-w-0 flex-1">
-          <h2 className="type-caption font-semibold uppercase tracking-wide text-growth">
-            {sc(card.title_part, card.title)}
-          </h2>
-          {!open && leadPreview ? (
-            <p className="mt-1 text-sm leading-snug text-fg">{leadPreview}</p>
-          ) : null}
-        </div>
-        <ChevronDown
-          aria-hidden
-          className={`mt-0.5 h-4 w-4 shrink-0 text-fg-muted transition-transform ${
-            open ? "rotate-180" : ""
-          }`}
-        />
-      </button>
-      {open ? (
-        <div className="border-t border-border px-4 pb-4 pt-3 soul-p1-enter">
-          <ul className="space-y-3">
-            {card.body_blocks.map((blk, i) => (
-              <li key={`${card.id}-${i}`}>
-                <p className="type-body font-medium text-fg">
-                  {sc(blk.headline_part, blk.headline)}
-                </p>
-                <p className="mt-0.5 max-w-prose type-body text-fg-secondary">
-                  {sc(blk.body_part, blk.body)}
-                </p>
-              </li>
-            ))}
-          </ul>
-          {card.id === "circuit_bridge" && card.bridges && card.bridges.length > 0 && (
-            <ul className="mt-3 space-y-2 border-t border-border pt-3 type-caption text-fg-secondary">
-              {card.bridges.map((b) => {
-                const nuance =
-                  showPartnerNuance ? asPartnerNuance(b.partner_nuance) : null;
-                return (
-                  <li key={`${b.missing_for}-${b.gate}`}>
-                    <p>
-                      {t(
-                        b.missing_for === "self"
-                          ? "soul.chrome.bridgeCompletesYou"
-                          : "soul.chrome.bridgeCompletesThem",
-                        { n: b.gate, channel: b.channel || t("soul.chrome.channelFallbackLower") },
-                      )}
-                    </p>
-                    {nuance ? <PartnerNuanceBlock nuance={nuance} /> : null}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
-      ) : null}
-    </div>
-  );
 }
 
 function isSelfSlot(row: SavedChartRow): boolean {
@@ -282,7 +156,9 @@ function SoulUnlockedContent() {
   const [activeSection, setActiveSection] = useState<SoulSectionId>("playbook");
   const [channelJump, setChannelJump] = useState<SoulChannelJump | null>(null);
   const [highlightedCenter, setHighlightedCenter] = useState<string | null>(null);
-  const [openPlaybookCard, setOpenPlaybookCard] = useState<string | null>(null);
+  const [openPlaybookCard, setOpenPlaybookCard] = useState<string | null | undefined>(
+    undefined,
+  );
   const [markingPartner, setMarkingPartner] = useState(false);
   const [markPartnerError, setMarkPartnerError] = useState<string | null>(null);
   const [removingPartner, setRemovingPartner] = useState(false);
@@ -314,7 +190,7 @@ function SoulUnlockedContent() {
     if (plan.section) {
       setViewMode("connections");
       setActiveSection(plan.section);
-      if (plan.section === "playbook") {
+      if (plan.section === "playbook" && plan.playbookCard) {
         setOpenPlaybookCard(plan.playbookCard);
       }
     } else if (plan.scrollOnlySpectrums) {
@@ -403,7 +279,7 @@ function SoulUnlockedContent() {
 
   // Changing person resets nested states and selects Love (for Partner) or Playbook.
   useEffect(() => {
-    setOpenPlaybookCard(null);
+    setOpenPlaybookCard(undefined);
     setChannelJump(null);
     setHighlightedCenter(null);
     setMarkPartnerError(null);
@@ -671,6 +547,16 @@ function SoulUnlockedContent() {
     return ordered;
   }, [result]);
 
+  const handleTogglePlaybookCard = useCallback(
+    (cardId: string) => {
+      setOpenPlaybookCard((prev) => {
+        const cur = prev === undefined ? (orderedCards[0]?.id ?? null) : prev;
+        return cur === cardId ? null : cardId;
+      });
+    },
+    [orderedCards],
+  );
+
   const handleJumpToCompass = useCallback(() => {
     void triggerHaptic("light");
     setViewMode("compass");
@@ -930,6 +816,7 @@ function SoulUnlockedContent() {
                         className="soul-love-guidance-chapter rounded-2xl border border-energy p-4"
                       >
                         <PartnerOverviewCard
+                          key={`love-${friendId ?? "none"}`}
                           overview={result.partner_overview}
                           partnerFirstName={partnerFirstNameFromLabel(
                             result.friend?.label || selectedFriend?.label,
@@ -945,48 +832,16 @@ function SoulUnlockedContent() {
                     ) : null}
 
                     {currentSection === "playbook" ? (
-                      <div
-                        id="soul-chapter-playbook"
-                        data-testid="soul-chapter-playbook"
-                        className="space-y-3"
-                      >
-                        {(result.playbook?.lede || result.playbook?.focus_hint) && (
-                          <div
-                            className="soul-lede-banner"
-                            data-testid="soul-playbook-lede"
-                          >
-                            {result.playbook.focus_hint ? (
-                              <p className="mb-1 type-chip uppercase tracking-wide text-growth">
-                                {sc(result.playbook.focus_hint_part, result.playbook.focus_hint)}
-                              </p>
-                            ) : null}
-                            {result.playbook.lede ? (
-                              <p className="type-body text-fg-secondary">
-                                {sc(result.playbook.lede_part, result.playbook.lede)}
-                              </p>
-                            ) : null}
-                          </div>
-                        )}
-                        <div
-                          id="soul-cards"
-                          className="space-y-2.5"
-                          data-testid="soul-cards"
-                        >
-                          {orderedCards.map((card) => (
-                            <InsightCard
-                              key={card.id}
-                              card={card}
-                              showPartnerNuance={result.friend?.role === "partner"}
-                              open={openPlaybookCard === card.id}
-                              onToggle={() =>
-                                setOpenPlaybookCard((prev) =>
-                                  prev === card.id ? null : card.id,
-                                )
-                              }
-                            />
-                          ))}
-                        </div>
-                      </div>
+                      <SoulPlaybookPanel
+                        cards={orderedCards}
+                        lede={result.playbook?.lede}
+                        ledePart={result.playbook?.lede_part}
+                        focusHint={result.playbook?.focus_hint}
+                        focusHintPart={result.playbook?.focus_hint_part}
+                        showPartnerNuance={result.friend?.role === "partner"}
+                        openCardId={openPlaybookCard}
+                        onToggleCard={handleTogglePlaybookCard}
+                      />
                     ) : null}
 
                     {currentSection === "channels" ? (

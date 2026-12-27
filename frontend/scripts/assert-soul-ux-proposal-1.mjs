@@ -126,7 +126,11 @@ assert.ok(page.includes('id: "playbook"'));
 assert.ok(page.includes('id: "channels"'));
 assert.ok(page.includes('id: "centers"'));
 assert.ok(page.includes('id="soul-chapter-love"'));
-assert.ok(page.includes('id="soul-chapter-playbook"'));
+assert.ok(page.includes("<SoulPlaybookPanel"), "Soul page renders SoulPlaybookPanel");
+assert.ok(
+  read("src/components/soul/SoulPlaybookPanel.tsx").includes('id="soul-chapter-playbook"'),
+  "SoulPlaybookPanel owns the playbook chapter id",
+);
 assert.ok(page.includes('id="soul-chapter-channels"'));
 assert.ok(page.includes('id="soul-chapter-centers"'));
 assert.ok(page.includes('result.friend?.role === "partner" && Boolean(result.partner_overview)'));
