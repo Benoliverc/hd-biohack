@@ -101,6 +101,7 @@ export default function SoulChannelsExplorer({
   const sc = useSoulCopy();
   const { channelMeaning } = useHdCopyLazy();
   const [filter, setFilter] = useState<FilterId>("all");
+  const [growthOpen, setGrowthOpen] = useState(false);
   const [soloOpen, setSoloOpen] = useState(false);
   const [eventHighlight, setEventHighlight] = useState<SoulChannelJump | null>(null);
   const [expandedMeanings, setExpandedMeanings] = useState<Record<string, boolean>>({});
@@ -135,6 +136,9 @@ export default function SoulChannelsExplorer({
 
   useEffect(() => {
     if (!activeHighlight) return;
+    if (activeHighlight.expandGrowth || activeHighlight.role === "compromise") {
+      setGrowthOpen(true);
+    }
     if (activeHighlight.expandSolo || activeHighlight.role === "dominance") {
       setSoloOpen(true);
     }
@@ -208,7 +212,8 @@ export default function SoulChannelsExplorer({
 
   const showSpark = filter === "all" || filter === "spark";
   const showShared = filter === "all" || filter === "shared";
-  const showGrowth = filter === "all" || filter === "growth";
+  const showGrowth = (filter === "all" && byRole.compromise.length > 0) || filter === "growth";
+  const growthExpanded = filter === "growth" || growthOpen;
   const showSolo = (filter === "all" && byRole.dominance.length > 0) || filter === "solo";
   const soloExpanded = filter === "solo" || soloOpen;
 
@@ -502,6 +507,7 @@ export default function SoulChannelsExplorer({
               onClick={() => {
                 void triggerHaptic("light");
                 setFilter(item.id);
+                if (item.id === "growth") setGrowthOpen(true);
                 if (item.id === "solo") setSoloOpen(true);
               }}
               className={[
@@ -528,7 +534,48 @@ export default function SoulChannelsExplorer({
 
       {showSpark ? renderGroup("electromagnetic", byRole.electromagnetic) : null}
       {showShared ? renderGroup("companionship", byRole.companionship) : null}
-      {showGrowth ? renderGroup("compromise", byRole.compromise) : null}
+
+      {showGrowth && byRole.compromise.length > 0 ? (
+        <section className="space-y-2.5" data-testid="soul-channel-group-compromise">
+          <button
+            type="button"
+            aria-expanded={growthExpanded}
+            aria-controls={growthExpanded ? "soul-growth-edge" : undefined}
+            data-testid="soul-growth-edge-toggle"
+            onClick={() => {
+              void triggerHaptic("light");
+              setGrowthOpen((prev) => !prev);
+            }}
+            className="soul-accordion-toggle is-growth focus-visible:ring-2 focus-visible:ring-focus"
+          >
+            <span className="min-w-0 space-y-1">
+              <span className="flex items-center gap-1.5 type-caption font-semibold uppercase tracking-wide text-fg">
+                <span className="soul-role-dot is-growth" aria-hidden />
+                <span>{soulUpgradeText(locale, "soul.upgrade.channels.role.compromise")}</span>
+                <span className="rounded-full border border-border bg-canvas px-1.5 py-0 text-[11px] font-semibold tabular-nums text-fg-secondary">
+                  {byRole.compromise.length}
+                </span>
+              </span>
+              <span className="block text-xs font-normal leading-snug text-fg-secondary">
+                {soulUpgradeText(locale, "soul.upgrade.channels.growthExplainer")}
+              </span>
+            </span>
+            <ChevronDown
+              aria-hidden
+              className={`h-4 w-4 shrink-0 text-fg-muted transition-transform ${
+                growthExpanded ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+          {growthExpanded ? (
+            <div id="soul-growth-edge" className="space-y-2.5 soul-p1-enter">
+              <ul className="space-y-3">
+                {byRole.compromise.map((entry) => renderTile(entry))}
+              </ul>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
 
       {showSolo && byRole.dominance.length > 0 ? (
         <section className="space-y-2.5" data-testid="soul-channel-group-dominance">
@@ -541,10 +588,11 @@ export default function SoulChannelsExplorer({
               void triggerHaptic("light");
               setSoloOpen((prev) => !prev);
             }}
-            className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border border-border bg-sunken px-3.5 py-2.5 text-left hover:border-growth focus-visible:ring-2 focus-visible:ring-focus"
+            className="soul-accordion-toggle is-solo focus-visible:ring-2 focus-visible:ring-focus"
           >
-            <span className="min-w-0 space-y-0.5">
+            <span className="min-w-0 space-y-1">
               <span className="flex items-center gap-1.5 type-caption font-semibold uppercase tracking-wide text-fg">
+                <span className="soul-role-dot is-solo" aria-hidden />
                 <span>{soulUpgradeText(locale, "soul.upgrade.channels.soloTitle")}</span>
                 <span className="rounded-full border border-border bg-canvas px-1.5 py-0 text-[11px] font-semibold tabular-nums text-fg-secondary">
                   {soulUpgradeText(locale, "soul.upgrade.channels.soloCount", {
@@ -552,8 +600,11 @@ export default function SoulChannelsExplorer({
                   })}
                 </span>
               </span>
+              <span className="block text-xs font-normal leading-snug text-fg-secondary">
+                {soulUpgradeText(locale, "soul.upgrade.channels.soloExplainer")}
+              </span>
               {soloBreakdown ? (
-                <span className="block truncate text-xs font-normal text-fg-secondary">
+                <span className="block truncate text-xs font-normal text-fg-muted">
                   {soloBreakdown}
                 </span>
               ) : null}
@@ -566,7 +617,7 @@ export default function SoulChannelsExplorer({
             />
           </button>
           {soloExpanded ? (
-            <div id="soul-solo-strengths" className="space-y-2.5">
+            <div id="soul-solo-strengths" className="space-y-2.5 soul-p1-enter">
               <p className="type-caption text-fg-muted">
                 {soulUpgradeText(locale, "soul.upgrade.channels.roleHelp.dominance")}
               </p>
