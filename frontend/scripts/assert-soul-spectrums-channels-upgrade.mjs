@@ -35,6 +35,7 @@ const read = (rel) => readFileSync(resolve(root, rel), "utf8");
 const page = read("src/app/soul/page.tsx");
 const panel = read("src/components/soul/SoulSpectrumsPanel.tsx");
 const explorer = read("src/components/soul/SoulChannelsExplorer.tsx");
+const partnerCard = read("src/components/soul/PartnerOverviewCard.tsx");
 const helper = read("src/lib/soulMechanicsUpgrade.ts");
 const navCss = read("src/components/soul/soul-nav.css");
 const globalsCss = read("src/app/globals.css");
@@ -308,7 +309,9 @@ assert.ok(!explorer.includes('role="tablist"'));
 assert.ok(helper.includes("soul-channel-em-"));
 assert.ok(helper.includes("soul-channel-comp-"));
 
+assert.ok(partnerCard.includes('id="soul-love-decide"'));
 assert.ok(globalsCss.includes("#soul-completed-channels"));
+assert.ok(globalsCss.includes("#soul-love-decide"));
 assert.ok(globalsCss.includes('[id^="soul-channel-"]'));
 assert.ok(globalsCss.includes('[id^="soul-center-"]'));
 assert.ok(navCss.includes("soul-highlight-pulse"));

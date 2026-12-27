@@ -309,7 +309,7 @@ export default function SoulSpectrumsPanel({
                     (target.kind === "playbook" && Boolean(onJumpToPlaybookCard)) ||
                     (target.kind === "love" && Boolean(onJumpToLove));
 
-                  if (!isNavigable || target.kind === "none") {
+                  if (target.kind === "none" || !isNavigable) {
                     return (
                       <li key={`${openSpectrum.id}-${driver.kind}-${index}`}>
                         <span
@@ -325,26 +325,30 @@ export default function SoulSpectrumsPanel({
                     );
                   }
 
+                  const activeTarget: Exclude<SoulDriverTarget, { kind: "none" }> = target;
+
                   return (
                     <li key={`${openSpectrum.id}-${driver.kind}-${index}`}>
                       <button
                         type="button"
                         data-testid={testId}
                         data-channel-id={
-                          target.kind === "channel" ? (target.jump.channelId ?? undefined) : undefined
+                          activeTarget.kind === "channel"
+                            ? (activeTarget.jump.channelId ?? undefined)
+                            : undefined
                         }
-                        data-target-kind={target.kind}
-                        aria-label={soulUpgradeText(locale, destinationAriaKey(target), {
+                        data-target-kind={activeTarget.kind}
+                        aria-label={soulUpgradeText(locale, destinationAriaKey(activeTarget), {
                           label,
                         })}
-                        onClick={() => handleDriverJump(target)}
+                        onClick={() => handleDriverJump(activeTarget)}
                         className={`soul-driver-chip is-interactive tone-${tone} focus-visible:ring-2 focus-visible:ring-focus`}
                       >
                         <span className="soul-driver-dot" aria-hidden />
                         <span>{label}</span>
                         {points ? <span className="soul-driver-pts">{points}</span> : null}
                         <span className="soul-driver-dest">
-                          <span>{soulUpgradeText(locale, destinationLabelKey(target))}</span>
+                          <span>{soulUpgradeText(locale, destinationLabelKey(activeTarget))}</span>
                           <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
                         </span>
                       </button>

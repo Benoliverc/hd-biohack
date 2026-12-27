@@ -401,6 +401,7 @@ html:has(.app-header[data-scrolled="true"]) .chart-section-nav {
 #soul-cards,
 #soul-conditioning,
 #soul-completed-channels,
+#soul-love-decide,
 [id^="soul-card-"],
 [id^="soul-channel-"],
 [id^="soul-center-"] {

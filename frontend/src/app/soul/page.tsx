@@ -479,7 +479,7 @@ function SoulUnlockedContent() {
   );
   const allBridges = useMemo(
     () => [...(result?.split_bridges ?? []), ...(result?.friend_split_bridges ?? [])],
-    [result?.split_bridges, result?.friend_split_bridges],
+    [result],
   );
 
   useEffect(() => {
@@ -816,9 +816,10 @@ function SoulUnlockedContent() {
                         void (async () => {
                           await waitTwoFrames();
                           await waitTwoFrames();
-                          document
-                            .getElementById(elementId)
-                            ?.scrollIntoView({ behavior: "smooth", block: "center" });
+                          (
+                            document.getElementById(elementId) ??
+                            document.getElementById("soul-chapter-love")
+                          )?.scrollIntoView({ behavior: "smooth", block: "center" });
                         })();
                       }}
                     />

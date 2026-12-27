@@ -532,8 +532,9 @@ export function resolveDriverTarget(
   if (driver.kind === "hanging_bridge") {
     return { kind: "playbook", cardId: "circuit_bridge" };
   }
-  if (driver.kind === "new_motor" && driver.center?.trim()) {
-    return { kind: "center", center: driver.center.trim() };
+  if (driver.kind === "new_motor") {
+    const center = (driver.center ?? "").trim();
+    if (center) return { kind: "center", center };
   }
   if (driver.kind === "shared_compass") {
     return { kind: "center", center: "G" };
