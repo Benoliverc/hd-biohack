@@ -141,8 +141,8 @@ const CENTER_NAMES_NL: Record<string, string> = {
 
 const CENTER_THEME_SHORT: Record<string, LocalizedPair> = {
   Head: { en: "questions and mental sparks", nl: "vragen en ideeën" },
-  Ajna: { en: "how you organize thoughts", nl: "hoe je gedachten ordent" },
-  Throat: { en: "voice and turning thoughts into action", nl: "stem en van plan naar actie" },
+  Ajna: { en: "structured thinking", nl: "helder denken en structuur" },
+  Throat: { en: "voice and clear expression", nl: "stem en duidelijke expressie" },
   G: { en: "identity, love, and direction", nl: "identiteit, richting en houvast" },
   Heart: { en: "willpower and promises", nl: "wilskracht en beloftes" },
   Solar_Plexus: { en: "mood waves and emotional tone", nl: "emotionele golven en sfeer" },
