@@ -1506,6 +1506,7 @@ export const messages = {
   "soul.playbook.notesOne": "1 punt",
   "soul.playbook.notesMany": "{n} punten",
   "soul.playbook.bridgesLabel": "Poorten die jullie verbinden",
+  "soul.playbook.viewInChannels": "Bekijk bij Kanalen",
   "soul.partner.clickScrapeAria": "Wissel tussen waar het klikt en waar het schuurt",
   "soul.partner.voiceNote": "Stem-notitie",
   ...todaySoulMessages,

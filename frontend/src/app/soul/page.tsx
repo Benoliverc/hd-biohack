@@ -843,9 +843,10 @@ function SoulUnlockedContent() {
                         ledePart={result.playbook?.lede_part}
                         focusHint={result.playbook?.focus_hint}
                         focusHintPart={result.playbook?.focus_hint_part}
-                        showPartnerNuance={result.friend?.role === "partner"}
+                        channelRoles={result.channel_roles || {}}
                         openCardId={openPlaybookCard}
                         onToggleCard={handleTogglePlaybookCard}
+                        onJumpToChannel={handleJumpToChannel}
                       />
                     ) : null}
 
