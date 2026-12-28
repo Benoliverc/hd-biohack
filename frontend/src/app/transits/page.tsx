@@ -659,7 +659,7 @@ export default function TransitsPage() {
     <>
       {/* Visually hidden so the page still has a heading without a gap above Move. */}
       <h1 className="sr-only">{t("page.today.h1")}</h1>
-      <div className={`mx-auto ${youChart ? "max-w-5xl" : "max-w-2xl"} space-y-5`}>
+      <div className={`-mt-5 sm:-mt-3 mx-auto ${youChart ? "max-w-5xl" : "max-w-2xl"} space-y-5`}>
         {resolvingYou ? (
           <p className="type-meta">{t("page.today.lookingUp")}</p>
         ) : null}

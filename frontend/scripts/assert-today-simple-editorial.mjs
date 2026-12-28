@@ -35,7 +35,7 @@ assert.ok(
 );
 
 // 1. Editorial Move card & explicit Mark done / Done pill
-assert.match(todayInd, /className="display-serif text-\[22px\] sm:text-\[25px\] leading-\[1\.24\] text-fg"/);
+assert.match(todayInd, /className="display-serif text-\[26px\] sm:text-\[28px\] leading-\[1\.16\] text-fg"/);
 assert.match(todayInd, /today-move-done-btn today-done-pill/);
 assert.match(todayInd, /moveDone \? t\("today\.move\.done"\) : t\("today\.move\.markDone"\)/);
 assert.match(todayInd, /natalStrategy = null/);

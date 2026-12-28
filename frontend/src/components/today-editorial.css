@@ -83,11 +83,13 @@ html.dark .today-done-pill:not([aria-pressed="true"]),
   color: var(--fg-inverse);
 }
 
+html.dark .today-move-done-btn.today-done-pill[aria-pressed="true"],
+.dark .today-move-done-btn.today-done-pill[aria-pressed="true"],
 html.dark .today-done-pill[aria-pressed="true"],
 .dark .today-done-pill[aria-pressed="true"] {
-  border-color: #7fa088;
-  background: #7fa088;
-  color: #121513;
+  border-color: var(--growth);
+  background-color: var(--growth);
+  color: var(--fg-inverse);
 }
 
 /* Minimal flat underlined section tabs (Today | Sky | Ahead) */
@@ -191,11 +193,10 @@ html.dark .today-spotlight-bar,
 
 /* Temporarily lit open center reflection card */
 .today-center-card {
-  border-radius: 14px;
-  border: 1px solid color-mix(in srgb, var(--energy) 42%, var(--border));
-  border-left: 3px solid var(--energy);
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--energy) 44%, var(--border));
   background: var(--energy-soft);
-  padding: 0.8rem 0.9rem;
+  padding: 0.85rem 0.95rem;
 }
 
 .today-center-pill {

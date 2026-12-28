@@ -132,7 +132,8 @@
     "assert:soul-spectrums-channels-upgrade": "npx tsx scripts/assert-soul-spectrums-channels-upgrade.mjs",
     "assert:soul-love-playbook-rewrite": "npx tsx scripts/assert-soul-love-playbook-rewrite.mjs",
     "assert:soul-why-beginner-upgrade": "npx tsx scripts/assert-soul-why-beginner-upgrade.mjs",
-    "assert:protocols-1b-blueprint": "node scripts/assert-protocols-1b-blueprint.mjs"
+    "assert:protocols-1b-blueprint": "node scripts/assert-protocols-1b-blueprint.mjs",
+    "assert:four-tabs-alignment": "node scripts/assert-four-tabs-alignment.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.7.1",

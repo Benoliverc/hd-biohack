@@ -61,7 +61,7 @@
     min-height: 32px;
     max-width: 78px;
     padding: 0 0.42rem;
-    font-size: 11.5px;
+    font-size: 12px;
     gap: 0.16rem;
   }
   .soul-utility-bar .soul-recent-chip.is-icon {
@@ -78,7 +78,7 @@
     min-height: 32px;
     padding: 0 8px;
     gap: 3px;
-    font-size: 11.5px;
+    font-size: 12px;
   }
 }
 
@@ -214,7 +214,7 @@ html.dark .soul-more-dropdown,
   min-width: 0;
   align-items: center;
   gap: 0.35rem;
-  min-height: 36px;
+  min-height: 44px;
   padding: 0.1rem 0.35rem;
   border-radius: 10px;
   border: 0;
@@ -249,10 +249,11 @@ html.dark .soul-more-dropdown,
 }
 
 .soul-quad-pill {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  min-height: 30px;
+  min-height: 36px;
   padding: 0 0.625rem;
   border-radius: 999px;
   border: 1px solid var(--border);
@@ -265,6 +266,12 @@ html.dark .soul-more-dropdown,
   transition:
     transform 160ms ease,
     border-color 160ms ease;
+}
+
+.soul-quad-pill::before {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
 }
 
 .soul-quad-pill:hover {
@@ -507,7 +514,7 @@ html.dark .soul-hero-art.soul-hero-art-quadrant,
 
 /* Expanded Spectrum Detail Card */
 .soul-spectrum-detail-card {
-  border-radius: 16px;
+  border-radius: 18px;
   border: 1px solid color-mix(in srgb, var(--growth) 28%, var(--border));
   background: var(--elevated);
   padding: 0.75rem 0.85rem;
@@ -847,9 +854,8 @@ html.dark .soul-driver-chip.is-more,
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  border-radius: 14px;
+  border-radius: 18px;
   border: 1px solid var(--border);
-  border-left-width: 3px;
   background: var(--sunken);
   padding: 0.65rem 0.85rem;
   text-align: left;
@@ -864,7 +870,7 @@ html.dark .soul-driver-chip.is-more,
 }
 
 .soul-accordion-toggle.is-growth {
-  border-left-color: color-mix(in srgb, var(--danger) 68%, var(--border));
+  border-color: color-mix(in srgb, var(--danger) 42%, var(--border));
 }
 
 .soul-accordion-toggle.is-growth:hover {
@@ -872,7 +878,7 @@ html.dark .soul-driver-chip.is-more,
 }
 
 .soul-accordion-toggle.is-solo {
-  border-left-color: color-mix(in srgb, var(--fg-muted) 48%, var(--border));
+  border-color: var(--border);
 }
 
 .soul-role-dot {
@@ -936,17 +942,15 @@ html.dark .soul-driver-chip.is-more,
 }
 
 .soul-ch-filter-count {
-  font-size: 11px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   opacity: 0.8;
 }
 
-/* Channel tiles with role-colored left accent bar */
+/* Channel tiles with subtle role-tinted borders */
 .soul-channel-tile {
-  border-radius: 16px;
+  border-radius: 18px;
   border: 1px solid color-mix(in srgb, var(--border) 86%, transparent);
-  border-left-width: 3px;
-  border-left-color: var(--border);
   background: color-mix(in srgb, var(--canvas) 74%, var(--elevated));
   padding: 0.9rem 1rem;
   transition:
@@ -956,24 +960,23 @@ html.dark .soul-driver-chip.is-more,
 }
 
 .soul-channel-tile.role-electromagnetic {
-  border-left-color: var(--energy);
+  border-color: color-mix(in srgb, var(--energy) 42%, var(--border));
 }
 
 .soul-channel-tile.role-companionship {
-  border-left-color: var(--growth);
+  border-color: color-mix(in srgb, var(--growth) 42%, var(--border));
 }
 
 .soul-channel-tile.role-compromise {
-  border-left-color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 42%, var(--border));
 }
 
 .soul-channel-tile.role-dominance {
-  border-left-color: color-mix(in srgb, var(--fg-muted) 45%, var(--border));
+  border-color: var(--border);
 }
 
 .soul-channel-tile.is-highlighted {
   border-color: var(--focus);
-  border-left-color: var(--focus);
   background: color-mix(in srgb, var(--growth-soft) 58%, var(--canvas));
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus) 28%, transparent);
   animation: soul-highlight-pulse 900ms cubic-bezier(0.22, 1, 0.36, 1) 1;
@@ -987,7 +990,7 @@ html.dark .soul-driver-chip.is-more,
   border: 1px solid var(--border);
   background: var(--sunken);
   padding: 0.12rem 0.62rem;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--fg-secondary);
   white-space: nowrap;

@@ -580,7 +580,7 @@ export default function TodayIndication({
                 {t("today.moveForToday")}
               </h3>
               <p
-                className="display-serif text-[22px] sm:text-[25px] leading-[1.24] text-fg"
+                className="display-serif text-[26px] sm:text-[28px] leading-[1.16] text-fg"
                 data-testid="main-action-text"
               >
                 {moveText}
@@ -606,7 +606,7 @@ export default function TodayIndication({
             {typeLine && typeLabel ? (
               <div className="col-span-2">
                 <div
-                  className="border-l-2 border-growth pl-3"
+                  className="rounded-xl border border-border bg-canvas px-3 py-2.5"
                   data-testid="today-move-type-block"
                 >
                   <p className="text-xs font-semibold uppercase tracking-wide text-fg-secondary">
@@ -859,7 +859,7 @@ export default function TodayIndication({
                           ) : null}
                           {recallCopy && !moveReflection ? (
                             <div
-                              className="mt-3 border-l-2 border-growth pl-3 py-0.5"
+                              className="mt-3 rounded-xl border border-border bg-canvas px-3 py-2.5"
                               data-testid="today-reflection-recall"
                             >
                               <p className="type-chip uppercase tracking-wide text-fg-muted">

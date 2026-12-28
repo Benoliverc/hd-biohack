@@ -131,7 +131,7 @@ export function ProtocolsDesignTab({
             <>
               <div className="proto-card-body">
                 <p className="proto-kicker is-growth">{kickerParts.join(" · ")}</p>
-                <h2 className="mt-1 font-serif text-[24px] font-medium leading-tight text-fg">
+                <h2 className="display-serif mt-1 font-serif text-[22px] font-medium leading-[1.2] text-fg">
                   {t("protocols.v2.designHeading")}
                 </h2>
                 <p className="mt-1.5 text-sm leading-relaxed text-fg-secondary">{summary}</p>

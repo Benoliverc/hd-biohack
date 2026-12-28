@@ -28,6 +28,7 @@ import { useApp, type NatalChartSummary } from "@/lib/store";
 import { triggerHaptic } from "@/lib/haptics";
 import { formatResetsIn, noveltyDayKey, prevNoveltyDayKey } from "@/lib/timezone";
 import { youChipLabel } from "@/lib/youChipLabel";
+import { authorityShortLabel } from "@/lib/chartBodygraphInteractive";
 import {
   type CompletionKind,
   type DayCompletions,
@@ -1176,8 +1177,6 @@ export default function BiohackPage() {
     else void addInv(name);
   };
 
-  const heroTypeLine = [hdType, authority].filter(Boolean).join(" · ");
-
   const unlockedBody = (
     <div className="proto-root">
       {kitStatus && (
@@ -1243,30 +1242,6 @@ export default function BiohackPage() {
 
       {(protocol || (youChart && !loading)) && !resolvingYou ? (
         <>
-          <section className={`proto-hero${moveComplete ? " is-settled" : ""}`}>
-            <div className="proto-hero-top">
-              {heroTypeLine ? (
-                <span className="proto-type-pill">
-                  <span className="proto-dot" aria-hidden />
-                  <span>{heroTypeLine}</span>
-                </span>
-              ) : (
-                <span />
-              )}
-              {moveComplete ? (
-                <span
-                  className={`proto-settled-pill${completeFlash ? " animate-pulse" : ""}`}
-                  data-testid="protocol-move-complete"
-                  role="status"
-                >
-                  ✓ {t("protocols.v2.settled")}
-                </span>
-              ) : null}
-            </div>
-            <h2 className="proto-hero-title">{t("protocols.v2.title")}</h2>
-            <p className="proto-hero-lede">{t("protocols.v2.lede")}</p>
-          </section>
-
           <div
             className="proto-tabs"
             role="group"
@@ -1405,6 +1380,10 @@ export default function BiohackPage() {
         resolvingYou={resolvingYou}
         biohackingUnlocked={biohackingUnlocked}
         asOfLabel={asOfLabel}
+        hdType={hdType}
+        authority={authority}
+        moveComplete={moveComplete}
+        completeFlash={completeFlash}
       />
 
       <BiohackingEntitlementGate blurredPreview={<LockedPaywallMock />}>
@@ -1421,13 +1400,24 @@ function ProtocolsHeader({
   resolvingYou,
   biohackingUnlocked,
   asOfLabel,
+  hdType,
+  authority,
+  moveComplete,
+  completeFlash,
 }: {
   youChart: NatalChartSummary | null;
   resolvingYou: boolean;
   biohackingUnlocked: boolean;
   asOfLabel: string | null;
+  hdType?: string | null;
+  authority?: string | null;
+  moveComplete?: boolean;
+  completeFlash?: boolean;
 }) {
   const { t } = useI18n();
+  const chipIdentity = [hdType, authority ? authorityShortLabel(authority) : ""]
+    .filter(Boolean)
+    .join(" · ");
   return (
     <header data-testid="protocols-compact-bar">
       <h1 className="sr-only">{t("page.protocols.h1")}</h1>
@@ -1435,16 +1425,20 @@ function ProtocolsHeader({
         <div className="flex min-w-0 items-center gap-2">
           {resolvingYou ? (
             <div
-              className="inline-flex h-6 w-20 animate-pulse items-center rounded-full border border-border bg-sunken"
+              className="inline-flex h-8 w-28 animate-pulse items-center rounded-full border border-border bg-sunken"
               aria-hidden
             />
           ) : youChart ? (
             <span
-              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-elevated px-2.5 py-0.5 text-xs font-medium text-fg"
+              className="inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-full border border-growth bg-growth-soft px-3 py-1 text-xs font-semibold text-growth-ink"
               title={t("page.protocols.alwaysUsesChart")}
               data-testid="protocols-you-chip"
             >
-              {youChipLabel(youChart, t("chart.people.youLabel"))}
+              <span className="proto-dot" aria-hidden />
+              <span className="truncate">
+                {youChipLabel(youChart, t("chart.people.youLabel"))}
+                {chipIdentity ? ` · ${chipIdentity}` : ""}
+              </span>
             </span>
           ) : (
             <div
@@ -1458,11 +1452,25 @@ function ProtocolsHeader({
             </div>
           )}
         </div>
-        {asOfLabel ? (
-          <p className="type-caption text-fg-secondary" data-testid="protocols-resets-in">
-            {asOfLabel}
-          </p>
-        ) : null}
+        <div className="flex shrink-0 items-center gap-2">
+          {moveComplete ? (
+            <span
+              className={`proto-settled-pill${completeFlash ? " animate-pulse" : ""}`}
+              data-testid="protocol-move-complete"
+              role="status"
+            >
+              ✓ {t("protocols.v2.settled")}
+            </span>
+          ) : null}
+          {asOfLabel ? (
+            <p
+              className={`type-caption text-fg-secondary${moveComplete ? " hidden sm:block" : ""}`}
+              data-testid="protocols-resets-in"
+            >
+              {asOfLabel}
+            </p>
+          ) : null}
+        </div>
       </div>
       {!biohackingUnlocked && (
         <p className="mt-1.5 text-xs text-fg-secondary">
@@ -1553,7 +1561,7 @@ function WeekSkyCard({
         </p>
       )}
       {skyNote && (
-        <details className="disclosure group rounded-xl border border-border bg-sunken/40 px-4 py-3" data-testid="week-sky-note">
+        <details className="disclosure group rounded-xl border border-border bg-sunken px-4 py-3" data-testid="week-sky-note">
           <summary className="flex min-h-11 cursor-pointer list-none items-center type-chip uppercase tracking-wide text-fg-secondary marker:content-none [&::-webkit-details-marker]:hidden">
             <span className="inline-flex items-center gap-1.5">
               <span aria-hidden data-disclosure-chevron className="inline-block text-fg-muted">▸</span>
@@ -1565,7 +1573,7 @@ function WeekSkyCard({
       )}
 
       <div
-        className="rounded-xl border border-border bg-elevated/80 px-4 py-3"
+        className="rounded-xl border border-border bg-elevated px-4 py-3"
         data-testid="week-completed"
       >
           <div className="flex min-h-12 flex-wrap items-center justify-between gap-2">

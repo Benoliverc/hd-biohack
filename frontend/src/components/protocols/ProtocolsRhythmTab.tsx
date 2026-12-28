@@ -169,12 +169,13 @@ export function ProtocolsRhythmTab({
   const tickableBasics = baselineCheckItems.filter((it) => !it.covered);
 
   return (
-    <div className="space-y-3.5">
-      {/* Energy Dial Check-In */}
-      <section
-        className={`proto-card proto-dial-card ${dialTone}`}
-        data-testid="protocols-energy-dial"
-      >
+    <div className="proto-rhythm-grid">
+      <div className="proto-rhythm-dial">
+        {/* Energy Dial Check-In */}
+        <section
+          className={`proto-card proto-dial-card ${dialTone}`}
+          data-testid="protocols-energy-dial"
+        >
         <div className="proto-card-body">
           <div className="proto-hero-top">
             <p className={`proto-kicker ${dialLevel === 2 ? "is-warm" : "is-growth"}`}>
@@ -242,10 +243,12 @@ export function ProtocolsRhythmTab({
             </span>
           </div>
         </div>
-      </section>
+        </section>
+      </div>
 
-      {/* Optional Today's Cupboard Pick */}
-      {todayKitPick ? (
+      <div className="proto-rhythm-moments">
+        {/* Optional Today's Cupboard Pick */}
+        {todayKitPick ? (
         <section
           ref={pickRef}
           className={`proto-card${doneMap[todayKitPick.id] ? " is-done" : ""}${
@@ -335,7 +338,7 @@ export function ProtocolsRhythmTab({
                                 : t("protocols.v2.centerBadgeSteady")}
                             </span>
                           </div>
-                          <h3 className="font-serif text-[20px] font-medium leading-tight text-fg">
+                          <h3 className="display-serif font-serif text-[20px] font-medium leading-tight text-fg">
                             {cMeta.name}
                           </h3>
                         </div>
@@ -490,71 +493,75 @@ export function ProtocolsRhythmTab({
             </div>
           );
         })}
-      </section>
-
-      {/* Today's Guardrails */}
-      {doList.length > 0 || dontList.length > 0 ? (
-        <section className="proto-card" data-testid="protocols-guardrails">
-          <div className="proto-card-body">
-            <p className="proto-kicker">{t("protocols.v2.guardTitle")}</p>
-            <div className="mt-2.5 grid gap-3 sm:grid-cols-2">
-              {doList.length > 0 ? (
-                <div>
-                  <h3 className="proto-kicker is-growth mb-1.5">{t("protocols.v2.doLabel")}</h3>
-                  <ul className="list-disc space-y-1 pl-4 text-[13px] text-fg-secondary">
-                    {doList.map((line, i) => (
-                      <li key={i}>{line}</li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-              {dontList.length > 0 ? (
-                <div>
-                  <h3 className="proto-kicker is-warm mb-1.5">{t("protocols.v2.dontLabel")}</h3>
-                  <ul className="list-disc space-y-1 pl-4 text-[13px] text-fg-secondary">
-                    {dontList.map((line, i) => (
-                      <li key={i}>{line}</li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-            </div>
-          </div>
         </section>
+      </div>
+
+      {/* Today's Guardrails & Everyday Basics */}
+      {doList.length > 0 || dontList.length > 0 || tickableBasics.length > 0 ? (
+        <div className="proto-rhythm-support">
+          {doList.length > 0 || dontList.length > 0 ? (
+            <section className="proto-card" data-testid="protocols-guardrails">
+              <div className="proto-card-body">
+                <p className="proto-kicker">{t("protocols.v2.guardTitle")}</p>
+                <div className="mt-2.5 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+                  {doList.length > 0 ? (
+                    <div>
+                      <h3 className="proto-kicker is-growth mb-1.5">{t("protocols.v2.doLabel")}</h3>
+                      <ul className="list-disc space-y-1 pl-4 text-[13px] text-fg-secondary">
+                        {doList.map((line, i) => (
+                          <li key={i}>{line}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+                  {dontList.length > 0 ? (
+                    <div>
+                      <h3 className="proto-kicker is-warm mb-1.5">{t("protocols.v2.dontLabel")}</h3>
+                      <ul className="list-disc space-y-1 pl-4 text-[13px] text-fg-secondary">
+                        {dontList.map((line, i) => (
+                          <li key={i}>{line}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+            </section>
+          ) : null}
+
+          {tickableBasics.length > 0 ? (
+            <section className="proto-card" data-testid="protocols-everyday-basics">
+              <div className="proto-card-body">
+                <p className="proto-kicker">{t("protocols.v2.basicsLabel")}</p>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  {tickableBasics.map((it) => {
+                    const on = Boolean(doneMap[it.id]);
+                    return (
+                      <button
+                        key={it.id}
+                        type="button"
+                        aria-pressed={on}
+                        data-testid={`protocol-basic-${it.id}`}
+                        onClick={() => onToggle(it)}
+                        className={`min-h-11 rounded-full border px-3.5 py-2 text-[13px] transition ${
+                          on
+                            ? "border-growth bg-growth-soft font-semibold text-growth-ink"
+                            : "border-border bg-canvas font-medium text-fg hover:border-growth"
+                        }`}
+                      >
+                        {on ? "✓ " : "+ "}
+                        {it.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </section>
+          ) : null}
+        </div>
       ) : null}
 
-      {/* Everyday Basics */}
-      {tickableBasics.length > 0 ? (
-        <section className="proto-card" data-testid="protocols-everyday-basics">
-          <div className="proto-card-body">
-            <p className="proto-kicker">{t("protocols.v2.basicsLabel")}</p>
-            <div className="mt-2.5 flex flex-wrap gap-2">
-              {tickableBasics.map((it) => {
-                const on = Boolean(doneMap[it.id]);
-                return (
-                  <button
-                    key={it.id}
-                    type="button"
-                    aria-pressed={on}
-                    data-testid={`protocol-basic-${it.id}`}
-                    onClick={() => onToggle(it)}
-                    className={`min-h-11 rounded-full border px-3.5 py-2 text-[13px] transition ${
-                      on
-                        ? "border-growth bg-growth-soft font-semibold text-growth-ink"
-                        : "border-border bg-canvas font-medium text-fg hover:border-growth"
-                    }`}
-                  >
-                    {on ? "✓ " : "+ "}
-                    {it.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      ) : null}
-
-      {weekCardSlot}
+      {weekCardSlot ? <div className="proto-rhythm-week">{weekCardSlot}</div> : null}
     </div>
   );
 }
