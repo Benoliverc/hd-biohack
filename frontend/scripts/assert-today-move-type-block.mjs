@@ -192,7 +192,8 @@ assert.match(todayInd, /today\.moveForToday/);
 assert.doesNotMatch(todayInd, /DONE FOR TODAY|KLAAR VOOR VANDAAG/);
 assert.match(todayInd, /moveDone \? "opacity-\[0\.85\]"/);
 assert.match(todayInd, /today-move-type-block/);
-assert.match(todayInd, /border-l-2 border-growth pl-3/);
+assert.match(todayInd, /rounded-xl border border-border bg-canvas px-3 py-2\.5/);
+assert.doesNotMatch(todayInd, /border-l-2/);
 assert.match(todayInd, /today\.moveNoteAfter/);
 assert.match(todayInd, /text-\[13px\] leading-relaxed text-fg-secondary/);
 assert.doesNotMatch(

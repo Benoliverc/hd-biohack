@@ -929,7 +929,7 @@ function SoulUnlockedContent() {
                                           locale,
                                           "soul.upgrade.channels.clearHighlight",
                                         )}
-                                        className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-growth bg-growth-soft px-1.5 py-0.5 text-[10px] font-semibold text-growth-ink hover:bg-canvas focus-visible:ring-2 focus-visible:ring-focus"
+                                        className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full border border-growth bg-growth-soft px-2 py-1 text-xs font-semibold text-growth-ink hover:bg-canvas focus-visible:ring-2 focus-visible:ring-focus"
                                       >
                                         <span>
                                           {soulUpgradeText(
@@ -937,7 +937,7 @@ function SoulUnlockedContent() {
                                             "soul.upgrade.centers.highlighted",
                                           )}
                                         </span>
-                                        <X className="h-2.5 w-2.5 shrink-0" aria-hidden />
+                                        <X className="h-3 w-3 shrink-0" aria-hidden />
                                       </button>
                                     ) : null}
                                   </div>

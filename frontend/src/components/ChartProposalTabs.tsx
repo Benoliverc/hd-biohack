@@ -318,16 +318,15 @@ export function ChartProposalTabs({
       </div>
 
       {/* Flat sticky 4-tab bar */}
-      <div className="chart-p1-tabs mb-3" role="tablist" aria-label={t("chart.deepDive.domains")}>
+      <div className="chart-p1-tabs mb-3" role="group" aria-label={t("chart.deepDive.domains")}>
         {tabs.map((item) => {
           const active = tab === item.id;
           return (
             <button
               key={item.id}
               type="button"
-              role="tab"
               id={`chart-p1-tab-${item.id}`}
-              aria-selected={active}
+              aria-pressed={active}
               onClick={() => onTabChange(item.id)}
               className={`chart-p1-tab-btn ${active ? "is-active" : ""}`}
             >
@@ -337,7 +336,7 @@ export function ChartProposalTabs({
         })}
       </div>
 
-      <div role="tabpanel" aria-labelledby={`chart-p1-tab-${tab}`} className="space-y-3">
+      <div aria-labelledby={`chart-p1-tab-${tab}`} className="space-y-3">
         {tab === "essentials" ? (
           <>
             {synthesis ? (

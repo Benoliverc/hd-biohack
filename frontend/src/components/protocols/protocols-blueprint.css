@@ -6,69 +6,12 @@
   gap: 14px;
 }
 
-/* Editorial Hero */
-.proto-hero {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 2px 2px 0;
-  transition: background-color 260ms ease, border-color 260ms ease, box-shadow 260ms ease;
-}
-
-.proto-hero.is-settled {
-  border-radius: 18px;
-  padding: 14px 16px;
-  border: 1px solid color-mix(in srgb, var(--growth) 42%, var(--border));
-  background: linear-gradient(
-    155deg,
-    color-mix(in srgb, var(--growth-soft) 72%, var(--canvas)) 0%,
-    var(--elevated) 85%
-  );
-  box-shadow: 0 6px 24px rgba(59, 110, 86, 0.14);
-}
-
-html.dark .proto-hero.is-settled,
-.dark .proto-hero.is-settled {
-  border-color: color-mix(in srgb, var(--growth-text) 38%, var(--border));
-  background: linear-gradient(155deg, var(--growth-soft) 0%, var(--elevated) 84%);
-  box-shadow: 0 6px 26px rgba(0, 0, 0, 0.34);
-}
-
 .proto-hero-top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-}
-
-.proto-type-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--elevated);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--fg-secondary);
-}
-
-.proto-hero-title {
-  margin: 0;
-  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
-  font-size: 30px;
-  line-height: 1.15;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  color: var(--fg);
-}
-
-.proto-hero-lede {
-  margin: 0;
-  font-size: 13px;
-  color: var(--fg-secondary);
 }
 
 .proto-settled-pill {
@@ -81,6 +24,52 @@ html.dark .proto-hero.is-settled,
   color: var(--fg-inverse);
   font-size: 12px;
   font-weight: 600;
+}
+
+/* Responsive Rhythm grid: mobile stays linear, desktop uses 360px + 1fr split. */
+.proto-rhythm-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.proto-rhythm-dial,
+.proto-rhythm-moments,
+.proto-rhythm-support,
+.proto-rhythm-week {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .proto-rhythm-grid {
+    grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+    column-gap: 24px;
+    row-gap: 14px;
+    align-items: start;
+  }
+
+  .proto-rhythm-dial {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .proto-rhythm-moments {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .proto-rhythm-support {
+    grid-column: 1;
+    grid-row: 2 / span 2;
+  }
+
+  .proto-rhythm-week {
+    grid-column: 2;
+    grid-row: 3;
+  }
 }
 
 /* Status dots */
@@ -146,7 +135,7 @@ html.dark .proto-dot,
   position: absolute;
   left: 10px;
   right: 10px;
-  bottom: -1px;
+  bottom: 0;
   height: 2px;
   border-radius: 999px;
   background: var(--growth-text);
@@ -155,16 +144,10 @@ html.dark .proto-dot,
 /* Cards + Option A Card Footer */
 .proto-card {
   overflow: hidden;
-  border-radius: 20px;
+  border-radius: 18px;
   border: 1px solid var(--border);
   background: var(--elevated);
-  box-shadow: 0 2px 12px rgba(28, 32, 29, 0.055);
   transition: border-color 220ms ease, background-color 220ms ease, box-shadow 220ms ease;
-}
-
-html.dark .proto-card,
-.dark .proto-card {
-  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.32);
 }
 
 .proto-card.is-spotlight {
@@ -1031,7 +1014,7 @@ html.dark .proto-swatch-open-focus,
 
 .proto-reading-title {
   margin: 2px 0 6px;
-  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+  font-family: var(--font-display, "Iowan Old Style", Georgia, "Times New Roman", serif);
   font-size: 22px;
   line-height: 1.18;
   font-weight: 500;
@@ -1138,7 +1121,6 @@ html.dark .proto-swatch-open-focus,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .proto-hero,
   .proto-tab,
   .proto-card,
   .proto-card.is-flip-out,

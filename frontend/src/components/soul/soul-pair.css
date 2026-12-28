@@ -7,7 +7,7 @@
   margin: 0;
   border: 1px solid var(--border);
   background: var(--elevated);
-  border-radius: 22px;
+  border-radius: 18px;
   padding: 22px 16px 16px;
 }
 
@@ -177,7 +177,7 @@ html.dark .soul-pair-inlabel.r .soul-pair-who,
 
 .soul-pair-ty {
   margin-top: 4px;
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.3;
   color: var(--fg-secondary);
   overflow-wrap: break-word;
@@ -261,7 +261,7 @@ html.dark .soul-pair-card.is-partner .soul-pair-chev,
   align-items: center;
   border-radius: 999px;
   padding: 2px 8px;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.02em;
   border: 1px solid rgba(197, 150, 89, 0.5);
   background: rgba(197, 150, 89, 0.14);
@@ -614,7 +614,7 @@ html.dark .soul-pair-mark.is-partner .soul-pair-mark-orb.them,
   z-index: 2;
   font-family: var(--font-display, Georgia, "Times New Roman", serif);
   font-style: italic;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1;
   color: var(--growth-ink);
   opacity: 0.85;
@@ -677,19 +677,26 @@ html.dark .soul-hero-art img.soul-hero-art-img-dark,
 }
 
 .soul-hero-title {
-  font-family: var(--font-display, Georgia, "Times New Roman", serif);
+  font-family: var(--font-display, "Iowan Old Style", Georgia, "Times New Roman", serif);
   font-weight: 500;
-  font-size: 32px;
+  font-size: 26px;
   line-height: 1.15;
   letter-spacing: -0.005em;
-  color: var(--growth-ink);
+  color: var(--fg);
 }
 
 .display-serif-scope .soul-hero-title.display-serif {
-  font-size: 32px;
+  font-size: 26px;
   line-height: 1.15;
   letter-spacing: -0.005em;
-  color: var(--growth-ink);
+  color: var(--fg);
+}
+
+@media (min-width: 640px) {
+  .soul-hero-title,
+  .display-serif-scope .soul-hero-title.display-serif {
+    font-size: 28px;
+  }
 }
 
 .soul-hero-copy {

@@ -9,6 +9,9 @@ const config: Config = {
   darkMode: "class",
   theme: {
     extend: {
+      fontFamily: {
+        serif: ["var(--font-display)", "Iowan Old Style", "Georgia", "Times New Roman", "serif"],
+      },
       colors: {
         canvas: "var(--canvas)",
         elevated: "var(--elevated)",
