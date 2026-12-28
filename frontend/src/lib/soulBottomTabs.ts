@@ -532,10 +532,10 @@ export function buildPartnerLoveChemistry(
       body: isNl(locale)
         ? `Jullie band dwingt geen vast kanaal af. Vrijwillige nabijheid en nieuwsgierigheid geven samen met ${them} de sterkste aantrekkingskracht.`
         : `Nothing forces one fixed script here. Unhurried curiosity and chosen closeness keep the pull with ${them} fresh.`,
-      tryLine: isNl(locale)
-        ? `Plan af en toe iets kleins en nieuws zonder vaste verwachting.`
-        : `Try one light, low-pressure date together where neither leads the script.`,
     });
+    tryLine = isNl(locale)
+      ? `Plan af en toe iets kleins en nieuws zonder vaste verwachting.`
+      : `Try one light, low-pressure date together where neither leads the script.`;
   }
 
   const ritual = buildRitualInsight(strip, definedCenters, them, locale);
