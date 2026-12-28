@@ -918,7 +918,8 @@ const r2LayersHtml = renderWithLocale(
 assert.ok(r2LayersHtml.includes('data-testid="chart-map-layers"'), "3-layer segmented bar renders");
 assert.ok(r2LayersHtml.includes('data-testid="chart-layer-chart"'), "Chart layer pill renders");
 assert.ok(r2LayersHtml.includes('data-testid="chart-today-sky-toggle"'), "Sky layer pill renders");
-assert.ok(r2LayersHtml.includes('data-testid="chart-layer-variables"'), "Variables layer pill renders");
+assert.ok(!r2LayersHtml.includes('data-testid="chart-layer-variables"'), "Variables layer pill is removed from top map bar");
+assert.ok(!r2LayersHtml.includes('data-testid="chart-toggle-center-labels"'), "Aa label toggle is removed from top map bar");
 assert.ok(r2LayersHtml.includes('data-testid="bridge-slot-marker"'), "Relational bridge slot renders");
 
 const r2ChannelsSyncHtml = renderWithLocale(

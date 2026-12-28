@@ -236,7 +236,7 @@ export function ChartBodygraph({
   const initialLayer: ChartMapLayer =
     initialLens === "sky" ? "sky" : initialLens === "arrows" ? "variables" : "chart";
   const [internalLayer, setInternalLayer] = useState<ChartMapLayer>(initialLayer);
-  const [showLabels, setShowLabels] = useState<boolean>(initialLens !== "channels");
+  const showLabels = initialLens !== "channels";
   const [internalSel, setInternalSel] = useState<ChartSelection | null>(null);
   const [skyOn, setSkyOn] = useState<boolean>(TODAY_SKY_DEFAULT_ON || initialLens === "sky");
   const [skyChartKey, setSkyChartKey] = useState<string>(todaySkyChartKey);
@@ -407,13 +407,6 @@ export function ChartBodygraph({
   }
 
   const name = (ownerName || "").trim();
-  const hasAnyArrows = Boolean(
-    variableArrows &&
-      (variableArrows.digestion ||
-        variableArrows.environment ||
-        variableArrows.perspective ||
-        variableArrows.motivation),
-  );
 
   const relActive = Boolean(!activeSelection && relationalHighlight?.active);
   const skyBadgeCount =
@@ -993,10 +986,10 @@ export function ChartBodygraph({
         data-today-sky-default={TODAY_SKY_DEFAULT_ON ? "on" : "off"}
       >
         <div className="chart-v9-inner">
-          {/* 3-Layer Map Bar (Chart | Sky +N | Variables) + Aa labels + ? key */}
+          {/* 2-Layer Map Bar (Chart | Sky +N) + ? key */}
           <div className="chart-r2-layer-row" data-testid="chart-map-layers">
             <div
-              className={`chart-r2-layer-seg ${hasAnyArrows ? "" : "is-two"}`}
+              className="chart-r2-layer-seg is-two"
               role="tablist"
               aria-label={t("chart.people.chartSections")}
             >
@@ -1023,42 +1016,18 @@ export function ChartBodygraph({
                   <span className="chart-r2-sky-badge">+{skyBadgeCount}</span>
                 ) : null}
               </button>
-              {hasAnyArrows ? (
-                <button
-                  type="button"
-                  role="tab"
-                  data-testid="chart-layer-variables"
-                  aria-selected={activeMapLayer === "variables"}
-                  className={`chart-r2-layer-btn ${activeMapLayer === "variables" ? "is-active" : ""}`}
-                  onClick={() => setActiveMapLayer("variables")}
-                >
-                  {t("chart.p1.layerVariables")}
-                </button>
-              ) : null}
             </div>
-            <div className="flex shrink-0 items-center gap-1">
+            {onOpenVisualKey ? (
               <button
                 type="button"
-                data-testid="chart-toggle-center-labels"
-                aria-pressed={showLabels}
-                aria-label={t("chart.p1.toggleLabelsAria")}
-                onClick={() => setShowLabels((v) => !v)}
-                className={`chart-p1-util-chip ${showLabels ? "is-on" : ""}`}
+                data-testid="chart-open-visual-key"
+                aria-label={t("chart.p1.visualKeyTitle")}
+                onClick={onOpenVisualKey}
+                className="chart-p1-util-chip"
               >
-                Aa
+                ?
               </button>
-              {onOpenVisualKey ? (
-                <button
-                  type="button"
-                  data-testid="chart-open-visual-key"
-                  aria-label={t("chart.p1.visualKeyTitle")}
-                  onClick={onOpenVisualKey}
-                  className="chart-p1-util-chip"
-                >
-                  ?
-                </button>
-              ) : null}
-            </div>
+            ) : null}
           </div>
 
           {/* 1-line dynamic lens context strip */}
