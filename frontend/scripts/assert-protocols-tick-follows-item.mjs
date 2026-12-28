@@ -109,16 +109,17 @@ assert.equal(hero.hero.done, true);
 hero = toggleCompletion(hero, "hero", { label: "Main move renamed", kind: "move" });
 assert.equal(hero.hero.done, false);
 
+const cupboard = read("src/components/protocols/ProtocolsCupboardTab.tsx");
 assert.match(biohack, /clearStaleTimedLeads\(completions, checkItems\)/);
 assert.match(biohack, /syncCompletionToServer\(row\.id, row\.item\)/);
 assert.match(biohack, /doneMapForProtocolRows\(completions, checkItems\)/);
 assert.match(biohack, /id: `baseline:\$\{i\}`/);
 assert.match(biohack, /today-kit:/);
 assert.match(biohack, /id: slot/);
-assert.match(biohack, /aria-pressed=\{it\.usual_when === slot\}/);
-assert.match(biohack, /data-testid=\{`shelf-usual-plan-note-\$\{it\.id\}`\}/);
-assert.match(biohack, /protocols\.usualTimeDiffers/);
-assert.match(biohack, /planSlot !== usualWhen/);
+assert.match(cupboard, /aria-pressed=\{it\.usual_when === slot\}/);
+assert.match(cupboard, /data-testid=\{`shelf-usual-plan-note-\$\{it\.id\}`\}/);
+assert.match(cupboard, /protocols\.usualTimeDiffers/);
+assert.match(cupboard, /planSlot !== usualWhen/);
 
 function valueOf(src, key) {
   const re = new RegExp(
