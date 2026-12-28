@@ -504,6 +504,7 @@ class UsageStatsDay(BaseModel):
     unique_users_logged_in: int
     charts_generated: int
     protocols_generated: int
+    moves_completed: int = 0
     page_visits: PageVisitsStats = Field(default_factory=PageVisitsStats)
 
 
@@ -514,6 +515,7 @@ class UsageStatsWeek(BaseModel):
     unique_users_logged_in: int
     charts_generated: int
     protocols_generated: int
+    moves_completed: int = 0
     page_visits: PageVisitsStats = Field(default_factory=PageVisitsStats)
 
 
@@ -523,6 +525,7 @@ class UsageStatsMonth(BaseModel):
     unique_users_logged_in: int
     charts_generated: int
     protocols_generated: int
+    moves_completed: int = 0
     page_visits: PageVisitsStats = Field(default_factory=PageVisitsStats)
 
 
@@ -717,6 +720,9 @@ class AdminSignupBannerItem(BaseModel):
     email: str = ""
     created_at: datetime
     source: str = "signup_event"
+    platform: str | None = None
+    app_version: str | None = None
+    web_version: str | None = None
 
 
 class AdminFunnelStepOut(BaseModel):
@@ -755,6 +761,90 @@ class AdminLiteracyStatsOut(BaseModel):
     by_variant: dict[str, AdminLiteracyVariantOut] = Field(default_factory=dict)
 
 
+class AdminFounderSignalsOut(BaseModel):
+    outdated_builds: int = 0
+    no_chart: int = 0
+    quiet_over_7d: int = 0
+
+
+class AdminPlatformSplitOut(BaseModel):
+    key: str
+    label: str
+    count: int = 0
+    pct: float = 0.0
+    active_7d: int = 0
+    behind_count: int = 0
+
+
+class AdminVersionRowOut(BaseModel):
+    platform: str
+    app_version: str | None = None
+    web_version: str | None = None
+    status: str = "unknown"
+    users: int = 0
+    last_seen_at: datetime | None = None
+
+
+class AdminBreakdownItemOut(BaseModel):
+    key: str
+    label: str
+    count: int = 0
+    pct: float = 0.0
+
+
+class AdminPlatformsOut(BaseModel):
+    total_accounts: int = 0
+    behind_total: int = 0
+    not_seen_count: int = 0
+    benchmarks: dict[str, str | None] = Field(default_factory=dict)
+    splits: list[AdminPlatformSplitOut] = Field(default_factory=list)
+    versions: list[AdminVersionRowOut] = Field(default_factory=list)
+    languages: list[AdminBreakdownItemOut] = Field(default_factory=list)
+    auth_providers: list[AdminBreakdownItemOut] = Field(default_factory=list)
+    timezones: list[AdminBreakdownItemOut] = Field(default_factory=list)
+
+
+class AdminMoveQualityOut(BaseModel):
+    completion_rate_pct: float | None = None
+    completed_users: int = 0
+    repeat_movers: int = 0
+    landed_count: int = 0
+    missed_count: int = 0
+    landed_pct: float | None = None
+    missed_pct: float | None = None
+
+
+class AdminTabAdoptionOut(BaseModel):
+    key: str
+    label: str
+    active_users: int = 0
+    pct_of_active: float = 0.0
+    avg_visits: float = 0.0
+
+
+class AdminHdTypeItemOut(BaseModel):
+    name: str
+    count: int = 0
+    pct: float = 0.0
+
+
+class AdminHdTypeMixOut(BaseModel):
+    items: list[AdminHdTypeItemOut] = Field(default_factory=list)
+    total_natal_charts: int = 0
+    unknown_birth_time_count: int = 0
+    unknown_birth_time_pct: float | None = None
+
+
+class AdminFeatureAdoptionOut(BaseModel):
+    activated_users: int = 0
+    saved_people_pct: float | None = None
+    avg_saved_people: float = 0.0
+    partner_tagged_pct: float | None = None
+    partner_tagged_count: int = 0
+    active_kit_pct: float | None = None
+    avg_kit_items: float = 0.0
+
+
 class AdminOverviewPulseOut(BaseModel):
     new_today_count: int
     new_today: list[AdminNewUserBrief]
@@ -767,6 +857,15 @@ class AdminOverviewPulseOut(BaseModel):
     health: AdminOverviewHealthOut = Field(default_factory=AdminOverviewHealthOut)
     funnel_7: AdminFunnelOut | None = None
     funnel_30: AdminFunnelOut | None = None
+    pro_count: int = 0
+    free_count: int = 0
+    dau_today: int = 0
+    wau: int = 0
+    stickiness_pct: float | None = None
+    today_moves_done: int = 0
+    today_moves_landed_pct: float | None = None
+    signals: AdminFounderSignalsOut = Field(default_factory=AdminFounderSignalsOut)
+    platform_mix: list[AdminPlatformSplitOut] = Field(default_factory=list)
 
 
 class AdminInsightsOut(BaseModel):
@@ -784,6 +883,12 @@ class AdminInsightsOut(BaseModel):
     return_d1_pct: float | None = None
     return_d7_pct: float | None = None
     literacy: AdminLiteracyStatsOut = Field(default_factory=AdminLiteracyStatsOut)
+    dau_wau_stickiness_pct: float | None = None
+    median_days_since_last_seen: float | None = None
+    move_quality: AdminMoveQualityOut = Field(default_factory=AdminMoveQualityOut)
+    tab_adoption: list[AdminTabAdoptionOut] = Field(default_factory=list)
+    hd_type_mix: AdminHdTypeMixOut = Field(default_factory=AdminHdTypeMixOut)
+    feature_adoption: AdminFeatureAdoptionOut = Field(default_factory=AdminFeatureAdoptionOut)
 
 
 class AdminUserListItem(BaseModel):
@@ -800,7 +905,15 @@ class AdminUserListItem(BaseModel):
     biohacking_unlocked: bool = False
     beta_full_access: bool = False
     has_me_natal: bool = False
+    saved_people_count: int = 0
     last_active_at: datetime | None = None
+    last_platform: str | None = None
+    last_app_version: str | None = None
+    last_web_version: str | None = None
+    last_seen_at: datetime | None = None
+    version_status: str = "unknown"
+    preferred_locale: str | None = None
+    preferred_timezone: str | None = None
     is_seed_or_dev: bool = False
 
 
@@ -834,4 +947,13 @@ class AdminUserDetailOut(BaseModel):
     recent_events: list[UsageEventOut] = Field(default_factory=list)
     kit_items_active: int = 0
     move_completions: int = 0
+    move_landed_count: int = 0
+    move_missed_count: int = 0
+    last_platform: str | None = None
+    last_app_version: str | None = None
+    last_web_version: str | None = None
+    last_seen_at: datetime | None = None
+    version_status: str = "unknown"
+    preferred_locale: str | None = None
+    preferred_timezone: str | None = None
     is_seed_or_dev: bool = False

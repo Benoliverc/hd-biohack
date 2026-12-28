@@ -1,3 +1,5 @@
+import { getClientHeaders } from "./clientInfo";
+
 // Relative proxy via Next.js rewrite → FastAPI on :8000 (browser never hits :8000)
 // Mobile / Capacitor builds must set NEXT_PUBLIC_API_URL to an absolute HTTPS FastAPI origin.
 const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "/api/backend").replace(/\/+$/, "");
@@ -53,6 +55,7 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
       ...init,
       headers: {
         "Content-Type": "application/json",
+        ...getClientHeaders(),
         ...authHeaders(),
         ...(init?.headers || {}),
       },
@@ -546,6 +549,7 @@ export type UsageStatsBucket = {
   unique_users_logged_in: number;
   charts_generated: number;
   protocols_generated: number;
+  moves_completed?: number;
   page_visits?: PageVisitsStats;
 };
 
@@ -567,6 +571,9 @@ export type AdminSignupBannerItem = {
   email: string;
   created_at: string;
   source: string;
+  platform?: string | null;
+  app_version?: string | null;
+  web_version?: string | null;
 };
 
 export type AdminFunnelStep = {
@@ -605,6 +612,88 @@ export type AdminLiteracyStats = {
   by_variant: Record<string, AdminLiteracyVariant>;
 };
 
+export type AdminFounderSignals = {
+  outdated_builds: number;
+  no_chart: number;
+  quiet_over_7d: number;
+};
+
+export type AdminPlatformSplit = {
+  key: string;
+  label: string;
+  count: number;
+  pct: number;
+  active_7d: number;
+  behind_count: number;
+};
+
+export type AdminVersionRow = {
+  platform: string;
+  app_version: string | null;
+  web_version: string | null;
+  status: string;
+  users: number;
+  last_seen_at: string | null;
+};
+
+export type AdminBreakdownItem = {
+  key: string;
+  label: string;
+  count: number;
+  pct: number;
+};
+
+export type AdminPlatforms = {
+  total_accounts: number;
+  behind_total: number;
+  not_seen_count: number;
+  benchmarks: {
+    web_build?: string | null;
+    ios_version?: string | null;
+    android_version?: string | null;
+  };
+  splits: AdminPlatformSplit[];
+  versions: AdminVersionRow[];
+  languages: AdminBreakdownItem[];
+  auth_providers: AdminBreakdownItem[];
+  timezones: AdminBreakdownItem[];
+};
+
+export type AdminMoveQuality = {
+  completion_rate_pct: number | null;
+  completed_users: number;
+  repeat_movers: number;
+  landed_count: number;
+  missed_count: number;
+  landed_pct: number | null;
+  missed_pct: number | null;
+};
+
+export type AdminTabAdoption = {
+  key: string;
+  label: string;
+  active_users: number;
+  pct_of_active: number;
+  avg_visits: number;
+};
+
+export type AdminHdTypeMix = {
+  items: { name: string; count: number; pct: number }[];
+  total_natal_charts: number;
+  unknown_birth_time_count: number;
+  unknown_birth_time_pct: number | null;
+};
+
+export type AdminFeatureAdoption = {
+  activated_users: number;
+  saved_people_pct: number | null;
+  avg_saved_people: number;
+  partner_tagged_pct: number | null;
+  partner_tagged_count: number;
+  active_kit_pct: number | null;
+  avg_kit_items: number;
+};
+
 export type AdminOverviewPulse = {
   new_today_count: number;
   new_today: AdminNewUserBrief[];
@@ -617,6 +706,15 @@ export type AdminOverviewPulse = {
   health?: AdminOverviewHealth;
   funnel_7?: AdminFunnel | null;
   funnel_30?: AdminFunnel | null;
+  pro_count?: number;
+  free_count?: number;
+  dau_today?: number;
+  wau?: number;
+  stickiness_pct?: number | null;
+  today_moves_done?: number;
+  today_moves_landed_pct?: number | null;
+  signals?: AdminFounderSignals;
+  platform_mix?: AdminPlatformSplit[];
 };
 
 export type AdminInsights = {
@@ -634,6 +732,12 @@ export type AdminInsights = {
   return_d1_pct: number | null;
   return_d7_pct: number | null;
   literacy?: AdminLiteracyStats;
+  dau_wau_stickiness_pct?: number | null;
+  median_days_since_last_seen?: number | null;
+  move_quality?: AdminMoveQuality;
+  tab_adoption?: AdminTabAdoption[];
+  hd_type_mix?: AdminHdTypeMix;
+  feature_adoption?: AdminFeatureAdoption;
 };
 
 export type AdminUserListItem = {
@@ -649,7 +753,15 @@ export type AdminUserListItem = {
   biohacking_enabled: boolean;
   biohacking_unlocked: boolean;
   has_me_natal: boolean;
+  saved_people_count?: number;
   last_active_at: string | null;
+  last_platform?: string | null;
+  last_app_version?: string | null;
+  last_web_version?: string | null;
+  last_seen_at?: string | null;
+  version_status?: string;
+  preferred_locale?: string | null;
+  preferred_timezone?: string | null;
   is_seed_or_dev: boolean;
 };
 
@@ -682,6 +794,15 @@ export type AdminUserDetail = {
   recent_events: UsageEvent[];
   kit_items_active: number;
   move_completions: number;
+  move_landed_count?: number;
+  move_missed_count?: number;
+  last_platform?: string | null;
+  last_app_version?: string | null;
+  last_web_version?: string | null;
+  last_seen_at?: string | null;
+  version_status?: string;
+  preferred_locale?: string | null;
+  preferred_timezone?: string | null;
   is_seed_or_dev: boolean;
 };
 
@@ -1095,7 +1216,7 @@ export const api = {
     // Best-effort: ignore network/HTTP errors; 204 has no JSON body.
     return fetch(`${API_BASE}/usage/page-view`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", ...authHeaders() },
+      headers: { "Content-Type": "application/json", ...getClientHeaders(), ...authHeaders() },
       body: JSON.stringify(body),
       cache: "no-store",
     }).then(
@@ -1110,7 +1231,7 @@ export const api = {
   }) => {
     return fetch(`${API_BASE}/usage/literacy`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", ...authHeaders() },
+      headers: { "Content-Type": "application/json", ...getClientHeaders(), ...authHeaders() },
       body: JSON.stringify(payload),
       cache: "no-store",
     }).then(
@@ -1143,10 +1264,16 @@ export const api = {
     req<UsageStatsMonth[]>(
       `/admin/usage/stats/monthly?actor_user_id=${actorUserId}&months=${months}`
     ),
-  adminOverviewPulse: (actorUserId: number) =>
-    req<AdminOverviewPulse>(
-      `/admin/overview/pulse?actor_user_id=${actorUserId}`
-    ),
+  adminOverviewPulse: (actorUserId: number, liveWebBuild?: string) => {
+    const q = new URLSearchParams({ actor_user_id: String(actorUserId) });
+    if (liveWebBuild) q.set("live_web_build", liveWebBuild);
+    return req<AdminOverviewPulse>(`/admin/overview/pulse?${q}`);
+  },
+  adminPlatforms: (actorUserId: number, liveWebBuild?: string) => {
+    const q = new URLSearchParams({ actor_user_id: String(actorUserId) });
+    if (liveWebBuild) q.set("live_web_build", liveWebBuild);
+    return req<AdminPlatforms>(`/admin/platforms?${q}`);
+  },
   adminInsights: (actorUserId: number, period: 7 | 30 | 90 = 30) =>
     req<AdminInsights>(
       `/admin/insights?actor_user_id=${actorUserId}&period=${period}`
@@ -1159,6 +1286,9 @@ export const api = {
       offset?: number;
       sort?: string;
       include_seed?: boolean;
+      platform?: string;
+      segment?: string;
+      live_web_build?: string;
     }
   ) => {
     const q = new URLSearchParams({ actor_user_id: String(actorUserId) });
@@ -1167,12 +1297,16 @@ export const api = {
     if (opts?.offset != null) q.set("offset", String(opts.offset));
     if (opts?.sort) q.set("sort", opts.sort);
     if (opts?.include_seed != null) q.set("include_seed", opts.include_seed ? "true" : "false");
+    if (opts?.platform && opts.platform !== "all") q.set("platform", opts.platform);
+    if (opts?.segment && opts.segment !== "all") q.set("segment", opts.segment);
+    if (opts?.live_web_build) q.set("live_web_build", opts.live_web_build);
     return req<AdminUsersPage>(`/admin/users?${q}`);
   },
-  adminUserDetail: (actorUserId: number, userId: number) =>
-    req<AdminUserDetail>(
-      `/admin/users/${userId}?actor_user_id=${actorUserId}`
-    ),
+  adminUserDetail: (actorUserId: number, userId: number, liveWebBuild?: string) => {
+    const q = new URLSearchParams({ actor_user_id: String(actorUserId) });
+    if (liveWebBuild) q.set("live_web_build", liveWebBuild);
+    return req<AdminUserDetail>(`/admin/users/${userId}?${q}`);
+  },
   soulSync: (body: SoulSyncRequest) => {
     const payload = {
       context: "work",

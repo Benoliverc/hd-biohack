@@ -7,6 +7,7 @@ import {
   api,
   type AdminInsights,
   type AdminOverviewPulse,
+  type AdminPlatforms,
   type AdminUserDetail,
   type AdminUserListItem,
   type PageVisitsStats,
@@ -15,13 +16,25 @@ import {
   type UsageStatsMonth,
   type UsageStatsWeek,
 } from "@/lib/api";
+import { LIVE_WEB_BUILD } from "@/lib/clientInfo";
 import { useApp } from "@/lib/store";
 import { isAdminUser } from "@/lib/admin";
 import { useI18n } from "@/lib/i18n";
+import {
+  AdminActivityChart,
+  AdminClientBadge,
+  AdminInsightsExtras,
+  AdminPlatformsTab,
+  formatShortVersion,
+  platformMeta,
+  versionStatusMeta,
+  type TrendMode,
+} from "@/components/admin/AdminSubPanels";
+import "@/components/admin/admin-console.css";
 
-type Period = "day" | "week" | "month";
-type AdminTab = "overview" | "insights" | "people";
+type AdminTab = "overview" | "platforms" | "insights" | "people";
 type InsightsPeriod = 7 | 30 | 90;
+type PeopleSort = "last_active_desc" | "joined_desc" | "logins_desc";
 
 const EVENT_LABELS: Record<string, string> = {
   login: "Login",
@@ -97,6 +110,21 @@ function formatDay(iso: string | null | undefined): string {
   }
 }
 
+function formatRelative(iso: string | null | undefined): string {
+  if (!iso) return "Never";
+  try {
+    const d = new Date(iso.endsWith("Z") || iso.includes("+") ? iso : `${iso}Z`);
+    const mins = Math.max(0, Math.round((Date.now() - d.getTime()) / 60000));
+    if (mins < 60) return `${mins}m ago`;
+    const hours = Math.round(mins / 60);
+    if (hours < 24) return `${hours}h ago`;
+    const days = Math.round(hours / 24);
+    return `${days}d ago`;
+  } catch {
+    return "n/a";
+  }
+}
+
 function notesFor(ev: UsageEvent): string {
   const m = ev.metadata || {};
   if (ev.event_type === "page_view") {
@@ -146,11 +174,9 @@ function MetricCard({
   loading?: boolean;
 }) {
   return (
-    <div className="rounded-2xl border border-border bg-elevated p-4 shadow-soft">
-      <p className="text-xs text-fg-muted">{label}</p>
-      <p className="mt-1 text-3xl font-semibold tabular-nums text-growth">
-        {loading ? "..." : value}
-      </p>
+    <div className="admin-card">
+      <p className="admin-kicker">{label}</p>
+      <p className="admin-kpi-num">{loading ? "..." : value}</p>
       {hint ? <p className="mt-1 text-xs text-fg-secondary">{hint}</p> : null}
     </div>
   );
@@ -163,10 +189,15 @@ export default function AdminPage() {
   const allowed = isAdminUser(user);
 
   const [tab, setTab] = useState<AdminTab>("overview");
-  const [period, setPeriod] = useState<Period>("day");
+  const [period, setPeriod] = useState<TrendMode>("day");
+  const [funnelPeriod, setFunnelPeriod] = useState<7 | 30>(7);
+  const [showSignups24h, setShowSignups24h] = useState(false);
+  const [showRawUsage, setShowRawUsage] = useState(false);
+
   const [planBusy, setPlanBusy] = useState(false);
   const [planFeedback, setPlanFeedback] = useState<string | null>(null);
   const [planError, setPlanError] = useState<string | null>(null);
+
   const [daily, setDaily] = useState<UsageStatsDay[]>([]);
   const [weekly, setWeekly] = useState<UsageStatsWeek[]>([]);
   const [monthly, setMonthly] = useState<UsageStatsMonth[]>([]);
@@ -184,12 +215,18 @@ export default function AdminPage() {
   const [pulse, setPulse] = useState<AdminOverviewPulse | null>(null);
   const [loadingPulse, setLoadingPulse] = useState(false);
 
+  const [platforms, setPlatforms] = useState<AdminPlatforms | null>(null);
+  const [loadingPlatforms, setLoadingPlatforms] = useState(false);
+
   const [insightsPeriod, setInsightsPeriod] = useState<InsightsPeriod>(30);
   const [insights, setInsights] = useState<AdminInsights | null>(null);
   const [loadingInsights, setLoadingInsights] = useState(false);
 
   const [peopleQ, setPeopleQ] = useState("");
   const [peopleQDebounced, setPeopleQDebounced] = useState("");
+  const [peoplePlatform, setPeoplePlatform] = useState<string>("all");
+  const [peopleSegment, setPeopleSegment] = useState<string>("all");
+  const [peopleSort, setPeopleSort] = useState<PeopleSort>("last_active_desc");
   const [people, setPeople] = useState<AdminUserListItem[]>([]);
   const [peopleTotal, setPeopleTotal] = useState(0);
   const [peopleOffset, setPeopleOffset] = useState(0);
@@ -266,13 +303,27 @@ export default function AdminPage() {
     if (!user || !allowed) return;
     setLoadingPulse(true);
     try {
-      setPulse(await api.adminOverviewPulse(user.id));
+      setPulse(await api.adminOverviewPulse(user.id, LIVE_WEB_BUILD));
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       if (/admin only|403/i.test(msg)) setForbidden(true);
       else setError(msg);
     } finally {
       setLoadingPulse(false);
+    }
+  }, [user, allowed]);
+
+  const loadPlatforms = useCallback(async () => {
+    if (!user || !allowed) return;
+    setLoadingPlatforms(true);
+    try {
+      setPlatforms(await api.adminPlatforms(user.id, LIVE_WEB_BUILD));
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      if (/admin only|403/i.test(msg)) setForbidden(true);
+      else setError(msg);
+    } finally {
+      setLoadingPlatforms(false);
     }
   }, [user, allowed]);
 
@@ -298,8 +349,11 @@ export default function AdminPage() {
         q: peopleQDebounced || undefined,
         limit: peopleLimit,
         offset: peopleOffset,
-        sort: "joined_desc",
+        sort: peopleSort,
         include_seed: includeSeed,
+        platform: peoplePlatform,
+        segment: peopleSegment,
+        live_web_build: LIVE_WEB_BUILD,
       });
       setPeople(page.items);
       setPeopleTotal(page.total);
@@ -310,14 +364,23 @@ export default function AdminPage() {
     } finally {
       setLoadingPeople(false);
     }
-  }, [user, allowed, peopleQDebounced, peopleOffset, includeSeed]);
+  }, [
+    user,
+    allowed,
+    peopleQDebounced,
+    peopleOffset,
+    peopleSort,
+    includeSeed,
+    peoplePlatform,
+    peopleSegment,
+  ]);
 
   const loadDetail = useCallback(
     async (id: number) => {
       if (!user || !allowed) return;
       setLoadingDetail(true);
       try {
-        setDetail(await api.adminUserDetail(user.id, id));
+        setDetail(await api.adminUserDetail(user.id, id, LIVE_WEB_BUILD));
       } catch (e) {
         const msg = e instanceof Error ? e.message : String(e);
         if (/admin only|403/i.test(msg)) setForbidden(true);
@@ -326,7 +389,7 @@ export default function AdminPage() {
         setLoadingDetail(false);
       }
     },
-    [user, allowed]
+    [user, allowed],
   );
 
   useEffect(() => {
@@ -336,6 +399,10 @@ export default function AdminPage() {
       void loadPulse();
     }
   }, [tab, loadStats, loadEvents, loadPulse]);
+
+  useEffect(() => {
+    if (tab === "platforms") void loadPlatforms();
+  }, [tab, loadPlatforms]);
 
   useEffect(() => {
     if (tab === "insights") void loadInsights();
@@ -355,43 +422,6 @@ export default function AdminPage() {
     setPeoplePlanError(null);
   }, [selectedId]);
 
-  const cards = useMemo(() => {
-    if (period === "day") {
-      const today = daily[daily.length - 1];
-      return {
-        label: today?.day ? `Day ${today.day} (HKT)` : "Today (HKT)",
-        unique: today?.unique_users_logged_in ?? 0,
-        charts: today?.charts_generated ?? 0,
-        protocols: today?.protocols_generated ?? 0,
-        logins: today?.logins ?? 0,
-        pageVisits: today?.page_visits ?? EMPTY_PAGE_VISITS,
-        series: daily,
-      };
-    }
-    if (period === "week") {
-      const last = weekly[weekly.length - 1];
-      return {
-        label: last?.week ? `Week ${last.week} (HKT)` : "This week (HKT)",
-        unique: last?.unique_users_logged_in ?? 0,
-        charts: last?.charts_generated ?? 0,
-        protocols: last?.protocols_generated ?? 0,
-        logins: last?.logins ?? 0,
-        pageVisits: last?.page_visits ?? EMPTY_PAGE_VISITS,
-        series: weekly,
-      };
-    }
-    const last = monthly[monthly.length - 1];
-    return {
-      label: last?.month ? `Month ${last.month} (HKT)` : "This month (HKT)",
-      unique: last?.unique_users_logged_in ?? 0,
-      charts: last?.charts_generated ?? 0,
-      protocols: last?.protocols_generated ?? 0,
-      logins: last?.logins ?? 0,
-      pageVisits: last?.page_visits ?? EMPTY_PAGE_VISITS,
-      series: monthly,
-    };
-  }, [period, daily, weekly, monthly]);
-
   const currentTier =
     user?.subscription_tier === "biohacker_pro" || user?.biohacking_enabled
       ? "biohacker_pro"
@@ -399,8 +429,7 @@ export default function AdminPage() {
 
   const setPlan = useCallback(
     async (tier: "free" | "biohacker_pro") => {
-      if (!user || !allowed) return;
-      if (tier === currentTier) return;
+      if (!user || !allowed || tier === currentTier) return;
       setPlanBusy(true);
       setPlanError(null);
       setPlanFeedback(null);
@@ -415,7 +444,7 @@ export default function AdminPage() {
         setPlanBusy(false);
       }
     },
-    [user, allowed, currentTier, mergeUser, t]
+    [user, allowed, currentTier, mergeUser, t],
   );
 
   const personTier =
@@ -425,8 +454,7 @@ export default function AdminPage() {
 
   const setPersonPlan = useCallback(
     async (tier: "free" | "biohacker_pro") => {
-      if (!user || !allowed || !detail) return;
-      if (tier === personTier) return;
+      if (!user || !allowed || !detail || tier === personTier) return;
       setPeoplePlanBusy(true);
       setPeoplePlanError(null);
       setPeoplePlanFeedback(null);
@@ -442,469 +470,699 @@ export default function AdminPage() {
                   ...row,
                   subscription_tier: updated.subscription_tier,
                   biohacking_enabled: updated.biohacking_enabled,
+                  biohacking_unlocked: updated.biohacking_unlocked,
                 }
-              : row
-          )
+              : row,
+          ),
         );
-        await Promise.all([loadPeople(), loadDetail(detail.id)]);
         const label = tier === "biohacker_pro" ? t("admin.planPro") : t("admin.planFree");
         setPeoplePlanFeedback(t("admin.planSaved", { tier: label }));
+        await Promise.all([loadPeople(), loadDetail(detail.id)]);
       } catch (e) {
         setPeoplePlanError(e instanceof Error ? e.message : t("admin.planError"));
       } finally {
         setPeoplePlanBusy(false);
       }
     },
-    [user, allowed, detail, personTier, mergeUser, loadPeople, loadDetail, t]
+    [user, allowed, detail, personTier, mergeUser, t, loadPeople, loadDetail],
   );
 
-  if (!sessionReady) {
-    return (
-      <main className="mx-auto max-w-6xl px-4 py-10 text-sm text-fg-muted">Loading…</main>
-    );
-  }
+  const refreshActiveTab = useCallback(() => {
+    if (tab === "overview") {
+      void loadStats();
+      void loadEvents();
+      void loadPulse();
+    } else if (tab === "platforms") {
+      void loadPlatforms();
+    } else if (tab === "insights") {
+      void loadInsights();
+    } else {
+      void loadPeople();
+      if (selectedId != null) void loadDetail(selectedId);
+    }
+  }, [tab, loadStats, loadEvents, loadPulse, loadPlatforms, loadInsights, loadPeople, loadDetail, selectedId]);
 
-  if (forbidden || (user && !allowed)) {
+  const jumpToPeople = useCallback((opts: { platform?: string; segment?: string }) => {
+    setPeoplePlatform(opts.platform ?? "all");
+    setPeopleSegment(opts.segment ?? "all");
+    setPeopleQ("");
+    setPeopleOffset(0);
+    setSelectedId(null);
+    setTab("people");
+  }, []);
+
+  const cards = useMemo(() => {
+    if (period === "day") {
+      const last = daily[daily.length - 1];
+      return {
+        label: last?.day ? `Day ${last.day} (HKT)` : "Today (HKT)",
+        pageVisits: last?.page_visits ?? EMPTY_PAGE_VISITS,
+      };
+    }
+    if (period === "week") {
+      const last = weekly[weekly.length - 1];
+      return {
+        label: last?.week ? `Week ${last.week} (HKT)` : "This week (HKT)",
+        pageVisits: last?.page_visits ?? EMPTY_PAGE_VISITS,
+      };
+    }
+    const last = monthly[monthly.length - 1];
+    return {
+      label: last?.month ? `Month ${last.month} (HKT)` : "This month (HKT)",
+      pageVisits: last?.page_visits ?? EMPTY_PAGE_VISITS,
+    };
+  }, [period, daily, weekly, monthly]);
+
+  const activeFunnel = funnelPeriod === 7 ? pulse?.funnel_7 : pulse?.funnel_30;
+  const funnelSteps = useMemo(() => {
+    const map = new Map((activeFunnel?.steps ?? []).map((s) => [s.label, s]));
+    return FUNNEL_STEP_ORDER.map((label) => {
+      const found = map.get(label);
+      return found ?? { key: label.toLowerCase().replace(/\s+/g, "_"), label, count: 0, dropoff: null, pct: null };
+    });
+  }, [activeFunnel]);
+
+  const platformSummary = useMemo(() => {
+    const mix = pulse?.platform_mix ?? [];
+    const byKey = new Map(mix.map((m) => [m.key, m]));
+    const ios = byKey.get("ios_app")?.count ?? 0;
+    const android = byKey.get("android_app")?.count ?? 0;
+    const web = (byKey.get("web_mobile")?.count ?? 0) + (byKey.get("web_desktop")?.count ?? 0);
+    const none = byKey.get("none")?.count ?? 0;
+    const totalCount = Math.max(1, ios + android + web + none);
+    return {
+      ios,
+      android,
+      web,
+      none,
+      iosPct: Math.round((100 * ios) / totalCount),
+      androidPct: Math.round((100 * android) / totalCount),
+      webPct: Math.round((100 * web) / totalCount),
+      nonePct: Math.round((100 * none) / totalCount),
+    };
+  }, [pulse]);
+
+  const behindCount =
+    platforms?.behind_total ?? pulse?.signals?.outdated_builds ?? 0;
+  const realAccountsCount =
+    pulse?.total_accounts ?? platforms?.total_accounts ?? 0;
+
+  if (!sessionReady || !user) {
     return (
-      <main className="mx-auto max-w-lg px-4 py-16 text-center">
-        <h1 className="text-xl font-semibold text-fg">Not allowed</h1>
-        <p className="mt-2 text-sm text-fg-secondary">
-          This page is only for allowlisted admin accounts.
-        </p>
-        <Link
-          href="/"
-          className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-growth px-4 text-sm text-fg-inverse"
-        >
-          Back home
-        </Link>
+      <main className="mx-auto max-w-5xl px-4 py-10 text-sm text-fg-muted">
+        Loading...
       </main>
     );
   }
 
-  const spark =
-    pulse == null
-      ? ""
-      : pulse.week_spark_delta === 0
-        ? "flat vs last week"
-        : pulse.week_spark_delta > 0
-          ? `+${pulse.week_spark_delta} vs last week`
-          : `${pulse.week_spark_delta} vs last week`;
+  if (forbidden || !allowed) {
+    return (
+      <main className="mx-auto max-w-xl px-4 py-12">
+        <div className="rounded-2xl border border-border bg-elevated p-6 shadow-soft">
+          <h1 className="text-xl font-semibold text-fg">Admin only</h1>
+          <p className="mt-2 text-sm text-fg-secondary">
+            This page is only for approved operator accounts.
+          </p>
+          <Link
+            href="/transits"
+            className="mt-4 inline-flex min-h-11 items-center rounded-xl border border-border bg-canvas px-4 text-sm text-fg"
+          >
+            Back to Today
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
+  const hasPeopleFilter =
+    peoplePlatform !== "all" ||
+    peopleSegment !== "all" ||
+    peopleQDebounced.length > 0 ||
+    includeSeed;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <main className="admin-console mx-auto max-w-6xl space-y-5 px-4 py-6 pb-20">
+      <header className="admin-header">
         <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-fg-muted">Admin</p>
-          <h1 className="text-2xl font-semibold tracking-tight text-fg">Baseline</h1>
-          <p className="mt-1 text-sm text-fg-secondary">
-            Usage, insights, and people: times in Asia/Hong_Kong (HKT).
+          <p className="admin-eyebrow">Founder Console · HKT</p>
+          <h1 className="admin-title">Admin</h1>
+          <p className="admin-sub">
+            Product health, client versions, and member insights.
           </p>
         </div>
-        <div
-          className="inline-flex rounded-xl border border-border bg-elevated p-1"
-          role="tablist"
-          aria-label="Admin sections"
-        >
-          {(
-            [
-              { id: "overview" as const, label: "Overview" },
-              { id: "insights" as const, label: "Insights" },
-              { id: "people" as const, label: "People" },
-            ] as const
-          ).map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={tab === item.id}
-              className={`min-h-10 rounded-lg px-3 text-sm ${
-                tab === item.id ? "bg-growth/20 text-growth" : "text-fg-muted hover:text-fg"
-              }`}
-              onClick={() => setTab(item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-border bg-elevated px-3 text-xs text-fg-secondary"
+            title="Current frontend build"
+          >
+            <span>Web</span>
+            <strong className="font-mono text-fg">{LIVE_WEB_BUILD}</strong>
+          </span>
+          <button
+            type="button"
+            className="inline-flex min-h-10 items-center rounded-xl border border-border bg-canvas px-3.5 text-sm font-medium text-fg hover:bg-elevated"
+            onClick={refreshActiveTab}
+          >
+            Refresh
+          </button>
+        </div>
+      </header>
+
+      <div className="admin-tabs-scroll">
+        <div className="admin-tab-strip" role="group" aria-label="Admin sections">
+          <button
+            type="button"
+            aria-pressed={tab === "overview"}
+            className="admin-tab-btn"
+            onClick={() => setTab("overview")}
+          >
+            <span>Overview</span>
+          </button>
+          <button
+            type="button"
+            aria-pressed={tab === "platforms"}
+            className="admin-tab-btn"
+            onClick={() => setTab("platforms")}
+          >
+            <span>Platforms</span>
+            {behindCount > 0 ? (
+              <span className="admin-badge is-behind">{behindCount} behind</span>
+            ) : null}
+          </button>
+          <button
+            type="button"
+            aria-pressed={tab === "insights"}
+            className="admin-tab-btn"
+            onClick={() => setTab("insights")}
+          >
+            <span>Insights</span>
+          </button>
+          <button
+            type="button"
+            aria-pressed={tab === "people"}
+            className="admin-tab-btn"
+            onClick={() => setTab("people")}
+          >
+            <span>People</span>
+            {realAccountsCount > 0 ? (
+              <span className="admin-badge is-stone tabular-nums">{realAccountsCount}</span>
+            ) : null}
+          </button>
         </div>
       </div>
 
-      {error && (
-        <div className="mt-4 rounded-xl border border-danger/40 bg-energy/10 px-4 py-3 text-sm text-danger">
+      {error ? (
+        <div className="admin-alert-danger" role="alert">
           {error}
         </div>
-      )}
+      ) : null}
 
       {tab === "overview" && (
-        <>
+        <div className="space-y-5">
           <section
-            className="mt-6 grid gap-3 sm:grid-cols-3"
+            className="grid grid-cols-2 gap-3 lg:grid-cols-4"
             data-testid="admin-health-strip"
-            aria-label="Health strip"
           >
-            <MetricCard
-              label="Unique logins today"
-              value={pulse?.health?.unique_logins_today ?? 0}
-              hint="HKT today, seed/dev excluded"
-              loading={loadingPulse}
-            />
-            <MetricCard
-              label="New today"
-              value={pulse?.health?.new_today ?? pulse?.new_today_count ?? 0}
-              hint={
-                pulse && pulse.new_today.length
-                  ? pulse.new_today
-                      .slice(0, 3)
-                      .map((u) => u.display_name || u.email)
-                      .join(", ")
-                  : "No signups yet today"
-              }
-              loading={loadingPulse}
-            />
-            <MetricCard
-              label="Today engagement"
-              value={pct(pulse?.health?.today_engagement_pct)}
-              hint={
-                pulse?.health
-                  ? `${pulse.health.today_page_view_users} of ${pulse.health.today_active_users} users who logged in today viewed Today`
-                  : "% of users who logged in today with a Today page view"
-              }
-              loading={loadingPulse}
-            />
+            <article className="admin-card">
+              <p className="admin-kicker">Active today</p>
+              <p className="admin-kpi-num">
+                {loadingPulse
+                  ? "..."
+                  : pulse?.dau_today ?? pulse?.health?.unique_logins_today ?? 0}
+              </p>
+              <p className="mt-1 text-xs text-fg-secondary">
+                WAU {pulse?.wau ?? 0} · Stickiness {pct(pulse?.stickiness_pct)}
+              </p>
+            </article>
+            <article className="admin-card">
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                <p className="admin-kicker">New signups</p>
+                {(pulse?.signups_last_24h?.length ?? 0) > 0 ? (
+                  <button
+                    type="button"
+                    aria-expanded={showSignups24h}
+                    className="admin-badge is-sage cursor-pointer"
+                    onClick={() => setShowSignups24h((v) => !v)}
+                  >
+                    Last 24h ({pulse?.signups_last_24h.length})
+                  </button>
+                ) : null}
+              </div>
+              <p className="admin-kpi-num">
+                {loadingPulse ? "..." : `${pulse?.new_today_count ?? 0} today`}
+              </p>
+              <p className="mt-1 text-xs text-fg-secondary">
+                {pulse?.new_this_week ?? 0} this week ·{" "}
+                {pulse
+                  ? `${pulse.week_spark_delta >= 0 ? "+" : ""}${pulse.week_spark_delta} vs last week`
+                  : "HKT window"}
+              </p>
+            </article>
+            <article className="admin-card">
+              <p className="admin-kicker">Daily Move</p>
+              <p className="admin-kpi-num">
+                {loadingPulse ? "..." : pulse?.today_moves_done ?? 0}
+              </p>
+              <p className="mt-1 text-xs text-fg-secondary">
+                Completed today · {pct(pulse?.today_moves_landed_pct)} landed well
+              </p>
+            </article>
+            <article className="admin-card">
+              <p className="admin-kicker">Real accounts</p>
+              <p className="admin-kpi-num">
+                {loadingPulse ? "..." : pulse?.total_accounts ?? 0}
+              </p>
+              <p className="mt-1 text-xs text-fg-secondary">
+                {pulse?.pro_count ?? 0} Pro · {pulse?.free_count ?? 0} Free
+              </p>
+            </article>
           </section>
 
-          <section className="mt-6" data-testid="admin-funnel" aria-label="First-week funnel">
-            <div>
-              <h2 className="text-lg font-semibold text-fg">First-week funnel</h2>
-              <p className="mt-1 text-sm text-fg-secondary">
-                Signed up → Me natal → Today view → Move done. HKT windows, seed/dev excluded.
-                Later steps count if they happened after signup.
-              </p>
-            </div>
-            <div className="mt-3 grid gap-3 lg:grid-cols-2">
-              {(
-                [
-                  { key: "7" as const, funnel: pulse?.funnel_7, title: "Last 7 days (HKT)" },
-                  { key: "30" as const, funnel: pulse?.funnel_30, title: "Last 30 days (HKT)" },
-                ]
-              ).map((col) => (
-                <div
-                  key={col.key}
-                  className="overflow-hidden rounded-2xl border border-border"
-                  data-testid={`admin-funnel-${col.key}`}
+          {showSignups24h && (pulse?.signups_last_24h?.length ?? 0) > 0 ? (
+            <section className="admin-card space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <p className="admin-kicker">Joined in last 24h (HKT)</p>
+                <button
+                  type="button"
+                  className="text-xs font-semibold text-growth hover:underline"
+                  onClick={() => setShowSignups24h(false)}
                 >
-                  <div className="border-b border-border bg-elevated px-4 py-2 text-sm font-semibold">
-                    {col.title}
+                  Hide
+                </button>
+              </div>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {pulse?.signups_last_24h.map((item, idx) => (
+                  <div
+                    key={`${item.user_id ?? item.email}-${idx}`}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-elevated px-3 py-2 text-sm"
+                  >
+                    <div className="min-w-0">
+                      <strong className="block truncate text-fg">
+                        {item.display_name || item.email}
+                      </strong>
+                      <span className="text-xs text-fg-secondary">{item.email}</span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <AdminClientBadge
+                        platform={item.platform}
+                        appVersion={item.app_version}
+                        webVersion={item.web_version}
+                      />
+                      <span className="text-xs tabular-nums text-fg-secondary">
+                        {formatWhen(item.created_at)}
+                      </span>
+                    </div>
                   </div>
-                  <ol className="divide-y divide-border">
-                    {FUNNEL_STEP_ORDER.map((label, idx) => {
-                      const step = col.funnel?.steps?.find((s) => s.label === label);
-                      return (
-                        <li
-                          key={label}
-                          className="flex items-baseline justify-between gap-3 px-4 py-3"
-                          data-testid={`funnel-step-${label.toLowerCase().replace(/\s+/g, "-")}-${col.key}`}
-                        >
-                          <div>
-                            <p className="text-sm font-medium text-fg">
-                              {idx + 1}. {label}
-                            </p>
-                            {idx > 0 ? (
-                              <p className="mt-0.5 text-xs text-fg-muted">
-                                Drop-off: {step?.dropoff ?? "n/a"}
-                              </p>
-                            ) : (
-                              <p className="mt-0.5 text-xs text-fg-muted">Cohort</p>
-                            )}
-                          </div>
-                          <div className="text-right">
-                            <p className="text-xl font-semibold tabular-nums text-growth">
-                              {loadingPulse ? "..." : (step?.count ?? 0)}
-                            </p>
-                            <p className="text-xs text-fg-muted">
-                              {loadingPulse ? "..." : pct(step?.pct ?? null)}
-                            </p>
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ol>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          <section className="admin-card space-y-2.5">
+            <p className="admin-kicker">Founder signals</p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="admin-signal-chip is-amber"
+                onClick={() => jumpToPeople({ segment: "outdated" })}
+              >
+                <span className="admin-dot is-amber" aria-hidden />
+                <span>
+                  {pulse?.signals?.outdated_builds ?? 0} on older or legacy builds
+                </span>
+              </button>
+              <button
+                type="button"
+                className="admin-signal-chip"
+                onClick={() => jumpToPeople({ segment: "no_chart" })}
+              >
+                <span className="admin-dot is-stone" aria-hidden />
+                <span>
+                  {pulse?.signals?.no_chart ?? 0} signed up, no Me chart yet
+                </span>
+              </button>
+              <button
+                type="button"
+                className="admin-signal-chip"
+                onClick={() => jumpToPeople({ segment: "quiet" })}
+              >
+                <span className="admin-dot is-rust" aria-hidden />
+                <span>
+                  {pulse?.signals?.quiet_over_7d ?? 0} previously active quiet &gt;7d
+                </span>
+              </button>
+            </div>
+          </section>
+
+          <section className="admin-card space-y-3">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <h2 className="admin-section-title">Platform mix</h2>
+                <p className="mt-1 text-sm text-fg-secondary">
+                  Where real accounts last opened Baseline (seed/dev excluded).
+                </p>
+              </div>
+              <button
+                type="button"
+                className="min-h-10 rounded-lg px-2 text-sm font-semibold text-growth hover:underline"
+                onClick={() => setTab("platforms")}
+              >
+                Inspect versions
+              </button>
+            </div>
+            <div className="admin-stacked-bar" aria-label="Platform share bar">
+              <span className="admin-seg-ios" style={{ width: `${platformSummary.iosPct}%` }} />
+              <span className="admin-seg-android" style={{ width: `${platformSummary.androidPct}%` }} />
+              <span className="admin-seg-web" style={{ width: `${platformSummary.webPct}%` }} />
+              <span className="admin-seg-none" style={{ width: `${platformSummary.nonePct}%` }} />
+            </div>
+            <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-fg-secondary">
+              <span>iPhone app <strong className="text-fg tabular-nums">{platformSummary.iosPct}%</strong> ({platformSummary.ios})</span>
+              <span>Android app <strong className="text-fg tabular-nums">{platformSummary.androidPct}%</strong> ({platformSummary.android})</span>
+              <span>Web <strong className="text-fg tabular-nums">{platformSummary.webPct}%</strong> ({platformSummary.web})</span>
+              <span>Not seen <strong className="text-fg tabular-nums">{platformSummary.nonePct}%</strong> ({platformSummary.none})</span>
+            </div>
+          </section>
+
+          <section
+            className="admin-card space-y-3"
+            data-testid="admin-funnel"
+            aria-label="Activation funnel: Signed up, Me natal, Today view, Move done"
+          >
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 className="admin-section-title">Activation funnel</h2>
+                <p className="mt-1 text-sm text-fg-secondary">
+                  New cohorts reaching each core step within the selected HKT window.
+                </p>
+              </div>
+              <div className="admin-segmented" role="group" aria-label="Funnel window">
+                <button
+                  type="button"
+                  aria-pressed={funnelPeriod === 7}
+                  className="admin-seg-btn"
+                  onClick={() => setFunnelPeriod(7)}
+                >
+                  7d
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={funnelPeriod === 30}
+                  className="admin-seg-btn"
+                  onClick={() => setFunnelPeriod(30)}
+                >
+                  30d
+                </button>
+              </div>
+            </div>
+            <div className="space-y-2.5">
+              {funnelSteps.map((step) => (
+                <div
+                  key={step.key}
+                  className="grid grid-cols-1 gap-1.5 sm:grid-cols-[112px_minmax(0,1fr)_136px] sm:items-center sm:gap-3"
+                >
+                  <span className="text-sm font-semibold text-fg">{step.label}</span>
+                  <div className="admin-bar-track h-3">
+                    <div
+                      className="admin-bar-fill"
+                      style={{ width: `${Math.min(100, step.pct ?? 0)}%` }}
+                    />
+                  </div>
+                  <span className="text-xs tabular-nums text-fg-secondary sm:text-right">
+                    <strong className="text-fg">{step.count}</strong> · {pct(step.pct)}
+                    {step.dropoff != null ? ` (-${step.dropoff})` : ""}
+                  </span>
                 </div>
               ))}
             </div>
           </section>
 
           <section
-            className="mt-6 rounded-2xl border border-border bg-elevated p-4 shadow-soft sm:p-5"
+            className="admin-card flex flex-wrap items-center justify-between gap-3 py-3"
             data-testid="admin-plan-switch"
           >
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-xs font-medium uppercase tracking-wide text-fg-muted">
-                  {t("admin.planEyebrow")}
-                </p>
-                <h2 className="text-base font-semibold text-fg">{t("admin.planTitle")}</h2>
-                <p className="mt-1 text-sm text-fg-secondary">
-                  {t("admin.planCurrent", {
-                    tier:
-                      currentTier === "biohacker_pro" ? t("admin.planPro") : t("admin.planFree"),
-                  })}
-                </p>
-              </div>
-              <div
-                className="inline-flex rounded-xl border border-border bg-canvas p-1"
-                role="group"
-                aria-label={t("admin.planTitle")}
-              >
+            <div>
+              <p className="text-sm font-semibold text-fg">{t("admin.planTitle")}</p>
+              <p className="text-xs text-fg-secondary">
+                {t("admin.planCurrent", {
+                  tier: currentTier === "biohacker_pro" ? t("admin.planPro") : t("admin.planFree"),
+                })}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="admin-segmented" role="group" aria-label={t("admin.planTitle")}>
                 {(
                   [
                     { id: "free" as const, label: t("admin.planFree") },
                     { id: "biohacker_pro" as const, label: t("admin.planPro") },
                   ]
-                ).map((opt) => {
-                  const active = currentTier === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      disabled={planBusy}
-                      aria-pressed={active}
-                      className={`min-h-10 rounded-lg px-4 text-sm disabled:opacity-60 ${
-                        active
-                          ? "bg-growth-soft border border-growth/40 font-medium text-growth"
-                          : "border border-transparent text-fg-muted hover:text-fg"
-                      }`}
-                      onClick={() => void setPlan(opt.id)}
-                    >
-                      {opt.label}
-                    </button>
-                  );
-                })}
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    disabled={planBusy}
+                    aria-pressed={currentTier === opt.id}
+                    className="admin-seg-btn disabled:opacity-60"
+                    onClick={() => void setPlan(opt.id)}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+              {planBusy ? (
+                <span className="text-xs text-fg-muted" role="status">{t("admin.planSaving")}</span>
+              ) : null}
+              {planFeedback && !planBusy ? (
+                <span className="text-xs font-medium text-growth" role="status">{planFeedback}</span>
+              ) : null}
+              {planError ? (
+                <span className="text-xs text-danger" role="alert">{planError}</span>
+              ) : null}
+            </div>
+          </section>
+
+          <section className="admin-card space-y-4">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-semibold text-fg">Usage</h2>
+                <p className="mt-1 text-sm text-fg-secondary">
+                  HKT days: logins, moves, charts, and tab views (seed/dev excluded).
+                </p>
+              </div>
+              <div className="admin-segmented" role="group" aria-label="Trend grouping">
+                {(["day", "week", "month"] as TrendMode[]).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    aria-pressed={period === m}
+                    className="admin-seg-btn capitalize"
+                    onClick={() => setPeriod(m)}
+                  >
+                    {m}
+                  </button>
+                ))}
               </div>
             </div>
-            {planBusy && (
-              <p className="mt-3 text-sm text-fg-muted" role="status">
-                {t("admin.planSaving")}
-              </p>
+
+            {loadingStats ? (
+              <p className="py-4 text-sm text-fg-muted">Loading...</p>
+            ) : (
+              <AdminActivityChart
+                mode={period}
+                daily={daily}
+                weekly={weekly}
+                monthly={monthly}
+              />
             )}
-            {planFeedback && !planBusy && (
-              <p className="mt-3 text-sm text-growth" role="status">
-                {planFeedback}
-              </p>
-            )}
-            {planError && (
-              <p className="mt-3 text-sm text-danger" role="alert">
-                {planError}
-              </p>
-            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+              <span className="text-xs text-fg-secondary">
+                Current snapshot: {cards.label} · Today {cards.pageVisits.today.views} views · Soul {cards.pageVisits.soul.views} views
+              </span>
+              <button
+                type="button"
+                aria-expanded={showRawUsage}
+                className="min-h-10 rounded-xl border border-border bg-canvas px-3 text-xs font-medium text-fg hover:bg-elevated"
+                onClick={() => setShowRawUsage((v) => !v)}
+              >
+                {showRawUsage ? "Hide raw 14-day table" : "View raw 14-day table"}
+              </button>
+            </div>
+
+            {showRawUsage ? (
+              <div className="space-y-4">
+                <div className="admin-table-shell">
+                  <div className="border-b border-border bg-elevated px-3 py-2 text-xs font-semibold text-fg-secondary">
+                    Last 14 days (HKT)
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="admin-table">
+                      <thead>
+                        <tr>
+                          <th>Day</th>
+                          <th>Active</th>
+                          <th>Moves</th>
+                          <th>Logins</th>
+                          <th>Charts</th>
+                          <th>Protocols</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {daily.slice().reverse().map((row) => (
+                          <tr key={row.day}>
+                            <td className="tabular-nums font-medium text-fg">{row.day}</td>
+                            <td className="tabular-nums">{row.unique_users_logged_in}</td>
+                            <td className="tabular-nums">{row.moves_completed ?? 0}</td>
+                            <td className="tabular-nums">{row.logins}</td>
+                            <td className="tabular-nums">{row.charts_generated}</td>
+                            <td className="tabular-nums">{row.protocols_generated}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div className="admin-table-shell">
+                  <div className="border-b border-border bg-elevated px-3 py-2 text-xs font-semibold text-fg-secondary">
+                    Page visits: last 14 days (HKT)
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="admin-table">
+                      <thead>
+                        <tr>
+                          <th>Day</th>
+                          <th>Home</th>
+                          <th>Protocols</th>
+                          <th>Today</th>
+                          <th>Chart</th>
+                          <th>Soul</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {daily.slice().reverse().map((row) => {
+                          const pv = row.page_visits ?? EMPTY_PAGE_VISITS;
+                          return (
+                            <tr key={`pv-${row.day}`}>
+                              <td className="tabular-nums font-medium text-fg">{row.day}</td>
+                              <td className="tabular-nums">{pv.home.views}</td>
+                              <td className="tabular-nums">{pv.protocols.views}</td>
+                              <td className="tabular-nums">{pv.today.views}</td>
+                              <td className="tabular-nums">{pv.chart.views}</td>
+                              <td className="tabular-nums">{pv.soul.views}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            ) : null}
           </section>
 
-          {pulse && pulse.signups_last_24h.length > 0 && (
-            <div className="mt-4 rounded-xl border border-growth/30 bg-growth/10 px-4 py-3 text-sm text-fg">
-              <span className="font-medium text-growth">New in last 24h: </span>
-              {pulse.signups_last_24h.slice(0, 5).map((s, i) => (
-                <span key={`${s.user_id}-${s.created_at}`}>
-                  {i > 0 ? " · " : ""}
-                  {s.display_name || s.email || "Someone"} ({formatWhen(s.created_at)})
-                </span>
-              ))}
+          <section className="admin-card space-y-3">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-semibold text-fg">Logbook</h2>
+                <p className="mt-0.5 text-xs text-fg-secondary">
+                  Recent activity stamped with client platform and version (HKT).
+                </p>
+              </div>
+              <label className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-border bg-canvas px-3 text-xs text-fg-secondary">
+                Day (HKT)
+                <input
+                  type="date"
+                  className="bg-transparent text-sm text-fg outline-none"
+                  value={dayFilter}
+                  onChange={(e) => {
+                    setOffset(0);
+                    setDayFilter(e.target.value);
+                  }}
+                />
+              </label>
             </div>
-          )}
 
-          <section className="mt-6 grid gap-3 sm:grid-cols-3" data-testid="admin-pulse">
-            <MetricCard
-              label="New today (HKT)"
-              value={pulse?.new_today_count ?? 0}
-              hint={
-                pulse && pulse.new_today.length
-                  ? pulse.new_today
-                      .slice(0, 3)
-                      .map((u) => u.display_name || u.email)
-                      .join(", ")
-                  : "No signups yet today"
-              }
-              loading={loadingPulse}
-            />
-            <MetricCard
-              label="New this week"
-              value={pulse?.new_this_week ?? 0}
-              hint={spark}
-              loading={loadingPulse}
-            />
-            <MetricCard
-              label="Total accounts"
-              value={pulse?.total_accounts ?? 0}
-              hint={
-                pulse
-                  ? `Excludes seed/dev (.local); ${pulse.total_accounts_including_seed} incl.`
-                  : undefined
-              }
-              loading={loadingPulse}
-            />
-          </section>
-
-          <div className="mt-6 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-semibold text-fg">Usage</h2>
-              <p className="mt-1 text-sm text-fg-secondary">
-                Logins, charts, protocols, and page visits: HKT days.
-              </p>
-            </div>
-            <div
-              className="inline-flex rounded-xl border border-border bg-elevated p-1"
-              role="tablist"
-              aria-label="Period"
-            >
-              {(["day", "week", "month"] as Period[]).map((p) => (
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Logbook event filter">
+              {[
+                { id: "", label: "All" },
+                { id: "signup", label: "Signups" },
+                { id: "login", label: "Login" },
+                { id: "chart_generated", label: "Chart" },
+                { id: "protocol_generated", label: "Protocol" },
+                { id: "page_view", label: "Pages" },
+                { id: "literacy_event", label: "How to read" },
+              ].map((f) => (
                 <button
-                  key={p}
+                  key={f.id || "all"}
                   type="button"
-                  role="tab"
-                  aria-selected={period === p}
-                  className={`min-h-10 rounded-lg px-3 text-sm capitalize ${
-                    period === p ? "bg-growth/20 text-growth" : "text-fg-muted hover:text-fg"
-                  }`}
-                  onClick={() => setPeriod(p)}
+                  aria-pressed={eventFilter === f.id}
+                  className="admin-pill-btn"
+                  onClick={() => {
+                    setOffset(0);
+                    setEventFilter(f.id);
+                  }}
                 >
-                  {p}
+                  {f.label}
                 </button>
               ))}
             </div>
-          </div>
 
-          <section className="mt-4 grid gap-3 sm:grid-cols-3">
-            {[
-              { label: "Unique logins", value: cards.unique, hint: cards.label },
-              { label: "Charts generated", value: cards.charts, hint: cards.label },
-              { label: "Protocols generated", value: cards.protocols, hint: cards.label },
-            ].map((c) => (
-              <MetricCard
-                key={c.label}
-                label={c.label}
-                value={c.value}
-                hint={c.hint}
-                loading={loadingStats}
-              />
-            ))}
-          </section>
-
-          {period === "day" && (
-            <section className="mt-4 overflow-hidden rounded-2xl border border-border">
-              <div className="border-b border-border bg-elevated px-4 py-2 text-sm font-semibold">
-                Last 14 days (HKT)
-              </div>
+            <div className="admin-table-shell">
               <div className="overflow-x-auto">
-                <table className="min-w-full text-left text-sm">
-                  <thead className="bg-sunken/60 text-xs text-fg-muted">
+                <table className="admin-table">
+                  <thead>
                     <tr>
-                      <th className="px-3 py-2 font-medium">Day</th>
-                      <th className="px-3 py-2 font-medium">Logins</th>
-                      <th className="px-3 py-2 font-medium">Unique</th>
-                      <th className="px-3 py-2 font-medium">Charts</th>
-                      <th className="px-3 py-2 font-medium">Protocols</th>
+                      <th>Time (HKT)</th>
+                      <th>User</th>
+                      <th>Event</th>
+                      <th>Client</th>
+                      <th>Notes</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {loadingStats ? (
+                    {loadingEvents ? (
                       <tr>
-                        <td colSpan={5} className="px-3 py-6 text-fg-muted">
-                          Loading…
-                        </td>
+                        <td colSpan={5} className="text-fg-muted">Loading...</td>
                       </tr>
-                    ) : daily.length === 0 ? (
+                    ) : events.length === 0 ? (
                       <tr>
-                        <td colSpan={5} className="px-3 py-6 text-fg-muted">
-                          No days yet.
-                        </td>
-                      </tr>
-                    ) : (
-                      [...daily].reverse().map((row) => (
-                        <tr key={row.day} className="border-t border-border">
-                          <td className="px-3 py-2 tabular-nums">{row.day}</td>
-                          <td className="px-3 py-2 tabular-nums">{row.logins}</td>
-                          <td className="px-3 py-2 tabular-nums">{row.unique_users_logged_in}</td>
-                          <td className="px-3 py-2 tabular-nums">{row.charts_generated}</td>
-                          <td className="px-3 py-2 tabular-nums">{row.protocols_generated}</td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          )}
-
-          <section className="mt-8">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <h2 className="text-lg font-semibold text-fg">Page visits</h2>
-                <p className="mt-1 text-xs text-fg-muted">
-                  Page visits start from when this shipped: earlier days stay at 0.
-                </p>
-              </div>
-            </div>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-              {PAGE_CARD_ORDER.map((p) => {
-                const stat = cards.pageVisits?.[p.key] ?? { views: 0, unique_users: 0 };
-                return (
-                  <div
-                    key={p.key}
-                    className="rounded-2xl border border-border bg-elevated p-4 shadow-soft"
-                  >
-                    <p className="text-xs text-fg-muted">{p.label}</p>
-                    <p className="mt-1 text-3xl font-semibold tabular-nums text-growth">
-                      {loadingStats ? "..." : stat.views}
-                    </p>
-                    <p className="mt-1 text-xs text-fg-secondary">
-                      {loadingStats ? "..." : `${stat.unique_users} unique visitors`}
-                    </p>
-                    <p className="mt-1 text-xs text-fg-muted">{cards.label}</p>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-
-          {period === "day" && (
-            <section className="mt-4 overflow-hidden rounded-2xl border border-border">
-              <div className="border-b border-border bg-elevated px-4 py-2 text-sm font-semibold">
-                Page visits: last 14 days (HKT)
-              </div>
-              <div className="overflow-x-auto">
-                <table className="min-w-full text-left text-sm">
-                  <thead className="bg-sunken/60 text-xs text-fg-muted">
-                    <tr>
-                      <th className="px-3 py-2 font-medium">Day</th>
-                      <th className="px-3 py-2 font-medium">Home</th>
-                      <th className="px-3 py-2 font-medium">Protocols</th>
-                      <th className="px-3 py-2 font-medium">Today</th>
-                      <th className="px-3 py-2 font-medium">Chart</th>
-                      <th className="px-3 py-2 font-medium">Soul</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {loadingStats ? (
-                      <tr>
-                        <td colSpan={6} className="px-3 py-6 text-fg-muted">
-                          Loading…
-                        </td>
-                      </tr>
-                    ) : daily.length === 0 ? (
-                      <tr>
-                        <td colSpan={6} className="px-3 py-6 text-fg-muted">
-                          No days yet.
+                        <td colSpan={5} className="text-fg-muted">
+                          No events yet: signups, logins, charts, and protocols will appear here.
                         </td>
                       </tr>
                     ) : (
-                      [...daily].reverse().map((row) => {
-                        const pv = row.page_visits ?? EMPTY_PAGE_VISITS;
+                      events.map((ev) => {
+                        const m = ev.metadata || {};
                         return (
-                          <tr key={`pv-${row.day}`} className="border-t border-border">
-                            <td className="px-3 py-2 tabular-nums">{row.day}</td>
-                            <td className="px-3 py-2 tabular-nums">{pv.home?.views ?? 0}</td>
-                            <td className="px-3 py-2 tabular-nums">{pv.protocols?.views ?? 0}</td>
-                            <td className="px-3 py-2 tabular-nums">{pv.today?.views ?? 0}</td>
-                            <td className="px-3 py-2 tabular-nums">{pv.chart?.views ?? 0}</td>
-                            <td className="px-3 py-2 tabular-nums">{pv.soul?.views ?? 0}</td>
+                          <tr key={ev.id}>
+                            <td className="whitespace-nowrap tabular-nums text-fg-secondary">
+                              {formatWhen(ev.created_at)}
+                            </td>
+                            <td>
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <strong className="text-fg">
+                                  {ev.display_name || ev.username || "n/a"}
+                                </strong>
+                                {ev.is_seed_or_dev ? (
+                                  <span className="admin-badge is-stone">Seed/dev</span>
+                                ) : null}
+                              </div>
+                              <div className="text-xs text-fg-muted">{ev.email}</div>
+                            </td>
+                            <td>
+                              <span className="admin-badge is-sage">
+                                {EVENT_LABELS[ev.event_type] || ev.event_type}
+                              </span>
+                            </td>
+                            <td>
+                              <AdminClientBadge
+                                platform={typeof m.platform === "string" ? m.platform : null}
+                                appVersion={typeof m.app_version === "string" ? m.app_version : null}
+                                webVersion={typeof m.web_version === "string" ? m.web_version : null}
+                              />
+                            </td>
+                            <td className="text-fg-secondary">{notesFor(ev)}</td>
                           </tr>
                         );
                       })
@@ -912,112 +1170,8 @@ export default function AdminPage() {
                   </tbody>
                 </table>
               </div>
-            </section>
-          )}
-
-          <section className="mt-8">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <h2 className="text-lg font-semibold text-fg">Logbook</h2>
-              <div className="flex flex-wrap gap-2">
-                <div className="inline-flex rounded-xl border border-border bg-elevated p-1">
-                  {[
-                    { id: "", label: "All" },
-                    { id: "signup", label: "Signups" },
-                    { id: "login", label: "Login" },
-                    { id: "chart_generated", label: "Chart" },
-                    { id: "protocol_generated", label: "Protocol" },
-                    { id: "page_view", label: "Pages" },
-                    { id: "literacy_event", label: "How to read" },
-                  ].map((f) => (
-                    <button
-                      key={f.id || "all"}
-                      type="button"
-                      className={`min-h-10 rounded-lg px-2.5 text-xs sm:text-sm ${
-                        eventFilter === f.id
-                          ? "bg-growth/20 text-growth"
-                          : "text-fg-muted hover:text-fg"
-                      }`}
-                      onClick={() => {
-                        setOffset(0);
-                        setEventFilter(f.id);
-                      }}
-                    >
-                      {f.label}
-                    </button>
-                  ))}
-                </div>
-                <label className="flex min-h-10 items-center gap-2 rounded-xl border border-border bg-elevated px-3 text-xs text-fg-secondary">
-                  Day (HKT)
-                  <input
-                    type="date"
-                    className="min-h-10 bg-transparent text-sm text-fg outline-none"
-                    value={dayFilter}
-                    onChange={(e) => {
-                      setOffset(0);
-                      setDayFilter(e.target.value);
-                    }}
-                  />
-                </label>
-              </div>
-            </div>
-
-            <div className="mt-3 overflow-hidden rounded-2xl border border-border">
-              <div className="overflow-x-auto">
-                <table className="min-w-full text-left text-sm">
-                  <thead className="bg-elevated text-xs text-fg-muted">
-                    <tr>
-                      <th className="px-3 py-2.5 font-medium">Time</th>
-                      <th className="px-3 py-2.5 font-medium">User</th>
-                      <th className="px-3 py-2.5 font-medium">Event</th>
-                      <th className="px-3 py-2.5 font-medium">Notes</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {loadingEvents ? (
-                      <tr>
-                        <td colSpan={4} className="px-3 py-8 text-fg-muted">
-                          Loading…
-                        </td>
-                      </tr>
-                    ) : events.length === 0 ? (
-                      <tr>
-                        <td colSpan={4} className="px-3 py-8 text-fg-muted">
-                          No events yet: signups, logins, charts, and protocols will show up here.
-                        </td>
-                      </tr>
-                    ) : (
-                      events.map((ev) => (
-                        <tr key={ev.id} className="border-t border-border">
-                          <td className="whitespace-nowrap px-3 py-2.5 text-fg-secondary tabular-nums">
-                            {formatWhen(ev.created_at)}
-                          </td>
-                          <td className="px-3 py-2.5">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="font-medium text-fg">
-                                {ev.display_name || ev.username || "n/a"}
-                              </span>
-                              {ev.is_seed_or_dev ? (
-                                <span className="rounded-full bg-sunken px-2 py-0.5 text-[10px] uppercase tracking-wide text-fg-muted">
-                                  Seed/dev
-                                </span>
-                              ) : null}
-                            </div>
-                            <div className="text-xs text-fg-muted">{ev.email}</div>
-                          </td>
-                          <td className="px-3 py-2.5">
-                            <span className="rounded-full bg-growth/15 px-2 py-0.5 text-xs text-growth">
-                              {EVENT_LABELS[ev.event_type] || ev.event_type}
-                            </span>
-                          </td>
-                          <td className="px-3 py-2.5 text-fg-secondary">{notesFor(ev)}</td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
-              <div className="flex items-center justify-between border-t border-border bg-elevated px-3 py-2 text-sm">
-                <span className="text-fg-muted">
+              <div className="flex items-center justify-between border-t border-border bg-elevated px-3 py-2 text-xs text-fg-secondary">
+                <span>
                   {total === 0
                     ? "0 events"
                     : `${offset + 1}-${Math.min(offset + limit, total)} of ${total}`}
@@ -1025,7 +1179,7 @@ export default function AdminPage() {
                 <div className="flex gap-2">
                   <button
                     type="button"
-                    className="min-h-10 rounded-lg border border-border px-3 disabled:opacity-40"
+                    className="min-h-9 rounded-lg border border-border bg-canvas px-3 disabled:opacity-40"
                     disabled={offset <= 0}
                     onClick={() => setOffset((o) => Math.max(0, o - limit))}
                   >
@@ -1033,7 +1187,7 @@ export default function AdminPage() {
                   </button>
                   <button
                     type="button"
-                    className="min-h-10 rounded-lg border border-border px-3 disabled:opacity-40"
+                    className="min-h-9 rounded-lg border border-border bg-canvas px-3 disabled:opacity-40"
                     disabled={offset + limit >= total}
                     onClick={() => setOffset((o) => o + limit)}
                   >
@@ -1043,34 +1197,34 @@ export default function AdminPage() {
               </div>
             </div>
           </section>
-        </>
+        </div>
+      )}
+
+      {tab === "platforms" && (
+        <AdminPlatformsTab
+          data={platforms}
+          loading={loadingPlatforms}
+          liveWebBuild={LIVE_WEB_BUILD}
+          onJumpToPeople={jumpToPeople}
+        />
       )}
 
       {tab === "insights" && (
-        <section className="mt-6">
+        <section className="space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="text-lg font-semibold text-fg">Insights</h2>
+              <h2 className="admin-section-title">Product insights</h2>
               <p className="mt-1 text-sm text-fg-secondary">
-                Averages over active users in the period (unless noted). Windows are HKT calendar days, seed/dev excluded.
+                Averages over active users in the period. Windows are HKT calendar days, seed/dev excluded.
               </p>
             </div>
-            <div
-              className="inline-flex rounded-xl border border-border bg-elevated p-1"
-              role="tablist"
-              aria-label="Insights period"
-            >
+            <div className="admin-segmented" role="group" aria-label="Insights period">
               {([7, 30, 90] as InsightsPeriod[]).map((d) => (
                 <button
                   key={d}
                   type="button"
-                  role="tab"
-                  aria-selected={insightsPeriod === d}
-                  className={`min-h-10 rounded-lg px-3 text-sm ${
-                    insightsPeriod === d
-                      ? "bg-growth/20 text-growth"
-                      : "text-fg-muted hover:text-fg"
-                  }`}
+                  aria-pressed={insightsPeriod === d}
+                  className="admin-seg-btn"
                   onClick={() => setInsightsPeriod(d)}
                 >
                   {d}d
@@ -1079,58 +1233,27 @@ export default function AdminPage() {
             </div>
           </div>
 
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
             <MetricCard
               label="Active users"
               value={insights?.active_users ?? 0}
-              hint={`≥1 login in last ${insightsPeriod}d`}
+              hint={`Last ${insightsPeriod}d (HKT)`}
               loading={loadingInsights}
             />
             <MetricCard
-              label="New users"
-              value={insights?.new_users ?? 0}
-              hint="created_at in period"
+              label="DAU / WAU"
+              value={pct(insights?.dau_wau_stickiness_pct)}
+              hint="Stickiness ratio"
               loading={loadingInsights}
             />
             <MetricCard
-              label="Avg logins / active"
-              value={insights?.avg_logins_per_active ?? 0}
-              loading={loadingInsights}
-            />
-            <MetricCard
-              label="Median days since last login"
-              value={
-                insights?.median_days_since_last_login != null
-                  ? insights.median_days_since_last_login
-                  : "n/a"
-              }
-              hint="All accounts with a login"
-              loading={loadingInsights}
-            />
-            <MetricCard
-              label="Activation % (Me natal ≤7d)"
+              label="Activation"
               value={pct(insights?.activation_pct)}
               hint={
                 insights
-                  ? `${insights.activation_count} of ${insights.new_users} new users`
+                  ? `Me natal <=7d (${insights.activation_count} of ${insights.new_users})`
                   : undefined
               }
-              loading={loadingInsights}
-            />
-            <MetricCard
-              label="Today engagement %"
-              value={pct(insights?.today_engagement_pct)}
-              hint="% of active with ≥1 Today page view"
-              loading={loadingInsights}
-            />
-            <MetricCard
-              label="Charts / active"
-              value={insights?.avg_charts_per_active ?? 0}
-              loading={loadingInsights}
-            />
-            <MetricCard
-              label="Protocols / active"
-              value={insights?.avg_protocols_per_active ?? 0}
               loading={loadingInsights}
             />
             <MetricCard
@@ -1140,30 +1263,32 @@ export default function AdminPage() {
                   ? "..."
                   : `${pct(insights?.return_d1_pct)} / ${pct(insights?.return_d7_pct)}`
               }
-              hint="% of new users who logged in on day 1 / day 7"
+              hint="Cohort retention"
+            />
+            <MetricCard
+              label="Median since seen"
+              value={
+                insights?.median_days_since_last_seen != null
+                  ? `${insights.median_days_since_last_seen}d`
+                  : insights?.median_days_since_last_login != null
+                    ? `${insights.median_days_since_last_login}d`
+                    : "n/a"
+              }
+              hint="All real accounts"
+              loading={loadingInsights}
             />
           </div>
 
-          <div className="mt-6">
-            <h3 className="text-sm font-semibold text-fg">Avg page visits / active user</h3>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-              {PAGE_CARD_ORDER.map((p) => (
-                <MetricCard
-                  key={p.key}
-                  label={p.label}
-                  value={insights?.avg_page_visits_per_active?.[p.key] ?? 0}
-                  loading={loadingInsights}
-                />
-              ))}
-            </div>
-          </div>
+          <AdminInsightsExtras insights={insights} />
 
-          <div className="mt-8" data-testid="admin-literacy-insights">
-            <h3 className="text-sm font-semibold text-fg">How to read</h3>
-            <p className="mt-1 text-sm text-fg-secondary">
-              New events only for the selected HKT window, seed/dev excluded. Not backfilled from localStorage.
-            </p>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div className="admin-card space-y-3" data-testid="admin-literacy-insights">
+            <div>
+              <h3 className="admin-section-title">How to read</h3>
+              <p className="mt-1 text-sm text-fg-secondary">
+                New events only for the selected HKT window, seed/dev excluded.
+              </p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
               <MetricCard
                 label="Opens"
                 value={insights?.literacy?.opens ?? 0}
@@ -1181,10 +1306,8 @@ export default function AdminPage() {
                 loading={loadingInsights}
               />
             </div>
-            <h4 className="mt-5 text-xs font-medium uppercase tracking-wide text-fg-muted">
-              Per-page split
-            </h4>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <h4 className="admin-kicker pt-1">Per-page split</h4>
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               {(["today", "chart", "soul", "protocols"] as const).map((key) => {
                 const row = insights?.literacy?.by_variant?.[key];
                 return (
@@ -1207,17 +1330,39 @@ export default function AdminPage() {
       )}
 
       {tab === "people" && (
-        <section className="mt-6">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-semibold text-fg">People</h2>
-              <p className="mt-1 text-sm text-fg-secondary">
-                Every account: click a row for detail. No passwords, birth data, or natal dumps.
-              </p>
-            </div>
-            <div className="flex w-full max-w-xl flex-wrap items-center justify-end gap-3">
+        <section className="space-y-4">
+          <article className="admin-card admin-people-toolbar space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="flex min-h-11 min-w-[220px] flex-1 items-center gap-2 rounded-xl border border-border bg-canvas px-3 text-sm">
+                <span className="text-fg-muted">Search</span>
+                <input
+                  type="search"
+                  className="min-h-10 w-full bg-transparent text-fg outline-none"
+                  placeholder="Name, email, username"
+                  value={peopleQ}
+                  onChange={(e) => {
+                    setPeopleOffset(0);
+                    setPeopleQ(e.target.value);
+                  }}
+                />
+              </label>
+              <label className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-canvas px-3 text-xs text-fg-secondary">
+                <span>Sort</span>
+                <select
+                  className="bg-transparent text-sm font-medium text-fg outline-none"
+                  value={peopleSort}
+                  onChange={(e) => {
+                    setPeopleOffset(0);
+                    setPeopleSort(e.target.value as PeopleSort);
+                  }}
+                >
+                  <option value="last_active_desc">Last active</option>
+                  <option value="joined_desc">Newest</option>
+                  <option value="logins_desc">Most logins</option>
+                </select>
+              </label>
               <label
-                className="flex min-h-10 items-center gap-2 text-sm text-fg-secondary"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-canvas px-3 text-sm text-fg-secondary"
                 data-testid="people-include-seed"
               >
                 <input
@@ -1231,308 +1376,467 @@ export default function AdminPage() {
                 />
                 Include seed/dev
               </label>
-              <label className="flex min-h-10 min-w-0 flex-1 items-center gap-2 rounded-xl border border-border bg-elevated px-3 text-sm">
-                <span className="text-fg-muted">Search</span>
-                <input
-                  type="search"
-                  className="min-h-10 w-full bg-transparent text-fg outline-none"
-                  placeholder="Name, email, username"
-                  value={peopleQ}
-                  onChange={(e) => {
-                    setPeopleOffset(0);
-                    setPeopleQ(e.target.value);
-                  }}
-                />
-              </label>
             </div>
-          </div>
 
-          <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(280px,360px)]">
-            <div className="overflow-hidden rounded-2xl border border-border">
-              <div className="overflow-x-auto">
-                <table className="min-w-full text-left text-sm">
-                  <thead className="bg-elevated text-xs text-fg-muted">
-                    <tr>
-                      <th className="px-3 py-2.5 font-medium">User</th>
-                      <th className="px-3 py-2.5 font-medium">Joined</th>
-                      <th className="px-3 py-2.5 font-medium">Last login</th>
-                      <th className="px-3 py-2.5 font-medium">#</th>
-                      <th className="px-3 py-2.5 font-medium">Tier</th>
-                      <th className="px-3 py-2.5 font-medium">Me</th>
-                      <th className="px-3 py-2.5 font-medium">Active</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {loadingPeople ? (
+            <div className="flex flex-col gap-2">
+              <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by platform">
+                <span className="admin-kicker mr-1">Platform</span>
+                {[
+                  { id: "all", label: "All" },
+                  { id: "ios_app", label: "iPhone" },
+                  { id: "android_app", label: "Android" },
+                  { id: "web", label: "Web" },
+                  { id: "none", label: "Not seen" },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    aria-pressed={peoplePlatform === opt.id}
+                    className="admin-pill-btn"
+                    onClick={() => {
+                      setPeopleOffset(0);
+                      setPeoplePlatform(opt.id);
+                    }}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by segment">
+                <span className="admin-kicker mr-1">Segment</span>
+                {[
+                  { id: "all", label: "All" },
+                  { id: "outdated", label: "Outdated" },
+                  { id: "pro", label: "Pro" },
+                  { id: "no_chart", label: "No chart" },
+                  { id: "quiet", label: "Quiet >7d" },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    aria-pressed={peopleSegment === opt.id}
+                    className="admin-pill-btn"
+                    onClick={() => {
+                      setPeopleOffset(0);
+                      setPeopleSegment(opt.id);
+                    }}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </article>
+
+          {hasPeopleFilter ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-elevated px-3.5 py-2 text-xs text-fg-secondary">
+              <span>
+                {peopleTotal} match{peopleTotal === 1 ? "" : "es"}
+                {peoplePlatform !== "all" ? ` · Platform: ${peoplePlatform === "web" ? "Web" : platformMeta(peoplePlatform).long}` : ""}
+                {peopleSegment !== "all" ? ` · Segment: ${peopleSegment.replace("_", " ")}` : ""}
+                {peopleQDebounced ? ` · Query: ${peopleQDebounced}` : ""}
+                {includeSeed ? " · Including seed/dev" : ""}
+              </span>
+              <button
+                type="button"
+                className="font-semibold text-growth hover:underline"
+                onClick={() => {
+                  setPeoplePlatform("all");
+                  setPeopleSegment("all");
+                  setPeopleQ("");
+                  setIncludeSeed(false);
+                  setPeopleOffset(0);
+                }}
+              >
+                Clear filters
+              </button>
+            </div>
+          ) : null}
+
+          <div
+            className={`admin-people-grid ${selectedId != null ? "admin-mobile-detail-open" : ""}`}
+          >
+            <div className="admin-people-list-col space-y-2.5">
+              <div className="admin-desktop-only admin-table-shell">
+                <div className="overflow-x-auto">
+                  <table className="admin-table">
+                    <thead>
                       <tr>
-                        <td colSpan={7} className="px-3 py-8 text-fg-muted">
-                          Loading…
-                        </td>
+                        <th>User</th>
+                        <th>Platform</th>
+                        <th>Version</th>
+                        <th>Tier</th>
+                        <th>Setup</th>
+                        <th>Last active</th>
                       </tr>
-                    ) : people.length === 0 ? (
-                      <tr>
-                        <td colSpan={7} className="px-3 py-8 text-fg-muted">
-                          No users match.
-                        </td>
-                      </tr>
-                    ) : (
-                      people.map((row) => {
-                        const selected = selectedId === row.id;
-                        return (
-                          <tr
-                            key={row.id}
-                            className={`cursor-pointer border-t border-border ${
-                              selected ? "bg-growth/10" : "hover:bg-sunken/40"
-                            }`}
-                            onClick={() => setSelectedId(row.id)}
-                          >
-                            <td className="px-3 py-2.5">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <span className="font-medium text-fg">
-                                  {row.display_name || row.username || "n/a"}
+                    </thead>
+                    <tbody>
+                      {loadingPeople ? (
+                        <tr>
+                          <td colSpan={6} className="text-fg-muted">Loading...</td>
+                        </tr>
+                      ) : people.length === 0 ? (
+                        <tr>
+                          <td colSpan={6} className="text-fg-muted">No users match.</td>
+                        </tr>
+                      ) : (
+                        people.map((row) => {
+                          const selected = selectedId === row.id;
+                          const pm = platformMeta(row.last_platform);
+                          const st = versionStatusMeta(row.version_status);
+                          return (
+                            <tr
+                              key={row.id}
+                              className={`is-clickable ${selected ? "is-selected" : ""}`}
+                              onClick={() => setSelectedId(row.id)}
+                            >
+                              <td>
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <strong className="text-fg">
+                                    {row.display_name || row.username || "n/a"}
+                                  </strong>
+                                  {row.is_seed_or_dev ? (
+                                    <span
+                                      data-testid="people-seed-badge"
+                                      className="admin-badge is-stone"
+                                    >
+                                      Seed/dev
+                                    </span>
+                                  ) : null}
+                                </div>
+                                <div className="text-xs text-fg-muted">{row.email}</div>
+                              </td>
+                              <td>
+                                <span className={`admin-badge ${pm.cls}`}>{pm.label}</span>
+                              </td>
+                              <td>
+                                <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs tabular-nums text-fg-secondary">
+                                  <span className={`admin-dot ${st.dot}`} aria-hidden />
+                                  {formatShortVersion(
+                                    row.last_platform,
+                                    row.last_app_version,
+                                    row.last_web_version,
+                                  )}
                                 </span>
-                                {row.is_seed_or_dev ? (
-                                  <span
-                                    data-testid="people-seed-badge"
-                                    className="rounded-full bg-sunken px-2 py-0.5 text-[10px] uppercase tracking-wide text-fg-muted"
-                                  >
-                                    Seed/dev
-                                  </span>
-                                ) : null}
-                              </div>
-                              <div className="text-xs text-fg-muted">{row.email}</div>
-                            </td>
-                            <td className="whitespace-nowrap px-3 py-2.5 tabular-nums text-fg-secondary">
-                              {formatDay(row.created_at)}
-                            </td>
-                            <td className="whitespace-nowrap px-3 py-2.5 tabular-nums text-fg-secondary">
-                              {formatWhen(row.last_login_at)}
-                            </td>
-                            <td className="px-3 py-2.5 tabular-nums">{row.login_count}</td>
-                            <td className="px-3 py-2.5">
-                              <span className="rounded-full bg-sunken px-2 py-0.5 text-xs">
-                                {row.subscription_tier === "biohacker_pro" ? "Pro" : "Free"}
-                              </span>
-                            </td>
-                            <td className="px-3 py-2.5">{row.has_me_natal ? "Yes" : "No"}</td>
-                            <td className="whitespace-nowrap px-3 py-2.5 tabular-nums text-fg-secondary">
-                              {formatWhen(row.last_active_at)}
-                            </td>
-                          </tr>
-                        );
-                      })
-                    )}
-                  </tbody>
-                </table>
-              </div>
-              <div className="flex items-center justify-between border-t border-border bg-elevated px-3 py-2 text-sm">
-                <span className="text-fg-muted">
-                  {peopleTotal === 0
-                    ? "0 users"
-                    : `${peopleOffset + 1}-${Math.min(
-                        peopleOffset + peopleLimit,
-                        peopleTotal
-                      )} of ${peopleTotal}`}
-                </span>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    className="min-h-10 rounded-lg border border-border px-3 disabled:opacity-40"
-                    disabled={peopleOffset <= 0}
-                    onClick={() => setPeopleOffset((o) => Math.max(0, o - peopleLimit))}
-                  >
-                    Prev
-                  </button>
-                  <button
-                    type="button"
-                    className="min-h-10 rounded-lg border border-border px-3 disabled:opacity-40"
-                    disabled={peopleOffset + peopleLimit >= peopleTotal}
-                    onClick={() => setPeopleOffset((o) => o + peopleLimit)}
-                  >
-                    Next
-                  </button>
+                              </td>
+                              <td>
+                                <span
+                                  className={`admin-badge ${
+                                    row.subscription_tier === "biohacker_pro" ? "is-pro" : "is-free"
+                                  }`}
+                                >
+                                  {row.subscription_tier === "biohacker_pro" ? "Pro" : "Free"}
+                                </span>
+                              </td>
+                              <td className="whitespace-nowrap text-xs text-fg-secondary">
+                                {row.has_me_natal
+                                  ? `Me${row.saved_people_count ? ` + ${row.saved_people_count}` : ""}`
+                                  : "No chart"}
+                              </td>
+                              <td className="whitespace-nowrap tabular-nums text-xs text-fg-secondary">
+                                {formatRelative(row.last_active_at)}
+                              </td>
+                            </tr>
+                          );
+                        })
+                      )}
+                    </tbody>
+                  </table>
                 </div>
-              </div>
-            </div>
-
-            <aside className="rounded-2xl border border-border bg-elevated p-4 shadow-soft">
-              {!selectedId ? (
-                <p className="text-sm text-fg-muted">Select a person to see detail.</p>
-              ) : loadingDetail || !detail ? (
-                <p className="text-sm text-fg-muted">Loading…</p>
-              ) : (
-                <div className="space-y-4 text-sm">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h3 className="text-base font-semibold text-fg">
-                        {detail.display_name || detail.username || detail.email}
-                        {detail.is_seed_or_dev ? (
-                          <span className="ml-2 rounded-full bg-sunken px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-fg-muted">
-                            Seed/dev
-                          </span>
-                        ) : null}
-                      </h3>
-                      <p className="text-xs text-fg-muted">{detail.email}</p>
-                      {detail.username ? (
-                        <p className="text-xs text-fg-secondary">@{detail.username}</p>
-                      ) : null}
-                      <p className="mt-1 text-xs text-fg-muted">id {detail.id}</p>
-                    </div>
+                <div className="flex items-center justify-between border-t border-border bg-elevated px-3 py-2 text-xs text-fg-secondary">
+                  <span>
+                    {peopleTotal === 0
+                      ? "0 users"
+                      : `${peopleOffset + 1}-${Math.min(peopleOffset + peopleLimit, peopleTotal)} of ${peopleTotal}`}
+                  </span>
+                  <div className="flex gap-2">
                     <button
                       type="button"
-                      className="min-h-10 rounded-lg border border-border px-2 text-xs text-fg-muted"
-                      onClick={() => setSelectedId(null)}
+                      className="min-h-9 rounded-lg border border-border bg-canvas px-3 disabled:opacity-40"
+                      disabled={peopleOffset <= 0}
+                      onClick={() => setPeopleOffset((o) => Math.max(0, o - peopleLimit))}
                     >
-                      Close
+                      Prev
+                    </button>
+                    <button
+                      type="button"
+                      className="min-h-9 rounded-lg border border-border bg-canvas px-3 disabled:opacity-40"
+                      disabled={peopleOffset + peopleLimit >= peopleTotal}
+                      onClick={() => setPeopleOffset((o) => o + peopleLimit)}
+                    >
+                      Next
                     </button>
                   </div>
-
-                  <div data-testid="person-account-meta">
-                    <p className="text-xs font-medium uppercase tracking-wide text-fg-muted">
-                      Account
-                    </p>
-                    <ul className="mt-1 space-y-0.5 text-fg-secondary">
-                      <li data-testid="person-joined-date">Joined: {formatDay(detail.created_at)}</li>
-                      <li data-testid="person-auth-provider">
-                        Auth: {detail.auth_provider || "n/a"}
-                      </li>
-                      <li data-testid="person-seed-or-dev">
-                        Seed/dev: {detail.is_seed_or_dev ? "Yes" : "No"}
-                      </li>
-                    </ul>
-                  </div>
-
-                  <div data-testid="people-plan-switch">
-                    <p className="text-xs font-medium uppercase tracking-wide text-fg-muted">
-                      Access
-                    </p>
-                    <p className="mt-1 text-fg">
-                      {t("admin.planCurrent", {
-                        tier:
-                          personTier === "biohacker_pro"
-                            ? t("admin.planPro")
-                            : t("admin.planFree"),
-                      })}
-                    </p>
-                    <div
-                      className="mt-2 inline-flex rounded-xl border border-border bg-canvas p-1"
-                      role="group"
-                      aria-label={t("admin.planTitle")}
-                    >
-                      {(
-                        [
-                          { id: "free" as const, label: t("admin.planFree") },
-                          { id: "biohacker_pro" as const, label: t("admin.planPro") },
-                        ]
-                      ).map((opt) => {
-                        const active = personTier === opt.id;
-                        return (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            disabled={peoplePlanBusy}
-                            aria-pressed={active}
-                            className={`min-h-10 rounded-lg px-4 text-sm disabled:opacity-60 ${
-                              active
-                                ? "bg-growth-soft border border-growth/40 font-medium text-growth"
-                                : "border border-transparent text-fg-muted hover:text-fg"
-                            }`}
-                            onClick={() => void setPersonPlan(opt.id)}
-                          >
-                            {opt.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    {peoplePlanBusy && (
-                      <p className="mt-2 text-sm text-fg-muted" role="status">
-                        {t("admin.planSaving")}
-                      </p>
-                    )}
-                    {peoplePlanFeedback && !peoplePlanBusy && (
-                      <p className="mt-2 text-sm text-growth" role="status">
-                        {peoplePlanFeedback}
-                      </p>
-                    )}
-                    {peoplePlanError && (
-                      <p className="mt-2 text-sm text-danger" role="alert">
-                        {peoplePlanError}
-                      </p>
-                    )}
-                  </div>
-
-                  <div>
-                    <p className="text-xs font-medium uppercase tracking-wide text-fg-muted">
-                      Session
-                    </p>
-                    <ul className="mt-1 space-y-0.5 text-fg-secondary">
-                      <li>Logins: {detail.login_count}</li>
-                      <li>First: {formatWhen(detail.first_login_at)}</li>
-                      <li>Last: {formatWhen(detail.last_login_at)}</li>
-                      <li>
-                        Days since last:{" "}
-                        {detail.days_since_last_login != null
-                          ? detail.days_since_last_login
-                          : "n/a"}
-                      </li>
-                    </ul>
-                  </div>
-
-                  <div>
-                    <p className="text-xs font-medium uppercase tracking-wide text-fg-muted">
-                      Activation
-                    </p>
-                    <ul className="mt-1 space-y-0.5 text-fg-secondary">
-                      <li>Me natal: {detail.has_me_natal ? "Yes" : "No"}</li>
-                      <li>People charts: {detail.people_count}</li>
-                      <li>Partner tagged: {detail.partner_tagged ? "Yes" : "No"}</li>
-                    </ul>
-                  </div>
-
-                  <div>
-                    <p className="text-xs font-medium uppercase tracking-wide text-fg-muted">
-                      Usage totals
-                    </p>
-                    <ul className="mt-1 space-y-0.5 text-fg-secondary">
-                      <li>Charts generated: {detail.charts_generated}</li>
-                      <li>Protocols generated: {detail.protocols_generated}</li>
-                      {PAGE_CARD_ORDER.map((p) => (
-                        <li key={p.key}>
-                          {p.label} views: {detail.page_views?.[p.key] ?? 0}
-                        </li>
-                      ))}
-                      <li>Kit items (active): {detail.kit_items_active}</li>
-                      <li>Move completions: {detail.move_completions}</li>
-                    </ul>
-                  </div>
-
-                  <div>
-                    <p className="text-xs font-medium uppercase tracking-wide text-fg-muted">
-                      Recent activity
-                    </p>
-                    <ul className="mt-2 max-h-56 space-y-2 overflow-y-auto">
-                      {detail.recent_events.length === 0 ? (
-                        <li className="text-fg-muted">No events yet.</li>
-                      ) : (
-                        detail.recent_events.map((ev) => (
-                          <li key={ev.id} className="border-t border-border pt-2 first:border-0 first:pt-0">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="rounded-full bg-growth/15 px-2 py-0.5 text-xs text-growth">
-                                {EVENT_LABELS[ev.event_type] || ev.event_type}
-                              </span>
-                              <span className="text-xs tabular-nums text-fg-muted">
-                                {formatWhen(ev.created_at)}
-                              </span>
-                            </div>
-                            <p className="mt-0.5 text-xs text-fg-secondary">{notesFor(ev)}</p>
-                          </li>
-                        ))
-                      )}
-                    </ul>
-                  </div>
                 </div>
-              )}
-            </aside>
+              </div>
+
+              <div className="admin-mobile-only space-y-2">
+                {loadingPeople ? (
+                  <p className="py-4 text-sm text-fg-muted">Loading...</p>
+                ) : people.length === 0 ? (
+                  <p className="py-4 text-sm text-fg-muted">No users match.</p>
+                ) : (
+                  people.map((row) => {
+                    const pm = platformMeta(row.last_platform);
+                    const st = versionStatusMeta(row.version_status);
+                    return (
+                      <button
+                        key={`mob-${row.id}`}
+                        type="button"
+                        className="w-full space-y-2 rounded-2xl border border-border bg-elevated p-3 text-left"
+                        onClick={() => setSelectedId(row.id)}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <strong className="text-fg">
+                              {row.display_name || row.username || "n/a"}
+                            </strong>
+                            {row.is_seed_or_dev ? (
+                              <span className="admin-badge is-stone ml-1.5">Seed</span>
+                            ) : null}
+                            <p className="truncate text-xs text-fg-muted">{row.email}</p>
+                          </div>
+                          <span
+                            className={`admin-badge ${
+                              row.subscription_tier === "biohacker_pro" ? "is-pro" : "is-free"
+                            }`}
+                          >
+                            {row.subscription_tier === "biohacker_pro" ? "Pro" : "Free"}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1.5 text-xs text-fg-secondary">
+                          <span className={`admin-badge ${pm.cls}`}>{pm.label}</span>
+                          <span className="admin-badge is-stone">
+                            <span className={`admin-dot ${st.dot}`} aria-hidden />
+                            {formatShortVersion(
+                              row.last_platform,
+                              row.last_app_version,
+                              row.last_web_version,
+                            )}
+                          </span>
+                          <span className="tabular-nums">
+                            {formatRelative(row.last_active_at)}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+
+            <div className="admin-inspector-col space-y-3">
+              {selectedId != null ? (
+                <button
+                  type="button"
+                  className="admin-mobile-only inline-flex min-h-10 items-center rounded-xl border border-border bg-elevated px-3 text-sm font-medium text-fg"
+                  onClick={() => setSelectedId(null)}
+                >
+                  Back to People
+                </button>
+              ) : null}
+
+              <aside className="admin-card admin-inspector-sticky">
+                {!selectedId ? (
+                  <p className="text-sm text-fg-muted">
+                    Select a person to inspect client version, setup, and recent activity.
+                  </p>
+                ) : loadingDetail || !detail ? (
+                  <p className="text-sm text-fg-muted">Loading...</p>
+                ) : (
+                  <div className="space-y-4 text-sm">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <h3 className="admin-section-title">
+                            {detail.display_name || detail.username || detail.email}
+                          </h3>
+                          {detail.is_seed_or_dev ? (
+                            <span className="admin-badge is-stone">Seed/dev</span>
+                          ) : null}
+                        </div>
+                        <p className="break-all text-xs text-fg-muted">{detail.email}</p>
+                        {detail.username ? (
+                          <p className="text-xs text-fg-secondary">@{detail.username}</p>
+                        ) : null}
+                        <p className="mt-0.5 text-xs text-fg-muted">id {detail.id}</p>
+                      </div>
+                      <button
+                        type="button"
+                        className="admin-desktop-only min-h-9 rounded-lg border border-border px-2.5 text-xs text-fg-muted hover:text-fg"
+                        onClick={() => setSelectedId(null)}
+                      >
+                        Close
+                      </button>
+                    </div>
+
+                    <div className="border-t border-border pt-3">
+                      <p className="admin-kicker">Client and version</p>
+                      <div className="mt-2 grid grid-cols-2 gap-2">
+                        <div className="rounded-xl border border-border bg-elevated px-2.5 py-2">
+                          <p className="text-xs text-fg-muted">Platform</p>
+                          <p className="font-semibold text-fg">
+                            {platformMeta(detail.last_platform).long}
+                          </p>
+                        </div>
+                        <div className="rounded-xl border border-border bg-elevated px-2.5 py-2">
+                          <p className="text-xs text-fg-muted">Status</p>
+                          <p className="mt-0.5">
+                            <span className={`admin-badge ${versionStatusMeta(detail.version_status).cls}`}>
+                              {versionStatusMeta(detail.version_status).label}
+                            </span>
+                          </p>
+                        </div>
+                        <div className="rounded-xl border border-border bg-elevated px-2.5 py-2">
+                          <p className="text-xs text-fg-muted">Native version</p>
+                          <p className="font-semibold tabular-nums text-fg">
+                            {detail.last_app_version || "Unknown"}
+                          </p>
+                        </div>
+                        <div className="rounded-xl border border-border bg-elevated px-2.5 py-2">
+                          <p className="text-xs text-fg-muted">UI build</p>
+                          <p className="font-mono text-xs font-semibold text-fg">
+                            {detail.last_web_version || "n/a"}
+                          </p>
+                        </div>
+                        <div className="rounded-xl border border-border bg-elevated px-2.5 py-2">
+                          <p className="text-xs text-fg-muted">Locale / TZ</p>
+                          <p className="truncate font-semibold text-fg">
+                            {(detail.preferred_locale || "en").toUpperCase()} ·{" "}
+                            {(detail.preferred_timezone || "Asia/Hong_Kong").split("/").pop()?.replace(/_/g, " ")}
+                          </p>
+                        </div>
+                        <div className="rounded-xl border border-border bg-elevated px-2.5 py-2">
+                          <p className="text-xs text-fg-muted">Last seen</p>
+                          <p className="font-semibold tabular-nums text-fg">
+                            {formatWhen(detail.last_seen_at || detail.last_login_at)}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="border-t border-border pt-3" data-testid="people-plan-switch">
+                      <p className="admin-kicker">Access</p>
+                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-xs text-fg-secondary">
+                          {t("admin.planCurrent", {
+                            tier: personTier === "biohacker_pro" ? t("admin.planPro") : t("admin.planFree"),
+                          })}
+                        </p>
+                        <div className="admin-segmented" role="group" aria-label={t("admin.planTitle")}>
+                          {(
+                            [
+                              { id: "free" as const, label: t("admin.planFree") },
+                              { id: "biohacker_pro" as const, label: t("admin.planPro") },
+                            ]
+                          ).map((opt) => (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              disabled={peoplePlanBusy}
+                              aria-pressed={personTier === opt.id}
+                              className="admin-seg-btn disabled:opacity-60"
+                              onClick={() => void setPersonPlan(opt.id)}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      {peoplePlanBusy ? (
+                        <p className="mt-1.5 text-xs text-fg-muted" role="status">{t("admin.planSaving")}</p>
+                      ) : null}
+                      {peoplePlanFeedback && !peoplePlanBusy ? (
+                        <p className="mt-1.5 text-xs font-medium text-growth" role="status">{peoplePlanFeedback}</p>
+                      ) : null}
+                      {peoplePlanError ? (
+                        <p className="mt-1.5 text-xs text-danger" role="alert">{peoplePlanError}</p>
+                      ) : null}
+                    </div>
+
+                    <div className="border-t border-border pt-3" data-testid="person-account-meta">
+                      <p className="admin-kicker">Account and habits</p>
+                      <ul className="mt-2 grid grid-cols-2 gap-1.5 text-xs text-fg-secondary">
+                        <li data-testid="person-joined-date">Joined: {formatDay(detail.created_at)}</li>
+                        <li data-testid="person-auth-provider">Auth: {detail.auth_provider || "n/a"}</li>
+                        <li data-testid="person-seed-or-dev">Seed/dev: {detail.is_seed_or_dev ? "Yes" : "No"}</li>
+                        <li>Logins: {detail.login_count}</li>
+                        <li>Me natal: {detail.has_me_natal ? "Yes" : "No"}</li>
+                        <li>People charts: {detail.people_count}</li>
+                        <li>Partner tagged: {detail.partner_tagged ? "Yes" : "No"}</li>
+                        <li>Kit items: {detail.kit_items_active}</li>
+                        <li className="col-span-2">
+                          Moves done: {detail.move_completions}
+                          {(detail.move_landed_count ?? 0) + (detail.move_missed_count ?? 0) > 0
+                            ? ` (${detail.move_landed_count ?? 0} landed, ${detail.move_missed_count ?? 0} missed)`
+                            : ""}
+                        </li>
+                      </ul>
+                    </div>
+
+                    <div className="border-t border-border pt-3">
+                      <p className="admin-kicker mb-2">Tab views</p>
+                      <div className="space-y-1.5">
+                        {(() => {
+                          const maxV = Math.max(
+                            1,
+                            ...PAGE_CARD_ORDER.map((p) => detail.page_views?.[p.key] ?? 0),
+                          );
+                          return PAGE_CARD_ORDER.map((p) => {
+                            const val = detail.page_views?.[p.key] ?? 0;
+                            return (
+                              <div key={p.key}>
+                                <div className="mb-0.5 flex justify-between text-xs">
+                                  <span className="text-fg-secondary">{p.label}</span>
+                                  <strong className="tabular-nums text-fg">{val}</strong>
+                                </div>
+                                <div className="admin-bar-track h-1.5">
+                                  <div
+                                    className="admin-bar-fill"
+                                    style={{ width: `${Math.round((val / maxV) * 100)}%` }}
+                                  />
+                                </div>
+                              </div>
+                            );
+                          });
+                        })()}
+                      </div>
+                    </div>
+
+                    <div className="border-t border-border pt-3">
+                      <p className="admin-kicker">Recent activity</p>
+                      <ul className="mt-2 max-h-56 space-y-2 overflow-y-auto">
+                        {detail.recent_events.length === 0 ? (
+                          <li className="text-xs text-fg-muted">No events yet.</li>
+                        ) : (
+                          detail.recent_events.map((ev) => {
+                            const m = ev.metadata || {};
+                            return (
+                              <li key={ev.id} className="border-t border-border pt-2 first:border-0 first:pt-0">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <span className="admin-badge is-sage">
+                                    {EVENT_LABELS[ev.event_type] || ev.event_type}
+                                  </span>
+                                  <AdminClientBadge
+                                    platform={typeof m.platform === "string" ? m.platform : null}
+                                    appVersion={typeof m.app_version === "string" ? m.app_version : null}
+                                    webVersion={typeof m.web_version === "string" ? m.web_version : null}
+                                  />
+                                  <span className="text-xs tabular-nums text-fg-muted">
+                                    {formatWhen(ev.created_at)}
+                                  </span>
+                                </div>
+                                <p className="mt-1 text-xs text-fg-secondary">{notesFor(ev)}</p>
+                              </li>
+                            );
+                          })
+                        )}
+                      </ul>
+                    </div>
+                  </div>
+                )}
+              </aside>
+            </div>
           </div>
         </section>
       )}

@@ -56,6 +56,7 @@
     "assert:how-to-read-across-pages": "npx tsx scripts/assert-how-to-read-across-pages.mjs",
     "assert:remove-how-to-read-today": "npx tsx scripts/assert-remove-how-to-read-today.mjs",
     "assert:admin-next-level": "npx tsx scripts/assert-admin-next-level.mjs",
+    "assert:admin-console-upgrade": "npx tsx scripts/assert-admin-console-upgrade.mjs",
     "assert:header-contrast-touch-safe-area": "npx tsx scripts/assert-header-contrast-touch-safe-area.mjs",
     "assert:today-energy-space": "npx tsx scripts/assert-today-energy-space.mjs",
     "assert:today-wow-first-pass": "npx tsx scripts/assert-today-wow-first-pass.mjs",
