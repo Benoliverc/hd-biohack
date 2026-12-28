@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronRight, Package } from "lucide-react";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type Ref } from "react";
+import { ChevronRight } from "lucide-react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { BiohackingEntitlementGate } from "@/components/BiohackingEntitlementGate";
-import LiteracyCoach from "@/components/LiteracyCoach";
 import EarlierWeeksHistory from "@/components/EarlierWeeksHistory";
 import {
   eveningCloseDisplay,
@@ -15,6 +14,7 @@ import { sanitizeProtocolWhy } from "@/lib/sanitizeProtocolWhy";
 import {
   api,
   type InventoryItem,
+  type SavedChartRow,
   type TodayIndicationPayload,
   type UsualWhenSlot,
 } from "@/lib/api";
@@ -26,7 +26,6 @@ import { useI18n, type MessageKey } from "@/lib/i18n";
 import { localizeProtocolText } from "@/lib/protocolNl";
 import { useApp, type NatalChartSummary } from "@/lib/store";
 import { triggerHaptic } from "@/lib/haptics";
-import { displayCenter } from "@/lib/hdCore";
 import { formatResetsIn, noveltyDayKey, prevNoveltyDayKey } from "@/lib/timezone";
 import { youChipLabel } from "@/lib/youChipLabel";
 import {
@@ -50,19 +49,26 @@ import {
   weekRangeLabelPart,
 } from "@/lib/protocolCompletions";
 import {
-  TodaysMoveCard,
-  BaselineKitCard,
-  STARTER_SUPPLEMENTS,
+  ProtocolsCupboardTab,
+  ProtocolsDesignTab,
+  ProtocolsRhythmTab,
   type WhatsNew,
   type CheckItem,
 } from "@/components/protocols";
-import { ShelfDayView, ShelfSupplementView, ShelfWeekView } from "@/components/protocols/ShelfDayView";
+import "@/components/protocols/protocols-blueprint.css";
+import type { WeekdayToken } from "@/components/protocols/shelfDay";
 import {
-  WEEKDAY_TOKENS,
-  customUsualDays,
-  toggleUsualDay,
-  type WeekdayToken,
-} from "@/components/protocols/shelfDay";
+  extractActiveChannelKeys,
+  fallbackGuardrails,
+  loadDialLevel,
+  normalizeCenterList,
+  pickTop3FocusAreas,
+  resolveDialGuidance,
+  saveDialLevel,
+  type BlueprintCenterKey,
+  type EnergyDialLevel,
+  type ProtocolsTab,
+} from "@/lib/protocolsBlueprint";
 
 type InvItem = InventoryItem;
 
@@ -77,21 +83,11 @@ type PlanItem = {
   covered_by_today?: boolean;
 };
 
-
 type KitFact = {
   supplement: string;
   body: string;
   source_id: string;
   foot?: string;
-};
-
-type StackItem = {
-  name: string;
-  note: string;
-  action?: string;
-  center?: string;
-  center_status?: string;
-  in_inventory?: boolean;
 };
 
 
@@ -330,12 +326,6 @@ function planSlotForShelfName(
   return null;
 }
 
-function usualWhenLabelKey(slot: "morning" | "midday" | "evening"): MessageKey {
-  if (slot === "morning") return "usual.when.morning";
-  if (slot === "midday") return "usual.when.midday";
-  return "usual.when.evening";
-}
-
 function snapTimedLeads(proto: Record<string, unknown> | null): TimedLeadSnap[] {
   if (!proto) return [];
   const daily = (proto.daily_plan as Record<string, unknown>) || null;
@@ -369,7 +359,7 @@ function announceKitChange(
   name: string,
   t: Translate,
 ): string {
-  // Confirmations always name the shelf item that changed — never another shelf row.
+  // Confirmations always name the shelf item that changed, never another shelf row.
   if (kind === "remove") {
     return t("protocols.removedPlanRefreshed", { name });
   }
@@ -393,7 +383,6 @@ function announceKitChange(
     : t("protocols.shelfUpdatedUnchanged");
 }
 
-
 function shelfDeepLinkRequested(): boolean {
   if (typeof window === "undefined") return false;
   const hash = window.location.hash.replace(/^#/, "");
@@ -406,26 +395,6 @@ function stackDeepLinkRequested(): boolean {
   const hash = window.location.hash.replace(/^#/, "");
   const qs = new URLSearchParams(window.location.search);
   return hash === "stack" || qs.get("stack") === "1";
-}
-
-type ShelfView = "day" | "week" | "supplement" | "edit";
-
-const SHORT_DAY_KEY: Record<WeekdayToken, MessageKey> = {
-  mon: "usual.day.short.mon",
-  tue: "usual.day.short.tue",
-  wed: "usual.day.short.wed",
-  thu: "usual.day.short.thu",
-  fri: "usual.day.short.fri",
-  sat: "usual.day.short.sat",
-  sun: "usual.day.short.sun",
-};
-
-function shelfSummaryCaption(inventory: InvItem[], inventoryLoading: boolean, t: Translate): string {
-  if (inventoryLoading) return "…";
-  if (inventory.length === 0) return t("page.protocols.addWhatYouOwn");
-  const names = inventory.slice(0, 3).map((item) => item.name).join(", ");
-  if (inventory.length <= 3) return names;
-  return t("protocols.shelfCaptionMore", { names, count: inventory.length - 3 });
 }
 
 export default function BiohackPage() {
@@ -448,21 +417,22 @@ export default function BiohackPage() {
   const [invFeedback, setInvFeedback] = useState<string | null>(null);
   const [kitStatus, setKitStatus] = useState<string | null>(null);
   const [focusInvId, setFocusInvId] = useState<number | null>(null);
-  const [natalOpen, setNatalOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<ProtocolsTab>("rhythm");
+  const [cupView, setCupView] = useState<"schedule" | "manage">("schedule");
+  const cupDefaultApplied = useRef(false);
+  const [dialLevel, setDialLevel] = useState<EnergyDialLevel>(1);
+  const [chartRow, setChartRow] = useState<SavedChartRow | null>(null);
+  const [designSelected, setDesignSelected] = useState<BlueprintCenterKey | null>(null);
+  const [designFlipped, setDesignFlipped] = useState(false);
   const [usualConfirmOpen, setUsualConfirmOpen] = useState(false);
   const [usualDraft, setUsualDraft] = useState<Record<number, boolean>>({});
   const [usualSaving, setUsualSaving] = useState(false);
   const [patchingUsualId, setPatchingUsualId] = useState<number | null>(null);
-  const [baselineKitOpen, setBaselineKitOpen] = useState(false);
   const [completions, setCompletions] = useState<DayCompletions>({});
   const [weekRows, setWeekRows] = useState<WeekCompletedRow[]>([]);
   const [completeFlash, setCompleteFlash] = useState(false);
-  const shelfRef = useRef<HTMLDetailsElement | null>(null);
   const stackKeyRef = useRef<string | null>(null);
   const shelfAddInputRef = useRef<HTMLInputElement | null>(null);
-  const [shelfOpen, setShelfOpen] = useState(false);
-  const [shelfView, setShelfView] = useState<ShelfView>("edit");
-  const shelfDefaultApplied = useRef(false);
   const [highlightTodayKitPick, setHighlightTodayKitPick] = useState(false);
   const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const protocolsTz = resolveProtocolsTz(user?.preferred_timezone);
@@ -483,7 +453,6 @@ export default function BiohackPage() {
         setProtocol(null);
         setIndication(null);
         setError(null);
-        setNatalOpen(false);
         setAutoTried(false);
         setKitStatus(null);
       }
@@ -494,7 +463,6 @@ export default function BiohackPage() {
     setIndication(snap?.indication ?? null);
     if (!first) {
       setError(null);
-      setNatalOpen(false);
       setAutoTried(false);
       setKitStatus(null);
     }
@@ -576,7 +544,7 @@ export default function BiohackPage() {
     setRemovingId(null);
     if (activeUserId == null || !biohackingUnlocked) {
       setInventoryLoading(false);
-      setShelfView("edit");
+      setCupView("manage");
       return;
     }
     setInventoryLoading(true);
@@ -586,8 +554,7 @@ export default function BiohackPage() {
         if (!cancelled) {
           setInventory(list);
           const deep = shelfDeepLinkRequested();
-          const hasUsual = list.some((item) => item.is_usual === true);
-          setShelfView(!deep && list.length > 0 && hasUsual ? "day" : "edit");
+          setCupView(!deep && list.length > 0 ? "schedule" : "manage");
         }
       } catch (e) {
         if (!cancelled) setError(e instanceof Error ? e.message : String(e));
@@ -600,53 +567,68 @@ export default function BiohackPage() {
     };
   }, [activeUserId, biohackingUnlocked]);
 
-  // Empty loaded Shelf starts open; a filled shelf stays collapsed.
-  // Do not persist "I collapsed an empty shelf" — re-apply on remount / user change.
+  // Quietly read cached self SavedChartRow for exact V2 Body Blueprint centers/channels.
   useEffect(() => {
-    shelfDefaultApplied.current = false;
-    setShelfOpen(false);
+    if (activeUserId == null || activeChartId == null || !biohackingUnlocked) {
+      setChartRow(null);
+      return;
+    }
+    let cancelled = false;
+    api
+      .charts(activeUserId)
+      .then((rows) => {
+        if (cancelled) return;
+        const match = rows.find((r) => r.id === activeChartId) ?? null;
+        setChartRow(match);
+      })
+      .catch(() => {
+        if (!cancelled) setChartRow(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeUserId, activeChartId, biohackingUnlocked]);
+
+  // Hydrate persisted daily Energy Dial stop.
+  useEffect(() => {
+    if (activeUserId == null || activeChartId == null) {
+      setDialLevel(1);
+      return;
+    }
+    setDialLevel(loadDialLevel(activeUserId, activeChartId, dayKey));
+  }, [activeUserId, activeChartId, dayKey]);
+
+  useEffect(() => {
+    cupDefaultApplied.current = false;
   }, [user?.id]);
 
   useEffect(() => {
     if (inventoryLoading) return;
     const deep = shelfDeepLinkRequested();
     const stackDeep = stackDeepLinkRequested();
-    if (!shelfDefaultApplied.current) {
-      shelfDefaultApplied.current = true;
-      // #stack must not open Shelf; empty-shelf auto-open still applies on ordinary arrivals.
-      setShelfOpen(!stackDeep && (deep || inventory.length === 0));
-      if (deep) setShelfView("edit");
+    if (!cupDefaultApplied.current) {
+      cupDefaultApplied.current = true;
+      if (deep && !stackDeep) {
+        setActiveTab("cupboard");
+        setCupView("manage");
+      } else if (stackDeep) {
+        setActiveTab("rhythm");
+      }
     } else if (deep && !stackDeep) {
-      setShelfOpen(true);
-      setShelfView("edit");
+      setActiveTab("cupboard");
+      setCupView("manage");
     }
-    if (deep && !stackDeep) {
-      requestAnimationFrame(() => {
-        shelfRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-    }
-  }, [inventoryLoading, inventory.length]);
+  }, [inventoryLoading]);
 
   useEffect(() => {
     const onHash = () => {
       if (!shelfDeepLinkRequested()) return;
-      setShelfOpen(true);
-      setShelfView("edit");
-      requestAnimationFrame(() => {
-        shelfRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
+      setActiveTab("cupboard");
+      setCupView("manage");
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
-
-
-  useEffect(() => {
-    // Collapse natal when a new protocol arrives — never yank kit panel shut mid-edit.
-    if (protocol) {
-      setNatalOpen(false);
-    }
-  }, [protocol]);
 
   const refreshWeek = useCallback(() => {
     if (!user || !youChart) {
@@ -813,7 +795,6 @@ export default function BiohackPage() {
         if (fp) {
           saveLeadFingerprint(leadFpKey(user.id, youChart.id, noveltyDayKeyNow), fp, wn);
         }
-        setNatalOpen(false);
         if (opts?.rebuild) {
           await refreshInventory();
         }
@@ -913,7 +894,6 @@ export default function BiohackPage() {
       setInvName("");
       setFocusInvId(res.id);
       setInvFeedback(res.duplicate ? t("protocols.alreadyOnShelf", { name: res.name }) : t("protocols.addedName", { name: res.name }));
-      setShelfOpen(true);
       if (protocol) {
         const next = await loadProtocol({ rebuild: true });
         if (!res.duplicate && next) {
@@ -962,28 +942,12 @@ export default function BiohackPage() {
     }
   };
 
-  const openInventory = () => {
-    setShelfView("edit");
-    setShelfOpen(true);
-    if (shelfRef.current && !shelfRef.current.open) {
-      shelfRef.current.open = true;
-    }
-    requestAnimationFrame(() => {
-      const el = document.getElementById("shelf") ?? shelfRef.current;
-      el?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-  };
-
   const daily = (protocol?.daily_plan as Record<string, unknown>) || null;
   const weekly = (protocol?.weekly_plan as Record<string, unknown>) || null;
   const baseline = (protocol?.natal_baseline as Record<string, unknown>) || null;
-  const labels = (protocol?.labels as Record<string, string>) || {};
 
   const asOfLabel = formatResetsIn(new Date(), user?.preferred_timezone, t);
   const resolvingYou = natalBindingLoading || !youReady;
-  const whatsNew: WhatsNew | null =
-    (protocol?.whats_new as WhatsNew | undefined) ||
-    ((daily as { whats_new?: WhatsNew } | null)?.whats_new ?? null);
 
   const checkItems = useMemo(() => {
     // Timed leads only — Main action stays on Today; never checklist item #1.
@@ -1038,6 +1002,7 @@ export default function BiohackPage() {
   useEffect(() => {
     if (!stackDeepLinkRequested()) return;
     if (!protocol) return;
+    setActiveTab("rhythm");
     setHighlightTodayKitPick(Boolean(todayKitPick));
     requestAnimationFrame(() => {
       document
@@ -1049,6 +1014,7 @@ export default function BiohackPage() {
   useEffect(() => {
     const onHash = () => {
       if (!stackDeepLinkRequested()) return;
+      setActiveTab("rhythm");
       setHighlightTodayKitPick(Boolean(todayKitPick));
       requestAnimationFrame(() => {
         document
@@ -1080,18 +1046,12 @@ export default function BiohackPage() {
     });
   }, [daily, locale]);
 
-  const timedLeadsAllBehavior = useMemo(() => {
-    return checkItems.length > 0 && checkItems.every((it) => !it.inInventory);
-  }, [checkItems]);
-
   const doneMap = useMemo(
     () => doneMapForProtocolRows(completions, checkItems),
     [completions, checkItems],
   );
   const doneCount = checkItems.filter((it) => doneMap[it.id]).length;
   const moveComplete = checkItems.length > 0 && doneCount === checkItems.length;
-  const baselineTickable = baselineCheckItems.filter((it) => !it.covered);
-  const baselineDoneCount = baselineTickable.filter((it) => doneMap[it.id]).length;
 
   // A timed lead's tick belongs to the label now shown. When that label changes,
   // write the stale completion done=false with its old label, locally and via
@@ -1140,47 +1100,88 @@ export default function BiohackPage() {
     [user, youChart, dayKey, checkItems, refreshWeek, syncCompletionToServer]
   );
 
-  const editShelfItem = (id: number) => {
-    setShelfView("edit");
-    setShelfOpen(true);
-    setFocusInvId(id);
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        document
-          .querySelector(`[data-testid="shelf-item-${id}"]`)
-          ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      });
-    });
-  };
+  const definedCenters = useMemo(() => {
+    const fromChart = normalizeCenterList(
+      (chartRow?.chart as { defined_centers?: unknown } | undefined)?.defined_centers,
+    );
+    if (fromChart.length > 0) return fromChart;
+    return normalizeCenterList(baseline?.defined_centers);
+  }, [chartRow, baseline]);
 
-  const jumpToProtocolsSection = useCallback((targetId: string) => {
-    if (targetId === "shelf" || targetId === "shelf-disclosure") {
-      setShelfView("edit");
-      setShelfOpen(true);
-      if (shelfRef.current && !shelfRef.current.open) {
-        shelfRef.current.open = true;
-      }
-      requestAnimationFrame(() => {
-        const el = document.getElementById("shelf") ?? shelfRef.current;
-        if (!el) return;
-        const url = `${window.location.pathname}${window.location.search}#shelf`;
-        window.history.replaceState(window.history.state, "", url);
-        el.scrollIntoView({ behavior: "auto", block: "start" });
-      });
-      return;
+  const activeChannelKeys = useMemo(
+    () => extractActiveChannelKeys((chartRow?.chart as { channels?: unknown } | undefined)?.channels),
+    [chartRow],
+  );
+
+  const hdType = chartRow?.type || (typeof baseline?.type === "string" ? baseline.type : null);
+  const authority = chartRow?.authority || null;
+
+  const { top3, additional } = useMemo(
+    () => pickTop3FocusAreas({ definedCenters, hdType, authority, locale }),
+    [definedCenters, hdType, authority, locale],
+  );
+
+  const effectiveDesignSelected: BlueprintCenterKey =
+    designSelected ?? top3[0]?.key ?? "Root";
+
+  const dialGuidance = useMemo(
+    () => resolveDialGuidance({ level: dialLevel, definedCenters, hdType, authority, locale }),
+    [dialLevel, definedCenters, hdType, authority, locale],
+  );
+
+  const guardrails = useMemo(() => {
+    const rawDo = Array.isArray(daily?.do)
+      ? (daily.do as unknown[])
+          .map((x) => localizeProtocolText(locale, String(x || "")))
+          .filter(Boolean)
+          .slice(0, 3)
+      : [];
+    const rawDont = Array.isArray(daily?.dont)
+      ? (daily.dont as unknown[])
+          .map((x) => localizeProtocolText(locale, String(x || "")))
+          .filter(Boolean)
+          .slice(0, 3)
+      : [];
+    if (rawDo.length > 0 || rawDont.length > 0) {
+      return { doList: rawDo, dontList: rawDont };
     }
-    const el = document.getElementById(targetId);
-    if (!el) return;
-    const url = `${window.location.pathname}${window.location.search}#${targetId}`;
-    window.history.replaceState(window.history.state, "", url);
-    el.scrollIntoView({ behavior: "auto", block: "start" });
+    return fallbackGuardrails(definedCenters, hdType, locale);
+  }, [daily, definedCenters, hdType, locale]);
+
+  const kitFact = (protocol?.kit_fact || daily?.kit_fact || null) as KitFact | null;
+
+  const handleDialChange = useCallback(
+    (next: EnergyDialLevel) => {
+      setDialLevel(next);
+      if (activeUserId != null && activeChartId != null) {
+        saveDialLevel(activeUserId, activeChartId, dayKey, next);
+      }
+    },
+    [activeUserId, activeChartId, dayKey],
+  );
+
+  const handleJumpToCenter = useCallback((center: BlueprintCenterKey) => {
+    setDesignSelected(center);
+    setDesignFlipped(true);
+    setActiveTab("design");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
+  const handleToggleCupboardByName = (name: string) => {
+    const existing = inventory.find(
+      (it) => it.name.trim().toLowerCase() === name.trim().toLowerCase(),
+    );
+    if (existing) void removeInv(existing);
+    else void addInv(name);
+  };
+
+  const heroTypeLine = [hdType, authority].filter(Boolean).join(" · ");
+
   const unlockedBody = (
-    <div className="space-y-4">
+    <div className="proto-root">
       {kitStatus && (
         <div
-          className="flex flex-wrap items-start justify-between gap-2 rounded-xl border border-growth/40 bg-growth-soft px-3 py-2.5 text-sm text-growth-ink"
+          className="flex flex-wrap items-start justify-between gap-2 rounded-xl border border-growth bg-growth-soft px-3 py-2.5 text-sm text-growth-ink"
           data-testid="kit-status"
           role="status"
         >
@@ -1223,7 +1224,7 @@ export default function BiohackPage() {
 
       {!resolvingYou && !youChart && (
         <div
-          className="rounded-2xl border border-dashed border-border bg-elevated/60 px-5 py-8 text-center"
+          className="rounded-2xl border border-dashed border-border bg-elevated px-5 py-8 text-center"
           data-testid="protocol-empty-no-you"
         >
           <p className="text-base font-semibold text-fg">{t("page.protocols.emptyTitle")}</p>
@@ -1239,247 +1240,160 @@ export default function BiohackPage() {
         </div>
       )}
 
-      {protocol && daily && (
-        <TodaysMoveCard
-          items={checkItems}
-          completions={completions}
-          doneMap={doneMap}
-          onToggle={onToggleItem}
-          onNote={saveNote}
-          doneCount={doneCount}
-          moveComplete={moveComplete}
-          completeFlash={completeFlash}
-          showNoKitFootnote={timedLeadsAllBehavior && inventory.length > 0 && !todayKitPick}
-          showUsualApplies={Boolean(indication?.kit_usual_applies) && inventory.length > 0 && !todayKitPick}
-          rotatedSlot={whatsNew?.rotated_slot || null}
-          todayKitPick={todayKitPick}
-          highlightTodayKitPick={highlightTodayKitPick}
-          todayMoveLogged={isTodayMoveDone(completions, indication?.move_item_id)}
-        />
-      )}
-
-      {protocol && (
-        <NatalBaselineCard
-          open={natalOpen}
-          onToggle={() => setNatalOpen((v) => !v)}
-          baseline={baseline}
-          labels={labels}
-        />
-      )}
-
-      {protocol && daily ? (
-        <LiteracyCoach variant="protocols" onJump={jumpToProtocolsSection} />
-      ) : null}
-
-      {protocol && daily && (
-        <BaselineKitCard
-          items={baselineCheckItems}
-          completions={completions}
-          doneMap={doneMap}
-          onToggle={onToggleItem}
-          onNote={saveNote}
-          doneCount={baselineDoneCount}
-          totalCount={baselineTickable.length}
-          open={baselineKitOpen}
-          onToggleOpen={() => setBaselineKitOpen((v) => !v)}
-        />
-      )}
-
-      {(protocol || youChart) && (
-        <div className="relative">
-          <details
-            id="shelf"
-            ref={shelfRef}
-            open={shelfOpen}
-            onToggle={(e) => setShelfOpen((e.target as HTMLDetailsElement).open)}
-            className="disclosure group scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] rounded-2xl border border-border bg-elevated px-4 py-3 shadow-soft"
-            data-testid="shelf-disclosure"
-          >
-            <summary className="cursor-pointer list-none marker:content-none [&::-webkit-details-marker]:hidden">
-              <span className="flex min-h-11 items-center gap-2 pr-36">
-                <ChevronRight data-disclosure-chevron className="h-4 w-4 shrink-0 text-fg-secondary transition-transform" aria-hidden />
-                <Package className="h-4 w-4 shrink-0 text-growth" aria-hidden />
-                <span className="min-w-0 text-base font-semibold text-fg">{t("page.protocols.shelf")}</span>
-              </span>
-              <span className="mt-1 block pl-12 type-caption text-fg-secondary" data-testid="shelf-caption">
-                {shelfSummaryCaption(inventory, inventoryLoading, t)}
-              </span>
-            </summary>
-            <div className="mt-3 space-y-3">
-              {!inventoryLoading && inventory.length > 0 ? (
-                <div role="group" aria-label={t("page.protocols.shelf")} className="flex flex-wrap gap-1 rounded-2xl bg-sunken p-1">
-                  <button
-                    type="button"
-                    data-testid="shelf-view-day"
-                    aria-pressed={shelfView === "day"}
-                    onClick={() => setShelfView("day")}
-                    className={`min-h-11 flex-1 basis-[calc(50%-0.25rem)] min-w-0 rounded-xl px-2 text-center text-sm leading-tight sm:basis-0 ${
-                      shelfView === "day" ? "bg-elevated font-medium text-fg shadow-soft" : "text-fg-secondary"
-                    }`}
-                  >
-                    {t("protocols.shelfViewDay")}
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="shelf-view-week"
-                    aria-pressed={shelfView === "week"}
-                    onClick={() => setShelfView("week")}
-                    className={`min-h-11 flex-1 basis-[calc(50%-0.25rem)] min-w-0 rounded-xl px-2 text-center text-sm leading-tight sm:basis-0 ${
-                      shelfView === "week" ? "bg-elevated font-medium text-fg shadow-soft" : "text-fg-secondary"
-                    }`}
-                  >
-                    {t("protocols.shelfViewWeek")}
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="shelf-view-supplement"
-                    aria-pressed={shelfView === "supplement"}
-                    onClick={() => setShelfView("supplement")}
-                    className={`min-h-11 flex-1 basis-[calc(50%-0.25rem)] min-w-0 rounded-xl px-2 text-center text-sm leading-tight sm:basis-0 ${
-                      shelfView === "supplement" ? "bg-elevated font-medium text-fg shadow-soft" : "text-fg-secondary"
-                    }`}
-                  >
-                    {t("protocols.shelfViewSupplement")}
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="shelf-view-edit"
-                    aria-pressed={shelfView === "edit"}
-                    aria-label={t("protocols.editShelf")}
-                    onClick={() => setShelfView("edit")}
-                    className={`min-h-11 flex-1 basis-[calc(50%-0.25rem)] min-w-0 rounded-xl px-2 text-center text-sm leading-tight sm:basis-0 ${
-                      shelfView === "edit" ? "bg-elevated font-medium text-fg shadow-soft" : "text-fg-secondary"
-                    }`}
-                  >
-                    {t("protocols.shelfViewEdit")}
-                  </button>
-                </div>
-              ) : null}
-              {inventoryLoading || inventory.length === 0 || shelfView === "edit" ? (
-                <InventoryPanel
-                  inventory={inventory}
-                  inventoryLoading={inventoryLoading}
-                  natalBindingLoading={resolvingYou}
-                  invName={invName}
-                  setInvName={setInvName}
-                  adding={adding}
-                  removingId={removingId}
-                  invFeedback={invFeedback}
-                  focusInvId={focusInvId}
-                  patchingUsualId={patchingUsualId}
-                  user={Boolean(user)}
-                  addInv={addInv}
-                  removeInv={removeInv}
-                  patchUsual={patchUsual}
-                  addInputRef={shelfAddInputRef}
-                  planSlotFor={(name) => planSlotForShelfName(daily, name)}
-                />
-              ) : shelfView === "week" ? (
-                <ShelfWeekView inventory={inventory} />
-              ) : shelfView === "supplement" ? (
-                <ShelfSupplementView
-                  inventory={inventory}
-                  onEdit={() => setShelfView("edit")}
-                  onEditItem={editShelfItem}
-                />
+      {(protocol || youChart) && !resolvingYou ? (
+        <>
+          <section className={`proto-hero${moveComplete ? " is-settled" : ""}`}>
+            <div className="proto-hero-top">
+              {heroTypeLine ? (
+                <span className="proto-type-pill">
+                  <span className="proto-dot" aria-hidden />
+                  <span>{heroTypeLine}</span>
+                </span>
               ) : (
-                <ShelfDayView inventory={inventory} onEdit={() => setShelfView("edit")} />
+                <span />
               )}
+              {moveComplete ? (
+                <span
+                  className={`proto-settled-pill${completeFlash ? " animate-pulse" : ""}`}
+                  data-testid="protocol-move-complete"
+                  role="status"
+                >
+                  ✓ {t("protocols.v2.settled")}
+                </span>
+              ) : null}
             </div>
-          </details>
-          <button
-            type="button"
-            data-testid="shelf-add-header"
-            onClick={() => {
-              setShelfView("edit");
-              openInventory();
-              requestAnimationFrame(() => {
-                shelfAddInputRef.current?.focus();
-              });
-            }}
-            disabled={!user || adding || inventoryLoading || resolvingYou}
-            aria-label={t("protocols.addToShelf")}
-            className="absolute right-3 top-2.5 z-10 inline-flex min-h-11 items-center rounded-full border border-growth/40 bg-growth-soft px-3 text-sm font-medium text-growth-ink disabled:opacity-50"
-          >
-            {t("protocols.shelfAdd")}
-          </button>
-        </div>
-      )}
+            <h2 className="proto-hero-title">{t("protocols.v2.title")}</h2>
+            <p className="proto-hero-lede">{t("protocols.v2.lede")}</p>
+          </section>
 
-      {usualConfirmOpen && inventory.length > 0 ? (
-        <aside
-          className="rounded-2xl border border-growth/40 bg-growth-soft/40 px-4 py-3"
-          data-testid="usual-confirm"
-        >
-          <p className="text-sm font-semibold text-fg">{t("usual.title")}</p>
-          <p className="mt-1 type-body text-fg">{t("usual.confirmLead")}</p>
-          <p className="mt-1 type-caption text-fg-secondary">{t("usual.confirmHint")}</p>
-          <ul className="mt-2 flex flex-wrap gap-2">
-            {inventory.map((it) => {
-              const on = Boolean(usualDraft[it.id]);
+          <div
+            className="proto-tabs"
+            role="group"
+            aria-label={t("protocols.v2.tabsAria")}
+          >
+            {(
+              [
+                { id: "rhythm" as const, label: t("protocols.v2.tabRhythm") },
+                { id: "design" as const, label: t("protocols.v2.tabDesign") },
+                { id: "cupboard" as const, label: t("protocols.v2.tabCupboard") },
+              ]
+            ).map((tab) => {
+              const active = activeTab === tab.id;
               return (
-                <li key={it.id}>
-                  <button
-                    type="button"
-                    data-testid={`usual-confirm-chip-${it.id}`}
-                    aria-pressed={on}
-                    disabled={usualSaving}
-                    onClick={() =>
-                      setUsualDraft((d) => ({ ...d, [it.id]: !d[it.id] }))
-                    }
-                    className={`min-h-11 rounded-full border px-3 py-1.5 text-xs ${
-                      on
-                        ? "border-growth bg-growth-soft text-growth-ink"
-                        : "border-border bg-sunken text-fg"
-                    } disabled:opacity-50`}
-                  >
-                    {it.name}
-                  </button>
-                </li>
+                <button
+                  key={tab.id}
+                  type="button"
+                  aria-pressed={active}
+                  data-testid={`protocols-tab-${tab.id}`}
+                  className={`proto-tab${active ? " is-active" : ""}`}
+                  onClick={() => {
+                    void triggerHaptic("light");
+                    setActiveTab(tab.id);
+                  }}
+                >
+                  {tab.label}
+                </button>
               );
             })}
-          </ul>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <button
-              type="button"
-              data-testid="usual-confirm-save"
-              disabled={usualSaving}
-              onClick={() => void saveUsualConfirm()}
-              className="min-h-11 rounded-xl border border-growth bg-growth-soft px-3 py-2 text-sm font-medium text-growth-ink disabled:opacity-50"
-            >
-              {t("usual.confirmDone")}
-            </button>
-            <button
-              type="button"
-              data-testid="usual-confirm-skip"
-              disabled={usualSaving}
-              onClick={dismissUsualConfirm}
-              className="min-h-11 rounded-xl border border-border px-3 py-2 text-sm text-fg-secondary disabled:opacity-50"
-            >
-              {t("usual.confirmSkip")}
-            </button>
           </div>
-        </aside>
+
+          {activeTab === "rhythm" && protocol && daily ? (
+            <ProtocolsRhythmTab
+              checkItems={checkItems}
+              todayKitPick={todayKitPick}
+              highlightTodayKitPick={highlightTodayKitPick}
+              baselineCheckItems={baselineCheckItems}
+              completions={completions}
+              doneMap={doneMap}
+              onToggle={onToggleItem}
+              onNote={saveNote}
+              dialLevel={dialLevel}
+              onDialChange={handleDialChange}
+              dialGuidance={dialGuidance}
+              definedCenters={definedCenters}
+              authority={authority}
+              doList={guardrails.doList}
+              dontList={guardrails.dontList}
+              onJumpToCenter={handleJumpToCenter}
+              todayMoveLogged={isTodayMoveDone(completions, indication?.move_item_id)}
+              weekCardSlot={
+                weekly ? (
+                  <WeekSkyCard
+                    theme={String(weekly.theme || "")}
+                    skyNote={String(weekly.sky_note || protocol.daily_directive || "")}
+                    weekRows={weekRows}
+                    weekLabel={(() => {
+                      const weekPart = weekRangeLabelPart(protocolsTz);
+                      return t(weekPart.key, weekPart.params);
+                    })()}
+                    userId={user?.id ?? null}
+                    chartId={youChart?.id ?? null}
+                    timeZone={protocolsTz}
+                  />
+                ) : null
+              }
+            />
+          ) : null}
+
+          {activeTab === "design" ? (
+            <ProtocolsDesignTab
+              hdType={hdType}
+              authority={authority}
+              definedCenters={definedCenters}
+              activeChannelKeys={activeChannelKeys}
+              top3={top3}
+              additional={additional}
+              selectedCenter={effectiveDesignSelected}
+              flipped={designFlipped}
+              onSelectAndFlip={(center) => {
+                setDesignSelected(center);
+                setDesignFlipped(true);
+              }}
+              onFlipBack={() => setDesignFlipped(false)}
+              onSwitchCenter={(center) => setDesignSelected(center)}
+              inventory={inventory}
+              adding={adding}
+              removingId={removingId}
+              onToggleCupboard={handleToggleCupboardByName}
+              baselineByCenter={baseline?.by_center}
+            />
+          ) : null}
+
+          {activeTab === "cupboard" ? (
+            <ProtocolsCupboardTab
+              inventory={inventory}
+              inventoryLoading={inventoryLoading}
+              resolvingYou={resolvingYou}
+              invName={invName}
+              setInvName={setInvName}
+              adding={adding}
+              removingId={removingId}
+              invFeedback={invFeedback}
+              focusInvId={focusInvId}
+              patchingUsualId={patchingUsualId}
+              user={Boolean(user)}
+              addInv={addInv}
+              removeInv={removeInv}
+              patchUsual={patchUsual}
+              addInputRef={shelfAddInputRef}
+              planSlotFor={(name) => planSlotForShelfName(daily, name)}
+              kitFact={kitFact}
+              cupView={cupView}
+              setCupView={setCupView}
+              usualConfirmOpen={usualConfirmOpen}
+              usualDraft={usualDraft}
+              setUsualDraft={setUsualDraft}
+              usualSaving={usualSaving}
+              saveUsualConfirm={saveUsualConfirm}
+              dismissUsualConfirm={dismissUsualConfirm}
+            />
+          ) : null}
+
+          <p className="text-center text-xs text-fg-muted">
+            {t("page.protocols.disclaimer")}
+          </p>
+        </>
       ) : null}
-
-      {protocol && weekly && (
-        <WeekSkyCard
-          theme={String(weekly.theme || "")}
-          skyNote={String(weekly.sky_note || protocol.daily_directive || "")}
-          weekRows={weekRows}
-          weekLabel={(() => {
-            const weekPart = weekRangeLabelPart(protocolsTz);
-            return t(weekPart.key, weekPart.params);
-          })()}
-          userId={user?.id ?? null}
-          chartId={youChart?.id ?? null}
-          timeZone={protocolsTz}
-        />
-      )}
-
-      <p className="text-xs text-energy-ink/90">
-        {t("page.protocols.disclaimer")}
-      </p>
     </div>
   );
 
@@ -1746,377 +1660,22 @@ function WeekSkyCard({
   );
 }
 
-/* ─── Natal baseline (collapsed) ────────────────────────────────────────── */
-
-function NatalBaselineCard({
-  open,
-  onToggle,
-  baseline,
-  labels,
-}: {
-  open: boolean;
-  onToggle: () => void;
-  baseline: Record<string, unknown> | null;
-  labels: Record<string, string>;
-}) {
-  const { t, locale } = useI18n();
-  const baselineLabel = localizeProtocolText(
-    locale,
-    labels.natal_baseline ||
-      String(baseline?.label || t("page.protocols.natalBaselineFallback"))
-  );
-  const emphasizeCount = Array.isArray(baseline?.emphasize) ? baseline.emphasize.length : 0;
-  const increaseCount = Array.isArray(baseline?.increase) ? baseline.increase.length : 0;
-  const easeCount = Array.isArray(baseline?.decrease_or_pause)
-    ? baseline.decrease_or_pause.length
-    : 0;
-  const natalCountParts = [
-    emphasizeCount > 0
-      ? t("page.protocols.natalCountEmphasize", { n: emphasizeCount })
-      : null,
-    increaseCount > 0
-      ? t("page.protocols.natalCountIncrease", { n: increaseCount })
-      : null,
-    easeCount > 0 ? t("page.protocols.natalCountEase", { n: easeCount }) : null,
-  ].filter((part): part is string => Boolean(part));
-  const natalCountCaption = natalCountParts.length > 0 ? natalCountParts.join(" · ") : null;
-  return (
-    <div
-      id="natal-baseline-card"
-      className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] rounded-2xl border border-growth bg-growth-soft shadow-soft"
-      data-testid="natal-baseline-card"
-    >
-      <button
-        type="button"
-        onClick={onToggle}
-        className="flex min-h-12 w-full items-center justify-between gap-3 px-4 py-3 text-left"
-        aria-expanded={open}
-      >
-        <span className="flex min-w-0 items-center gap-2">
-          <ChevronRight
-            data-disclosure-chevron
-            data-open={open ? "true" : "false"}
-            className="h-4 w-4 shrink-0 text-fg-secondary"
-            aria-hidden
-          />
-          <span className="min-w-0">
-            <span className="type-chip uppercase tracking-wide text-growth-ink">
-              {t("page.protocols.startingProtocol")}
-            </span>
-            <span className="block text-lg font-semibold text-growth-ink">{t("page.protocols.natalBaseline")}</span>
-            <span className="block type-caption text-fg-secondary">{baselineLabel}</span>
-            {natalCountCaption ? (
-              <span className="block type-caption text-fg-muted">{natalCountCaption}</span>
-            ) : null}
-          </span>
-        </span>
-      </button>
-      {open && (
-        <div className="space-y-3 border-t border-growth/30 px-4 pb-4 pt-3 disclosure-panel">
-          {baseline ? (
-            <>
-              <h3 className="text-base font-semibold text-growth-ink">
-                {baselineLabel}
-              </h3>
-              <p className="type-body text-fg-secondary">{String(baseline.description || "")}</p>
-              <div className="grid gap-3 md:grid-cols-3">
-                <BaselineColumn
-                  title={t("protocols.emphasize")}
-                  tone="growth"
-                  items={(baseline.emphasize as StackItem[]) || []}
-                />
-                <BaselineColumn
-                  title={t("protocols.increase")}
-                  tone="recovery"
-                  items={(baseline.increase as StackItem[]) || []}
-                />
-                <BaselineColumn
-                  title={t("protocols.decreaseOrPause")}
-                  tone="energy"
-                  items={(baseline.decrease_or_pause as StackItem[]) || []}
-                />
-              </div>
-            </>
-          ) : (
-            <p className="text-sm text-fg-muted">{t("protocols.noNatalBaseline")}</p>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
-/* ─── Inventory ─────────────────────────────────────────────────────────── */
-
-function InventoryPanel({
-  inventory,
-  inventoryLoading,
-  natalBindingLoading,
-  invName,
-  setInvName,
-  adding,
-  removingId,
-  invFeedback,
-  focusInvId,
-  patchingUsualId,
-  user,
-  addInv,
-  removeInv,
-  patchUsual,
-  addInputRef,
-  planSlotFor,
-}: {
-  inventory: InvItem[];
-  inventoryLoading: boolean;
-  natalBindingLoading: boolean;
-  invName: string;
-  setInvName: (v: string) => void;
-  adding: boolean;
-  removingId: number | null;
-  invFeedback: string | null;
-  focusInvId: number | null;
-  patchingUsualId: number | null;
-  user: boolean;
-  addInv: (name?: string) => Promise<unknown>;
-  removeInv: (item: InvItem) => Promise<void>;
-  patchUsual: (
-    item: InvItem,
-    next: {
-      is_usual?: boolean;
-      usual_when?: UsualWhenSlot | "";
-      usual_days?: WeekdayToken[] | null;
-    },
-  ) => Promise<void>;
-  addInputRef: Ref<HTMLInputElement>;
-  planSlotFor: (name: string) => "morning" | "midday" | "evening" | null;
-}) {
-  const { t } = useI18n();
-  return (
-    <div data-testid="shelf-editor">
-          <p className="mb-3 text-xs text-fg-muted">
-            {t("protocols.shelfHelp")}
-          </p>
-          <div className="mb-3 flex flex-wrap gap-2">
-            <input
-              ref={addInputRef}
-              data-testid="shelf-add-input"
-              className="min-h-11 min-w-[12rem] flex-1 rounded-lg border border-border bg-sunken px-3 py-2 text-base sm:text-sm"
-              placeholder={t("protocols.addSupplementPlaceholder")}
-              value={invName}
-              disabled={!user || adding || inventoryLoading || natalBindingLoading}
-              onChange={(e) => setInvName(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  void addInv();
-                }
-              }}
-            />
-            <button
-              type="button"
-              disabled={!user || adding || inventoryLoading || natalBindingLoading || !invName.trim()}
-              onClick={() => void addInv()}
-              className="min-h-11 rounded-xl border border-border px-3 py-2 text-sm hover:border-growth disabled:opacity-50"
-            >
-              {adding ? t("protocols.adding") : t("protocols.addToShelf")}
-            </button>
-          </div>
-          {invFeedback && (
-            <p className="mb-2 text-xs text-growth" role="status">
-              {invFeedback}
-            </p>
-          )}
-          {!inventoryLoading && !natalBindingLoading && inventory.length === 0 && (
-            <div className="mb-3">
-              <p className="mb-2 text-sm text-fg-muted">{t("protocols.shelfEmptyStarters")}</p>
-              <div className="flex flex-wrap gap-1.5">
-                {STARTER_SUPPLEMENTS.map((name) => (
-                  <button
-                    key={name}
-                    type="button"
-                    disabled={!user || adding}
-                    data-testid={`starter-${name.toLowerCase().replace(/\s+/g, "-")}`}
-                    onClick={() => void addInv(name)}
-                    className="min-h-11 rounded-full border border-growth/40 bg-growth-soft px-3 py-2 text-xs text-growth hover:border-growth disabled:opacity-50"
-                  >
-                    + {name}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-          {inventoryLoading || natalBindingLoading ? (
-            <p className="text-sm text-fg-muted">{t("protocols.loadingShelf")}</p>
-          ) : inventory.length === 0 ? null : (
-            <ul className="space-y-2" data-testid="shelf-usual-list">
-              {inventory.map((it) => {
-                const usual = Boolean(it.is_usual);
-                const busy = patchingUsualId === it.id || removingId === it.id || adding;
-                const planSlot = usual ? planSlotFor(it.name) : null;
-                const usualWhen =
-                  it.usual_when === "morning" ||
-                  it.usual_when === "midday" ||
-                  it.usual_when === "evening"
-                    ? it.usual_when
-                    : null;
-                const showPlanNote = Boolean(usual && usualWhen && planSlot && planSlot !== usualWhen);
-                return (
-                  <li
-                    key={it.id}
-                    className={`rounded-xl border bg-sunken px-3 py-2 text-sm text-fg ${
-                      focusInvId === it.id
-                        ? "border-growth ring-2 ring-growth/40"
-                        : "border-border"
-                    }`}
-                    data-testid={`shelf-item-${it.id}`}
-                  >
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="min-w-0 flex-1 font-medium">{it.name}</span>
-                      <button
-                        type="button"
-                        aria-pressed={usual}
-                        disabled={busy}
-                        data-testid={`usual-toggle-${it.id}`}
-                        onClick={() =>
-                          void patchUsual(it, {
-                            is_usual: !usual,
-                            usual_when: !usual ? undefined : "",
-                            usual_days: !usual ? undefined : [],
-                          })
-                        }
-                        className={`min-h-11 rounded-full border px-2.5 py-1 text-xs ${
-                          usual
-                            ? "border-growth bg-growth-soft text-growth-ink"
-                            : "border-border text-fg-secondary"
-                        } disabled:opacity-50`}
-                      >
-                        {usual ? t("usual.markUsual") : t("usual.notUsual")}
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={t("protocols.removeItem", { name: it.name })}
-                        disabled={busy}
-                        onClick={() => void removeInv(it)}
-                        className="inline-flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full text-fg-muted hover:bg-elevated hover:text-danger disabled:opacity-50"
-                      >
-                        {removingId === it.id ? "…" : "×"}
-                      </button>
-                    </div>
-                    {usual ? (
-                      <div className="mt-2 flex flex-wrap gap-1.5" data-testid={`usual-when-${it.id}`}>
-                        {(["morning", "midday", "evening"] as const).map((slot) => (
-                          <button
-                            key={slot}
-                            type="button"
-                            disabled={busy}
-                            aria-pressed={it.usual_when === slot}
-                            onClick={() =>
-                              void patchUsual(it, {
-                                usual_when: it.usual_when === slot ? "" : slot,
-                              })
-                            }
-                            className={`min-h-11 rounded-full border px-2 py-0.5 type-caption ${
-                              it.usual_when === slot
-                                ? "border-growth bg-growth-soft text-growth-ink"
-                                : "border-border text-fg-secondary"
-                            } disabled:opacity-50`}
-                          >
-                            {slot === "morning"
-                              ? t("usual.when.morning")
-                              : slot === "midday"
-                                ? t("usual.when.midday")
-                                : t("usual.when.evening")}
-                          </button>
-                        ))}
-                      </div>
-                    ) : null}
-                    {usual ? (
-                      <div className="mt-2" data-testid={`usual-days-${it.id}`}>
-                        <p className="type-caption text-fg-secondary">{t("usual.days.label")}</p>
-                        <div className="mt-1 flex flex-wrap gap-1.5">
-                          <button
-                            type="button"
-                            disabled={busy}
-                            data-testid={`usual-day-every-${it.id}`}
-                            aria-pressed={!customUsualDays(it)}
-                            onClick={() => {
-                              if (customUsualDays(it)) void patchUsual(it, { usual_days: [] });
-                            }}
-                            className={`min-h-11 shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 type-caption ${
-                              !customUsualDays(it)
-                                ? "border-growth bg-growth-soft text-growth-ink"
-                                : "border-border text-fg-secondary"
-                            } disabled:opacity-50`}
-                          >
-                            {t("usual.days.every")}
-                          </button>
-                          {WEEKDAY_TOKENS.map((token) => {
-                            const custom = customUsualDays(it);
-                            const on = Boolean(custom?.includes(token));
-                            return (
-                              <button
-                                key={token}
-                                type="button"
-                                disabled={busy}
-                                data-testid={`usual-day-${token}-${it.id}`}
-                                aria-pressed={on}
-                                onClick={() =>
-                                  void patchUsual(it, {
-                                    usual_days: toggleUsualDay(it.usual_days, token) ?? [],
-                                  })
-                                }
-                                className={`min-h-11 shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 type-caption ${
-                                  on
-                                    ? "border-growth bg-growth-soft text-growth-ink"
-                                    : "border-border text-fg-secondary"
-                                } disabled:opacity-50`}
-                              >
-                                {t(SHORT_DAY_KEY[token])}
-                              </button>
-                            );
-                          })}
-                        </div>
-                        <p className="mt-1 type-caption text-fg-muted" data-testid={`usual-days-hint-${it.id}`}>
-                          {t("usual.days.hint")}
-                        </p>
-                      </div>
-                    ) : null}
-                    {showPlanNote && usualWhen && planSlot ? (
-                      <p
-                        className="mt-2 type-caption text-fg-muted"
-                        data-testid={`shelf-usual-plan-note-${it.id}`}
-                      >
-                        {t("protocols.usualTimeDiffers", {
-                          when: t(usualWhenLabelKey(usualWhen)),
-                          slot: t(usualWhenLabelKey(planSlot)).toLocaleLowerCase(),
-                        })}
-                      </p>
-                    ) : null}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-    </div>
-  );
-}
-
 /* ─── Locked preview ────────────────────────────────────────────────────── */
 
 function LockedPaywallMock() {
   const { t } = useI18n();
   return (
     <div className="space-y-4" aria-hidden>
-      <div className="rounded-2xl border border-energy/40 bg-energy/10 p-4">
+      <div className="rounded-2xl border border-energy bg-energy-soft p-4">
         <p className="text-sm font-semibold text-energy-ink">{t("protocols.weatherEnergySpace")}</p>
-        <div className="mt-2 h-8 rounded-lg bg-elevated/60" />
+        <div className="mt-2 h-8 rounded-lg bg-elevated" />
       </div>
-      <div className="rounded-2xl border border-growth/40 bg-growth-soft p-5">
+      <div className="rounded-2xl border border-growth bg-growth-soft p-5">
         <p className="text-lg font-semibold text-growth-ink">Today&apos;s Move</p>
         <p className="mt-2 type-body text-fg-secondary">{t("protocols.checklistSlots")}</p>
         <div className="mt-3 space-y-2">
           {[1, 2, 3, 4].map((n) => (
-            <div key={n} className="h-10 rounded-xl border border-border bg-elevated/80" />
+            <div key={n} className="h-10 rounded-xl border border-border bg-elevated" />
           ))}
         </div>
       </div>
@@ -2124,52 +1683,6 @@ function LockedPaywallMock() {
         <p className="text-lg font-semibold text-energy-ink">{t("page.protocols.thisWeek")}</p>
         <p className="mt-2 type-body text-fg-secondary">{t("protocols.sunEarthTheme")}</p>
       </div>
-    </div>
-  );
-}
-
-function BaselineColumn({
-  title,
-  items,
-  tone,
-}: {
-  title: string;
-  items: StackItem[];
-  tone: "growth" | "recovery" | "energy";
-}) {
-  const { t } = useI18n();
-  const border =
-    tone === "growth"
-      ? "border-growth/40"
-      : tone === "recovery"
-        ? "border-recovery/50"
-        : "border-energy/40";
-  return (
-    <div className={`rounded-xl border ${border} bg-sunken/70 p-3`}>
-      <h3 className="mb-2 text-sm font-semibold text-fg">{title}</h3>
-      {items.length === 0 && <p className="text-xs text-fg-muted">{t("protocols.noneForSlice")}</p>}
-      <ul className="space-y-2">
-        {items.map((it) => (
-          <li key={`${it.name}-${it.center}`} className="rounded-lg bg-elevated px-3 py-2 text-sm">
-            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-              <span className="min-w-0 font-medium text-fg">{it.name}</span>
-              {it.in_inventory && (
-                <span className="shrink-0 whitespace-nowrap type-caption font-medium tracking-wide text-growth">
-                  {t("protocols.fromKit")}
-                </span>
-              )}
-            </div>
-            {it.center && (
-              <div className="mt-0.5 text-xs tracking-wide text-fg-muted">
-                {it.center === "Type"
-                  ? t("protocols.typeCenter", { status: it.center_status ?? "" })
-                  : `${displayCenter(it.center)} · ${it.center_status}`}
-              </div>
-            )}
-            <div className="text-xs text-fg-muted">{it.note}</div>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }
