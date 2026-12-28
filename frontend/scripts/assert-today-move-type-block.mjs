@@ -183,30 +183,19 @@ assert.equal(en["today.moveComplete"], "Nice work. That's enough for today.");
 const todayInd = read("src/components/TodayIndication.tsx");
 const supportIdx = todayInd.indexOf('data-testid="main-action-weather-meaning"');
 const typeIdx = todayInd.indexOf('data-testid="today-move-type-block"');
-const bridgeIdx = todayInd.indexOf('data-testid="today-sky-bridge-highlights"');
+const backIdx = todayInd.indexOf('data-testid="main-action-why-details"');
 assert.ok(supportIdx > 0 && typeIdx > supportIdx, "Type block sits after the supporting line");
-assert.ok(bridgeIdx > typeIdx, "Type block sits before the bridge chip");
+assert.ok(backIdx > typeIdx, "Type block stays on the Move front before the back face");
 assert.match(todayInd, /moonMoveTypeLine\(moonGate, locale, natalType\)/);
-assert.match(todayInd, /today\.moveTypeAs/);
+assert.match(todayInd, /today\.v2\.asTypePrefix/);
 assert.match(todayInd, /today\.moveForToday/);
 assert.doesNotMatch(todayInd, /DONE FOR TODAY|KLAAR VOOR VANDAAG/);
-assert.match(todayInd, /moveDone \? "opacity-\[0\.85\]"/);
 assert.match(todayInd, /today-move-type-block/);
 assert.match(todayInd, /rounded-xl border border-border bg-canvas px-3 py-2\.5/);
 assert.doesNotMatch(todayInd, /border-l-2/);
-assert.match(todayInd, /today\.moveNoteAfter/);
-assert.match(todayInd, /text-\[13px\] leading-relaxed text-fg-secondary/);
-assert.doesNotMatch(
-  todayInd.slice(
-    todayInd.indexOf('data-testid="today-move-reflection-echo"'),
-    todayInd.indexOf('data-testid="today-move-reflection-echo"') + 220,
-  ),
-  /border-l-2/,
-);
-assert.match(todayInd, /h-\[29px\]/);
-assert.match(todayInd, /min-h-11/);
-assert.match(todayInd, /pendingMoveRevealRef/);
-assert.match(todayInd, /700/);
+assert.match(todayInd, /today-move-note-add/);
+assert.match(todayInd, /today-hero-check-btn/);
+assert.doesNotMatch(todayInd, /today-move-reflection-echo|today\.moveComplete/);
 
 const css = read("src/app/globals.css");
 assert.match(css, /rgba\(220, 229, 222, 0\.07\)/);

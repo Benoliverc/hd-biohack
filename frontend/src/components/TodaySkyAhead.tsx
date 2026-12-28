@@ -21,6 +21,10 @@ import {
 import { skyCompletesParts, skyCompletesPick } from "@/lib/bridgedChannels";
 import { buildUpcomingRows, weekdayOf, type UpcomingChangeKind } from "@/lib/upcomingSky";
 import {
+  buildHumanAheadRows,
+  tomorrowForecast,
+} from "@/lib/todayV2Helpers";
+import {
   changeLineIsSkyChange,
   formatVsYesterdayValue,
   vsYesterdayHasSkyChange,
@@ -118,6 +122,9 @@ export default function TodaySkyAhead({
     setUpcomingOpen((open) => !open);
   }, []);
 
+  const contextKey = `${chartId ?? "none"}:${userId ?? "none"}`;
+  const prevContextRef = useRef(contextKey);
+
   useEffect(() => {
     if ((upcomingOpen || mode === "ahead") && upcomingStatus === "idle") {
       void loadUpcoming();
@@ -125,11 +132,19 @@ export default function TodaySkyAhead({
   }, [upcomingOpen, mode, upcomingStatus, loadUpcoming]);
 
   useEffect(() => {
+    if (prevContextRef.current === contextKey) return;
+    prevContextRef.current = contextKey;
     upcomingReq.current += 1;
     setUpcomingPayload(null);
     setUpcomingStatus("idle");
     setUpcomingOpen(mode === "ahead");
-  }, [chartId, userId, mode]);
+  }, [contextKey, mode]);
+
+  useEffect(() => {
+    if (mode === "ahead") {
+      setUpcomingOpen(true);
+    }
+  }, [mode]);
 
   const upcomingRows = useMemo(() => {
     if (!upcomingPayload?.days?.length) return [];
@@ -278,31 +293,56 @@ export default function TodaySkyAhead({
   }
 
   if (mode === "ahead") {
+    const tomorrowInfo = tomorrowForecast(indication, upcomingPayload?.days?.[0], t);
+    const humanRows = upcomingPayload?.days?.length
+      ? buildHumanAheadRows(upcomingPayload.days, locale, t, Boolean(tomorrowInfo))
+      : [];
+
     return (
       <div className="space-y-3" data-testid="today-sky-ahead-panel">
-        {showComing ? (
-          <article className="rounded-2xl border border-border bg-elevated p-4 sm:p-5">
-            <p
-              id="today-coming-up"
-              className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] text-xs font-semibold uppercase tracking-wide text-energy-ink"
-              data-testid="today-coming-up"
-            >
-              {t("today.ahead.tomorrow")}
-            </p>
-            <p
-              className="display-serif mt-1.5 text-[18px] leading-snug text-fg"
-              data-testid="sky-story-tomorrow"
-            >
-              {tomorrowText}
-            </p>
+        {tomorrowInfo ? (
+          <article className="overflow-hidden rounded-[18px] border border-border bg-elevated">
+            <div className="space-y-2.5 p-4 sm:p-5">
+              <p
+                id="today-coming-up"
+                className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] text-xs font-semibold uppercase tracking-wide text-energy-ink"
+                data-testid="today-coming-up"
+              >
+                {t("today.ahead.tomorrow")}
+              </p>
+              <p
+                className="display-serif text-[21px] leading-[1.25] text-fg"
+                data-testid="sky-story-tomorrow"
+              >
+                {tomorrowInfo.headline}
+              </p>
+              {tomorrowInfo.tags.length > 0 ? (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {tomorrowInfo.tags.map((tag) => (
+                    <span
+                      key={tag.text}
+                      className={tag.warm ? "today-amber-pill" : "today-neutral-pill"}
+                    >
+                      {tag.text}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+            <div className="today-card-foot-bar">
+              <span>{tomorrowInfo.tip}</span>
+            </div>
           </article>
         ) : null}
 
-        <article className="rounded-2xl border border-border bg-elevated p-4 sm:p-5">
+        <article className="rounded-[18px] border border-border bg-elevated p-4 sm:p-5">
           <p className="text-xs font-semibold uppercase tracking-wide text-growth">
             {t("today.ahead.next7Days")}
           </p>
-          <div className="today-timeline" data-testid="today-upcoming">
+          <p className="mt-1 text-xs leading-relaxed text-fg-secondary">
+            {t("today.v2.aheadLead")}
+          </p>
+          <div className="today-timeline mt-3" data-testid="today-upcoming">
             {upcomingStatus === "loading" || upcomingStatus === "idle" ? (
               <p className="text-sm text-fg-secondary" data-testid="today-upcoming-loading">
                 {t("today.upcoming.loading")}
@@ -319,66 +359,41 @@ export default function TodaySkyAhead({
                   {t("today.upcoming.retry")}
                 </button>
               </div>
-            ) : upcomingRows.length === 0 ? (
+            ) : humanRows.length === 0 ? (
               <p className="text-sm text-fg-secondary">{t("today.upcoming.empty")}</p>
             ) : (
-              upcomingRows.map((row) =>
-                row.type === "hold" ? (
-                  <div
-                    key={`hold-${row.throughDay}`}
-                    className="today-timeline-row"
-                    data-testid="today-upcoming-row"
-                  >
-                    <span className="text-xs font-semibold text-fg-secondary">
-                      {row.weekday}
-                    </span>
-                    <span className="today-timeline-rail" aria-hidden>
-                      <span className="today-timeline-dot" />
-                      <span className="today-timeline-line" />
-                    </span>
-                    <p className="text-sm leading-relaxed text-fg-secondary">
-                      {t("today.upcoming.sunThemeHoldsThrough", { weekday: row.weekday })}
+              humanRows.map((row) => (
+                <div
+                  key={row.key}
+                  className="today-timeline-row"
+                  data-testid="today-upcoming-row"
+                >
+                  <span className="text-xs font-semibold text-fg-secondary">
+                    {row.dayLabel}
+                  </span>
+                  <span className="today-timeline-rail" aria-hidden>
+                    <span className={`today-timeline-dot${row.steady ? "" : " is-amber"}`} />
+                    <span className="today-timeline-line" />
+                  </span>
+                  <div className="min-w-0 space-y-1.5">
+                    <p className={`text-sm leading-snug ${row.steady ? "text-fg-secondary" : "font-medium text-fg"}`}>
+                      {row.human}
                     </p>
+                    {row.tags.length > 0 ? (
+                      <div className="flex flex-wrap gap-1.5">
+                        {row.tags.map((tag) => (
+                          <span
+                            key={tag.text}
+                            className={tag.warm ? "today-amber-pill" : "today-neutral-pill"}
+                          >
+                            {tag.text}
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
                   </div>
-                ) : (
-                  <div
-                    key={row.day}
-                    className="today-timeline-row"
-                    data-testid="today-upcoming-row"
-                  >
-                    <span className="text-xs font-semibold text-fg-secondary">
-                      {row.leads[0]?.weekday ?? row.day}
-                    </span>
-                    <span className="today-timeline-rail" aria-hidden>
-                      <span className="today-timeline-dot is-amber" />
-                      <span className="today-timeline-line" />
-                    </span>
-                    <div className="space-y-1">
-                      {row.leads.map((lead, i) => {
-                        const sentence = upcomingLeadSentence(
-                          lead.kind,
-                          lead.weekday,
-                          t,
-                          lead.gate,
-                        );
-                        const leadNamesGate =
-                          lead.gate != null && sentence.includes(String(lead.gate));
-                        const showOfficialLabel = Boolean(lead.label) && !leadNamesGate;
-                        return (
-                          <div key={`${row.day}-${lead.kind}-${i}`}>
-                            <p className="text-sm leading-relaxed text-fg">
-                              {sentence}
-                            </p>
-                            {showOfficialLabel ? (
-                              <p className="text-xs text-fg-secondary">{lead.label}</p>
-                            ) : null}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )
-              )
+                </div>
+              ))
             )}
           </div>
         </article>
@@ -386,7 +401,7 @@ export default function TodaySkyAhead({
         {showVs ? (
           <details
             id="today-vs-yesterday"
-            className="disclosure group rounded-2xl border border-border bg-elevated px-4 py-3"
+            className="disclosure group rounded-[18px] border border-border bg-elevated px-4 py-3"
             data-testid="vs-yesterday"
           >
             <summary className="inline-flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-lg text-xs font-semibold tracking-wide text-fg-secondary transition hover:text-fg marker:content-none [&::-webkit-details-marker]:hidden">
@@ -397,7 +412,7 @@ export default function TodaySkyAhead({
               >
                 ▸
               </span>
-              <span>{t("today.vsYesterday")}</span>
+              <span>{t("today.v2.vsCount", { label: t("today.vsYesterday"), n: vs.length })}</span>
             </summary>
             <div
               className="mt-2.5 flex flex-wrap gap-2"

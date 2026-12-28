@@ -15,6 +15,10 @@ import {
   bridgeWindowText,
 } from "@/lib/bridgedChannels";
 import {
+  shortBridgeDuration,
+  shortBridgeSummary,
+} from "@/lib/todayV2Helpers";
+import {
   useApp,
   type NatalChartSummary,
 } from "@/lib/store";
@@ -62,6 +66,7 @@ function resolveYouChart(
 type TodayTabId = "today" | "sky" | "ahead";
 
 const SKY_TAB_JUMP_IDS = new Set([
+  "today-sky-overview",
   "today-sky-details",
   "today-sun-earth",
   "today-bridged-channels",
@@ -119,13 +124,13 @@ export default function TransitsPage() {
   const [activeTab, setActiveTab] = useState<TodayTabId>("today");
   const [spotlightBridgeId, setSpotlightBridgeId] = useState<string | null>(null);
   const [planetsOpen, setPlanetsOpen] = useState(false);
+  const [openWhySignal, setOpenWhySignal] = useState(0);
 
   const jumpToTodaySection = useCallback((targetId: string) => {
     if (WHY_THIS_JUMP_IDS.has(targetId)) {
-      const why = document.querySelector('[data-testid="main-action-why-details"]');
-      if (why instanceof HTMLDetailsElement) why.open = true;
+      setOpenWhySignal((n) => n + 1);
       waitTwoFrames(() => {
-        scrollToTodaySection(targetId);
+        scrollToTodaySection("main-action");
       });
       return;
     }
@@ -394,6 +399,17 @@ export default function TransitsPage() {
     </div>
   );
 
+  const skyFootSunMoon = [
+    sunGate != null
+      ? `${t("today.planet.Sun")} ${formatGateLine(sunGate, sunEarth?.sun?.line as number | undefined, t)}`
+      : null,
+    moonGate != null
+      ? `${t("today.planet.Moon")} ${formatGateLine(moonGate, moonActivation?.line as number | undefined, t)}`
+      : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
   const skyTabContent = (
     <div className="space-y-4 today-panel-enter" data-testid="today-panel-sky">
       {spotlightBridgeId ? (
@@ -413,43 +429,163 @@ export default function TransitsPage() {
         </div>
       ) : null}
 
-      <div className="rounded-2xl border border-border bg-elevated p-4 sm:p-5 space-y-3">
-        {data?.indication ? (
-          <TodaySkyAhead
-            mode="sky"
-            indication={data.indication}
-            chartId={youChart?.id ?? null}
-            userId={user?.id ?? null}
-            natalType={typeFromChart(youChartPayload)}
-            definedCenters={((youChartPayload?.defined_centers as string[]) || [])}
-            newlyDefinedCenters={newlyDefinedCenters}
-            bridgedChannels={bridgedChannels}
-            noveltyDay={noveltyDay}
-          />
-        ) : null}
-        <p className="type-caption text-fg-secondary" data-testid="conditioning-caption">
-          {t("today.conditioningCaptionFallback")}
-        </p>
-        <div>
-          <Link
-            href="/profile?layer=sky"
-            className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-growth underline underline-offset-4 hover:opacity-90"
-            data-testid="today-open-chart-sky"
-          >
-            <span>{t("today.sky.openOnChart")}</span>
-            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
-          </Link>
+      {bridgedChannels.length > 0 ? (
+        <article
+          id="today-sky-overview"
+          data-testid="today-sky-overview"
+          className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] overflow-hidden rounded-[18px] border border-border bg-elevated"
+        >
+          <div className="space-y-3 p-4 sm:p-5">
+            <div className="space-y-1">
+              <p className="text-xs font-semibold uppercase tracking-wide text-energy-ink">
+                {bridgedChannels.length === 1
+                  ? t("today.v2.skyCountOne")
+                  : t("today.v2.skyCountMany", { n: bridgedChannels.length })}
+              </p>
+              <h2 className="display-serif text-[20px] leading-snug text-fg">
+                {t("today.v2.skyOverviewTitle")}
+              </h2>
+              <p className="text-[13.5px] leading-relaxed text-fg-secondary">
+                {bridgedChannels.length === 1
+                  ? t("today.v2.skyOverviewLeadOne")
+                  : t("today.v2.skyOverviewLeadMany", { n: bridgedChannels.length })}
+              </p>
+            </div>
+            <div className="space-y-2">
+              {bridgedChannels.map((c) => {
+                const slug = bridgeChannelSlug(c.gates);
+                const targetId = bridgeChannelTestId(c.gates);
+                return (
+                  <button
+                    key={targetId}
+                    type="button"
+                    data-testid={`today-sky-highlight-${slug}`}
+                    onClick={() => jumpToTodaySection(targetId)}
+                    className="today-sky-row focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                  >
+                    <span className="flex min-w-0 flex-1 items-start gap-2.5">
+                      <span
+                        className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-energy"
+                        aria-hidden
+                      />
+                      <span className="min-w-0">
+                        <span className="flex flex-wrap items-baseline gap-1.5 text-sm font-semibold text-fg">
+                          <span>{c.name}</span>
+                          <span className="text-xs font-medium text-fg-muted">({slug})</span>
+                        </span>
+                        <span className="mt-0.5 block text-xs leading-snug text-fg-secondary">
+                          {shortBridgeSummary(c, t)}
+                        </span>
+                      </span>
+                    </span>
+                    <span className="flex shrink-0 items-center gap-1.5">
+                      <span className="whitespace-nowrap text-xs font-semibold text-energy-ink">
+                        {shortBridgeDuration(c, noveltyDay, locale, t)}
+                      </span>
+                      <span className="text-[13px] text-fg-muted" aria-hidden>↓</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div className="today-card-foot-bar">
+            <span>{skyFootSunMoon || t("page.today.sunEarth")}</span>
+            <Link
+              href="/profile?layer=sky"
+              className="inline-flex min-h-9 items-center gap-1 text-[13px] font-semibold text-growth underline underline-offset-4 hover:opacity-90"
+              data-testid="today-open-chart-sky"
+            >
+              <span>{t("today.sky.openOnChart")}</span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            </Link>
+          </div>
+        </article>
+      ) : (
+        <div
+          id="today-sky-overview"
+          data-testid="today-sky-overview"
+          className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] rounded-[18px] border border-border bg-elevated p-4 sm:p-5 space-y-3"
+        >
+          {data?.indication ? (
+            <TodaySkyAhead
+              mode="sky"
+              indication={data.indication}
+              chartId={youChart?.id ?? null}
+              userId={user?.id ?? null}
+              natalType={typeFromChart(youChartPayload)}
+              definedCenters={((youChartPayload?.defined_centers as string[]) || [])}
+              newlyDefinedCenters={newlyDefinedCenters}
+              bridgedChannels={bridgedChannels}
+              noveltyDay={noveltyDay}
+            />
+          ) : null}
+          <p className="type-caption text-fg-secondary" data-testid="conditioning-caption">
+            {t("today.conditioningCaptionFallback")}
+          </p>
+          <div>
+            <Link
+              href="/profile?layer=sky"
+              className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-growth underline underline-offset-4 hover:opacity-90"
+              data-testid="today-open-chart-sky"
+            >
+              <span>{t("today.sky.openOnChart")}</span>
+              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
+            </Link>
+          </div>
         </div>
-      </div>
+      )}
+
+      {newlyDefinedCenters.length > 0 ? (
+        <div
+          id="today-newly-defined"
+          className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] space-y-2.5"
+        >
+          <div className="px-0.5">
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-energy-ink">
+              {t("page.today.newlyDefined")}
+            </h2>
+            <p className="mt-0.5 text-xs text-fg-secondary">{t("page.today.newlyDefinedLead")}</p>
+          </div>
+          <div className="space-y-2.5">
+            {newlyDefinedCenters.map((c) => {
+              const questionKey = openCenterQuestionKey(c);
+              return (
+                <article key={c} className="today-center-card space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="today-center-pill">
+                      <Hexagon className="h-3 w-3 shrink-0 opacity-80" aria-hidden />
+                      {displayCenter(c)}
+                    </span>
+                    <span className="text-xs font-semibold text-energy-ink">
+                      {t("today.sky.tempBadge")}
+                    </span>
+                  </div>
+                  {questionKey ? (
+                    <p
+                      className="display-serif text-[18px] leading-snug text-fg"
+                      data-testid={`today-open-center-question-${c}`}
+                    >
+                      {t(questionKey)}
+                    </p>
+                  ) : null}
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
 
       <div
         id="today-bridged-channels"
-        className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] rounded-2xl border border-border bg-elevated p-4 sm:p-5"
+        className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] rounded-[18px] border border-border bg-elevated p-4 sm:p-5"
       >
         <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-energy-ink">
           {t("page.today.bridgedChannels")}
         </h2>
-        <p className="mb-3 text-xs text-fg-secondary">{t("page.today.bridgesLead")}</p>
+        <p className="mb-3 text-xs text-fg-secondary">
+          {bridgedChannels.length > 0 ? t("today.v2.detailsLead") : t("page.today.bridgesLead")}
+        </p>
         <ul className="space-y-3">
           {bridgedChannels.length === 0 && (
             <li className="text-sm text-fg-secondary">{t("page.today.bridgesNone")}</li>
@@ -491,53 +627,30 @@ export default function TransitsPage() {
         </ul>
       </div>
 
-      <div
-        id="today-newly-defined"
-        className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] space-y-2.5"
-      >
-        <div className="px-0.5">
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-energy-ink">
-            {t("page.today.newlyDefined")}
-          </h2>
-          <p className="mt-0.5 text-xs text-fg-secondary">{t("page.today.newlyDefinedLead")}</p>
-        </div>
-        {newlyDefinedCenters.length === 0 ? (
-          <p className="rounded-2xl border border-border bg-elevated px-4 py-3 text-sm text-fg-secondary">
-            {t("page.today.newlyDefinedNone")}
+      {bridgedChannels.length > 0 ? (
+        <div className="rounded-[18px] border border-border bg-elevated p-4 sm:p-5 space-y-3">
+          {data?.indication ? (
+            <TodaySkyAhead
+              mode="sky"
+              indication={data.indication}
+              chartId={youChart?.id ?? null}
+              userId={user?.id ?? null}
+              natalType={typeFromChart(youChartPayload)}
+              definedCenters={((youChartPayload?.defined_centers as string[]) || [])}
+              newlyDefinedCenters={newlyDefinedCenters}
+              bridgedChannels={bridgedChannels}
+              noveltyDay={noveltyDay}
+            />
+          ) : null}
+          <p className="type-caption text-fg-secondary" data-testid="conditioning-caption">
+            {t("today.conditioningCaptionFallback")}
           </p>
-        ) : (
-          <div className="space-y-2.5">
-            {newlyDefinedCenters.map((c) => {
-              const questionKey = openCenterQuestionKey(c);
-              return (
-                <article key={c} className="today-center-card space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="today-center-pill">
-                      <Hexagon className="h-3 w-3 shrink-0 opacity-80" aria-hidden />
-                      {displayCenter(c)}
-                    </span>
-                    <span className="text-xs font-semibold text-energy-ink">
-                      {t("today.sky.tempBadge")}
-                    </span>
-                  </div>
-                  {questionKey ? (
-                    <p
-                      className="display-serif text-[17px] leading-snug text-fg"
-                      data-testid={`today-open-center-question-${c}`}
-                    >
-                      {t(questionKey)}
-                    </p>
-                  ) : null}
-                </article>
-              );
-            })}
-          </div>
-        )}
-      </div>
+        </div>
+      ) : null}
 
       <div
         id="today-sun-earth"
-        className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] rounded-2xl border border-border bg-elevated p-4 sm:p-5"
+        className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] rounded-[18px] border border-border bg-elevated p-4 sm:p-5"
       >
         <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-energy-ink">
           {t("page.today.sunEarth")}
@@ -576,6 +689,7 @@ export default function TransitsPage() {
           <span className="min-w-0">
             <span className="block text-sm font-semibold text-fg">
               {t("page.today.planetaryGates")}
+              {activations.length > 0 ? ` (${activations.length})` : ""}
             </span>
             <span className="block text-xs text-fg-secondary">
               {t("page.today.gatesLead")}
@@ -592,7 +706,7 @@ export default function TransitsPage() {
         {planetsOpen ? (
           <div
             id="today-planetary-gates-panel"
-            className="mt-2 rounded-2xl border border-border bg-elevated p-4 sm:p-5 today-panel-enter"
+            className="mt-2 rounded-[18px] border border-border bg-elevated p-4 sm:p-5 today-panel-enter"
             data-testid="today-planetary-gates-panel"
           >
             <table className="w-full text-left text-sm">
@@ -714,6 +828,7 @@ export default function TransitsPage() {
             sunGate={sunGate}
             moonGate={moonGate}
             onOpenSkyDetails={jumpToTodaySection}
+            openWhySignal={openWhySignal}
             literacyCoach={
               <LiteracyCoach variant="today" onJump={jumpToTodaySection} />
             }
