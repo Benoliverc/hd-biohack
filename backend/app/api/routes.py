@@ -64,8 +64,10 @@ from ..session_auth import (
 from ..mail import send_password_reset_email
 from ..config import get_settings
 from ..auth import hash_password, verify_password
+from ..client_telemetry import client_meta_fields, extract_client_info, touch_user_client
 from ..usage import (
     backfill_usage_from_history,
+    compute_admin_platforms,
     compute_insights,
     get_admin_user_detail,
     list_admin_users,
@@ -107,6 +109,7 @@ from ..schemas import (
     UsageStatsWeek,
     AdminOverviewPulseOut,
     AdminInsightsOut,
+    AdminPlatformsOut,
     AdminUsersPage,
     AdminUserDetailOut,
     SoulSyncIn,
@@ -195,7 +198,9 @@ def login(body: LoginIn, request: Request, db: Session = Depends(get_db)):
     token = create_session(db, user)
     touch_last_login(db, user)
     db.commit()
-    record_usage_event(user=user, event_type="login")
+    client_info = extract_client_info(request)
+    touch_user_client(db, user, client_info, force=True)
+    record_usage_event(user=user, event_type="login", metadata=client_meta_fields(client_info) or None)
     return AuthSessionOut(access_token=token, user=UserOut.model_validate(user))
 
 
@@ -236,8 +241,11 @@ def register(body: RegisterIn, request: Request, db: Session = Depends(get_db)):
     token = create_session(db, user)
     touch_last_login(db, user)
     db.commit()
-    record_usage_event(user=user, event_type="signup")
-    record_usage_event(user=user, event_type="login")
+    client_info = extract_client_info(request)
+    touch_user_client(db, user, client_info, force=True)
+    meta = client_meta_fields(client_info) or None
+    record_usage_event(user=user, event_type="signup", metadata=meta)
+    record_usage_event(user=user, event_type="login", metadata=meta)
     return AuthSessionOut(access_token=token, user=UserOut.model_validate(user))
 
 
@@ -291,7 +299,9 @@ def reset_password(body: ResetPasswordIn, request: Request, db: Session = Depend
     token = create_session(db, user)
     touch_last_login(db, user)
     db.commit()
-    record_usage_event(user=user, event_type="login")
+    client_info = extract_client_info(request)
+    touch_user_client(db, user, client_info, force=True)
+    record_usage_event(user=user, event_type="login", metadata=client_meta_fields(client_info) or None)
     return AuthSessionOut(access_token=token, user=UserOut.model_validate(user))
 
 
@@ -1800,6 +1810,7 @@ def protocol(
 @router.post("/usage/page-view", status_code=204)
 def usage_page_view(
     body: PageViewIn,
+    request: Request,
     current: User | None = Depends(get_optional_user),
 ):
     """Best-effort primary-nav page visit. Always 204; never fails the caller."""
@@ -1807,6 +1818,7 @@ def usage_page_view(
         record_page_view(
             path=body.path,
             user_id=current.id if current is not None else None,
+            client_info=extract_client_info(request),
         )
     except Exception:  # noqa: BLE001
         pass
@@ -1816,6 +1828,7 @@ def usage_page_view(
 @router.post("/usage/literacy", status_code=204)
 def usage_literacy(
     body: LiteracyEventIn,
+    request: Request,
     current: User | None = Depends(get_optional_user),
 ):
     """Authenticated best-effort How to read event. Always 204; never fails the caller."""
@@ -1827,6 +1840,7 @@ def usage_literacy(
             action=body.action,
             variant=body.variant,
             step_id=body.step_id,
+            client_info=extract_client_info(request),
         )
     except Exception:  # noqa: BLE001
         pass
@@ -1915,12 +1929,25 @@ def admin_usage_backfill(
 @router.get("/admin/overview/pulse", response_model=AdminOverviewPulseOut)
 def admin_overview_pulse(
     actor_user_id: int = Query(..., description="Acting admin user id"),
+    live_web_build: str | None = Query(None, description="Optional live frontend build SHA"),
     db: Session = Depends(get_db),
     current: User = Depends(get_current_user),
 ):
     require_self(current, actor_user_id)
     require_admin_user(db, current.id)
-    return overview_new_user_pulse(db)
+    return overview_new_user_pulse(db, live_web_build=live_web_build)
+
+
+@router.get("/admin/platforms", response_model=AdminPlatformsOut)
+def admin_platforms(
+    actor_user_id: int = Query(..., description="Acting admin user id"),
+    live_web_build: str | None = Query(None, description="Optional live frontend build SHA"),
+    db: Session = Depends(get_db),
+    current: User = Depends(get_current_user),
+):
+    require_self(current, actor_user_id)
+    require_admin_user(db, current.id)
+    return compute_admin_platforms(db, live_web_build=live_web_build)
 
 
 @router.get("/admin/insights", response_model=AdminInsightsOut)
@@ -1943,15 +1970,26 @@ def admin_users_list(
     q: str | None = Query(None, description="Search name/email/username"),
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
-    sort: str = Query("joined_desc", description="joined_desc | last_login_desc"),
+    sort: str = Query("joined_desc", description="joined_desc | last_login_desc | last_active_desc | logins_desc"),
     include_seed: bool = Query(True, description="Include seed/dev (.local) accounts"),
+    platform: str | None = Query(None, description="ios_app | android_app | web | web_mobile | web_desktop | none"),
+    segment: str | None = Query(None, description="outdated | pro | no_chart | quiet"),
+    live_web_build: str | None = Query(None, description="Optional live frontend build SHA"),
     db: Session = Depends(get_db),
     current: User = Depends(get_current_user),
 ):
     require_self(current, actor_user_id)
     require_admin_user(db, current.id)
     total, items = list_admin_users(
-        db, q=q, limit=limit, offset=offset, sort=sort, include_seed=include_seed
+        db,
+        q=q,
+        limit=limit,
+        offset=offset,
+        sort=sort,
+        include_seed=include_seed,
+        platform=platform,
+        segment=segment,
+        live_web_build=live_web_build,
     )
     return {"total": total, "items": items}
 
@@ -1960,12 +1998,13 @@ def admin_users_list(
 def admin_user_detail(
     user_id: int,
     actor_user_id: int = Query(..., description="Acting admin user id"),
+    live_web_build: str | None = Query(None, description="Optional live frontend build SHA"),
     db: Session = Depends(get_db),
     current: User = Depends(get_current_user),
 ):
     require_self(current, actor_user_id)
     require_admin_user(db, current.id)
-    detail = get_admin_user_detail(db, user_id)
+    detail = get_admin_user_detail(db, user_id, live_web_build=live_web_build)
     if not detail:
         raise HTTPException(404, "User not found")
     return detail

@@ -1,6 +1,28 @@
+import { execSync } from "node:child_process";
+
 /** @type {import('next').NextConfig} */
 const isMobile = process.env.BUILD_TARGET === "mobile";
 const MOBILE_PROD_API_URL = "https://api-production-7527.up.railway.app";
+
+function resolveAppBuild() {
+  const explicit = (
+    process.env.NEXT_PUBLIC_APP_BUILD ||
+    process.env.VERCEL_GIT_COMMIT_SHA ||
+    process.env.GITHUB_SHA ||
+    ""
+  ).trim();
+  if (explicit) return explicit.slice(0, 7);
+  try {
+    return execSync("git rev-parse --short=7 HEAD", { stdio: ["ignore", "pipe", "ignore"] })
+      .toString()
+      .trim() || "dev";
+  } catch {
+    return "dev";
+  }
+}
+
+const APP_BUILD = resolveAppBuild();
+const APP_BUILD_DATE = new Date().toISOString().slice(0, 10);
 
 let mobileApiUrl = MOBILE_PROD_API_URL;
 if (isMobile) {
@@ -25,11 +47,17 @@ const nextConfig = isMobile
       },
       env: {
         NEXT_PUBLIC_API_URL: mobileApiUrl,
+        NEXT_PUBLIC_APP_BUILD: APP_BUILD,
+        NEXT_PUBLIC_APP_BUILD_DATE: APP_BUILD_DATE,
       },
     }
   : {
       experimental: {
         optimizePackageImports: ["lucide-react"],
+      },
+      env: {
+        NEXT_PUBLIC_APP_BUILD: APP_BUILD,
+        NEXT_PUBLIC_APP_BUILD_DATE: APP_BUILD_DATE,
       },
       async rewrites() {
         // Local/dev only: proxy /api/backend → FastAPI on this machine.

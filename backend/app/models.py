@@ -36,6 +36,10 @@ class User(Base):
     preferred_timezone: Mapped[str | None] = mapped_column(String(128), nullable=True)
     preferred_locale: Mapped[str | None] = mapped_column(String(16), nullable=True)
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True, index=True)
+    last_platform: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    last_app_version: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    last_web_version: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    last_seen_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
 
     natal_charts: Mapped[list[NatalChart]] = relationship(back_populates="user")

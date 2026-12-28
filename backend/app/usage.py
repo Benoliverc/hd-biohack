@@ -164,12 +164,19 @@ def _page_view_debounced(uid: int | None, page: str) -> bool:
         return False
 
 
-def record_page_view(*, path: str, user_id: int | None = None) -> bool:
+def record_page_view(
+    *,
+    path: str,
+    user_id: int | None = None,
+    client_info: dict[str, str] | None = None,
+) -> bool:
     """
     Best-effort page_view for a known primary-nav path.
     Returns True if a row was attempted/written, False if ignored (unknown path / debounce).
     Never raises.
     """
+    from .client_telemetry import client_meta_fields, touch_user_client
+
     try:
         norm = normalize_page_path(path)
         page = page_key_for_path(norm)
@@ -178,22 +185,25 @@ def record_page_view(*, path: str, user_id: int | None = None) -> bool:
         if _page_view_debounced(user_id, page):
             return False
         snap_email = ""
+        meta: dict[str, Any] = {"page": page, "path": PAGE_PATHS[page]}
+        meta.update(client_meta_fields(client_info))
         db = SessionLocal()
         try:
-            if user_id is not None:
-                u = db.get(User, user_id)
-                if u and u.email:
-                    snap_email = u.email
+            u = db.get(User, user_id) if user_id is not None else None
+            if u and u.email:
+                snap_email = u.email
             db.add(
                 UsageEvent(
                     user_id=user_id,
                     email=snap_email[:255],
                     event_type="page_view",
                     created_at=datetime.utcnow(),
-                    metadata_json={"page": page, "path": PAGE_PATHS[page]},
+                    metadata_json=meta,
                 )
             )
             db.commit()
+            if u is not None and client_info:
+                touch_user_client(db, u, client_info)
         except Exception:  # noqa: BLE001
             logger.exception("page_view write failed path=%s user_id=%s", path, user_id)
             try:
@@ -343,6 +353,32 @@ def _aggregate_bucket(
     return _aggregate_rows(rows, seed_ids=seed_ids)
 
 
+def _move_counts_by_day(
+    db: Session,
+    start_d: date,
+    end_d: date,
+    *,
+    seed_ids: set[int],
+) -> dict[date, int]:
+    rows = (
+        db.query(ProtocolCompletion.day, ProtocolCompletion.user_id)
+        .filter(
+            ProtocolCompletion.done.is_(True),
+            ProtocolCompletion.kind == "move",
+            ProtocolCompletion.item_id.notlike("today-fact:%"),
+            ProtocolCompletion.day >= start_d,
+            ProtocolCompletion.day <= end_d,
+        )
+        .all()
+    )
+    out: dict[date, int] = {}
+    for d, uid in rows:
+        if d is None or (uid is not None and uid in seed_ids):
+            continue
+        out[d] = out.get(d, 0) + 1
+    return out
+
+
 def stats_daily(
     db: Session,
     *,
@@ -371,11 +407,12 @@ def stats_daily(
     for created_at, et, uid, meta in all_rows:
         b_day = (created_at + timedelta(hours=8)).date()
         buckets.setdefault(b_day, []).append((et, uid, meta))
+    move_by_day = _move_counts_by_day(db, start_d, end_d, seed_ids=seed_ids)
     out: list[dict[str, Any]] = []
     d = start_d
     while d <= end_d:
         agg = _aggregate_rows(buckets.get(d, []), seed_ids=seed_ids)
-        out.append({"day": d.isoformat(), **agg})
+        out.append({"day": d.isoformat(), "moves_completed": move_by_day.get(d, 0), **agg})
         d += timedelta(days=1)
     return out
 
@@ -389,7 +426,9 @@ def stats_weekly(
     # Monday of the current Asia/Hong_Kong week (same clock as weekDayKeysInZone).
     monday = hkt_week_monday(today)
     seed_ids = _seed_user_id_set(db)
-    first_start, _ = hkt_day_bounds_utc(monday - timedelta(weeks=weeks - 1))
+    first_day = monday - timedelta(weeks=weeks - 1)
+    last_day = monday + timedelta(days=6)
+    first_start, _ = hkt_day_bounds_utc(first_day)
     last_end, _ = hkt_day_bounds_utc(monday + timedelta(days=7))
     all_rows = (
         db.query(
@@ -405,13 +444,25 @@ def stats_weekly(
     for created_at, et, uid, meta in all_rows:
         b_monday = hkt_week_monday((created_at + timedelta(hours=8)).date())
         buckets.setdefault(b_monday, []).append((et, uid, meta))
+    move_by_day = _move_counts_by_day(db, first_day, last_day, seed_ids=seed_ids)
+    move_by_week: dict[date, int] = {}
+    for md, cnt in move_by_day.items():
+        wm = hkt_week_monday(md)
+        move_by_week[wm] = move_by_week.get(wm, 0) + cnt
     out: list[dict[str, Any]] = []
     for i in range(weeks - 1, -1, -1):
         week_start = monday - timedelta(weeks=i)
         iso = week_start.isocalendar()
         key = f"{iso.year}-W{iso.week:02d}"
         agg = _aggregate_rows(buckets.get(week_start, []), seed_ids=seed_ids)
-        out.append({"week": key, "week_start": week_start.isoformat(), **agg})
+        out.append(
+            {
+                "week": key,
+                "week_start": week_start.isoformat(),
+                "moves_completed": move_by_week.get(week_start, 0),
+                **agg,
+            }
+        )
     return out
 
 
@@ -433,6 +484,17 @@ def stats_monthly(
             cur = date(cur.year, cur.month - 1, 1)
     months_list.reverse()
     seed_ids = _seed_user_id_set(db)
+    move_by_month: dict[tuple[int, int], int] = {}
+    if months_list:
+        m_last = months_list[-1]
+        if m_last.month == 12:
+            last_bound = date(m_last.year + 1, 1, 1) - timedelta(days=1)
+        else:
+            last_bound = date(m_last.year, m_last.month + 1, 1) - timedelta(days=1)
+        move_by_day = _move_counts_by_day(db, months_list[0], last_bound, seed_ids=seed_ids)
+        for md, cnt in move_by_day.items():
+            mk = (md.year, md.month)
+            move_by_month[mk] = move_by_month.get(mk, 0) + cnt
     out: list[dict[str, Any]] = []
     for m_start in months_list:
         if m_start.month == 12:
@@ -443,7 +505,13 @@ def stats_monthly(
         end, _ = hkt_day_bounds_utc(m_end)
         key = f"{m_start.year:04d}-{m_start.month:02d}"
         agg = _aggregate_bucket(db, start, end, seed_ids=seed_ids)
-        out.append({"month": key, **agg})
+        out.append(
+            {
+                "month": key,
+                "moves_completed": move_by_month.get((m_start.year, m_start.month), 0),
+                **agg,
+            }
+        )
     return out
 
 
@@ -588,8 +656,11 @@ def record_literacy_event(
     action: str,
     variant: str,
     step_id: str | None = None,
+    client_info: dict[str, str] | None = None,
 ) -> None:
     """Best-effort How to read event. Never raises. Invalid metadata is skipped."""
+    from .client_telemetry import client_meta_fields
+
     act = (action or "").strip()
     var = (variant or "").strip()
     if act not in LITERACY_ACTIONS or var not in LITERACY_VARIANTS:
@@ -598,6 +669,7 @@ def record_literacy_event(
     sid = (step_id or "").strip()
     if sid:
         metadata["step_id"] = sid
+    metadata.update(client_meta_fields(client_info))
     record_usage_event(user=user, event_type="literacy_event", metadata=metadata)
 
 
@@ -606,31 +678,257 @@ def touch_last_login(db: Session, user: User, when: datetime | None = None) -> N
     user.last_login_at = when or _utcnow()
 
 
-def overview_new_user_pulse(db: Session) -> dict[str, Any]:
-    """Overview pulse: new today (HKT), new this week vs last week, total accounts."""
+def _max_dt(*values: datetime | None) -> datetime | None:
+    present = [v for v in values if v is not None]
+    return max(present) if present else None
+
+
+def _compute_platform_snapshot(
+    db: Session,
+    real_users: list[User],
+    *,
+    live_web_build: str | None = None,
+) -> dict[str, Any]:
+    """Compute benchmarks, platform splits, version matrix, and audience breakdowns."""
+    from .client_telemetry import (
+        PLATFORM_LABELS,
+        PLATFORM_ORDER,
+        classify_version_status,
+        resolve_latest_benchmarks,
+    )
+
+    settings = get_settings()
+    benchmarks = resolve_latest_benchmarks(
+        real_users,
+        cfg_ios=settings.latest_ios_version,
+        cfg_android=settings.latest_android_version,
+        cfg_web=settings.latest_web_version,
+        live_web_build=live_web_build,
+    )
+    now = _utcnow()
+    since_7d = now - timedelta(days=7)
+    real_ids = [u.id for u in real_users]
+    max_event_by_user: dict[int, datetime] = {}
+    if real_ids:
+        from sqlalchemy import func as sqla_func
+
+        for uid, dt in (
+            db.query(UsageEvent.user_id, sqla_func.max(UsageEvent.created_at))
+            .filter(UsageEvent.user_id.in_(real_ids))
+            .group_by(UsageEvent.user_id)
+            .all()
+        ):
+            if uid is not None and dt is not None:
+                max_event_by_user[int(uid)] = dt
+
+    total_real = len(real_users)
+    split_counts: dict[str, int] = {k: 0 for k in PLATFORM_ORDER}
+    split_active_7d: dict[str, int] = {k: 0 for k in PLATFORM_ORDER}
+    split_behind: dict[str, int] = {k: 0 for k in PLATFORM_ORDER}
+    version_groups: dict[tuple[str, str, str], dict[str, Any]] = {}
+    behind_total = 0
+    not_seen_count = 0
+    status_by_user: dict[int, str] = {}
+    last_active_by_user: dict[int, datetime | None] = {}
+
+    lang_counts: dict[str, int] = {}
+    auth_counts: dict[str, int] = {}
+    tz_counts: dict[str, int] = {}
+
+    for u in real_users:
+        plat_raw = (getattr(u, "last_platform", None) or "").strip()
+        plat_key = plat_raw if plat_raw in ("ios_app", "android_app", "web_mobile", "web_desktop") else "none"
+        app_v = (getattr(u, "last_app_version", None) or "").strip() or None
+        web_v = (getattr(u, "last_web_version", None) or "").strip() or None
+        seen_at = _max_dt(getattr(u, "last_seen_at", None), max_event_by_user.get(u.id), u.last_login_at)
+        last_active_by_user[u.id] = seen_at
+
+        st = classify_version_status(
+            platform=None if plat_key == "none" else plat_key,
+            app_version=app_v,
+            web_version=web_v,
+            latest_ios=benchmarks["latest_ios"],
+            latest_android=benchmarks["latest_android"],
+            latest_web=benchmarks["latest_web"],
+        )
+        status_by_user[u.id] = st
+        split_counts[plat_key] += 1
+        if plat_key == "none":
+            not_seen_count += 1
+        if seen_at is not None and seen_at >= since_7d:
+            split_active_7d[plat_key] += 1
+        if st in ("behind", "legacy"):
+            split_behind[plat_key] += 1
+            behind_total += 1
+        if plat_key != "none":
+            gkey = (plat_key, app_v or "", web_v or "")
+            entry = version_groups.get(gkey)
+            if entry is None:
+                entry = {
+                    "platform": plat_key,
+                    "app_version": app_v,
+                    "web_version": web_v,
+                    "status": st,
+                    "users": 0,
+                    "last_seen_at": seen_at,
+                }
+                version_groups[gkey] = entry
+            entry["users"] += 1
+            if seen_at is not None and (entry["last_seen_at"] is None or seen_at > entry["last_seen_at"]):
+                entry["last_seen_at"] = seen_at
+
+        loc = (u.preferred_locale or "en").strip().lower()
+        loc_key = "nl" if loc.startswith("nl") else "en" if loc.startswith("en") else loc or "en"
+        lang_counts[loc_key] = lang_counts.get(loc_key, 0) + 1
+
+        prov = (u.auth_provider or "password").strip().lower()
+        prov_key = "google" if prov == "google" else "password" if prov in ("password", "email") else prov
+        auth_counts[prov_key] = auth_counts.get(prov_key, 0) + 1
+
+        tz = (u.preferred_timezone or "Asia/Hong_Kong").strip() or "Asia/Hong_Kong"
+        tz_counts[tz] = tz_counts.get(tz, 0) + 1
+
+    def _pct(count: int) -> float:
+        return round(100.0 * count / total_real, 1) if total_real else 0.0
+
+    splits = [
+        {
+            "key": k,
+            "label": PLATFORM_LABELS[k],
+            "count": split_counts[k],
+            "pct": _pct(split_counts[k]),
+            "active_7d": split_active_7d[k],
+            "behind_count": split_behind[k],
+        }
+        for k in PLATFORM_ORDER
+    ]
+
+    plat_rank = {k: i for i, k in enumerate(PLATFORM_ORDER)}
+    stat_rank = {"current": 0, "behind": 1, "legacy": 2, "unknown": 3}
+    versions = sorted(
+        version_groups.values(),
+        key=lambda r: (plat_rank.get(r["platform"], 9), stat_rank.get(r["status"], 9), -r["users"]),
+    )
+
+    lang_labels = {"en": "English", "nl": "Nederlands"}
+    languages = [
+        {"key": k, "label": lang_labels.get(k, k.upper()), "count": c, "pct": _pct(c)}
+        for k, c in sorted(lang_counts.items(), key=lambda x: -x[1])
+    ]
+    auth_labels = {"google": "Google", "password": "Email / Password", "dev": "Dev"}
+    auth_providers = [
+        {"key": k, "label": auth_labels.get(k, k.title()), "count": c, "pct": _pct(c)}
+        for k, c in sorted(auth_counts.items(), key=lambda x: -x[1])
+    ]
+    tz_sorted = sorted(tz_counts.items(), key=lambda x: -x[1])
+    top_tz = tz_sorted[:5]
+    other_tz = sum(c for _, c in tz_sorted[5:])
+    timezones = [
+        {"key": name, "label": name, "count": c, "pct": _pct(c)}
+        for name, c in top_tz
+    ]
+    if other_tz > 0:
+        timezones.append({"key": "other", "label": "Other", "count": other_tz, "pct": _pct(other_tz)})
+
+    return {
+        "total_accounts": total_real,
+        "behind_total": behind_total,
+        "not_seen_count": not_seen_count,
+        "benchmarks": {
+            "web_build": benchmarks["latest_web"],
+            "ios_version": benchmarks["latest_ios"],
+            "android_version": benchmarks["latest_android"],
+        },
+        "splits": splits,
+        "versions": versions,
+        "languages": languages,
+        "auth_providers": auth_providers,
+        "timezones": timezones,
+        "_status_by_user": status_by_user,
+        "_last_active_by_user": last_active_by_user,
+    }
+
+
+def compute_admin_platforms(
+    db: Session,
+    *,
+    live_web_build: str | None = None,
+) -> dict[str, Any]:
+    """Admin Platforms tab payload: client split, version matrix, language, auth, timezones."""
+    real_users = [u for u in db.query(User).all() if not is_seed_or_dev_user(u)]
+    snap = _compute_platform_snapshot(db, real_users, live_web_build=live_web_build)
+    snap.pop("_status_by_user", None)
+    snap.pop("_last_active_by_user", None)
+    return snap
+
+
+def _compute_dau_wau(db: Session, real_users: list[User]) -> tuple[int, int, float | None]:
+    today = hkt_today_date()
+    start_today, end_today = hkt_day_bounds_utc(today)
+    start_week, _ = hkt_day_bounds_utc(today - timedelta(days=6))
+    real_ids = {u.id for u in real_users}
+
+    dau_ids: set[int] = set()
+    wau_ids: set[int] = set()
+    for u in real_users:
+        seen = _max_dt(getattr(u, "last_seen_at", None), u.last_login_at)
+        if seen is not None:
+            if start_today <= seen < end_today:
+                dau_ids.add(u.id)
+            if start_week <= seen < end_today:
+                wau_ids.add(u.id)
+    for uid, created in (
+        db.query(UsageEvent.user_id, UsageEvent.created_at)
+        .filter(
+            UsageEvent.created_at >= start_week,
+            UsageEvent.created_at < end_today,
+            UsageEvent.user_id.isnot(None),
+        )
+        .all()
+    ):
+        if uid not in real_ids or created is None:
+            continue
+        wau_ids.add(int(uid))
+        if created >= start_today:
+            dau_ids.add(int(uid))
+    dau = len(dau_ids)
+    wau = len(wau_ids)
+    stickiness = round(100.0 * dau / wau, 1) if wau else None
+    return dau, wau, stickiness
+
+
+def overview_new_user_pulse(
+    db: Session,
+    *,
+    live_web_build: str | None = None,
+) -> dict[str, Any]:
+    """Overview pulse: new today (HKT), week delta, DAU/WAU, signals, and platform mix."""
     today = hkt_today_date()
     start_today, end_today = hkt_day_bounds_utc(today)
     # This week = last 7 HKT days including today
     week_start_day = today - timedelta(days=6)
     start_week, _ = hkt_day_bounds_utc(week_start_day)
     prev_week_start_day = week_start_day - timedelta(days=7)
-    start_prev, end_prev = hkt_day_bounds_utc(prev_week_start_day)
-    # end_prev should be start of this week window
+    start_prev, _ = hkt_day_bounds_utc(prev_week_start_day)
     end_prev = start_week
 
     users = db.query(User).all()
+    real_users: list[User] = []
     new_today: list[dict[str, Any]] = []
     new_week = 0
     new_prev_week = 0
-    total_real = 0
+    pro_count = 0
+    free_count = 0
     for u in users:
         created = u.created_at
-        if created is None:
-            continue
         seed = is_seed_or_dev_user(u)
         if not seed:
-            total_real += 1
-        if seed:
+            real_users.append(u)
+            if u.subscription_tier == "biohacker_pro":
+                pro_count += 1
+            else:
+                free_count += 1
+        if seed or created is None:
             continue
         if start_today <= created < end_today:
             new_today.append(
@@ -667,6 +965,7 @@ def overview_new_user_pulse(db: Session) -> dict[str, Any]:
             continue
         if u is None and _is_seed_or_dev_email(r.email):
             continue
+        meta = r.metadata_json if isinstance(r.metadata_json, dict) else {}
         banner.append(
             {
                 "user_id": r.user_id,
@@ -674,15 +973,15 @@ def overview_new_user_pulse(db: Session) -> dict[str, Any]:
                 "email": r.email or (u.email if u else ""),
                 "created_at": r.created_at,
                 "source": "signup_event",
+                "platform": meta.get("platform") or (getattr(u, "last_platform", None) if u else None),
+                "app_version": meta.get("app_version") or (getattr(u, "last_app_version", None) if u else None),
+                "web_version": meta.get("web_version") or (getattr(u, "last_web_version", None) if u else None),
             }
         )
         if r.user_id is not None:
             seen_ids.add(r.user_id)
-    # Also surface created_at in last 24h if event missing
-    for u in users:
+    for u in real_users:
         if u.id in seen_ids or u.created_at is None:
-            continue
-        if is_seed_or_dev_user(u):
             continue
         if u.created_at >= since_24h:
             banner.append(
@@ -692,9 +991,64 @@ def overview_new_user_pulse(db: Session) -> dict[str, Any]:
                     "email": u.email,
                     "created_at": u.created_at,
                     "source": "created_at",
+                    "platform": getattr(u, "last_platform", None),
+                    "app_version": getattr(u, "last_app_version", None),
+                    "web_version": getattr(u, "last_web_version", None),
                 }
             )
     banner.sort(key=lambda x: x["created_at"], reverse=True)
+
+    snap = _compute_platform_snapshot(db, real_users, live_web_build=live_web_build)
+    status_by_user = snap["_status_by_user"]
+    last_active_by_user = snap["_last_active_by_user"]
+    real_id_set = {u.id for u in real_users}
+
+    me_natal_ids: set[int] = set()
+    if real_id_set:
+        for (uid,) in (
+            db.query(NatalChart.user_id)
+            .filter(NatalChart.user_id.in_(real_id_set), NatalChart.slot_kind != "friend")
+            .distinct()
+            .all()
+        ):
+            if uid is not None:
+                me_natal_ids.add(int(uid))
+
+    cutoff_7d = _utcnow() - timedelta(days=7)
+    outdated_builds = sum(1 for st in status_by_user.values() if st in ("behind", "legacy"))
+    no_chart = sum(1 for u in real_users if u.id not in me_natal_ids)
+    quiet_over_7d = sum(
+        1
+        for u in real_users
+        if last_active_by_user.get(u.id) is not None and last_active_by_user[u.id] < cutoff_7d
+    )
+
+    dau_today, wau, stickiness_pct = _compute_dau_wau(db, real_users)
+    today_move_rows = (
+        db.query(ProtocolCompletion.user_id, ProtocolCompletion.reflection)
+        .filter(
+            ProtocolCompletion.done.is_(True),
+            ProtocolCompletion.kind == "move",
+            ProtocolCompletion.item_id.notlike("today-fact:%"),
+            ProtocolCompletion.day == today,
+        )
+        .all()
+    )
+    today_move_users: set[int] = set()
+    landed_today = 0
+    reflected_today = 0
+    for uid, refl in today_move_rows:
+        if uid not in real_id_set:
+            continue
+        today_move_users.add(int(uid))
+        if refl == "aligned":
+            landed_today += 1
+            reflected_today += 1
+        elif refl == "stretched":
+            reflected_today += 1
+    today_moves_landed_pct = (
+        round(100.0 * landed_today / reflected_today, 1) if reflected_today else None
+    )
 
     spark_delta = new_week - new_prev_week
     health = compute_overview_health(db, new_today_count=len(new_today))
@@ -704,12 +1058,25 @@ def overview_new_user_pulse(db: Session) -> dict[str, Any]:
         "new_this_week": new_week,
         "new_last_week": new_prev_week,
         "week_spark_delta": spark_delta,
-        "total_accounts": total_real,
+        "total_accounts": len(real_users),
         "total_accounts_including_seed": len(users),
         "signups_last_24h": banner[:10],
         "health": health,
         "funnel_7": compute_activation_funnel(db, period_days=7),
         "funnel_30": compute_activation_funnel(db, period_days=30),
+        "pro_count": pro_count,
+        "free_count": free_count,
+        "dau_today": dau_today,
+        "wau": wau,
+        "stickiness_pct": stickiness_pct,
+        "today_moves_done": len(today_move_users),
+        "today_moves_landed_pct": today_moves_landed_pct,
+        "signals": {
+            "outdated_builds": outdated_builds,
+            "no_chart": no_chart,
+            "quiet_over_7d": quiet_over_7d,
+        },
+        "platform_mix": snap["splits"],
     }
 
 
@@ -1080,7 +1447,6 @@ def compute_insights(db: Session, *, period_days: int = 30) -> dict[str, Any]:
     avg_protocols = (protocol_n / active_users) if active_users else 0.0
 
     # Return D1 / D7 among new users in period
-    # D1: logged in again on calendar day after signup day (UTC day for simplicity vs HKT)
     d1_hit = 0
     d7_hit = 0
     for u in new_users_list:
@@ -1099,6 +1465,194 @@ def compute_insights(db: Session, *, period_days: int = 30) -> dict[str, Any]:
             d7_hit += 1
     return_d1 = (100.0 * d1_hit / new_users) if new_users else None
     return_d7 = (100.0 * d7_hit / new_users) if new_users else None
+
+    # DAU / WAU stickiness + median days since last seen
+    _dau_today, _wau, stickiness_pct = _compute_dau_wau(db, all_users)
+    days_since_seen: list[float] = []
+    real_id_set = {u.id for u in all_users}
+    max_ev_map: dict[int, datetime] = {}
+    if real_id_set:
+        from sqlalchemy import func as sqla_func
+
+        for uid, dt in (
+            db.query(UsageEvent.user_id, sqla_func.max(UsageEvent.created_at))
+            .filter(UsageEvent.user_id.in_(real_id_set))
+            .group_by(UsageEvent.user_id)
+            .all()
+        ):
+            if uid is not None and dt is not None:
+                max_ev_map[int(uid)] = dt
+    for u in all_users:
+        seen = _max_dt(getattr(u, "last_seen_at", None), max_ev_map.get(u.id), u.last_login_at)
+        if seen is not None:
+            days_since_seen.append(max(0.0, (now - seen).total_seconds() / 86400.0))
+    median_seen = _median(days_since_seen)
+
+    # Daily Move & reflection quality over period
+    period_start_d = (start + timedelta(hours=8)).date()
+    period_end_d = hkt_today_date()
+    move_rows = (
+        db.query(
+            ProtocolCompletion.user_id,
+            ProtocolCompletion.day,
+            ProtocolCompletion.reflection,
+        )
+        .filter(
+            ProtocolCompletion.done.is_(True),
+            ProtocolCompletion.kind == "move",
+            ProtocolCompletion.item_id.notlike("today-fact:%"),
+            ProtocolCompletion.day >= period_start_d,
+            ProtocolCompletion.day <= period_end_d,
+        )
+        .all()
+    )
+    move_days_by_user: dict[int, set[date]] = {}
+    landed_count = 0
+    missed_count = 0
+    for uid, mday, refl in move_rows:
+        if uid not in real_id_set:
+            continue
+        if mday is not None:
+            move_days_by_user.setdefault(int(uid), set()).add(mday)
+        if refl == "aligned":
+            landed_count += 1
+        elif refl == "stretched":
+            missed_count += 1
+    completed_users = len([uid for uid in move_days_by_user if uid in active_ids]) if active_ids else len(move_days_by_user)
+    repeat_movers = sum(1 for days_set in move_days_by_user.values() if len(days_set) >= 3)
+    completion_rate = round(100.0 * completed_users / active_users, 1) if active_users else None
+    refl_total = landed_count + missed_count
+    landed_pct = round(100.0 * landed_count / refl_total, 1) if refl_total else None
+    missed_pct = round(100.0 * missed_count / refl_total, 1) if refl_total else None
+
+    # Tab adoption & depth
+    tab_users: dict[str, set[int]] = {k: set() for k in PAGE_KEYS}
+    for uid, meta in page_rows:
+        if uid not in active_ids:
+            continue
+        page = _page_from_meta(meta if isinstance(meta, dict) else None)
+        if page is not None:
+            tab_users[page].add(int(uid))
+    tab_label_map = {
+        "today": "Today",
+        "protocols": "Protocols",
+        "chart": "Chart",
+        "soul": "Soul",
+        "home": "Home",
+    }
+    tab_order = ("today", "protocols", "chart", "soul", "home")
+    tab_adoption = [
+        {
+            "key": k,
+            "label": tab_label_map[k],
+            "active_users": len(tab_users[k]),
+            "pct_of_active": round(100.0 * len(tab_users[k]) / active_users, 1) if active_users else 0.0,
+            "avg_visits": round(avg_page_visits[k], 1),
+        }
+        for k in tab_order
+    ]
+
+    # Aggregate Human Design type mix & feature adoption (zero individual birth data exposed)
+    all_charts = (
+        db.query(
+            NatalChart.user_id,
+            NatalChart.slot_kind,
+            NatalChart.role,
+            NatalChart.time_unknown,
+            NatalChart.chart_json,
+            NatalChart.created_at,
+        )
+        .filter(NatalChart.user_id.in_(real_id_set))
+        .all()
+        if real_id_set
+        else []
+    )
+    latest_me_by_user: dict[int, tuple[datetime | None, str | None]] = {}
+    activated_ids: set[int] = set()
+    saved_people_by_user: dict[int, int] = {}
+    partner_users: set[int] = set()
+    unknown_time_count = 0
+    total_natal_charts = 0
+
+    for uid, slot_kind, role, time_unknown, chart_json, created in all_charts:
+        if uid is None:
+            continue
+        iuid = int(uid)
+        total_natal_charts += 1
+        if time_unknown:
+            unknown_time_count += 1
+        if (slot_kind or "self") == "friend":
+            saved_people_by_user[iuid] = saved_people_by_user.get(iuid, 0) + 1
+            if (role or "") == "partner":
+                partner_users.add(iuid)
+        else:
+            activated_ids.add(iuid)
+            hd_type = None
+            if isinstance(chart_json, dict):
+                raw_t = chart_json.get("type")
+                if isinstance(raw_t, str) and raw_t.strip():
+                    hd_type = raw_t.strip()
+            prev_pair = latest_me_by_user.get(iuid)
+            if prev_pair is None or (created is not None and (prev_pair[0] is None or created >= prev_pair[0])):
+                latest_me_by_user[iuid] = (created, hd_type)
+
+    canonical_types = (
+        "Generator",
+        "Manifesting Generator",
+        "Projector",
+        "Manifestor",
+        "Reflector",
+    )
+    type_counts: dict[str, int] = {t: 0 for t in canonical_types}
+    type_total = 0
+    for _created, raw_t in latest_me_by_user.values():
+        if not raw_t:
+            continue
+        norm = raw_t.strip()
+        if norm in type_counts:
+            type_counts[norm] += 1
+            type_total += 1
+        else:
+            type_counts[norm] = type_counts.get(norm, 0) + 1
+            type_total += 1
+    hd_items = [
+        {
+            "name": name,
+            "count": cnt,
+            "pct": round(100.0 * cnt / type_total, 1) if type_total else 0.0,
+        }
+        for name, cnt in sorted(type_counts.items(), key=lambda x: -x[1])
+        if cnt > 0 or name in canonical_types
+    ]
+    unknown_pct = (
+        round(100.0 * unknown_time_count / total_natal_charts, 1)
+        if total_natal_charts
+        else None
+    )
+
+    activated_count = len(activated_ids)
+    users_with_saved = sum(1 for uid in activated_ids if saved_people_by_user.get(uid, 0) > 0)
+    total_saved = sum(saved_people_by_user.get(uid, 0) for uid in activated_ids)
+    partner_count = sum(1 for uid in activated_ids if uid in partner_users)
+
+    kit_by_user: dict[int, int] = {}
+    if real_id_set:
+        from sqlalchemy import func as sqla_func
+
+        for uid, cnt in (
+            db.query(SupplementInventory.user_id, sqla_func.count(SupplementInventory.id))
+            .filter(
+                SupplementInventory.user_id.in_(real_id_set),
+                SupplementInventory.active.is_(True),
+            )
+            .group_by(SupplementInventory.user_id)
+            .all()
+        ):
+            if uid is not None:
+                kit_by_user[int(uid)] = int(cnt)
+    kit_denom = activated_count or len(all_users)
+    users_with_kit = sum(1 for uid, cnt in kit_by_user.items() if cnt > 0)
+    total_kit = sum(kit_by_user.values())
 
     return {
         "period_days": period_days,
@@ -1119,6 +1673,33 @@ def compute_insights(db: Session, *, period_days: int = 30) -> dict[str, Any]:
         "return_d1_pct": round(return_d1, 1) if return_d1 is not None else None,
         "return_d7_pct": round(return_d7, 1) if return_d7 is not None else None,
         "literacy": compute_literacy_stats(db, start=start, end=end, seed_ids=seed_ids),
+        "dau_wau_stickiness_pct": stickiness_pct,
+        "median_days_since_last_seen": round(median_seen, 1) if median_seen is not None else None,
+        "move_quality": {
+            "completion_rate_pct": completion_rate,
+            "completed_users": completed_users,
+            "repeat_movers": repeat_movers,
+            "landed_count": landed_count,
+            "missed_count": missed_count,
+            "landed_pct": landed_pct,
+            "missed_pct": missed_pct,
+        },
+        "tab_adoption": tab_adoption,
+        "hd_type_mix": {
+            "items": hd_items,
+            "total_natal_charts": total_natal_charts,
+            "unknown_birth_time_count": unknown_time_count,
+            "unknown_birth_time_pct": unknown_pct,
+        },
+        "feature_adoption": {
+            "activated_users": activated_count,
+            "saved_people_pct": round(100.0 * users_with_saved / activated_count, 1) if activated_count else None,
+            "avg_saved_people": round(total_saved / activated_count, 1) if activated_count else 0.0,
+            "partner_tagged_pct": round(100.0 * partner_count / activated_count, 1) if activated_count else None,
+            "partner_tagged_count": partner_count,
+            "active_kit_pct": round(100.0 * users_with_kit / kit_denom, 1) if kit_denom else None,
+            "avg_kit_items": round(total_kit / users_with_kit, 1) if users_with_kit else 0.0,
+        },
     }
 
 
@@ -1130,12 +1711,17 @@ def list_admin_users(
     offset: int = 0,
     sort: str = "joined_desc",
     include_seed: bool = True,
+    platform: str | None = None,
+    segment: str | None = None,
+    live_web_build: str | None = None,
 ) -> tuple[int, list[dict[str, Any]]]:
-    """Searchable People list — newest first by default."""
+    """Searchable, filterable People list with client version status."""
+    from .client_telemetry import classify_version_status, resolve_latest_benchmarks
     from .config import get_settings
     from .entitlements import user_has_biohacking
-    from sqlalchemy import not_
+    from sqlalchemy import func as sqla_func, not_
 
+    settings = get_settings()
     query = db.query(User)
     needle = (q or "").strip().lower()
     if needle:
@@ -1147,39 +1733,35 @@ def list_admin_users(
             | (User.first_name.ilike(like))
         )
     if not include_seed:
-        # Same .local heuristic as is_seed_or_dev_user; applied in SQL for pagination.
         query = query.filter(not_(User.email.ilike("%.local")))
-    total = query.count()
-    if sort == "last_login_desc":
-        # SQLite-friendly: non-null last_login first, then newest.
-        from sqlalchemy import case
 
-        rows = (
-            query.order_by(
-                case((User.last_login_at.is_(None), 1), else_=0),
-                User.last_login_at.desc(),
-                User.id.desc(),
-            )
-            .offset(max(0, offset))
-            .limit(min(max(1, limit), 200))
-            .all()
-        )
-    else:
-        rows = (
-            query.order_by(User.created_at.desc(), User.id.desc())
-            .offset(max(0, offset))
-            .limit(min(max(1, limit), 200))
-            .all()
-        )
+    plat_filter = (platform or "").strip().lower()
+    if plat_filter == "web":
+        query = query.filter(User.last_platform.in_(("web_mobile", "web_desktop")))
+    elif plat_filter == "none":
+        query = query.filter(User.last_platform.is_(None))
+    elif plat_filter in ("ios_app", "android_app", "web_mobile", "web_desktop"):
+        query = query.filter(User.last_platform == plat_filter)
 
-    beta = bool(get_settings().beta_full_access)
+    rows = query.all()
+    beta = bool(settings.beta_full_access)
+
+    # Resolve benchmarks across real accounts so statuses match the Platforms matrix.
+    real_all = [u for u in db.query(User).all() if not is_seed_or_dev_user(u)]
+    benchmarks = resolve_latest_benchmarks(
+        real_all,
+        cfg_ios=settings.latest_ios_version,
+        cfg_android=settings.latest_android_version,
+        cfg_web=settings.latest_web_version,
+        live_web_build=live_web_build,
+    )
+
     user_ids = [u.id for u in rows]
     login_counts: dict[int, int] = {}
     last_actives: dict[int, datetime] = {}
     me_natal_ids: set[int] = set()
+    saved_people_counts: dict[int, int] = {}
     if user_ids:
-        from sqlalchemy import func as sqla_func
-
         for uid, cnt in (
             db.query(UsageEvent.user_id, sqla_func.count(UsageEvent.id))
             .filter(UsageEvent.user_id.in_(user_ids), UsageEvent.event_type == "login")
@@ -1196,18 +1778,46 @@ def list_admin_users(
         ):
             if uid is not None and max_dt is not None:
                 last_actives[int(uid)] = max_dt
-        for (uid,) in (
-            db.query(NatalChart.user_id)
-            .filter(NatalChart.user_id.in_(user_ids), NatalChart.slot_kind != "friend")
-            .distinct()
+        for uid, slot_kind in (
+            db.query(NatalChart.user_id, NatalChart.slot_kind)
+            .filter(NatalChart.user_id.in_(user_ids))
             .all()
         ):
-            me_natal_ids.add(int(uid))
+            if uid is None:
+                continue
+            iuid = int(uid)
+            if (slot_kind or "self") == "friend":
+                saved_people_counts[iuid] = saved_people_counts.get(iuid, 0) + 1
+            else:
+                me_natal_ids.add(iuid)
+
+    cutoff_7d = _utcnow() - timedelta(days=7)
+    seg_filter = (segment or "").strip().lower()
     items: list[dict[str, Any]] = []
     for u in rows:
         login_count = login_counts.get(u.id, 0)
         me_natal = u.id in me_natal_ids
-        last_active = last_actives.get(u.id, u.last_login_at)
+        last_seen = getattr(u, "last_seen_at", None)
+        last_active = _max_dt(last_seen, last_actives.get(u.id), u.last_login_at)
+        plat = getattr(u, "last_platform", None)
+        app_v = getattr(u, "last_app_version", None)
+        web_v = getattr(u, "last_web_version", None)
+        ver_status = classify_version_status(
+            platform=plat,
+            app_version=app_v,
+            web_version=web_v,
+            latest_ios=benchmarks["latest_ios"],
+            latest_android=benchmarks["latest_android"],
+            latest_web=benchmarks["latest_web"],
+        )
+        if seg_filter == "outdated" and ver_status not in ("behind", "legacy"):
+            continue
+        if seg_filter == "pro" and u.subscription_tier != "biohacker_pro":
+            continue
+        if seg_filter == "no_chart" and me_natal:
+            continue
+        if seg_filter == "quiet" and not (last_active is not None and last_active < cutoff_7d):
+            continue
         items.append(
             {
                 "id": u.id,
@@ -1223,22 +1833,83 @@ def list_admin_users(
                 "biohacking_unlocked": user_has_biohacking(u),
                 "beta_full_access": beta,
                 "has_me_natal": me_natal,
+                "saved_people_count": saved_people_counts.get(u.id, 0),
                 "last_active_at": last_active,
+                "last_platform": plat,
+                "last_app_version": app_v,
+                "last_web_version": web_v,
+                "last_seen_at": last_seen,
+                "version_status": ver_status,
+                "preferred_locale": u.preferred_locale,
+                "preferred_timezone": u.preferred_timezone,
                 "is_seed_or_dev": is_seed_or_dev_user(u),
             }
         )
-    return total, items
+
+    epoch = datetime(1970, 1, 1)
+    if sort == "last_login_desc":
+        items.sort(
+            key=lambda r: (r["last_login_at"] is not None, r["last_login_at"] or epoch, r["id"]),
+            reverse=True,
+        )
+    elif sort == "last_active_desc":
+        items.sort(
+            key=lambda r: (r["last_active_at"] is not None, r["last_active_at"] or epoch, r["id"]),
+            reverse=True,
+        )
+    elif sort == "logins_desc":
+        items.sort(
+            key=lambda r: (r["login_count"], r["last_active_at"] or epoch, r["id"]),
+            reverse=True,
+        )
+    else:
+        items.sort(
+            key=lambda r: (r["created_at"] or epoch, r["id"]),
+            reverse=True,
+        )
+
+    total = len(items)
+    lim = min(max(1, limit), 200)
+    off = max(0, offset)
+    return total, items[off : off + lim]
 
 
-def get_admin_user_detail(db: Session, user_id: int) -> dict[str, Any] | None:
-    """Per-user rollup — no passwords, tokens, birth data, or natal dumps."""
+def get_admin_user_detail(
+    db: Session,
+    user_id: int,
+    *,
+    live_web_build: str | None = None,
+) -> dict[str, Any] | None:
+    """Per-user rollup: no passwords, tokens, birth data, or natal dumps."""
+    from .client_telemetry import classify_version_status, resolve_latest_benchmarks
     from .config import get_settings
     from .entitlements import user_has_biohacking
 
     u = db.get(User, user_id)
     if not u:
         return None
-    beta = bool(get_settings().beta_full_access)
+    settings = get_settings()
+    beta = bool(settings.beta_full_access)
+
+    real_all = [row for row in db.query(User).all() if not is_seed_or_dev_user(row)]
+    benchmarks = resolve_latest_benchmarks(
+        real_all,
+        cfg_ios=settings.latest_ios_version,
+        cfg_android=settings.latest_android_version,
+        cfg_web=settings.latest_web_version,
+        live_web_build=live_web_build,
+    )
+    plat = getattr(u, "last_platform", None)
+    app_v = getattr(u, "last_app_version", None)
+    web_v = getattr(u, "last_web_version", None)
+    ver_status = classify_version_status(
+        platform=plat,
+        app_version=app_v,
+        web_version=web_v,
+        latest_ios=benchmarks["latest_ios"],
+        latest_android=benchmarks["latest_android"],
+        latest_web=benchmarks["latest_web"],
+    )
 
     login_times = [
         r[0]
@@ -1308,16 +1979,19 @@ def get_admin_user_detail(db: Session, user_id: int) -> dict[str, Any] | None:
         .filter(SupplementInventory.user_id == u.id, SupplementInventory.active.is_(True))
         .count()
     )
-    move_completions = (
-        db.query(ProtocolCompletion)
+    move_rows = (
+        db.query(ProtocolCompletion.reflection)
         .filter(
             ProtocolCompletion.user_id == u.id,
             ProtocolCompletion.done.is_(True),
             ProtocolCompletion.kind == "move",
             ProtocolCompletion.item_id.notlike("today-fact:%"),
         )
-        .count()
+        .all()
     )
+    move_completions = len(move_rows)
+    move_landed_count = sum(1 for (refl,) in move_rows if refl == "aligned")
+    move_missed_count = sum(1 for (refl,) in move_rows if refl == "stretched")
 
     return {
         "id": u.id,
@@ -1344,5 +2018,14 @@ def get_admin_user_detail(db: Session, user_id: int) -> dict[str, Any] | None:
         "recent_events": recent,
         "kit_items_active": kit_count,
         "move_completions": move_completions,
+        "move_landed_count": move_landed_count,
+        "move_missed_count": move_missed_count,
+        "last_platform": plat,
+        "last_app_version": app_v,
+        "last_web_version": web_v,
+        "last_seen_at": getattr(u, "last_seen_at", None),
+        "version_status": ver_status,
+        "preferred_locale": u.preferred_locale,
+        "preferred_timezone": u.preferred_timezone,
         "is_seed_or_dev": is_seed_or_dev_user(u),
     }

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { api } from "@/lib/api";
+import { primeClientInfo } from "@/lib/clientInfo";
 import { useApp } from "@/lib/store";
 
 /** Primary nav paths only — matches Header.tsx / backend PAGE_PATHS. */
@@ -18,6 +19,10 @@ export function PageViewTracker() {
   const pathname = usePathname();
   const { user, sessionReady } = useApp();
   const lastRef = useRef<{ path: string; at: number } | null>(null);
+
+  useEffect(() => {
+    void primeClientInfo();
+  }, []);
 
   useEffect(() => {
     if (!sessionReady) return;

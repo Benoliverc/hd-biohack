@@ -51,6 +51,10 @@ class Settings(BaseSettings):
     # Comma-separated admin emails (case-insensitive). Prod: include benjaminlammens@gmail.com
     # Local seed Benjamin: benjamin@test.hd-biohack.local
     admin_emails: str = "benjaminlammens@gmail.com,benjamin@test.hd-biohack.local"
+    # Optional explicit latest version overrides for Admin Platforms matrix (auto-detected if empty).
+    latest_ios_version: str = ""
+    latest_android_version: str = ""
+    latest_web_version: str = ""
     cors_origins: str = Field(
         default="http://localhost:3000,http://127.0.0.1:3000,https://localhost,capacitor://localhost",
         validation_alias=AliasChoices("CORS_ORIGINS", "ALLOWED_ORIGINS", "cors_origins"),

@@ -102,21 +102,35 @@ def bearer_from_header(authorization: str | None) -> str | None:
 
 
 def get_current_user(
+    request: Request,
     authorization: str | None = Header(default=None),
     db: Session = Depends(get_db),
 ) -> User:
+    from .client_telemetry import extract_client_info, touch_user_client
+
     token = bearer_from_header(authorization)
     user = resolve_session_user(db, token)
     if not user:
         raise HTTPException(401, "Not authenticated")
+    info = extract_client_info(request)
+    if info:
+        touch_user_client(db, user, info)
     return user
 
 
 def get_optional_user(
+    request: Request,
     authorization: str | None = Header(default=None),
     db: Session = Depends(get_db),
 ) -> User | None:
-    return resolve_session_user(db, bearer_from_header(authorization))
+    from .client_telemetry import extract_client_info, touch_user_client
+
+    user = resolve_session_user(db, bearer_from_header(authorization))
+    if user is not None:
+        info = extract_client_info(request)
+        if info:
+            touch_user_client(db, user, info)
+    return user
 
 
 def require_self(user: User, user_id: int) -> None:

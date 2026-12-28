@@ -63,6 +63,7 @@ def init_db() -> None:
     _ensure_user_auth_columns()
     _ensure_user_settings_columns()
     _ensure_user_last_login_column()
+    _ensure_user_client_telemetry_columns()
     _ensure_inventory_usual_columns()
     _ensure_protocol_completion_columns()
     _ensure_performance_indexes()
@@ -144,6 +145,24 @@ def _ensure_user_last_login_column() -> None:
         conn.execute(text(f"ALTER TABLE users ADD COLUMN last_login_at {_datetime_type()}"))
 
 
+def _ensure_user_client_telemetry_columns() -> None:
+    """SQLite/Postgres-friendly ALTER for client platform/version/last_seen columns on users."""
+    from sqlalchemy import inspect, text
+
+    insp = inspect(engine)
+    if "users" not in insp.get_table_names():
+        return
+    cols = {c["name"] for c in insp.get_columns("users")}
+    with engine.begin() as conn:
+        if "last_platform" not in cols:
+            conn.execute(text("ALTER TABLE users ADD COLUMN last_platform VARCHAR(32)"))
+        if "last_app_version" not in cols:
+            conn.execute(text("ALTER TABLE users ADD COLUMN last_app_version VARCHAR(64)"))
+        if "last_web_version" not in cols:
+            conn.execute(text("ALTER TABLE users ADD COLUMN last_web_version VARCHAR(64)"))
+        if "last_seen_at" not in cols:
+            conn.execute(text(f"ALTER TABLE users ADD COLUMN last_seen_at {_datetime_type()}"))
+
 
 def _ensure_inventory_usual_columns() -> None:
     """SQLite/Postgres-friendly ALTER for is_usual / usual_when / usual_days on existing DBs."""
@@ -208,6 +227,7 @@ def _ensure_performance_indexes() -> None:
 
     statements = (
         "CREATE INDEX IF NOT EXISTS ix_users_created_at ON users (created_at)",
+        "CREATE INDEX IF NOT EXISTS ix_users_last_seen_at ON users (last_seen_at)",
         "CREATE INDEX IF NOT EXISTS ix_natal_charts_user_slot ON natal_charts (user_id, slot_kind)",
         "CREATE INDEX IF NOT EXISTS ix_inventory_user_active ON user_supplement_inventory (user_id, active)",
         "CREATE INDEX IF NOT EXISTS ix_weekly_protocols_user_week ON weekly_protocols (user_id, week_start)",
