@@ -60,6 +60,7 @@ import type { WeekdayToken } from "@/components/protocols/shelfDay";
 import {
   extractActiveChannelKeys,
   fallbackGuardrails,
+  formatProtocolNoteKey,
   loadDialLevel,
   normalizeCenterList,
   pickTop3FocusAreas,
@@ -1240,7 +1241,7 @@ export default function BiohackPage() {
         </div>
       )}
 
-      {(protocol || youChart) && !resolvingYou ? (
+      {(protocol || (youChart && !loading)) && !resolvingYou ? (
         <>
           <section className={`proto-hero${moveComplete ? " is-settled" : ""}`}>
             <div className="proto-hero-top">
@@ -1626,7 +1627,10 @@ function WeekSkyCard({
                         )}
                         {r.note && (
                           <span className="w-full type-caption italic text-fg-secondary sm:w-auto">
-                            : {r.note}
+                            : {(() => {
+                              const noteKey = formatProtocolNoteKey(r.note);
+                              return noteKey ? t(noteKey) : r.note;
+                            })()}
                           </span>
                         )}
                       </li>

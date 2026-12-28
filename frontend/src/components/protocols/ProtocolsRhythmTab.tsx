@@ -92,15 +92,17 @@ export function ProtocolsRhythmTab({
 }) {
   const { t, locale } = useI18n();
   const [flippedSlots, setFlippedSlots] = useState<Record<string, boolean>>({});
-  const [flipOutSlot, setFlipOutSlot] = useState<string | null>(null);
-  const [flipInSlot, setFlipInSlot] = useState<string | null>(null);
+  const [flipPhases, setFlipPhases] = useState<Record<string, "out" | "in">>({});
   const [dialAnimating, setDialAnimating] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const flipTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  const dialTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pickRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
+    const timers = flipTimersRef.current;
     return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
+      Object.values(timers).forEach((id) => clearTimeout(id));
+      if (dialTimerRef.current) clearTimeout(dialTimerRef.current);
     };
   }, []);
 
@@ -120,7 +122,11 @@ export function ProtocolsRhythmTab({
     void triggerHaptic("light");
     setDialAnimating(true);
     onDialChange(next);
-    window.setTimeout(() => setDialAnimating(false), 260);
+    if (dialTimerRef.current) clearTimeout(dialTimerRef.current);
+    dialTimerRef.current = setTimeout(() => {
+      dialTimerRef.current = null;
+      setDialAnimating(false);
+    }, 260);
   }
 
   function toggleFlip(slot: ProtocolSlot, targetFlipped: boolean) {
@@ -129,13 +135,22 @@ export function ProtocolsRhythmTab({
       setFlippedSlots((prev) => ({ ...prev, [slot]: targetFlipped }));
       return;
     }
-    setFlipOutSlot(slot);
-    if (timerRef.current) clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => {
-      setFlipOutSlot(null);
+    if (flipTimersRef.current[slot]) {
+      clearTimeout(flipTimersRef.current[slot]);
+    }
+    setFlipPhases((prev) => ({ ...prev, [slot]: "out" }));
+    flipTimersRef.current[slot] = setTimeout(() => {
       setFlippedSlots((prev) => ({ ...prev, [slot]: targetFlipped }));
-      setFlipInSlot(slot);
-      timerRef.current = setTimeout(() => setFlipInSlot(null), 240);
+      setFlipPhases((prev) => ({ ...prev, [slot]: "in" }));
+      flipTimersRef.current[slot] = setTimeout(() => {
+        delete flipTimersRef.current[slot];
+        setFlipPhases((prev) => {
+          if (!(slot in prev)) return prev;
+          const next = { ...prev };
+          delete next[slot];
+          return next;
+        });
+      }, 240);
     }, 145);
   }
 
@@ -285,10 +300,11 @@ export function ProtocolsRhythmTab({
           const cMeta = getCenterMeta(details.center, locale);
           const isOpenCenter = !details.isDefined;
           const noteVal = completions[item.id]?.note || "";
+          const phase = flipPhases[slot];
           const flipClass =
-            flipOutSlot === slot
+            phase === "out"
               ? " is-flip-out"
-              : flipInSlot === slot
+              : phase === "in"
                 ? " is-flip-in"
                 : "";
 
@@ -451,7 +467,7 @@ export function ProtocolsRhythmTab({
                                 }`}
                                 onClick={() => {
                                   void triggerHaptic("light");
-                                  onNote(item.id, opt.id);
+                                  onNote(item.id, active ? "" : opt.id);
                                 }}
                               >
                                 {opt.label}

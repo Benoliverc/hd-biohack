@@ -764,13 +764,35 @@ export const CUPBOARD_STARTERS: CupboardStarter[] = [
   },
 ];
 
-export function starterFactForName(name: string, locale: Locale): string | null {
+function findStarterMatch(name: string): CupboardStarter | null {
   const low = name.trim().toLowerCase();
   if (!low) return null;
-  const hit = CUPBOARD_STARTERS.find(
-    (s) => s.name.toLowerCase() === low || low.includes(s.name.toLowerCase()) || s.name.toLowerCase().includes(low),
+  return (
+    CUPBOARD_STARTERS.find(
+      (s) =>
+        s.name.toLowerCase() === low ||
+        low.includes(s.name.toLowerCase()) ||
+        s.name.toLowerCase().includes(low),
+    ) ?? null
   );
+}
+
+export function starterFactForName(name: string, locale: Locale): string | null {
+  const hit = findStarterMatch(name);
   return hit ? hit.fact[locale] : null;
+}
+
+export function starterDefaultSlotForName(name: string): ProtocolSlot | null {
+  const hit = findStarterMatch(name);
+  return hit ? hit.defaultSlot : null;
+}
+
+export function formatProtocolNoteKey(
+  note: string | null | undefined,
+): "protocols.v2.fbGood" | "protocols.v2.fbMuch" | null {
+  if (note === "good") return "protocols.v2.fbGood";
+  if (note === "too_much") return "protocols.v2.fbMuch";
+  return null;
 }
 
 const KNOWN_STARTER_NAMES = new Set(CUPBOARD_STARTERS.map((s) => s.name.toLowerCase()));
@@ -811,6 +833,11 @@ export function getCenterGuide(
   const rec = CENTER_COPY[locale][center];
   const slice = isDefined ? rec.steady : rec.open;
   const backendSupp = matchBackendSupplement(center, baselineByCenter);
+  const supplement = backendSupp?.name || slice.supplement;
+  const supplementWhy =
+    backendSupp && backendSupp.name.toLowerCase() !== slice.supplement.toLowerCase()
+      ? starterFactForName(backendSupp.name, locale) || slice.supplementWhy
+      : slice.supplementWhy;
   return {
     key: center,
     isDefined,
@@ -820,8 +847,8 @@ export function getCenterGuide(
     question: slice.question,
     habit: slice.habit,
     env: slice.env,
-    supplement: backendSupp?.name || slice.supplement,
-    supplementWhy: slice.supplementWhy,
+    supplement,
+    supplementWhy,
   };
 }
 

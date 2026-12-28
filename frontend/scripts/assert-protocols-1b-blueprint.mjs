@@ -168,13 +168,155 @@ for (const level of [0, 1, 2]) {
   }
 }
 
-// 3. Hygiene checks across new/modified Protocols files
+// 2b. starterDefaultSlotForName
+assert.equal(bp.starterDefaultSlotForName("Omega-3"), "morning");
+assert.equal(bp.starterDefaultSlotForName("L-Theanine"), "midday");
+assert.equal(bp.starterDefaultSlotForName("Electrolytes"), "midday");
+assert.equal(bp.starterDefaultSlotForName("Creatine"), "midday");
+assert.equal(bp.starterDefaultSlotForName("Magnesium Glycinate"), "evening");
+assert.equal(bp.starterDefaultSlotForName("Magnesium"), "evening");
+assert.equal(bp.starterDefaultSlotForName("Ashwagandha"), "evening");
+assert.equal(bp.starterDefaultSlotForName("Unknown Herbal Blend"), null);
+
+// 2c. formatProtocolNoteKey
+assert.equal(bp.formatProtocolNoteKey("good"), "protocols.v2.fbGood");
+assert.equal(bp.formatProtocolNoteKey("too_much"), "protocols.v2.fbMuch");
+assert.equal(bp.formatProtocolNoteKey("felt calmer after walk"), null);
+assert.equal(bp.formatProtocolNoteKey(""), null);
+assert.equal(bp.formatProtocolNoteKey(null), null);
+assert.equal(bp.formatProtocolNoteKey(undefined), null);
+
+// 2d. getCenterGuide with NATAL_CENTER_BASELINE-shaped rows and malformed inputs
+const baselineRows = [
+  {
+    center: "Root",
+    status: "open",
+    items: [
+      { action: "decrease_or_pause", name: "Creatine", note: "skip late" },
+      { action: "emphasize", name: "Creatine", note: "training support" },
+    ],
+  },
+  { center: "Solar_Plexus", status: "open", items: "not-an-array" },
+  null,
+  { center: "Bogus", status: "open", items: [{ action: "emphasize", name: "Electrolytes" }] },
+];
+const rootOpenEn = bp.getCenterGuide("Root", false, "en", baselineRows);
+const rootOpenNl = bp.getCenterGuide("Root", false, "nl", baselineRows);
+assert.equal(rootOpenEn.supplement, "Creatine");
+assert.equal(rootOpenEn.supplementWhy, bp.starterFactForName("Creatine", "en"));
+assert.equal(rootOpenNl.supplement, "Creatine");
+assert.equal(rootOpenNl.supplementWhy, bp.starterFactForName("Creatine", "nl"));
+const defaultRootEn = bp.getCenterGuide("Root", false, "en", null);
+assert.ok(defaultRootEn.supplement && defaultRootEn.supplementWhy && defaultRootEn.body);
+const solarFallback = bp.getCenterGuide("Solar_Plexus", false, "nl", baselineRows);
+assert.ok(solarFallback.supplement && solarFallback.supplementWhy && solarFallback.habit);
+
+// 2e. inferMomentFlipDetails across slots, keyword triggers, empty/short/long why
+const kwRoot = bp.inferMomentFlipDetails({
+  slot: "morning",
+  title: "Pause cafeïne after 14:00",
+  why: "short",
+  definedCenters: ["Sacral"],
+  authority: "Sacral",
+  locale: "nl",
+});
+assert.equal(kwRoot.center, "Root");
+assert.equal(kwRoot.isDefined, false);
+assert.ok(kwRoot.explain.length > 24, "short why falls back to curated copy");
+
+const kwLong = bp.inferMomentFlipDetails({
+  slot: "midday",
+  title: "L-Theanine reset",
+  why: "A clear explanation longer than twenty-four characters keeps custom backend copy.",
+  definedCenters: ["Sacral", "Head"],
+  authority: "Sacral",
+  locale: "en",
+});
+assert.equal(kwLong.center, "Head");
+assert.equal(kwLong.isDefined, true);
+assert.equal(
+  kwLong.explain,
+  "A clear explanation longer than twenty-four characters keeps custom backend copy.",
+);
+
+const kwEvening = bp.inferMomentFlipDetails({
+  slot: "evening",
+  title: "Dim lights and rest",
+  why: "",
+  definedCenters: ["Sacral"],
+  authority: "Emotional",
+  locale: "en",
+});
+assert.equal(kwEvening.center, "Solar_Plexus");
+assert.ok(kwEvening.notice.length > 5 && kwEvening.headline.length > 5);
+
+// 2f. extractActiveChannelKeys with valid, reversed, duplicate, and malformed inputs
+const chKeys = bp.extractActiveChannelKeys([
+  { gates: [34, 20] },
+  { gates: [20, 34] },
+  { gates: [1, 8] },
+  { gates: [0, 5] },
+  { gates: [12] },
+  { gates: ["bad", 19] },
+  null,
+  "invalid",
+]);
+assert.deepEqual(chKeys, ["20-34", "1-8"]);
+assert.deepEqual(bp.extractActiveChannelKeys(null), []);
+
+// 2g. loadDialLevel / saveDialLevel with throwing localStorage and invalid stored values
+const prevWindow = globalThis.window;
+try {
+  globalThis.window = {
+    localStorage: {
+      getItem: () => { throw new Error("blocked"); },
+      setItem: () => { throw new Error("quota"); },
+    },
+  };
+  assert.equal(bp.loadDialLevel(1, 2, "2026-12-28"), 1);
+  assert.doesNotThrow(() => bp.saveDialLevel(1, 2, "2026-12-28", 2));
+
+  const store = new Map([["hd-biohack:protocol-dial:v1:1:2:2026-12-28", "99"]]);
+  globalThis.window = {
+    localStorage: {
+      getItem: (k) => store.get(k) ?? null,
+      setItem: (k, v) => store.set(k, v),
+    },
+  };
+  assert.equal(bp.loadDialLevel(1, 2, "2026-12-28"), 1);
+  bp.saveDialLevel(1, 2, "2026-12-28", 0);
+  assert.equal(bp.loadDialLevel(1, 2, "2026-12-28"), 0);
+  bp.saveDialLevel(1, 2, "2026-12-28", 2);
+  assert.equal(bp.loadDialLevel(1, 2, "2026-12-28"), 2);
+} finally {
+  if (prevWindow === undefined) delete globalThis.window;
+  else globalThis.window = prevWindow;
+}
+
+// 3. Hygiene & hardening checks across new/modified Protocols files
 const css = read("src/components/protocols/protocols-blueprint.css");
 const svg = read("src/components/protocols/ProtocolsBlueprintSvg.tsx");
 const rhythm = read("src/components/protocols/ProtocolsRhythmTab.tsx");
 const design = read("src/components/protocols/ProtocolsDesignTab.tsx");
 const cupboard = read("src/components/protocols/ProtocolsCupboardTab.tsx");
 const biohack = read("src/app/biohack/page.tsx");
+const history = read("src/components/EarlierWeeksHistory.tsx");
+
+// Per-slot flip timers and toggle-off feedback pills
+assert.match(rhythm, /\bflipTimersRef\b/, "ProtocolsRhythmTab must use per-slot flipTimersRef");
+assert.match(rhythm, /active \? "" : opt\.id/, "ProtocolsRhythmTab feedback pills must allow toggle-off");
+
+// Shared dark-mode observer and module-level CENTER_PATHS
+assert.match(svg, /\buseSyncExternalStore\b/, "ProtocolsBlueprintSvg must use useSyncExternalStore");
+assert.match(svg, /const CENTER_PATHS\b/, "ProtocolsBlueprintSvg must precompute CENTER_PATHS at module scope");
+
+// Localized notes in WeekSkyCard and EarlierWeeksHistory
+assert.match(biohack, /formatProtocolNoteKey\(r\.note\)/, "WeekSkyCard must format stored feedback notes");
+assert.match(history, /formatProtocolNoteKey\(item\.note\)/, "EarlierWeeksHistory must format stored feedback notes");
+
+// Cupboard uses starterDefaultSlotForName and localizes kit fact
+assert.match(cupboard, /starterDefaultSlotForName\(/, "ProtocolsCupboardTab must use starterDefaultSlotForName");
+assert.match(cupboard, /localizeProtocolText\(/, "ProtocolsCupboardTab must localize kit fact in NL");
 
 // No "Why for my chart" on habit front in ProtocolsRhythmTab
 assert.doesNotMatch(rhythm, /Why for my chart|Waarom voor mijn chart/i);
@@ -238,4 +380,4 @@ for (const [k, v] of [...enV2, ...nlV2]) {
   assert.doesNotMatch(v, /\d+%/, `unexpected percentage readout in ${k}: ${v}`);
 }
 
-console.log(`PASS assert-protocols-1b-blueprint (${enV2.size} EN/NL keys verified)`);
+console.log(`PASS assert-protocols-1b-blueprint (${enV2.size} EN/NL keys + unit/QA checks verified)`);

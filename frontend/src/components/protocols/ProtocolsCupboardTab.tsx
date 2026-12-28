@@ -3,8 +3,10 @@
 import { useState, type Ref } from "react";
 import type { InventoryItem, UsualWhenSlot } from "@/lib/api";
 import { useI18n, type MessageKey } from "@/lib/i18n";
+import { localizeProtocolText } from "@/lib/protocolNl";
 import {
   CUPBOARD_STARTERS,
+  starterDefaultSlotForName,
   starterFactForName,
   type ProtocolSlot,
 } from "@/lib/protocolsBlueprint";
@@ -102,7 +104,11 @@ export function ProtocolsCupboardTab({
   const [openItemId, setOpenItemId] = useState<number | null>(null);
 
   const factName = kitFact?.supplement || inventory[0]?.name || null;
-  const factText = kitFact?.body || (factName ? starterFactForName(factName, locale) : null);
+  const starterFact = factName ? starterFactForName(factName, locale) : null;
+  const factText =
+    locale === "nl"
+      ? starterFact || (kitFact?.body ? localizeProtocolText(locale, kitFact.body) : null)
+      : kitFact?.body || starterFact;
 
   const findOwned = (name: string) =>
     inventory.find((it) => it.name.trim().toLowerCase() === name.trim().toLowerCase());
@@ -111,7 +117,7 @@ export function ProtocolsCupboardTab({
     if (it.usual_when === "morning" || it.usual_when === "midday" || it.usual_when === "evening") {
       return it.usual_when;
     }
-    return planSlotFor(it.name) || "evening";
+    return planSlotFor(it.name) || starterDefaultSlotForName(it.name) || "morning";
   };
 
   return (
@@ -126,7 +132,7 @@ export function ProtocolsCupboardTab({
           data-testid="cupboard-view-schedule"
           aria-pressed={cupView === "schedule"}
           onClick={() => setCupView("schedule")}
-          className={`min-h-10 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+          className={`min-h-11 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
             cupView === "schedule"
               ? "bg-elevated text-fg shadow-soft"
               : "text-fg-secondary hover:text-fg"
@@ -139,7 +145,7 @@ export function ProtocolsCupboardTab({
           data-testid="cupboard-view-manage"
           aria-pressed={cupView === "manage"}
           onClick={() => setCupView("manage")}
-          className={`min-h-10 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+          className={`min-h-11 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
             cupView === "manage"
               ? "bg-elevated text-fg shadow-soft"
               : "text-fg-secondary hover:text-fg"
@@ -324,7 +330,7 @@ export function ProtocolsCupboardTab({
                               if (owned) void removeInv(owned);
                               else void addInv(s.name);
                             }}
-                            className={`min-h-10 rounded-full border px-3 py-1.5 text-xs font-semibold transition disabled:opacity-50 ${
+                            className={`min-h-11 rounded-full border px-3 py-1.5 text-xs font-semibold transition disabled:opacity-50 ${
                               owned
                                 ? "border-growth bg-growth-soft text-growth-ink"
                                 : "border-border bg-canvas text-fg-secondary hover:border-growth hover:text-fg"
@@ -389,7 +395,7 @@ export function ProtocolsCupboardTab({
                             disabled={busy}
                             aria-expanded={open}
                             onClick={() => setOpenItemId(open ? null : it.id)}
-                            className={`min-h-9 rounded-full border px-3 text-xs font-semibold transition ${
+                            className={`min-h-11 rounded-full border px-3 text-xs font-semibold transition ${
                               open
                                 ? "border-growth bg-growth-soft text-growth-ink"
                                 : "border-border bg-elevated text-fg-secondary hover:text-fg"
@@ -402,7 +408,7 @@ export function ProtocolsCupboardTab({
                             disabled={busy}
                             aria-label={t("protocols.removeItem", { name: it.name })}
                             onClick={() => void removeInv(it)}
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-elevated text-sm text-fg-muted hover:text-danger disabled:opacity-50"
+                            className="inline-flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full border border-border bg-elevated text-sm text-fg-muted hover:text-danger disabled:opacity-50"
                           >
                             {removingId === it.id ? "…" : "×"}
                           </button>
@@ -424,7 +430,7 @@ export function ProtocolsCupboardTab({
                                   usual_days: !usual ? undefined : [],
                                 })
                               }
-                              className={`min-h-10 rounded-full border px-3 text-xs font-semibold ${
+                              className={`min-h-11 rounded-full border px-3 text-xs font-semibold ${
                                 usual
                                   ? "border-growth bg-growth-soft text-growth-ink"
                                   : "border-border bg-canvas text-fg-secondary"
@@ -447,7 +453,7 @@ export function ProtocolsCupboardTab({
                                     usual_when: it.usual_when === slot ? "" : slot,
                                   })
                                 }
-                                className={`min-h-10 rounded-full border px-3 text-xs font-semibold ${
+                                className={`min-h-11 rounded-full border px-3 text-xs font-semibold ${
                                   it.usual_when === slot
                                     ? "border-growth bg-growth-soft text-growth-ink"
                                     : "border-border bg-canvas text-fg-secondary"
@@ -468,7 +474,7 @@ export function ProtocolsCupboardTab({
                                 onClick={() => {
                                   if (custom) void patchUsual(it, { usual_days: [] });
                                 }}
-                                className={`min-h-9 shrink-0 whitespace-nowrap rounded-full border px-2.5 text-xs font-semibold ${
+                                className={`min-h-11 shrink-0 whitespace-nowrap rounded-full border px-2.5 text-xs font-semibold ${
                                   !custom
                                     ? "border-growth bg-growth-soft text-growth-ink"
                                     : "border-border bg-canvas text-fg-secondary"
@@ -491,7 +497,7 @@ export function ProtocolsCupboardTab({
                                         usual_days: toggleUsualDay(it.usual_days, token) ?? [],
                                       })
                                     }
-                                    className={`min-h-9 shrink-0 whitespace-nowrap rounded-full border px-2.5 text-xs font-semibold ${
+                                    className={`min-h-11 shrink-0 whitespace-nowrap rounded-full border px-2.5 text-xs font-semibold ${
                                       on
                                         ? "border-growth bg-growth-soft text-growth-ink"
                                         : "border-border bg-canvas text-fg-secondary"

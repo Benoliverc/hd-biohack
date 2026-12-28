@@ -378,7 +378,7 @@ html.dark .proto-kicker.is-growth,
   color: var(--fg-secondary);
   border-radius: 999px;
   padding: 4px 10px;
-  min-height: 36px;
+  min-height: 44px;
   font-size: 12px;
   font-weight: 600;
   display: inline-flex;
@@ -398,7 +398,7 @@ html.dark .proto-kicker.is-growth,
   background: var(--elevated);
   color: var(--growth-ink);
   border-radius: 999px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 13px;
   font-size: 12px;
   font-weight: 600;
@@ -422,7 +422,7 @@ html.dark .proto-kicker.is-growth,
   color: var(--fg-secondary);
   font-size: 13px;
   font-weight: 600;
-  min-height: 40px;
+  min-height: 44px;
   padding: 4px 2px;
   cursor: pointer;
   display: inline-flex;
@@ -442,7 +442,7 @@ html.dark .proto-kicker.is-growth,
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
-  min-height: 38px;
+  min-height: 44px;
   padding: 5px 12px;
   cursor: pointer;
   white-space: nowrap;
@@ -541,7 +541,7 @@ html.dark .proto-kicker.is-growth,
   color: var(--fg-muted);
   font-size: 12px;
   font-weight: 500;
-  min-height: 38px;
+  min-height: 44px;
   padding: 4px 6px;
   border-radius: 10px;
   cursor: pointer;
@@ -687,7 +687,7 @@ html.dark .proto-kicker.is-growth,
 }
 
 .proto-chip-mini {
-  min-height: 36px;
+  min-height: 44px;
   padding: 4px 12px;
   border-radius: 999px;
   border: 1px solid var(--border);
@@ -978,7 +978,7 @@ html.dark .proto-swatch-open-focus,
 }
 
 .proto-qs-pill {
-  min-height: 36px;
+  min-height: 44px;
   padding: 4px 10px;
   border-radius: 999px;
   border: 1px solid var(--border);

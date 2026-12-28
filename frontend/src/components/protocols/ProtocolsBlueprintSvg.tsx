@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { useId, useMemo, useSyncExternalStore } from "react";
 import {
   CENTER_SHAPES,
   CURVE_BY_KEY,
@@ -26,22 +26,49 @@ function centroid(pts: Pt[]): [number, number] {
   return [sx / pts.length, sy / pts.length];
 }
 
+const CURVE_ENTRIES = Object.entries(CURVE_BY_KEY);
+
+const CENTER_PATHS: Partial<Record<BlueprintCenterKey, string>> = {};
+const CENTER_CENTROIDS: Partial<Record<BlueprintCenterKey, [number, number]>> = {};
+for (const key of CENTER_ORDER) {
+  const pts = CENTER_SHAPES[key];
+  if (!pts) continue;
+  CENTER_PATHS[key] = roundedPolyPath(pts, 13);
+  CENTER_CENTROIDS[key] = centroid(pts);
+}
+
+let darkObserver: MutationObserver | null = null;
+const darkListeners = new Set<() => void>();
+
+function getDarkModeSnapshot(): boolean {
+  if (typeof document === "undefined") return false;
+  return (
+    document.documentElement.classList.contains("dark") ||
+    document.body.classList.contains("dark")
+  );
+}
+
+function subscribeDarkMode(listener: () => void): () => void {
+  if (typeof document === "undefined") return () => {};
+  darkListeners.add(listener);
+  if (!darkObserver) {
+    darkObserver = new MutationObserver(() => {
+      darkListeners.forEach((fn) => fn());
+    });
+    darkObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    darkObserver.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  }
+  return () => {
+    darkListeners.delete(listener);
+    if (darkListeners.size === 0 && darkObserver) {
+      darkObserver.disconnect();
+      darkObserver = null;
+    }
+  };
+}
+
 function useIsDarkMode(): boolean {
-  const [dark, setDark] = useState(false);
-  useEffect(() => {
-    const sync = () => {
-      setDark(
-        document.documentElement.classList.contains("dark") ||
-          document.body.classList.contains("dark"),
-      );
-    };
-    sync();
-    const obs = new MutationObserver(sync);
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    obs.observe(document.body, { attributes: true, attributeFilter: ["class"] });
-    return () => obs.disconnect();
-  }, []);
-  return dark;
+  return useSyncExternalStore(subscribeDarkMode, getDarkModeSnapshot, () => false);
 }
 
 function blueprintPalette(dark: boolean) {
@@ -140,24 +167,9 @@ export function ProtocolsBlueprintSvg({
     return map;
   }, [top3]);
 
-  const captionText = hoveredKey
-    ? t("protocols.v2.mapCaptionHover", {
-        name: getCenterLabel(hoveredKey),
-        state: definedSet.has(hoveredKey)
-          ? t("protocols.v2.centerSteady")
-          : t("protocols.v2.centerOpen"),
-      })
-    : t("protocols.v2.mapCaptionDefault");
-
-  return (
-    <div className="proto-bp-stage">
-      <svg
-        viewBox="-38 -4 496 782"
-        width={width}
-        className="proto-bp-svg"
-        role="group"
-        aria-label={t("protocols.v2.designHeading")}
-      >
+  const staticUnderlay = useMemo(
+    () => (
+      <>
         <defs>
           <linearGradient id={`${uid}silf`} x1="0" y1="0" x2="0" y2="780" gradientUnits="userSpaceOnUse">
             <stop offset="0" stopColor={pal.silFillTop} stopOpacity={pal.silFillTopOp} />
@@ -212,7 +224,7 @@ export function ProtocolsBlueprintSvg({
         />
 
         <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-          {Object.entries(CURVE_BY_KEY).map(([ck, curve]) =>
+          {CURVE_ENTRIES.map(([ck, curve]) =>
             activeSet.has(ck) ? null : (
               <path
                 key={`hair-${ck}`}
@@ -226,7 +238,7 @@ export function ProtocolsBlueprintSvg({
         </g>
 
         <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-          {Object.entries(CURVE_BY_KEY).map(([ck, curve]) =>
+          {CURVE_ENTRIES.map(([ck, curve]) =>
             activeSet.has(ck) ? (
               <g key={`act-${ck}`}>
                 <path
@@ -248,27 +260,81 @@ export function ProtocolsBlueprintSvg({
 
         <g pointerEvents="none">
           {top3.map((item) => {
-            const pts = CENTER_SHAPES[item.key];
-            if (!pts) return null;
-            const [cx, cy] = centroid(pts);
+            const center = CENTER_CENTROIDS[item.key];
+            if (!center) return null;
             return (
               <circle
                 key={`aura-${item.key}`}
-                cx={cx}
-                cy={cy}
+                cx={center[0]}
+                cy={center[1]}
                 r={82}
                 fill={`url(#${uid}${item.isDefined ? "auras" : "aurao"})`}
               />
             );
           })}
         </g>
+      </>
+    ),
+    [uid, pal, dark, activeSet, top3],
+  );
+
+  const staticPins = useMemo(
+    () => (
+      <g pointerEvents="none" aria-hidden="true">
+        {top3.map((item, idx) => {
+          const anchor = PIN_ANCHORS[item.key];
+          if (!anchor) return null;
+          return (
+            <g key={`pin-${item.key}`}>
+              <circle
+                cx={anchor[0]}
+                cy={anchor[1]}
+                r={20}
+                fill={item.isDefined ? pal.pinSteadyBg : pal.pinOpenBg}
+                stroke={pal.pinCutout}
+                strokeWidth={5}
+              />
+              <text
+                x={anchor[0]}
+                y={anchor[1]}
+                className="proto-bp-pin-num"
+                fill={item.isDefined ? pal.pinSteadyFg : pal.pinOpenFg}
+              >
+                {idx + 1}
+              </text>
+            </g>
+          );
+        })}
+      </g>
+    ),
+    [top3, pal],
+  );
+
+  const captionText = hoveredKey
+    ? t("protocols.v2.mapCaptionHover", {
+        name: getCenterLabel(hoveredKey),
+        state: definedSet.has(hoveredKey)
+          ? t("protocols.v2.centerSteady")
+          : t("protocols.v2.centerOpen"),
+      })
+    : t("protocols.v2.mapCaptionDefault");
+
+  return (
+    <div className="proto-bp-stage">
+      <svg
+        viewBox="-38 -4 496 782"
+        width={width}
+        className="proto-bp-svg"
+        role="group"
+        aria-label={t("protocols.v2.designHeading")}
+      >
+        {staticUnderlay}
 
         {CENTER_ORDER.map((key) => {
-          const pts = CENTER_SHAPES[key];
-          if (!pts) return null;
+          const d = CENTER_PATHS[key];
+          if (!d) return null;
           const isDef = definedSet.has(key);
           const isTop = topIndex.has(key);
-          const d = roundedPolyPath(pts, 13);
           const fillUrl = isDef
             ? `url(#${uid}steady)`
             : isTop
@@ -330,32 +396,7 @@ export function ProtocolsBlueprintSvg({
           );
         })}
 
-        <g pointerEvents="none" aria-hidden="true">
-          {top3.map((item, idx) => {
-            const anchor = PIN_ANCHORS[item.key];
-            if (!anchor) return null;
-            return (
-              <g key={`pin-${item.key}`}>
-                <circle
-                  cx={anchor[0]}
-                  cy={anchor[1]}
-                  r={20}
-                  fill={item.isDefined ? pal.pinSteadyBg : pal.pinOpenBg}
-                  stroke={pal.pinCutout}
-                  strokeWidth={5}
-                />
-                <text
-                  x={anchor[0]}
-                  y={anchor[1]}
-                  className="proto-bp-pin-num"
-                  fill={item.isDefined ? pal.pinSteadyFg : pal.pinOpenFg}
-                >
-                  {idx + 1}
-                </text>
-              </g>
-            );
-          })}
-        </g>
+        {staticPins}
       </svg>
 
       <p className={`proto-bp-caption${hoveredKey ? " is-highlight" : ""}`}>
@@ -393,8 +434,7 @@ export function ProtocolsMiniBlueprintSvg({
   const uid = useId().replace(/:/g, "");
   const pal = useMemo(() => blueprintPalette(dark), [dark]);
   const definedSet = useMemo(() => new Set<BlueprintCenterKey>(definedCenters), [definedCenters]);
-  const hitPts = CENTER_SHAPES[highlightKey];
-  const hitCenter = hitPts ? centroid(hitPts) : null;
+  const hitCenter = CENTER_CENTROIDS[highlightKey] ?? null;
   const hitDef = definedSet.has(highlightKey);
 
   return (
@@ -432,14 +472,14 @@ export function ProtocolsMiniBlueprintSvg({
         <circle cx={hitCenter[0]} cy={hitCenter[1]} r={112} fill={`url(#${uid}aura)`} />
       ) : null}
       {CENTER_ORDER.map((key) => {
-        const pts = CENTER_SHAPES[key];
-        if (!pts) return null;
+        const d = CENTER_PATHS[key];
+        if (!d) return null;
         const isDef = definedSet.has(key);
         const isHit = key === highlightKey;
         return (
           <path
             key={key}
-            d={roundedPolyPath(pts, 13)}
+            d={d}
             fill={isHit ? (isDef ? pal.steadyStroke : pal.openFocusStroke) : isDef ? pal.steadyBot : pal.openRestBot}
             stroke={isHit ? (dark ? "#f7f6f2" : "#1c201d") : isDef ? pal.steadyStroke : pal.openRestStroke}
             strokeWidth={isHit ? 5.2 : 2.2}

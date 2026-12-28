@@ -15,6 +15,7 @@ import {
   isEveningCloseCompletion,
 } from "@/lib/eveningSignatureClose";
 import { useI18n } from "@/lib/i18n";
+import { formatProtocolNoteKey } from "@/lib/protocolsBlueprint";
 import {
   filterHistoryRows,
   groupHistoryByWeek,
@@ -413,7 +414,10 @@ const EarlierWeeksHistory = forwardRef(function EarlierWeeksHistory(
                         ) : null}
                         {item.note ? (
                           <span className="w-full type-caption italic text-fg-secondary sm:w-auto">
-                            : {item.note}
+                            : {(() => {
+                              const noteKey = formatProtocolNoteKey(item.note);
+                              return noteKey ? t(noteKey) : item.note;
+                            })()}
                           </span>
                         ) : null}
                       </li>
