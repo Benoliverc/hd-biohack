@@ -135,6 +135,7 @@
     "assert:protocols-1b-blueprint": "node scripts/assert-protocols-1b-blueprint.mjs",
     "assert:four-tabs-alignment": "node scripts/assert-four-tabs-alignment.mjs",
     "assert:today-v2-redesign": "node scripts/assert-today-v2-redesign.mjs",
+    "assert:today-lower-cards": "node scripts/assert-today-lower-cards.mjs",
     "assert:soul-bottom-tabs-alignment": "node scripts/assert-soul-bottom-tabs-alignment.mjs"
   },
   "dependencies": {

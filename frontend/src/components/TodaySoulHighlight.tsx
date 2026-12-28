@@ -7,7 +7,6 @@ import { useI18n } from "@/lib/i18n";
 import { noveltyDayKey } from "@/lib/timezone";
 import { writeSoulLastPersonId } from "@/lib/soulLastSelected";
 import { useApp } from "@/lib/store";
-import SoulPairMark from "@/components/soul/SoulPairMark";
 import {
   buildSoulHighlightView,
   pickRotatedPerson,
@@ -17,6 +16,33 @@ import {
   type SoulHighlightView,
 } from "@/lib/todaySoulHighlight";
 import "./today-soul-highlight.css";
+
+function FlatPairMark({ isPartner }: { isPartner: boolean }) {
+  const stroke = isPartner ? "var(--energy-ink)" : "var(--growth-text)";
+  const fill = isPartner
+    ? "color-mix(in srgb, var(--energy) 26%, transparent)"
+    : "color-mix(in srgb, var(--growth) 22%, transparent)";
+  return (
+    <svg
+      width="28"
+      height="18"
+      viewBox="0 0 28 18"
+      aria-hidden="true"
+      className="today-soul-flat-mark"
+    >
+      <circle cx="10" cy="9" r="7" fill={fill} stroke={stroke} strokeWidth="1.5" />
+      <circle
+        cx="18"
+        cy="9"
+        r="7"
+        fill="color-mix(in srgb, var(--canvas) 55%, transparent)"
+        stroke={stroke}
+        strokeWidth="1.5"
+        opacity="0.88"
+      />
+    </svg>
+  );
+}
 
 type Props = {
   userId?: number | null;
@@ -144,66 +170,76 @@ export default function TodaySoulHighlight({
 
   if (!visible || !view) return null;
 
+  const pillLabel = view.isPartner ? t("today.lower.partnerPill") : view.pill;
+  const kickerLabel =
+    view.label || t("today.lower.soulQuietKicker", { name: view.personName });
+
   return (
     <aside
-      className="today-soul-highlight today-soul-card-frame rounded-2xl"
+      className={`today-soul-highlight today-aligned-card ${view.isPartner ? "is-partner" : "is-friend"}`}
       data-testid="today-soul-highlight"
       data-state={view.state}
       data-person-id={String(view.personId)}
       data-channel={view.channelKey || undefined}
+      data-partner={view.isPartner ? "true" : "false"}
     >
-      <div
-        className="today-soul-highlight-header"
-        data-testid="today-soul-highlight-header"
-      >
-        <span className="today-soul-highlight-mark">
-          <SoulPairMark isPartner={false} usLabel={t("soul.pair.us")} />
-        </span>
-        {view.label ? (
-          <p
-            className="today-soul-highlight-label"
-            data-testid="today-soul-highlight-label"
-          >
-            {view.label}
-          </p>
-        ) : null}
-      </div>
-      <div className="today-soul-highlight-body">
+      <div className="today-aligned-body">
+        <div
+          className="today-aligned-top"
+          data-testid="today-soul-highlight-header"
+        >
+          <div className="today-aligned-kicker-wrap">
+            <FlatPairMark isPartner={view.isPartner} />
+            <p
+              className={`today-aligned-kicker ${view.isPartner ? "is-warm" : ""}`}
+              data-testid="today-soul-highlight-label"
+            >
+              {kickerLabel}
+            </p>
+          </div>
+          {pillLabel ? (
+            <span
+              className={`today-aligned-pill ${view.isPartner ? "is-warm" : ""}`}
+              data-testid="today-soul-highlight-pill"
+            >
+              {pillLabel}
+            </span>
+          ) : null}
+        </div>
         <p
-          className="today-soul-highlight-line display-serif"
+          className="today-soul-highlight-line today-aligned-headline display-serif"
           data-testid="today-soul-highlight-line"
         >
           {view.line}
         </p>
-        <div
-          className="mt-3 rounded-xl border border-border bg-canvas px-3.5 py-2.5"
-          data-testid="today-soul-highlight-action"
-        >
-          <p className="text-sm leading-relaxed text-fg">
-            <strong className="font-semibold">{view.actionLead}</strong>{" "}
-            {view.actionBody}
-          </p>
-        </div>
-        <div className="mt-3 flex items-center justify-between gap-3">
-          {view.pill ? (
+      </div>
+      <div
+        className={`today-aligned-footer ${view.isPartner ? "is-warm" : ""}`}
+        data-testid="today-soul-highlight-action"
+      >
+        <p className={`today-aligned-footer-try ${view.isPartner ? "is-warm" : ""}`}>
+          <strong>{view.actionLead}</strong> {view.actionBody}
+        </p>
+        <div className="today-aligned-footer-actions">
+          {view.channelLabel ? (
             <span
-              className="today-soul-pill inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium"
-              data-testid="today-soul-highlight-pill"
+              className="today-channel-chip"
+              data-testid="today-soul-highlight-channel"
             >
-              {view.pill}
+              {view.channelLabel}
             </span>
           ) : (
             <span />
           )}
           <Link
             href="/soul"
-            className="text-sm text-fg underline underline-offset-2 hover:underline"
+            className={`today-aligned-footer-link min-h-11 ${view.isPartner ? "is-warm" : ""}`}
             data-testid="today-soul-highlight-open"
             onClick={() => {
               if (userId != null) writeSoulLastPersonId(userId, view.personId);
             }}
           >
-            {view.openSoul}
+            {view.openSoul} &rarr;
           </Link>
         </div>
       </div>

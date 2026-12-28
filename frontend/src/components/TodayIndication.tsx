@@ -9,6 +9,7 @@ import {
   type TodayIndicationPayload,
 } from "@/lib/api";
 import { contextualHdFact, hdFactByKey } from "@/lib/hdFactOfTheDay";
+import { dailyNoteMetaForKey } from "@/lib/hdFactPlain";
 import { STARTER_SUPPLEMENTS, starterSlug } from "@/components/protocols/constants";
 import {
   readKitSetupDismissed,
@@ -125,10 +126,8 @@ function whenLabel(slot: string | null | undefined, t: TFn): string {
   return t("today.when.morning");
 }
 
-const KIT_CARD =
-  "rounded-2xl border border-border bg-elevated p-5";
-const KIT_CTA =
-  "mt-3 inline-flex min-h-11 items-center rounded-xl border border-border bg-canvas px-4 py-2 text-sm text-fg transition hover:border-growth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus";
+const KIT_CARD = "today-aligned-card bg-elevated";
+const KIT_CTA = "today-aligned-footer-link min-h-11";
 
 
 export default function TodayIndication({
@@ -182,6 +181,7 @@ export default function TodayIndication({
   const [noteFieldOpen, setNoteFieldOpen] = useState(false);
   const noteFieldRef = useRef<HTMLInputElement>(null);
   const [whyFlipped, setWhyFlipped] = useState(false);
+  const [factFlipped, setFactFlipped] = useState(false);
   const [backChartTerms, setBackChartTerms] = useState(false);
   const [moveCheckPulse, setMoveCheckPulse] = useState(false);
   const movePulseTimerRef = useRef<number | null>(null);
@@ -198,8 +198,13 @@ export default function TodayIndication({
   useEffect(() => {
     setNoteFieldOpen(false);
     setWhyFlipped(false);
+    setFactFlipped(false);
     setBackChartTerms(false);
   }, [dayKey, chartId, userId]);
+
+  useEffect(() => {
+    setFactFlipped(false);
+  }, [indication?.hd_fact_key, noveltyDay]);
 
   useEffect(() => {
     if (openWhySignal !== lastWhySignalRef.current) {
@@ -1015,21 +1020,94 @@ export default function TodayIndication({
           ? hdFactByKey(indication.hd_fact_key, fallback.dayKey)
           : null;
         const pulse = fromServer ?? fallback;
+        const noteMeta = dailyNoteMetaForKey(pulse.factKey);
         return (
           <aside
             id="hd-fact-of-the-day"
-            className="today-hd-fact scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] rounded-2xl border border-border bg-elevated px-5 py-4"
+            className="today-note-flip-stage today-hd-fact scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] rounded-2xl border bg-elevated"
+            aria-label={t("today.hdFactLabel")}
             data-testid="hd-fact-of-the-day"
             data-day-key={pulse.dayKey}
             data-sky-keyed={pulse.skyKeyed ? "true" : "false"}
             data-literacy-field={pulse.field || undefined}
           >
-            <p className="mb-1 type-chip tracking-wide text-fg-secondary">
-              {t("today.hdFactLabel")}
-            </p>
-            <p className="type-body text-fg display-serif" data-testid="hd-fact-text">
-              {t(pulse.factKey)}
-            </p>
+            <div className={`today-note-flip-inner ${factFlipped ? "is-flipped" : ""}`}>
+              <div className="today-note-flip-face is-front" aria-hidden={factFlipped}>
+                <div className="today-aligned-body">
+                  <div className="today-aligned-top">
+                    <div className="today-aligned-kicker-wrap">
+                      <span className="today-aligned-dot is-warm" aria-hidden="true" />
+                      <p className="today-aligned-kicker is-warm">{t("today.lower.noteKicker")}</p>
+                    </div>
+                    <button
+                      type="button"
+                      className="today-flip-pill-btn"
+                      data-testid="hd-fact-flip-open"
+                      aria-pressed={factFlipped}
+                      tabIndex={factFlipped ? -1 : undefined}
+                      onClick={() => {
+                        triggerHaptic("light");
+                        setFactFlipped(true);
+                      }}
+                    >
+                      {t("today.lower.plainWords")} &#8635;
+                    </button>
+                  </div>
+                  <p className="today-aligned-headline is-compact display-serif" data-testid="hd-fact-text">
+                    {t(pulse.factKey)}
+                  </p>
+                  <p className="today-aligned-meta">{t("today.lower.noteFrontHint")}</p>
+                </div>
+                <div className="today-aligned-footer is-warm is-row">
+                  <span className="today-aligned-footer-caption">{t(noteMeta.captionKey)}</span>
+                  <Link
+                    href={noteMeta.href}
+                    className="today-aligned-footer-link is-warm min-h-11"
+                    tabIndex={factFlipped ? -1 : undefined}
+                    data-testid="hd-fact-chart-link"
+                  >
+                    {t(noteMeta.linkKey)} &rarr;
+                  </Link>
+                </div>
+              </div>
+
+              <div className="today-note-flip-face is-back" aria-hidden={!factFlipped}>
+                <div className="today-aligned-body">
+                  <div className="today-aligned-top">
+                    <div className="today-aligned-kicker-wrap">
+                      <span className="today-aligned-dot is-warm" aria-hidden="true" />
+                      <p className="today-aligned-kicker is-warm">{t("today.lower.noteBackKicker")}</p>
+                    </div>
+                    <button
+                      type="button"
+                      className="today-flip-pill-btn"
+                      data-testid="hd-fact-flip-close"
+                      aria-pressed={factFlipped}
+                      tabIndex={factFlipped ? undefined : -1}
+                      onClick={() => {
+                        triggerHaptic("light");
+                        setFactFlipped(false);
+                      }}
+                    >
+                      {t("today.lower.back")} &#8635;
+                    </button>
+                  </div>
+                  <p className="m-0 text-[15px] leading-[1.5] text-fg" data-testid="hd-fact-plain-body">
+                    {t(noteMeta.plainKey)}
+                  </p>
+                </div>
+                <div className="today-aligned-footer is-warm is-row">
+                  <span className="today-aligned-footer-caption">{t(noteMeta.captionKey)}</span>
+                  <Link
+                    href={noteMeta.href}
+                    className="today-aligned-footer-link is-warm min-h-11"
+                    tabIndex={factFlipped ? undefined : -1}
+                  >
+                    {t(noteMeta.linkKey)} &rarr;
+                  </Link>
+                </div>
+              </div>
+            </div>
           </aside>
         );
       })()}
@@ -1037,169 +1115,247 @@ export default function TodayIndication({
       {indication.kit_item && !indication.kit_placeholder ? (
         (() => {
           const kit = indication.kit_item;
+          const kitMeta = kit.when
+            ? `${whenLabel(kit.when, t)} · ${t("today.lower.kitActiveCupboard")}`
+            : t("today.lower.kitActiveCupboard");
           return (
             <div className={KIT_CARD} data-testid="today-kit-line">
-              <p className="type-chip uppercase tracking-wide text-fg">{t("today.kitPick")}</p>
-              <p className="mt-1 type-body text-fg">
-                {kit.name}
-                {kit.dose ? <span className="ml-1.5 font-normal text-fg">· {kit.dose}</span> : null}
-              </p>
-              {kitFeedback ? (
-                <p className="mt-1 type-caption text-fg" role="status">{kitFeedback}</p>
-              ) : null}
-              <Link href="/biohack#stack" className={`${KIT_CTA} min-h-11`}>
-                {t("today.kitPickCta")}
-              </Link>
-              {indication.usual_delta?.kind === "ease" ? (
-                <p className="mt-1.5 type-caption text-fg-secondary" data-testid="today-usual-ease">
-                  {t("today.usualEase", { name: indication.usual_delta.name })}
+              <div className="today-aligned-body">
+                <div className="today-aligned-top">
+                  <div className="today-aligned-kicker-wrap">
+                    <span className="today-aligned-dot" aria-hidden="true" />
+                    <p className="today-aligned-kicker">{t("today.kitPick")}</p>
+                  </div>
+                  <span className="today-aligned-pill is-quiet">{t("today.lower.kitOptional")}</span>
+                </div>
+                <p className="today-aligned-headline display-serif">
+                  {kit.name}
+                  {kit.dose ? <span className="ml-1.5 text-[15px] font-normal text-fg">· {kit.dose}</span> : null}
                 </p>
-              ) : null}
-              {indication.usual_delta?.kind === "time_shift" &&
-              indication.usual_delta.from_when &&
-              indication.usual_delta.to_when ? (
-                <p className="mt-1.5 type-caption text-fg-secondary" data-testid="today-usual-time-shift">
-                  {t("today.usualTimeShift", {
-                    name: indication.usual_delta.name,
-                    from: whenLabel(indication.usual_delta.from_when, t),
-                    to: whenLabel(indication.usual_delta.to_when, t),
-                  })}
-                </p>
-              ) : null}
+                <p className="today-aligned-meta">{kitMeta}</p>
+                {kitFeedback ? (
+                  <p className="mt-1.5 type-caption text-fg" role="status">{kitFeedback}</p>
+                ) : null}
+                {indication.usual_delta?.kind === "ease" ? (
+                  <p className="today-aligned-meta" data-testid="today-usual-ease">
+                    {t("today.usualEase", { name: indication.usual_delta.name })}
+                  </p>
+                ) : null}
+                {indication.usual_delta?.kind === "time_shift" &&
+                indication.usual_delta.from_when &&
+                indication.usual_delta.to_when ? (
+                  <p className="today-aligned-meta" data-testid="today-usual-time-shift">
+                    {t("today.usualTimeShift", {
+                      name: indication.usual_delta.name,
+                      from: whenLabel(indication.usual_delta.from_when, t),
+                      to: whenLabel(indication.usual_delta.to_when, t),
+                    })}
+                  </p>
+                ) : null}
+              </div>
+              <div className="today-aligned-footer is-row">
+                <span className="today-aligned-footer-caption">{t("today.lower.kitFooterLeft")}</span>
+                <Link href="/biohack#stack" className={`${KIT_CTA} min-h-11`}>
+                  {t("today.lower.kitCtaShort")} &rarr;
+                </Link>
+              </div>
             </div>
           );
         })()
       ) : indication.kit_usual_applies ? (
         <div className={KIT_CARD} data-testid="today-usual-applies">
-          <p className="type-chip uppercase tracking-wide text-fg">{t("today.kitPick")}</p>
-          <p className="mt-1 type-body text-fg">{t("today.usualStillApplies")}</p>
-          {indication.usual_delta?.kind === "ease" ? (
-            <p className="mt-1 type-caption text-fg-secondary" data-testid="today-usual-ease">
-              {t("today.usualEase", { name: indication.usual_delta.name })}
-            </p>
-          ) : null}
-          {indication.usual_delta?.kind === "time_shift" &&
-          indication.usual_delta.from_when &&
-          indication.usual_delta.to_when ? (
-            <p className="mt-1 type-caption text-fg-secondary" data-testid="today-usual-time-shift">
-              {t("today.usualTimeShift", {
-                name: indication.usual_delta.name,
-                from: whenLabel(indication.usual_delta.from_when, t),
-                to: whenLabel(indication.usual_delta.to_when, t),
-              })}
-            </p>
-          ) : null}
-          <Link href="/biohack#stack" className={KIT_CTA}>
-            {t("today.kitPickCta")}
-          </Link>
+          <div className="today-aligned-body">
+            <div className="today-aligned-top">
+              <div className="today-aligned-kicker-wrap">
+                <span className="today-aligned-dot" aria-hidden="true" />
+                <p className="today-aligned-kicker">{t("today.kitPick")}</p>
+              </div>
+              <span className="today-aligned-pill is-quiet">{t("today.lower.kitOptional")}</span>
+            </div>
+            <p className="today-aligned-headline is-compact display-serif">{t("today.usualStillApplies")}</p>
+            {indication.usual_delta?.kind === "ease" ? (
+              <p className="today-aligned-meta" data-testid="today-usual-ease">
+                {t("today.usualEase", { name: indication.usual_delta.name })}
+              </p>
+            ) : null}
+            {indication.usual_delta?.kind === "time_shift" &&
+            indication.usual_delta.from_when &&
+            indication.usual_delta.to_when ? (
+              <p className="today-aligned-meta" data-testid="today-usual-time-shift">
+                {t("today.usualTimeShift", {
+                  name: indication.usual_delta.name,
+                  from: whenLabel(indication.usual_delta.from_when, t),
+                  to: whenLabel(indication.usual_delta.to_when, t),
+                })}
+              </p>
+            ) : null}
+          </div>
+          <div className="today-aligned-footer is-row">
+            <span className="today-aligned-footer-caption">{t("today.lower.kitFooterLeft")}</span>
+            <Link href="/biohack#stack" className={KIT_CTA}>
+              {t("today.lower.kitCtaShort")} &rarr;
+            </Link>
+          </div>
         </div>
       ) : (
         <div data-testid="today-empty-kit-slot">
           {!protocolsUnlocked ? (
             <div className={KIT_CARD}>
-              <p className="type-chip uppercase tracking-wide text-fg">{t("today.kitPick")}</p>
-              <p className="mt-1 type-body text-fg">{t("today.kitSetupEmpty")}</p>
-              <Link href="/biohack" className={`${KIT_CTA} min-h-11`} data-testid="today-kit-placeholder">
-                {t("today.kitPickCta")}
-              </Link>
+              <div className="today-aligned-body">
+                <div className="today-aligned-top">
+                  <div className="today-aligned-kicker-wrap">
+                    <span className="today-aligned-dot" aria-hidden="true" />
+                    <p className="today-aligned-kicker">{t("today.kitPick")}</p>
+                  </div>
+                  <span className="today-aligned-pill is-quiet">{t("today.lower.kitOptional")}</span>
+                </div>
+                <p className="today-aligned-headline is-compact display-serif">{t("today.kitSetupEmpty")}</p>
+              </div>
+              <div className="today-aligned-footer is-row">
+                <span className="today-aligned-footer-caption">{t("today.lower.kitFooterLeft")}</span>
+                <Link href="/biohack" className={`${KIT_CTA} min-h-11`} data-testid="today-kit-placeholder">
+                  {t("today.lower.kitCtaShort")} &rarr;
+                </Link>
+              </div>
             </div>
           ) : inventoryStatus === "unknown" ? (
             <div className={KIT_CARD} data-testid="today-kit-setup-wait">
-              <p className="type-chip uppercase tracking-wide text-fg">{t("today.kitPick")}</p>
-              <p className="mt-1 type-body text-fg">{t("today.kitSetupWait")}</p>
+              <div className="today-aligned-body">
+                <div className="today-aligned-top">
+                  <div className="today-aligned-kicker-wrap">
+                    <span className="today-aligned-dot" aria-hidden="true" />
+                    <p className="today-aligned-kicker">{t("today.kitPick")}</p>
+                  </div>
+                  <span className="today-aligned-pill is-quiet">{t("today.lower.kitOptional")}</span>
+                </div>
+                <p className="type-body text-fg">{t("today.kitSetupWait")}</p>
+              </div>
             </div>
           ) : inventoryStatus === "error" ? (
             <div className={KIT_CARD} data-testid="today-kit-setup-error">
-              <p className="type-chip uppercase tracking-wide text-fg">{t("today.kitPick")}</p>
-              <p className="mt-1 type-body text-fg">{t("today.kitSetupLoadError")}</p>
+              <div className="today-aligned-body">
+                <div className="today-aligned-top">
+                  <div className="today-aligned-kicker-wrap">
+                    <span className="today-aligned-dot" aria-hidden="true" />
+                    <p className="today-aligned-kicker">{t("today.kitPick")}</p>
+                  </div>
+                  <span className="today-aligned-pill is-quiet">{t("today.lower.kitOptional")}</span>
+                </div>
+                <p className="type-body text-fg">{t("today.kitSetupLoadError")}</p>
+              </div>
               {onRetryInventory ? (
-                <button
-                  type="button"
-                  onClick={onRetryInventory}
-                  className={KIT_CTA}
-                  data-testid="today-kit-setup-retry"
-                >
-                  {t("today.kitSetupRetry")}
-                </button>
+                <div className="today-aligned-footer is-row">
+                  <span className="today-aligned-footer-caption">{t("today.lower.kitFooterLeft")}</span>
+                  <button
+                    type="button"
+                    onClick={onRetryInventory}
+                    className={KIT_CTA}
+                    data-testid="today-kit-setup-retry"
+                  >
+                    {t("today.kitSetupRetry")}
+                  </button>
+                </div>
               ) : null}
             </div>
           ) : inventoryCount === 0 && userId && !kitSetupDismissed && onAddToKit && firstShowUpWeek ? (
             <div className={KIT_CARD} data-testid="today-kit-setup">
-              <p className="type-chip uppercase tracking-wide text-fg">{t("today.kitPick")}</p>
-              <p className="mt-1 type-body text-fg">{t("today.kitSetupLead")}</p>
-              <p className="mt-1.5 type-body text-fg">{t("today.kitSetupHint")}</p>
-              <div className="mt-1.5 flex flex-wrap gap-1.5">
-                {STARTER_SUPPLEMENTS.map((name) => (
-                  <button
-                    key={name}
-                    type="button"
-                    disabled={kitAdding}
-                    onClick={() => void addKitItem(name)}
-                    className="type-chip rounded-full border border-border bg-sunken px-2.5 py-1 text-fg hover:border-fg-muted disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-                    data-testid={`today-kit-starter-${starterSlug(name)}`}
-                  >
-                    + {name}
-                  </button>
-                ))}
-              </div>
-              <form
-                className="mt-1.5 flex flex-wrap items-center gap-2"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (!kitName.trim()) return;
-                  void addKitItem(kitName);
-                }}
-              >
-                <input
-                  type="text"
-                  value={kitName}
-                  onChange={(e) => setKitName(e.target.value)}
-                  placeholder={t("today.kitSetupInputPlaceholder")}
-                  disabled={kitAdding}
-                  autoComplete="off"
-                  data-testid="today-kit-setup-input"
-                  className="min-h-9 min-w-[12rem] flex-1 rounded-lg border border-border bg-sunken px-2.5 py-1.5 type-body text-fg placeholder:text-fg-muted disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-                />
-                <button
-                  type="submit"
-                  disabled={kitAdding || !kitName.trim()}
-                  data-testid="today-kit-setup-add"
-                  className="inline-flex min-h-9 items-center rounded-lg border border-border bg-sunken px-3 py-1.5 type-body text-fg hover:border-fg-muted disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              <div className="today-aligned-body">
+                <div className="today-aligned-top">
+                  <div className="today-aligned-kicker-wrap">
+                    <span className="today-aligned-dot" aria-hidden="true" />
+                    <p className="today-aligned-kicker">{t("today.kitPick")}</p>
+                  </div>
+                  <span className="today-aligned-pill is-quiet">{t("today.lower.kitOptional")}</span>
+                </div>
+                <p className="today-aligned-headline is-compact display-serif">{t("today.kitSetupLead")}</p>
+                <p className="mt-1.5 type-body text-fg">{t("today.kitSetupHint")}</p>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {STARTER_SUPPLEMENTS.map((name) => (
+                    <button
+                      key={name}
+                      type="button"
+                      disabled={kitAdding}
+                      onClick={() => void addKitItem(name)}
+                      className="type-chip rounded-full border border-border bg-sunken px-2.5 py-1 text-fg hover:border-fg-muted disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                      data-testid={`today-kit-starter-${starterSlug(name)}`}
+                    >
+                      + {name}
+                    </button>
+                  ))}
+                </div>
+                <form
+                  className="mt-2 flex flex-wrap items-center gap-2"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!kitName.trim()) return;
+                    void addKitItem(kitName);
+                  }}
                 >
-                  {kitAdding ? t("today.kitSetupAdding") : t("today.kitSetupAdd")}
+                  <input
+                    type="text"
+                    value={kitName}
+                    onChange={(e) => setKitName(e.target.value)}
+                    placeholder={t("today.kitSetupInputPlaceholder")}
+                    disabled={kitAdding}
+                    autoComplete="off"
+                    data-testid="today-kit-setup-input"
+                    className="min-h-9 min-w-[12rem] flex-1 rounded-lg border border-border bg-sunken px-2.5 py-1.5 type-body text-fg placeholder:text-fg-muted disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                  />
+                  <button
+                    type="submit"
+                    disabled={kitAdding || !kitName.trim()}
+                    data-testid="today-kit-setup-add"
+                    className="inline-flex min-h-9 items-center rounded-lg border border-border bg-sunken px-3 py-1.5 type-body text-fg hover:border-fg-muted disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                  >
+                    {kitAdding ? t("today.kitSetupAdding") : t("today.kitSetupAdd")}
+                  </button>
+                </form>
+                {kitFeedback ? (
+                  <p className="mt-1.5 type-caption text-fg" role="status">{kitFeedback}</p>
+                ) : null}
+                {kitAddError ? (
+                  <p className="mt-1.5 type-body text-fg" role="alert">{t("today.kitSetupAddError")}</p>
+                ) : null}
+              </div>
+              <div className="today-aligned-footer is-row">
+                <span className="today-aligned-footer-caption">{t("today.lower.kitFooterLeft")}</span>
+                <button
+                  type="button"
+                  onClick={skipKitSetup}
+                  data-testid="today-kit-setup-skip"
+                  className="today-aligned-footer-link min-h-11"
+                >
+                  {t("today.kitSetupSkip")}
                 </button>
-              </form>
-              {kitFeedback ? (
-                <p className="mt-1.5 type-caption text-fg" role="status">{kitFeedback}</p>
-              ) : null}
-              {kitAddError ? (
-                <p className="mt-1.5 type-body text-fg" role="alert">{t("today.kitSetupAddError")}</p>
-              ) : null}
-              <button
-                type="button"
-                onClick={skipKitSetup}
-                data-testid="today-kit-setup-skip"
-                className="mt-1.5 inline-flex min-h-9 items-center type-body text-fg underline-offset-2 hover:underline"
-              >
-                {t("today.kitSetupSkip")}
-              </button>
+              </div>
             </div>
           ) : (
             <div className={KIT_CARD} data-testid="today-kit-placeholder-wrap">
-              {kitFeedback ? (
-                <p className="mb-1.5 type-caption text-fg" role="status">{kitFeedback}</p>
-              ) : null}
-              <p className="type-chip uppercase tracking-wide text-fg">{t("today.kitPick")}</p>
-              <p className="mt-1 type-body text-fg">
-                {inventoryCount > 0 ? t("today.kitSetupNoMatch") : t("today.kitSetupEmpty")}
-              </p>
-              <Link
-                href={inventoryCount > 0 ? "/biohack#stack" : "/biohack#shelf"}
-                className={`${KIT_CTA} min-h-11`}
-                data-testid="today-kit-placeholder"
-              >
-                {t("today.kitPickCta")}
-              </Link>
+              <div className="today-aligned-body">
+                <div className="today-aligned-top">
+                  <div className="today-aligned-kicker-wrap">
+                    <span className="today-aligned-dot" aria-hidden="true" />
+                    <p className="today-aligned-kicker">{t("today.kitPick")}</p>
+                  </div>
+                  <span className="today-aligned-pill is-quiet">{t("today.lower.kitOptional")}</span>
+                </div>
+                {kitFeedback ? (
+                  <p className="mb-1.5 type-caption text-fg" role="status">{kitFeedback}</p>
+                ) : null}
+                <p className="today-aligned-headline is-compact display-serif">
+                  {inventoryCount > 0 ? t("today.kitSetupNoMatch") : t("today.kitSetupEmpty")}
+                </p>
+              </div>
+              <div className="today-aligned-footer is-row">
+                <span className="today-aligned-footer-caption">{t("today.lower.kitFooterLeft")}</span>
+                <Link
+                  href={inventoryCount > 0 ? "/biohack#stack" : "/biohack#shelf"}
+                  className={`${KIT_CTA} min-h-11`}
+                  data-testid="today-kit-placeholder"
+                >
+                  {t("today.lower.kitCtaShort")} &rarr;
+                </Link>
+              </div>
             </div>
           )}
         </div>

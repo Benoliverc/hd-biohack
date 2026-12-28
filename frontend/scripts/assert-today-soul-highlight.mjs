@@ -65,7 +65,7 @@ assert.equal(
 
 assert.match(highlightUi, /data-testid="today-soul-highlight"/);
 assert.match(highlightUi, /soulSync/);
-assert.match(highlightUi, /transitsToday/);
+assert.match(highlightUi, /transitGates/);
 assert.match(highlightUi, /writeSoulLastPersonId/);
 assert.match(logicSrc, /electromagnetic/);
 assert.match(logicSrc, /companionship/);
@@ -80,17 +80,14 @@ assert.doesNotMatch(
   /h-1\.5 w-1\.5 rounded-full bg-growth/,
   "the small green dot is gone from the Soul highlight",
 );
-assert.match(highlightUi, /SoulPairMark/, "Today reuses SoulPairMark");
-assert.match(highlightUi, /isPartner=\{false\}/, "Today never shows the Partner heart");
-assert.match(highlightUi, /usLabel=\{t\("soul\.pair\.us"\)\}/, "Today uses the Soul us label");
-assert.match(highlightUi, /data-testid="today-soul-highlight-header"/, "label row is a header band");
-assert.match(highlightUi, /today-soul-highlight-line display-serif/, "lights line uses Newsreader");
-assert.match(highlightCss, /width:\s*77px/, "pair mark is about 77 px wide");
-assert.match(highlightCss, /height:\s*48px/, "pair mark is about 48 px tall");
-assert.match(highlightCss, /font-size:\s*19px/, "lights line is about 19 px");
-assert.match(highlightCss, /font-weight:\s*500/, "lights line is weight 500");
-assert.match(highlightCss, /linear-gradient\(\s*90deg/, "header has a light wash from the left");
-assert.match(highlightCss, /border-bottom:/, "header has a thin divider under it");
+assert.match(highlightUi, /FlatPairMark/, "Today uses flat pair mark");
+assert.match(highlightUi, /is-partner/, "Today supports partner tint");
+assert.match(highlightUi, /is-friend/, "Today supports friend tint");
+assert.match(highlightUi, /today-aligned-footer/, "Today uses Option A Card Footer");
+assert.match(highlightUi, /data-testid="today-soul-highlight-header"/, "label row stays tagged");
+assert.match(highlightUi, /data-testid="today-soul-highlight-channel"/, "channel chip stays rendered");
+assert.match(highlightUi, /today-soul-highlight-line today-aligned-headline display-serif/, "lights line uses Newsreader");
+assert.match(highlightCss, /\.today-soul-flat-mark/, "flat pair mark class present");
 assert.match(en, /'soul\.pair\.us': 'us'/);
 assert.match(nl, /'soul\.pair\.us': 'samen'/);
 assert.match(pairMark, /aria-hidden/, "SoulPairMark stays decorative");

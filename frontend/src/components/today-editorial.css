@@ -758,3 +758,338 @@ html.dark .today-flip-pill-btn:hover,
   color: var(--fg-secondary);
 }
 
+/* Unified lower Today cards (Protocols 1B + Soul bottom tabs grammar, Option A Card Footer) */
+.today-aligned-card {
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  min-width: 0;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.today-aligned-card.is-partner {
+  border-color: color-mix(in srgb, var(--energy) 34%, var(--border));
+  background: linear-gradient(
+    172deg,
+    color-mix(in srgb, var(--energy-soft) 72%, var(--elevated)) 0%,
+    var(--elevated) 72%
+  );
+}
+
+.today-aligned-card.is-friend {
+  border-color: color-mix(in srgb, var(--growth) 26%, var(--border));
+  background: linear-gradient(
+    172deg,
+    color-mix(in srgb, var(--growth-soft) 52%, var(--elevated)) 0%,
+    var(--elevated) 72%
+  );
+}
+
+.today-aligned-body {
+  padding: 16px 18px;
+}
+
+.today-aligned-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+  margin-bottom: 10px;
+}
+
+.today-aligned-kicker-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.today-aligned-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  background: var(--growth);
+}
+
+html.dark .today-aligned-dot:not(.is-warm),
+.dark .today-aligned-dot:not(.is-warm) {
+  background: var(--growth-text);
+}
+
+.today-aligned-dot.is-warm {
+  background: var(--energy);
+}
+
+.today-aligned-kicker {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--growth-text);
+  white-space: nowrap;
+}
+
+.today-aligned-kicker.is-warm {
+  color: var(--energy-ink);
+}
+
+.today-aligned-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--growth) 28%, var(--border));
+  background: var(--canvas);
+  color: var(--growth-ink);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+html.dark .today-aligned-pill:not(.is-warm):not(.is-quiet),
+.dark .today-aligned-pill:not(.is-warm):not(.is-quiet) {
+  color: var(--growth-text);
+}
+
+.today-aligned-pill.is-warm {
+  border-color: color-mix(in srgb, var(--energy) 38%, var(--border));
+  color: var(--energy-ink);
+}
+
+.today-aligned-pill.is-quiet {
+  border-color: var(--border);
+  color: var(--fg-secondary);
+}
+
+.today-flip-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--energy) 40%, var(--border));
+  background: var(--canvas);
+  color: var(--energy-ink);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 140ms ease;
+}
+
+.today-flip-pill-btn:hover {
+  background: var(--energy-soft);
+}
+
+.today-aligned-headline {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+}
+
+.today-aligned-headline.is-compact {
+  font-size: 19px;
+}
+
+.today-aligned-meta {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--fg-secondary);
+  line-height: 1.45;
+}
+
+.today-aligned-footer {
+  border-top: 1px solid color-mix(in srgb, var(--growth) 22%, var(--border));
+  background: color-mix(in srgb, var(--growth-soft) 44%, var(--elevated));
+  padding: 12px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.today-aligned-footer.is-warm {
+  border-top-color: color-mix(in srgb, var(--energy) 34%, var(--border));
+  background: color-mix(in srgb, var(--energy-soft) 68%, var(--elevated));
+}
+
+html.dark .today-aligned-footer,
+.dark .today-aligned-footer {
+  background: color-mix(in srgb, var(--growth-soft) 56%, var(--elevated));
+}
+
+html.dark .today-aligned-footer.is-warm,
+.dark .today-aligned-footer.is-warm {
+  background: color-mix(in srgb, var(--energy-soft) 54%, var(--elevated));
+}
+
+.today-aligned-footer.is-row {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+  padding: 6px 18px;
+  min-height: 46px;
+}
+
+.today-aligned-footer-try {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--fg);
+}
+
+.today-aligned-footer-try strong {
+  font-weight: 600;
+  color: var(--growth-ink);
+}
+
+html.dark .today-aligned-footer-try:not(.is-warm) strong,
+.dark .today-aligned-footer-try:not(.is-warm) strong {
+  color: var(--growth-text);
+}
+
+.today-aligned-footer-try.is-warm strong {
+  color: var(--energy-ink);
+}
+
+.today-aligned-footer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.today-channel-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--canvas);
+  color: var(--fg-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.today-aligned-footer-caption {
+  font-size: 12px;
+  color: var(--fg-secondary);
+}
+
+.today-aligned-footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 2px;
+  color: var(--growth-ink);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+html.dark .today-aligned-footer-link:not(.is-warm),
+.dark .today-aligned-footer-link:not(.is-warm) {
+  color: var(--growth-text);
+}
+
+.today-aligned-footer-link.is-warm {
+  color: var(--energy-ink);
+}
+
+.today-aligned-footer-link:hover {
+  text-decoration: underline;
+}
+
+/* Same-height CSS Grid 3D flip for Daily HD Note */
+.today-note-flip-stage {
+  perspective: 1200px;
+}
+
+.today-note-flip-stage.today-hd-fact {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+.today-note-flip-inner {
+  position: relative;
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.today-note-flip-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.today-note-flip-face {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--energy) 36%, var(--border));
+  background: var(--elevated);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.today-note-flip-face.is-back {
+  transform: rotateY(180deg);
+  background: linear-gradient(
+    172deg,
+    color-mix(in srgb, var(--energy-soft) 56%, var(--elevated)) 0%,
+    var(--elevated) 78%
+  );
+}
+
+.today-note-flip-inner.is-flipped .today-note-flip-face.is-front,
+.today-note-flip-inner:not(.is-flipped) .today-note-flip-face.is-back {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .today-note-flip-inner {
+    transition: none;
+  }
+  .today-note-flip-inner.is-flipped {
+    transform: none;
+  }
+  .today-note-flip-face.is-back {
+    transform: none;
+    opacity: 0;
+  }
+  .today-note-flip-inner.is-flipped .today-note-flip-face.is-front {
+    opacity: 0;
+  }
+  .today-note-flip-inner.is-flipped .today-note-flip-face.is-back {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 440px) {
+  .today-aligned-body {
+    padding: 14px;
+  }
+  .today-aligned-footer {
+    padding: 11px 14px;
+  }
+  .today-aligned-footer.is-row {
+    padding: 6px 14px;
+  }
+}

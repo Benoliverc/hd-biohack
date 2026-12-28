@@ -16,6 +16,7 @@ export type HighlightPerson = {
   id: number;
   label?: string | null;
   slot_kind?: string | null;
+  role?: string | null;
 };
 
 export type SharedThemeKind = "electromagnetic" | "companionship" | "split";
@@ -49,7 +50,9 @@ export type SoulHighlightView = {
   state: SoulHighlightState;
   personId: number;
   personName: string;
+  isPartner: boolean;
   channelKey: string | null;
+  channelLabel: string | null;
   label: string;
   line: string;
   actionLead: string;
@@ -225,6 +228,7 @@ export function buildSoulHighlightView(args: {
   const locale = highlightLocale(args.locale);
   const ui = HIGHLIGHT_UI[locale];
   const name = displayPersonName(args.person.label, locale);
+  const isPartner = args.person.role === "partner";
   const themes = sharedThemesFromPair(args.pair);
   const skyGates = args.transitGates || [];
   const touched = themes.filter((theme) => skyTouchesTheme(theme, skyGates));
@@ -234,7 +238,9 @@ export function buildSoulHighlightView(args: {
       state: "quiet",
       personId: args.person.id,
       personName: name,
+      isPartner,
       channelKey: null,
+      channelLabel: null,
       label: "",
       line: interpolateHighlight(ui.quietLine, { name }),
       actionLead: ui.tryThis,
@@ -248,11 +254,14 @@ export function buildSoulHighlightView(args: {
     const theme = pickRotatedTheme(touched, args.dayKey);
     if (!theme) return null;
     const phrase = themePhrase(theme.key, locale);
+    const channel = channelDisplayName(theme.key, locale);
     return {
       state: "sky",
       personId: args.person.id,
       personName: name,
+      isPartner,
       channelKey: theme.key,
+      channelLabel: `${channel} · ${theme.key}`,
       label: interpolateHighlight(ui.skyLabel, { name }),
       line: interpolateHighlight(ui.skyLine, { name, theme: phrase }),
       actionLead: ui.tryThis,
@@ -271,7 +280,9 @@ export function buildSoulHighlightView(args: {
     state: "fallback",
     personId: args.person.id,
     personName: name,
+    isPartner,
     channelKey: standing.key,
+    channelLabel: `${channel} · ${standing.key}`,
     label: interpolateHighlight(ui.fallbackLabel, { name }),
     line: interpolateHighlight(ui.fallbackLine, { channel, theme: phrase }),
     actionLead: ui.tryThis,
