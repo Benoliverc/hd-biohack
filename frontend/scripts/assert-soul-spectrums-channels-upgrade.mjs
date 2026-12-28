@@ -285,11 +285,12 @@ for (const token of [
   "onJumpToLove={",
   "onClearHighlight={",
   "onOpenCenters={",
-  "id={`soul-center-${row.center}`}",
-  "is-highlighted",
 ]) {
   assert.ok(page.includes(token), `soul/page.tsx missing ${token}`);
 }
+const centersPanel = read("src/components/soul/SoulCentersPanel.tsx");
+assert.ok(centersPanel.includes("id={`soul-center-${item.center}`}"), "SoulCentersPanel missing soul-center id");
+assert.ok(centersPanel.includes("is-highlighted"), "SoulCentersPanel missing is-highlighted");
 
 // --- 6. Component & CSS invariants ---
 assert.ok(!("soul.upgrade.spectrum.points" in en), "EN must omit removed points key");
@@ -380,7 +381,8 @@ assert.ok(explorer.includes('aria-controls={soloExpanded ? "soul-solo-strengths"
 assert.ok(explorer.includes("soul.upgrade.channels.soloExplainer"));
 assert.ok(explorer.includes('role="group"'));
 assert.ok(explorer.includes("aria-pressed={pressed}"));
-assert.ok(explorer.includes("soul-ch-dist-bar"));
+assert.ok(explorer.includes("soul-aligned-filter"));
+assert.ok(!explorer.includes("soul-ch-dist-bar"));
 assert.ok(explorer.includes("soul-gate-split"));
 assert.ok(explorer.includes("DeepDiveEssayBody"));
 assert.ok(!explorer.includes("extractLocalizedTry"));

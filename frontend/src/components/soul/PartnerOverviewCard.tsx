@@ -1,10 +1,12 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { displayCenter } from "@/lib/hdCore";
 import { triggerHaptic } from "@/lib/haptics";
 import { useSoulCopy } from "@/lib/soulCopy";
+import { buildPartnerLoveChemistry } from "@/lib/soulBottomTabs";
 import {
   resolveLoveEditorialText,
   stripDuplicateLead,
@@ -14,6 +16,10 @@ import {
   shouldSkipTheCurrent,
   type ConditioningRow,
 } from "@/lib/soulCenterCounts";
+import type {
+  ChannelRolesInput,
+  SoulChannelJump,
+} from "@/lib/soulMechanicsUpgrade";
 import type {
   SoulLoveGuidanceItem,
   SoulPartnerOverview,
@@ -25,19 +31,23 @@ type Props = {
   partnerFirstName?: string | null;
   yourType?: string | null;
   theirType?: string | null;
+  yourProfile?: string | null;
+  theirProfile?: string | null;
+  yourAuthority?: string | null;
+  theirAuthority?: string | null;
+  channelRoles?: ChannelRolesInput;
   /** One-line reason + Chart link (optional, usually shown with pickers). */
   reasonLine?: ReactNode;
-  /**
-   * Kept for call-site compatibility. The chapter is now one open surface
-   * with no inner subchapters, so this flag is unused.
-   */
+  /** Kept for call-site compatibility. */
   chapterActive?: boolean;
-  /** Same sentence the Centers chapter renders. Null skips the Together line. */
-  togetherCountText: string | null;
+  /** Kept for call-site compatibility; Centers tab now owns the count sentence. */
+  togetherCountText?: string | null;
   /** Composite defined center keys. Null leaves bank copy unchanged. */
   compositeDefinedCenters?: readonly string[] | null;
   /** Natal conditioning strip. Null leaves bank copy unchanged. */
   conditioningStrip?: readonly ConditioningRow[] | null;
+  onJumpToChannel?: (jump: SoulChannelJump) => void;
+  onJumpToCenter?: (center: string) => void;
 };
 
 type ClickScrapeTab = "harmonies" | "frictions";
@@ -46,7 +56,7 @@ function hasText(value?: string | null): boolean {
   return Boolean(value && value.trim());
 }
 
-function TryLine({
+function TryFooter({
   text,
   testId,
   warm = false,
@@ -58,15 +68,14 @@ function TryLine({
   const { t } = useI18n();
   if (!hasText(text)) return null;
   return (
-    <p
-      className={`soul-love-try type-body text-fg${warm ? " is-warm" : ""}`}
-      data-testid={testId}
-    >
-      <span className={`soul-cue-pill${warm ? " is-warm" : ""}`}>
-        {t("soul.partner.try")}
-      </span>
-      {text}
-    </p>
+    <div className={`soul-aligned-footer${warm ? " is-warm" : ""}`} data-testid={testId}>
+      <div className="soul-aligned-footer-row is-inline">
+        <span className={`soul-cue-pill${warm ? " is-warm" : ""}`}>
+          {t("soul.partner.try")}
+        </span>
+        <span>{text}</span>
+      </div>
+    </div>
   );
 }
 
@@ -94,7 +103,8 @@ function GuidanceBlock({
   const { t, locale } = useI18n();
   const sc = useSoulCopy();
   if (!items.length) return null;
-  const dotClass = tone === "harmonies" ? "soul-love-dot is-click" : "soul-love-dot is-scrape";
+  const dotClass =
+    tone === "harmonies" ? "soul-person-dot is-click" : "soul-person-dot is-them";
   const opts = { name: partnerFirstName, youType: yourType, theyType: theirType };
   return (
     <section className="pt-0" data-testid={testId}>
@@ -113,7 +123,7 @@ function GuidanceBlock({
           return (
             <li
               key={item.id}
-              className="py-3 first:pt-1 last:pb-1"
+              className="px-4 py-3 sm:px-5"
               data-testid={`${itemTestIdPrefix}-${item.id}`}
             >
               <p className="flex items-center gap-2 text-sm font-semibold text-fg">
@@ -124,11 +134,11 @@ function GuidanceBlock({
                     : sc(item.title_part, item.title)}
                 </span>
               </p>
-              <p className="mt-1 pl-4 type-body text-fg max-w-prose">
+              <p className="mt-1 max-w-prose pl-4 text-[13.5px] leading-relaxed text-fg-secondary">
                 {bodyText}
               </p>
               {centerKey ? (
-                <p className="mt-1.5 pl-4 text-xs leading-relaxed text-fg-secondary max-w-prose">
+                <p className="mt-1.5 max-w-prose pl-4 text-xs leading-relaxed text-fg-secondary">
                   {t("soul.partner.definedTogether.try")}
                 </p>
               ) : null}
@@ -141,18 +151,24 @@ function GuidanceBlock({
 }
 
 /**
- * Calm, scannable Partner Love guidance. Mount only when friend.role === "partner"
- * and partner_overview is present.
+ * Aligned Partner Love guidance with a warm intro gradient and pair-specific
+ * chemistry insights derived from the live composite chart.
  */
 export default function PartnerOverviewCard({
   overview,
   partnerFirstName,
   yourType,
   theirType,
+  yourProfile,
+  theirProfile,
+  yourAuthority,
+  theirAuthority,
+  channelRoles,
   reasonLine,
-  togetherCountText,
   compositeDefinedCenters = null,
   conditioningStrip = null,
+  onJumpToChannel,
+  onJumpToCenter,
 }: Props) {
   const { t, locale } = useI18n();
   const sc = useSoulCopy();
@@ -233,6 +249,7 @@ export default function PartnerOverviewCard({
         opts,
       )
     : "";
+
   const title = partnerFirstName?.trim()
     ? t("soul.partner.youAnd", { name: partnerFirstName.trim() })
     : t("soul.partner.youTwo");
@@ -244,6 +261,36 @@ export default function PartnerOverviewCard({
       ? t("soul.partner.typesAnd", { yourType, theirType })
       : null;
   const definedCenters = compositeDefinedCenters ?? null;
+
+  const chemistry = useMemo(
+    () =>
+      buildPartnerLoveChemistry({
+        locale,
+        partnerName: partnerFirstName,
+        yourType,
+        theirType,
+        yourProfile,
+        theirProfile,
+        yourAuthority,
+        theirAuthority,
+        channelRoles,
+        conditioningStrip,
+        compositeDefinedCenters: definedCenters,
+      }),
+    [
+      locale,
+      partnerFirstName,
+      yourType,
+      theirType,
+      yourProfile,
+      theirProfile,
+      yourAuthority,
+      theirAuthority,
+      channelRoles,
+      conditioningStrip,
+      definedCenters,
+    ],
+  );
 
   const hasCurrent = hasText(theCurrent) && !shouldSkipTheCurrent(hook, theCurrent);
   const hasHowYouLove = hasText(howYouLove) || hasText(howTheyLove);
@@ -257,8 +304,6 @@ export default function PartnerOverviewCard({
       : tenderSpots;
   const hardTry = hasText(clashTryText) ? clashTryText : tryThis;
   const hasWhenItsHard = hasText(hardWhy) || hasText(hardTry);
-  const hasMeetBand = hasDecide || hasCommunicate;
-  const hasClickBand = hasHarmonyFriction || hasWhenItsHard;
 
   const activeClickTab: ClickScrapeTab =
     clickTab === "harmonies" && harmonies.length === 0
@@ -269,232 +314,326 @@ export default function PartnerOverviewCard({
 
   return (
     <div
-      className="rounded-2xl bg-transparent p-1 sm:p-2"
+      className="space-y-3"
       data-testid="soul-partner-overview"
       data-love-guidance="true"
     >
-      <h2
-        className="display-serif text-2xl font-medium text-fg sm:text-[26px]"
-        data-testid="soul-partner-pair-title"
-      >
-        {title}
-      </h2>
-      {typeLine ? (
-        <p className="mt-2 inline-block rounded-full border border-border bg-elevated px-2.5 py-0.5 text-xs font-medium text-fg-secondary">
-          {typeLine}
-        </p>
-      ) : null}
-      {reasonLine ? <div className="mt-2">{reasonLine}</div> : null}
-      <p
-        className="mt-3 max-w-prose text-[15px] leading-relaxed text-fg"
-        data-testid="soul-partner-hook"
-      >
-        {hook}
-      </p>
-      {hasCurrent ? (
-        <p
-          className="mt-1.5 type-body text-fg-secondary max-w-prose"
-          data-testid="soul-partner-the-current"
-        >
-          {theCurrent}
-        </p>
-      ) : null}
-      {togetherCountText ? (
-        <p
-          className="mt-3 flex items-center gap-2 text-xs leading-relaxed text-fg-muted max-w-prose"
-          data-testid="soul-love-together-count"
-        >
-          <span className="soul-love-dot is-click" aria-hidden />
-          <span>{togetherCountText}</span>
-        </p>
+      {/* Warm Partner Love Intro Card */}
+      <article className="soul-aligned-card soul-love-intro-card">
+        <div className="p-4 sm:p-5">
+          <p className="soul-aligned-kicker is-warm">{t("soul.aligned.loveKicker")}</p>
+          <h2
+            className="display-serif mt-1 text-2xl font-medium text-fg sm:text-[26px]"
+            data-testid="soul-partner-pair-title"
+          >
+            {title}
+          </h2>
+          {typeLine ? (
+            <p className="mt-2 inline-block rounded-full border border-border bg-canvas px-2.5 py-0.5 text-xs font-medium text-fg-secondary">
+              {typeLine}
+            </p>
+          ) : null}
+          {reasonLine ? <div className="mt-2">{reasonLine}</div> : null}
+          <p
+            className="mt-3 max-w-prose text-[15px] leading-relaxed text-fg"
+            data-testid="soul-partner-hook"
+          >
+            {hook}
+          </p>
+          {hasCurrent ? (
+            <p
+              className="mt-1.5 max-w-prose text-sm leading-relaxed text-fg-secondary"
+              data-testid="soul-partner-the-current"
+            >
+              {theCurrent}
+            </p>
+          ) : null}
+          {chemistry.chips.length > 0 ? (
+            <div className="mt-3 flex flex-wrap gap-1.5" data-testid="soul-love-chemistry-chips">
+              {chemistry.chips.map((chip) => {
+                const label =
+                  chip.kind === "spark"
+                    ? t("soul.aligned.love.chipSpark", {
+                        channel: chip.channelName || "",
+                        gates: chip.gates || "",
+                      })
+                    : chip.kind === "shared"
+                      ? t("soul.aligned.love.chipShared", {
+                          channel: chip.channelName || "",
+                          gates: chip.gates || "",
+                        })
+                      : chip.kind === "center"
+                        ? t("soul.aligned.love.chipCenter", {
+                            center: chip.centerName || "",
+                          })
+                        : t("soul.aligned.love.chipProfile", {
+                            a: chip.profileA || "",
+                            b: chip.profileB || "",
+                          });
+                const dotClass =
+                  chip.tone === "shared"
+                    ? "soul-person-dot is-shared"
+                    : chip.tone === "profile"
+                      ? "soul-person-dot is-solo"
+                      : "soul-person-dot is-spark";
+                const canJump =
+                  (chip.jumpChannel && onJumpToChannel) || (chip.jumpCenter && onJumpToCenter);
+                if (!canJump) {
+                  return (
+                    <span key={chip.id} className="soul-chem-chip is-static">
+                      <span className={dotClass} aria-hidden />
+                      <span>{label}</span>
+                    </span>
+                  );
+                }
+                return (
+                  <button
+                    key={chip.id}
+                    type="button"
+                    className="soul-chem-chip focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                    onClick={() => {
+                      void triggerHaptic("light");
+                      if (chip.jumpChannel && onJumpToChannel) {
+                        onJumpToChannel(chip.jumpChannel);
+                      } else if (chip.jumpCenter && onJumpToCenter) {
+                        onJumpToCenter(chip.jumpCenter);
+                      }
+                    }}
+                  >
+                    <span className={dotClass} aria-hidden />
+                    <span>{label}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-fg-muted" aria-hidden />
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
+        </div>
+      </article>
+
+      {/* Pair-Specific Partner Chemistry Insights */}
+      {chemistry.insights.length > 0 ? (
+        <article className="soul-aligned-card" data-testid="soul-love-chemistry">
+          <div className="px-4 pb-2 pt-4 sm:px-5 sm:pt-5">
+            <p className="soul-aligned-kicker is-warm">
+              {t("soul.aligned.love.chemistryKicker")}
+            </p>
+            <h3 className="display-serif mt-0.5 text-[19px] leading-snug text-fg">
+              {t("soul.aligned.love.chemistryLead")}
+            </h3>
+          </div>
+          <ul className="divide-y divide-border">
+            {chemistry.insights.map((ins) => (
+              <li
+                key={ins.id}
+                className="px-4 py-3.5 sm:px-5"
+                data-testid={`soul-love-insight-${ins.id}`}
+              >
+                <p className="text-xs font-semibold uppercase tracking-wide text-energy-ink">
+                  {t(ins.labelKey)}
+                </p>
+                <p className="mt-1 text-[15px] font-semibold leading-snug text-fg">
+                  {ins.title}
+                </p>
+                <p className="mt-1 max-w-prose text-[13.5px] leading-relaxed text-fg-secondary">
+                  {ins.body}
+                </p>
+                {ins.jumpChannel && onJumpToChannel ? (
+                  <button
+                    type="button"
+                    className="soul-love-inline-link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                    onClick={() => {
+                      void triggerHaptic("light");
+                      onJumpToChannel(ins.jumpChannel!);
+                    }}
+                  >
+                    <span>{t("soul.aligned.love.seeChannel")}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                  </button>
+                ) : ins.jumpCenter && onJumpToCenter ? (
+                  <button
+                    type="button"
+                    className="soul-love-inline-link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                    onClick={() => {
+                      void triggerHaptic("light");
+                      onJumpToCenter(ins.jumpCenter!);
+                    }}
+                  >
+                    <span>{t("soul.aligned.love.seeCenter")}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                  </button>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+          <TryFooter text={chemistry.tryLine} warm />
+        </article>
       ) : null}
 
-      <div className="mt-5 space-y-4">
-        {hasMeetBand ? (
-          <div className="space-y-3">
-            {hasDecide && decide ? (
-              <section
-                id="soul-love-decide"
-                className="overflow-hidden rounded-xl border border-border bg-elevated"
-                data-testid="soul-love-decide"
-              >
-                <div className="px-4 py-3.5">
-                  <h3 className="soul-love-kicker">{t("soul.partner.howYouDecide")}</h3>
-                  {decideTitle ? (
-                    <p className="mt-1 text-[15px] font-semibold leading-snug text-fg">
-                      {decideTitle}
-                    </p>
-                  ) : null}
-                  <p className="mt-1.5 type-body text-fg max-w-prose">
-                    {decideBody}
-                  </p>
-                </div>
-                <TryLine text={decideTry} />
-              </section>
+      {hasDecide && decide ? (
+        <section
+          id="soul-love-decide"
+          className="soul-aligned-card"
+          data-testid="soul-love-decide"
+        >
+          <div className="p-4 sm:p-5">
+            <h3 className="soul-aligned-kicker is-muted">{t("soul.partner.howYouDecide")}</h3>
+            {decideTitle ? (
+              <p className="mt-1 text-[15px] font-semibold leading-snug text-fg">
+                {decideTitle}
+              </p>
             ) : null}
+            <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-fg">{decideBody}</p>
+          </div>
+          <TryFooter text={decideTry} />
+        </section>
+      ) : null}
 
-            {hasCommunicate && communicate ? (
-              <section
-                className="overflow-hidden rounded-xl border border-border bg-elevated"
-                data-testid="soul-love-communicate"
+      {hasCommunicate && communicate ? (
+        <section className="soul-aligned-card" data-testid="soul-love-communicate">
+          <div className="p-4 sm:p-5">
+            <h3 className="soul-aligned-kicker is-muted">{t("soul.partner.howYouTalk")}</h3>
+            <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-fg">{talkBody}</p>
+            {hasText(talkVoice) ? (
+              <p
+                className="soul-love-voice mt-2.5 max-w-prose text-[13px] leading-relaxed text-fg-secondary"
+                data-testid="soul-love-communicate-voice"
               >
-                <div className="px-4 py-3.5">
-                  <h3 className="soul-love-kicker">{t("soul.partner.howYouTalk")}</h3>
-                  <p className="mt-1.5 type-body text-fg max-w-prose">
-                    {talkBody}
-                  </p>
-                  {hasText(talkVoice) ? (
-                    <p
-                      className="soul-love-voice mt-2.5 text-xs leading-relaxed text-fg-secondary max-w-prose"
-                      data-testid="soul-love-communicate-voice"
-                    >
-                      <span className="font-semibold text-fg">
-                        {t("soul.partner.voiceNote")}:
-                      </span>{" "}
-                      {talkVoice}
-                    </p>
-                  ) : null}
-                </div>
-                <TryLine text={talkTry} />
-              </section>
+                <span className="font-semibold text-fg">{t("soul.partner.voiceNote")}:</span>{" "}
+                {talkVoice}
+              </p>
             ) : null}
           </div>
-        ) : null}
+          <TryFooter text={talkTry} />
+        </section>
+      ) : null}
 
-        {hasHowYouLove ? (
-          <section className="grid gap-3 sm:grid-cols-2">
-            {hasText(howYouLove) ? (
-              <div className="rounded-xl border border-border bg-elevated px-4 py-3.5">
-                <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-fg-secondary">
-                  <span className="soul-love-dot is-you" aria-hidden />
-                  <span>{t("soul.partner.howYouLove")}</span>
-                </h3>
-                <p
-                  className="mt-1.5 type-body text-fg max-w-prose"
-                  data-testid="soul-partner-how-you-love"
-                >
-                  {howYouLove}
-                </p>
-              </div>
-            ) : null}
-            {hasText(howTheyLove) ? (
-              <div className="rounded-xl border border-border bg-elevated px-4 py-3.5">
-                <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-fg-secondary">
-                  <span className="soul-love-dot is-them" aria-hidden />
-                  <span>{theyHeading}</span>
-                </h3>
-                <p
-                  className="mt-1.5 type-body text-fg max-w-prose"
-                  data-testid="soul-partner-how-they-love"
-                >
-                  {howTheyLove}
-                </p>
-              </div>
-            ) : null}
-          </section>
-        ) : null}
-
-        {hasClickBand ? (
-          <div className="space-y-3">
-            {hasHarmonyFriction ? (
-              <div className="soul-love-list-card" data-testid="soul-love-click-scrape">
-                <div
-                  className="soul-love-segment"
-                  role="group"
-                  aria-label={t("soul.partner.clickScrapeAria")}
-                >
-                  {harmonies.length > 0 ? (
-                    <button
-                      type="button"
-                      data-testid="soul-love-segment-harmonies"
-                      aria-pressed={activeClickTab === "harmonies"}
-                      onClick={() => {
-                        void triggerHaptic("light");
-                        setClickTab("harmonies");
-                      }}
-                      className={`soul-love-segment-btn${
-                        activeClickTab === "harmonies" ? " is-active" : ""
-                      }`}
-                    >
-                      <span>{t("soul.partner.whereYouClick")}</span>
-                      <span className="soul-love-segment-count">{harmonies.length}</span>
-                    </button>
-                  ) : null}
-                  {frictions.length > 0 ? (
-                    <button
-                      type="button"
-                      data-testid="soul-love-segment-frictions"
-                      aria-pressed={activeClickTab === "frictions"}
-                      onClick={() => {
-                        void triggerHaptic("light");
-                        setClickTab("frictions");
-                      }}
-                      className={`soul-love-segment-btn is-scrape${
-                        activeClickTab === "frictions" ? " is-active" : ""
-                      }`}
-                    >
-                      <span>{t("soul.partner.whereItScrapes")}</span>
-                      <span className="soul-love-segment-count">{frictions.length}</span>
-                    </button>
-                  ) : null}
-                </div>
-
-                <div className="px-4 pb-3 pt-2 soul-p1-enter" key={activeClickTab}>
-                  {activeClickTab === "harmonies" ? (
-                    <GuidanceBlock
-                      testId="soul-love-harmonies"
-                      itemTestIdPrefix="soul-love-harmony"
-                      items={harmonies}
-                      tone="harmonies"
-                      definedCenters={definedCenters}
-                      conditioningStrip={conditioningStrip}
-                      partnerFirstName={partnerFirstName}
-                      yourType={yourType}
-                      theirType={theirType}
-                    />
-                  ) : (
-                    <GuidanceBlock
-                      testId="soul-love-frictions"
-                      itemTestIdPrefix="soul-love-friction"
-                      items={frictions}
-                      tone="frictions"
-                      definedCenters={definedCenters}
-                      conditioningStrip={conditioningStrip}
-                      partnerFirstName={partnerFirstName}
-                      yourType={yourType}
-                      theirType={theirType}
-                    />
-                  )}
-                </div>
-              </div>
-            ) : null}
-
-            {hasWhenItsHard ? (
-              <section
-                className="soul-love-hard-card"
-                data-testid="soul-love-hard"
+      {hasHowYouLove ? (
+        <section className="grid gap-3 sm:grid-cols-2">
+          {hasText(howYouLove) ? (
+            <div className="soul-aligned-card p-4">
+              <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-fg-secondary">
+                <span className="soul-person-dot is-you" aria-hidden />
+                <span>{t("soul.partner.howYouLove")}</span>
+              </h3>
+              <p
+                className="mt-1.5 max-w-prose text-[13.5px] leading-relaxed text-fg"
+                data-testid="soul-partner-how-you-love"
               >
-                <div className="px-4 py-3.5">
-                  <h3 className="soul-love-kicker">{t("soul.partner.whenItsHard")}</h3>
-                  {hasText(hardWhy) ? (
-                    <p
-                      className="mt-1.5 type-body text-fg max-w-prose"
-                      data-testid="soul-love-clash"
-                    >
-                      {hardWhy}
-                    </p>
-                  ) : null}
-                </div>
-                <TryLine
-                  text={hardTry}
-                  warm
-                  testId={hasText(clashTryText) ? undefined : "soul-partner-try-this"}
-                />
-              </section>
+                {howYouLove}
+              </p>
+            </div>
+          ) : null}
+          {hasText(howTheyLove) ? (
+            <div className="soul-aligned-card p-4">
+              <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-fg-secondary">
+                <span className="soul-person-dot is-them" aria-hidden />
+                <span>{theyHeading}</span>
+              </h3>
+              <p
+                className="mt-1.5 max-w-prose text-[13.5px] leading-relaxed text-fg"
+                data-testid="soul-partner-how-they-love"
+              >
+                {howTheyLove}
+              </p>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+
+      {hasHarmonyFriction ? (
+        <div className="soul-aligned-card" data-testid="soul-love-click-scrape">
+          <div
+            className="soul-love-segment"
+            role="group"
+            aria-label={t("soul.partner.clickScrapeAria")}
+          >
+            {harmonies.length > 0 ? (
+              <button
+                type="button"
+                data-testid="soul-love-segment-harmonies"
+                aria-pressed={activeClickTab === "harmonies"}
+                onClick={() => {
+                  void triggerHaptic("light");
+                  setClickTab("harmonies");
+                }}
+                className={`soul-love-segment-btn${
+                  activeClickTab === "harmonies" ? " is-active" : ""
+                }`}
+              >
+                <span>{t("soul.partner.whereYouClick")}</span>
+                <span className="soul-love-segment-count">{harmonies.length}</span>
+              </button>
+            ) : null}
+            {frictions.length > 0 ? (
+              <button
+                type="button"
+                data-testid="soul-love-segment-frictions"
+                aria-pressed={activeClickTab === "frictions"}
+                onClick={() => {
+                  void triggerHaptic("light");
+                  setClickTab("frictions");
+                }}
+                className={`soul-love-segment-btn is-scrape${
+                  activeClickTab === "frictions" ? " is-active" : ""
+                }`}
+              >
+                <span>{t("soul.partner.whereItScrapes")}</span>
+                <span className="soul-love-segment-count">{frictions.length}</span>
+              </button>
             ) : null}
           </div>
-        ) : null}
-      </div>
+
+          <div className="soul-p1-enter" key={activeClickTab}>
+            {activeClickTab === "harmonies" ? (
+              <GuidanceBlock
+                testId="soul-love-harmonies"
+                itemTestIdPrefix="soul-love-harmony"
+                items={harmonies}
+                tone="harmonies"
+                definedCenters={definedCenters}
+                conditioningStrip={conditioningStrip}
+                partnerFirstName={partnerFirstName}
+                yourType={yourType}
+                theirType={theirType}
+              />
+            ) : (
+              <GuidanceBlock
+                testId="soul-love-frictions"
+                itemTestIdPrefix="soul-love-friction"
+                items={frictions}
+                tone="frictions"
+                definedCenters={definedCenters}
+                conditioningStrip={conditioningStrip}
+                partnerFirstName={partnerFirstName}
+                yourType={yourType}
+                theirType={theirType}
+              />
+            )}
+          </div>
+        </div>
+      ) : null}
+
+      {hasWhenItsHard ? (
+        <section className="soul-aligned-card" data-testid="soul-love-hard">
+          <div className="p-4 sm:p-5">
+            <h3 className="soul-aligned-kicker is-warm">{t("soul.partner.whenItsHard")}</h3>
+            {hasText(hardWhy) ? (
+              <p
+                className="mt-1.5 max-w-prose text-sm leading-relaxed text-fg"
+                data-testid="soul-love-clash"
+              >
+                {hardWhy}
+              </p>
+            ) : null}
+          </div>
+          <TryFooter
+            text={hardTry}
+            warm
+            testId={hasText(clashTryText) ? undefined : "soul-partner-try-this"}
+          />
+        </section>
+      ) : null}
     </div>
   );
 }
