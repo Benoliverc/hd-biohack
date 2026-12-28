@@ -16,10 +16,10 @@ export type FriendSignatureCopy = {
 
 const FRIEND_SIGNATURE_KEYS = {
   magnetic_alchemy: {
-    title: "soul.sig.magnetic_alchemy.title",
+    title: "soul.sig.person.magnetic_alchemy.title",
     body: "soul.sig.friend.magnetic_alchemy.body",
     why: "soul.sig.why.magnetic_alchemy",
-    chip: "soul.sig.magnetic_alchemy.chip",
+    chip: "soul.sig.person.magnetic_alchemy.chip",
   },
   integrated_flow: {
     title: "soul.sig.integrated_flow.title",

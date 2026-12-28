@@ -111,7 +111,11 @@ export function composeSoulClosedCard(args: {
   }
 
   const name = soulPairDisplayName(locale, mode, friendLabel);
-  const heading = t(locale, `soul.sig.${signatureId}.title` as MessageKey);
+  const headingKey: MessageKey =
+    mode === "person" && signatureId === "magnetic_alchemy"
+      ? "soul.sig.person.magnetic_alchemy.title"
+      : (`soul.sig.${signatureId}.title` as MessageKey);
+  const heading = t(locale, headingKey);
   const paragraph1 = t(
     locale,
     `soul.pairCard.${mode}.${signatureId}.p1` as MessageKey,

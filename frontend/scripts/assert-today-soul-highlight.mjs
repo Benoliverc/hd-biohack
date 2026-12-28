@@ -359,14 +359,21 @@ assert.doesNotMatch(`${quietNl?.line} ${quietNl?.actionBody}`, /vandaag/i);
 
 const onePersonThemes = sharedThemesFromPair(pairShared);
 const themeDayA = pickRotatedTheme(onePersonThemes, dayA)?.key;
-const themeSame = pickRotatedTheme(onePersonThemes, sameBucketDay)?.key;
-const themeNext = pickRotatedTheme(onePersonThemes, nextBucketDay)?.key;
-assert.equal(themeDayA, themeSame, "one person keeps the same theme across the two day bucket");
-assert.notEqual(themeDayA, themeNext, "one person rotates the shared theme every two days");
+const themeSameReload = pickRotatedTheme(onePersonThemes, dayA)?.key;
+const themeNextDay = pickRotatedTheme(onePersonThemes, dayB)?.key;
+assert.equal(themeDayA, themeSameReload, "one person keeps the same theme on same-day reload");
+assert.notEqual(themeDayA, themeNextDay, "one person rotates the shared theme daily");
+
+const withPartner = [
+  { id: 2, label: "Priya", slot_kind: "friend", role: "person" },
+  { id: 9, label: "Ren", slot_kind: "friend", role: "partner" },
+];
+assert.equal(pickRotatedPerson(withPartner, dayA)?.id, 9, "partner takes priority over lower-id non-partner");
+assert.equal(pickRotatedPerson(withPartner, nextBucketDay)?.id, 9, "partner remains prioritized across buckets");
 
 const skyReload = buildSoulHighlightView({
   locale: "en",
-  dayKey: sameBucketDay,
+  dayKey: dayA,
   person,
   pair: pairShared,
   transitGates: [8, 10, 15],

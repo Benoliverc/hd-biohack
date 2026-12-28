@@ -45,7 +45,7 @@ export function shortBridgeSummary(
   const firstSentence = raw.split(/\.\s+/)[0]?.replace(/\.$/, "").trim() || raw;
   const cleaned = firstSentence
     .replace(/^(?:while this is on|zolang deze brug aanstaat),\s*/i, "")
-    .replace(/^(?:you may find it easier to|you may feel|you may|kun je|kan het makkelijker zijn om|kan het)\s+/i, "")
+    .replace(/^(?:you may find it easier to|you may|kun je|kan het makkelijker zijn om|kan het)\s+/i, "")
     .trim();
   return capitalize(cleaned || firstSentence);
 }
@@ -66,8 +66,13 @@ export function shortBridgeDuration(
   if (hasDay && end === noveltyDay) {
     return t("today.v2.durLastDay");
   }
-  if (end && parseIsoDate(end)) {
-    return t("today.v2.durUntil", { date: formatBridgeDate(end, locale, false) });
+  const endDate = end ? parseIsoDate(end) : null;
+  if (end && endDate) {
+    const baseDate = (hasDay ? parseIsoDate(noveltyDay as string) : null) ?? new Date();
+    const showYear =
+      endDate.getFullYear() !== baseDate.getFullYear() &&
+      endDate.getTime() - baseDate.getTime() > 180 * 86_400_000;
+    return t("today.v2.durUntil", { date: formatBridgeDate(end, locale, showYear) });
   }
   return t("today.v2.durOngoing");
 }

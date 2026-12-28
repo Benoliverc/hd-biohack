@@ -187,7 +187,9 @@ export default function SoulHeroCard({
                 : "type-chip rounded-full border border-growth bg-growth-soft px-2.5 py-0.5 uppercase tracking-wide text-growth-ink"
             }
           >
-            {t("soul.sig.magnetic_alchemy.chip")}
+            {isPartner
+              ? t("soul.sig.magnetic_alchemy.chip")
+              : t("soul.sig.person.magnetic_alchemy.chip")}
           </span>
         ) : null}
       </div>

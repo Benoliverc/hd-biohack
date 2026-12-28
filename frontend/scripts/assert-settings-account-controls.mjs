@@ -391,9 +391,9 @@ const settingsCopy = {
   en: {
     "settings.subtitle": "Your name, language, Mind style, appearance, and account.",
     "settings.signedInAs": "Signed in as {email}",
-    "settings.nameHelp": "Optional. Shown in a greeting on Home, only if you add it.",
-    "settings.savedName": "Saved · Home will greet you as {name}",
-    "settings.savedNameCleared": "Saved · Home greeting cleared",
+    "settings.nameHelp": "Optional. Used for your personal greeting in Baseline.",
+    "settings.savedName": "Saved · Baseline will greet you as {name}",
+    "settings.savedNameCleared": "Saved · Personal greeting cleared",
     "settings.saveFailed": "Could not save. Check your connection and try again.",
     "settings.deletePasswordRequired": "Enter your current password.",
     "settings.cancel": "Cancel",
@@ -402,9 +402,9 @@ const settingsCopy = {
   nl: {
     "settings.subtitle": "Je naam, taal, Denkstijl, weergave en account.",
     "settings.signedInAs": "Ingelogd als {email}",
-    "settings.nameHelp": "Optioneel. Verschijnt in een begroeting op Start, alleen als je hem invult.",
-    "settings.savedName": "Opgeslagen · Start begroet je als {name}",
-    "settings.savedNameCleared": "Opgeslagen · begroeting op Start gewist",
+    "settings.nameHelp": "Optioneel. Wordt gebruikt voor je persoonlijke begroeting in Baseline.",
+    "settings.savedName": "Opgeslagen · Baseline begroet je als {name}",
+    "settings.savedNameCleared": "Opgeslagen · Persoonlijke begroeting gewist",
     "settings.saveFailed": "Opslaan is niet gelukt. Controleer je verbinding en probeer het opnieuw.",
     "settings.deletePasswordRequired": "Vul je huidige wachtwoord in.",
     "settings.cancel": "Annuleren",
@@ -421,13 +421,13 @@ for (const [name, src] of [
 }
 assert.equal(
   valueFor(en, "settings.savedName"),
-  "Saved · Home will greet you as {name}",
-  "en settings.savedName stays unchanged",
+  "Saved · Baseline will greet you as {name}",
+  "en settings.savedName updated",
 );
 assert.equal(
   valueFor(en, "settings.savedNameCleared"),
-  "Saved · Home greeting cleared",
-  "en settings.savedNameCleared stays unchanged",
+  "Saved · Personal greeting cleared",
+  "en settings.savedNameCleared updated",
 );
 
 assert.match(settings, /data-testid="settings-signed-in"/, "signed-in email line");
