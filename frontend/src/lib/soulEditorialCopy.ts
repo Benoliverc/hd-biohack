@@ -139,7 +139,10 @@ const EN_YOU_VERBS: ReadonlyArray<VerbRule> = [
   [/\b(You|you) builds\b/g, "$1 build"],
   [/\b(You|you) guides\b/g, "$1 guide"],
   [/\b(You|you) shuts\b/g, "$1 shut"],
-  [/\b(You|you) (often|usually|quickly|easily|quietly|already|still|sometimes) (is|has|gets|needs|wants|feels|moves|starts|sees|waits|processes|pushes|pulls|speaks|talks|answers|turns|switches|keeps|tends|works|likes|stays|runs|leaps|offers|carries|holds|follows|gives|asks|sets|brings|leaves|changes|decides|prefers|checks|goes|trusts|takes|slows|steps|pauses|reads|drops|names|picks|tells|samples)\b/g, (_m, you: string, adv: string, verb: string) => {
+  [/\b(You|you) seeks\b/g, "$1 seek"],
+  [/\b(You|you) finds\b/g, "$1 find"],
+  [/\b(You|you) knows\b/g, "$1 know"],
+  [/\b(You|you) (often|usually|quickly|easily|quietly|already|still|sometimes|never|always|rarely|seldom|naturally|really|genuinely|barely) (is|has|gets|needs|wants|feels|moves|starts|sees|waits|processes|pushes|pulls|speaks|talks|answers|turns|switches|keeps|tends|works|likes|stays|runs|leaps|offers|carries|holds|follows|gives|asks|sets|brings|leaves|changes|decides|prefers|checks|goes|trusts|takes|slows|steps|pauses|reads|drops|names|picks|tells|samples|seeks|finds|knows|absorbs|builds|guides|lands|loves|resets|shuts|tracks|cools|speeds)\b/g, (_m, you: string, adv: string, verb: string) => {
     const fixed =
       verb === "is" ? "are"
       : verb === "has" ? "have"
@@ -323,12 +326,23 @@ export function resolvePlaybookCardTitle(
   return entry ? pick(locale, entry) : fallback;
 }
 
+const PLAYBOOK_PERSON_LEDES: Record<string, LocalizedPair> = {
+  "soul.read.lede.magnetic_alchemy.life": {
+    en: "High spark and momentum here. Go slow on big calls and take solo space after intense time.",
+    nl: "Veel vonk en vaart hier. Wacht met grote keuzes en neem solotijd na intense momenten.",
+  },
+};
+
 export function resolvePlaybookLede(
   locale: string,
   part: CopyPart | null | undefined,
   fallback: string,
+  isPartner = true,
 ): string {
   const key = part?.key;
+  if (key && !isPartner && PLAYBOOK_PERSON_LEDES[key]) {
+    return pick(locale, PLAYBOOK_PERSON_LEDES[key]);
+  }
   if (key && PLAYBOOK_LEDES[key]) {
     return pick(locale, PLAYBOOK_LEDES[key]);
   }

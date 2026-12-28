@@ -844,6 +844,7 @@ function SoulUnlockedContent() {
                         focusHintPart={result.playbook?.focus_hint_part}
                         channelRoles={result.channel_roles || {}}
                         friendName={friendFirstName}
+                        isPartner={isPartner}
                         openCardId={openPlaybookCard}
                         onToggleCard={handleTogglePlaybookCard}
                         onJumpToChannel={handleJumpToChannel}

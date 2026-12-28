@@ -180,7 +180,9 @@ export function pickRotatedPerson(
 ): HighlightPerson | null {
   if (!people.length) return null;
   const ordered = [...people].sort((a, b) => a.id - b.id);
-  return ordered[twoDayBucket(dayKey) % ordered.length] ?? null;
+  const partners = ordered.filter((row) => row.role === "partner");
+  const pool = partners.length ? partners : ordered;
+  return pool[twoDayBucket(dayKey) % pool.length] ?? null;
 }
 
 export function pickRotatedTheme(
@@ -189,7 +191,8 @@ export function pickRotatedTheme(
 ): SharedTheme | null {
   if (!themes.length) return null;
   const ordered = [...themes].sort((a, b) => a.key.localeCompare(b.key));
-  return ordered[twoDayBucket(dayKey) % ordered.length] ?? null;
+  const idx = dayIndexFromKey(dayKey) ?? 0;
+  return ordered[((idx % ordered.length) + ordered.length) % ordered.length] ?? null;
 }
 
 export function displayPersonName(

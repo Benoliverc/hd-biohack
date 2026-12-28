@@ -25,6 +25,7 @@ type Props = {
   focusHintPart?: CopyPart | null;
   channelRoles?: ChannelRolesInput;
   friendName?: string | null;
+  isPartner?: boolean;
   /** undefined = auto-open lead card; null = all collapsed; string = specific open card. */
   openCardId: string | null | undefined;
   onToggleCard: (cardId: string) => void;
@@ -39,6 +40,7 @@ export default function SoulPlaybookPanel({
   focusHintPart,
   channelRoles,
   friendName = null,
+  isPartner = false,
   openCardId,
   onToggleCard,
   onJumpToChannel,
@@ -51,10 +53,10 @@ export default function SoulPlaybookPanel({
     ? t("soul.aligned.playbookKicker", { name: cleanName })
     : t("soul.aligned.playbookKickerFallback");
   const resolvedHint = focusHint
-    ? resolvePlaybookLede(locale, focusHintPart, sc(focusHintPart, focusHint))
+    ? resolvePlaybookLede(locale, focusHintPart, sc(focusHintPart, focusHint), isPartner)
     : "";
   const resolvedLede = lede
-    ? resolvePlaybookLede(locale, ledePart, sc(ledePart, lede))
+    ? resolvePlaybookLede(locale, ledePart, sc(ledePart, lede), isPartner)
     : "";
   const effectiveOpenId = openCardId === undefined ? (cards[0]?.id ?? null) : openCardId;
 
