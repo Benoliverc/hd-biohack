@@ -34,18 +34,18 @@ assert.ok(
   "package.json wires assert:today-simple-editorial",
 );
 
-// 1. Editorial Move card & explicit Mark done / Done pill
+// 1. Editorial Move card, top-right 54px check button & flip back face
 assert.match(todayInd, /className="display-serif text-\[26px\] sm:text-\[28px\] leading-\[1\.16\] text-fg"/);
-assert.match(todayInd, /today-move-done-btn today-done-pill/);
-assert.match(todayInd, /moveDone \? t\("today\.move\.done"\) : t\("today\.move\.markDone"\)/);
+assert.match(todayInd, /today-hero-check-btn today-move-done-btn today-done-pill/);
+assert.match(todayInd, /today-flip-inner/);
 assert.match(todayInd, /natalStrategy = null/);
 
-// Recall and sky bridge chips stay tucked inside Why this (not cluttering closed Move card)
+// Why this lives on the back face of the flip card (front stays simple)
 const whyIdx = todayInd.indexOf('data-testid="main-action-why-details"');
 const recallIdx = todayInd.indexOf('data-testid="today-reflection-recall"');
-const bridgeChipsIdx = todayInd.indexOf('data-testid="today-sky-bridge-highlights"');
-assert.ok(whyIdx > 0 && recallIdx > whyIdx, "today-reflection-recall lives inside Why this");
-assert.ok(bridgeChipsIdx > whyIdx, "today-sky-bridge-highlights lives inside Why this");
+const leadBridgeIdx = todayInd.indexOf('data-testid="today-sky-completes"');
+assert.ok(whyIdx > 0 && recallIdx > whyIdx, "today-reflection-recall lives inside Why this back face");
+assert.ok(leadBridgeIdx > whyIdx, "today-sky-completes lives inside Why this back face");
 
 // No energy/space measurement strip or date utility bar in Today
 assert.doesNotMatch(todayInd, /today-weather-strip|today-utility-bar/);
@@ -65,6 +65,7 @@ assert.match(transits, /data-testid="today-planetary-gates-toggle"/);
 assert.match(transits, /const \[planetsOpen, setPlanetsOpen\] = useState\(false\)/);
 assert.match(todaySky, /mode\?: "all" \| "sky" \| "ahead"/);
 assert.match(todaySky, /if \(\(upcomingOpen \|\| mode === "ahead"\) && upcomingStatus === "idle"\)/);
+assert.match(todaySky, /prevContextRef\.current === contextKey/);
 assert.match(todayCss, /\.today-shell-grid/);
 assert.match(todayCss, /prefers-reduced-motion: reduce/);
 

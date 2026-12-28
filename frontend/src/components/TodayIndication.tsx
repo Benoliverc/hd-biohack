@@ -32,8 +32,6 @@ import {
 } from "@/lib/protocolCompletions";
 import {
   buildRecallLine,
-  reflectionMicroEchoKey,
-  reflectionPostEchoKey,
 } from "@/lib/moveReflection";
 import { displayCenter } from "@/lib/hdCore";
 import {
@@ -45,21 +43,18 @@ import { moonMoveTypeLabel, moonMoveTypeLine } from "@/lib/todayMoonMoveTypeCopy
 import {
   localizeDisclaimer,
   localizeDrivers,
-  localizeMicro,
   localizeMove,
   localizeWhy,
   whyPlainLayers,
 } from "@/lib/todayCopy";
 import {
   bridgeChannelSlug,
-  bridgeChannelTestId,
-  skyBridgeHighlightChannels,
-  skyBridgeHighlightGroupedChip,
-  skyBridgeHighlightGroupedLabel,
-  skyBridgeHighlightLabel,
-  skyCompletesParts,
   skyCompletesPick,
 } from "@/lib/bridgedChannels";
+import {
+  shortBridgeDuration,
+  shortBridgeSummary,
+} from "@/lib/todayV2Helpers";
 import TodaySoulHighlight from "@/components/TodaySoulHighlight";
 import "./today-editorial.css";
 type TFn = (key: MessageKey, vars?: Record<string, string | number>) => string;
@@ -111,6 +106,8 @@ type Props = {
   transitGates?: number[] | null;
   /** Opens Sky deep dive and scrolls to a section (page owns the disclosure). */
   onOpenSkyDetails?: (targetId: string) => void;
+  /** Increment to flip the Move card to its Why this back face. */
+  openWhySignal?: number;
   /** Flat underlined section tabs (Today | Sky | Ahead) rendered in the right column on desktop. */
   tabsBar?: ReactNode;
   activeTab?: TodayTabId;
@@ -144,7 +141,6 @@ export default function TodayIndication({
   preferredTimezone = null,
   createdAt = null,
   natalType = null,
-  natalAuthority = null,
   natalStrategy = null,
   timeUnknown = false,
   protocolsUnlocked = false,
@@ -161,6 +157,7 @@ export default function TodayIndication({
   moonGate = null,
   transitGates = null,
   onOpenSkyDetails,
+  openWhySignal = 0,
   tabsBar,
   activeTab = "today",
   skyTabContent,
@@ -184,12 +181,11 @@ export default function TodayIndication({
   const [kitAddError, setKitAddError] = useState(false);
   const [noteFieldOpen, setNoteFieldOpen] = useState(false);
   const noteFieldRef = useRef<HTMLInputElement>(null);
-  const whyChartTermsRef = useRef<HTMLDetailsElement>(null);
-  const [showMoveClosure, setShowMoveClosure] = useState(false);
+  const [whyFlipped, setWhyFlipped] = useState(false);
+  const [backChartTerms, setBackChartTerms] = useState(false);
   const [moveCheckPulse, setMoveCheckPulse] = useState(false);
-  const pendingMoveRevealRef = useRef(false);
-  const moveRevealTimerRef = useRef<number | null>(null);
   const movePulseTimerRef = useRef<number | null>(null);
+  const lastWhySignalRef = useRef(openWhySignal);
 
   useEffect(() => {
     if (userId == null) {
@@ -201,8 +197,18 @@ export default function TodayIndication({
 
   useEffect(() => {
     setNoteFieldOpen(false);
-    if (whyChartTermsRef.current) whyChartTermsRef.current.open = false;
+    setWhyFlipped(false);
+    setBackChartTerms(false);
   }, [dayKey, chartId, userId]);
+
+  useEffect(() => {
+    if (openWhySignal !== lastWhySignalRef.current) {
+      lastWhySignalRef.current = openWhySignal;
+      if (openWhySignal > 0) {
+        setWhyFlipped(true);
+      }
+    }
+  }, [openWhySignal]);
 
   useEffect(() => {
     if (!noteFieldOpen) return;
@@ -211,40 +217,9 @@ export default function TodayIndication({
 
   useEffect(() => {
     return () => {
-      if (moveRevealTimerRef.current != null) window.clearTimeout(moveRevealTimerRef.current);
       if (movePulseTimerRef.current != null) window.clearTimeout(movePulseTimerRef.current);
     };
   }, []);
-
-  const moveDoneForReveal = Boolean(
-    indication && completions[indication.move_item_id || "today-move"]?.done
-  );
-
-  useEffect(() => {
-    if (!moveDoneForReveal) {
-      if (moveRevealTimerRef.current != null) {
-        window.clearTimeout(moveRevealTimerRef.current);
-        moveRevealTimerRef.current = null;
-      }
-      setShowMoveClosure(false);
-      return;
-    }
-    if (pendingMoveRevealRef.current) {
-      setShowMoveClosure(false);
-      moveRevealTimerRef.current = window.setTimeout(() => {
-        pendingMoveRevealRef.current = false;
-        setShowMoveClosure(true);
-        moveRevealTimerRef.current = null;
-      }, 700);
-      return () => {
-        if (moveRevealTimerRef.current != null) {
-          window.clearTimeout(moveRevealTimerRef.current);
-          moveRevealTimerRef.current = null;
-        }
-      };
-    }
-    setShowMoveClosure(true);
-  }, [moveDoneForReveal]);
 
   const addKitItem = useCallback(
     async (name: string) => {
@@ -366,11 +341,9 @@ export default function TodayIndication({
       saveDayCompletions(userId, chartId, dayKey, next);
       if (kind === "move" && !next[itemId]?.done) {
         setNoteFieldOpen(false);
-        pendingMoveRevealRef.current = false;
         setMoveCheckPulse(false);
       }
       if (kind === "move" && next[itemId]?.done) {
-        pendingMoveRevealRef.current = true;
         setMoveCheckPulse(true);
         if (movePulseTimerRef.current != null) window.clearTimeout(movePulseTimerRef.current);
         movePulseTimerRef.current = window.setTimeout(() => {
@@ -524,12 +497,7 @@ export default function TodayIndication({
   const moveText = moonMove?.headline || localizeMove(indication, t);
   const whyText = localizeWhy(indication, t);
   const whyLayers = whyPlainLayers(indication, t);
-  const whyLead = whyLayers.lead;
-  // When the Space action is already the Move headline, Why this keeps only the rationale.
-  // A leftover Space micro that is not today's Move is not a Why this lead either.
-  // Both branches withhold the lead: do not reprint today's hero to fill the slot.
-  const spaceMicro = localizeMicro(indication, t);
-  const spaceMicroLead = spaceMicro && spaceMicro.trim() === moveText.trim() ? "" : "";
+  const whyLead = whyLayers.lead || whyLayers.sky || whyText;
   const driverLines = localizeDrivers(indication, t);
   const moveId = indication.move_item_id || "today-move";
   const moveDone = Boolean(completions[moveId]?.done);
@@ -545,90 +513,67 @@ export default function TodayIndication({
   const firstShowUpWeek = Boolean(
     showUpStartDay && weekKeys[0] && showUpStartDay >= weekKeys[0]
   );
-  const noveltyYear =
-    noveltyDay && /^\d{4}-/.test(noveltyDay)
-      ? Number(noveltyDay.slice(0, 4))
-      : new Date().getFullYear();
   const skyPick = skyCompletesPick(bridgedChannels, noveltyDay);
-  const skyParts = skyPick
-    ? skyCompletesParts(skyPick.lead, t, noveltyDay, locale, noveltyYear)
-    : null;
+  const leadBridge = skyPick?.lead ?? bridgedChannels[0] ?? null;
   // Missing Moon gate keeps the current headline and hides the supporting line.
   const supportingText = moonMove?.support || "";
   const hideBottomAside = !supportingText.trim();
   const typeLabel = moonMoveTypeLabel(natalType);
   const typeLine = moonMoveTypeLine(moonGate, locale, natalType);
   const savedMoveNote = (moveNote || "").trim();
-  const showMoveNoteField = noteFieldOpen || Boolean(savedMoveNote);
-  const skyBridgeHighlights = skyBridgeHighlightChannels(bridgedChannels, noveltyDay);
+  const showMoveNoteField = noteFieldOpen;
+  const canTap = Boolean(userId && chartId);
+  const typeMetaLine = [natalType, natalStrategy].filter(Boolean).join(" · ");
+  const bridgeCount = bridgedChannels.length;
+  const bridgeSummaryText =
+    bridgeCount === 0
+      ? t("today.v2.quietSkyShort")
+      : bridgeCount === 1
+        ? t("today.v2.bridgesShortOne")
+        : t("today.v2.bridgesShortMany", { n: bridgeCount });
+  const footerSkySummary = moonGate
+    ? `${t("today.v2.moonGateShort", { gate: moonGate })} · ${bridgeSummaryText}`
+    : bridgeSummaryText;
+  const sunMoonVal = [
+    sunGate != null ? `${t("today.planet.Sun")} ${sunGate}` : null,
+    moonGate != null ? `${t("today.planet.Moon")} ${moonGate}` : null,
+  ]
+    .filter(Boolean)
+    .join(" / ");
+  const tempCenterNames = (newlyDefinedCenters || []).map((c) => displayCenter(c)).join(", ");
+  const backTitle =
+    leadBridge || (newlyDefinedCenters && newlyDefinedCenters.length > 0)
+      ? t("today.v2.backTitleBorrowed")
+      : t("today.v2.backTitleSteady");
+  const showBackTrigger = Boolean(
+    whyLead || driverLines.length || whyLayers.chartLines.length || leadBridge || recallCopy
+  );
 
   const moveCard = (
     <div
       id="main-action"
-      className={`today-move-card scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] p-5 sm:p-6 ${
-        moveDone ? "today-move-achieved" : ""
-      }`}
+      className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)]"
       data-testid="main-action"
       data-achieved={moveDone ? "true" : "false"}
     >
-      {(() => {
-        const canTap = Boolean(userId && chartId);
-        return (
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-3">
-            <div className="col-span-2">
-              <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-growth">
-                {t("today.moveForToday")}
-              </h3>
-              <p
-                className="display-serif text-[26px] sm:text-[28px] leading-[1.16] text-fg"
-                data-testid="main-action-text"
-              >
-                {moveText}
-              </p>
-            </div>
-
-            {hideBottomAside ? null : (
-              <aside
-                id="main-action-status"
-                className="col-span-2"
-                data-testid="main-action-status"
-                aria-label={supportingText}
-              >
-                <p
-                  className={`w-full text-sm leading-relaxed text-fg-secondary ${moveDone ? "opacity-[0.85]" : ""}`}
-                  data-testid="main-action-weather-meaning"
-                >
-                  {supportingText}
-                </p>
-              </aside>
-            )}
-
-            {typeLine && typeLabel ? (
-              <div className="col-span-2">
-                <div
-                  className="rounded-xl border border-border bg-canvas px-3 py-2.5"
-                  data-testid="today-move-type-block"
-                >
-                  <p className="text-xs font-semibold uppercase tracking-wide text-fg-secondary">
-                    {t("today.moveTypeAs", { type: typeLabel })}
-                    {natalStrategy ? (
-                      <span className="font-normal normal-case tracking-normal text-fg-muted">
-                        {" "}· {natalStrategy}
-                      </span>
-                    ) : null}
-                  </p>
-                  <p
-                    className="mt-0.5 text-sm leading-relaxed text-fg"
-                    data-testid="today-move-type-line"
-                  >
-                    {typeLine}
-                  </p>
+      <div className="today-flip-stage">
+        <div className={`today-flip-inner${whyFlipped ? " is-flipped" : ""}`}>
+          {/* Front face: calm Move + top-right 54px check + locked-height Option A footer */}
+          <section
+            className={`today-flip-face is-front today-move-card${moveDone ? " today-move-achieved" : ""}`}
+            aria-label={t("today.moveForToday")}
+            aria-hidden={whyFlipped}
+          >
+            <div className="today-move-body">
+              <div className="today-move-top-row">
+                <div className="min-w-0 pt-0.5">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-growth">
+                    {t("today.moveForToday")}
+                  </h3>
+                  {typeMetaLine ? (
+                    <p className="mt-1 text-xs font-medium text-fg-secondary">{typeMetaLine}</p>
+                  ) : null}
                 </div>
-              </div>
-            ) : null}
-
-            <div className="today-move-complete-divider col-span-2 flex flex-col gap-3 border-t border-border pt-4 mt-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
                 <button
                   type="button"
                   disabled={!canTap}
@@ -637,419 +582,386 @@ export default function TodayIndication({
                   data-testid="today-move-done"
                   data-done={moveDone ? "true" : "false"}
                   data-just-checked={moveCheckPulse ? "true" : "false"}
-                  onClick={() =>
-                    persistToggle(moveId, moveText || t("today.move"))
-                  }
-                  className={`today-move-done-btn today-done-pill inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full border px-4 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${!canTap ? "opacity-50" : ""}`}
+                  onClick={() => persistToggle(moveId, moveText || t("today.move"))}
+                  className={`today-hero-check-btn today-move-done-btn today-done-pill focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
+                    !canTap ? "opacity-50" : ""
+                  }`}
                 >
-                  <svg className="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="none" aria-hidden>
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden>
                     <path
                       className="today-move-check-draw"
-                      d="M4.5 10.5 8.2 14.2 15.5 6.2"
+                      d="M5 12.5 9.8 17.2 19 7.2"
                       stroke="currentColor"
-                      strokeWidth="2.2"
+                      strokeWidth="2.6"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
                   </svg>
-                  <span>{moveDone ? t("today.move.done") : t("today.move.markDone")}</span>
                 </button>
               </div>
-              {moveDone ? (
-                showMoveClosure ? (
-                <div
-                  className="today-move-closure-in w-full"
-                  data-testid="today-move-closure"
-                  role="status"
+
+              <p
+                className="display-serif text-[26px] sm:text-[28px] leading-[1.16] text-fg"
+                data-testid="main-action-text"
+              >
+                {moveText}
+              </p>
+
+              {hideBottomAside ? null : (
+                <aside
+                  id="main-action-status"
+                  data-testid="main-action-status"
+                  aria-label={supportingText}
                 >
                   <p
-                    className="type-body font-medium text-growth-ink"
-                    data-testid="today-move-receipt"
+                    className={`w-full text-[14.5px] leading-relaxed text-fg-secondary ${
+                      moveDone ? "opacity-[0.88]" : ""
+                    }`}
+                    data-testid="main-action-weather-meaning"
                   >
-                          {t("today.moveComplete")}
+                    {supportingText}
+                  </p>
+                </aside>
+              )}
+
+              {typeLine && typeLabel ? (
+                <div
+                  className="today-move-nudge rounded-xl border border-border bg-canvas px-3 py-2.5"
+                  data-testid="today-move-type-block"
+                >
+                  <span className="today-nudge-dot" aria-hidden />
+                  <p className="min-w-0 text-[13px] leading-relaxed text-fg-secondary" data-testid="today-move-type-line">
+                    <strong className="font-semibold text-fg">
+                      {t("today.v2.asTypePrefix", { type: natalType || typeLabel })}
+                    </strong>{" "}
+                    {typeLine}
+                  </p>
+                </div>
+              ) : null}
+            </div>
+
+            <div className="today-card-footer">
+              <div className="today-footer-left">
+                {moveDone ? (
+                  <div
+                    className="today-move-closure-in min-w-0"
+                    data-testid="today-move-closure"
+                    role="status"
+                  >
+                    {moveReflection ? (
+                      <>
+                        <p className="text-xs font-medium text-fg-muted">
+                          {t("today.v2.experimentLogged")}
                         </p>
-                        <div className="mt-2.5" data-testid="today-move-reflection">
-                          {moveReflection ? null : (
-                            <p className="type-caption text-fg-secondary">
-                              {t("today.reflection.prompt")}
-                            </p>
-                          )}
-                          <div
-                            className="mt-1.5 flex flex-nowrap items-center gap-2"
-                            role="group"
-                            aria-label={t("today.reflection.prompt")}
-                          >
-                            {moveReflection === "stretched" ? null : (
+                        <div className="mt-1 flex flex-nowrap items-center gap-1.5" data-testid="today-move-reflection">
+                          {moveReflection === "aligned" ? (
                             <button
                               type="button"
                               disabled={!canTap}
-                              aria-pressed={moveReflection === "aligned"}
+                              aria-pressed
                               data-testid="today-move-reflect-aligned"
-                              onClick={() =>
-                                persistReflection(
-                                  moveId,
-                                  moveReflection === "aligned" ? null : "aligned"
-                                )
-                              }
-                              className="today-move-reflect-chip inline-flex min-h-11 items-center justify-center bg-transparent p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50"
+                              onClick={() => persistReflection(moveId, null)}
+                              className="today-feel-pill is-aligned focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50"
                             >
-                              <span
-                                className={`inline-flex h-[29px] items-center justify-center gap-1.5 rounded-full border px-3 text-xs transition ${
-                                  moveReflection === "aligned"
-                                    ? "border-growth bg-growth text-fg-inverse font-semibold shadow-sm"
-                                    : "border-border bg-elevated text-fg-secondary font-medium hover:border-growth hover:text-fg"
-                                }`}
-                              >
-                                {moveReflection === "aligned" ? (
-                                  <Check className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                                ) : null}
-                                <span>{t("today.reflection.aligned")}</span>
-                              </span>
+                              <Check className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                              <span>{t("today.reflection.aligned")}</span>
                             </button>
-                            )}
-                            {moveReflection === "aligned" ? null : (
+                          ) : (
                             <button
                               type="button"
                               disabled={!canTap}
-                              aria-pressed={moveReflection === "stretched"}
+                              aria-pressed
                               data-testid="today-move-reflect-stretched"
-                              onClick={() =>
-                                persistReflection(
-                                  moveId,
-                                  moveReflection === "stretched" ? null : "stretched"
-                                )
-                              }
-                              className="today-move-reflect-chip inline-flex min-h-11 items-center justify-center bg-transparent p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50"
+                              onClick={() => persistReflection(moveId, null)}
+                              className="today-feel-pill is-off focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50"
                             >
-                              <span
-                                className={`inline-flex h-[29px] items-center justify-center gap-1.5 rounded-full border px-3 text-xs transition ${
-                                  moveReflection === "stretched"
-                                    ? "border-energy bg-energy text-[#1c201d] font-semibold shadow-sm"
-                                    : "border-border bg-elevated text-fg-secondary font-medium hover:border-energy hover:text-fg"
-                                }`}
-                              >
-                                {moveReflection === "stretched" ? (
-                                  <Check className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                                ) : null}
-                                <span>{t("today.reflection.stretched")}</span>
-                              </span>
+                              <Check className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                              <span>{t("today.reflection.stretched")}</span>
                             </button>
-                            )}
-                            {showMoveNoteField ? null : (
-                              <>
-                                <span className="text-xs text-fg-muted" aria-hidden>
-                                  ·
-                                </span>
-                                <button
-                                  type="button"
-                                  data-testid="today-move-note-add"
-                                  className="inline-flex min-h-11 items-center text-sm text-fg-secondary underline-offset-2 hover:underline"
-                                  onClick={() => setNoteFieldOpen(true)}
-                                >
-                                  {moveReflection ? t("today.moveNoteAfter") : t("today.moveNoteAdd")}
-                                </button>
-                              </>
-                            )}
-                          </div>
-                          {moveReflection ? (
-                            <p
-                              data-testid="today-move-reflection-echo"
-                              className="mt-2 text-[13px] leading-relaxed text-fg-secondary"
-                            >
-                              {t(
-                                reflectionPostEchoKey({
-                                  reflection: moveReflection,
-                                  note: moveNote,
-                                  recall: indication.reflection_recall,
-                                }) ||
-                                  reflectionMicroEchoKey({
-                                    reflection: moveReflection,
-                                    natalType,
-                                    natalAuthority,
-                                    moment: indication.moment,
-                                  })
-                              )}
-                            </p>
-                          ) : null}
-                          {reflectionSyncOffline ? (
-                            <p
-                              className="mt-1.5 type-caption text-fg-muted"
-                              data-testid="today-move-reflection-offline"
-                            >
-                              {t("today.reflection.syncOffline")}
-                            </p>
-                          ) : null}
+                          )}
+                          <button
+                            type="button"
+                            data-testid="today-move-note-add"
+                            className="today-note-mini-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                            onClick={() => setNoteFieldOpen((open) => !open)}
+                          >
+                            {savedMoveNote ? t("today.v2.noteEdit") : t("today.moveNoteAdd")}
+                          </button>
                         </div>
-                        {showMoveNoteField ? (
-                          <>
-                        <label
-                          className="mt-2.5 block type-caption text-fg-secondary"
-                          htmlFor={`today-move-note-${moveId}`}
+                      </>
+                    ) : (
+                      <>
+                        <p className="text-xs font-medium text-fg-muted">
+                          {t("today.reflection.prompt")}
+                        </p>
+                        <div
+                          className="mt-1 flex flex-nowrap items-center gap-1.5"
+                          role="group"
+                          aria-label={t("today.reflection.prompt")}
+                          data-testid="today-move-reflection"
                         >
-                          {t("today.moveNoteLabel")}
-                        </label>
-                        <input
-                          ref={noteFieldRef}
-                          key={`${moveId}:${moveNote}`}
-                          id={`today-move-note-${moveId}`}
-                          type="text"
-                          maxLength={120}
-                          defaultValue={moveNote}
-                          placeholder={t("today.moveNotePlaceholder")}
-                          disabled={!canTap}
-                          className="mt-0.5 w-full rounded-lg border border-border bg-sunken px-2.5 py-1.5 text-base sm:text-xs text-fg placeholder:text-fg-muted disabled:opacity-50"
-                          data-testid="today-move-note"
-                          onBlur={(e) => {
-                            if (e.target.value.trim() !== (moveNote || "").trim()) {
-                              persistNote(moveId, e.target.value);
-                            }
-                          }}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") {
-                              (e.target as HTMLInputElement).blur();
-                            }
-                          }}
-                        />
-                          </>
-                        ) : null}
-                      </div>
-                      ) : null
-                    ) : null}
-                    <div className="w-full">
-                      {whyLead || whyText || spaceMicroLead || driverLines.length || whyLayers.chartLines.length || (skyPick && skyParts) ? (
-                        <details className="disclosure group" data-testid="main-action-why-details" onToggle={(event) => {
-                          if (event.target !== event.currentTarget) return;
-                          if (!event.currentTarget.open && whyChartTermsRef.current) {
-                            whyChartTermsRef.current.open = false;
-                          }
-                        }}>
-                          <summary className="inline-flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-lg px-0 py-1 text-xs font-semibold text-fg marker:content-none [&::-webkit-details-marker]:hidden">
-                            <span
-                              aria-hidden
-                              data-disclosure-chevron
-                              className="inline-block text-fg-muted transition-transform group-open:rotate-90"
-                            >
-                              ▸
-                            </span>
-                            <span>{t("today.why")}</span>
-                            <span className="font-normal text-fg-muted group-open:hidden">
-                              · {t("today.whyHint")}
-                            </span>
-                          </summary>
-                          {/* data-testid="main-action-micro" stays in this disclosure for a later render path. */}
-                          {whyLead ? (
-                            <p className="mt-2 text-sm text-fg" data-testid="main-action-why">
-                              {whyLead}
-                            </p>
-                          ) : null}
-                          {whyLayers.sky ? (
-                            <p className="mt-2 text-sm text-fg" data-testid="main-action-why-sky">
-                              {whyLayers.sky}
-                            </p>
-                          ) : null}
-                          {whyLayers.extras.map((line) => (
-                            <p key={line} className="mt-2 text-sm text-fg" data-testid="main-action-why-extra">
-                              {line}
-                            </p>
-                          ))}
-                          {whyLayers.strategyLine ? (
-                            <p className="mt-2 text-xs text-fg-secondary" data-testid="main-action-why-strategy">
-                              {whyLayers.strategyLine}
-                            </p>
-                          ) : null}
-                          {recallCopy && !moveReflection ? (
-                            <div
-                              className="mt-3 rounded-xl border border-border bg-canvas px-3 py-2.5"
-                              data-testid="today-reflection-recall"
-                            >
-                              <p className="type-chip uppercase tracking-wide text-fg-muted">
-                                {t("today.reflection.recallLabel")}
-                              </p>
-                              <p
-                                className="mt-0.5 text-xs leading-relaxed text-fg-secondary"
-                                data-testid="today-reflection-recall-line"
-                              >
-                                {recallCopy.headline}
-                              </p>
-                              {recallCopy.quote ? (
-                                <>
-                                  {recallCopy.noteLabel ? (
-                                    <p className="mt-0.5 type-chip uppercase tracking-wide text-fg-muted">
-                                      {recallCopy.noteLabel}
-                                    </p>
-                                  ) : null}
-                                  <p
-                                    className="mt-0.5 text-xs italic text-fg-muted"
-                                    data-testid="today-reflection-recall-quote"
-                                  >
-                                    {recallCopy.quote}
-                                  </p>
-                                </>
-                              ) : null}
-                            </div>
-                          ) : null}
-                          {skyBridgeHighlights.length === 1 ? (
-                            <div
-                              className="mt-3 flex flex-col items-start gap-2"
-                              data-testid="today-sky-bridge-highlights"
-                            >
-                              {skyBridgeHighlights.map((channel) => {
-                                const label = skyBridgeHighlightLabel(channel, noveltyDay, t);
-                                return (
-                                  <button
-                                    key={bridgeChannelTestId(channel.gates)}
-                                    type="button"
-                                    data-testid={`today-sky-bridge-highlight-${bridgeChannelSlug(channel.gates)}`}
-                                    className="today-sky-bridge-chip inline-flex min-h-11 max-w-full items-center rounded-lg border border-border bg-growth-soft px-2.5 py-1 text-left text-xs text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-                                    onClick={() => {
-                                      if (onOpenSkyDetails) onOpenSkyDetails(bridgeChannelTestId(channel.gates));
-                                    }}
-                                  >
-                                    {label}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          ) : skyBridgeHighlights.length > 1 ? (
-                            <div
-                              className="today-sky-bridge-group mt-3 px-3 py-2.5"
-                              data-testid="today-sky-bridge-highlights"
-                              data-grouped="true"
-                            >
-                              <p
-                                className="mb-2 text-xs font-semibold uppercase tracking-wide text-growth-ink"
-                                data-testid="today-sky-bridge-highlights-label"
-                              >
-                                {skyBridgeHighlightGroupedLabel(t)}
-                              </p>
-                              <div className="flex flex-wrap items-center gap-2">
-                                {skyBridgeHighlights.map((channel) => {
-                                  const chip = skyBridgeHighlightGroupedChip(channel, noveltyDay, t);
-                                  return (
-                                    <button
-                                      key={bridgeChannelTestId(channel.gates)}
-                                      type="button"
-                                      data-testid={`today-sky-bridge-highlight-${bridgeChannelSlug(channel.gates)}`}
-                                      className="today-sky-bridge-chip inline-flex min-h-11 max-w-full items-center rounded-lg border border-border bg-canvas px-2.5 py-1 text-left text-xs text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-                                      onClick={() => {
-                                        if (onOpenSkyDetails) onOpenSkyDetails(bridgeChannelTestId(channel.gates));
-                                      }}
-                                    >
-                                      <span>{chip.name}</span>
-                                      {chip.suffix ? (
-                                        <span className="ml-1 text-xs font-normal text-fg-muted">
-                                          {chip.suffix}
-                                        </span>
-                                      ) : null}
-                                    </button>
-                                  );
-                                })}
-                              </div>
-                            </div>
-                          ) : null}
-          {skyPick && skyParts ? (
-            <div
-              id="today-sky-completes"
-              className="mt-3 border-t border-border pt-3"
-              data-testid="today-sky-completes"
-              data-gates={bridgeChannelSlug(skyPick.lead.gates)}
-            >
-              <p
-                id="today-in-your-chart"
-                className="mb-1 text-xs font-semibold tracking-wide text-fg-muted"
-                data-testid="today-in-your-chart"
-              >
-                {skyParts.heading}
-              </p>
-              <p className="type-caption text-fg-muted" data-testid="today-sky-completes-caption">
-                {skyParts.caption}
-              </p>
-              <p className="mt-1 text-sm text-fg" data-testid="today-sky-completes-line">
-                {skyParts.lead}
-                <strong className="font-semibold">{skyParts.emphasis}</strong>
-                {skyParts.trail}
-              </p>
-              {skyParts.windowLine ? (
-                <p className="mt-1 text-sm text-fg" data-testid="today-sky-completes-window">
-                  {skyParts.windowLine}
-                </p>
-              ) : null}
-              {skyParts.lastDay ? (
-                <p className="mt-1 type-caption text-fg-secondary" data-testid="today-sky-completes-last-day">
-                  {skyParts.lastDay}
-                </p>
-              ) : null}
-              {onOpenSkyDetails ? (
+                          <button
+                            type="button"
+                            disabled={!canTap}
+                            aria-pressed={false}
+                            data-testid="today-move-reflect-aligned"
+                            onClick={() => persistReflection(moveId, "aligned")}
+                            className="today-feel-pill focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50"
+                          >
+                            {t("today.reflection.aligned")}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={!canTap}
+                            aria-pressed={false}
+                            data-testid="today-move-reflect-stretched"
+                            onClick={() => persistReflection(moveId, "stretched")}
+                            className="today-feel-pill focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50"
+                          >
+                            {t("today.reflection.stretched")}
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                ) : (
+                  <>
+                    <span className="text-xs font-medium text-fg-muted">
+                      {t("today.v2.todaysSky")}
+                    </span>
+                    <button
+                      type="button"
+                      className="today-footer-sky-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                      onClick={() => {
+                        void triggerHaptic("light");
+                        onOpenSkyDetails?.("today-sky-overview");
+                      }}
+                    >
+                      <span className="truncate">{footerSkySummary}</span>
+                      <span aria-hidden>→</span>
+                    </button>
+                  </>
+                )}
+              </div>
+
+              {showBackTrigger ? (
                 <button
                   type="button"
-                  data-testid="today-sky-completes-open"
-                  onClick={() => onOpenSkyDetails("today-bridged-channels")}
-                  className="inline-flex min-h-11 items-center type-caption text-fg underline underline-offset-2 hover:underline"
+                  data-testid="today-move-flip-open"
+                  className="today-flip-pill-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                  onClick={() => {
+                    void triggerHaptic("light");
+                    setWhyFlipped(true);
+                  }}
                 >
-                  {skyPick.more > 0
-                    ? t("today.skyCompletes.more", { k: skyPick.more })
-                    : t("today.skyCompletes.open")}
+                  <span>{t("today.why")}</span>
+                  <span aria-hidden>↻</span>
                 </button>
               ) : null}
             </div>
-          ) : null}
-                          {whyLayers.chartLines.length || driverLines.length ? (
-                            <details
-                              ref={whyChartTermsRef}
-                              className="disclosure group mt-2"
-                              data-testid="main-action-why-chart-terms"
-                            >
-                              <summary className="inline-flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-lg px-0 py-1 text-xs font-semibold text-fg-secondary marker:content-none [&::-webkit-details-marker]:hidden">
-                                <span
-                                  aria-hidden
-                                  data-disclosure-chevron
-                                  className="inline-block text-fg-muted transition-transform group-open:rotate-90"
-                                >
-                                  ▸
-                                </span>
-                                <span>{t("today.whyChartTerms")}</span>
-                              </summary>
-                              <div className="mt-3.5 rounded-[10px] border border-border bg-sunken px-3 py-2.5">
-                                {whyLayers.chartLines.map((line, index) => (
-                                  <p
-                                    key={`${index}:${line}`}
-                                    className="text-xs leading-relaxed text-fg-secondary"
-                                  >
-                                    {line}
-                                  </p>
-                                ))}
-                                {driverLines.length ? (
-                                  <div data-testid="indication-drivers">
-                                    {driverLines.map((d) => (
-                                      <p key={d} className="text-xs leading-relaxed text-fg-secondary">
-                                        {d}
-                                      </p>
-                                    ))}
-                                  </div>
-                                ) : null}
-                              </div>
-                            </details>
-                          ) : null}
-                        </details>
-                      ) : null}
-                      {indication.has_previous_indication === false ? (
-                        <button
-                          type="button"
-                          data-testid="today-first-filled-invite"
-                          className="mt-3 block text-left text-sm text-fg underline-offset-2 hover:underline"
-                          onClick={(e) => {
-                            onHowToRead?.(undefined, e.currentTarget);
-                          }}
-                        >
-                          {t("today.firstFilledInvite")}
-                        </button>
-                      ) : null}
-                    </div>
+          </section>
+
+          {/* Back face: Why this today (exact same CSS Grid height as front face) */}
+          <section
+            className="today-flip-face is-back"
+            data-testid="main-action-why-details"
+            aria-label={t("today.v2.backKicker")}
+            aria-hidden={!whyFlipped}
+          >
+            <div className="today-move-body">
+              <div className="today-move-top-row items-center">
+                <p className="text-xs font-semibold uppercase tracking-wide text-growth">
+                  {t("today.v2.backKicker")}
+                </p>
+                <button
+                  type="button"
+                  data-testid="today-move-flip-close"
+                  className="today-flip-pill-btn is-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                  onClick={() => {
+                    void triggerHaptic("light");
+                    setWhyFlipped(false);
+                  }}
+                >
+                  <span>{t("today.v2.moveSide")}</span>
+                  <span aria-hidden>↻</span>
+                </button>
+              </div>
+
+              {backChartTerms ? (
+                <div className="space-y-2.5" data-testid="main-action-why-chart-terms">
+                  <h3 className="display-serif text-[21px] leading-tight text-fg">
+                    {t("today.v2.mechTitle")}
+                  </h3>
+                  <div className="today-mech-list">
+                    {sunMoonVal ? (
+                      <div className="today-mech-row">
+                        <span className="text-xs font-semibold text-fg-muted">
+                          {t("today.v2.mechSunMoon")}
+                        </span>
+                        <span className="font-semibold text-fg">{sunMoonVal}</span>
+                      </div>
+                    ) : null}
+                    {tempCenterNames ? (
+                      <div className="today-mech-row">
+                        <span className="text-xs font-semibold text-fg-muted">
+                          {t("today.v2.mechCenter")}
+                        </span>
+                        <span className="text-right font-semibold text-fg">{tempCenterNames}</span>
+                      </div>
+                    ) : null}
+                    {driverLines[0] ? (
+                      <div className="today-mech-row" data-testid="indication-drivers">
+                        <span className="text-xs leading-snug text-fg-secondary">
+                          {driverLines[0]}
+                        </span>
+                      </div>
+                    ) : null}
                   </div>
+                  <p className="text-[13px] leading-relaxed text-fg-secondary">
+                    {t("today.v2.mechFoot")}
+                  </p>
                 </div>
-              );
-            })()}
+              ) : (
+                <div className="space-y-2.5">
+                  <h3 className="display-serif text-[21px] leading-tight text-fg">{backTitle}</h3>
+                  {whyLead ? (
+                    <p className="text-[13.5px] leading-relaxed text-fg-secondary" data-testid="main-action-why">
+                      {whyLead}
+                    </p>
+                  ) : null}
+                  {leadBridge ? (
+                    <div
+                      id="today-sky-completes"
+                      className="today-lead-bridge-tile"
+                      data-testid="today-sky-completes"
+                      data-gates={bridgeChannelSlug(leadBridge.gates)}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-[13px] font-semibold text-fg">
+                          {leadBridge.name} ({bridgeChannelSlug(leadBridge.gates)})
+                        </span>
+                        <span className="today-amber-pill">
+                          {shortBridgeDuration(leadBridge, noveltyDay, locale, t)}
+                        </span>
+                      </div>
+                      <p className="text-[12.5px] leading-relaxed text-fg-secondary">
+                        {shortBridgeSummary(leadBridge, t)}
+                      </p>
+                    </div>
+                  ) : recallCopy ? (
+                    <div
+                      className="rounded-xl border border-border bg-canvas px-3 py-2.5"
+                      data-testid="today-reflection-recall"
+                    >
+                      <p className="type-chip uppercase tracking-wide text-fg-muted">
+                        {t("today.reflection.recallLabel")}
+                      </p>
+                      <p
+                        className="mt-0.5 text-xs leading-relaxed text-fg-secondary"
+                        data-testid="today-reflection-recall-line"
+                      >
+                        {recallCopy.headline}
+                      </p>
+                    </div>
+                  ) : null}
+                </div>
+              )}
+            </div>
+
+            <div className="today-card-footer">
+              <button
+                type="button"
+                data-testid="today-sky-completes-open"
+                className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-semibold text-growth hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                onClick={() => {
+                  void triggerHaptic("light");
+                  setWhyFlipped(false);
+                  onOpenSkyDetails?.("today-sky-overview");
+                }}
+              >
+                <span>
+                  {bridgeCount > 0
+                    ? t("today.v2.seeAllSky", { n: bridgeCount })
+                    : t("today.v2.exploreSky")}
+                </span>
+                <span aria-hidden>→</span>
+              </button>
+              <button
+                type="button"
+                data-testid="today-move-chart-terms-toggle"
+                aria-pressed={backChartTerms}
+                className={`today-flip-pill-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus${
+                  backChartTerms ? " is-active" : ""
+                }`}
+                onClick={() => {
+                  void triggerHaptic("light");
+                  setBackChartTerms((prev) => !prev);
+                }}
+              >
+                <span>{backChartTerms ? t("today.v2.plainView") : t("today.whyChartTerms")}</span>
+              </button>
+            </div>
+          </section>
+        </div>
       </div>
+
+      {moveDone && showMoveNoteField ? (
+        <form
+          className="mt-2.5 flex items-center gap-2 rounded-2xl border border-border bg-elevated px-3 py-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const val = noteFieldRef.current?.value ?? "";
+            persistNote(moveId, val);
+            setNoteFieldOpen(false);
+          }}
+        >
+          <label className="sr-only" htmlFor={`today-move-note-${moveId}`}>
+            {t("today.moveNoteLabel")}
+          </label>
+          <input
+            ref={noteFieldRef}
+            key={`${moveId}:${moveNote}`}
+            id={`today-move-note-${moveId}`}
+            type="text"
+            maxLength={120}
+            defaultValue={moveNote}
+            placeholder={t("today.moveNotePlaceholder")}
+            disabled={!canTap}
+            data-testid="today-move-note"
+            className="min-w-0 flex-1 bg-transparent py-1.5 text-base sm:text-xs text-fg placeholder:text-fg-muted focus-visible:outline-none disabled:opacity-50"
+          />
+          <button
+            type="submit"
+            disabled={!canTap}
+            className="today-flip-pill-btn is-active min-h-9 px-3"
+          >
+            {t("today.v2.noteSave")}
+          </button>
+        </form>
+      ) : null}
+
+      {moveDone && reflectionSyncOffline ? (
+        <p
+          className="mt-2 px-1 type-caption text-fg-muted"
+          data-testid="today-move-reflection-offline"
+        >
+          {t("today.reflection.syncOffline")}
+        </p>
+      ) : null}
+
+      {indication.has_previous_indication === false ? (
+        <button
+          type="button"
+          data-testid="today-first-filled-invite"
+          className="mt-2 block px-1 text-left text-sm text-fg underline-offset-2 hover:underline"
+          onClick={(e) => {
+            onHowToRead?.(undefined, e.currentTarget);
+          }}
+        >
+          {t("today.firstFilledInvite")}
+        </button>
+      ) : null}
+    </div>
   );
 
   const metaNotices = (

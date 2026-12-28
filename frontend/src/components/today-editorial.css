@@ -323,7 +323,438 @@ html.dark .today-spotlight-bar,
   .today-move-card,
   .today-tab,
   .today-bridge-card,
-  .today-accordion-btn {
+  .today-accordion-btn,
+  .today-flip-inner,
+  .today-hero-check-btn,
+  .today-sky-row {
     transition: none;
   }
+  .today-flip-inner.is-flipped {
+    transform: none;
+  }
+  .today-flip-face.is-back {
+    transform: none;
+    opacity: 0;
+  }
+  .today-flip-inner.is-flipped .today-flip-face.is-front {
+    opacity: 0;
+  }
+  .today-flip-inner.is-flipped .today-flip-face.is-back {
+    opacity: 1;
+  }
 }
+
+/* Today v2: Same-height CSS Grid 3D flip Move card */
+.today-flip-stage {
+  perspective: 1400px;
+}
+
+.today-flip-inner {
+  position: relative;
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.today-flip-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.today-flip-face {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: background-color 240ms ease, border-color 240ms ease;
+}
+
+.today-flip-face.is-front.today-move-achieved {
+  border-color: color-mix(in srgb, var(--growth) 42%, var(--border));
+  background: linear-gradient(
+    158deg,
+    color-mix(in srgb, var(--growth-soft) 72%, var(--canvas)) 0%,
+    var(--elevated) 78%
+  );
+}
+
+html.dark .today-flip-face.is-front.today-move-achieved,
+.dark .today-flip-face.is-front.today-move-achieved {
+  border-color: color-mix(in srgb, var(--growth-text) 38%, var(--border));
+  background: linear-gradient(
+    158deg,
+    color-mix(in srgb, var(--growth-soft) 92%, var(--canvas)) 0%,
+    var(--elevated) 78%
+  );
+}
+
+.today-flip-face.is-back {
+  transform: rotateY(180deg);
+  border-color: color-mix(in srgb, var(--growth) 42%, var(--border));
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--growth-soft) 44%, var(--elevated)) 0%,
+    var(--elevated) 70%
+  );
+}
+
+html.dark .today-flip-face.is-back,
+.dark .today-flip-face.is-back {
+  border-color: color-mix(in srgb, var(--growth-text) 34%, var(--border));
+  background: linear-gradient(165deg, var(--growth-soft) 0%, var(--elevated) 74%);
+}
+
+.today-flip-inner.is-flipped .today-flip-face.is-front,
+.today-flip-inner:not(.is-flipped) .today-flip-face.is-back {
+  pointer-events: none;
+}
+
+.today-move-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 18px 16px;
+}
+
+.today-move-top-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* 54px tactile hero check target in top-right of Move card */
+.today-hero-check-btn {
+  position: relative;
+  display: inline-flex;
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 999px;
+  border: 2px solid var(--growth);
+  background-color: color-mix(in srgb, var(--growth-soft) 68%, var(--canvas));
+  color: var(--growth-ink);
+  cursor: pointer;
+  transition:
+    transform 160ms cubic-bezier(0.22, 1.25, 0.36, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+html.dark .today-move-done-btn.today-hero-check-btn:not([aria-pressed="true"]),
+.dark .today-move-done-btn.today-hero-check-btn:not([aria-pressed="true"]) {
+  border-color: var(--growth-text);
+  background-color: var(--growth-soft);
+  color: var(--growth-text);
+}
+
+.today-hero-check-btn:hover:not(:disabled):not([aria-pressed="true"]) {
+  background-color: var(--growth-soft);
+  transform: scale(1.04);
+}
+
+.today-hero-check-btn[aria-pressed="true"],
+html.dark .today-move-done-btn.today-hero-check-btn[aria-pressed="true"],
+.dark .today-move-done-btn.today-hero-check-btn[aria-pressed="true"] {
+  border-color: var(--growth);
+  background-color: var(--growth);
+  color: var(--fg-inverse);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--growth) 34%, transparent);
+}
+
+.today-hero-check-btn svg {
+  width: 24px;
+  height: 24px;
+  opacity: 0.62;
+  transition: opacity 160ms ease, transform 180ms cubic-bezier(0.22, 1.25, 0.36, 1);
+}
+
+.today-hero-check-btn[aria-pressed="true"] svg {
+  opacity: 1;
+  transform: scale(1.06);
+}
+
+.today-move-done-btn.today-hero-check-btn[aria-pressed="true"] .today-move-check-draw {
+  stroke-dasharray: none;
+  stroke-dashoffset: 0;
+  animation: none;
+}
+
+.today-move-nudge {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--fg-secondary);
+}
+
+.today-nudge-dot {
+  width: 7px;
+  height: 7px;
+  margin-top: 6px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--growth);
+}
+
+html.dark .today-nudge-dot,
+.dark .today-nudge-dot {
+  background: var(--growth-text);
+}
+
+/* Option A Card Footer (fixed min-height locks card height across states) */
+.today-card-footer {
+  display: flex;
+  min-height: 68px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--growth-soft) 36%, var(--elevated));
+  padding: 10px 16px;
+}
+
+.today-flip-face.is-back .today-card-footer {
+  background: color-mix(in srgb, var(--sunken) 58%, var(--elevated));
+}
+
+.today-footer-left {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+
+.today-footer-sky-btn {
+  position: relative;
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg);
+  cursor: pointer;
+}
+
+.today-footer-sky-btn::before {
+  content: "";
+  position: absolute;
+  inset: -8px -4px;
+}
+
+.today-footer-sky-btn:hover {
+  color: var(--growth-ink);
+}
+
+html.dark .today-footer-sky-btn:hover,
+.dark .today-footer-sky-btn:hover {
+  color: var(--growth-text);
+}
+
+.today-feel-pill {
+  position: relative;
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--canvas);
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg-secondary);
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.today-feel-pill::before {
+  content: "";
+  position: absolute;
+  inset: -8px 0;
+}
+
+.today-feel-pill:hover:not(:disabled) {
+  border-color: var(--growth);
+  color: var(--fg);
+}
+
+.today-feel-pill.is-aligned {
+  border-color: var(--growth);
+  background: var(--growth);
+  color: var(--fg-inverse);
+}
+
+.today-feel-pill.is-off {
+  border-color: var(--energy);
+  background: var(--energy);
+  color: #1c1813;
+}
+
+.today-note-mini-btn {
+  position: relative;
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  border: 0;
+  background: transparent;
+  padding: 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg-secondary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.today-note-mini-btn::before {
+  content: "";
+  position: absolute;
+  inset: -8px -2px;
+}
+
+.today-flip-pill-btn {
+  display: inline-flex;
+  min-height: 44px;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--canvas);
+  padding: 0 13px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg-secondary);
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.today-flip-pill-btn:hover {
+  border-color: var(--growth);
+  color: var(--growth-ink);
+}
+
+html.dark .today-flip-pill-btn:hover,
+.dark .today-flip-pill-btn:hover {
+  color: var(--growth-text);
+}
+
+.today-flip-pill-btn.is-active {
+  border-color: var(--growth);
+  background: var(--growth-soft);
+  color: var(--growth-ink);
+}
+
+.today-lead-bridge-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--energy) 40%, var(--border));
+  background: var(--canvas);
+  padding: 10px 12px;
+}
+
+.today-mech-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.today-mech-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--canvas);
+  padding: 5px 10px;
+  font-size: 13px;
+}
+
+/* Sky (4) tappable overview highlight rows */
+.today-sky-row {
+  display: flex;
+  width: 100%;
+  min-height: 54px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--canvas);
+  padding: 10px 12px;
+  text-align: left;
+  color: var(--fg);
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.today-sky-row:hover {
+  border-color: var(--energy);
+}
+
+.today-amber-pill {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--energy) 46%, var(--border));
+  background: var(--energy-soft);
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--energy-ink);
+}
+
+.today-neutral-pill {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--sunken);
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fg-secondary);
+}
+
+.today-card-foot-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--sunken) 52%, var(--elevated));
+  padding: 10px 16px;
+  font-size: 12px;
+  color: var(--fg-secondary);
+}
+
