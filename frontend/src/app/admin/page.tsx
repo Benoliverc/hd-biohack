@@ -470,7 +470,7 @@ export default function AdminPage() {
                   ...row,
                   subscription_tier: updated.subscription_tier,
                   biohacking_enabled: updated.biohacking_enabled,
-                  biohacking_unlocked: updated.biohacking_unlocked,
+                  biohacking_unlocked: updated.biohacking_unlocked ?? updated.biohacking_enabled,
                 }
               : row,
           ),
