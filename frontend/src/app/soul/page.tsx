@@ -13,10 +13,7 @@ import { useI18n } from "@/lib/i18n";
 import { useSoulCopy } from "@/lib/soulCopy";
 import { useApp } from "@/lib/store";
 import { readSessionToken } from "@/lib/session";
-import { displayCenter } from "@/lib/hdCore";
-import { bothOpenDefinedTogether, soulCenterCounts } from "@/lib/soulCenterCounts";
-import { useTogetherCountText } from "@/components/soul/TogetherCountLine";
-import { Heart, X } from "lucide-react";
+import { Heart } from "lucide-react";
 import { triggerHaptic } from "@/lib/haptics";
 import LiteracyCoach from "@/components/LiteracyCoach";
 import { BiohackingEntitlementGate } from "@/components/BiohackingEntitlementGate";
@@ -39,7 +36,8 @@ import EnergyCompass from "@/components/soul/EnergyCompass";
 import SoulHeroCard from "@/components/soul/SoulHeroCard";
 import SoulSpectrumsPanel from "@/components/soul/SoulSpectrumsPanel";
 import SoulChannelsExplorer from "@/components/soul/SoulChannelsExplorer";
-import { soulUpgradeText, type SoulChannelJump } from "@/lib/soulMechanicsUpgrade";
+import SoulCentersPanel from "@/components/soul/SoulCentersPanel";
+import { type SoulChannelJump } from "@/lib/soulMechanicsUpgrade";
 import "@/components/soul/soul-nav.css";
 
 /** Default playbook context (tabs removed, single Playbook view). */
@@ -133,7 +131,7 @@ function planSoulJump(targetId: string): SoulJumpPlan {
 }
 
 function SoulUnlockedContent() {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const sc = useSoulCopy();
   const { user, natalChartId, sessionReady } = useApp();
   const [charts, setCharts] = useState<SavedChartRow[]>([]);
@@ -357,10 +355,6 @@ function SoulUnlockedContent() {
   }, [selectedFriend, removingPartner, user?.id]);
 
   const result = reading && reading.friendId === friendId ? reading.data : null;
-  const centerCounts = result
-    ? soulCenterCounts(result.conditioning_strip, result.composite)
-    : null;
-  const togetherCountText = useTogetherCountText(centerCounts);
 
   const activeCompassCoords = useMemo(
     () => (meRow && selectedFriend ? computeCompassCoordinates(meRow, selectedFriend) : null),
@@ -818,7 +812,6 @@ function SoulUnlockedContent() {
                       <div
                         id="soul-chapter-love"
                         data-testid="soul-chapter-love"
-                        className="soul-love-guidance-chapter rounded-2xl border border-energy p-4"
                       >
                         <PartnerOverviewCard
                           key={`love-${friendId ?? "none"}`}
@@ -828,10 +821,16 @@ function SoulUnlockedContent() {
                           )}
                           yourType={result.self?.type}
                           theirType={result.friend?.type}
+                          yourProfile={result.self?.profile}
+                          theirProfile={result.friend?.profile}
+                          yourAuthority={result.self?.authority}
+                          theirAuthority={result.friend?.authority}
+                          channelRoles={result.channel_roles || {}}
                           chapterActive
-                          togetherCountText={togetherCountText}
                           compositeDefinedCenters={result.composite?.defined_centers ?? null}
                           conditioningStrip={result.conditioning_strip}
+                          onJumpToChannel={handleJumpToChannel}
+                          onJumpToCenter={handleJumpToCenter}
                         />
                       </div>
                     ) : null}
@@ -844,6 +843,7 @@ function SoulUnlockedContent() {
                         focusHint={result.playbook?.focus_hint}
                         focusHintPart={result.playbook?.focus_hint_part}
                         channelRoles={result.channel_roles || {}}
+                        friendName={friendFirstName}
                         openCardId={openPlaybookCard}
                         onToggleCard={handleTogglePlaybookCard}
                         onJumpToChannel={handleJumpToChannel}
@@ -877,102 +877,14 @@ function SoulUnlockedContent() {
                         id="soul-chapter-centers"
                         data-testid="soul-chapter-centers"
                       >
-                        <div
-                          id="soul-conditioning"
-                          className="soul-panel-card space-y-3 p-4 sm:p-5"
-                          data-testid="soul-conditioning"
-                        >
-                          {togetherCountText ? (
-                            <p
-                              className="max-w-prose type-body text-fg"
-                              data-testid="soul-centers-together-count"
-                            >
-                              {togetherCountText}
-                            </p>
-                          ) : null}
-                          <ul className="soul-center-grid">
-                            {result.conditioning_strip.map((row) => {
-                              const arrow =
-                                row.direction === "friend_to_self"
-                                  ? t("soul.chrome.personToYou")
-                                  : row.direction === "self_to_friend"
-                                    ? t("soul.chrome.youToPerson")
-                                    : row.direction === "both_defined"
-                                      ? t("soul.chrome.bothDefined")
-                                      : bothOpenDefinedTogether(
-                                            row.direction,
-                                            row.center,
-                                            result.composite?.defined_centers,
-                                          )
-                                        ? t("soul.chrome.bothOpenDefinedTogether")
-                                        : t("soul.chrome.bothOpen");
-                              const isHighlighted = highlightedCenter === row.center;
-                              return (
-                                <li
-                                  key={row.center}
-                                  id={`soul-center-${row.center}`}
-                                  data-highlighted={isHighlighted ? "true" : undefined}
-                                  className={`soul-center-tile text-sm${
-                                    isHighlighted ? " is-highlighted" : ""
-                                  }`}
-                                  data-testid={`soul-center-${row.center}`}
-                                >
-                                  <div className="flex items-start justify-between gap-1.5">
-                                    <div className="font-medium text-fg">
-                                      {displayCenter(row.center)}
-                                    </div>
-                                    {isHighlighted ? (
-                                      <button
-                                        type="button"
-                                        onClick={() => setHighlightedCenter(null)}
-                                        aria-label={soulUpgradeText(
-                                          locale,
-                                          "soul.upgrade.channels.clearHighlight",
-                                        )}
-                                        className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full border border-growth bg-growth-soft px-2 py-1 text-xs font-semibold text-growth-ink hover:bg-canvas focus-visible:ring-2 focus-visible:ring-focus"
-                                      >
-                                        <span>
-                                          {soulUpgradeText(
-                                            locale,
-                                            "soul.upgrade.centers.highlighted",
-                                          )}
-                                        </span>
-                                        <X className="h-3 w-3 shrink-0" aria-hidden />
-                                      </button>
-                                    ) : null}
-                                  </div>
-                                  <div className="mt-0.5 type-caption text-fg-secondary">
-                                    {arrow}
-                                  </div>
-                                  <p className="mt-1 text-xs text-fg-muted">
-                                    {t("soul.chrome.youPersonStatus", {
-                                      self:
-                                        row.self === "defined"
-                                          ? t("chart.status.defined")
-                                          : row.self === "open"
-                                            ? t("chart.status.open")
-                                            : row.self,
-                                      friend:
-                                        row.friend === "defined"
-                                          ? t("chart.status.defined")
-                                          : row.friend === "open"
-                                            ? t("chart.status.open")
-                                            : row.friend,
-                                    })}
-                                  </p>
-                                  {row.hint ? (
-                                    <p className="mt-1 type-caption text-fg-secondary">
-                                      {sc(row.hint_part, row.hint)}
-                                    </p>
-                                  ) : null}
-                                </li>
-                              );
-                            })}
-                          </ul>
-                          <p className="max-w-prose type-body text-fg-secondary">
-                            {t("soul.chrome.spectrumNote")}
-                          </p>
-                        </div>
+                        <SoulCentersPanel
+                          key={`centers-${friendId ?? "none"}`}
+                          strip={result.conditioning_strip}
+                          composite={result.composite}
+                          friendName={friendFirstName}
+                          highlightedCenter={highlightedCenter}
+                          onClearHighlight={() => setHighlightedCenter(null)}
+                        />
                       </div>
                     ) : null}
                   </div>

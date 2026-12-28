@@ -4,6 +4,7 @@ import { ArrowUpRight, ChevronDown } from "lucide-react";
 import type { CopyPart, SoulCard } from "@/lib/api";
 import { triggerHaptic } from "@/lib/haptics";
 import { useI18n } from "@/lib/i18n";
+import { playbookCollapsedSummary } from "@/lib/soulBottomTabs";
 import { useSoulCopy } from "@/lib/soulCopy";
 import {
   resolvePlaybookBlock,
@@ -23,6 +24,7 @@ type Props = {
   focusHint?: string | null;
   focusHintPart?: CopyPart | null;
   channelRoles?: ChannelRolesInput;
+  friendName?: string | null;
   /** undefined = auto-open lead card; null = all collapsed; string = specific open card. */
   openCardId: string | null | undefined;
   onToggleCard: (cardId: string) => void;
@@ -36,6 +38,7 @@ export default function SoulPlaybookPanel({
   focusHint,
   focusHintPart,
   channelRoles,
+  friendName = null,
   openCardId,
   onToggleCard,
   onJumpToChannel,
@@ -43,6 +46,10 @@ export default function SoulPlaybookPanel({
   const { t, locale } = useI18n();
   const sc = useSoulCopy();
 
+  const cleanName = (friendName || "").trim();
+  const kicker = cleanName
+    ? t("soul.aligned.playbookKicker", { name: cleanName })
+    : t("soul.aligned.playbookKickerFallback");
   const resolvedHint = focusHint
     ? resolvePlaybookLede(locale, focusHintPart, sc(focusHintPart, focusHint))
     : "";
@@ -58,19 +65,24 @@ export default function SoulPlaybookPanel({
       className="space-y-3"
     >
       {resolvedLede || resolvedHint ? (
-        <div className="soul-lede-banner" data-testid="soul-playbook-lede">
-          {resolvedHint ? (
-            <p className="mb-1 type-chip uppercase tracking-wide text-growth">
-              {resolvedHint}
-            </p>
-          ) : null}
-          {resolvedLede ? (
-            <p className="text-sm leading-relaxed text-fg">{resolvedLede}</p>
-          ) : null}
-        </div>
+        <article className="soul-aligned-card" data-testid="soul-playbook-lede">
+          <div className="p-4 sm:p-5">
+            <p className="soul-aligned-kicker">{kicker}</p>
+            {resolvedHint ? (
+              <span className="mt-2 inline-flex items-center rounded-full border border-growth bg-growth-soft px-2.5 py-0.5 text-xs font-semibold text-growth-ink">
+                {resolvedHint}
+              </span>
+            ) : null}
+            {resolvedLede ? (
+              <h2 className="display-serif mt-2 text-[22px] leading-snug text-fg">
+                {resolvedLede}
+              </h2>
+            ) : null}
+          </div>
+        </article>
       ) : null}
 
-      <div id="soul-cards" className="space-y-2.5" data-testid="soul-cards">
+      <div id="soul-cards" className="space-y-3" data-testid="soul-cards">
         {cards.map((card) => {
           const isOpen = effectiveOpenId === card.id;
           const cardTitle = resolvePlaybookCardTitle(
@@ -87,7 +99,7 @@ export default function SoulPlaybookPanel({
               sc(blk.body_part, blk.body),
             ),
           );
-          const leadHeadline = blocks[0]?.headline || null;
+          const collapsedSummary = playbookCollapsedSummary(blocks);
           const countLabel =
             blocks.length === 1
               ? t("soul.playbook.notesOne")
@@ -98,25 +110,23 @@ export default function SoulPlaybookPanel({
             <section
               key={card.id}
               id={`soul-card-${card.id}`}
-              className="soul-panel-card overflow-hidden"
+              className="soul-aligned-card"
               data-testid={`soul-card-${card.id}`}
             >
               <button
                 type="button"
                 aria-expanded={isOpen}
                 onClick={() => onToggleCard(card.id)}
-                className="flex min-h-11 w-full cursor-pointer items-start justify-between gap-3 px-4 py-3.5 text-left outline-none transition-colors hover:bg-sunken focus-visible:ring-2 focus-visible:ring-focus"
+                className="soul-aligned-acc-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="type-caption font-semibold uppercase tracking-wide text-growth">
-                      {cardTitle}
-                    </h2>
+                    <h2 className="soul-aligned-kicker">{cardTitle}</h2>
                     <span className="soul-playbook-count">{countLabel}</span>
                   </div>
-                  {!isOpen && leadHeadline ? (
-                    <p className="mt-1 text-sm leading-snug text-fg">
-                      {leadHeadline}
+                  {!isOpen && collapsedSummary ? (
+                    <p className="mt-1.5 line-clamp-2 max-w-prose text-[13.5px] leading-snug text-fg-secondary">
+                      {collapsedSummary}
                     </p>
                   ) : null}
                 </div>
@@ -129,50 +139,40 @@ export default function SoulPlaybookPanel({
               </button>
 
               {isOpen ? (
-                <div className="border-t border-border px-4 pb-4 pt-3 soul-p1-enter">
-                  <ul className="space-y-3">
+                <div className="border-t border-border soul-p1-enter">
+                  <ul className="divide-y divide-border">
                     {blocks.map((item, idx) => (
-                      <li
-                        key={`${card.id}-${idx}`}
-                        className="soul-playbook-item"
-                      >
-                        <div className="space-y-2 px-3.5 py-3">
-                          <div>
-                            <p className="text-sm font-semibold text-fg">
-                              {item.headline}
-                            </p>
-                            <p className="mt-1 max-w-prose text-sm leading-relaxed text-fg-secondary">
-                              {item.summary}
-                            </p>
-                          </div>
-
-                          {item.tags && item.tags.length > 0 ? (
-                            <div className="soul-playbook-tags">
-                              {item.tags.map((tag) => (
-                                <span key={tag} className="soul-playbook-tag">
-                                  {tag}
-                                </span>
-                              ))}
-                            </div>
-                          ) : null}
+                      <li key={`${card.id}-${idx}`} className="space-y-2 px-4 py-3.5 sm:px-5">
+                        <div>
+                          <p className="text-sm font-semibold text-fg">{item.headline}</p>
+                          <p className="mt-1 max-w-prose text-[13.5px] leading-relaxed text-fg-secondary">
+                            {item.summary}
+                          </p>
                         </div>
 
+                        {item.tags && item.tags.length > 0 ? (
+                          <div className="soul-playbook-tags">
+                            {item.tags.map((tag) => (
+                              <span key={tag} className="soul-playbook-tag">
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+                        ) : null}
+
                         {item.action ? (
-                          <p
-                            className={`soul-playbook-action${
-                              isTuningCard ? " is-tuning" : ""
-                            }`}
-                          >
+                          <p className="flex items-baseline gap-2 pt-0.5 text-[13px] leading-relaxed text-fg">
                             <span
-                              className={`soul-cue-pill${
+                              className={`soul-cue-pill shrink-0${
                                 isTuningCard ? " is-warm" : ""
                               }`}
+                              style={{ marginRight: 0 }}
                             >
                               {item.actionKind === "habit"
                                 ? t("soul.playbook.habitLabel")
                                 : t("soul.playbook.tryLabel")}
                             </span>
-                            {item.action}
+                            <span>{item.action}</span>
                           </p>
                         ) : null}
                       </li>
@@ -182,7 +182,7 @@ export default function SoulPlaybookPanel({
                   {card.id === "circuit_bridge" &&
                   card.bridges &&
                   card.bridges.length > 0 ? (
-                    <div className="mt-3 border-t border-border pt-3">
+                    <div className="border-t border-border px-4 py-3.5 sm:px-5">
                       <p className="mb-2 type-caption font-semibold uppercase tracking-wide text-fg-secondary">
                         {t("soul.playbook.bridgesLabel")}
                       </p>
@@ -202,7 +202,7 @@ export default function SoulPlaybookPanel({
                                   ),
                                 );
                               }}
-                              className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-lg border border-border bg-canvas px-3 py-2 text-left transition-colors hover:bg-sunken focus-visible:ring-2 focus-visible:ring-focus"
+                              className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-xl border border-border bg-canvas px-3 py-2 text-left transition-colors hover:border-growth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                             >
                               <span className="text-fg">
                                 {t(

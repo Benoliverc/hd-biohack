@@ -179,25 +179,20 @@ assert.match(
   /const hasCurrent = hasText\(theCurrent\) && !shouldSkipTheCurrent\(hook, theCurrent\)/,
 );
 
+const centersPanelSrc = read("src/components/soul/SoulCentersPanel.tsx");
+const bottomTabsSrc = read("src/lib/soulBottomTabs.ts");
 const hookAt = overview.indexOf('data-testid="soul-partner-hook"');
 const currentAt = overview.indexOf('data-testid="soul-partner-the-current"');
-const togetherAt = overview.indexOf('data-testid="soul-love-together-count"');
+const chemAt = overview.indexOf('data-testid="soul-love-chemistry"');
 const decideAt = overview.indexOf('data-testid="soul-love-decide"');
-assert.ok(hookAt > 0 && currentAt > hookAt && togetherAt > currentAt && decideAt > togetherAt);
+assert.ok(hookAt > 0 && currentAt > hookAt && chemAt > currentAt && decideAt > chemAt);
+assert.ok(!overview.includes('data-testid="soul-love-together-count"'));
 
-const condAt = page.indexOf('data-testid="soul-conditioning"');
-const centersAt = page.indexOf('data-testid="soul-centers-together-count"');
-const listAt = page.indexOf("conditioning_strip.map", condAt);
-assert.ok(condAt > 0 && centersAt > condAt && listAt > centersAt);
-assert.match(together, /togetherCountMessage/);
-assert.match(together, /t\(key, params\)/);
-assert.match(page, /useTogetherCountText\(centerCounts\)/);
-assert.match(page, /togetherCountText=\{togetherCountText\}/);
-assert.match(overview, /\{togetherCountText\}/);
-
-assert.match(page, /bothOpenDefinedTogether\(/);
-assert.match(page, /soul\.chrome\.bothOpenDefinedTogether/);
-assert.match(page, /soul\.chrome\.bothOpen/);
+const condAt = centersPanelSrc.indexOf('data-testid="soul-conditioning"');
+const centersAt = centersPanelSrc.indexOf('data-testid="soul-centers-together-count"');
+assert.ok(condAt > 0 && centersAt > condAt);
+assert.match(page, /<SoulCentersPanel/);
+assert.match(bottomTabsSrc, /bothOpenDefinedTogether\(/);
 assert.equal(bothOpenDefinedTogether("both_open", "Head", workedDefined), false);
 assert.equal(bothOpenDefinedTogether("both_open", "Solar_Plexus", workedDefined), true);
 assert.equal(en["soul.chrome.bothOpen"], "Both open");

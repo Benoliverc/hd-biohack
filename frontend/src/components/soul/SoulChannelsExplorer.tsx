@@ -32,12 +32,17 @@ import {
 
 type FilterId = "all" | "spark" | "shared" | "growth" | "solo";
 
-const FILTERS: ReadonlyArray<{ id: FilterId; role: SoulChannelRole | null; label: SoulUpgradeKey }> = [
-  { id: "all", role: null, label: "soul.upgrade.channels.filter.all" },
-  { id: "spark", role: "electromagnetic", label: "soul.upgrade.channels.filter.spark" },
-  { id: "shared", role: "companionship", label: "soul.upgrade.channels.filter.shared" },
-  { id: "growth", role: "compromise", label: "soul.upgrade.channels.filter.growth" },
-  { id: "solo", role: "dominance", label: "soul.upgrade.channels.filter.solo" },
+const FILTERS: ReadonlyArray<{
+  id: FilterId;
+  role: SoulChannelRole | null;
+  tone: "all" | "spark" | "shared" | "edge" | "solo";
+  label: SoulUpgradeKey;
+}> = [
+  { id: "all", role: null, tone: "all", label: "soul.upgrade.channels.filter.all" },
+  { id: "spark", role: "electromagnetic", tone: "spark", label: "soul.upgrade.channels.filter.spark" },
+  { id: "shared", role: "companionship", tone: "shared", label: "soul.upgrade.channels.filter.shared" },
+  { id: "growth", role: "compromise", tone: "edge", label: "soul.upgrade.channels.filter.growth" },
+  { id: "solo", role: "dominance", tone: "solo", label: "soul.upgrade.channels.filter.solo" },
 ];
 
 export type SoulChannelsExplorerProps = {
@@ -49,7 +54,7 @@ export type SoulChannelsExplorerProps = {
   friendName?: string | null;
   selfGates?: ReadonlySet<number> | null;
   friendGates?: ReadonlySet<number> | null;
-  /** Highlight request from a spectrum driver chip. */
+  /** Highlight request from a spectrum driver chip, Playbook bridge, or Love insight. */
   highlight?: SoulChannelJump | null;
   onClearHighlight?: () => void;
   onOpenCenters?: () => void;
@@ -68,6 +73,16 @@ function connectorGlyph(connector: ChannelGateSplit["connector"]): string {
   if (connector === "shared") return "=";
   if (connector === "edge") return "/";
   return "·";
+}
+
+function chipToneClass(tone: ChannelGateSplit["selfTone"], isYou: boolean): string {
+  if (tone === "open") return "is-open";
+  return isYou ? "is-you" : "is-them";
+}
+
+function dotToneClass(tone: ChannelGateSplit["selfTone"], isYou: boolean): string {
+  if (tone === "open") return "is-open";
+  return isYou ? "is-you" : "is-them";
 }
 
 function matchesHighlight(entry: SoulChannelEntry, highlight: SoulChannelJump | null): boolean {
@@ -161,6 +176,9 @@ export default function SoulChannelsExplorer({
 
   const reflector = isReflector(selfType) || isReflector(friendType);
   const cleanFriendName = (friendName ?? "").trim();
+  const kicker = cleanFriendName
+    ? t("soul.aligned.channelsKicker", { name: cleanFriendName })
+    : t("soul.aligned.channelsKickerFallback");
   const displayFriendName =
     cleanFriendName || soulUpgradeText(locale, "soul.upgrade.channels.summaryFallbackName");
   const nodeFriendLabel =
@@ -171,9 +189,10 @@ export default function SoulChannelsExplorer({
     return (
       <div
         id="soul-completed-channels"
-        className="soul-panel-card space-y-2.5 p-5"
+        className="soul-aligned-card space-y-2.5 p-5"
         data-testid="soul-completed-channels"
       >
+        <p className="soul-aligned-kicker">{kicker}</p>
         <h2 className="display-serif text-xl font-medium text-fg">
           {soulUpgradeText(
             locale,
@@ -192,7 +211,7 @@ export default function SoulChannelsExplorer({
           <button
             type="button"
             onClick={onOpenCenters}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-growth bg-growth-soft px-3.5 py-1.5 text-xs font-semibold text-growth-ink hover:opacity-90 focus-visible:ring-2 focus-visible:ring-focus"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-growth bg-growth-soft px-3.5 py-1.5 text-xs font-semibold text-growth-ink hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
           >
             <span>{soulUpgradeText(locale, "soul.upgrade.channels.exploreCentersCta")}</span>
             <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
@@ -243,13 +262,6 @@ export default function SoulChannelsExplorer({
             })
           : "";
 
-  const distSegments: ReadonlyArray<{ id: string; count: number; cls: string }> = [
-    { id: "spark", count: byRole.electromagnetic.length, cls: "seg-spark" },
-    { id: "shared", count: byRole.companionship.length, cls: "seg-shared" },
-    { id: "growth", count: byRole.compromise.length, cls: "seg-growth" },
-    { id: "solo", count: byRole.dominance.length, cls: "seg-solo" },
-  ].filter((seg) => seg.count > 0);
-
   function channelName(entry: SoulChannelEntry): string {
     return resolveSoulChannelNickname(
       locale,
@@ -278,6 +290,9 @@ export default function SoulChannelsExplorer({
     const gateTxt = entry.gates.length ? entry.gates.join("-") : "";
     const circuit = entry.channelId ? channelCircuitLabel(entry.channelId, locale) : "";
     const centers = channelConnectedCenters(entry.gates, locale);
+    const techLine = [circuit, centers ? `${centers[0]} ↔ ${centers[1]}` : ""]
+      .filter(Boolean)
+      .join(" · ");
     const split = resolveChannelGateSplit(entry, locale, {
       friendName: cleanFriendName || null,
       selfGates,
@@ -299,61 +314,50 @@ export default function SoulChannelsExplorer({
       <li
         key={meaningKey}
         id={elementId}
-        className={`soul-channel-tile role-${entry.role} space-y-2.5${
-          highlighted ? " is-highlighted" : ""
-        }`}
+        className={`soul-aligned-card${highlighted ? " is-highlighted" : ""}`}
         data-testid={elementId}
         data-highlighted={highlighted ? "true" : undefined}
         data-channel-role={entry.role}
       >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-medium text-fg-muted">
-            {circuit ? <span>{circuit}</span> : null}
-            {circuit && centers ? <span aria-hidden>·</span> : null}
-            {centers ? (
-              <span>
-                {centers[0]} ↔ {centers[1]}
+        <div className="space-y-2.5 p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex min-w-0 flex-wrap items-baseline gap-2">
+              <p className="text-[16px] font-semibold leading-snug text-fg">{name}</p>
+              {gateTxt ? (
+                <span
+                  className="rounded-md border border-border bg-canvas px-1.5 py-0.5 text-xs font-semibold tabular-nums text-fg-secondary"
+                  aria-label={soulUpgradeText(locale, "soul.upgrade.channels.gates", {
+                    gates: gateTxt,
+                  })}
+                >
+                  {gateTxt}
+                </span>
+              ) : null}
+            </div>
+            <span className={`soul-aligned-badge tone-${entry.role}`}>
+              {soulUpgradeText(locale, roleLabelKey(entry.role))}
+            </span>
+          </div>
+
+          {highlighted ? (
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-growth bg-growth-soft px-3 py-1.5">
+              <span className="type-caption font-semibold text-growth-ink">
+                {soulUpgradeText(locale, "soul.upgrade.channels.highlighted")}
               </span>
-            ) : null}
-          </div>
-          <span className={`soul-ch-badge role-${entry.role}`}>
-            {soulUpgradeText(locale, roleLabelKey(entry.role))}
-          </span>
-        </div>
-
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <p className="text-[15px] font-semibold leading-snug text-fg">{name}</p>
-          {gateTxt ? (
-            <span
-              className="rounded-md border border-border bg-elevated px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-fg-secondary"
-              aria-label={soulUpgradeText(locale, "soul.upgrade.channels.gates", {
-                gates: gateTxt,
-              })}
-            >
-              {gateTxt}
-            </span>
+              <button
+                type="button"
+                onClick={handleClearHighlight}
+                className="inline-flex min-h-8 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold text-growth-ink hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              >
+                <X className="h-3 w-3 shrink-0" aria-hidden />
+                <span>{soulUpgradeText(locale, "soul.upgrade.channels.clearHighlight")}</span>
+              </button>
+            </div>
           ) : null}
-        </div>
 
-        {highlighted ? (
-          <div className="flex items-center justify-between gap-2 rounded-lg border border-growth bg-growth-soft px-2.5 py-1.5">
-            <span className="type-caption font-semibold text-growth-ink">
-              {soulUpgradeText(locale, "soul.upgrade.channels.highlighted")}
-            </span>
-            <button
-              type="button"
-              onClick={handleClearHighlight}
-              className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold text-growth-ink hover:bg-canvas focus-visible:ring-2 focus-visible:ring-focus"
-            >
-              <X className="h-3 w-3 shrink-0" aria-hidden />
-              <span>{soulUpgradeText(locale, "soul.upgrade.channels.clearHighlight")}</span>
-            </button>
-          </div>
-        ) : null}
-
-        <div className="space-y-1.5">
           <div className="soul-gate-split">
-            <span className={`soul-gate-node is-${split.selfTone}`}>
+            <span className={`soul-person-chip ${chipToneClass(split.selfTone, true)}`}>
+              <span className={`soul-person-dot ${dotToneClass(split.selfTone, true)}`} aria-hidden />
               <span className="font-semibold">{youLabel}</span>
               <span aria-hidden>·</span>
               <span className="tabular-nums">{split.selfLabel}</span>
@@ -361,66 +365,70 @@ export default function SoulChannelsExplorer({
             <span className="soul-gate-sep" aria-hidden>
               {connectorGlyph(split.connector)}
             </span>
-            <span className={`soul-gate-node is-${split.friendTone}`}>
+            <span className={`soul-person-chip ${chipToneClass(split.friendTone, false)}`}>
+              <span className={`soul-person-dot ${dotToneClass(split.friendTone, false)}`} aria-hidden />
               <span className="font-semibold">{nodeFriendLabel}</span>
               <span aria-hidden>·</span>
               <span className="tabular-nums">{split.friendLabel}</span>
             </span>
           </div>
-          <p className="text-xs leading-relaxed text-fg-secondary">{split.summary}</p>
+
+          {entry.role === "compromise" && dynamicIntro ? (
+            <p className="max-w-prose text-[13.5px] leading-relaxed text-fg-secondary">
+              {dynamicIntro}
+            </p>
+          ) : null}
+
+          <div>
+            <button
+              type="button"
+              aria-expanded={isMeaningOpen}
+              onClick={() => toggleMeaning(meaningKey)}
+              className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-growth-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+            >
+              <span>
+                {soulUpgradeText(
+                  locale,
+                  isMeaningOpen
+                    ? "soul.upgrade.channels.hideMeaning"
+                    : "soul.upgrade.channels.aboutChannel",
+                )}
+              </span>
+              <ChevronDown
+                aria-hidden
+                className={`h-3.5 w-3.5 shrink-0 transition-transform ${
+                  isMeaningOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+            {isMeaningOpen ? (
+              <div className="mt-2 rounded-xl border border-border bg-canvas px-3.5 py-3 text-[13px] leading-relaxed text-fg-secondary soul-p1-enter">
+                {techLine ? (
+                  <p className="mb-1.5 text-xs font-semibold text-fg-muted">{techLine}</p>
+                ) : null}
+                <DeepDiveEssayBody text={meaningText} />
+              </div>
+            ) : null}
+          </div>
         </div>
 
         {entry.role === "compromise" ? (
-          <div className="space-y-2">
-            {dynamicIntro ? (
-              <p className="max-w-prose text-[13px] leading-relaxed text-fg-secondary">
-                {dynamicIntro}
-              </p>
-            ) : null}
-            <div
-              className="soul-ch-try-box space-y-1"
-              data-testid={`soul-channel-try-${gateTxt || entry.index}`}
-            >
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-energy-ink">
+          <div
+            className="soul-aligned-footer is-warm"
+            data-testid={`soul-channel-try-${gateTxt || entry.index}`}
+          >
+            <div className="soul-aligned-footer-row is-inline">
+              <span className="soul-cue-pill is-warm">
                 {soulUpgradeText(locale, "soul.upgrade.channels.tryThis")}
-              </p>
-              <p className="max-w-prose text-[13px] leading-relaxed text-fg">
+              </span>
+              <span>
                 {tryThis || soulUpgradeText(locale, "soul.upgrade.channels.tryThisFallback")}
-              </p>
+              </span>
             </div>
           </div>
+        ) : nuance ? (
+          <PartnerNuanceBlock nuance={nuance} />
         ) : null}
-
-        {nuance ? <PartnerNuanceBlock nuance={nuance} /> : null}
-
-        <div className="pt-0.5">
-          <button
-            type="button"
-            aria-expanded={isMeaningOpen}
-            onClick={() => toggleMeaning(meaningKey)}
-            className="inline-flex min-h-8 items-center gap-1 text-xs font-semibold text-growth-ink hover:underline focus-visible:ring-2 focus-visible:ring-focus"
-          >
-            <span>
-              {soulUpgradeText(
-                locale,
-                isMeaningOpen
-                  ? "soul.upgrade.channels.hideMeaning"
-                  : "soul.upgrade.channels.aboutChannel",
-              )}
-            </span>
-            <ChevronDown
-              aria-hidden
-              className={`h-3.5 w-3.5 shrink-0 transition-transform ${
-                isMeaningOpen ? "rotate-180" : ""
-              }`}
-            />
-          </button>
-          {isMeaningOpen ? (
-            <div className="mt-2 rounded-xl border border-border bg-elevated px-3.5 py-3 text-[13px] leading-relaxed text-fg-secondary soul-p1-enter">
-              <DeepDiveEssayBody text={meaningText} />
-            </div>
-          ) : null}
-        </div>
       </li>
     );
   }
@@ -429,11 +437,11 @@ export default function SoulChannelsExplorer({
     if (!entries.length) return null;
     return (
       <section className="space-y-2.5" data-testid={`soul-channel-group-${role}`}>
-        <div className="space-y-0.5">
-          <h3 className="type-caption font-semibold uppercase tracking-wide text-fg-secondary">
+        <div className="px-0.5 pt-1">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-fg-secondary">
             {soulUpgradeText(locale, roleLabelKey(role))}
           </h3>
-          <p className="type-caption text-fg-muted">
+          <p className="mt-0.5 text-xs text-fg-muted">
             {soulUpgradeText(locale, `soul.upgrade.channels.roleHelp.${role}`)}
           </p>
         </div>
@@ -443,91 +451,77 @@ export default function SoulChannelsExplorer({
   }
 
   return (
-    <div
-      id="soul-completed-channels"
-      className="soul-panel-card space-y-4 p-4 sm:p-5"
-      data-testid="soul-completed-channels"
-    >
-      <div className="space-y-2">
-        <div className="space-y-0.5">
-          <h2 className="display-serif text-xl font-medium leading-tight text-fg">
-            {soulUpgradeText(locale, "soul.upgrade.channels.title")}
-          </h2>
-          <p className="text-sm font-medium text-fg">
-            {total === 1
-              ? soulUpgradeText(locale, "soul.upgrade.channels.summaryCountOne", {
-                  name: displayFriendName,
-                })
-              : soulUpgradeText(locale, "soul.upgrade.channels.summaryCount", {
-                  count: total,
-                  name: displayFriendName,
-                })}
-          </p>
-          <p className="type-caption text-fg-secondary">
-            {soulUpgradeText(locale, "soul.upgrade.channels.help")}
-          </p>
+    <div id="soul-completed-channels" className="space-y-3" data-testid="soul-completed-channels">
+      <article className="soul-aligned-card">
+        <div className="space-y-3 p-4 sm:p-5">
+          <div>
+            <p className="soul-aligned-kicker">{kicker}</p>
+            <h2 className="display-serif mt-1 text-[22px] leading-snug text-fg">
+              {total === 1
+                ? t("soul.aligned.channels.titleOne", { name: displayFriendName })
+                : t("soul.aligned.channels.titleMany", {
+                    count: total,
+                    name: displayFriendName,
+                  })}
+            </h2>
+            <p className="mt-1 max-w-prose text-sm leading-relaxed text-fg-secondary">
+              {t("soul.aligned.channels.lead")}
+            </p>
+          </div>
+
+          {reflector ? (
+            <p className="rounded-xl border border-border bg-canvas px-3 py-2 text-xs leading-relaxed text-fg-secondary">
+              {soulUpgradeText(locale, "soul.upgrade.channels.reflectorNote")}
+            </p>
+          ) : null}
+
+          <div
+            className="flex flex-wrap gap-1.5"
+            role="group"
+            aria-label={soulUpgradeText(locale, "soul.upgrade.channels.filterAria")}
+            data-testid="soul-channel-role-filter"
+          >
+            {FILTERS.map((item) => {
+              const pressed = filter === item.id;
+              const count = filterCounts[item.id];
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={pressed}
+                  data-testid={`soul-channel-filter-${item.id}`}
+                  onClick={() => {
+                    void triggerHaptic("light");
+                    setFilter(item.id);
+                    if (item.id === "growth") setGrowthOpen(true);
+                    if (item.id === "solo") setSoloOpen(true);
+                  }}
+                  className={[
+                    "soul-aligned-filter",
+                    `tone-${item.tone}`,
+                    pressed ? "is-active" : "",
+                    count === 0 && !pressed ? "is-zero" : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                >
+                  {item.tone === "all" ? null : (
+                    <span className={`soul-person-dot is-${item.tone}`} aria-hidden />
+                  )}
+                  <span>{soulUpgradeText(locale, item.label)}</span>
+                  <span className="tabular-nums opacity-80">{count}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-
-        <div
-          className="soul-ch-dist-bar"
-          role="img"
-          aria-label={soulUpgradeText(locale, "soul.upgrade.channels.distributionAria")}
-        >
-          {distSegments.map((seg) => (
-            <span
-              key={seg.id}
-              className={`soul-ch-dist-seg ${seg.cls}`}
-              style={{ flexGrow: seg.count }}
-            />
-          ))}
-        </div>
-
-        {reflector ? (
-          <p className="rounded-xl border border-border bg-canvas px-3 py-2 text-xs leading-relaxed text-fg-secondary">
-            {soulUpgradeText(locale, "soul.upgrade.channels.reflectorNote")}
-          </p>
-        ) : null}
-      </div>
-
-      <div
-        className="flex flex-wrap gap-1.5"
-        role="group"
-        aria-label={soulUpgradeText(locale, "soul.upgrade.channels.filterAria")}
-        data-testid="soul-channel-role-filter"
-      >
-        {FILTERS.map((item) => {
-          const pressed = filter === item.id;
-          const count = filterCounts[item.id];
-          return (
-            <button
-              key={item.id}
-              type="button"
-              aria-pressed={pressed}
-              data-testid={`soul-channel-filter-${item.id}`}
-              onClick={() => {
-                void triggerHaptic("light");
-                setFilter(item.id);
-                if (item.id === "growth") setGrowthOpen(true);
-                if (item.id === "solo") setSoloOpen(true);
-              }}
-              className={[
-                "soul-ch-filter",
-                `role-${item.id}`,
-                pressed ? "is-active" : "",
-                count === 0 && !pressed ? "is-zero" : "",
-              ]
-                .filter(Boolean)
-                .join(" ")}
-            >
-              <span>{soulUpgradeText(locale, item.label)}</span>
-              <span className="soul-ch-filter-count">{count}</span>
-            </button>
-          );
-        })}
-      </div>
+      </article>
 
       {visibleCount === 0 ? (
-        <p className="type-body text-fg-secondary" data-testid="soul-channel-filter-empty">
+        <p
+          className="soul-aligned-card px-4 py-4 type-body text-fg-secondary"
+          data-testid="soul-channel-filter-empty"
+        >
           {soulUpgradeText(locale, "soul.upgrade.channels.filterEmpty")}
         </p>
       ) : null}
@@ -536,103 +530,113 @@ export default function SoulChannelsExplorer({
       {showShared ? renderGroup("companionship", byRole.companionship) : null}
 
       {showGrowth && byRole.compromise.length > 0 ? (
-        <section className="space-y-2.5" data-testid="soul-channel-group-compromise">
-          <button
-            type="button"
-            aria-expanded={growthExpanded}
-            aria-controls={growthExpanded ? "soul-growth-edge" : undefined}
-            data-testid="soul-growth-edge-toggle"
-            onClick={() => {
-              void triggerHaptic("light");
-              setGrowthOpen((prev) => !prev);
-            }}
-            className="soul-accordion-toggle is-growth focus-visible:ring-2 focus-visible:ring-focus"
-          >
-            <span className="min-w-0 space-y-1">
-              <span className="flex items-center gap-1.5 type-caption font-semibold uppercase tracking-wide text-fg">
-                <span className="soul-role-dot is-growth" aria-hidden />
-                <span>{soulUpgradeText(locale, "soul.upgrade.channels.role.compromise")}</span>
-                <span className="rounded-full border border-border bg-canvas px-1.5 py-0 text-[11px] font-semibold tabular-nums text-fg-secondary">
-                  {byRole.compromise.length}
+        filter === "growth" ? (
+          <section className="space-y-2.5" data-testid="soul-channel-group-compromise">
+            <ul className="space-y-3">{byRole.compromise.map((entry) => renderTile(entry))}</ul>
+          </section>
+        ) : (
+          <section className="soul-aligned-card" data-testid="soul-channel-group-compromise">
+            <button
+              type="button"
+              aria-expanded={growthExpanded}
+              aria-controls={growthExpanded ? "soul-growth-edge" : undefined}
+              data-testid="soul-growth-edge-toggle"
+              onClick={() => {
+                void triggerHaptic("light");
+                setGrowthOpen((prev) => !prev);
+              }}
+              className="soul-aligned-acc-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+            >
+              <span className="min-w-0 space-y-1">
+                <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-fg">
+                  <span className="soul-person-dot is-edge" aria-hidden />
+                  <span>{soulUpgradeText(locale, "soul.upgrade.channels.role.compromise")}</span>
+                  <span className="soul-playbook-count">{byRole.compromise.length}</span>
+                </span>
+                <span className="block max-w-prose text-[13px] font-normal leading-snug text-fg-secondary">
+                  {soulUpgradeText(locale, "soul.upgrade.channels.growthExplainer")}
                 </span>
               </span>
-              <span className="block text-xs font-normal leading-snug text-fg-secondary">
-                {soulUpgradeText(locale, "soul.upgrade.channels.growthExplainer")}
-              </span>
-            </span>
-            <ChevronDown
-              aria-hidden
-              className={`h-4 w-4 shrink-0 text-fg-muted transition-transform ${
-                growthExpanded ? "rotate-180" : ""
-              }`}
-            />
-          </button>
-          {growthExpanded ? (
-            <div id="soul-growth-edge" className="space-y-2.5 soul-p1-enter">
-              <ul className="space-y-3">
-                {byRole.compromise.map((entry) => renderTile(entry))}
-              </ul>
-            </div>
-          ) : null}
-        </section>
+              <ChevronDown
+                aria-hidden
+                className={`mt-0.5 h-4 w-4 shrink-0 text-fg-muted transition-transform ${
+                  growthExpanded ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+            {growthExpanded ? (
+              <div
+                id="soul-growth-edge"
+                className="border-t border-border bg-canvas p-3 soul-p1-enter"
+              >
+                <ul className="space-y-3">
+                  {byRole.compromise.map((entry) => renderTile(entry))}
+                </ul>
+              </div>
+            ) : null}
+          </section>
+        )
       ) : null}
 
       {showSolo && byRole.dominance.length > 0 ? (
-        <section className="space-y-2.5" data-testid="soul-channel-group-dominance">
-          <button
-            type="button"
-            aria-expanded={soloExpanded}
-            aria-controls={soloExpanded ? "soul-solo-strengths" : undefined}
-            data-testid="soul-solo-strengths-toggle"
-            onClick={() => {
-              void triggerHaptic("light");
-              setSoloOpen((prev) => !prev);
-            }}
-            className="soul-accordion-toggle is-solo focus-visible:ring-2 focus-visible:ring-focus"
-          >
-            <span className="min-w-0 space-y-1">
-              <span className="flex items-center gap-1.5 type-caption font-semibold uppercase tracking-wide text-fg">
-                <span className="soul-role-dot is-solo" aria-hidden />
-                <span>{soulUpgradeText(locale, "soul.upgrade.channels.soloTitle")}</span>
-                <span className="rounded-full border border-border bg-canvas px-1.5 py-0 text-[11px] font-semibold tabular-nums text-fg-secondary">
-                  {soulUpgradeText(locale, "soul.upgrade.channels.soloCount", {
-                    count: byRole.dominance.length,
-                  })}
+        filter === "solo" ? (
+          <section className="space-y-2.5" data-testid="soul-channel-group-dominance">
+            <ul className="space-y-3">{byRole.dominance.map((entry) => renderTile(entry))}</ul>
+          </section>
+        ) : (
+          <section className="soul-aligned-card" data-testid="soul-channel-group-dominance">
+            <button
+              type="button"
+              aria-expanded={soloExpanded}
+              aria-controls={soloExpanded ? "soul-solo-strengths" : undefined}
+              data-testid="soul-solo-strengths-toggle"
+              onClick={() => {
+                void triggerHaptic("light");
+                setSoloOpen((prev) => !prev);
+              }}
+              className="soul-aligned-acc-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+            >
+              <span className="min-w-0 space-y-1">
+                <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-fg">
+                  <span className="soul-person-dot is-solo" aria-hidden />
+                  <span>{soulUpgradeText(locale, "soul.upgrade.channels.soloTitle")}</span>
+                  <span className="soul-playbook-count">
+                    {soulUpgradeText(locale, "soul.upgrade.channels.soloCount", {
+                      count: byRole.dominance.length,
+                    })}
+                  </span>
                 </span>
-              </span>
-              <span className="block text-xs font-normal leading-snug text-fg-secondary">
-                {soulUpgradeText(locale, "soul.upgrade.channels.soloExplainer")}
-              </span>
-              {soloBreakdown ? (
-                <span className="block truncate text-xs font-normal text-fg-muted">
-                  {soloBreakdown}
+                <span className="block max-w-prose text-[13px] font-normal leading-snug text-fg-secondary">
+                  {soulUpgradeText(locale, "soul.upgrade.channels.soloExplainer")}
                 </span>
-              ) : null}
-            </span>
-            <ChevronDown
-              aria-hidden
-              className={`h-4 w-4 shrink-0 text-fg-muted transition-transform ${
-                soloExpanded ? "rotate-180" : ""
-              }`}
-            />
-          </button>
-          {soloExpanded ? (
-            <div id="soul-solo-strengths" className="space-y-2.5 soul-p1-enter">
-              <p className="type-caption text-fg-muted">
-                {soulUpgradeText(locale, "soul.upgrade.channels.roleHelp.dominance")}
-              </p>
-              {byRole.dominance.length ? (
+                {soloBreakdown ? (
+                  <span className="block truncate text-xs font-normal text-fg-muted">
+                    {soloBreakdown}
+                  </span>
+                ) : null}
+              </span>
+              <ChevronDown
+                aria-hidden
+                className={`mt-0.5 h-4 w-4 shrink-0 text-fg-muted transition-transform ${
+                  soloExpanded ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+            {soloExpanded ? (
+              <div
+                id="soul-solo-strengths"
+                className="space-y-2.5 border-t border-border bg-canvas p-3 soul-p1-enter"
+              >
+                <p className="px-1 type-caption text-fg-muted">
+                  {soulUpgradeText(locale, "soul.upgrade.channels.roleHelp.dominance")}
+                </p>
                 <ul className="space-y-3">
                   {byRole.dominance.map((entry) => renderTile(entry))}
                 </ul>
-              ) : (
-                <p className="type-caption text-fg-secondary">
-                  {soulUpgradeText(locale, "soul.upgrade.channels.soloEmpty")}
-                </p>
-              )}
-            </div>
-          ) : null}
-        </section>
+              </div>
+            ) : null}
+          </section>
+        )
       ) : null}
     </div>
   );

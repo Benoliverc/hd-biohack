@@ -9,32 +9,36 @@ type Props = {
   testId?: string;
 };
 
-/** Calm Love guidance aside under a completed channel / gate mechanic. */
+/** Unified warm hairline Love footer under a completed channel card. */
 export default function PartnerNuanceBlock({
   nuance,
   testId = "soul-partner-nuance",
 }: Props) {
   const { t } = useI18n();
   const sc = useSoulCopy();
-  const gift =
-    sc(nuance.gift_in_love_part || nuance.romantic_synergy_part, nuance.gift_in_love?.trim() || nuance.romantic_synergy || "");
-  const tender =
-    sc(nuance.tender_spot_part || nuance.romantic_friction_part, nuance.tender_spot?.trim() || nuance.romantic_friction || "");
+  const gift = sc(
+    nuance.gift_in_love_part || nuance.romantic_synergy_part,
+    nuance.gift_in_love?.trim() || nuance.romantic_synergy || "",
+  );
+  const tender = sc(
+    nuance.tender_spot_part || nuance.romantic_friction_part,
+    nuance.tender_spot?.trim() || nuance.romantic_friction || "",
+  );
 
   return (
-    <div
-      className="soul-love-guidance-aside mt-2 space-y-2 rounded-lg border border-energy px-2.5 py-2"
-      data-testid={testId}
-    >
-      <div>
-        <p className="type-caption font-semibold text-energy-ink">{t("soul.nuance.giftInLove")}</p>
-        <p className="mt-0.5 text-xs text-fg-secondary" data-testid={`${testId}-gift`}>
+    <div className="soul-aligned-footer is-warm" data-testid={testId}>
+      <div className="soul-aligned-footer-row">
+        <span className="soul-cue-pill is-warm">{t("soul.nuance.giftInLove")}</span>
+        <p className="max-w-prose text-[13px] leading-relaxed text-fg" data-testid={`${testId}-gift`}>
           {gift}
         </p>
       </div>
-      <div>
-        <p className="type-caption font-semibold text-fg-secondary">{t("soul.nuance.tenderSpot")}</p>
-        <p className="mt-0.5 text-xs text-fg-secondary" data-testid={`${testId}-tender`}>
+      <div className="soul-aligned-footer-row">
+        <span className="soul-cue-pill is-neutral">{t("soul.nuance.tenderSpot")}</span>
+        <p
+          className="max-w-prose text-[13px] leading-relaxed text-fg-secondary"
+          data-testid={`${testId}-tender`}
+        >
           {tender}
         </p>
       </div>
