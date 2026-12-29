@@ -626,7 +626,7 @@ def _field_continuity_day_index(
         prev_d = day - timedelta(days=i)
         when = hkt_bucket_instant(prev_d, tz_name)
         t = calc_transit(when)
-        o = calc_overlay(natal, t) if natal else None
+        o = calc_overlay(natal, t) if (natal and calc_overlay is not None) else None
         sig = sky_signature(natal, t, o)
         same = all(sig.get(f) == today_sig.get(f) for f in fields)
         if not same:
@@ -714,7 +714,7 @@ def compute_sky_story(
             day=day,
             today_sig=today,
             calc_transit=calc_transit,
-            calc_overlay=overlay_fn,
+            calc_overlay=None,
             fields=("sun_gate",),
             tz_name=tz_name,
         )

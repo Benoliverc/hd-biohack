@@ -111,15 +111,15 @@ def annotate_bridged_channel_windows(
         if cap_n <= fine_limit:
             return None
 
-        # Exponential stepping beyond 14 days, then binary search the transition day.
-        step = 14
+        # Bounded 12-day stride beyond 14 days so lunar (~27.3d) and retrograde (>=15d)
+        # OFF gaps are never jumped over, then binary search the transition day.
+        step = 12
         lo = fine_limit
         hi: int | None = None
         while lo < cap_n:
             probe = min(cap_n, lo + step)
             if is_on(probe):
                 lo = probe
-                step = min(step * 2, 180)
             else:
                 hi = probe
                 break

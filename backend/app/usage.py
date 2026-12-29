@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 from .config import get_settings
 from .database import SessionLocal
 from .models import NatalChart, ProtocolCompletion, SupplementInventory, UsageEvent, User, WeeklyProtocol
+from .time_utils import utcnow_naive
 
 logger = logging.getLogger(__name__)
 
@@ -133,7 +134,7 @@ def record_usage_event(
                 user_id=uid,
                 email=snap_email[:255],
                 event_type=event_type,
-                created_at=datetime.utcnow(),
+                created_at=utcnow_naive(),
                 metadata_json=metadata or None,
             )
         )
@@ -197,7 +198,7 @@ def record_page_view(
                     user_id=user_id,
                     email=snap_email[:255],
                     event_type="page_view",
-                    created_at=datetime.utcnow(),
+                    created_at=utcnow_naive(),
                     metadata_json=meta,
                 )
             )
@@ -495,20 +496,40 @@ def stats_monthly(
         for md, cnt in move_by_day.items():
             mk = (md.year, md.month)
             move_by_month[mk] = move_by_month.get(mk, 0) + cnt
+    rows_by_month: dict[tuple[int, int], list[tuple[Any, ...]]] = {}
+    if months_list:
+        m_first = months_list[0]
+        m_last = months_list[-1]
+        if m_last.month == 12:
+            m_after_last = date(m_last.year + 1, 1, 1)
+        else:
+            m_after_last = date(m_last.year, m_last.month + 1, 1)
+        range_start, _ = hkt_day_bounds_utc(m_first)
+        range_end, _ = hkt_day_bounds_utc(m_after_last)
+        all_rows = (
+            db.query(
+                UsageEvent.event_type,
+                UsageEvent.user_id,
+                UsageEvent.metadata_json,
+                UsageEvent.created_at,
+            )
+            .filter(UsageEvent.created_at >= range_start, UsageEvent.created_at < range_end)
+            .all()
+        )
+        for et, uid, meta, created_at in all_rows:
+            if created_at is None:
+                continue
+            cd = hkt_calendar_date(created_at)
+            rows_by_month.setdefault((cd.year, cd.month), []).append((et, uid, meta))
     out: list[dict[str, Any]] = []
     for m_start in months_list:
-        if m_start.month == 12:
-            m_end = date(m_start.year + 1, 1, 1)
-        else:
-            m_end = date(m_start.year, m_start.month + 1, 1)
-        start, _ = hkt_day_bounds_utc(m_start)
-        end, _ = hkt_day_bounds_utc(m_end)
         key = f"{m_start.year:04d}-{m_start.month:02d}"
-        agg = _aggregate_bucket(db, start, end, seed_ids=seed_ids)
+        mk = (m_start.year, m_start.month)
+        agg = _aggregate_rows(rows_by_month.get(mk, []), seed_ids=seed_ids)
         out.append(
             {
                 "month": key,
-                "moves_completed": move_by_month.get((m_start.year, m_start.month), 0),
+                "moves_completed": move_by_month.get(mk, 0),
                 **agg,
             }
         )
@@ -548,7 +569,7 @@ def backfill_usage_from_history(db: Session) -> dict[str, int]:
                 user_id=row.user_id,
                 email=(u.email if u else "")[:255],
                 event_type="chart_generated",
-                created_at=row.created_at or datetime.utcnow(),
+                created_at=row.created_at or utcnow_naive(),
                 metadata_json={
                     "natal_chart_id": row.id,
                     "saved": True,
@@ -568,7 +589,7 @@ def backfill_usage_from_history(db: Session) -> dict[str, int]:
                 user_id=proto.user_id,
                 email=(u.email if u else "")[:255],
                 event_type="protocol_generated",
-                created_at=proto.created_at or datetime.utcnow(),
+                created_at=proto.created_at or utcnow_naive(),
                 metadata_json={
                     "protocol_id": proto.id,
                     "natal_chart_id": None,
@@ -589,7 +610,7 @@ HKT = ZoneInfo("Asia/Hong_Kong")
 
 
 def _utcnow() -> datetime:
-    return datetime.utcnow()
+    return utcnow_naive()
 
 
 def _as_naive_utc(dt: datetime) -> datetime:
@@ -647,7 +668,10 @@ def is_seed_or_dev_user(user: User) -> bool:
 
 
 def _seed_user_id_set(db: Session) -> set[int]:
-    return {u.id for u in db.query(User).all() if is_seed_or_dev_user(u)}
+    return {
+        int(row[0])
+        for row in db.query(User.id).filter(User.email.ilike("%.local")).all()
+    }
 
 
 def record_literacy_event(
@@ -1364,28 +1388,50 @@ def compute_insights(db: Session, *, period_days: int = 30) -> dict[str, Any]:
     new_users = len(new_users_list)
 
     # Median days since last login (all accounts with a last_login_at or login event)
+    from sqlalchemy import func as sqla_func
+
     days_since: list[float] = []
     all_users = [u for u in db.query(User).all() if not is_seed_or_dev_user(u)]
-    for u in all_users:
-        last = u.last_login_at
-        if last is None:
-            # fallback: latest login event
-            last_ev = (
-                db.query(UsageEvent.created_at)
-                .filter(UsageEvent.user_id == u.id, UsageEvent.event_type == "login")
-                .order_by(UsageEvent.created_at.desc())
-                .first()
+    missing_login_ids = [u.id for u in all_users if u.last_login_at is None]
+    fallback_login_map: dict[int, datetime] = {}
+    if missing_login_ids:
+        for uid, max_dt in (
+            db.query(UsageEvent.user_id, sqla_func.max(UsageEvent.created_at))
+            .filter(
+                UsageEvent.user_id.in_(missing_login_ids),
+                UsageEvent.event_type == "login",
             )
-            last = last_ev[0] if last_ev else None
+            .group_by(UsageEvent.user_id)
+            .all()
+        ):
+            if uid is not None and max_dt is not None:
+                fallback_login_map[int(uid)] = max_dt
+    for u in all_users:
+        last = u.last_login_at if u.last_login_at is not None else fallback_login_map.get(u.id)
         if last is None:
             continue
         days_since.append(max(0.0, (now - last).total_seconds() / 86400.0))
     median_days = _median(days_since)
 
     # Activation %: new users who saved Me natal within 7 days
+    new_user_ids = [u.id for u in new_users_list]
+    first_me_natal: dict[int, datetime] = {}
+    if new_user_ids:
+        for uid, min_dt in (
+            db.query(NatalChart.user_id, sqla_func.min(NatalChart.created_at))
+            .filter(
+                NatalChart.user_id.in_(new_user_ids),
+                NatalChart.slot_kind != "friend",
+            )
+            .group_by(NatalChart.user_id)
+            .all()
+        ):
+            if uid is not None and min_dt is not None:
+                first_me_natal[int(uid)] = min_dt
     activated = 0
     for u in new_users_list:
-        if _me_natal_within_days(db, u, 7):
+        first_dt = first_me_natal.get(u.id)
+        if u.created_at is not None and first_dt is not None and first_dt <= u.created_at + timedelta(days=7):
             activated += 1
     activation_pct = (100.0 * activated / new_users) if new_users else None
 
@@ -1446,19 +1492,26 @@ def compute_insights(db: Session, *, period_days: int = 30) -> dict[str, Any]:
     avg_charts = (chart_n / active_users) if active_users else 0.0
     avg_protocols = (protocol_n / active_users) if active_users else 0.0
 
-    # Return D1 / D7 among new users in period
+    # Return D1 / D7 among new users in period (batched query)
+    new_login_days: dict[int, set[date]] = {}
+    if new_user_ids:
+        for uid, created_at in (
+            db.query(UsageEvent.user_id, UsageEvent.created_at)
+            .filter(
+                UsageEvent.user_id.in_(new_user_ids),
+                UsageEvent.event_type == "login",
+            )
+            .all()
+        ):
+            if uid is not None and created_at is not None:
+                new_login_days.setdefault(int(uid), set()).add(hkt_calendar_date(created_at))
     d1_hit = 0
     d7_hit = 0
     for u in new_users_list:
         if u.created_at is None:
             continue
         signup_day = hkt_calendar_date(u.created_at)
-        logins = (
-            db.query(UsageEvent.created_at)
-            .filter(UsageEvent.user_id == u.id, UsageEvent.event_type == "login")
-            .all()
-        )
-        login_days = {hkt_calendar_date(row[0]) for row in logins if row[0]}
+        login_days = new_login_days.get(u.id, set())
         if (signup_day + timedelta(days=1)) in login_days:
             d1_hit += 1
         if (signup_day + timedelta(days=7)) in login_days:

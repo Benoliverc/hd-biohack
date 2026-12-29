@@ -55,10 +55,18 @@ def datetime_to_jd(dt: datetime) -> float:
 
 def _calc_lon(jd: float, body: int) -> PlanetPosition:
     with _SWE_LOCK:
-        result, ret = swe.calc_ut(jd, body, FLAGS)
-        if ret < 0:
+        try:
+            result, ret = swe.calc_ut(jd, body, FLAGS)
+        except swe.Error:
+            result, ret = None, -1
+        if ret < 0 or result is None:
             # Fallback to Moshier if file missing
-            result, ret = swe.calc_ut(jd, body, swe.FLG_MOSEPH | swe.FLG_SPEED)
+            try:
+                result, ret = swe.calc_ut(jd, body, swe.FLG_MOSEPH | swe.FLG_SPEED)
+            except swe.Error as exc:
+                raise ValueError("Ephemeris calculation unavailable for date.") from exc
+            if ret < 0 or result is None:
+                raise ValueError("Ephemeris calculation unavailable for date.")
     lon, lat, _dist, lon_speed = result[0], result[1], result[2], result[3]
     return PlanetPosition(name="", longitude=lon % 360.0, latitude=lat, speed=lon_speed)
 
@@ -81,24 +89,30 @@ def find_design_jd(personality_jd: float, target_arc: float = 88.0, tol: float =
 
     def anglediff(jd: float) -> float:
         """Signed shortest difference sun(jd) − target in (−180, 180]."""
-        d = (sun_longitude(jd) - target + 180.0) % 360.0 - 180.0
-        return d
+        return (sun_longitude(jd) - target + 180.0) % 360.0 - 180.0
+
+    f_lo = anglediff(lo)
+    f_hi = anglediff(hi)
 
     # Expand bracket if needed
     for _ in range(20):
-        if anglediff(lo) * anglediff(hi) <= 0:
+        if f_lo * f_hi <= 0:
             break
         lo -= 10
         hi = min(hi + 5, personality_jd - 60)
+        f_lo = anglediff(lo)
+        f_hi = anglediff(hi)
 
     for _ in range(80):
         mid = (lo + hi) / 2.0
-        if abs(anglediff(mid)) < tol:
+        f_mid = anglediff(mid)
+        if abs(f_mid) < tol:
             return mid
-        if anglediff(lo) * anglediff(mid) <= 0:
+        if f_lo * f_mid <= 0:
             hi = mid
         else:
             lo = mid
+            f_lo = f_mid
     return (lo + hi) / 2.0
 
 

@@ -18,6 +18,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .database import Base
+from .time_utils import utcnow_naive
 
 
 class User(Base):
@@ -40,7 +41,7 @@ class User(Base):
     last_app_version: Mapped[str | None] = mapped_column(String(64), nullable=True)
     last_web_version: Mapped[str | None] = mapped_column(String(64), nullable=True)
     last_seen_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True, index=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow_naive, index=True)
     is_admin: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     natal_charts: Mapped[list[NatalChart]] = relationship(back_populates="user")
@@ -62,7 +63,7 @@ class GeocodeCache(Base):
     lat: Mapped[float] = mapped_column(Float)
     lon: Mapped[float] = mapped_column(Float)
     raw: Mapped[dict | None] = mapped_column(JSON, nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow_naive)
 
 
 class NatalChart(Base):
@@ -72,7 +73,7 @@ class NatalChart(Base):
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     label: Mapped[str] = mapped_column(String(128), default="Me")
     slot_kind: Mapped[str] = mapped_column(String(32), default="self")  # self | friend
     # Relationship label for people charts: person | partner. Self charts use "self".
@@ -87,7 +88,7 @@ class NatalChart(Base):
     lon: Mapped[float] = mapped_column(Float)
     timezone: Mapped[str | None] = mapped_column(String(128), nullable=True)
     chart_json: Mapped[dict] = mapped_column(JSON)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow_naive, index=True)
 
     user: Mapped[User] = relationship(back_populates="natal_charts")
 
@@ -99,7 +100,7 @@ class SupplementInventory(Base):
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     name: Mapped[str] = mapped_column(String(255))
     notes: Mapped[str] = mapped_column(Text, default="")
     active: Mapped[bool] = mapped_column(Boolean, default=True)
@@ -121,10 +122,10 @@ class WeeklyProtocol(Base):
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     week_start: Mapped[date] = mapped_column(Date)
     protocol_json: Mapped[dict] = mapped_column(JSON)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow_naive, index=True)
 
     user: Mapped[User] = relationship(back_populates="protocols")
 
@@ -134,7 +135,7 @@ class UserBiometricsDaily(Base):
     __table_args__ = (UniqueConstraint("user_id", "day", name="uq_user_day"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     day: Mapped[date] = mapped_column(Date)
     hrv_ms: Mapped[float | None] = mapped_column(Float, nullable=True)
     resting_hr: Mapped[float | None] = mapped_column(Float, nullable=True)
@@ -154,13 +155,14 @@ class UsageEvent(Base):
     __table_args__ = (
         Index("ix_usage_events_type_created", "event_type", "created_at"),
         Index("ix_usage_events_user_created", "user_id", "created_at"),
+        Index("ix_usage_events_user_type_created", "user_id", "event_type", "created_at"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), index=True, nullable=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True, nullable=True)
     email: Mapped[str] = mapped_column(String(255), index=True, default="")
     event_type: Mapped[str] = mapped_column(String(32), index=True)  # login | chart_generated | protocol_generated
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow_naive, index=True)
     metadata_json: Mapped[dict | None] = mapped_column(JSON, nullable=True)
 
 
@@ -171,10 +173,10 @@ class UserDailyIntention(Base):
     __table_args__ = (UniqueConstraint("user_id", "day", name="uq_user_intention_day"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     day: Mapped[date] = mapped_column(Date)
     text: Mapped[str] = mapped_column(String(200), default="")
-    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow_naive, onupdate=utcnow_naive)
 
     user: Mapped[User] = relationship(back_populates="daily_intentions")
 
@@ -189,12 +191,13 @@ class ProtocolCompletion(Base):
         ),
         Index("ix_protocol_completions_user_chart_day", "user_id", "chart_id", "day"),
         Index("ix_protocol_completions_day_kind", "day", "kind"),
+        Index("ix_protocol_completions_kind_day", "kind", "day"),
         Index("ix_protocol_completions_user_chart_kind_day", "user_id", "chart_id", "kind", "day"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
-    chart_id: Mapped[int] = mapped_column(ForeignKey("natal_charts.id"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    chart_id: Mapped[int] = mapped_column(ForeignKey("natal_charts.id", ondelete="CASCADE"), index=True)
     day: Mapped[date] = mapped_column(Date)
     item_id: Mapped[str] = mapped_column(String(128))
     kind: Mapped[str] = mapped_column(String(32), default="move")  # move | baseline | evening | kit | fact | recall
@@ -203,7 +206,7 @@ class ProtocolCompletion(Base):
     note: Mapped[str | None] = mapped_column(String(120), nullable=True)
     reflection: Mapped[str | None] = mapped_column(String(32), nullable=True)  # aligned | stretched
     context_json: Mapped[dict | None] = mapped_column(JSON, nullable=True)
-    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow_naive, onupdate=utcnow_naive)
 
     user: Mapped[User] = relationship(back_populates="protocol_completions")
 
@@ -213,7 +216,7 @@ class UserMindStyle(Base):
 
     __tablename__ = "user_mind_style"
 
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     letters: Mapped[str | None] = mapped_column(String(4), nullable=True)
     axis_ei: Mapped[str | None] = mapped_column(String(1), nullable=True)
     axis_sn: Mapped[str | None] = mapped_column(String(1), nullable=True)
@@ -227,8 +230,8 @@ class UserMindStyle(Base):
     status: Mapped[str] = mapped_column(String(16), default="active")
     activated_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     letters_changed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
-    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow_naive)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow_naive, onupdate=utcnow_naive)
 
     user: Mapped[User] = relationship(back_populates="mind_style")
 
@@ -242,10 +245,10 @@ class AuthSession(Base):
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
     expires_at: Mapped[datetime] = mapped_column(DateTime, index=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow_naive)
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
 
@@ -253,13 +256,16 @@ class PasswordResetToken(Base):
     """Single-use short-lived password reset token (hashed)."""
 
     __tablename__ = "password_reset_tokens"
+    __table_args__ = (
+        Index("ix_password_reset_tokens_user_used", "user_id", "used_at"),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
     expires_at: Mapped[datetime] = mapped_column(DateTime, index=True)
     used_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow_naive)
 
 
 class DataMigration(Base):
@@ -268,4 +274,4 @@ class DataMigration(Base):
     __tablename__ = "data_migrations"
 
     name: Mapped[str] = mapped_column(String(128), primary_key=True)
-    applied_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    applied_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow_naive)

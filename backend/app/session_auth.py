@@ -14,18 +14,58 @@ import os
 import secrets
 import threading
 import time
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 from fastapi import BackgroundTasks, Depends, Header, HTTPException, Request
-from sqlalchemy import update
+from sqlalchemy import or_, update
 from sqlalchemy.orm import Session
 
 from .config import get_settings
 from .database import get_db
 from .models import AuthSession, PasswordResetToken, User
+from .time_utils import utcnow_naive
 
 GENERIC_AUTH_ERROR = "Email or password didn't work. Try again."
 GENERIC_RESET_OK = "If that email is on Baseline, we sent a reset link."
+
+_PRUNE_INTERVAL_SEC = 3600.0
+_prune_lock = threading.Lock()
+_last_prune_mono = 0.0
+
+
+def prune_expired_auth_rows(db: Session, *, force: bool = False) -> int:
+    """Delete expired or long-revoked auth sessions and password-reset tokens."""
+    global _last_prune_mono
+    now_mono = time.monotonic()
+    with _prune_lock:
+        if not force and _last_prune_mono and (now_mono - _last_prune_mono) < _PRUNE_INTERVAL_SEC:
+            return 0
+        _last_prune_mono = now_mono
+    now = utcnow_naive()
+    sess_deleted = (
+        db.query(AuthSession)
+        .filter(
+            or_(
+                AuthSession.expires_at < now - timedelta(days=7),
+                AuthSession.revoked_at < now - timedelta(days=30),
+            )
+        )
+        .delete(synchronize_session=False)
+    )
+    tok_deleted = (
+        db.query(PasswordResetToken)
+        .filter(
+            or_(
+                PasswordResetToken.expires_at < now - timedelta(days=1),
+                PasswordResetToken.used_at < now - timedelta(days=1),
+            )
+        )
+        .delete(synchronize_session=False)
+    )
+    total = int(sess_deleted or 0) + int(tok_deleted or 0)
+    if total:
+        db.commit()
+    return total
 
 
 def _hash_token(raw: str) -> str:
@@ -38,11 +78,15 @@ def create_session(db: Session, user: User, *, commit: bool = True) -> str:
     row = AuthSession(
         user_id=user.id,
         token_hash=_hash_token(raw),
-        expires_at=datetime.utcnow() + timedelta(hours=settings.session_ttl_hours),
+        expires_at=utcnow_naive() + timedelta(hours=settings.session_ttl_hours),
     )
     db.add(row)
     if commit:
         db.commit()
+        try:
+            prune_expired_auth_rows(db)
+        except Exception:  # noqa: BLE001
+            db.rollback()
     else:
         db.flush()
     return raw
@@ -57,12 +101,12 @@ def revoke_session(db: Session, raw_token: str | None) -> None:
         .first()
     )
     if row:
-        row.revoked_at = datetime.utcnow()
+        row.revoked_at = utcnow_naive()
         db.commit()
 
 
 def revoke_all_sessions_for_user(db: Session, user_id: int, *, commit: bool = True) -> None:
-    now = datetime.utcnow()
+    now = utcnow_naive()
     rows = (
         db.query(AuthSession)
         .filter(AuthSession.user_id == user_id, AuthSession.revoked_at.is_(None))
@@ -92,8 +136,8 @@ def resolve_session_user(db: Session, raw_token: str | None) -> User | None:
     if not pair:
         return None
     row, user = pair
-    if row.expires_at < datetime.utcnow():
-        row.revoked_at = datetime.utcnow()
+    if row.expires_at < utcnow_naive():
+        row.revoked_at = utcnow_naive()
         db.commit()
         return None
     return user
@@ -158,7 +202,7 @@ def create_password_reset_token(db: Session, user: User) -> str:
         )
         .all()
     )
-    now = datetime.utcnow()
+    now = utcnow_naive()
     for row in prior:
         row.used_at = now
     raw = secrets.token_urlsafe(32)
@@ -170,11 +214,15 @@ def create_password_reset_token(db: Session, user: User) -> str:
         )
     )
     db.commit()
+    try:
+        prune_expired_auth_rows(db)
+    except Exception:  # noqa: BLE001
+        db.rollback()
     return raw
 
 
 def consume_password_reset_token(db: Session, raw: str, *, commit: bool = True) -> User | None:
-    now = datetime.utcnow()
+    now = utcnow_naive()
     row = (
         db.query(PasswordResetToken)
         .filter(PasswordResetToken.token_hash == _hash_token(raw))
