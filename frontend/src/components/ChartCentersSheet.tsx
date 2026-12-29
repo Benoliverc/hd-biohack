@@ -213,7 +213,7 @@ export function ChartCentersSheet({
                   <div className="flex min-w-0 items-center gap-2">
                     <span className={`chart-ctr-dot ${dotClass(ck, isDef)}`} aria-hidden="true" />
                     <span className="truncate text-sm font-semibold text-fg">
-                      {displayCenter(ck)}
+                      {displayCenter(ck, locale)}
                     </span>
                   </div>
                   <div className="flex shrink-0 items-center gap-1.5">
@@ -296,7 +296,7 @@ export function ChartCentersSheet({
                             <span className="font-semibold">{t("chart.p1.definedByYou")}</span>{" "}
                             {t("chart.p1.definedByYouBody", {
                               name: personName,
-                              center: displayCenter(ck),
+                              center: displayCenter(ck, locale),
                             })}
                           </div>
                         ) : friendDefiners.length > 0 ? (

@@ -22,7 +22,7 @@ import {
   useApp,
   type NatalChartSummary,
 } from "@/lib/store";
-import { displayCenter, formatGateLine } from "@/lib/hdCore";
+import { displayCenter, displayChannelName, formatGateLine } from "@/lib/hdCore";
 import { joiningGates } from "@/lib/bodygraphGeometryV2";
 import { bridgeUsesJoiningGate, openCenterQuestionKey } from "@/lib/openCenterQuestions";
 import TodayIndication from "@/components/TodayIndication";
@@ -562,7 +562,7 @@ export default function TransitsPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="today-center-pill">
                       <Hexagon className="h-3 w-3 shrink-0 opacity-80" aria-hidden />
-                      {displayCenter(c)}
+                      {displayCenter(c, locale)}
                     </span>
                     <span className="text-xs font-semibold text-energy-ink">
                       {t("today.sky.tempBadge")}
@@ -612,10 +612,11 @@ export default function TransitsPage() {
                 }`}
               >
                 <p className="font-semibold text-fg">
-                  {c.name} (Bridge {bridgeChannelSlug(c.gates)})
+                  {displayChannelName(c.gates, c.name, locale)} ({locale === "nl" ? "Brug" : "Bridge"}{" "}
+                  {bridgeChannelSlug(c.gates)})
                 </p>
                 <p className="text-sm text-fg">{bridgeMeaningText(c, t)}</p>
-                <p className="text-sm text-fg-secondary">{bridgeOwnershipText(c, t)}</p>
+                <p className="text-sm text-fg-secondary">{bridgeOwnershipText(c, t, locale)}</p>
                 <p className="text-sm text-fg-secondary">
                   {bridgeWindowText(c, t, locale, noveltyYear)}
                 </p>
@@ -740,7 +741,7 @@ export default function TransitsPage() {
                 )}
                 {activations.map((r) => (
                   <tr key={String(r.planet)} className="border-t border-border">
-                    <td className="pr-4 py-1.5 text-fg">{formatPlanetLabel(String(r.planet))}</td>
+                    <td className="pr-4 py-1.5 text-fg">{formatPlanetLabel(String(r.planet), locale)}</td>
                     <td className="pr-4 py-1.5 text-energy-ink font-medium">
                       {formatGateLine(
                         (r.gate as number | undefined) ?? String(r.label ?? ""),

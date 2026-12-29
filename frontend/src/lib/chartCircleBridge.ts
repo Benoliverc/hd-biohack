@@ -378,7 +378,7 @@ export function buildRelationalBridgeSummary(args: {
       otherName,
     );
   } else if (analysis.openMotorActivations.length > 0) {
-    const motor = displayCenter(analysis.openMotorActivations[0]);
+    const motor = displayCenter(analysis.openMotorActivations[0], locale);
     headline = safeNameReplace(
       locale === "nl"
         ? `{name} activeert jouw open ${motor}`
@@ -443,7 +443,7 @@ export function buildRelationalBridgeSummary(args: {
 
   if (analysis.openMotorActivations.length > 0 && !splitBridgeHit && chips.length < 3) {
     const motorKey = analysis.openMotorActivations[0] as CenterKey;
-    const motorLabel = displayCenter(motorKey);
+    const motorLabel = displayCenter(motorKey, locale);
     chips.push({
       id: `motor-${motorKey}`,
       kind: "center",

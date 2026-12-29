@@ -138,7 +138,7 @@ assert.equal(
 );
 assert.equal(
   nlCaption,
-  "Usual moment: {when}. Vandaag gebruikt het plan het in de {slot}.",
+  "Vast moment: {when}. Vandaag staat het gepland in de {slot}.",
 );
 assert.doesNotMatch(enCaption, /\u2014|\u2013/);
 assert.doesNotMatch(nlCaption, /\u2014|\u2013/);

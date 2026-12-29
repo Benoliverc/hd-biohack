@@ -5,7 +5,13 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Sparkles, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useDialogFocusReturn } from "@/lib/useDialogFocusReturn";
-import { displayCenter, type CenterKey } from "@/lib/hdCore";
+import {
+  displayAuthority,
+  displayCenter,
+  displayDefinition,
+  displayStrategy,
+  type CenterKey,
+} from "@/lib/hdCore";
 import { openCenterQuestionKey } from "@/lib/openCenterQuestions";
 import {
   CENTER_READING_ORDER,
@@ -722,7 +728,7 @@ export function ChartWelcomeStory({
     locale,
   });
 
-  const openCenterName = displayCenter(model.keyOpenCenter);
+  const openCenterName = displayCenter(model.keyOpenCenter, locale);
   const openQKey = openCenterQuestionKey(model.keyOpenCenter);
   const openQuestion = openQKey ? t(openQKey) : "";
   const statsText =
@@ -816,7 +822,7 @@ export function ChartWelcomeStory({
                   <div className="min-w-0 flex-1">
                     <span className="inline-flex items-center gap-1 rounded-full border border-growth bg-canvas px-2.5 py-0.5 text-xs font-semibold text-growth-ink">
                       <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>{definitionStr || typeKey}</span>
+                      <span>{displayDefinition(definitionStr, locale) || typeKey}</span>
                     </span>
                     <h3 className="display-serif mt-2 break-words text-[24px] font-medium leading-[1.16] text-fg">
                       {typeKey}
@@ -840,7 +846,7 @@ export function ChartWelcomeStory({
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-semibold uppercase tracking-wide text-growth">
-                    {t("welcome.story.yourMoveLabel")} · {strategyStr}
+                    {t("welcome.story.yourMoveLabel")} · {displayStrategy(strategyStr, locale)}
                   </p>
                   <p className="mt-1 text-sm leading-relaxed text-fg-secondary">
                     {model.strategyAction}
@@ -894,7 +900,7 @@ export function ChartWelcomeStory({
                 </div>
                 <div className="ws-auth-body">
                   <p className="text-xs font-semibold uppercase tracking-wide text-growth">
-                    {authorityStr}
+                    {displayAuthority(authorityStr, locale)}
                   </p>
                   <h3 className="display-serif text-[23px] font-medium leading-tight text-fg">
                     {model.decisionTitle}

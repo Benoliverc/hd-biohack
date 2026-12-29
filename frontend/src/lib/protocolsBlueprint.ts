@@ -329,7 +329,7 @@ const CENTER_COPY: Record<Locale, Record<BlueprintCenterKey, CenterCopyRecord>> 
   },
   nl: {
     Head: {
-      name: "Hoofd (Head)",
+      name: "Hoofd",
       short: "Hoofd",
       open: {
         body: "Je hoofd werkt als een open antenne voor vragen en frisse ideeën. Omdat je zelf geen vaste mentale druk opwekt, kunnen vragen van anderen ineens heel dringend voelen terwijl ze niet van jou zijn.",
@@ -389,7 +389,7 @@ const CENTER_COPY: Record<Locale, Record<BlueprintCenterKey, CenterCopyRecord>> 
       },
     },
     G: {
-      name: "Richting (G-center)",
+      name: "Richting (G-centrum)",
       short: "Richting",
       open: {
         body: "Ruimtes, plekken en gezelschap bepalen sterk hoe je dag voelt. In plaats van zoeken naar één vast label is van omgeving wisselen vaak je snelste reset.",
@@ -442,7 +442,7 @@ const CENTER_COPY: Record<Locale, Record<BlueprintCenterKey, CenterCopyRecord>> 
       steady: {
         body: "Je lichaam geeft een stil, direct signaal over veiligheid, timing en wat nu klopt. Het fluistert maar één keer, dus haast of extra cafeïne kan het overstemmen.",
         question: "Wat was mijn allereerste stille signaal voor mijn hoofd begon?",
-        habit: "Wacht twee tellen voor je antwoordt en vertrouw je eerste puls.",
+        habit: "Wacht twee tellen voor je reageert en vertrouw je eerste puls.",
         env: "Bescherm vaste slaap zodat subtiele signalen helder blijven.",
         supplement: "Omega-3",
         supplementWhy: "Rustige basissteun voor dagelijkse veerkracht.",
@@ -469,7 +469,7 @@ const CENTER_COPY: Record<Locale, Record<BlueprintCenterKey, CenterCopyRecord>> 
       },
     },
     Solar_Plexus: {
-      name: "Gevoel (Zonnevlecht)",
+      name: "Gevoel (Solar Plexus)",
       short: "Gevoel",
       open: {
         body: "Je werkt als een gevoelige emotionele spiegel en voelt andermans stemming sterk in je eigen lichaam. Zonder rustige solotijd verwar je sfeer uit een kamer al snel met iets van jezelf.",

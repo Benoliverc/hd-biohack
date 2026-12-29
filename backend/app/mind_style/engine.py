@@ -7,16 +7,20 @@ Nothing is computed from the letters onto the chart, or the other way around.
 from __future__ import annotations
 
 from .content import (
+    AUTHORITY_DISPLAY_NL,
     CENTER_DISPLAY,
+    CENTER_DISPLAY_NL,
     COMES_ACROSS,
     COUNTERPOINTS,
     DECIDING,
     DECIDING_ALONE,
+    DEFINITION_DISPLAY_NL,
     ENGAGEMENT,
     LABELS,
     LETTER_FRAGMENTS,
     LETTER_ORDER,
     LINE_NAMES,
+    LINE_NAMES_NL,
     LOCKED_PREVIEW_PULL,
     LOCKED_PREVIEW_REINFORCE,
     LOCKED_PULL,
@@ -33,6 +37,8 @@ from .content import (
     PROFILE_LINE,
     PULL_THEMES,
     REINFORCE_THEMES,
+    STRATEGY_DISPLAY_NL,
+    VARIABLE_VALUE_NL,
     WATCH_ORDER,
     lang_of,
 )
@@ -73,9 +79,11 @@ def normalize_authority(raw: str | None) -> str | None:
     return None
 
 
-def authority_label(key: str | None) -> str:
+def authority_label(key: str | None, locale: str = "en") -> str:
     if not key:
         return ""
+    if locale == "nl":
+        return AUTHORITY_DISPLAY_NL.get(key, key)
     if key == "Mental":
         return "Mental Authority"
     if key == "Ego":
@@ -83,8 +91,42 @@ def authority_label(key: str | None) -> str:
     return f"{key} Authority"
 
 
-def display_center(key: str) -> str:
+def display_center(key: str, locale: str = "en") -> str:
+    if locale == "nl":
+        return CENTER_DISPLAY_NL.get(key, key)
     return CENTER_DISPLAY.get(key, key)
+
+
+def _display_strategy(raw: str | None, locale: str) -> str:
+    if not raw:
+        return ""
+    if locale == "nl":
+        return STRATEGY_DISPLAY_NL.get(raw, raw)
+    return raw
+
+
+def _display_authority_raw(raw: str | None, locale: str) -> str:
+    if not raw:
+        return ""
+    if locale == "nl":
+        return AUTHORITY_DISPLAY_NL.get(raw, raw)
+    return raw
+
+
+def _display_definition(raw: str | None, locale: str) -> str:
+    if not raw:
+        return ""
+    if locale == "nl":
+        return DEFINITION_DISPLAY_NL.get(raw, raw)
+    return raw
+
+
+def _display_variable(raw: str | None, locale: str) -> str:
+    if not raw:
+        return ""
+    if locale == "nl":
+        return VARIABLE_VALUE_NL.get(raw, raw)
+    return raw
 
 
 def open_centers_shown(undefined: list[str] | None) -> list[str]:
@@ -202,35 +244,38 @@ def _letter_rank(letter: str) -> int:
 
 def chart_brief(facts: dict, locale: str) -> list[dict]:
     labels = LABELS[locale]
+    line_map = LINE_NAMES_NL if locale == "nl" else LINE_NAMES
     rows = []
     if facts.get("type"):
         rows.append({"label": labels["type"], "value": facts["type"]})
     if facts.get("profile") and facts.get("conscious") and facts.get("unconscious"):
-        c_name = LINE_NAMES.get(facts["conscious"], "")
-        u_name = LINE_NAMES.get(facts["unconscious"], "")
+        c_name = line_map.get(facts["conscious"], "")
+        u_name = line_map.get(facts["unconscious"], "")
         rows.append({"label": labels["profile"], "value": f"{facts['profile']} {c_name} / {u_name}".strip()})
     decide = None
-    if facts.get("authority_raw") and facts.get("strategy"):
-        decide = f"{facts['authority_raw']} · {facts['strategy']}"
-    elif facts.get("strategy"):
-        decide = facts["strategy"]
-    elif facts.get("authority_raw"):
-        decide = facts["authority_raw"]
+    auth_txt = _display_authority_raw(facts.get("authority_raw"), locale)
+    strat_txt = _display_strategy(facts.get("strategy"), locale)
+    if auth_txt and strat_txt:
+        decide = f"{auth_txt} · {strat_txt}"
+    elif strat_txt:
+        decide = strat_txt
+    elif auth_txt:
+        decide = auth_txt
     if decide:
         rows.append({"label": labels["decide"], "value": decide})
     if facts.get("definition"):
-        rows.append({"label": labels["definition"], "value": facts["definition"]})
+        rows.append({"label": labels["definition"], "value": _display_definition(facts["definition"], locale)})
     if facts.get("open_centers"):
         rows.append({
             "label": labels["centers"],
-            "value": " · ".join(display_center(c) for c in facts["open_centers"]),
+            "value": " · ".join(display_center(c, locale) for c in facts["open_centers"]),
         })
     if facts.get("motivation"):
-        rows.append({"label": labels["motivation"], "value": facts["motivation"]})
+        rows.append({"label": labels["motivation"], "value": _display_variable(facts["motivation"], locale)})
     if facts.get("perspective"):
-        rows.append({"label": labels["perspective"], "value": facts["perspective"]})
+        rows.append({"label": labels["perspective"], "value": _display_variable(facts["perspective"], locale)})
     if facts.get("environment"):
-        rows.append({"label": labels["environment"], "value": facts["environment"]})
+        rows.append({"label": labels["environment"], "value": _display_variable(facts["environment"], locale)})
     return rows
 
 
@@ -300,27 +345,28 @@ def portrait_paragraph_2(letters: str, locale: str) -> str:
 
 def _part_label(mechanic: str, facts: dict, locale: str) -> str:
     labels = LABELS[locale]
+    line_map = LINE_NAMES_NL if locale == "nl" else LINE_NAMES
     if mechanic.startswith("line"):
         line = int(mechanic.replace("line", ""))
-        return labels["line"].format(n=line, name=LINE_NAMES.get(line, ""))
+        return labels["line"].format(n=line, name=line_map.get(line, ""))
     if mechanic.startswith("type:"):
         return mechanic.split(":", 1)[1]
     if mechanic.startswith("authority:"):
-        return authority_label(mechanic.split(":", 1)[1])
+        return authority_label(mechanic.split(":", 1)[1], locale)
     if mechanic.startswith("env:"):
         prefix = labels["environment"]
-        return f"{prefix}: {mechanic.split(':', 1)[1]}"
+        return f"{prefix}: {_display_variable(mechanic.split(':', 1)[1], locale)}"
     if mechanic.startswith("motivation:"):
-        return f"{labels['motivation']}: {mechanic.split(':', 1)[1]}"
+        return f"{labels['motivation']}: {_display_variable(mechanic.split(':', 1)[1], locale)}"
     if mechanic.startswith("perspective:"):
-        return f"{labels['perspective']}: {mechanic.split(':', 1)[1]}"
+        return f"{labels['perspective']}: {_display_variable(mechanic.split(':', 1)[1], locale)}"
     if mechanic.startswith("definition:"):
-        return f"{labels['definition']}: {mechanic.split(':', 1)[1]}"
+        return f"{labels['definition']}: {_display_definition(mechanic.split(':', 1)[1], locale)}"
     if mechanic.startswith("open:"):
-        center = display_center(mechanic.split(":", 1)[1])
+        center = display_center(mechanic.split(":", 1)[1], locale)
         return f"Open {center}"
     if mechanic.startswith("strategy:"):
-        return mechanic.split(":", 1)[1]
+        return _display_strategy(mechanic.split(":", 1)[1], locale)
     return mechanic
 
 

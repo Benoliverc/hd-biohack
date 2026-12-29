@@ -109,12 +109,12 @@ const CANONICAL_CENTER_ORDER = [
 ] as const;
 
 const CENTER_HUMAN_LABELS: Record<string, LocalizedPair> = {
-  Head: { en: "Mind (Head)", nl: "Hoofd (Mind)" },
+  Head: { en: "Mind (Head)", nl: "Hoofd" },
   Ajna: { en: "Thinking (Ajna)", nl: "Denken (Ajna)" },
   Throat: { en: "Voice (Throat)", nl: "Stem (Keel)" },
-  G: { en: "Direction (G Center)", nl: "Richting (G-center)" },
+  G: { en: "Direction (G Center)", nl: "Richting (G-centrum)" },
   Heart: { en: "Willpower (Heart)", nl: "Wilskracht (Hart)" },
-  Solar_Plexus: { en: "Emotions (Solar Plexus)", nl: "Gevoel (Zonnevlecht)" },
+  Solar_Plexus: { en: "Emotions (Solar Plexus)", nl: "Gevoel (Solar Plexus)" },
   Sacral: { en: "Energy (Sacral)", nl: "Energie (Sacraal)" },
   Spleen: { en: "Instinct (Spleen)", nl: "Intuïtie (Milt)" },
   Root: { en: "Drive (Root)", nl: "Drijfveer (Wortel)" },
@@ -261,7 +261,7 @@ function buildLabels(locale: string): WhyLabels {
       legendSteady: "Stabiel",
       legendSwitchedOn: "Licht samen op",
       legendOpen: "Open ruimte",
-      seeInCenters: "Bekijk bij Centers",
+      seeInCenters: "Bekijk bij Centra",
       bridgeTitle: "Kijk hoe dit uitpakt hieronder",
     };
   }
@@ -590,11 +590,11 @@ function buildSignalCard(args: {
         whatItFeelsLike: nl
           ? "Alleen heeft geen van beiden een vast innerlijk kompas. Samen licht Richting op, waardoor plekken en vervolgstappen vanzelf kloppen."
           : "Alone, neither of you has a fixed inner compass. Together, Direction lights up, so places and next steps can suddenly feel obvious.",
-        footnote: nl ? "G-center · open + open" : "G Center · open + open",
+        footnote: nl ? "G-centrum · open + open" : "G Center · open + open",
         takeaway: nl
           ? "Check af en toe alleen wat echt jouw eigen pad blijft."
           : "Pause on your own now and then to check what still feels true for you.",
-        ctaLabel: nl ? "Bekijk Richting bij Centers" : "See Direction in Centers",
+        ctaLabel: nl ? "Bekijk Richting bij Centra" : "See Direction in Centers",
         warm: true,
         target: { kind: "center", center: "G" },
       };
@@ -691,10 +691,10 @@ function buildSignalCard(args: {
           : "When a worry spikes, pause and ask whose feeling started it.",
         ctaLabel: openShort
           ? nl
-            ? `Bekijk ${openShort} bij Centers`
+            ? `Bekijk ${openShort} bij Centra`
             : `See ${openShort} in Centers`
           : nl
-            ? "Bekijk bij Centers"
+            ? "Bekijk bij Centra"
             : "See in Centers",
         warm: false,
         target: { kind: "center", center: firstOpenCenter },
@@ -713,10 +713,10 @@ function buildSignalCard(args: {
           : "Keep small pockets of solo time so the bond stays fresh.",
         ctaLabel: openShort
           ? nl
-            ? `Bekijk ${openShort} bij Centers`
+            ? `Bekijk ${openShort} bij Centra`
             : `See ${openShort} in Centers`
           : nl
-            ? "Bekijk bij Centers"
+            ? "Bekijk bij Centra"
             : "See in Centers",
         warm: true,
         target: { kind: "center", center: firstOpenCenter },
@@ -733,7 +733,7 @@ function buildSignalCard(args: {
         takeaway: nl
           ? "Houd eigen hobby's en pauzes apart om fris en rustig te blijven."
           : "Protect simple solo time and habits so both of you stay grounded.",
-        ctaLabel: nl ? "Bekijk bij Centers" : "See in Centers",
+        ctaLabel: nl ? "Bekijk bij Centra" : "See in Centers",
         warm: true,
         target: { kind: "center", center: null },
       };
@@ -748,7 +748,7 @@ function buildSignalCard(args: {
         takeaway: nl
           ? "Kijk hieronder verder voor praktische tips."
           : "Explore the tabs below for practical takeaways.",
-        ctaLabel: nl ? "Bekijk bij Centers" : "See in Centers",
+        ctaLabel: nl ? "Bekijk bij Centra" : "See in Centers",
         warm: false,
         target: { kind: "center", center: firstOpenCenter },
       };
@@ -787,7 +787,7 @@ export function buildSoulWhyModel(args: {
   const selfDefinedCount = strip.filter((r) => r.self === "defined").length;
   const friendDefinedCount = strip.filter((r) => r.friend === "defined").length;
 
-  const counts = safeSoulCenterCounts(strip, result.composite);
+  const counts = safeSoulCenterCounts(strip, result.composite, nl ? "nl" : "en");
   const compositeDefined =
     counts?.compositeDefined ??
     (typeof result.composite?.defined_count === "number"

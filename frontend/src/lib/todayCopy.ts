@@ -1,6 +1,8 @@
 import type { BridgedChannel, CopyPart, DailySignal, TodayIndicationPayload } from "@/lib/api";
 import { sortedGatePair } from "@/lib/bridgedChannels";
+import { displayCenter, displayChannelName, displayStrategy } from "@/lib/hdCore";
 import { catalogs, type MessageKey } from "@/lib/i18n/messages";
+import type { Locale } from "@/lib/i18n/types";
 
 type TFn = (key: MessageKey, vars?: Record<string, string | number>) => string;
 
@@ -74,7 +76,52 @@ export function collapseDuplicateSentencePunctuation(text: string): string {
     .trim();
 }
 
-export function localizeWhy(indication: TodayIndicationPayload, t: TFn): string {
+function localizePartParams(
+  part: CopyPart,
+  t: TFn,
+  locale: Locale,
+): Record<string, string | number> {
+  const base =
+    part.key === "today.why.noticeSunMoon"
+      ? { ...part.params, sunMoon: formatSunMoon(t, part.params) }
+      : resolveBattery(t, part.params);
+  if (locale === "nl") {
+    if (typeof base.strategy === "string" && base.strategy.trim()) {
+      base.strategy = displayStrategy(base.strategy, "nl");
+    }
+    if (part.key === "today.why.sunTheme") {
+      if (base.gate != null && base.line != null) {
+        base.label = `Poort ${base.gate} · lijn ${base.line}`;
+      } else if (base.gate != null) {
+        base.label = `Poort ${base.gate}`;
+      } else if (typeof base.label === "string") {
+        base.label = base.label
+          .replace(/^today's Sun$/i, "de Zon van vandaag")
+          .replace(/\bGate\b/g, "Poort")
+          .replace(/\bline\b/g, "lijn");
+      }
+    }
+    if (part.key === "today.why.bridgeActive" && typeof base.name === "string") {
+      const gates = Array.isArray(part.params?.gates)
+        ? (part.params?.gates as number[])
+        : String(base.gates || "");
+      base.name =
+        base.name.toLowerCase() === "a bridge"
+          ? "een brug"
+          : displayChannelName(gates, base.name, "nl");
+    }
+    if (part.key === "today.driver.sun" && base.label != null) {
+      base.label = String(base.label).replace(/\bGate\b/g, "Poort").replace(/\bline\b/g, "lijn");
+    }
+  }
+  return base;
+}
+
+export function localizeWhy(
+  indication: TodayIndicationPayload,
+  t: TFn,
+  locale: Locale = "en",
+): string {
   const parts = indication.main_action_why_parts;
   if (!parts?.length) {
     return collapseDuplicateSentencePunctuation(indication.main_action_why || "");
@@ -82,11 +129,7 @@ export function localizeWhy(indication: TodayIndicationPayload, t: TFn): string 
   const sentences = parts
     .map((part) => {
       if (!isMessageKey(part.key)) return "";
-      const params =
-        part.key === "today.why.noticeSunMoon"
-          ? { ...part.params, sunMoon: formatSunMoon(t, part.params) }
-          : resolveBattery(t, part.params);
-      return t(part.key, params);
+      return t(part.key, localizePartParams(part, t, locale));
     })
     .filter(Boolean);
   const joined = sentences.length ? sentences.join(" ") : indication.main_action_why;
@@ -130,13 +173,9 @@ export type WhyPlainLayers = {
   chartLines: string[];
 };
 
-function localizeWhyPart(part: CopyPart, t: TFn): string {
+function localizeWhyPart(part: CopyPart, t: TFn, locale: Locale): string {
   if (!isMessageKey(part.key)) return "";
-  const params =
-    part.key === "today.why.noticeSunMoon"
-      ? { ...part.params, sunMoon: formatSunMoon(t, part.params) }
-      : resolveBattery(t, part.params);
-  return t(part.key, params);
+  return t(part.key, localizePartParams(part, t, locale));
 }
 
 function splitWhySentences(text: string): string[] {
@@ -192,11 +231,15 @@ function whyPlainLeadKey(frontKey: string, variant: string): MessageKey | null {
  * Plain Why this layers from backend copy keys.
  * localizeWhy stays the chart-terms source and the empty-parts fallback.
  */
-export function whyPlainLayers(indication: TodayIndicationPayload, t: TFn): WhyPlainLayers {
+export function whyPlainLayers(
+  indication: TodayIndicationPayload,
+  t: TFn,
+  locale: Locale = "en",
+): WhyPlainLayers {
   const parts = indication.main_action_why_parts;
   if (!parts?.length) {
     return {
-      lead: localizeWhy(indication, t),
+      lead: localizeWhy(indication, t, locale),
       sky: "",
       extras: [],
       strategyLine: "",
@@ -204,7 +247,7 @@ export function whyPlainLayers(indication: TodayIndicationPayload, t: TFn): WhyP
     };
   }
 
-  const chartLines = parts.flatMap((part) => splitWhySentences(localizeWhyPart(part, t)));
+  const chartLines = parts.flatMap((part) => splitWhySentences(localizeWhyPart(part, t, locale)));
   const front = parts[0];
   let lead = "";
   let strategyLine = "";
@@ -216,7 +259,9 @@ export function whyPlainLayers(indication: TodayIndicationPayload, t: TFn): WhyP
       : t("today.whyPlain.steady.untyped");
     const strategy = front.params?.strategy;
     if (strategy != null && String(strategy).trim() !== "") {
-      strategyLine = t("today.whyPlain.strategy", { strategy });
+      strategyLine = t("today.whyPlain.strategy", {
+        strategy: displayStrategy(String(strategy), locale),
+      });
     }
   } else if (front?.key === "today.why.simpleNoNatal") {
     lead = t("today.whyPlain.simpleNoNatal");
@@ -254,10 +299,20 @@ export function localizeMicro(indication: TodayIndicationPayload, t: TFn): strin
   return resolveKey(t, indication.main_action_micro_key, undefined, indication.main_action_micro);
 }
 
-export function localizeDrivers(indication: TodayIndicationPayload, t: TFn): string[] {
+export function localizeDrivers(
+  indication: TodayIndicationPayload,
+  t: TFn,
+  locale: Locale = "en",
+): string[] {
   const parts = indication.driver_parts;
   if (parts?.length) {
-    return parts.slice(0, 4).map((part, i) => resolveCopy(t, part, indication.drivers?.[i] || ""));
+    return parts
+      .slice(0, 4)
+      .map((part, i) =>
+        isMessageKey(part.key)
+          ? t(part.key, localizePartParams(part, t, locale))
+          : resolveCopy(t, part, indication.drivers?.[i] || ""),
+      );
   }
   return (indication.drivers || []).slice(0, 4);
 }
@@ -436,11 +491,12 @@ function namedBridgePart(
   return { key: "today.skyStory.bridgeNamed", params: { a: pair[0], b: pair[1] } };
 }
 
-function tempCenterPart(part: CopyPart, t: TFn): CopyPart | null {
+function tempCenterPart(part: CopyPart, t: TFn, locale: Locale = "en"): CopyPart | null {
   const names = String(part.params?.centers ?? "")
     .split(", ")
     .map((name) => name.trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    .map((name) => (locale === "nl" ? displayCenter(name, "nl") : name));
   if (names.length === 0) return null;
   if (names.length === 1) {
     return { key: "today.skyStory.tempCentersOne", params: { center: names[0] } };
@@ -454,7 +510,8 @@ function tempCenterPart(part: CopyPart, t: TFn): CopyPart | null {
 function selectAlsoTodayParts(
   indication: TodayIndicationPayload,
   t: TFn,
-  ctx: AlsoTodayContext
+  ctx: AlsoTodayContext,
+  locale: Locale = "en",
 ): CopyPart[] {
   const parts = indication.sky_story?.line_parts ?? [];
   const daily = indication.daily_signal;
@@ -489,7 +546,7 @@ function selectAlsoTodayParts(
       continue;
     }
     if (part.key === "today.skyStory.tempCenters") {
-      const next = tempCenterPart(part, t);
+      const next = tempCenterPart(part, t, locale);
       if (next) out.push(next);
       continue;
     }
@@ -507,12 +564,13 @@ function selectAlsoTodayParts(
 export function alsoTodayLines(
   indication: TodayIndicationPayload,
   t: TFn,
-  ctx: AlsoTodayContext
+  ctx: AlsoTodayContext,
+  locale: Locale = "en",
 ): string[] {
   const story = indication.sky_story;
   if (!story) return [];
   if (!story.line_parts?.length) return localizeSkyLines(indication, t).slice(0, 4);
-  const parts = selectAlsoTodayParts(indication, t, ctx).slice(0, 4);
+  const parts = selectAlsoTodayParts(indication, t, ctx, locale).slice(0, 4);
   if (parts.length === 0) return [];
   return localizeSkyLines(
     {

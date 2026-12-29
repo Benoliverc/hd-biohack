@@ -240,10 +240,16 @@ def delete_mind_style(
 
 @router.get("/mind-style/spectrum")
 def get_spectrum(
-    locale: str = Query("en"),
+    request: Request,
+    locale: str | None = Query(None),
     user: User = Depends(get_current_user),
 ):
-    return spectrum_payload(_locale(locale))
+    resolved_locale = _combined_view_locale(
+        locale,
+        user.preferred_locale,
+        request.headers.get("accept-language"),
+    )
+    return spectrum_payload(resolved_locale)
 
 
 @router.get("/mind-style/combined-view")

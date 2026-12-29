@@ -37,7 +37,8 @@ import {
 import {
   buildRecallLine,
 } from "@/lib/moveReflection";
-import { displayCenter } from "@/lib/hdCore";
+import { displayCenter, displayStrategy } from "@/lib/hdCore";
+import { localizeProtocolText } from "@/lib/protocolNl";
 import {
   useI18n,
   type MessageKey,
@@ -520,10 +521,10 @@ function TodayIndicationImpl({
   // Option 1: Sky Setup sits below the Type-specific Display Serif Move.
   const skySetupText = (humanGateCue(moonGate, t) || moonMove?.support || "").trim();
   const moveText = typeLine || moonMove?.headline || localizeMove(indication, t);
-  const whyText = localizeWhy(indication, t);
-  const whyLayers = whyPlainLayers(indication, t);
+  const whyText = localizeWhy(indication, t, locale);
+  const whyLayers = whyPlainLayers(indication, t, locale);
   const whyLead = whyLayers.lead || whyLayers.sky || whyText;
-  const driverLines = localizeDrivers(indication, t);
+  const driverLines = localizeDrivers(indication, t, locale);
   const moveId = indication.move_item_id || "today-move";
   const moveDone = Boolean(completions[moveId]?.done);
   const moveNote = completions[moveId]?.note || "";
@@ -532,7 +533,7 @@ function TodayIndicationImpl({
     recall: indication.reflection_recall,
     locale,
     t,
-    displayCenter,
+    displayCenter: (c) => displayCenter(c, locale),
   });
   const showUpStartDay = showUpStartDayFromCreatedAt(createdAt, protocolsTz);
   const firstShowUpWeek = Boolean(
@@ -544,7 +545,9 @@ function TodayIndicationImpl({
   const savedMoveNote = (moveNote || "").trim();
   const showMoveNoteField = noteFieldOpen;
   const canTap = Boolean(userId && chartId);
-  const typeMetaLine = [natalType, natalStrategy].filter(Boolean).join(" · ");
+  const typeMetaLine = [natalType, natalStrategy ? displayStrategy(natalStrategy, locale) : ""]
+    .filter(Boolean)
+    .join(" · ");
   const bridgeCount = bridgedChannels.length;
   const bridgeSummaryText =
     bridgeCount === 0
@@ -561,7 +564,9 @@ function TodayIndicationImpl({
   ]
     .filter(Boolean)
     .join(" / ");
-  const tempCenterNames = (newlyDefinedCenters || []).map((c) => displayCenter(c)).join(", ");
+  const tempCenterNames = (newlyDefinedCenters || [])
+    .map((c) => displayCenter(c, locale))
+    .join(", ");
   const backTitle =
     leadBridge || (newlyDefinedCenters && newlyDefinedCenters.length > 0)
       ? t("today.v2.backTitleBorrowed")
@@ -1137,7 +1142,7 @@ function TodayIndicationImpl({
                   <span className="today-aligned-pill is-quiet">{t("today.lower.kitOptional")}</span>
                 </div>
                 <p className="today-aligned-headline display-serif">
-                  {kit.name}
+                  {localizeProtocolText(locale, kit.name)}
                   {kit.dose ? <span className="ml-1.5 text-[15px] font-normal text-fg">· {kit.dose}</span> : null}
                 </p>
                 <p className="today-aligned-meta">{kitMeta}</p>

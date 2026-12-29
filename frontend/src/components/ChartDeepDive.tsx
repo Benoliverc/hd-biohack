@@ -31,7 +31,14 @@ import { deepDiveQuarterEssay } from "@/lib/essays/deepDiveQuarterEssays";
 import { crossGateLabel, readIncarnationCross, type IncarnationCross } from "@/lib/incarnationCross";
 import type { Locale } from "@/lib/i18n/types";
 import { profilePresentation } from "@/lib/profilePresentation";
-import { displayCenter, type CenterKey } from "@/lib/hdCore";
+import {
+  displayAuthority,
+  displayCenter,
+  displayChannelName,
+  displayDefinition,
+  displayStrategy,
+  type CenterKey,
+} from "@/lib/hdCore";
 import { useHdCopyLazy } from "@/lib/essays/useHdCopyLazy";
 import {
   GATE_TO_CENTER,
@@ -203,6 +210,7 @@ function joiningGateSpecs(
   definedCenters: string[],
   channels: GraphChannel[],
   activated: number[],
+  locale: "en" | "nl" = "en",
 ): JoiningGateSpec[] {
   const areas = definitionAreas(definedCenters, channels);
   return joiningGates(definedCenters, channels, activated).flatMap((join) => {
@@ -214,8 +222,8 @@ function joiningGateSpecs(
     return [
       {
         gate: join.gate,
-        areaA: heldArea.map((center) => displayCenter(center)).join(" + "),
-        areaB: missingArea.map((center) => displayCenter(center)).join(" + "),
+        areaA: heldArea.map((center) => displayCenter(center, locale)).join(" + "),
+        areaB: missingArea.map((center) => displayCenter(center, locale)).join(" + "),
       },
     ];
   });
@@ -405,7 +413,7 @@ function CentersMatrix({
                       : "border-growth/40 bg-elevated text-fg hover:border-growth/70"
                   }`}
                 >
-                  {displayCenter(key)}
+                  {displayCenter(key, locale)}
                 </button>
               </li>
             );
@@ -417,10 +425,10 @@ function CentersMatrix({
         <div
           className="rounded-xl border border-border bg-elevated px-4 py-3 type-body text-fg-secondary"
           role="region"
-          aria-label={t("chart.deepDive.centerDetail", { center: displayCenter(expanded) })}
+          aria-label={t("chart.deepDive.centerDetail", { center: displayCenter(expanded, locale) })}
         >
           <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
-            <h3 className="font-semibold text-fg">{displayCenter(expanded)}</h3>
+            <h3 className="font-semibold text-fg">{displayCenter(expanded, locale)}</h3>
             <span className="text-xs text-growth">{t("chart.deepDive.definedConsistent")}</span>
           </div>
           <p>{expandedCopy}</p>
@@ -526,7 +534,7 @@ export function ChartDeepDive({
       ...finiteGates(design.map((row) => row.gate)),
     ]),
   );
-  const joiningGateRows = joiningGateSpecs(definedCenters, graphChannels, activated);
+  const joiningGateRows = joiningGateSpecs(definedCenters, graphChannels, activated, locale);
 
   const selectTab = (tab: (typeof DOMAIN_TABS)[number]) => {
     setDomain(tab.id);
@@ -631,7 +639,7 @@ export function ChartDeepDive({
                 </section>
               ))}
             </Accordion>
-            <Accordion title="Profile" subtitle={profilePresentation(profile).value} testId="deep-dive-profile" id="deep-dive-profile"
+            <Accordion title={t("chart.people.profile")} subtitle={profilePresentation(profile, "", locale).value} testId="deep-dive-profile" id="deep-dive-profile"
               open={coreOpen === "deep-dive-profile"}
               onOpenChange={(next) => setCoreOpen(next ? "deep-dive-profile" : null)}
             >
@@ -643,7 +651,7 @@ export function ChartDeepDive({
                 }
               />
             </Accordion>
-            <Accordion title="Strategy" subtitle={strategy} testId="deep-dive-strategy" id="deep-dive-strategy"
+            <Accordion title={t("chart.people.strategy")} subtitle={displayStrategy(strategy, locale)} testId="deep-dive-strategy" id="deep-dive-strategy"
               open={coreOpen === "deep-dive-strategy"}
               onOpenChange={(next) => setCoreOpen(next ? "deep-dive-strategy" : null)}
             >
@@ -658,7 +666,7 @@ export function ChartDeepDive({
             </Accordion>
             <Accordion
               title={t("chart.deepDive.innerAuthority")}
-              subtitle={authority}
+              subtitle={displayAuthority(authority, locale)}
               testId="deep-dive-inner-authority"
               id="deep-dive-inner-authority"
               open={coreOpen === "deep-dive-inner-authority"}
@@ -673,7 +681,7 @@ export function ChartDeepDive({
                 }
               />
             </Accordion>
-            <Accordion title="Definition" subtitle={definition} testId="deep-dive-definition" id="deep-dive-definition"
+            <Accordion title={t("chart.people.definition")} subtitle={displayDefinition(definition, locale)} testId="deep-dive-definition" id="deep-dive-definition"
               open={coreOpen === "deep-dive-definition"}
               onOpenChange={(next) => setCoreOpen(next ? "deep-dive-definition" : null)}
             >
@@ -695,20 +703,22 @@ export function ChartDeepDive({
             </Accordion>
             {incarnationCross ? (
               <Accordion
-                title="Incarnation Cross"
+                title={locale === "nl" ? "Incarnatiekruis" : "Incarnation Cross"}
                 subtitle={`${incarnationCross.name} · ${incarnationCross.shorthand}`}
                 testId="deep-dive-incarnation-cross"
                 id="deep-dive-incarnation-cross"
                 open={coreOpen === "deep-dive-incarnation-cross"}
                 onOpenChange={(next) => setCoreOpen(next ? "deep-dive-incarnation-cross" : null)}
               >
-                <p data-testid="deep-dive-incarnation-cross-angle">Angle: {incarnationCross.angle}</p>
+                <p data-testid="deep-dive-incarnation-cross-angle">
+                  {locale === "nl" ? "Hoek" : "Angle"}: {incarnationCross.angle}
+                </p>
                 <div className="mt-1" data-testid="deep-dive-incarnation-cross-gates">{(
                   [
-                    ["Personality Sun", incarnationCross.personality_sun],
-                    ["Personality Earth", incarnationCross.personality_earth],
-                    ["Design Sun", incarnationCross.design_sun],
-                    ["Design Earth", incarnationCross.design_earth],
+                    [locale === "nl" ? "Personality Zon" : "Personality Sun", incarnationCross.personality_sun],
+                    [locale === "nl" ? "Personality Aarde" : "Personality Earth", incarnationCross.personality_earth],
+                    [locale === "nl" ? "Design Zon" : "Design Sun", incarnationCross.design_sun],
+                    [locale === "nl" ? "Design Aarde" : "Design Earth", incarnationCross.design_earth],
                   ] as const
                 ).map(([label, gate], index) => (
                   <p key={label} className={index === 0 ? undefined : "mt-1"}>{label} {crossGateLabel(gate)}</p>
@@ -759,11 +769,11 @@ export function ChartDeepDive({
                 </p>
                 {channels.map((ch) => {
                   const g = (ch.gates as number[]) || [];
-                  const centers = ((ch.centers as string[]) || []).map(displayCenter).join(" ↔ ");
-                  const name = String(ch.name || "");
+                  const centers = ((ch.centers as string[]) || []).map((c) => displayCenter(c, locale)).join(" ↔ ");
+                  const name = displayChannelName(g, String(ch.name || ""), locale);
                   return (
                     <Accordion
-                      key={`${g.join("-")}-${name}`}
+                      key={`${g.join("-")}-${ch.name || ""}`}
                       id={`deep-dive-channel-${g.join("-")}`}
                       title={`${g.join("-")}: ${name}`}
                       subtitle={centers || undefined}

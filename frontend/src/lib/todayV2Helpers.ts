@@ -1,6 +1,7 @@
 import type { BridgedChannel, TodayIndicationPayload } from "@/lib/api";
 import type { MessageKey } from "@/lib/i18n/messages";
 import type { Locale } from "@/lib/i18n/types";
+import { NL_SOUL_CHANNEL_NAMES } from "@/lib/i18n/soulChannelNames.nl";
 import { bridgeMeaningText, formatBridgeDate, parseIsoDate } from "@/lib/bridgedChannels";
 import { isMessageKey, localizeTomorrow } from "@/lib/todayCopy";
 import { significantChanges, type UpcomingChange, type UpcomingDay } from "@/lib/upcomingSky";
@@ -127,14 +128,18 @@ export function shortWeekdayOf(isoDay: string, locale: string): string {
   return capitalize(raw);
 }
 
-function bridgeDisplayName(change: UpcomingChange): string {
-  const name = (change.channel || "").trim();
+function bridgeDisplayName(change: UpcomingChange, locale: Locale = "en"): string {
   const gates = (change.gates || []).join("-");
+  const rawName = (change.channel || "").trim();
+  const name =
+    locale === "nl" && gates && NL_SOUL_CHANNEL_NAMES[gates]
+      ? NL_SOUL_CHANNEL_NAMES[gates]
+      : rawName;
   if (name && gates) return `${name} (${gates})`;
-  return name || gates || "Bridge";
+  return name || gates || (locale === "nl" ? "Brug" : "Bridge");
 }
 
-function changeTag(change: UpcomingChange, t: TFn): AheadTag | null {
+function changeTag(change: UpcomingChange, t: TFn, locale: Locale = "en"): AheadTag | null {
   if (change.kind === "moon_leaves") {
     const g = validGate(change.moon_gate);
     return g != null ? { text: t("today.v2.tagMoonGate", { gate: g }) } : null;
@@ -144,10 +149,10 @@ function changeTag(change: UpcomingChange, t: TFn): AheadTag | null {
     return g != null ? { text: t("today.v2.tagSunGate", { gate: g }), warm: true } : null;
   }
   if (change.kind === "bridge_on") {
-    return { text: t("today.v2.tagBridgeOn", { name: bridgeDisplayName(change) }), warm: true };
+    return { text: t("today.v2.tagBridgeOn", { name: bridgeDisplayName(change, locale) }), warm: true };
   }
   if (change.kind === "bridge_clears") {
-    return { text: t("today.v2.tagBridgeClears", { name: bridgeDisplayName(change) }) };
+    return { text: t("today.v2.tagBridgeClears", { name: bridgeDisplayName(change, locale) }) };
   }
   return null;
 }
@@ -157,6 +162,7 @@ export function tomorrowForecast(
   indication: TodayIndicationPayload,
   firstUpcomingDay: UpcomingDay | null | undefined,
   t: TFn,
+  locale: Locale = "en",
 ): TomorrowForecast | null {
   const tm = indication.sky_story?.tomorrow;
   if (!tm?.kind) return null;
@@ -184,7 +190,7 @@ export function tomorrowForecast(
     (c) => c.kind === "bridge_on" || c.kind === "bridge_clears",
   );
   for (const ch of bridgeChanges.slice(0, 2)) {
-    const tag = changeTag(ch, t);
+    const tag = changeTag(ch, t, locale);
     if (tag) tags.push(tag);
   }
 
@@ -198,7 +204,7 @@ export function tomorrowForecast(
   return { headline, tags, tip };
 }
 
-function primaryHumanChangeLine(changes: UpcomingChange[], t: TFn): string {
+function primaryHumanChangeLine(changes: UpcomingChange[], t: TFn, locale: Locale = "en"): string {
   const top = changes[0];
   if (!top) return "";
   if (top.kind === "sun_theme_turns") {
@@ -208,12 +214,12 @@ function primaryHumanChangeLine(changes: UpcomingChange[], t: TFn): string {
       : t("today.v2.aheadSunTurnsPlain");
   }
   if (top.kind === "bridge_on") {
-    const name = bridgeDisplayName(top);
+    const name = bridgeDisplayName(top, locale);
     const summary = aheadBridgeSummary({ gates: top.gates ?? [], name: top.channel || "" }, t);
     return t("today.v2.aheadBridgeOn", { name, summary });
   }
   if (top.kind === "bridge_clears") {
-    return t("today.v2.aheadBridgeClears", { name: bridgeDisplayName(top) });
+    return t("today.v2.aheadBridgeClears", { name: bridgeDisplayName(top, locale) });
   }
   if (top.kind === "moon_leaves") {
     const cue = futureGateCue(top.moon_gate, t);
@@ -256,9 +262,9 @@ export function buildHumanAheadRows(
     const changes = significantChanges(day);
     if (changes.length > 0) {
       flushHold();
-      const human = primaryHumanChangeLine(changes, t);
+      const human = primaryHumanChangeLine(changes, t, locale);
       const tags = changes
-        .map((ch) => changeTag(ch, t))
+        .map((ch) => changeTag(ch, t, locale))
         .filter((tag): tag is AheadTag => Boolean(tag))
         .slice(0, 3);
       rows.push({

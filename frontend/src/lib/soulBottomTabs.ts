@@ -62,22 +62,7 @@ function normCenterKey(center: string): string {
 }
 
 function displayCenterLocalized(center: string, locale: LocaleStr): string {
-  const key = normCenterKey(center);
-  if (isNl(locale)) {
-    const nlMap: Record<string, string> = {
-      Head: "Hoofd",
-      Ajna: "Ajna",
-      Throat: "Keel",
-      G: "G / Identity",
-      Heart: "Ego / Hart",
-      Solar_Plexus: "Solar Plexus",
-      Sacral: "Sacraal",
-      Spleen: "Milt",
-      Root: "Wortel",
-    };
-    return nlMap[key] || displayCenter(center);
-  }
-  return displayCenter(center);
+  return displayCenter(center, isNl(locale) ? "nl" : "en");
 }
 
 function possessive(name: string, locale: LocaleStr): string {
@@ -416,7 +401,7 @@ function buildRitualInsight(
       center: gRow.center,
       title: isNl(locale) ? "Plekken kleuren hoe jullie samenzijn" : "Shared spaces shape your bond",
       body: isNl(locale)
-        ? `Samen gaat G / Identity aan en geven jullie elkaar een thuisgevoel. Kies plekken waar jullie allebei zichtbaar ontspannen.`
+        ? `Samen gaat G-centrum aan en geven jullie elkaar een thuisgevoel. Kies plekken waar jullie allebei zichtbaar ontspannen.`
         : `Together G / Identity switches on, bringing a clearer sense of belonging. Choose calm places where both you and ${them} exhale easily.`,
       tryLine: isNl(locale)
         ? `Plan een keer per maand bewust een fijne plek die jullie nog nooit samen bezochten.`

@@ -55,6 +55,10 @@ assert.equal(typeof moduleApi.stripTypeScriptTypes, "function", "Node 22 stripTy
 const helperRaw = read("src/lib/todayV2Helpers.ts");
 const stubbed = helperRaw
   .replace(
+    /import\s*\{[^}]*\}\s*from\s*"@\/lib\/i18n\/soulChannelNames\.nl";/,
+    `const NL_SOUL_CHANNEL_NAMES = { "9-52": "Concentratie", "29-46": "Ontdekking" };`,
+  )
+  .replace(
     /import\s*\{[^}]*\}\s*from\s*"@\/lib\/bridgedChannels";/,
     `const bridgeMeaningText = (ch) => ch.gates?.join("-") === "9-52"
       ? "While this is on, you may find it easier to sit with pressure and stay focused until the work is done. Use that focus for now."

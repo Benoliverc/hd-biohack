@@ -1,18 +1,27 @@
-import { PROFILE_LINES } from "@/lib/hdCore";
+import { PROFILE_LINES, PROFILE_LINE_NAMES_NL } from "@/lib/hdCore";
+import type { Locale } from "@/lib/i18n/types";
 
 /** Read the legacy serialized briefs only at this presentation boundary. */
-export function profilePresentation(profile: string, existingCopy = "") {
+export function profilePresentation(
+  profile: string,
+  existingCopy = "",
+  locale: Locale = "en",
+) {
   const match = /^([1-6])\s*\/\s*([1-6])$/.exec(profile.trim());
   if (!match) return { value: profile, sections: [] };
-  const first = PROFILE_LINES[Number(match[1])];
-  const second = PROFILE_LINES[Number(match[2])];
-  const value = `${match[1]}/${match[2]}: ${first.name} / ${second.name}`;
+  const firstNum = Number(match[1]);
+  const secondNum = Number(match[2]);
+  const first = PROFILE_LINES[firstNum];
+  const second = PROFILE_LINES[secondNum];
+  const firstName = locale === "nl" ? PROFILE_LINE_NAMES_NL[firstNum] || first.name : first.name;
+  const secondName = locale === "nl" ? PROFILE_LINE_NAMES_NL[secondNum] || second.name : second.name;
+  const value = `${match[1]}/${match[2]}: ${firstName} / ${secondName}`;
   const [, firstBrief, secondBrief] = existingCopy.split("\n\n");
   const stripLegacyLabel = (text: string) => text.slice(text.indexOf(": ") + 2);
   const sections = firstBrief && secondBrief
     ? [
-        { name: first.name, brief: stripLegacyLabel(firstBrief) },
-        { name: second.name, brief: stripLegacyLabel(secondBrief) },
+        { name: firstName, brief: stripLegacyLabel(firstBrief) },
+        { name: secondName, brief: stripLegacyLabel(secondBrief) },
       ]
     : [];
   return { value, sections };

@@ -15,8 +15,8 @@ function tileLabel(tile: BridgeEndsTile, t: ReturnType<typeof useI18n>["t"]): st
 }
 
 export default function TodayBridgeEndsPanel({ channel }: { channel: BridgedChannel }) {
-  const { t } = useI18n();
-  const panel = bridgeEndsPanel(channel);
+  const { t, locale } = useI18n();
+  const panel = bridgeEndsPanel(channel, locale);
   if (!panel) return null;
 
   return (

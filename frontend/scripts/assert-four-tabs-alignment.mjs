@@ -42,7 +42,7 @@ assert.match(biohack, /<header data-testid="protocols-compact-bar">/);
 assert.match(biohack, /data-testid="protocols-you-chip"/);
 assert.match(biohack, /data-testid="protocols-resets-in"/);
 assert.match(biohack, /data-testid="protocol-move-complete"/);
-assert.match(biohack, /authorityShortLabel\(authority\)/);
+assert.match(biohack, /authorityShortLabel\(authority,\s*locale\)/);
 assert.doesNotMatch(biohack, /proto-hero|heroTypeLine/);
 assert.doesNotMatch(biohack, /bg-sunken\/40|bg-elevated\/80/);
 

@@ -59,6 +59,10 @@ assert.equal(nlBridges.size, 36, `expected 36 NL bridgeMeaning keys, got ${nlBri
 assert.equal(typeof moduleApi.stripTypeScriptTypes, "function", "Node 22 stripTypeScriptTypes required");
 const stubbed = helperRaw
   .replace(
+    /import\s*\{[^}]*\}\s*from\s*"@\/lib\/i18n\/soulChannelNames\.nl";/,
+    `const NL_SOUL_CHANNEL_NAMES = {};`,
+  )
+  .replace(
     /import\s*\{[^}]*\}\s*from\s*"@\/lib\/bridgedChannels";/,
     `const bridgeMeaningText = (ch, t) => {
        const slug = (ch.gates || []).join("-");

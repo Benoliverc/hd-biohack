@@ -3,21 +3,49 @@
  * API comparison keys may keep underscores and pipes; display must not.
  */
 
-/** Centers: Solar_Plexus,Spleen → Solar Plexus, Spleen */
-export function formatVsCentersKey(raw: string): string {
+import { displayCenter, displayPlanet } from "@/lib/hdCore";
+import type { Locale } from "@/lib/i18n/types";
+
+const SPACE_NL_MAP: Record<string, string> = {
+  people: "Mensen",
+  alone: "Alleen",
+  nature: "Natuur",
+  focus: "Focus",
+  out: "Onderweg",
+};
+
+const ENERGY_NL_MAP: Record<string, string> = {
+  Drained: "Leeg",
+  Low: "Laag",
+  Steady: "Stabiel",
+  Charged: "Opgeladen",
+  Hyper: "Hoog",
+  "1": "1",
+  "2": "2",
+  "3": "3",
+  "4": "4",
+  "5": "5",
+};
+
+/** Centers: Solar_Plexus,Spleen → Solar Plexus, Spleen (or Milt in NL) */
+export function formatVsCentersKey(raw: string, locale: Locale = "en"): string {
   const s = String(raw || "").trim();
-  if (!s || s === "none") return s || "none";
+  if (!s || s === "none") return locale === "nl" ? "geen" : s || "none";
   return s
     .split(",")
-    .map((part) => part.trim().replace(/_/g, " "))
+    .map((part) => {
+      const clean = part.trim();
+      if (!clean) return "";
+      return locale === "nl" ? displayCenter(clean, "nl") : clean.replace(/_/g, " ");
+    })
     .filter(Boolean)
     .join(", ");
 }
 
 /** Bridges: 10-20|28-38 → 10-20, 28-38 */
-export function formatVsBridgeKey(raw: string): string {
+export function formatVsBridgeKey(raw: string, locale: Locale = "en"): string {
   const s = String(raw || "").trim();
-  if (!s || s === "none") return s || "none";
+  if (!s || s === "none") return locale === "nl" ? "geen" : s || "none";
   return s
     .split("|")
     .map((part) => part.trim().replace(/[–—]/g, "-"))
@@ -26,9 +54,9 @@ export function formatVsBridgeKey(raw: string): string {
 }
 
 /** Hanging gates stay numeric lists; normalize separators. */
-export function formatVsHangingKey(raw: string): string {
+export function formatVsHangingKey(raw: string, locale: Locale = "en"): string {
   const s = String(raw || "").trim();
-  if (!s || s === "none") return s || "none";
+  if (!s || s === "none") return locale === "nl" ? "geen" : s || "none";
   return s
     .split(",")
     .map((part) => part.trim())
@@ -48,10 +76,20 @@ export type VsField =
   | string;
 
 /** Format one from/to value for a Vs yesterday field. */
-export function formatVsYesterdayValue(field: VsField, raw: string): string {
-  if (field === "newly_defined") return formatVsCentersKey(raw);
-  if (field === "bridge") return formatVsBridgeKey(raw);
-  if (field === "hanging_pressure") return formatVsHangingKey(raw);
+export function formatVsYesterdayValue(
+  field: VsField,
+  raw: string,
+  locale: Locale = "en",
+): string {
+  const s = String(raw ?? "").trim();
+  if (field === "newly_defined") return formatVsCentersKey(s, locale);
+  if (field === "bridge") return formatVsBridgeKey(s, locale);
+  if (field === "hanging_pressure") return formatVsHangingKey(s, locale);
+  if (locale === "nl") {
+    if (!s || s === "none") return s === "none" ? "geen" : "";
+    if (field === "space") return SPACE_NL_MAP[s.toLowerCase()] || s;
+    if (field === "energy") return ENERGY_NL_MAP[s] || s;
+  }
   return String(raw ?? "");
 }
 
@@ -87,11 +125,7 @@ export function changeLineIsSkyChange(source: string | null | undefined): boolea
   return SKY_CHANGE_SOURCES.has(source);
 }
 
-/** Planetary gates table: North_Node / South_Node and any leftover underscored tokens. */
-export function formatPlanetLabel(raw: string): string {
-  const s = String(raw || "").trim();
-  if (!s) return s;
-  if (s === "North_Node") return "North Node";
-  if (s === "South_Node") return "South Node";
-  return s.replace(/_/g, " ");
+/** Planetary gates table: North_Node / South_Node and Dutch planet names. */
+export function formatPlanetLabel(raw: string, locale: Locale = "en"): string {
+  return displayPlanet(raw, locale);
 }

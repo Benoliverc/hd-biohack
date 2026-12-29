@@ -18,14 +18,8 @@ export const CENTER_ORDER = [
 
 export type CenterKey = (typeof CENTER_ORDER)[number];
 
-export function displayCenter(key: string): string {
-  const map: Record<string, string> = {
-    Solar_Plexus: "Solar Plexus",
-    Heart: "Ego / Heart",
-    G: "G / Identity",
-  };
-  return map[key] || key;
-}
+import { displayCenter } from "./hdCore";
+export { displayCenter };
 
 export const TYPE_COPY: Record<
   string,

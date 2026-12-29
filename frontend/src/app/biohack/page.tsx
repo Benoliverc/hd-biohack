@@ -1017,14 +1017,15 @@ export default function BiohackPage() {
     const when = kit.when;
     const slot =
       when === "morning" || when === "midday" || when === "evening" ? when : undefined;
+    const localizedName = localizeProtocolText(locale, kit.name);
     return {
       id: kit.item_id || `today-kit:${kit.kit_supplement_id || kit.name}`,
-      label: kit.dose ? `${kit.name} · ${kit.dose}` : kit.name,
-      why: kit.why || undefined,
+      label: kit.dose ? `${localizedName} · ${kit.dose}` : localizedName,
+      why: kit.why ? localizeProtocolText(locale, kit.why) : undefined,
       slot,
       kind: "kit" as const,
     };
-  }, [indication]);
+  }, [indication, locale]);
 
   useEffect(() => {
     if (!stackDeepLinkRequested()) return;
@@ -1439,8 +1440,8 @@ function ProtocolsHeader({
   moveComplete?: boolean;
   completeFlash?: boolean;
 }) {
-  const { t } = useI18n();
-  const chipIdentity = [hdType, authority ? authorityShortLabel(authority) : ""]
+  const { t, locale } = useI18n();
+  const chipIdentity = [hdType, authority ? authorityShortLabel(authority, locale) : ""]
     .filter(Boolean)
     .join(" · ");
   return (

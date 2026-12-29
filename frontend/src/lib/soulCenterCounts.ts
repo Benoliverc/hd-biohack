@@ -1,4 +1,5 @@
 import { displayCenter } from "@/lib/hdCore";
+import type { Locale } from "@/lib/i18n";
 
 /** One row of the Soul conditioning strip. */
 export type ConditioningRow = {
@@ -47,6 +48,7 @@ function fail(message: string): never {
 export function soulCenterCounts(
   strip: readonly ConditioningRow[] | null | undefined,
   composite: CompositeCenters | null | undefined,
+  locale: Locale = "en",
 ): SoulCenterCounts | null {
   if (composite == null) return null;
   const definedList = composite.defined_centers;
@@ -81,8 +83,8 @@ export function soulCenterCounts(
     bothOpen,
     compositeDefined,
     compositeOpen,
-    emCenters: emCenterKeys.map((key) => displayCenter(key)),
-    stillOpenCenters: stillOpenCenterKeys.map((key) => displayCenter(key)),
+    emCenters: emCenterKeys.map((key) => displayCenter(key, locale)),
+    stillOpenCenters: stillOpenCenterKeys.map((key) => displayCenter(key, locale)),
     emCenterKeys,
     stillOpenCenterKeys,
   };
@@ -110,9 +112,10 @@ export function soulCenterCounts(
 export function safeSoulCenterCounts(
   strip: readonly ConditioningRow[] | null | undefined,
   composite: CompositeCenters | null | undefined,
+  locale: Locale = "en",
 ): SoulCenterCounts | null {
   try {
-    return soulCenterCounts(strip, composite);
+    return soulCenterCounts(strip, composite, locale);
   } catch (err) {
     console.warn("safeSoulCenterCounts fallback:", err);
     return null;

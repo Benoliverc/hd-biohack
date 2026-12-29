@@ -277,8 +277,10 @@ assert.equal(
 );
 assert.equal(
   nlCard.letters[0].text,
-  "Met Split Definition kunnen andere mensen helpen verbinden wat in jou gescheiden voelt. Iets met iemand doorspreken kan de gescheiden delen verbonden laten voelen.",
+  "Met Gespleten definitie kunnen andere mensen helpen verbinden wat in jou gescheiden voelt. Iets met iemand doorspreken kan de gescheiden delen verbonden laten voelen.",
 );
+assert.match(nlCard.letters[1].text, /Kracht.*open Hoofd/);
+assert.match(nlCard.letters[2].text, /Emotionele autoriteit/);
 assert.ok(mindStyleCardHasSixLineOnce(nlCard), "Dutch sample says the 6 line chapter line once");
 assert.doesNotMatch(nlCard.letters[0].text, /2e lijn|Projector/);
 
