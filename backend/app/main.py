@@ -114,16 +114,33 @@ CAPACITOR_CORS_ORIGINS = (
     "capacitor://localhost",
 )
 
+
+def cors_allow_origins(cors_origins: str, *, production: bool) -> list[str]:
+    """Resolve CORS allow_origins.
+
+    Local development may omit CORS_ORIGINS and fall back to ["*"].
+    Production (ENV=production) must set an explicit origin list.
+    """
+    origins = [o.strip() for o in cors_origins.split(",") if o.strip()]
+    if origins and "*" not in origins:
+        for origin in CAPACITOR_CORS_ORIGINS:
+            if origin not in origins:
+                origins.append(origin)
+    if origins:
+        return origins
+    if production:
+        raise RuntimeError(
+            "CORS_ORIGINS must be set in production. Refusing to fall back to '*'."
+        )
+    return ["*"]
+
+
 settings = get_settings()
-origins = [o.strip() for o in settings.cors_origins.split(",") if o.strip()]
-if origins and "*" not in origins:
-    for origin in CAPACITOR_CORS_ORIGINS:
-        if origin not in origins:
-            origins.append(origin)
+origins = cors_allow_origins(settings.cors_origins, production=settings.is_production)
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins or ["*"],
+    allow_origins=origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

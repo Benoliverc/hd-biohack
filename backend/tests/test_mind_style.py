@@ -198,6 +198,68 @@ def test_account_deletion_removes_mind_style():
         db.close()
 
 
+def test_combined_view_locale_fallback():
+    c = _client()
+    user = _register(c, "mind-locale-fallback@example.com")
+    h = _headers(user["access_token"])
+    uid = user["user"]["id"]
+    _save_sample_chart(uid)
+    saved = c.put(
+        "/mind-style",
+        json={"axes": AXES, "source": "self_entered"},
+        headers=h,
+    )
+    assert saved.status_code == 200, saved.text
+
+    patched = c.patch(
+        f"/users/{uid}/settings",
+        json={"preferred_locale": "nl"},
+        headers=h,
+    )
+    assert patched.status_code == 200, patched.text
+
+    omitted = c.get("/mind-style/combined-view", headers=h)
+    assert omitted.status_code == 200, omitted.text
+    nl_body = omitted.json()
+    assert nl_body["locale"] == "nl"
+    assert nl_body["heading"].startswith("Hoe je chart")
+
+    # Account locale wins over Accept-Language when the query param is omitted.
+    preferred_wins = c.get(
+        "/mind-style/combined-view",
+        headers={**h, "Accept-Language": "en"},
+    )
+    assert preferred_wins.json()["locale"] == "nl"
+
+    cleared = c.patch(
+        f"/users/{uid}/settings",
+        json={"preferred_locale": None},
+        headers=h,
+    )
+    assert cleared.status_code == 200, cleared.text
+
+    header_nl = c.get(
+        "/mind-style/combined-view",
+        headers={**h, "Accept-Language": "nl-BE,nl;q=0.9"},
+    )
+    assert header_nl.status_code == 200, header_nl.text
+    assert header_nl.json()["locale"] == "nl"
+    assert header_nl.json()["heading"].startswith("Hoe je chart")
+
+    header_en = c.get(
+        "/mind-style/combined-view",
+        headers={**h, "Accept-Language": "en-US,en;q=0.8"},
+    )
+    assert header_en.json()["locale"] == "en"
+    assert header_en.json()["heading"].startswith("How your chart")
+
+    default_en = c.get(
+        "/mind-style/combined-view",
+        headers={**h, "Accept-Language": ""},
+    )
+    assert default_en.json()["locale"] == "en"
+
+
 def test_spectrum_cards_en_and_nl():
     c = _client()
     user = _register(c, "mind-spectrum@example.com")
