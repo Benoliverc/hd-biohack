@@ -1,13 +1,25 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
+import { Pencil } from "lucide-react";
 import type { MindStyleCombinedView } from "@/lib/api";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, type MessageKey } from "@/lib/i18n";
 import { buildMindStyleCard } from "@/lib/mindStyleCard";
 
 const EXPAND_MS = 220;
 const EXPAND_EASING = "cubic-bezier(0.2, 0, 0, 1)";
 const useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+const POLE_KEY: Record<string, MessageKey> = {
+  E: "mindStyle.pole.E",
+  I: "mindStyle.pole.I",
+  S: "mindStyle.pole.S",
+  N: "mindStyle.pole.N",
+  T: "mindStyle.pole.T",
+  F: "mindStyle.pole.F",
+  J: "mindStyle.pole.J",
+  P: "mindStyle.pole.P",
+};
 
 function prefersReducedMotion(): boolean {
   return (
@@ -21,6 +33,32 @@ function stickyStackBottom(node: HTMLElement | null): number {
   if (!node) return 0;
   const px = parseFloat(window.getComputedStyle(node).scrollMarginTop);
   return Number.isFinite(px) ? px : 0;
+}
+
+function capitalizeFirst(value: string): string {
+  if (!value) return value;
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+function parseInsightLine(
+  line: string,
+  fallbackPill: string,
+): { pill: string; title: string | null; body: string } {
+  const colonIdx = line.indexOf(": ");
+  if (colonIdx > 0 && colonIdx <= 32) {
+    const pill = line.slice(0, colonIdx).trim();
+    const rest = line.slice(colonIdx + 2).trim();
+    const dotIdx = rest.indexOf(". ");
+    if (dotIdx > 0 && dotIdx <= 48) {
+      return {
+        pill,
+        title: capitalizeFirst(rest.slice(0, dotIdx).trim()),
+        body: rest.slice(dotIdx + 2).trim(),
+      };
+    }
+    return { pill, title: null, body: rest };
+  }
+  return { pill: fallbackPill, title: null, body: line };
 }
 
 export function MindStylePointCard({
@@ -41,6 +79,13 @@ export function MindStylePointCard({
   const { t, locale } = useI18n();
   const card = view ? buildMindStyleCard(view, locale) : null;
   const [open, setOpen] = useState(false);
+  const [selectedLetter, setSelectedLetter] = useState<string | null>(null);
+  const [seenLetters, setSeenLetters] = useState(letters);
+  if (seenLetters !== letters) {
+    setSeenLetters(letters);
+    setSelectedLetter(null);
+  }
+
   const cardRef = useRef<HTMLElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -166,131 +211,199 @@ export function MindStylePointCard({
     holdPinWhileAnimating();
   };
 
-  const source = t("mindStyle.cardSource", { letters });
+  const onHeroLetterClick = (ch: string) => {
+    const isSame = open && selectedLetter === ch;
+    setSelectedLetter(isSame ? null : ch);
+    if (!open) {
+      if (prefersReducedMotion()) {
+        setOpen(true);
+      } else {
+        pendingExpandFromRef.current = 0;
+        setOpen(true);
+      }
+    }
+  };
+
+  const normalizedLetters = letters.trim().toUpperCase();
+  const codeChars = normalizedLetters.slice(0, 4).split("");
   const heading = view?.heading || t("mindStyle.cardHeading");
+  const meetParsed = card?.meetLine ? parseInsightLine(card.meetLine, t("mindStyle.meet")) : null;
+  const differParsed = card?.differLine ? parseInsightLine(card.differLine, t("mindStyle.differ")) : null;
 
   return (
     <section
       ref={cardRef}
       id="mind-style-combined"
       data-testid="mind-style-combined"
-      className="scroll-mt-[var(--chart-scroll-mt)] overflow-hidden rounded-2xl border border-[color:var(--fact-border)] border-l-4 border-l-energy bg-energy-soft px-4 py-4"
+      className="ms-card scroll-mt-[var(--chart-scroll-mt)]"
     >
-      {savedNote ? (
-        <p className="mb-3 text-sm leading-relaxed text-fg-secondary" data-testid="mind-style-saved">
-          {t("mindStyle.saved")}
-        </p>
-      ) : null}
-
-      <p
-        className="text-[11px] font-semibold uppercase tracking-[0.08em] text-energy-ink"
-        data-testid="mind-style-combined-source"
-      >
-        {source}
-      </p>
-      <h2
-        className="mt-1 text-[16px] font-semibold leading-snug text-fg"
-        data-testid="mind-style-combined-heading"
-      >
-        {heading}
-      </h2>
-
-      {card?.meetLine ? (
-        <p
-          className="mt-4 border-l-[3px] border-growth pl-3 text-[15px] leading-relaxed text-fg"
-          data-testid="mind-style-meet"
-        >
-          <PointLead line={card.meetLine} />
-        </p>
-      ) : null}
-      {card?.differLine ? (
-        <p
-          className="mt-3 border-l-[3px] border-energy pl-3 text-[15px] leading-relaxed text-fg"
-          data-testid="mind-style-differ"
-        >
-          <PointLead line={card.differLine} />
-        </p>
-      ) : null}
-
-      {open ? (
-        <div
-          ref={bodyRef}
-          id="mind-style-letters"
-          data-testid="mind-style-letters"
-          className="mt-4 border-t border-[color:var(--fact-border)] pt-3"
-        >
-          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-energy-ink">
-            {t("mindStyle.eachLetter")}
-          </p>
-          <div className="mt-3 space-y-3">
-            {(card?.letters || []).map((block) => (
-              <div key={block.letter} className="flex gap-3" data-testid={`mind-style-letter-${block.letter}`}>
-                <span
-                  className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-energy text-sm font-semibold text-energy-ink"
-                  aria-hidden
-                >
-                  {block.letter}
-                </span>
-                <div>
-                  <p className="text-sm font-semibold text-fg">{block.name}</p>
-                  <p className="mt-0.5 text-sm leading-relaxed text-fg-secondary">{block.text}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1">
-            <button
-              type="button"
-              className="min-h-11 text-sm text-energy-ink underline-offset-2 hover:underline"
-              onClick={onChangeLetters}
-              data-testid="mind-style-change"
-            >
-              {t("mindStyle.change")}
-            </button>
-            <button
-              type="button"
-              className="min-h-11 text-sm text-energy-ink underline-offset-2 hover:underline"
-              data-testid="mind-style-turn-off"
-              onClick={onTurnOff}
-            >
-              {t("mindStyle.turnOff")}
-            </button>
-          </div>
-          <p className="mt-2 text-xs leading-relaxed text-fg-secondary" data-testid="mind-style-card-note">
-            {t("mindStyle.cardNote")}
-          </p>
-          {actionError ? <p className="mt-2 text-xs text-danger">{actionError}</p> : null}
+      <div className="ms-hero">
+        <div className="flex items-center justify-between gap-2">
+          <span className="ms-hero-pill">{t("chart.p1.mindStyleBadge")}</span>
+          <button
+            type="button"
+            className="ms-hero-change-btn"
+            onClick={onChangeLetters}
+            data-testid="mind-style-change"
+          >
+            <Pencil className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{t("mindStyle.change")}</span>
+          </button>
         </div>
-      ) : null}
 
-      <button
-        ref={toggleRef}
-        type="button"
-        className="mt-4 flex min-h-11 w-full items-center justify-between border-t border-[color:var(--fact-border)] pt-2 text-left text-sm font-medium text-energy-ink"
-        aria-expanded={open}
-        aria-controls={open ? "mind-style-letters" : undefined}
-        data-testid="mind-style-letters-toggle"
-        onClick={onToggleClick}
-      >
-        <span>{open ? t("mindStyle.hideLetters") : t("mindStyle.seeEachLetter")}</span>
-        <span
-          className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-energy-soft text-energy-ink"
-          aria-hidden
+        <div className="mt-3.5">
+          <p className="ms-hero-kicker" data-testid="mind-style-combined-source">
+            {t("mindStyle.row")} · {t("mindStyle.chosen")}
+          </p>
+          <p className="ms-type-code mt-1" data-testid="mind-style-type-code">
+            {normalizedLetters}
+          </p>
+        </div>
+
+        <div
+          className="mt-3.5 grid grid-cols-2 gap-2 sm:grid-cols-4"
+          role="group"
+          aria-label={t("mindStyle.eachLetter")}
         >
-          <Chevron open={open} />
-        </span>
-      </button>
-    </section>
-  );
-}
+          {codeChars.map((ch, idx) => {
+            const matched = card?.letters.find((b) => b.letter === ch);
+            const label = matched?.name || (POLE_KEY[ch] ? t(POLE_KEY[ch]) : ch);
+            const active = open && selectedLetter === ch;
+            return (
+              <button
+                key={`${ch}-${idx}`}
+                type="button"
+                data-testid={`mind-style-hero-letter-${ch}`}
+                aria-pressed={active}
+                onClick={() => onHeroLetterClick(ch)}
+                className={`ms-hero-tile${active ? " is-active" : ""}`}
+              >
+                <span className="ms-hero-tile-letter" aria-hidden="true">
+                  {ch}
+                </span>
+                <span className="min-w-0 text-xs font-medium leading-tight">{label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
-function PointLead({ line }: { line: string }) {
-  const split = line.indexOf(". ");
-  if (split === -1) return <>{line}</>;
-  return (
-    <>
-      <span className="font-semibold text-fg">{line.slice(0, split + 1)}</span> {line.slice(split + 2)}
-    </>
+      <div className="ms-body">
+        {savedNote ? (
+          <p
+            className="mb-3 rounded-xl border border-[color:var(--ms-border)] bg-canvas px-3 py-2 text-sm leading-relaxed text-fg"
+            data-testid="mind-style-saved"
+          >
+            {t("mindStyle.saved")}
+          </p>
+        ) : null}
+
+        <h2
+          className="text-[17px] font-semibold leading-snug text-fg"
+          data-testid="mind-style-combined-heading"
+        >
+          {heading}
+        </h2>
+
+        {meetParsed || differParsed ? (
+          <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            {meetParsed ? (
+              <div className="ms-insight-box is-meet" data-testid="mind-style-meet">
+                <span className="ms-insight-pill is-meet">
+                  <span className="ms-insight-dot" aria-hidden="true" />
+                  <span>{meetParsed.pill}</span>
+                </span>
+                {meetParsed.title ? (
+                  <p className="mt-2 text-[15px] font-semibold leading-snug text-fg">
+                    {meetParsed.title}
+                  </p>
+                ) : null}
+                <p className="mt-1 text-sm leading-relaxed text-fg">{meetParsed.body}</p>
+              </div>
+            ) : null}
+            {differParsed ? (
+              <div className="ms-insight-box is-differ" data-testid="mind-style-differ">
+                <span className="ms-insight-pill is-differ">
+                  <span className="ms-insight-dot" aria-hidden="true" />
+                  <span>{differParsed.pill}</span>
+                </span>
+                {differParsed.title ? (
+                  <p className="mt-2 text-[15px] font-semibold leading-snug text-fg">
+                    {differParsed.title}
+                  </p>
+                ) : null}
+                <p className="mt-1 text-sm leading-relaxed text-fg">{differParsed.body}</p>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+
+        {open ? (
+          <div
+            ref={bodyRef}
+            id="mind-style-letters"
+            data-testid="mind-style-letters"
+            className="mt-4 border-t border-[color:var(--ms-border)] pt-3.5"
+          >
+            <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[color:var(--ms-ink)]">
+              {t("mindStyle.eachLetter")}
+            </p>
+            <div className="mt-3 space-y-2.5">
+              {(card?.letters || []).map((block) => {
+                const isSelected = selectedLetter === block.letter;
+                return (
+                  <div
+                    key={block.letter}
+                    className={`ms-letter-card flex gap-3${isSelected ? " is-selected" : ""}`}
+                    data-testid={`mind-style-letter-${block.letter}`}
+                  >
+                    <span className="ms-letter-badge mt-0.5" aria-hidden="true">
+                      {block.letter}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-fg">{block.name}</p>
+                      <p className="mt-0.5 text-sm leading-relaxed text-fg-secondary">{block.text}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
+
+        <button
+          ref={toggleRef}
+          type="button"
+          className="ms-toggle-btn mt-4"
+          aria-expanded={open}
+          aria-controls={open ? "mind-style-letters" : undefined}
+          data-testid="mind-style-letters-toggle"
+          onClick={onToggleClick}
+        >
+          <span>{open ? t("mindStyle.hideLetters") : t("mindStyle.seeEachLetter")}</span>
+          <span className="ms-toggle-icon" aria-hidden="true">
+            <Chevron open={open} />
+          </span>
+        </button>
+      </div>
+
+      <div className="ms-footer">
+        <p className="text-xs leading-relaxed text-fg-secondary" data-testid="mind-style-card-note">
+          {t("mindStyle.cardNote")}
+        </p>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+          <button
+            type="button"
+            className="min-h-11 text-xs font-semibold text-[color:var(--ms-ink)] underline-offset-2 hover:underline"
+            data-testid="mind-style-turn-off"
+            onClick={onTurnOff}
+          >
+            {t("mindStyle.turnOff")}
+          </button>
+        </div>
+        {actionError ? <p className="mt-1.5 text-xs text-danger">{actionError}</p> : null}
+      </div>
+    </section>
   );
 }
 
