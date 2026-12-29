@@ -32,6 +32,13 @@ import {
 } from "@/lib/chartBodygraphInteractive";
 import "./chart-field-notes.css";
 import "@/components/mind-style.css";
+import "@/components/welcome-story.css";
+import { ChartWelcomeStory } from "@/components/ChartWelcomeStory";
+import {
+  readWelcomeStorySeen,
+  writeWelcomeStorySeen,
+  type WelcomeStorySlide,
+} from "@/lib/welcomeStoryCopy";
 import { variableArrowsFromChart } from "@/lib/chartVariables";
 import { chartHeaderCross } from "@/lib/incarnationCross";
 import { ShareBaselineButton } from "@/components/share/ShareBaselineButton";
@@ -376,6 +383,10 @@ function ProfilePage() {
   /** First-chart ink ritual for this session's You save. Not persisted. */
   const [firstChartDrawing, setFirstChartDrawing] = useState(false);
   const drawingRevealFocusRef = useRef(false);
+  const [welcomeStoryOpen, setWelcomeStoryOpen] = useState(false);
+  const [welcomeStorySlide, setWelcomeStorySlide] = useState<WelcomeStorySlide>(0);
+  const [welcomeStorySeen, setWelcomeStorySeen] = useState(true);
+  const autoOpenedWelcomeRef = useRef(false);
   /** True while DEMO_BIRTH is loaded into the form (never implied as "your" chart). */
   const [demoBirthActive, setDemoBirthActive] = useState(false);
   const [p1Tab, setP1Tab] = useState<ChartTab>("essentials");
@@ -2266,6 +2277,48 @@ function ProfilePage() {
     };
   }, [firstChartDrawing, firstRunYouReveal]);
 
+  const ownChartId =
+    viewMode === "saved" && selectedSavedRow && isSelfRow(selectedSavedRow)
+      ? selectedSavedRow.id
+      : null;
+
+  useEffect(() => {
+    if (ownChartId == null) {
+      setWelcomeStorySeen(true);
+      return;
+    }
+    setWelcomeStorySeen(readWelcomeStorySeen(userId, ownChartId));
+  }, [userId, ownChartId]);
+
+  useEffect(() => {
+    if (
+      !firstRunYouReveal ||
+      firstChartDrawing ||
+      !chart ||
+      ownChartId == null ||
+      autoOpenedWelcomeRef.current
+    ) {
+      return;
+    }
+    if (readWelcomeStorySeen(userId, ownChartId)) return;
+    autoOpenedWelcomeRef.current = true;
+    setWelcomeStorySlide(0);
+    setWelcomeStoryOpen(true);
+  }, [firstRunYouReveal, firstChartDrawing, chart, userId, ownChartId]);
+
+  useEffect(() => {
+    if (!chart || typeof window === "undefined") return;
+    const guide = searchParams.get("guide");
+    if (guide !== "story" && guide !== "map") return;
+    setWelcomeStorySlide(guide === "map" ? 2 : 0);
+    setWelcomeStoryOpen(true);
+    const params = new URLSearchParams(window.location.search);
+    params.delete("guide");
+    const nextSearch = params.toString();
+    const url = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ""}${window.location.hash}`;
+    window.history.replaceState(null, "", url);
+  }, [chart, searchParams]);
+
   // Today's sky reuses GET /transits/today. Pass natal_chart_id only.
   // user_id is omitted so this read does not seed offered Move, fact, or kit rows.
   useEffect(() => {
@@ -2674,13 +2727,26 @@ function ProfilePage() {
                     <p data-testid="first-run-natal-line" tabIndex={-1}>
                       {t("chart.firstRun.natalLine")}
                     </p>
-                    <Link
-                      href="/transits"
-                      data-testid="first-run-see-todays-move"
-                      className="mt-1.5 inline-block font-semibold underline underline-offset-2"
-                    >
-                      {t("chart.firstRun.seeTodaysMove")}
-                    </Link>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+                      <Link
+                        href="/transits"
+                        data-testid="first-run-see-todays-move"
+                        className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2"
+                      >
+                        {t("chart.firstRun.seeTodaysMove")}
+                      </Link>
+                      <button
+                        type="button"
+                        data-testid="first-run-open-story"
+                        onClick={() => {
+                          setWelcomeStorySlide(0);
+                          setWelcomeStoryOpen(true);
+                        }}
+                        className="inline-flex min-h-11 items-center font-medium underline underline-offset-2"
+                      >
+                        {t("welcome.firstRun.openStory")}
+                      </button>
+                    </div>
                   </div>
                 ) : null}
                 <div
@@ -2769,6 +2835,15 @@ function ProfilePage() {
                     isSelfRow(selectedSavedRow)
                   }
                   mindStyleChartId={selectedSavedRow?.id ?? null}
+                  welcomeStorySeen={welcomeStorySeen}
+                  onOpenWelcomeStory={(slide = 0) => {
+                    setWelcomeStorySlide(slide);
+                    setWelcomeStoryOpen(true);
+                  }}
+                  onDismissWelcomeBanner={() => {
+                    writeWelcomeStorySeen(userId, ownChartId);
+                    setWelcomeStorySeen(true);
+                  }}
                   onCoachJump={(targetId, domain) => jumpToSection(targetId, domain)}
                 />
               </div>
@@ -2776,6 +2851,32 @@ function ProfilePage() {
 
             <ChartInspectorPanel variant="sheet" {...inspectorSharedProps} />
             <ChartVisualKeyModal open={visualKeyOpen} onClose={() => setVisualKeyOpen(false)} />
+            <ChartWelcomeStory
+              open={welcomeStoryOpen}
+              initialSlide={welcomeStorySlide}
+              onClose={(markSeen = true) => {
+                setWelcomeStoryOpen(false);
+                if (markSeen) {
+                  writeWelcomeStorySeen(userId, ownChartId);
+                  setWelcomeStorySeen(true);
+                }
+              }}
+              typeKey={typeKey}
+              profileStr={profileStr}
+              strategyStr={strategyStr}
+              authorityStr={authorityStr}
+              definitionStr={definitionStr}
+              definedCenters={defined}
+              activeChannelCount={activeChannelList.length}
+              onInspectOpenCenter={(ck) => {
+                setWelcomeStoryOpen(false);
+                writeWelcomeStorySeen(userId, ownChartId);
+                setWelcomeStorySeen(true);
+                handleP1Select({ kind: "center", center: ck });
+                handleTabChange("centers");
+                setCenterExpandRequest((prev) => ({ center: ck, seq: (prev?.seq ?? 0) + 1 }));
+              }}
+            />
           </>
         ) : null}
       </div>

@@ -10,7 +10,9 @@ import { useApp } from "@/lib/store";
 import { DEFAULT_PROTOCOLS_TZ } from "@/lib/protocolCompletions";
 import { detectDeviceTimezone, readableTimezoneLabel } from "@/lib/deviceTimezone";
 import { MindStyleSheet } from "@/components/MindStyleSection";
+import { HowBaselineWorksMap } from "@/components/HowBaselineWorksMap";
 import "@/components/mind-style.css";
+import "@/components/welcome-story.css";
 import { ensureLocaleCatalog, useI18n, translate, type Locale } from "@/lib/i18n";
 import {
   disableMorningReminder,
@@ -739,6 +741,26 @@ function SettingsList() {
           )}
         </section>
       )}
+
+      <section
+        className="space-y-3 rounded-2xl border border-border bg-elevated p-5 shadow-soft"
+        data-testid="settings-app-map"
+      >
+        <div>
+          <h2 className="text-base font-semibold text-fg">{t("welcome.map.title")}</h2>
+          <p className="mt-1 text-sm text-fg-secondary">{t("welcome.map.subtitle")}</p>
+        </div>
+        <HowBaselineWorksMap variant="settings" />
+        <div className="pt-1">
+          <Link
+            href="/profile?guide=story"
+            data-testid="settings-open-welcome-story"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-growth bg-growth-soft px-4 text-sm font-semibold text-growth-ink transition hover:opacity-90"
+          >
+            {t("welcome.settings.openStory")}
+          </Link>
+        </div>
+      </section>
 
       <section
         className="rounded-2xl border border-border bg-elevated p-5 shadow-soft"
