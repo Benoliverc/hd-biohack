@@ -299,3 +299,47 @@ def touch_user_client(
             db.rollback()
         except Exception:  # noqa: BLE001
             pass
+
+
+def _is_throttled(user_id: int, info: dict[str, str], *, force: bool = False) -> bool:
+    if force:
+        return False
+    platform = info.get("platform") or ""
+    app_ver = info.get("app_version") or ""
+    web_ver = info.get("web_version") or ""
+    if not platform:
+        return True
+    now_mono = time.monotonic()
+    with _seen_lock:
+        cached = _seen_cache.get(int(user_id))
+        return bool(
+            cached is not None
+            and (now_mono - cached[0]) < _THROTTLE_SEC
+            and cached[1] == platform
+            and cached[2] == app_ver
+            and cached[3] == web_ver
+        )
+
+
+def touch_user_client_bg(
+    user_id: int,
+    info: dict[str, str] | None,
+    *,
+    force: bool = False,
+) -> None:
+    """Background-safe wrapper that opens a DB session only when throttle expires."""
+    if not info or _is_throttled(user_id, info, force=force):
+        return
+    try:
+        from .database import SessionLocal
+        from .models import User
+
+        db = SessionLocal()
+        try:
+            user = db.get(User, user_id)
+            if user is not None:
+                touch_user_client(db, user, info, force=force)
+        finally:
+            db.close()
+    except Exception:  # noqa: BLE001
+        pass

@@ -78,6 +78,13 @@ def gate_line_start_longitude(gate: int, line: int = 1) -> float:
     return normalize_longitude(MANDALA_START + idx * GATE_SPAN + (line - 1) * LINE_SPAN)
 
 
+def opposite_gate(gate: int) -> int:
+    """Return the exact mandala opposite gate (180° away, 32 gates offset)."""
+    if gate not in MANDALA_GATE_ORDER:
+        raise ValueError(f"Invalid gate: {gate}")
+    return MANDALA_GATE_ORDER[(MANDALA_GATE_ORDER.index(gate) + 32) % 64]
+
+
 def assert_mandala_integrity() -> None:
     assert len(MANDALA_GATE_ORDER) == 64
     assert len(set(MANDALA_GATE_ORDER)) == 64

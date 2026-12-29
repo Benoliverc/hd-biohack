@@ -16,7 +16,7 @@ import threading
 import time
 from datetime import datetime, timedelta
 
-from fastapi import Depends, Header, HTTPException, Request
+from fastapi import BackgroundTasks, Depends, Header, HTTPException, Request
 from sqlalchemy import update
 from sqlalchemy.orm import Session
 
@@ -110,10 +110,11 @@ def bearer_from_header(authorization: str | None) -> str | None:
 
 def get_current_user(
     request: Request,
+    background_tasks: BackgroundTasks,
     authorization: str | None = Header(default=None),
     db: Session = Depends(get_db),
 ) -> User:
-    from .client_telemetry import extract_client_info, touch_user_client
+    from .client_telemetry import extract_client_info, touch_user_client_bg
 
     token = bearer_from_header(authorization)
     user = resolve_session_user(db, token)
@@ -121,22 +122,23 @@ def get_current_user(
         raise HTTPException(401, "Not authenticated")
     info = extract_client_info(request)
     if info:
-        touch_user_client(db, user, info)
+        background_tasks.add_task(touch_user_client_bg, user.id, info)
     return user
 
 
 def get_optional_user(
     request: Request,
+    background_tasks: BackgroundTasks,
     authorization: str | None = Header(default=None),
     db: Session = Depends(get_db),
 ) -> User | None:
-    from .client_telemetry import extract_client_info, touch_user_client
+    from .client_telemetry import extract_client_info, touch_user_client_bg
 
     user = resolve_session_user(db, bearer_from_header(authorization))
     if user is not None:
         info = extract_client_info(request)
         if info:
-            touch_user_client(db, user, info)
+            background_tasks.add_task(touch_user_client_bg, user.id, info)
     return user
 
 

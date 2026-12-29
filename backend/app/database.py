@@ -16,14 +16,18 @@ def _make_engine():
     settings = get_settings()
     url = settings.sqlalchemy_url
     if url.startswith("sqlite"):
-        eng = create_engine(url, connect_args={"check_same_thread": False}, future=True)
+        eng = create_engine(
+            url,
+            connect_args={"check_same_thread": False, "timeout": 15.0},
+            future=True,
+        )
 
         @event.listens_for(eng, "connect")
         def _set_sqlite_pragmas(dbapi_connection, _connection_record):
             cursor = dbapi_connection.cursor()
+            cursor.execute("PRAGMA busy_timeout=15000")
             cursor.execute("PRAGMA journal_mode=WAL")
             cursor.execute("PRAGMA synchronous=NORMAL")
-            cursor.execute("PRAGMA busy_timeout=5000")
             cursor.execute("PRAGMA foreign_keys=ON")
             cursor.close()
 
@@ -55,7 +59,19 @@ def get_db() -> Generator[Session, None, None]:
         db.close()
 
 
-def init_db() -> None:
+def _safe_add_column(conn, sql: str) -> None:
+    """Execute ALTER TABLE ADD COLUMN, tolerating concurrent duplicate-column races."""
+    from sqlalchemy import text
+
+    try:
+        conn.execute(text(sql))
+    except Exception as exc:  # noqa: BLE001
+        msg = str(exc).lower()
+        if "duplicate column" not in msg and "already exists" not in msg:
+            raise
+
+
+def _init_db_steps() -> None:
     from . import models  # noqa: F401
 
     Base.metadata.create_all(bind=engine)
@@ -72,9 +88,43 @@ def init_db() -> None:
     upgrade_existing_free_users_to_pro()
 
 
+def init_db() -> None:
+    """Initialize schema and one-time data migrations safely across concurrent workers."""
+    import fcntl
+    from pathlib import Path
+
+    if _is_postgres():
+        from sqlalchemy import text
+
+        with engine.connect() as lock_conn:
+            lock_conn.execute(text("SELECT pg_advisory_lock(74820193)"))
+            try:
+                _init_db_steps()
+            finally:
+                try:
+                    lock_conn.execute(text("SELECT pg_advisory_unlock(74820193)"))
+                except Exception:  # noqa: BLE001
+                    pass
+        return
+
+    db_file = engine.url.database
+    if db_file and db_file != ":memory:":
+        lock_path = Path(f"{db_file}.init.lock")
+        lock_path.parent.mkdir(parents=True, exist_ok=True)
+        with lock_path.open("a+") as fh:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+            try:
+                _init_db_steps()
+            finally:
+                fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+        return
+
+    _init_db_steps()
+
+
 def _ensure_natal_chart_columns() -> None:
     """SQLite-friendly ALTER for label/slot_kind/time_unknown when upgrading an existing DB."""
-    from sqlalchemy import inspect, text
+    from sqlalchemy import inspect
 
     insp = inspect(engine)
     if "natal_charts" not in insp.get_table_names():
@@ -82,16 +132,16 @@ def _ensure_natal_chart_columns() -> None:
     cols = {c["name"] for c in insp.get_columns("natal_charts")}
     with engine.begin() as conn:
         if "label" not in cols:
-            conn.execute(text("ALTER TABLE natal_charts ADD COLUMN label VARCHAR(128) DEFAULT 'Me'"))
+            _safe_add_column(conn, "ALTER TABLE natal_charts ADD COLUMN label VARCHAR(128) DEFAULT 'Me'")
         if "slot_kind" not in cols:
-            conn.execute(text("ALTER TABLE natal_charts ADD COLUMN slot_kind VARCHAR(32) DEFAULT 'self'"))
+            _safe_add_column(conn, "ALTER TABLE natal_charts ADD COLUMN slot_kind VARCHAR(32) DEFAULT 'self'")
         if "role" not in cols:
-            conn.execute(
-                text("ALTER TABLE natal_charts ADD COLUMN role VARCHAR(32) DEFAULT 'person'")
+            _safe_add_column(
+                conn, "ALTER TABLE natal_charts ADD COLUMN role VARCHAR(32) DEFAULT 'person'"
             )
         if "time_unknown" not in cols:
-            conn.execute(
-                text(f"ALTER TABLE natal_charts ADD COLUMN time_unknown BOOLEAN DEFAULT {_bool_false_default()}")
+            _safe_add_column(
+                conn, f"ALTER TABLE natal_charts ADD COLUMN time_unknown BOOLEAN DEFAULT {_bool_false_default()}"
             )
 
 
@@ -105,20 +155,20 @@ def _ensure_user_auth_columns() -> None:
     cols = {c["name"] for c in insp.get_columns("users")}
     with engine.begin() as conn:
         if "username" not in cols:
-            conn.execute(text("ALTER TABLE users ADD COLUMN username VARCHAR(64)"))
+            _safe_add_column(conn, "ALTER TABLE users ADD COLUMN username VARCHAR(64)")
         if "password_hash" not in cols:
-            conn.execute(text("ALTER TABLE users ADD COLUMN password_hash VARCHAR(255)"))
+            _safe_add_column(conn, "ALTER TABLE users ADD COLUMN password_hash VARCHAR(255)")
     # Unique index on username (nullable allowed; SQLite treats NULL as distinct)
     with engine.begin() as conn:
         try:
             conn.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_users_username ON users (username)"))
-        except Exception:
+        except Exception:  # noqa: BLE001
             pass
 
 
 def _ensure_user_settings_columns() -> None:
     """SQLite-friendly ALTER for preferred_timezone / preferred_locale / first_name when upgrading an existing DB."""
-    from sqlalchemy import inspect, text
+    from sqlalchemy import inspect
 
     insp = inspect(engine)
     if "users" not in insp.get_table_names():
@@ -126,16 +176,16 @@ def _ensure_user_settings_columns() -> None:
     cols = {c["name"] for c in insp.get_columns("users")}
     with engine.begin() as conn:
         if "preferred_timezone" not in cols:
-            conn.execute(text("ALTER TABLE users ADD COLUMN preferred_timezone VARCHAR(128)"))
+            _safe_add_column(conn, "ALTER TABLE users ADD COLUMN preferred_timezone VARCHAR(128)")
         if "preferred_locale" not in cols:
-            conn.execute(text("ALTER TABLE users ADD COLUMN preferred_locale VARCHAR(16)"))
+            _safe_add_column(conn, "ALTER TABLE users ADD COLUMN preferred_locale VARCHAR(16)")
         if "first_name" not in cols:
-            conn.execute(text("ALTER TABLE users ADD COLUMN first_name VARCHAR(64)"))
+            _safe_add_column(conn, "ALTER TABLE users ADD COLUMN first_name VARCHAR(64)")
 
 
 def _ensure_user_last_login_column() -> None:
     """SQLite-friendly ALTER for users.last_login_at when upgrading an existing DB."""
-    from sqlalchemy import inspect, text
+    from sqlalchemy import inspect
 
     insp = inspect(engine)
     if "users" not in insp.get_table_names():
@@ -144,12 +194,12 @@ def _ensure_user_last_login_column() -> None:
     if "last_login_at" in cols:
         return
     with engine.begin() as conn:
-        conn.execute(text(f"ALTER TABLE users ADD COLUMN last_login_at {_datetime_type()}"))
+        _safe_add_column(conn, f"ALTER TABLE users ADD COLUMN last_login_at {_datetime_type()}")
 
 
 def _ensure_user_client_telemetry_columns() -> None:
     """SQLite/Postgres-friendly ALTER for client platform/version/last_seen columns on users."""
-    from sqlalchemy import inspect, text
+    from sqlalchemy import inspect
 
     insp = inspect(engine)
     if "users" not in insp.get_table_names():
@@ -157,18 +207,18 @@ def _ensure_user_client_telemetry_columns() -> None:
     cols = {c["name"] for c in insp.get_columns("users")}
     with engine.begin() as conn:
         if "last_platform" not in cols:
-            conn.execute(text("ALTER TABLE users ADD COLUMN last_platform VARCHAR(32)"))
+            _safe_add_column(conn, "ALTER TABLE users ADD COLUMN last_platform VARCHAR(32)")
         if "last_app_version" not in cols:
-            conn.execute(text("ALTER TABLE users ADD COLUMN last_app_version VARCHAR(64)"))
+            _safe_add_column(conn, "ALTER TABLE users ADD COLUMN last_app_version VARCHAR(64)")
         if "last_web_version" not in cols:
-            conn.execute(text("ALTER TABLE users ADD COLUMN last_web_version VARCHAR(64)"))
+            _safe_add_column(conn, "ALTER TABLE users ADD COLUMN last_web_version VARCHAR(64)")
         if "last_seen_at" not in cols:
-            conn.execute(text(f"ALTER TABLE users ADD COLUMN last_seen_at {_datetime_type()}"))
+            _safe_add_column(conn, f"ALTER TABLE users ADD COLUMN last_seen_at {_datetime_type()}")
 
 
 def _ensure_inventory_usual_columns() -> None:
     """SQLite/Postgres-friendly ALTER for is_usual / usual_when / usual_days on existing DBs."""
-    from sqlalchemy import inspect, text
+    from sqlalchemy import inspect
 
     insp = inspect(engine)
     if "user_supplement_inventory" not in insp.get_table_names():
@@ -176,31 +226,26 @@ def _ensure_inventory_usual_columns() -> None:
     cols = {c["name"] for c in insp.get_columns("user_supplement_inventory")}
     with engine.begin() as conn:
         if "is_usual" not in cols:
-            conn.execute(
-                text(
-                    "ALTER TABLE user_supplement_inventory "
-                    f"ADD COLUMN is_usual BOOLEAN DEFAULT {_bool_false_default()}"
-                )
+            _safe_add_column(
+                conn,
+                "ALTER TABLE user_supplement_inventory "
+                f"ADD COLUMN is_usual BOOLEAN DEFAULT {_bool_false_default()}",
             )
         if "usual_when" not in cols:
-            conn.execute(
-                text(
-                    "ALTER TABLE user_supplement_inventory "
-                    "ADD COLUMN usual_when VARCHAR(16)"
-                )
+            _safe_add_column(
+                conn,
+                "ALTER TABLE user_supplement_inventory ADD COLUMN usual_when VARCHAR(16)",
             )
         if "usual_days" not in cols:
-            conn.execute(
-                text(
-                    "ALTER TABLE user_supplement_inventory "
-                    "ADD COLUMN usual_days JSON"
-                )
+            _safe_add_column(
+                conn,
+                "ALTER TABLE user_supplement_inventory ADD COLUMN usual_days JSON",
             )
 
 
 def _ensure_protocol_completion_columns() -> None:
     """SQLite/Postgres-friendly ALTER for reflection / context_json on existing DBs."""
-    from sqlalchemy import inspect, text
+    from sqlalchemy import inspect
 
     insp = inspect(engine)
     if "protocol_completions" not in insp.get_table_names():
@@ -208,18 +253,14 @@ def _ensure_protocol_completion_columns() -> None:
     cols = {c["name"] for c in insp.get_columns("protocol_completions")}
     with engine.begin() as conn:
         if "reflection" not in cols:
-            conn.execute(
-                text(
-                    "ALTER TABLE protocol_completions "
-                    "ADD COLUMN reflection VARCHAR(32)"
-                )
+            _safe_add_column(
+                conn,
+                "ALTER TABLE protocol_completions ADD COLUMN reflection VARCHAR(32)",
             )
         if "context_json" not in cols:
-            conn.execute(
-                text(
-                    "ALTER TABLE protocol_completions "
-                    "ADD COLUMN context_json JSON"
-                )
+            _safe_add_column(
+                conn,
+                "ALTER TABLE protocol_completions ADD COLUMN context_json JSON",
             )
 
 
@@ -278,7 +319,13 @@ def upgrade_existing_free_users_to_pro() -> int:
             )
         )
         db.add(DataMigration(name=FREE_USERS_TO_PRO_MIGRATION))
-        db.commit()
+        try:
+            db.commit()
+        except Exception as exc:  # noqa: BLE001
+            db.rollback()
+            if "integrity" in type(exc).__name__.lower() or "unique" in str(exc).lower():
+                return 0
+            raise
         return int(upgraded or 0)
     finally:
         db.close()
@@ -289,7 +336,7 @@ IS_ADMIN_BACKFILL_MIGRATION = "backfill_users_is_admin_20261229"
 
 def _ensure_user_is_admin_column() -> None:
     """SQLite/Postgres-friendly ALTER for persisted users.is_admin on existing DBs."""
-    from sqlalchemy import inspect, text
+    from sqlalchemy import inspect
 
     insp = inspect(engine)
     if "users" not in insp.get_table_names():
@@ -298,16 +345,10 @@ def _ensure_user_is_admin_column() -> None:
     if "is_admin" in cols:
         return
     with engine.begin() as conn:
-        try:
-            conn.execute(
-                text(
-                    f"ALTER TABLE users ADD COLUMN is_admin BOOLEAN NOT NULL DEFAULT {_bool_false_default()}"
-                )
-            )
-        except Exception as exc:  # noqa: BLE001
-            msg = str(exc).lower()
-            if "duplicate column" not in msg and "already exists" not in msg:
-                raise
+        _safe_add_column(
+            conn,
+            f"ALTER TABLE users ADD COLUMN is_admin BOOLEAN NOT NULL DEFAULT {_bool_false_default()}",
+        )
 
 
 def backfill_users_is_admin() -> int:
@@ -336,7 +377,13 @@ def backfill_users_is_admin() -> int:
                 .update({"is_admin": True}, synchronize_session=False)
             )
         db.add(DataMigration(name=IS_ADMIN_BACKFILL_MIGRATION))
-        db.commit()
+        try:
+            db.commit()
+        except Exception as exc:  # noqa: BLE001
+            db.rollback()
+            if "integrity" in type(exc).__name__.lower() or "unique" in str(exc).lower():
+                return 0
+            raise
         return int(updated or 0)
     finally:
         db.close()

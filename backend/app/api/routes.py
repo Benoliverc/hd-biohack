@@ -84,13 +84,18 @@ from ..usage import (
 )
 from ..schemas import (
     BirthDataIn,
+    ChartDeleteOut,
     ChartLabelPatch,
+    ChartRenameOut,
     ChartResponse,
     DailyIntentionIn,
     DailyIntentionOut,
     GeocodeOut,
     GeocodeSuggestOut,
+    InventoryCreateOut,
+    InventoryDeleteOut,
     InventoryItemIn,
+    InventoryItemOut,
     InventoryItemPatch,
     LoginIn,
     ExperimentPatternsOut,
@@ -98,6 +103,8 @@ from ..schemas import (
     ProtocolCompletionOut,
     ProtocolCompletionsOut,
     ProtocolRequest,
+    ProtocolResponseOut,
+    SavedChartOut,
     TelemetryIn,
     TransitResponse,
     UpcomingSkyResponse,
@@ -1150,7 +1157,7 @@ def calc_chart(
     return ChartResponse(chart=chart, natal_chart_id=natal_id)
 
 
-@router.get("/charts/{user_id}")
+@router.get("/charts/{user_id}", response_model=list[SavedChartOut])
 def get_user_charts(
     user_id: int,
     db: Session = Depends(get_db),
@@ -1185,7 +1192,7 @@ def get_user_charts(
     ]
 
 
-@router.patch("/charts/{chart_id}")
+@router.patch("/charts/{chart_id}", response_model=ChartRenameOut)
 def rename_chart(
     chart_id: int,
     body: ChartLabelPatch,
@@ -1211,13 +1218,13 @@ def rename_chart(
     return {
         "id": row.id,
         "label": row.label,
-        "slot_kind": row.slot_kind,
+        "slot_kind": row.slot_kind or "self",
         "role": getattr(row, "role", None)
         or ("self" if (row.slot_kind or "self") != "friend" else "person"),
     }
 
 
-@router.delete("/charts/{chart_id}")
+@router.delete("/charts/{chart_id}", response_model=ChartDeleteOut)
 def delete_chart(
     chart_id: int,
     user_id: int = Query(..., description="Owner user id"),
@@ -1489,7 +1496,7 @@ def _inventory_cadence(item: SupplementInventory) -> dict:
     }
 
 
-@router.post("/inventory")
+@router.post("/inventory", response_model=InventoryCreateOut)
 def add_inventory(
     body: InventoryItemIn,
     db: Session = Depends(get_db),
@@ -1498,7 +1505,6 @@ def add_inventory(
     if not _user_has_biohacking(current):
         raise HTTPException(403, "Protocols require Pro")
     # Ignore client-supplied user_id, act as the session user only.
-    user = current
     owner_id = current.id
     name = body.name.strip()
     if not name:
@@ -1581,7 +1587,7 @@ def add_inventory(
     }
 
 
-@router.delete("/inventory/{item_id}")
+@router.delete("/inventory/{item_id}", response_model=InventoryDeleteOut)
 def delete_inventory(
     item_id: int,
     user_id: int = Query(..., description="Owner user id"),
@@ -1599,7 +1605,7 @@ def delete_inventory(
     return {"ok": True, "id": item_id}
 
 
-@router.patch("/inventory/{item_id}")
+@router.patch("/inventory/{item_id}", response_model=InventoryItemOut)
 def patch_inventory(
     item_id: int,
     body: InventoryItemPatch,
@@ -1663,7 +1669,7 @@ def patch_inventory(
     }
 
 
-@router.get("/inventory/{user_id}")
+@router.get("/inventory/{user_id}", response_model=list[InventoryItemOut])
 def list_inventory(
     user_id: int,
     db: Session = Depends(get_db),
@@ -1687,7 +1693,7 @@ def list_inventory(
     ]
 
 
-@router.post("/biohack/protocol")
+@router.post("/biohack/protocol", response_model=ProtocolResponseOut)
 def protocol(
     body: ProtocolRequest,
     db: Session = Depends(get_db),
@@ -1717,6 +1723,14 @@ def protocol(
     transit = calculate_transits(when_today)
     prev_transit = calculate_transits(when_yest)
     overlay = overlay_transits(natal, transit)
+    annotate_bridged_channel_windows(
+        natal,
+        overlay,
+        day,
+        tz_name,
+        calc_transit=calculate_transits,
+        calc_overlay=overlay_transits,
+    )
     prev_overlay = overlay_transits(natal, prev_transit)
     inv_rows = (
         db.query(SupplementInventory)
@@ -1840,15 +1854,56 @@ def protocol(
 
 
 
+def _run_page_view_bg(
+    *,
+    path: str,
+    user_id: int | None,
+    client_info: dict[str, str] | None,
+) -> None:
+    try:
+        record_page_view(
+            path=path,
+            user_id=user_id,
+            client_info=client_info,
+        )
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def _run_literacy_event_bg(
+    *,
+    user_id: int,
+    email: str,
+    action: str,
+    variant: str,
+    step_id: str | None,
+    client_info: dict[str, str] | None,
+) -> None:
+    from types import SimpleNamespace
+
+    try:
+        record_literacy_event(
+            user=SimpleNamespace(id=user_id, email=email),  # type: ignore[arg-type]
+            action=action,
+            variant=variant,
+            step_id=step_id,
+            client_info=client_info,
+        )
+    except Exception:  # noqa: BLE001
+        pass
+
+
 @router.post("/usage/page-view", status_code=204)
 def usage_page_view(
     body: PageViewIn,
     request: Request,
+    background_tasks: BackgroundTasks,
     current: User | None = Depends(get_optional_user),
 ):
     """Best-effort primary-nav page visit. Always 204; never fails the caller."""
     try:
-        record_page_view(
+        background_tasks.add_task(
+            _run_page_view_bg,
             path=body.path,
             user_id=current.id if current is not None else None,
             client_info=extract_client_info(request),
@@ -1862,14 +1917,17 @@ def usage_page_view(
 def usage_literacy(
     body: LiteracyEventIn,
     request: Request,
+    background_tasks: BackgroundTasks,
     current: User | None = Depends(get_optional_user),
 ):
     """Authenticated best-effort How to read event. Always 204; never fails the caller."""
     try:
         if current is None:
             return Response(status_code=204)
-        record_literacy_event(
-            user=current,
+        background_tasks.add_task(
+            _run_literacy_event_bg,
+            user_id=current.id,
+            email=current.email or "",
             action=body.action,
             variant=body.variant,
             step_id=body.step_id,
