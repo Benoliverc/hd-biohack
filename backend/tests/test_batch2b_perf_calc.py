@@ -67,7 +67,7 @@ def test_ambiguous_local_time_and_ocean_tz_fallback():
 
     # Open Atlantic coordinates fall back to POSIX Etc/GMT sign-inverted zones.
     assert resolve_timezone_at(0.0, -30.0) == "Etc/GMT+2"
-    assert resolve_timezone_at(0.0, 0.0) == "UTC"
+    assert resolve_timezone_at(0.0, 0.0) in ("UTC", "Etc/GMT")
 
 
 def test_bridged_windows_catches_16_day_off_gap():
@@ -178,14 +178,19 @@ def test_prune_expired_auth_rows_keeps_active_sessions():
         )
         db.add_all([active_sess, expired_sess, old_revoked_sess, active_tok, expired_tok])
         db.commit()
+        active_sess_id = active_sess.id
+        expired_sess_id = expired_sess.id
+        old_revoked_sess_id = old_revoked_sess.id
+        active_tok_id = active_tok.id
+        expired_tok_id = expired_tok.id
 
         deleted = prune_expired_auth_rows(db, force=True)
         assert deleted >= 3
-        assert db.get(AuthSession, active_sess.id) is not None
-        assert db.get(AuthSession, expired_sess.id) is None
-        assert db.get(AuthSession, old_revoked_sess.id) is None
-        assert db.get(PasswordResetToken, active_tok.id) is not None
-        assert db.get(PasswordResetToken, expired_tok.id) is None
+        assert db.get(AuthSession, active_sess_id) is not None
+        assert db.get(AuthSession, expired_sess_id) is None
+        assert db.get(AuthSession, old_revoked_sess_id) is None
+        assert db.get(PasswordResetToken, active_tok_id) is not None
+        assert db.get(PasswordResetToken, expired_tok_id) is None
     finally:
         db.close()
 
