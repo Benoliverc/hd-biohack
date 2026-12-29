@@ -1,3 +1,19 @@
-from .service import geocode_city, seed_geocode_cache, suggest_cities, list_seed_cities
+from .service import (
+    cleanup_fuzzy_geocode_cache,
+    geocode_city,
+    geocode_city_async,
+    list_seed_cities,
+    seed_geocode_cache,
+    suggest_cities,
+    suggest_cities_async,
+)
 
-__all__ = ["geocode_city", "seed_geocode_cache", "suggest_cities", "list_seed_cities"]
+__all__ = [
+    "cleanup_fuzzy_geocode_cache",
+    "geocode_city",
+    "geocode_city_async",
+    "list_seed_cities",
+    "seed_geocode_cache",
+    "suggest_cities",
+    "suggest_cities_async",
+]

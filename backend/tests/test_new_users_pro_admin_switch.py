@@ -78,8 +78,13 @@ def _ensure_admin_and_member() -> tuple[User, User]:
                 auth_provider="password",
                 subscription_tier="biohacker_pro",
                 biohacking_enabled=True,
+                is_admin=True,
             )
             db.add(admin)
+            db.commit()
+            db.refresh(admin)
+        elif not admin.is_admin:
+            admin.is_admin = True
             db.commit()
             db.refresh(admin)
         member = db.query(User).filter(User.email == "member@test.hd-biohack.local").first()

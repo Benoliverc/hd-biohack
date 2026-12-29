@@ -236,7 +236,7 @@ def test_protocol_route_passes_per_day_timed_lead_exclusion():
 def test_reactivation_resets_usual_and_fresh_name_arrives_not_usual():
     init_db()
     suffix = uuid.uuid4().hex[:8]
-    email = f"pr1-shelf-{suffix}@test.hd-biohack.local"
+    email = f"pr1-shelf-{suffix}@example.com"
     fresh_name = f"Quillwort serum {suffix}"
     with TestClient(app) as c:
         registered = c.post(

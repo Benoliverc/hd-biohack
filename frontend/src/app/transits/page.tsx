@@ -238,7 +238,9 @@ export default function TransitsPage() {
         previewAsFree,
       });
       const invPromise =
-        user?.id != null ? api.inventory(user.id) : Promise.resolve([]);
+        user?.id != null && biohackingUnlocked && !previewAsFree
+          ? api.inventory(user.id)
+          : Promise.resolve([]);
       const [todayResult, invResult] = await Promise.allSettled([
         todayPromise,
         invPromise,
@@ -261,7 +263,7 @@ export default function TransitsPage() {
       }
       if (!quiet) setLoading(false);
     },
-    [youChart, user?.id, previewAsFree]
+    [youChart, user?.id, biohackingUnlocked, previewAsFree]
   );
 
   useEffect(() => {

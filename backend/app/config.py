@@ -49,9 +49,8 @@ class Settings(BaseSettings):
     # Session / reset token lifetimes
     session_ttl_hours: int = 720  # 30 days
     reset_token_ttl_minutes: int = 60
-    # Comma-separated admin emails (case-insensitive). Prod: include benjaminlammens@gmail.com
-    # Local seed Benjamin: benjamin@test.hd-biohack.local
-    admin_emails: str = "benjaminlammens@gmail.com,benjamin@test.hd-biohack.local"
+    # Comma-separated admin emails (case-insensitive) used only for one-time backfill and local seeding.
+    admin_emails: str = "benjaminlammens@gmail.com"
     # Optional explicit latest version overrides for Admin Platforms matrix (auto-detected if empty).
     latest_ios_version: str = ""
     latest_android_version: str = ""

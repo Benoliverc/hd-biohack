@@ -64,9 +64,11 @@ def init_db() -> None:
     _ensure_user_settings_columns()
     _ensure_user_last_login_column()
     _ensure_user_client_telemetry_columns()
+    _ensure_user_is_admin_column()
     _ensure_inventory_usual_columns()
     _ensure_protocol_completion_columns()
     _ensure_performance_indexes()
+    backfill_users_is_admin()
     upgrade_existing_free_users_to_pro()
 
 
@@ -280,3 +282,62 @@ def upgrade_existing_free_users_to_pro() -> int:
         return int(upgraded or 0)
     finally:
         db.close()
+
+
+IS_ADMIN_BACKFILL_MIGRATION = "backfill_users_is_admin_20261229"
+
+
+def _ensure_user_is_admin_column() -> None:
+    """SQLite/Postgres-friendly ALTER for persisted users.is_admin on existing DBs."""
+    from sqlalchemy import inspect, text
+
+    insp = inspect(engine)
+    if "users" not in insp.get_table_names():
+        return
+    cols = {c["name"] for c in insp.get_columns("users")}
+    if "is_admin" in cols:
+        return
+    with engine.begin() as conn:
+        try:
+            conn.execute(
+                text(
+                    f"ALTER TABLE users ADD COLUMN is_admin BOOLEAN NOT NULL DEFAULT {_bool_false_default()}"
+                )
+            )
+        except Exception as exc:  # noqa: BLE001
+            msg = str(exc).lower()
+            if "duplicate column" not in msg and "already exists" not in msg:
+                raise
+
+
+def backfill_users_is_admin() -> int:
+    """One-time backfill: grant persisted is_admin=True only to existing registered ADMIN_EMAILS rows."""
+    from sqlalchemy import func, inspect
+
+    from .models import DataMigration, User
+    from .usage import admin_email_set
+
+    insp = inspect(engine)
+    if "users" not in insp.get_table_names():
+        return 0
+
+    Base.metadata.create_all(bind=engine, tables=[DataMigration.__table__])
+    emails = sorted(admin_email_set())
+
+    db = SessionLocal()
+    try:
+        if db.get(DataMigration, IS_ADMIN_BACKFILL_MIGRATION) is not None:
+            return 0
+        updated = 0
+        if emails:
+            updated = (
+                db.query(User)
+                .filter(func.lower(User.email).in_(emails))
+                .update({"is_admin": True}, synchronize_session=False)
+            )
+        db.add(DataMigration(name=IS_ADMIN_BACKFILL_MIGRATION))
+        db.commit()
+        return int(updated or 0)
+    finally:
+        db.close()
+

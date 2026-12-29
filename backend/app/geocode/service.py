@@ -227,44 +227,86 @@ def _normalize(text: str) -> str:
     return text
 
 
-def _rate_limit() -> None:
+_NORMALIZED_SEED_CITIES: dict[str, dict[str, Any]] = {
+    _normalize(k): v for k, v in SEED_CITIES.items()
+}
+
+
+def _reserve_nominatim_wait(max_wait: float = 1.5) -> float | None:
+    """Reserve a Nominatim rate-limit slot without holding the lock across sleep.
+
+    Returns seconds to wait (0.0 if ready now), or None if queue depth exceeds max_wait.
+    """
     global _last_call
+    now = time.monotonic()
     with _rate_limit_lock:
-        elapsed = time.time() - _last_call
-        if elapsed < 1.05:
-            time.sleep(1.05 - elapsed)
-        _last_call = time.time()
+        wait = max(0.0, _last_call + 1.05 - now)
+        if wait > max_wait:
+            return None
+        _last_call = now + wait
+        return wait
+
+
+def _rate_limit() -> bool:
+    wait = _reserve_nominatim_wait()
+    if wait is None:
+        return False
+    if wait > 0:
+        time.sleep(wait)
+    return True
 
 
 def seed_geocode_cache(db: Session) -> None:
-    for key, data in SEED_CITIES.items():
+    for raw_key, data in SEED_CITIES.items():
+        key = _normalize(raw_key)
         existing = db.query(GeocodeCache).filter(GeocodeCache.query_key == key).first()
         if existing:
-            # Keep coords fresh from seed
             existing.display_name = data["display_name"]
             existing.lat = data["lat"]
             existing.lon = data["lon"]
+            existing.raw = {"source": "seed"}
             continue
-        db.add(
-            GeocodeCache(
-                query_key=key,
-                display_name=data["display_name"],
-                lat=data["lat"],
-                lon=data["lon"],
-                raw={"source": "seed"},
-            )
-        )
+        try:
+            with db.begin_nested():
+                db.add(
+                    GeocodeCache(
+                        query_key=key,
+                        display_name=data["display_name"],
+                        lat=data["lat"],
+                        lon=data["lon"],
+                        raw={"source": "seed"},
+                    )
+                )
+                db.flush()
+        except IntegrityError:
+            pass
     db.commit()
+
+
+def cleanup_fuzzy_geocode_cache(db: Session) -> int:
+    """One-time removal of polluted seed-fuzzy and unsigned manual-coords cache rows."""
+    deleted = 0
+    rows = db.query(GeocodeCache).all()
+    for row in rows:
+        raw = row.raw if isinstance(row.raw, dict) else {}
+        if raw.get("source") in ("seed-fuzzy", "manual-coords"):
+            db.delete(row)
+            deleted += 1
+    if deleted:
+        db.commit()
+    return deleted
 
 
 def _cache_hit(db: Session, key: str) -> dict | None:
     cached = db.query(GeocodeCache).filter(GeocodeCache.query_key == key).first()
     if not cached:
-        # also try normalized key if different
         norm = _normalize(key)
         if norm != key:
             cached = db.query(GeocodeCache).filter(GeocodeCache.query_key == norm).first()
     if cached:
+        raw = cached.raw if isinstance(cached.raw, dict) else {}
+        if raw.get("source") in ("seed-fuzzy", "manual-coords"):
+            return None
         return {
             "display_name": cached.display_name,
             "lat": cached.lat,
@@ -277,25 +319,10 @@ def _cache_hit(db: Session, key: str) -> dict | None:
 
 
 def _match_seed(query: str) -> tuple[str, dict[str, Any]] | None:
+    """Exact normalized match against SEED_CITIES only (never substring/prefix guesses)."""
     key = _normalize(query)
-    if key in SEED_CITIES:
-        return key, SEED_CITIES[key]
-    city_token = key.split(",")[0].strip()
-    # Exact city-token match (first comma segment)
-    for seed_key, data in SEED_CITIES.items():
-        seed_city = seed_key.split(",")[0].strip()
-        if city_token == seed_city or key == seed_key:
-            return seed_key, data
-    # Prefix / contained whole seed key only (avoid "gh" ⊂ "shanghai")
-    for seed_key, data in SEED_CITIES.items():
-        seed_city = seed_key.split(",")[0].strip()
-        if seed_key.startswith(key) or seed_city.startswith(city_token):
-            if len(city_token) >= 2:
-                return seed_key, data
-        if seed_key in key and len(seed_key) >= 3:
-            return seed_key, data
-        if len(city_token) >= 4 and city_token in seed_key:
-            return seed_key, data
+    if key in _NORMALIZED_SEED_CITIES:
+        return key, _NORMALIZED_SEED_CITIES[key]
     return None
 
 
@@ -346,28 +373,8 @@ def _store(db: Session, key: str, display: str, lat: float, lon: float, raw: dic
     }
 
 
-def _geocode_nominatim(query: str) -> dict | None:
-    settings = get_settings()
-    _rate_limit()
-    headers = {
-        "User-Agent": settings.nominatim_user_agent,
-        "Accept": "application/json",
-    }
-    params = {"q": query, "format": "json", "limit": 1}
-    try:
-        with httpx.Client(timeout=15) as client:
-            r = client.get(
-                "https://nominatim.openstreetmap.org/search",
-                params=params,
-                headers=headers,
-            )
-            if r.status_code in (403, 429):
-                return None
-            r.raise_for_status()
-            results = r.json()
-    except httpx.HTTPError:
-        return None
-    if not results:
+def _extract_nominatim_hit(query: str, results: Any) -> dict | None:
+    if not isinstance(results, list) or not results:
         return None
     hit = results[0]
     return {
@@ -378,17 +385,8 @@ def _geocode_nominatim(query: str) -> dict | None:
     }
 
 
-def _geocode_open_meteo(query: str) -> dict | None:
-    """Free Open-Meteo geocoding — works from many cloud IPs where Nominatim 403s."""
-    params = {"name": query, "count": 1, "language": "en", "format": "json"}
-    try:
-        with httpx.Client(timeout=15) as client:
-            r = client.get("https://geocoding-api.open-meteo.com/v1/search", params=params)
-            r.raise_for_status()
-            data = r.json()
-    except httpx.HTTPError:
-        return None
-    results = data.get("results") or []
+def _extract_open_meteo_hit(query: str, data: Any) -> dict | None:
+    results = (data.get("results") or []) if isinstance(data, dict) else []
     if not results:
         return None
     hit = results[0]
@@ -407,17 +405,9 @@ def _geocode_open_meteo(query: str) -> dict | None:
     }
 
 
-def _suggest_open_meteo(query: str, limit: int = 6) -> list[dict]:
-    params = {"name": query, "count": limit, "language": "en", "format": "json"}
-    try:
-        with httpx.Client(timeout=12) as client:
-            r = client.get("https://geocoding-api.open-meteo.com/v1/search", params=params)
-            r.raise_for_status()
-            data = r.json()
-    except httpx.HTTPError:
-        return []
+def _extract_open_meteo_suggestions(data: Any) -> list[dict]:
     out: list[dict] = []
-    for hit in data.get("results") or []:
+    for hit in (data.get("results") or []) if isinstance(data, dict) else []:
         parts = [hit.get("name"), hit.get("admin1"), hit.get("country")]
         display = ", ".join(p for p in parts if p)
         lat_v = float(hit["latitude"])
@@ -435,12 +425,106 @@ def _suggest_open_meteo(query: str, limit: int = 6) -> list[dict]:
     return out
 
 
-def suggest_cities(query: str, db: Session, limit: int = 8) -> list[dict]:
-    """Autocomplete: seed/cache first, then Open-Meteo for free-text."""
-    q = query.strip()
-    if len(q) < 1:
+def _geocode_nominatim(query: str) -> dict | None:
+    settings = get_settings()
+    if not _rate_limit():
+        return None
+    headers = {
+        "User-Agent": settings.nominatim_user_agent,
+        "Accept": "application/json",
+    }
+    params = {"q": query, "format": "json", "limit": 1}
+    try:
+        with httpx.Client(timeout=4.0) as client:
+            r = client.get(
+                "https://nominatim.openstreetmap.org/search",
+                params=params,
+                headers=headers,
+            )
+            if r.status_code in (403, 429):
+                return None
+            r.raise_for_status()
+            return _extract_nominatim_hit(query, r.json())
+    except httpx.HTTPError:
+        return None
+
+
+async def _geocode_nominatim_async(query: str) -> dict | None:
+    import asyncio
+
+    settings = get_settings()
+    wait = _reserve_nominatim_wait()
+    if wait is None:
+        return None
+    if wait > 0:
+        await asyncio.sleep(wait)
+    headers = {
+        "User-Agent": settings.nominatim_user_agent,
+        "Accept": "application/json",
+    }
+    params = {"q": query, "format": "json", "limit": 1}
+    try:
+        async with httpx.AsyncClient(timeout=4.0) as client:
+            r = await client.get(
+                "https://nominatim.openstreetmap.org/search",
+                params=params,
+                headers=headers,
+            )
+            if r.status_code in (403, 429):
+                return None
+            r.raise_for_status()
+            return _extract_nominatim_hit(query, r.json())
+    except httpx.HTTPError:
+        return None
+
+
+def _geocode_open_meteo(query: str) -> dict | None:
+    """Free Open-Meteo geocoding — works from many cloud IPs where Nominatim 403s."""
+    params = {"name": query, "count": 1, "language": "en", "format": "json"}
+    try:
+        with httpx.Client(timeout=4.0) as client:
+            r = client.get("https://geocoding-api.open-meteo.com/v1/search", params=params)
+            r.raise_for_status()
+            return _extract_open_meteo_hit(query, r.json())
+    except httpx.HTTPError:
+        return None
+
+
+async def _geocode_open_meteo_async(query: str) -> dict | None:
+    params = {"name": query, "count": 1, "language": "en", "format": "json"}
+    try:
+        async with httpx.AsyncClient(timeout=4.0) as client:
+            r = await client.get("https://geocoding-api.open-meteo.com/v1/search", params=params)
+            r.raise_for_status()
+            return _extract_open_meteo_hit(query, r.json())
+    except httpx.HTTPError:
+        return None
+
+
+def _suggest_open_meteo(query: str, limit: int = 6) -> list[dict]:
+    params = {"name": query, "count": limit, "language": "en", "format": "json"}
+    try:
+        with httpx.Client(timeout=4.0) as client:
+            r = client.get("https://geocoding-api.open-meteo.com/v1/search", params=params)
+            r.raise_for_status()
+            return _extract_open_meteo_suggestions(r.json())
+    except httpx.HTTPError:
         return []
-    key = _normalize(q)
+
+
+async def _suggest_open_meteo_async(query: str, limit: int = 6) -> list[dict]:
+    params = {"name": query, "count": limit, "language": "en", "format": "json"}
+    try:
+        async with httpx.AsyncClient(timeout=4.0) as client:
+            r = await client.get("https://geocoding-api.open-meteo.com/v1/search", params=params)
+            r.raise_for_status()
+            return _extract_open_meteo_suggestions(r.json())
+    except httpx.HTTPError:
+        return []
+
+
+def _local_suggest_matches(query: str, db: Session, limit: int = 8) -> tuple[list[dict], set[tuple[float, float]]]:
+    key = _normalize(query)
     seen: set[tuple[float, float]] = set()
     results: list[dict] = []
 
@@ -451,7 +535,6 @@ def suggest_cities(query: str, db: Session, limit: int = 8) -> list[dict]:
         seen.add(coord)
         results.append(item)
 
-    # Seed matches — prefer prefix / word-start, avoid accidental mid-word hits (e.g. "gh" in "shanghai")
     def seed_score(seed_key: str, display: str) -> int:
         nk = seed_key
         nd = _normalize(display)
@@ -459,16 +542,16 @@ def suggest_cities(query: str, db: Session, limit: int = 8) -> list[dict]:
             return 100
         if nk.startswith(key) or nd.startswith(key):
             return 80
-        if any(part.startswith(key) for part in nk.replace(",", " ").split()):
+        if any(part.startswith(key) for part in nk.split()):
             return 70
-        if any(part.startswith(key) for part in nd.replace(",", " ").split()):
+        if any(part.startswith(key) for part in nd.split()):
             return 60
         if len(key) >= 3 and (key in nk or key in nd):
             return 40
         return 0
 
     scored: list[tuple[int, dict]] = []
-    for seed_key, data in SEED_CITIES.items():
+    for seed_key, data in _NORMALIZED_SEED_CITIES.items():
         sc = seed_score(seed_key, data["display_name"])
         if sc:
             scored.append(
@@ -488,20 +571,22 @@ def suggest_cities(query: str, db: Session, limit: int = 8) -> list[dict]:
     for _, item in scored:
         add(item)
         if len(results) >= limit:
-            return results[:limit]
+            return results[:limit], seen
 
-    # Cached rows — prefix / token start only (avoid "gh" matching "shanghai")
     rows = db.query(GeocodeCache).limit(200).all()
-    cache_hits: list[tuple[int, object]] = []
+    cache_hits: list[tuple[int, GeocodeCache]] = []
     for row in rows:
+        raw = row.raw if isinstance(row.raw, dict) else {}
+        if raw.get("source") in ("seed-fuzzy", "manual-coords"):
+            continue
         qk = _normalize(row.query_key)
         dn = _normalize(row.display_name)
         score = 0
         if qk.startswith(key) or dn.startswith(key):
             score = 80
-        elif any(tok.startswith(key) for tok in qk.replace(",", " ").split()):
+        elif any(tok.startswith(key) for tok in qk.split()):
             score = 70
-        elif any(tok.startswith(key) for tok in dn.replace(",", " ").split()):
+        elif any(tok.startswith(key) for tok in dn.split()):
             score = 60
         elif len(key) >= 4 and (key in qk or key in dn):
             score = 30
@@ -520,15 +605,47 @@ def suggest_cities(query: str, db: Session, limit: int = 8) -> list[dict]:
             }
         )
         if len(results) >= limit:
-            return results[:limit]
+            return results[:limit], seen
+    return results, seen
 
-    # Live Open-Meteo suggestions for free-text
+
+def suggest_cities(query: str, db: Session, limit: int = 8) -> list[dict]:
+    """Autocomplete: seed/cache first, then Open-Meteo for free-text."""
+    q = query.strip()
+    if len(q) < 1:
+        return []
+    results, seen = _local_suggest_matches(q, db, limit=limit)
+    if len(results) >= limit:
+        return results[:limit]
     if len(q) >= 2:
         for item in _suggest_open_meteo(q, limit=limit):
-            add(item)
+            coord = (round(item["lat"], 4), round(item["lon"], 4))
+            if coord in seen:
+                continue
+            seen.add(coord)
+            results.append(item)
             if len(results) >= limit:
                 break
+    return results[:limit]
 
+
+async def suggest_cities_async(query: str, db: Session, limit: int = 8) -> list[dict]:
+    """Async autocomplete: seed/cache first, then non-blocking Open-Meteo."""
+    q = query.strip()
+    if len(q) < 1:
+        return []
+    results, seen = _local_suggest_matches(q, db, limit=limit)
+    if len(results) >= limit:
+        return results[:limit]
+    if len(q) >= 2:
+        for item in await _suggest_open_meteo_async(q, limit=limit):
+            coord = (round(item["lat"], 4), round(item["lon"], 4))
+            if coord in seen:
+                continue
+            seen.add(coord)
+            results.append(item)
+            if len(results) >= limit:
+                break
     return results[:limit]
 
 
@@ -547,7 +664,19 @@ def _parse_lat_lon(query: str) -> dict | None:
         "display_name": f"{lat:.5f}, {lon:.5f}",
         "lat": lat,
         "lon": lon,
-        "raw": {"source": "manual-coords"},
+        "cached": False,
+        "source": "manual-coords",
+    }
+
+
+def _seed_response(data: dict[str, Any]) -> dict:
+    return {
+        "display_name": data["display_name"],
+        "lat": data["lat"],
+        "lon": data["lon"],
+        "cached": True,
+        "source": "seed",
+        "timezone": _timezone_at(data["lat"], data["lon"]),
     }
 
 
@@ -558,26 +687,56 @@ def geocode_city(query: str, db: Session) -> dict:
 
     coords = _parse_lat_lon(query)
     if coords:
-        return _store(db, key, coords["display_name"], coords["lat"], coords["lon"], coords["raw"])
+        coords["timezone"] = _timezone_at(coords["lat"], coords["lon"])
+        return coords
+
+    matched = _match_seed(query)
+    if matched:
+        _, data = matched
+        return _seed_response(data)
 
     hit = _cache_hit(db, key)
     if hit:
         return hit
 
-    matched = _match_seed(query)
-    if matched:
-        seed_key, data = matched
+    # Prefer Open-Meteo (works from cloud); Nominatim often 403s
+    remote = _geocode_open_meteo(query) or _geocode_nominatim(query)
+    if remote:
         return _store(
             db,
             key,
-            data["display_name"],
-            data["lat"],
-            data["lon"],
-            {"source": "seed-fuzzy", "matched": seed_key},
+            remote["display_name"],
+            remote["lat"],
+            remote["lon"],
+            remote["raw"],
         )
 
-    # Prefer Open-Meteo (works from cloud); Nominatim often 403s
-    remote = _geocode_open_meteo(query) or _geocode_nominatim(query)
+    raise ValueError(
+        f"Could not geocode '{query}'. Pick a suggestion, use a known city "
+        "(Hong Kong, Ghent, Wetteren, Montreal…), or pass lat/lon."
+    )
+
+
+async def geocode_city_async(query: str, db: Session) -> dict:
+    key = _normalize(query)
+    if not key:
+        raise ValueError("City query is empty")
+
+    coords = _parse_lat_lon(query)
+    if coords:
+        coords["timezone"] = _timezone_at(coords["lat"], coords["lon"])
+        return coords
+
+    matched = _match_seed(query)
+    if matched:
+        _, data = matched
+        return _seed_response(data)
+
+    hit = _cache_hit(db, key)
+    if hit:
+        return hit
+
+    remote = await _geocode_open_meteo_async(query) or await _geocode_nominatim_async(query)
     if remote:
         return _store(
             db,
@@ -615,3 +774,4 @@ def list_seed_cities() -> list[dict]:
         )
     out.sort(key=lambda x: x["display_name"])
     return out
+

@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_serializer, model_valid
 class BirthDataIn(BaseModel):
     birth_date: str = Field(..., description="YYYY-MM-DD")
     birth_time: str | None = Field(None, description="HH:MM or HH:MM:SS")
-    birth_city: str
+    birth_city: str = Field(..., min_length=1, max_length=120)
     user_id: int | None = None
     save: bool = False
     lat: float | None = None
