@@ -53,6 +53,7 @@ import {
   channelCircuitLabel,
   type ActiveChannelSummary,
   type ChartSelection,
+  type ChartTab,
   type VariableKey,
 } from "@/lib/chartBodygraphInteractive";
 
@@ -70,7 +71,7 @@ export type ChartInspectorPanelProps = {
   onOpenVisualKey: () => void;
   onJumpToCenterDeepDive?: (center: CenterKey) => void;
   onJumpToChannelDeepDive?: (channelKey: string) => void;
-  onJumpToTab?: (tab: "essentials" | "centers" | "channels" | "advanced") => void;
+  onJumpToTab?: (tab: ChartTab) => void;
   chart: Record<string, unknown>;
   definedCenters: string[];
   activeChannels: ActiveChannelSummary[];

@@ -863,13 +863,13 @@ html.dark .chart-synth-card,
   background: var(--growth-soft);
 }
 
-/* Flat sticky 4-tab bar */
+/* Flat sticky 3-tab bar */
 .chart-p1-tabs {
   position: sticky;
   top: calc(var(--app-header-h, 5.5rem) + var(--chart-section-nav-h, 3.1rem));
   z-index: 20;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   background: var(--topbar-frost-fill);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
@@ -1206,3 +1206,378 @@ html.dark .chart-synth-card,
     font-size: 12px;
   }
 }
+
+/* Beginner-first 4 Variable Arrows card in Essentials (own chart only) */
+.chart-arrows-card {
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  overflow: hidden;
+}
+
+.chart-arrows-body {
+  padding: 14px 16px;
+}
+
+.chart-arrows-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.chart-arrows-mini-wrap {
+  flex-shrink: 0;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--sunken);
+  padding: 4px 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chart-arrows-legend {
+  margin-top: 10px;
+  margin-bottom: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+
+.chart-arrow-tile {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--canvas);
+  padding: 10px 11px;
+  min-width: 0;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.chart-arrow-tile:hover {
+  border-color: color-mix(in srgb, var(--growth) 48%, var(--border));
+}
+
+.chart-arrow-tile.is-left.is-selected {
+  border-color: var(--growth);
+  background: var(--growth-soft);
+}
+
+.chart-arrow-tile.is-right.is-selected {
+  border-color: var(--energy);
+  background: var(--energy-soft);
+}
+
+.chart-arrow-tile:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.chart-arrow-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.chart-arrow-badge.is-left {
+  background: var(--growth-soft);
+  color: var(--growth-ink);
+}
+
+.chart-arrow-badge.is-right {
+  background: var(--energy-soft);
+  color: var(--energy-ink);
+}
+
+.chart-arrows-footer {
+  border-top: 1px solid var(--border);
+  background: var(--sunken);
+  padding: 13px 16px;
+}
+
+.chart-arrow-dir-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  padding: 2px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.chart-arrow-dir-pill.is-left {
+  border-color: color-mix(in srgb, var(--growth) 45%, var(--border));
+  background: var(--growth-soft);
+  color: var(--growth-ink);
+}
+
+.chart-arrow-dir-pill.is-right {
+  border-color: color-mix(in srgb, var(--energy) 50%, var(--border));
+  background: var(--energy-soft);
+  color: var(--energy-ink);
+}
+
+/* Scannable Channels sheet + conditional circuit filters + single-open drawer */
+.chart-ch-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+@media (max-width: 639px) {
+  .chart-ch-filter-bar.is-grid-mobile {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .chart-ch-filter-bar.is-grid-mobile .chart-ch-filter-pill {
+    justify-content: center;
+    padding: 4px 8px;
+  }
+}
+
+.chart-ch-filter-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  color: var(--fg-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.chart-ch-filter-pill:hover {
+  border-color: color-mix(in srgb, var(--growth) 48%, var(--border));
+  color: var(--fg);
+}
+
+.chart-ch-filter-pill[aria-pressed="true"] {
+  border-color: var(--growth);
+  background: var(--growth-soft);
+  color: var(--growth-ink);
+  font-weight: 600;
+}
+
+.chart-ch-filter-pill:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.chart-ch-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.chart-ch-dot.is-individual {
+  background: var(--growth-text);
+}
+
+.chart-ch-dot.is-tribal {
+  background: var(--energy);
+}
+
+.chart-ch-dot.is-collective {
+  background: var(--fg-muted);
+}
+
+.chart-ch-sheet {
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  overflow: hidden;
+}
+
+.chart-ch-row + .chart-ch-row {
+  border-top: 1px solid var(--border);
+}
+
+.chart-ch-row.is-map-selected {
+  background: color-mix(in srgb, var(--growth-soft) 55%, var(--elevated));
+}
+
+.chart-ch-trigger {
+  appearance: none;
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 13px 15px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.chart-ch-trigger:hover {
+  background: color-mix(in srgb, var(--sunken) 70%, transparent);
+}
+
+.chart-ch-trigger:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.chart-ch-gate-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--sunken);
+  padding: 2px 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-ch-circuit-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.chart-ch-circuit-badge.is-individual {
+  border-color: color-mix(in srgb, var(--growth) 38%, var(--border));
+  background: var(--growth-soft);
+  color: var(--growth-ink);
+}
+
+.chart-ch-circuit-badge.is-tribal {
+  border-color: color-mix(in srgb, var(--energy) 42%, var(--border));
+  background: var(--energy-soft);
+  color: var(--energy-ink);
+}
+
+.chart-ch-circuit-badge.is-collective {
+  background: var(--sunken);
+  color: var(--fg-secondary);
+}
+
+.chart-ch-src-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.chart-ch-src-dot.is-design {
+  background: var(--energy);
+}
+
+.chart-ch-src-dot.is-personality {
+  background: var(--fg);
+}
+
+.chart-ch-src-dot.is-both {
+  background: linear-gradient(90deg, var(--energy) 50%, var(--fg) 50%);
+}
+
+.chart-ch-drawer {
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--canvas) 55%, var(--elevated));
+}
+
+.chart-ch-cue {
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  padding: 10px 11px;
+}
+
+.chart-ch-cue.is-balance {
+  border-color: color-mix(in srgb, var(--growth) 42%, var(--border));
+}
+
+.chart-ch-cue.is-watch {
+  border-color: color-mix(in srgb, var(--energy) 48%, var(--border));
+}
+
+.chart-ch-drawer-footer {
+  border-top: 1px solid var(--border);
+  background: var(--sunken);
+  padding: 11px 15px;
+}
+
+.chart-ch-map-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  color: var(--fg);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.chart-ch-map-btn:hover {
+  border-color: var(--growth);
+}
+
+.chart-ch-map-btn.is-active {
+  border-color: var(--growth);
+  background: var(--growth-soft);
+  color: var(--growth-ink);
+}
+
+.chart-ch-map-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chart-arrow-tile,
+  .chart-ch-filter-pill,
+  .chart-ch-trigger,
+  .chart-ch-map-btn {
+    transition: none;
+  }
+}
+

@@ -264,13 +264,12 @@ export function ChartBodygraph({
         ? "sky"
         : "chart";
 
-  let lens: ChartLens | "defined" | "advanced" = initialLens;
+  let lens: ChartLens | "defined" = initialLens;
   if (activeMapLayer === "sky") lens = "sky";
   else if (activeMapLayer === "variables") lens = "arrows";
   else if (syncedTab === "centers" && syncedCenterFilter === "open") lens = "openness";
   else if (syncedTab === "centers" && syncedCenterFilter === "defined") lens = "defined";
   else if (syncedTab === "channels") lens = "channels";
-  else if (syncedTab === "advanced") lens = "advanced";
 
   const selectionControlled = selection !== undefined;
   const legacyCenterControlled = selectedCenter !== undefined;
@@ -481,8 +480,6 @@ export function ChartBodygraph({
         : joins.length
           ? t("chart.p1.bannerChannelsSplit", { n: activeChannelList.length, joins: joins.length })
           : t("chart.p1.bannerChannels", { n: activeChannelList.length });
-  } else if (lens === "advanced") {
-    bannerText = t("chart.p1.bannerSyncedAdvanced");
   } else if (lens === "sky" || skyVisible) {
     bannerSky = true;
     if (skyStatus === "loading") bannerText = skyCopy.loading;
@@ -821,8 +818,7 @@ export function ChartBodygraph({
         y += 19.6;
         return;
       }
-      const isBig4 = idx < 4;
-      const isActive = hl.planets.has(`${side}:${planet}`) || (lens === "advanced" && !hl.hasFocus && isBig4);
+      const isActive = hl.planets.has(`${side}:${planet}`);
       const glyph = PLANET_GLYPH[planet] || "";
       const rowTextColor = isActive ? (isLeft ? "var(--v9-clay)" : "var(--v9-fg)") : "var(--v9-fg)";
       const pm = PLANET_META[planet];

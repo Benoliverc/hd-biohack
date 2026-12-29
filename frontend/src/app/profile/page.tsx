@@ -141,7 +141,6 @@ function motionScrollBehavior(): ScrollBehavior {
 function tabFromDomain(domain?: DeepDiveDomain | null): ChartTab {
   if (domain === "centers") return "centers";
   if (domain === "channels") return "channels";
-  if (domain === "planets") return "advanced";
   return "essentials";
 }
 
@@ -387,6 +386,7 @@ function ProfilePage() {
   const [p1Tab, setP1Tab] = useState<ChartTab>("essentials");
   const [typeEssayExpandToken, setTypeEssayExpandToken] = useState(0);
   const [defEssayExpandToken, setDefEssayExpandToken] = useState(0);
+  const [planetsExpandToken, setPlanetsExpandToken] = useState(0);
   const [centerExpandRequest, setCenterExpandRequest] = useState<{ center: CenterKey; seq: number } | null>(null);
   const [channelExpandRequest, setChannelExpandRequest] = useState<{ key: string; seq: number } | null>(null);
   const desktopInspectorRef = useRef<HTMLDivElement>(null);
@@ -831,18 +831,27 @@ function ProfilePage() {
       const fromHash = domainFromHash(raw);
       if (fromHash) {
         setP1Tab(tabFromDomain(fromHash));
+        if (fromHash === "planets") setPlanetsExpandToken((v) => v + 1);
         if (scroll) {
+          const scrollTarget = fromHash === "planets" ? "deep-dive-planets" : "deep-dive";
           void (async () => {
             await waitTwoFrames();
-            await scrollChartSectionIntoView("deep-dive", motionScrollBehavior());
+            await scrollChartSectionIntoView(scrollTarget, motionScrollBehavior());
           })();
         }
-      } else if (raw.startsWith("deep-dive-")) {
-        setP1Tab(raw === "deep-dive-incarnation-cross" ? "advanced" : "essentials");
+      } else if (
+        raw.startsWith("deep-dive-") ||
+        raw === "snapshot-incarnation-cross" ||
+        raw === "snapshot-digestion"
+      ) {
+        setP1Tab("essentials");
+        if (raw === "deep-dive-planets") setPlanetsExpandToken((v) => v + 1);
         if (scroll) {
+          const scrollTarget =
+            raw === "snapshot-incarnation-cross" ? "deep-dive-incarnation-cross" : raw;
           void (async () => {
             await waitTwoFrames();
-            await scrollChartSectionIntoView(raw, motionScrollBehavior());
+            await scrollChartSectionIntoView(scrollTarget, motionScrollBehavior());
           })();
         }
       }
@@ -880,12 +889,26 @@ function ProfilePage() {
     if (!chart) return;
     const raw = window.location.hash.replace(/^#/, "");
     const fromHash = domainFromHash(raw);
-    if (fromHash) setP1Tab(tabFromDomain(fromHash));
-    else if (raw.startsWith("deep-dive-")) {
-      setP1Tab(raw === "deep-dive-incarnation-cross" ? "advanced" : "essentials");
+    if (fromHash) {
+      setP1Tab(tabFromDomain(fromHash));
+      if (fromHash === "planets") setPlanetsExpandToken((v) => v + 1);
+    } else if (
+      raw.startsWith("deep-dive-") ||
+      raw === "snapshot-incarnation-cross" ||
+      raw === "snapshot-digestion"
+    ) {
+      setP1Tab("essentials");
+      if (raw === "deep-dive-planets") setPlanetsExpandToken((v) => v + 1);
     }
     if (!raw) return;
-    const targetId = DEEP_SECTION_IDS.has(raw) ? "deep-dive" : raw;
+    const targetId =
+      fromHash === "planets"
+        ? "deep-dive-planets"
+        : raw === "snapshot-incarnation-cross"
+          ? "deep-dive-incarnation-cross"
+          : DEEP_SECTION_IDS.has(raw)
+            ? "deep-dive"
+            : raw;
     let cancelled = false;
     void (async () => {
       await waitTwoFrames();
@@ -1359,17 +1382,32 @@ function ProfilePage() {
   };
 
   const jumpToSection = (id: string, domain?: DeepDiveDomain) => {
-    if (domain) handleTabChange(tabFromDomain(domain));
-    else if (id === "centers") handleTabChange("centers");
+    let scrollTarget = DEEP_SECTION_IDS.has(id) ? "deep-dive" : id;
+    if (domain) {
+      handleTabChange(tabFromDomain(domain));
+      if (domain === "planets") {
+        setPlanetsExpandToken((v) => v + 1);
+        scrollTarget = "deep-dive-planets";
+      }
+    } else if (id === "centers") handleTabChange("centers");
     else if (id === "channels") handleTabChange("channels");
-    else if (id === "planets" || id === "activations") handleTabChange("advanced");
-    else if (id.startsWith("deep-dive-")) {
-      handleTabChange(id === "deep-dive-incarnation-cross" ? "advanced" : "essentials");
+    else if (id === "planets" || id === "activations") {
+      handleTabChange("essentials");
+      setPlanetsExpandToken((v) => v + 1);
+      scrollTarget = "deep-dive-planets";
+    } else if (id === "snapshot-incarnation-cross") {
+      handleTabChange("essentials");
+      scrollTarget = "deep-dive-incarnation-cross";
+    } else if (id === "snapshot-digestion") {
+      handleTabChange("essentials");
+      scrollTarget = "snapshot-digestion";
+    } else if (id.startsWith("deep-dive-")) {
+      handleTabChange("essentials");
+      if (id === "deep-dive-planets") setPlanetsExpandToken((v) => v + 1);
     }
     const url = `${window.location.pathname}${window.location.search}#${id}`;
     window.history.replaceState(null, "", url);
-    const targetId = DEEP_SECTION_IDS.has(id) ? "deep-dive" : id;
-    void scrollChartSectionIntoView(targetId, motionScrollBehavior());
+    void scrollChartSectionIntoView(scrollTarget, motionScrollBehavior());
   };
 
   const handleP1Select = (next: ChartSelection | null) => {
@@ -2627,15 +2665,40 @@ function ProfilePage() {
                   onTabChange={handleTabChange}
                   centerFilter={p1CenterFilter}
                   onCenterFilterChange={handleCenterFilterChange}
-                  onActivateVariablesLayer={() => {
-                    setMapLayer("variables");
-                    setSkyLayerOn(false);
-                    setShowAllBridges(false);
-                    setActiveBridgeChipId(null);
-                  }}
                   savedPeople={savedPeople}
                   currentChartId={viewMode === "saved" ? editingChartId : null}
                   selection={p1Selection}
+                  onHighlightChannelOnMap={(next) => {
+                    handleP1Select(next);
+                    if (
+                      next &&
+                      typeof window !== "undefined" &&
+                      window.innerWidth < 1024
+                    ) {
+                      void scrollChartSectionIntoView("bodygraph", motionScrollBehavior());
+                    } else if (
+                      next &&
+                      typeof window !== "undefined" &&
+                      window.innerWidth >= 1024 &&
+                      desktopInspectorRef.current
+                    ) {
+                      const headerH =
+                        parseFloat(
+                          getComputedStyle(document.documentElement).getPropertyValue("--app-header-h"),
+                        ) || 88;
+                      const utilH =
+                        parseFloat(
+                          getComputedStyle(document.documentElement).getPropertyValue("--chart-section-nav-h"),
+                        ) || 52;
+                      const rect = desktopInspectorRef.current.getBoundingClientRect();
+                      if (rect.top < headerH + utilH) {
+                        desktopInspectorRef.current.scrollIntoView({
+                          behavior: motionScrollBehavior(),
+                          block: "nearest",
+                        });
+                      }
+                    }
+                  }}
                   onSelect={(next) => {
                     handleP1Select(next);
                     if (
@@ -2680,6 +2743,7 @@ function ProfilePage() {
                   timeUnknown={environmentApprox}
                   typeEssayExpandToken={typeEssayExpandToken}
                   defEssayExpandToken={defEssayExpandToken}
+                  planetsExpandToken={planetsExpandToken}
                   centerExpandRequest={centerExpandRequest}
                   channelExpandRequest={channelExpandRequest}
                   liveSkyGateSet={liveSkyGateSet}

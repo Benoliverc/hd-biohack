@@ -17,7 +17,7 @@ import type { Locale } from "@/lib/i18n/types";
 
 export type ChartLens = "basics" | "openness" | "channels" | "sky" | "arrows";
 export type ChartMapLayer = "chart" | "sky" | "variables";
-export type ChartTab = "essentials" | "centers" | "channels" | "advanced";
+export type ChartTab = "essentials" | "centers" | "channels";
 export type VariableKey = "digestion" | "environment" | "perspective" | "motivation";
 export type SignalKey = "strategy" | "authority" | "signature";
 
