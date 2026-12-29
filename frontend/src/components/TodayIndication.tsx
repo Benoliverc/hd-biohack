@@ -517,7 +517,7 @@ function TodayIndicationImpl({
   const vs = indication.vs_yesterday || [];
   const moonMove = moonMoveCopy(moonGate, locale);
   const typeLine = moonMoveTypeLine(moonGate, locale, natalType);
-  // Option 1: Sky Setup anchors the theme above the Type-specific Display Serif Move.
+  // Option 1: Sky Setup sits below the Type-specific Display Serif Move.
   const skySetupText = (humanGateCue(moonGate, t) || moonMove?.support || "").trim();
   const moveText = typeLine || moonMove?.headline || localizeMove(indication, t);
   const whyText = localizeWhy(indication, t);
@@ -579,7 +579,7 @@ function TodayIndicationImpl({
     >
       <div className="today-flip-stage">
         <div className={`today-flip-inner${whyFlipped ? " is-flipped" : ""}`}>
-          {/* Front face: Sky Setup + Type Move + top-right 54px check + locked-height Option A footer */}
+          {/* Front face: Type Move + Sky Setup + top-right 54px check + locked-height Option A footer */}
           <section
             className={`today-flip-face is-front today-move-card${moveDone ? " today-move-achieved" : ""}`}
             aria-label={t("today.moveForToday")}
@@ -630,6 +630,14 @@ function TodayIndicationImpl({
                 </button>
               </div>
 
+              <p
+                className="display-serif text-[26px] sm:text-[28px] leading-[1.16] text-fg"
+                data-testid="main-action-text"
+                data-move-personalized={typeLine ? "true" : "false"}
+              >
+                {moveText}
+              </p>
+
               {hideSkySetup ? null : (
                 <aside
                   id="main-action-status"
@@ -643,14 +651,6 @@ function TodayIndicationImpl({
                   </p>
                 </aside>
               )}
-
-              <p
-                className="display-serif text-[26px] sm:text-[28px] leading-[1.16] text-fg"
-                data-testid="main-action-text"
-                data-move-personalized={typeLine ? "true" : "false"}
-              >
-                {moveText}
-              </p>
             </div>
 
             <div className="today-card-footer">
