@@ -114,7 +114,7 @@ assert.equal(new Set(sampleHeadlines).size, 10, "20 to 29 Dec headlines stay dif
 
 assert.match(todayInd, /moonMoveCopy\(moonGate, locale\)/);
 assert.match(todayInd, /moonMove\?\.headline \|\| localizeMove\(indication, t\)/);
-assert.match(todayInd, /const supportingText = moonMove\?\.support \|\| ""/);
+assert.match(todayInd, /humanGateCue\(moonGate, t\) \|\| moonMove\?\.support \|\| ""/);
 assert.match(todayInd, /persistToggle\(moveId, moveText \|\| t\("today\.move"\)\)/);
 assert.doesNotMatch(todayInd, /today\.weatherSame/);
 assert.doesNotMatch(todayInd, /Same weather as yesterday/);
