@@ -692,8 +692,8 @@ def _slot_from_stack(
     moment: dict | None = None,
     avoid_ids: set[str] | None = None,
 ) -> dict | None:
-    """Prefer a rotated, moment-fit kit lead; else owned stack hit; else first stack item."""
-    if not stack_items and not owned:
+    """Prefer a rotated, moment-fit owned kit lead; return None when cupboard is empty."""
+    if not owned or not (stack_items or owned):
         return None
     ctx = moment or {}
     if owned:

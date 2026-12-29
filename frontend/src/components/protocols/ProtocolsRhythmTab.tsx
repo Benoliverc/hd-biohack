@@ -286,6 +286,33 @@ export function ProtocolsRhythmTab({
             {t("protocols.moveLoggedOnToday")}
           </p>
         ) : null}
+        {itemsToRender.length > 0 ? (() => {
+          const momentsTotal = itemsToRender.length;
+          const momentsDone = itemsToRender.filter((it) => Boolean(doneMap[it.id])).length;
+          return (
+            <div className="proto-moments-head">
+              <span className="proto-kicker is-quiet">{t("protocols.v2.momentsHeading")}</span>
+              <span
+                className={`proto-count-pill${
+                  momentsDone === momentsTotal
+                    ? " is-complete"
+                    : momentsDone > 0
+                      ? " is-active"
+                      : ""
+                }`}
+                data-testid="protocols-moment-count"
+                aria-label={t("protocols.v2.momentsCountAria", {
+                  done: momentsDone,
+                  total: momentsTotal,
+                })}
+              >
+                {momentsDone === momentsTotal
+                  ? `✓ ${momentsDone}/${momentsTotal}`
+                  : `${momentsDone}/${momentsTotal}`}
+              </span>
+            </div>
+          );
+        })() : null}
         {itemsToRender.map((item, idx) => {
           const slot: ProtocolSlot = item.slot || "morning";
           const isDone = Boolean(doneMap[item.id]);

@@ -1120,6 +1120,59 @@ html.dark .proto-swatch-open-focus,
   font-weight: 600;
 }
 
+/* Quiet daily moments header and x/3 completion pill */
+.proto-kicker.is-quiet {
+  color: var(--fg-muted);
+}
+
+.proto-moments-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px;
+}
+
+.proto-count-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--canvas);
+  color: var(--fg-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.proto-count-pill.is-active {
+  border-color: color-mix(in srgb, var(--growth) 34%, var(--border));
+  background: var(--growth-soft);
+  color: var(--growth-ink);
+}
+
+html.dark .proto-count-pill.is-active,
+.dark .proto-count-pill.is-active {
+  color: var(--growth-text);
+}
+
+.proto-count-pill.is-complete {
+  border-color: var(--growth);
+  background: var(--growth);
+  color: var(--fg-inverse);
+}
+
+html.dark .proto-count-pill.is-complete,
+.dark .proto-count-pill.is-complete {
+  border-color: #7fa088;
+  background: #7fa088;
+  color: #121513;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .proto-tab,
   .proto-card,
