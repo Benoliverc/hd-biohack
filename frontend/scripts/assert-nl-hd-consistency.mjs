@@ -25,6 +25,7 @@ const nlFilesToScan = [
   "src/lib/soulBottomTabs.ts",
   "src/lib/soulEditorialCopy.ts",
   "src/lib/welcomeStoryCopy.ts",
+  "src/lib/tryChartCopy.ts",
   "src/lib/mindStyleCard.ts",
   "src/lib/chartCircleBridge.ts",
   "src/app/login/hdGuideCopy.ts",

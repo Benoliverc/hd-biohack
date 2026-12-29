@@ -86,6 +86,7 @@
     "assert:chart-channels-arrows": "node scripts/assert-chart-channels-arrows.mjs",
     "assert:nl-hd-consistency": "node scripts/assert-nl-hd-consistency.mjs",
     "assert:signup-and-add-person": "node scripts/assert-signup-and-add-person.mjs",
+    "assert:try-chart-first": "node scripts/assert-try-chart-first.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/run-tests.mjs"
   },

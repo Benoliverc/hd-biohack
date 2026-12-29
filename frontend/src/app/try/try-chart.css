@@ -1,0 +1,176 @@
+/* Scoped styles for the public /try Chart Mirror (V3).
+   Preserves Baseline's Linen Light and Basalt Dark tokens without altering globals.css. */
+
+.try-stage {
+  --try-soul-bg: linear-gradient(135deg, #f7f4f0 0%, #f4ece8 58%, #f2ede6 100%);
+  --try-soul-border: #e3d4ce;
+  --try-soul-ink: #5a433d;
+  --try-soul-accent: #9d6b60;
+  --try-soul-pill: #f5ece8;
+  --try-soul-inset: rgba(255, 255, 255, 0.68);
+  --try-ms-accent: #5658b8;
+  --try-ms-soft: #eaebfa;
+  --try-ms-border: #c4c5ee;
+  --try-ms-ink: #303276;
+}
+
+html.dark .try-stage,
+.dark .try-stage {
+  --try-soul-bg: linear-gradient(135deg, #1e1d1c 0%, #241f1e 58%, #1e201d 100%);
+  --try-soul-border: #3f3431;
+  --try-soul-ink: #e5d1ca;
+  --try-soul-accent: #c9998c;
+  --try-soul-pill: #2c2321;
+  --try-soul-inset: rgba(18, 21, 19, 0.48);
+  --try-ms-accent: #a5a8f6;
+  --try-ms-soft: #1e2038;
+  --try-ms-border: #434688;
+  --try-ms-ink: #d8daff;
+}
+
+.try-soul-card {
+  background: var(--try-soul-bg);
+  border: 1px solid var(--try-soul-border);
+  border-radius: 18px;
+}
+
+.try-soul-inset {
+  background: var(--try-soul-inset);
+  border: 1px solid var(--try-soul-border);
+}
+
+.try-soul-pill {
+  background: var(--try-soul-pill);
+  color: var(--try-soul-ink);
+  border: 1px solid var(--try-soul-border);
+}
+
+.try-soul-pill-active {
+  background: var(--try-soul-inset);
+  color: var(--try-soul-ink);
+  border: 1px solid var(--try-soul-accent);
+}
+
+.try-soul-btn {
+  background: var(--try-soul-pill);
+  color: var(--try-soul-ink);
+  border: 1px solid var(--try-soul-border);
+  min-height: 44px;
+  border-radius: 12px;
+  font-weight: 600;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.try-soul-btn:hover {
+  border-color: var(--try-soul-accent);
+  background: var(--try-soul-inset);
+}
+
+.try-ms-card {
+  background: var(--try-ms-soft);
+  border: 1px solid var(--try-ms-border);
+  border-radius: 18px;
+}
+
+.try-ms-pill {
+  background: var(--canvas);
+  color: var(--try-ms-ink);
+  border: 1px solid var(--try-ms-border);
+}
+
+.try-frost-teaser {
+  filter: blur(4px);
+  user-select: none;
+  pointer-events: none;
+}
+
+@keyframes tryDrawInk {
+  from {
+    stroke-dashoffset: 6800;
+    opacity: 0.35;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes tryFadeCenter {
+  from {
+    opacity: 0.1;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes tryOrbFloatA {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(3px, -2px);
+  }
+}
+
+@keyframes tryOrbFloatB {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-3px, 2px);
+  }
+}
+
+@keyframes tryStageIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.try-ink-outline {
+  stroke-dasharray: 6800;
+  stroke-dashoffset: 6800;
+  animation: tryDrawInk 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.try-ink-center {
+  opacity: 0.1;
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: tryFadeCenter 400ms ease forwards;
+}
+
+.try-orb-a {
+  animation: tryOrbFloatA 6.5s ease-in-out infinite;
+}
+
+.try-orb-b {
+  animation: tryOrbFloatB 6.5s ease-in-out infinite;
+}
+
+.try-stage-fade {
+  animation: tryStageIn 260ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .try-ink-outline,
+  .try-ink-center,
+  .try-orb-a,
+  .try-orb-b,
+  .try-stage-fade {
+    animation: none;
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transform: none;
+  }
+}

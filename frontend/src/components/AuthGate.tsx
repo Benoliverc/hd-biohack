@@ -10,6 +10,7 @@ import { displaySerif } from "@/lib/fonts/displaySerif";
 import { normalizePathname } from "@/lib/pathname";
 
 const PUBLIC_PATHS = new Set(["/login", "/reset-password", "/privacy", "/delete-account"]);
+const TRY_CHART_PATH = "/try";
 
 /**
  * Soft client gate: no session → /login.
@@ -27,7 +28,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     setHydrated(true);
   }, []);
-  const isPublic = PUBLIC_PATHS.has(pathname);
+  const isPublic = PUBLIC_PATHS.has(pathname) || pathname === TRY_CHART_PATH;
   const signedInOnLogin = Boolean(
     sessionReady && user && pathname === "/login" && readSessionUserId() && readSessionToken()
   );
@@ -145,6 +146,6 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
     );
   }
 
-  if (isPublic) return <>{children}</>;
+  if (isPublic && pathname !== TRY_CHART_PATH) return <>{children}</>;
   return <div className={`${displaySerif.variable} display-serif-scope contents`}>{children}</div>;
 }

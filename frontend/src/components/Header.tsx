@@ -192,7 +192,7 @@ export function Header() {
     };
   }, [pathname]);
 
-  if (pathname === "/login" || pathname === "/reset-password") return null;
+  if (pathname === "/login" || pathname === "/reset-password" || pathname === "/try") return null;
 
   return (
     <>

@@ -179,6 +179,13 @@ export default function LoginPage() {
             </span>
           </h1>
           <p className="max-w-md type-body leading-relaxed text-fg-secondary">{t("login.intro")}</p>
+          <Link
+            href="/try"
+            data-testid="login-try-chart-cta"
+            className="inline-flex min-h-11 items-center justify-center rounded-xl border border-growth bg-growth-soft px-4 text-sm font-semibold text-growth-ink transition hover:opacity-90"
+          >
+            {t("login.tryChartCta")} →
+          </Link>
           <ul className="grid sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-1">
             {pillars.map(({ icon: Icon, title, body }) => (
               <li key={title} className="login-pillar">
@@ -313,6 +320,16 @@ export default function LoginPage() {
             {mode === "create" && (
               <>
                 <p className="mt-5 type-body text-fg-secondary">{t("login.hintCreate")}</p>
+                <p className="mt-3 rounded-xl border border-border bg-canvas px-3 py-2 text-xs text-fg-secondary">
+                  {t("login.tryChartCreateLead")}{" "}
+                  <Link
+                    href="/try"
+                    data-testid="login-create-try-link"
+                    className="font-semibold text-growth underline-offset-2 hover:underline"
+                  >
+                    {t("login.tryChartCreateLink")}
+                  </Link>
+                </p>
                 <form className="mt-6 space-y-4" onSubmit={onCreate} noValidate>
                   <label className="block space-y-1.5">
                     <span className="type-body font-medium text-fg-secondary">{t("login.email")}</span>

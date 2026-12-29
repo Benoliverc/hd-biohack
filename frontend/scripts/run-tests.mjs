@@ -32,6 +32,7 @@ const CURATED_SCRIPTS = [
   "assert-today-moon-move-copy.mjs",
   "assert-today-option1-checked.mjs",
   "assert-today-v2-redesign.mjs",
+  "assert-try-chart-first.mjs",
   "assert-welcome-story.mjs",
 ];
 
