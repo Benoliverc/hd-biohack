@@ -41,6 +41,7 @@ class User(Base):
     last_web_version: Mapped[str | None] = mapped_column(String(64), nullable=True)
     last_seen_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
+    is_admin: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     natal_charts: Mapped[list[NatalChart]] = relationship(back_populates="user")
     inventory: Mapped[list[SupplementInventory]] = relationship(back_populates="user")
@@ -49,12 +50,6 @@ class User(Base):
     daily_intentions: Mapped[list["UserDailyIntention"]] = relationship(back_populates="user")
     protocol_completions: Mapped[list["ProtocolCompletion"]] = relationship(back_populates="user")
     mind_style: Mapped["UserMindStyle | None"] = relationship(back_populates="user", uselist=False)
-
-    @property
-    def is_admin(self) -> bool:
-        from .usage import is_admin_email
-
-        return is_admin_email(self.email)
 
 
 class GeocodeCache(Base):

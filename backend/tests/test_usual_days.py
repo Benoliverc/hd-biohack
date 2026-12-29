@@ -97,7 +97,7 @@ def _register(c: TestClient) -> dict:
     res = c.post(
         "/auth/register",
         json={
-            "email": "weekday-shelf@test.hd-biohack.local",
+            "email": "weekday-shelf@example.com",
             "password": "password1",
             "first_name": "Weekday",
         },

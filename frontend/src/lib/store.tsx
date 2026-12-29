@@ -63,8 +63,8 @@ type AppState = {
 const Ctx = createContext<AppState | null>(null);
 
 function hydrateAdminFlag(u: User): User {
-  if (u.is_admin === true) return u;
-  // Older APIs omit is_admin — derive from the same allowlist the Header uses.
+  if (typeof u.is_admin === "boolean") return u;
+  // Older APIs omit is_admin — derive only from optional env allowlist.
   if (isAdminUser(u)) return { ...u, is_admin: true };
   return { ...u, is_admin: false };
 }

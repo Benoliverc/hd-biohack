@@ -76,7 +76,7 @@ def require_admin_user(db: Session, actor_user_id: int) -> User:
     from fastapi import HTTPException
 
     user = db.get(User, actor_user_id)
-    if not user or not is_admin_email(user.email):
+    if not user or not bool(getattr(user, "is_admin", False)):
         raise HTTPException(status_code=403, detail="Admin only")
     return user
 

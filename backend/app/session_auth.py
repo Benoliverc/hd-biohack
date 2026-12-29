@@ -32,7 +32,7 @@ def _hash_token(raw: str) -> str:
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
-def create_session(db: Session, user: User) -> str:
+def create_session(db: Session, user: User, *, commit: bool = True) -> str:
     settings = get_settings()
     raw = secrets.token_urlsafe(32)
     row = AuthSession(
@@ -41,7 +41,10 @@ def create_session(db: Session, user: User) -> str:
         expires_at=datetime.utcnow() + timedelta(hours=settings.session_ttl_hours),
     )
     db.add(row)
-    db.commit()
+    if commit:
+        db.commit()
+    else:
+        db.flush()
     return raw
 
 
@@ -58,7 +61,7 @@ def revoke_session(db: Session, raw_token: str | None) -> None:
         db.commit()
 
 
-def revoke_all_sessions_for_user(db: Session, user_id: int) -> None:
+def revoke_all_sessions_for_user(db: Session, user_id: int, *, commit: bool = True) -> None:
     now = datetime.utcnow()
     rows = (
         db.query(AuthSession)
@@ -68,7 +71,10 @@ def revoke_all_sessions_for_user(db: Session, user_id: int) -> None:
     for row in rows:
         row.revoked_at = now
     if rows:
-        db.commit()
+        if commit:
+            db.commit()
+        else:
+            db.flush()
 
 
 def resolve_session_user(db: Session, raw_token: str | None) -> User | None:
@@ -165,7 +171,7 @@ def create_password_reset_token(db: Session, user: User) -> str:
     return raw
 
 
-def consume_password_reset_token(db: Session, raw: str) -> User | None:
+def consume_password_reset_token(db: Session, raw: str, *, commit: bool = True) -> User | None:
     now = datetime.utcnow()
     row = (
         db.query(PasswordResetToken)
@@ -186,7 +192,10 @@ def consume_password_reset_token(db: Session, raw: str) -> User | None:
     if (result.rowcount or 0) != 1:
         db.rollback()
         return None
-    db.commit()
+    if commit:
+        db.commit()
+    else:
+        db.flush()
     return db.get(User, row.user_id)
 
 

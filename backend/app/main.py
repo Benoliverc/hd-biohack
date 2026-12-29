@@ -75,6 +75,8 @@ def cleanup_probe_user() -> None:
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     settings = get_settings()
+    if settings.is_production and settings.seed_dev_users:
+        raise RuntimeError("SEED_DEV_USERS must not be enabled in production.")
     init_ephemeris()
     init_db()
     cleanup_probe_user()
@@ -84,6 +86,20 @@ async def lifespan(_: FastAPI):
     db = SessionLocal()
     try:
         seed_geocode_cache(db)
+        try:
+            from .geocode.service import cleanup_fuzzy_geocode_cache
+            from .models import DataMigration
+
+            FUZZY_GEO_MIGRATION = "cleanup_seed_fuzzy_geocode_20261229"
+            if db.get(DataMigration, FUZZY_GEO_MIGRATION) is None:
+                cleanup_fuzzy_geocode_cache(db)
+                db.add(DataMigration(name=FUZZY_GEO_MIGRATION))
+                db.commit()
+        except Exception:
+            try:
+                db.rollback()
+            except Exception:
+                pass
         try:
             from .models import DataMigration
 

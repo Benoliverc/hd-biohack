@@ -81,13 +81,16 @@ def _ensure_admin() -> User:
                 auth_provider="password",
                 subscription_tier="biohacker_pro",
                 biohacking_enabled=True,
+                is_admin=True,
             )
             db.add(admin)
             db.commit()
             db.refresh(admin)
-        elif not admin.password_hash:
-            admin.password_hash = hash_password("Wolkje")
-            admin.username = admin.username or "Benjamin"
+        elif not admin.password_hash or not admin.is_admin:
+            if not admin.password_hash:
+                admin.password_hash = hash_password("Wolkje")
+                admin.username = admin.username or "Benjamin"
+            admin.is_admin = True
             db.commit()
             db.refresh(admin)
         admin_id = admin.id

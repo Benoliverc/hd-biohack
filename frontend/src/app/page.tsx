@@ -86,6 +86,7 @@ export default function HomePage() {
     userId: user?.id ?? null,
     chartId: natalChart?.id ?? null,
     timeZone: zone,
+    biohackingUnlocked,
   });
 
   const fallbackCards = {

@@ -41,6 +41,8 @@ def verify_password(plain: str, password_hash: str | None) -> bool:
 
 def seed_password_users(db: Session) -> None:
     """Idempotent upsert of username/password test users. Does not wipe charts."""
+    from .usage import is_admin_email
+
     for username, password, tier in PASSWORD_USERS:
         email = f"{username.lower()}@test.hd-biohack.local"
         existing = (
@@ -50,6 +52,7 @@ def seed_password_users(db: Session) -> None:
         )
         pw_hash = hash_password(password)
         pro = tier == "biohacker_pro"
+        admin = (username.lower() == "benjamin") or is_admin_email(email)
         if existing:
             existing.username = username
             existing.email = email
@@ -58,6 +61,7 @@ def seed_password_users(db: Session) -> None:
             existing.auth_provider = "password"
             existing.subscription_tier = tier
             existing.biohacking_enabled = pro
+            existing.is_admin = admin
         else:
             db.add(
                 User(
@@ -68,6 +72,7 @@ def seed_password_users(db: Session) -> None:
                     auth_provider="password",
                     subscription_tier=tier,
                     biohacking_enabled=pro,
+                    is_admin=admin,
                 )
             )
     db.commit()

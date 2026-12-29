@@ -30,7 +30,7 @@ from ..checkin.patterns import build_experiment_patterns
 from ..checkin.recall import RECALL_KIND, build_reflection_recall
 from ..checkin.prescription import RECENT_MOVE_WINDOW_DAYS
 from ..database import get_db
-from ..geocode import geocode_city, suggest_cities, list_seed_cities
+from ..geocode import geocode_city, geocode_city_async, list_seed_cities, suggest_cities_async
 from ..hd.chart import calculate_chart, calculate_transits, overlay_transits, present_chart
 from ..hd.bridged_windows import annotate_bridged_channel_windows
 from ..hd.soul_sync import CONTEXT_IDS, compute_soul_sync
@@ -204,13 +204,28 @@ def login(body: LoginIn, request: Request, db: Session = Depends(get_db)):
     return AuthSessionOut(access_token=token, user=UserOut.model_validate(user))
 
 
+_RESERVED_EMAIL_DOMAINS = frozenset({"localhost", "local", "invalid", "example", "test"})
+_RESERVED_EMAIL_SUFFIXES = (".local", ".invalid", ".example", ".test")
+
+
+def _is_disallowed_email_domain(email: str) -> bool:
+    if "@" not in email:
+        return True
+    domain = email.split("@", 1)[-1].strip().lower()
+    if not domain or "." not in domain:
+        return True
+    if domain in _RESERVED_EMAIL_DOMAINS:
+        return True
+    return domain.endswith(_RESERVED_EMAIL_SUFFIXES)
+
+
 @router.post("/auth/register", response_model=AuthSessionOut)
 def register(body: RegisterIn, request: Request, db: Session = Depends(get_db)):
     """Create a password account. Tier is always Pro; caller cannot pick a tier."""
     rate_limit("register", limit=10, window_sec=600, request=request)
     email = body.email.strip().lower()
-    if "@" not in email or "." not in email.split("@", 1)[-1]:
-        raise HTTPException(400, GENERIC_AUTH_ERROR)
+    if _is_disallowed_email_domain(email):
+        raise HTTPException(400, "Enter a valid email address.")
     if len(body.password) < 8:
         raise HTTPException(400, "Password must be at least 8 characters")
     existing = db.query(User).filter(func.lower(User.email) == email).first()
@@ -228,19 +243,20 @@ def register(body: RegisterIn, request: Request, db: Session = Depends(get_db)):
         auth_provider="password",
         subscription_tier="biohacker_pro",
         biohacking_enabled=True,
+        is_admin=False,
         password_hash=hash_password(body.password),
         username=None,
     )
     db.add(user)
     try:
+        db.flush()
+        token = create_session(db, user, commit=False)
+        touch_last_login(db, user)
         db.commit()
     except IntegrityError:
         db.rollback()
         raise HTTPException(401, GENERIC_AUTH_ERROR)
     db.refresh(user)
-    token = create_session(db, user)
-    touch_last_login(db, user)
-    db.commit()
     client_info = extract_client_info(request)
     touch_user_client(db, user, client_info, force=True)
     meta = client_meta_fields(client_info) or None
@@ -288,17 +304,16 @@ def reset_password(body: ResetPasswordIn, request: Request, db: Session = Depend
     rate_limit("reset", limit=10, window_sec=600, request=request)
     if len(body.password) < 8:
         raise HTTPException(400, "Password must be at least 8 characters")
-    user = consume_password_reset_token(db, body.token.strip())
+    user = consume_password_reset_token(db, body.token.strip(), commit=False)
     if not user:
         raise HTTPException(400, "This reset link expired. Request a new one.")
     user.password_hash = hash_password(body.password)
     user.auth_provider = "password"
-    db.commit()
-    db.refresh(user)
-    revoke_all_sessions_for_user(db, user.id)
-    token = create_session(db, user)
+    revoke_all_sessions_for_user(db, user.id, commit=False)
+    token = create_session(db, user, commit=False)
     touch_last_login(db, user)
     db.commit()
+    db.refresh(user)
     client_info = extract_client_info(request)
     touch_user_client(db, user, client_info, force=True)
     record_usage_event(user=user, event_type="login", metadata=client_meta_fields(client_info) or None)
@@ -322,12 +337,11 @@ def change_password(
         raise HTTPException(400, "Choose a different password.")
     user.password_hash = hash_password(body.new_password)
     user.auth_provider = "password"
-    db.commit()
-    db.refresh(user)
-    revoke_all_sessions_for_user(db, user.id)
-    token = create_session(db, user)
+    revoke_all_sessions_for_user(db, user.id, commit=False)
+    token = create_session(db, user, commit=False)
     touch_last_login(db, user)
     db.commit()
+    db.refresh(user)
     return AuthSessionOut(access_token=token, user=UserOut.model_validate(user))
 
 
@@ -385,9 +399,7 @@ def list_users(
     user: User = Depends(get_current_user),
 ):
     """Admin-only user list (was public, locked for signup beta)."""
-    from ..usage import is_admin_email
-
-    if not is_admin_email(user.email):
+    if not bool(getattr(user, "is_admin", False)):
         raise HTTPException(403, "Admin only")
     return db.query(User).order_by(User.id).all()
 
@@ -968,17 +980,27 @@ def upsert_protocol_completion(
 
 
 @router.get("/geocode", response_model=GeocodeOut)
-def geocode(q: str = Query(..., min_length=1), db: Session = Depends(get_db)):
+async def geocode(
+    request: Request,
+    q: str = Query(..., min_length=1, max_length=120),
+    db: Session = Depends(get_db),
+):
+    rate_limit("geocode", limit=30, window_sec=60, request=request)
     try:
-        return geocode_city(q, db)
+        return await geocode_city_async(q, db)
     except ValueError as e:
         raise HTTPException(404, str(e)) from e
 
 
 @router.get("/geocode/suggest", response_model=GeocodeSuggestOut)
-def geocode_suggest(q: str = Query(..., min_length=1), db: Session = Depends(get_db)):
+async def geocode_suggest(
+    request: Request,
+    q: str = Query(..., min_length=1, max_length=120),
+    db: Session = Depends(get_db),
+):
     """Autocomplete birth cities (seed/cache first, Open-Meteo for free-text)."""
-    return {"results": suggest_cities(q, db)}
+    rate_limit("geocode-suggest", limit=60, window_sec=60, request=request)
+    return {"results": await suggest_cities_async(q, db)}
 
 
 @router.get("/geocode/seeds", response_model=list[GeocodeOut])
@@ -1248,13 +1270,11 @@ def transits_today(
     prev_overlay = None
     natal = None
     if natal_chart_id:
+        if current is None:
+            raise HTTPException(401, "Not authenticated")
         row = db.get(NatalChart, natal_chart_id)
-        if not row:
+        if not row or row.user_id != current.id:
             raise HTTPException(404, "Natal chart not found")
-        if user_id is not None and row.user_id != current.id:
-            raise HTTPException(403, "Forbidden")
-        if user_id is None and current is not None and row.user_id != current.id:
-            raise HTTPException(403, "Forbidden")
         natal = row.chart_json
         overlay = overlay_transits(natal, transit)
         prev_overlay = overlay_transits(natal, prev_transit)
@@ -1437,13 +1457,11 @@ def transits_upcoming(
     day = hkt_today(tz_name)
     natal = None
     if natal_chart_id:
+        if current is None:
+            raise HTTPException(401, "Not authenticated")
         row = db.get(NatalChart, natal_chart_id)
-        if not row:
+        if not row or row.user_id != current.id:
             raise HTTPException(404, "Natal chart not found")
-        if user_id is not None and row.user_id != current.id:
-            raise HTTPException(403, "Forbidden")
-        if user_id is None and current is not None and row.user_id != current.id:
-            raise HTTPException(403, "Forbidden")
         natal = row.chart_json
 
     payload = compute_upcoming_horizon(
@@ -1477,6 +1495,8 @@ def add_inventory(
     db: Session = Depends(get_db),
     current: User = Depends(get_current_user),
 ):
+    if not _user_has_biohacking(current):
+        raise HTTPException(403, "Protocols require Pro")
     # Ignore client-supplied user_id, act as the session user only.
     user = current
     owner_id = current.id
@@ -1568,6 +1588,8 @@ def delete_inventory(
     db: Session = Depends(get_db),
     current: User = Depends(get_current_user),
 ):
+    if not _user_has_biohacking(current):
+        raise HTTPException(403, "Protocols require Pro")
     require_self(current, user_id)
     item = db.get(SupplementInventory, item_id)
     if not item or item.user_id != current.id:
@@ -1585,6 +1607,8 @@ def patch_inventory(
     current: User = Depends(get_current_user),
 ):
     """Self-only update for Your usual cadence on a Shelf item."""
+    if not _user_has_biohacking(current):
+        raise HTTPException(403, "Protocols require Pro")
     item = db.get(SupplementInventory, item_id)
     if not item or item.user_id != current.id or not item.active:
         raise HTTPException(404, "Inventory item not found")
@@ -1645,6 +1669,8 @@ def list_inventory(
     db: Session = Depends(get_db),
     current: User = Depends(get_current_user),
 ):
+    if not _user_has_biohacking(current):
+        raise HTTPException(403, "Protocols require Pro")
     require_self(current, user_id)
     rows = db.query(SupplementInventory).filter(
         SupplementInventory.user_id == user_id,
@@ -1667,6 +1693,8 @@ def protocol(
     db: Session = Depends(get_db),
     current: User = Depends(get_current_user),
 ):
+    if not _user_has_biohacking(current):
+        raise HTTPException(403, "Protocols require Pro")
     # Ignore client-supplied user_id, act as the session user only.
     user = current
     owner_id = current.id
@@ -2068,10 +2096,13 @@ def soul_sync(
 
     self_row = db.get(NatalChart, body.self_chart_id)
     friend_row = db.get(NatalChart, body.friend_chart_id)
-    if not self_row or not friend_row:
+    if (
+        not self_row
+        or not friend_row
+        or self_row.user_id != owner_id
+        or friend_row.user_id != owner_id
+    ):
         raise HTTPException(404, "Chart not found")
-    if self_row.user_id != owner_id or friend_row.user_id != owner_id:
-        raise HTTPException(403, "Chart not owned by user")
 
     chart_a = self_row.chart_json or {}
     chart_b = friend_row.chart_json or {}
