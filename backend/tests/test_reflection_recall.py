@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.api.routes import _account_today
 from app.auth import hash_password
+from app.checkin.novelty import novelty_today
 from app.checkin.recall import (
     build_reflection_recall,
     group_spells,
@@ -699,7 +700,7 @@ def test_transits_today_refresh_is_sticky():
     headers = _headers_for()
     chart_id = _ensure_chart(user.id)
     _clear(user.id, chart_id)
-    live_today = _account_today(user)
+    live_today = novelty_today(user.preferred_timezone)
 
     probe = client.get(
         "/transits/today",

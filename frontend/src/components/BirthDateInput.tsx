@@ -16,7 +16,7 @@ type Props = {
   onChange: (iso: string) => void;
   disabled?: boolean;
   testId?: string;
-  dayInputRef?: RefObject<HTMLInputElement | null>;
+  dayInputRef?: RefObject<HTMLInputElement>;
   invalid?: boolean;
   ariaLabelledBy?: string;
 };

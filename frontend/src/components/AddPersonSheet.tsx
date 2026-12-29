@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Heart, X } from "lucide-react";
-import { api, type Chart, type SavedChartRow } from "@/lib/api";
+import { api, type SavedChartRow } from "@/lib/api";
 import { BirthDateInput } from "@/components/BirthDateInput";
 import { CityPicker } from "@/components/CityPicker";
 import { useApp } from "@/lib/store";
@@ -207,8 +207,8 @@ export function AddPersonSheet({
         lat: useLat ?? undefined,
         lon: useLon ?? undefined,
         timezone: chartTz || useTz,
-        type: String((res.chart as Chart)?.type ?? ""),
-        profile: String((res.chart as Chart)?.profile ?? ""),
+        type: String(res.chart?.type ?? ""),
+        profile: String(res.chart?.profile ?? ""),
         chart: res.chart as Record<string, unknown>,
       };
 
