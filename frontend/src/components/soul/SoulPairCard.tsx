@@ -25,6 +25,7 @@ type SoulPairCardProps = {
   onSelectPerson: (id: number) => void;
   onMarkAsPartner: () => void;
   onRemoveAsPartner: () => void;
+  onAddPerson?: () => void;
 };
 
 function quadrantLabelKey(q: CompassQuadrant): MessageKey {
@@ -45,6 +46,7 @@ export default function SoulPairCard({
   onSelectPerson,
   onMarkAsPartner,
   onRemoveAsPartner,
+  onAddPerson,
 }: SoulPairCardProps) {
   const { t } = useI18n();
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -183,6 +185,7 @@ export default function SoulPairCard({
         selectedId={selectedFriend?.id ?? null}
         onSelect={onSelectPerson}
         onClose={closeSheet}
+        onAddPerson={onAddPerson}
       />
     </>
   );

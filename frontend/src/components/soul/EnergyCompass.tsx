@@ -22,6 +22,7 @@ type Props = {
   initialSelectedId?: number | null;
   onSelectNode?: (friendId: number) => void;
   onOpenReading: (friendId: number) => void;
+  onAddPerson?: () => void;
 };
 
 const VIEW_SIZE = 360;
@@ -60,6 +61,7 @@ function EnergyCompassImpl({
   initialSelectedId = null,
   onSelectNode,
   onOpenReading,
+  onAddPerson,
 }: Props) {
   const { t } = useI18n();
   const [selectedId, setSelectedId] = useState<number | null>(initialSelectedId);
@@ -495,14 +497,26 @@ function EnergyCompassImpl({
               <p className="mx-auto mt-1 max-w-sm text-sm text-fg-secondary">
                 {t("soul.compass.emptyBody")}
               </p>
-              <Link
-                href="/profile?new=person#people-form"
-                data-testid="compass-empty-add"
-                className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-growth px-4 py-2.5 text-sm font-medium text-fg-inverse hover:bg-growth-deep"
-              >
-                <Plus className="h-4 w-4" aria-hidden />
-                <span>{t("soul.chrome.addPersonOnChart")}</span>
-              </Link>
+              {onAddPerson ? (
+                <button
+                  type="button"
+                  data-testid="compass-empty-add"
+                  onClick={onAddPerson}
+                  className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-growth px-4 py-2.5 text-sm font-medium text-fg-inverse hover:bg-growth-deep"
+                >
+                  <Plus className="h-4 w-4" aria-hidden />
+                  <span>{t("soul.chrome.addPerson")}</span>
+                </button>
+              ) : (
+                <Link
+                  href="/profile?new=person#people-form"
+                  data-testid="compass-empty-add"
+                  className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-growth px-4 py-2.5 text-sm font-medium text-fg-inverse hover:bg-growth-deep"
+                >
+                  <Plus className="h-4 w-4" aria-hidden />
+                  <span>{t("soul.chrome.addPersonOnChart")}</span>
+                </Link>
+              )}
             </div>
           ) : (
             <>

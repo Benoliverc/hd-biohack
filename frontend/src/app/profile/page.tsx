@@ -9,6 +9,8 @@ import { skyMarks, type TodaySkyStatus } from "@/lib/chartTodaySky";
 import { useI18n } from "@/lib/i18n";
 import { useDialogFocusReturn } from "@/lib/useDialogFocusReturn";
 import { useApp } from "@/lib/store";
+import { AddPersonSheet } from "@/components/AddPersonSheet";
+import { BirthDateInput } from "@/components/BirthDateInput";
 import { CityPicker } from "@/components/CityPicker";
 import { FirstRunChartForm, type FirstRunBirth } from "@/components/FirstRunChartForm";
 import type { DeepDiveDomain } from "@/components/ChartDeepDive";
@@ -422,6 +424,7 @@ function ProfilePage() {
     return initialCenter ? { kind: "center", center: initialCenter } : null;
   });
   const [visualKeyOpen, setVisualKeyOpen] = useState(false);
+  const [addPersonOpen, setAddPersonOpen] = useState(false);
   const layerQuery = searchParams.get("layer");
   const [skyLayerOn, setSkyLayerOn] = useState(() => layerQuery === "sky");
   const [p1CenterFilter, setP1CenterFilter] = useState<"all" | "defined" | "open">("all");
@@ -671,10 +674,16 @@ function ProfilePage() {
           setHydratedUserId(user.id);
           return;
         }
-        // New-person intent wins: keep the saved list, do not apply You / last person.
+        // New-person intent wins: keep the saved list; when Me exists and user can add people,
+        // keep Me visible behind the AddPersonSheet modal instead of blanking the screen.
         if (newPersonIntentRef.current) {
           setDemoBirthActive(false);
-          setPersonEditorOpen(true);
+          const youRow = rows.find((r) => isSelfRow(r));
+          if (biohackingUnlocked && youRow) {
+            applyRow(youRow);
+          } else {
+            setPersonEditorOpen(true);
+          }
           setHydratedUserId(user.id);
           return;
         }
@@ -1022,13 +1031,65 @@ function ProfilePage() {
     revealNewPersonForm();
   }, [biohackingUnlocked, hasSelfSaved, revealNewPersonForm]);
 
-  // Deep link /profile?new=person#people-form: run the single new-person path once form is ready.
+  const openAddPerson = useCallback(() => {
+    setMorePeopleOpen(false);
+    if (biohackingUnlocked && savedPeople.some((r) => isSelfRow(r))) {
+      newPersonIntentRef.current = false;
+      setAddPersonOpen(true);
+      return;
+    }
+    startNewPerson();
+  }, [biohackingUnlocked, savedPeople, startNewPerson]);
+
+  const handlePersonAdded = useCallback(
+    async (created: SavedChartRow) => {
+      newPersonIntentRef.current = false;
+      setAddPersonOpen(false);
+      setPersonEditorOpen(false);
+      try {
+        const activeUser = user ?? (await ensureUser());
+        if (activeUser?.id) {
+          const rows = await refreshPeople(activeUser.id);
+          const fresh = rows.find((r) => Number(r.id) === Number(created.id)) ?? created;
+          writeChartTypeOpenIfNull(activeUser.id, fresh.id);
+          applyRow(fresh, { bindStore: false });
+          replacePersonParam(fresh.id);
+          return;
+        }
+      } catch {
+        /* fallback to newly created response row */
+      }
+      applyRow(created, { bindStore: false });
+      replacePersonParam(created.id);
+    },
+    [user, ensureUser, refreshPeople, applyRow],
+  );
+
+  // Deep link /profile?new=person#people-form: open AddPersonSheet when Me exists and user can add people;
+  // otherwise run the existing inline new-person path.
   useEffect(() => {
     if (!wantsNewPerson || !formReady) return;
     if (appliedNewPersonQueryRef.current) return;
     appliedNewPersonQueryRef.current = true;
+    if (biohackingUnlocked && savedPeople.some((r) => isSelfRow(r))) {
+      newPersonIntentRef.current = false;
+      setMorePeopleOpen(false);
+      setAddPersonOpen(true);
+      if (typeof window !== "undefined") {
+        const params = new URLSearchParams(window.location.search);
+        params.delete("new");
+        const qs = params.toString();
+        const nextHash = window.location.hash === "#people-form" ? "" : window.location.hash;
+        window.history.replaceState(
+          null,
+          "",
+          `${window.location.pathname}${qs ? `?${qs}` : ""}${nextHash}`,
+        );
+      }
+      return;
+    }
     startNewPerson();
-  }, [wantsNewPerson, formReady, startNewPerson]);
+  }, [wantsNewPerson, formReady, biohackingUnlocked, savedPeople, startNewPerson]);
 
   const revealEditYouForm = useCallback(() => {
     void (async () => {
@@ -1279,8 +1340,30 @@ function ProfilePage() {
     setBusyMode("save");
     setError(null);
     try {
-      if (!birthDate || (!timeUnknown && !birthTime) || lat == null || lon == null) {
+      if (
+        !birthDate ||
+        (!timeUnknown && !birthTime) ||
+        (!birthCity.trim() && (lat == null || lon == null))
+      ) {
         return;
+      }
+      let useCity = birthCity.trim();
+      let useLat = lat;
+      let useLon = lon;
+      if (useLat == null || useLon == null) {
+        try {
+          const place = await api.geocode(useCity);
+          useCity = place.display_name;
+          useLat = place.lat;
+          useLon = place.lon;
+          setBirthCity(useCity);
+          setLat(useLat);
+          setLon(useLon);
+          if (place.timezone) setTimezone(place.timezone);
+        } catch {
+          setError(t("chart.firstRun.cityNotFound"));
+          return;
+        }
       }
       // Valid first-run You save: ink the chart, then reveal. Session state only.
       // The four second hold stays inside FirstChartDrawing. This only starts its chunk.
@@ -1292,16 +1375,15 @@ function ProfilePage() {
         setError(t("chart.firstRun.saveFailed"));
         return;
       }
-      const city = birthCity.trim();
       const birthTimeFull = effectiveBirthTime(birthTime, timeUnknown);
       const res = await api.calculateChart({
         birth_date: birthDate,
         birth_time: birthTimeFull,
-        birth_city: city,
+        birth_city: useCity,
         user_id: activeUser.id,
         save: true,
-        lat,
-        lon,
+        lat: useLat,
+        lon: useLon,
         label: "Me",
         slot_kind: "self",
         role: "self",
@@ -1331,9 +1413,9 @@ function ProfilePage() {
           birth_date: birthDate,
           birth_time: birthTimeFull,
           time_unknown: timeUnknown,
-          birth_city: city,
-          lat: lat ?? undefined,
-          lon: lon ?? undefined,
+          birth_city: useCity,
+          lat: useLat ?? undefined,
+          lon: useLon ?? undefined,
           timezone: chartTz || timezone,
           type: String((res.chart as Chart)?.type ?? ""),
           profile: String((res.chart as Chart)?.profile ?? ""),
@@ -1997,19 +2079,19 @@ function ProfilePage() {
       )}
 
       <div className="relative z-0 grid gap-4 rounded-2xl border border-border bg-elevated p-5 md:grid-cols-4">
-        <label className="text-sm">
-          <span className="mb-1 block text-fg-muted">{t("chart.firstRun.dateLabel")}</span>
-          <input
-            ref={birthDateInputRef}
-            type="date"
-            data-testid="chart-birth-date"
-            className="w-full rounded-lg border border-border bg-sunken px-3 py-2 text-base sm:text-sm disabled:cursor-wait disabled:opacity-60"
+        <div className="text-sm">
+          <span id="chart-birth-date-label" className="mb-1 block text-fg-muted">
+            {t("chart.firstRun.dateLabel")}
+          </span>
+          <BirthDateInput
             value={birthDate}
-            onChange={(e) => setBirthDate(e.target.value)}
+            onChange={setBirthDate}
+            dayInputRef={birthDateInputRef}
+            testId="chart-birth-date"
+            ariaLabelledBy="chart-birth-date-label"
             disabled={!formReady || busy}
-            required
           />
-        </label>
+        </div>
         <div className="text-sm">
           <label className="block">
             <span className="mb-1 block text-fg-muted">
@@ -2664,7 +2746,7 @@ function ProfilePage() {
             }}
             canCreatePeople={canCreatePeople}
             busy={busy}
-            onAddPerson={startNewPerson}
+            onAddPerson={openAddPerson}
             shareSlot={compactShareButton}
             barAriaLabel={
               firstRunYouReveal
@@ -2992,6 +3074,17 @@ function ProfilePage() {
           </div>
         </div>
       ) : null}
+
+      <AddPersonSheet
+        open={addPersonOpen}
+        onClose={() => setAddPersonOpen(false)}
+        context="chart"
+        savedCount={savedPeople.length}
+        maxPeople={MAX_PEOPLE}
+        onCreated={(created) => {
+          void handlePersonAdded(created);
+        }}
+      />
     </>
   );
 }

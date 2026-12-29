@@ -24,6 +24,7 @@ const CURATED_SCRIPTS = [
   "assert-protocols-1b-blueprint.mjs",
   "assert-protocols-tick-follows-item.mjs",
   "assert-public-delete-account.mjs",
+  "assert-signup-and-add-person.mjs",
   "assert-soul-bottom-tabs-alignment.mjs",
   "assert-soul-last-selected.mjs",
   "assert-today-empty-no-me-chart.mjs",

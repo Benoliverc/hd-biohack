@@ -263,5 +263,7 @@ def test_upcoming_missing_chart_404(monkeypatch):
 
 
 def test_hkt_today_helper_alignment():
-    """Sanity: unit helper and live clock agree when unpatched (same function)."""
-    assert hkt_today() == datetime.now(HKT).date()
+    """Sanity: unit helper and live clock agree on the 07:00 HKT novelty rollover."""
+    now = datetime.now(HKT)
+    expected = now.date() - timedelta(days=1) if now.hour < BUCKET_HOUR else now.date()
+    assert hkt_today() == expected

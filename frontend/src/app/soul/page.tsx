@@ -17,6 +17,7 @@ import { readSessionToken } from "@/lib/session";
 import { Heart } from "lucide-react";
 import { triggerHaptic } from "@/lib/haptics";
 import LiteracyCoach from "@/components/LiteracyCoach";
+import { AddPersonSheet } from "@/components/AddPersonSheet";
 import { BiohackingEntitlementGate } from "@/components/BiohackingEntitlementGate";
 import { SoulSkeleton } from "@/components/PageSkeleton";
 import PartnerOverviewCard from "@/components/soul/PartnerOverviewCard";
@@ -134,10 +135,12 @@ function planSoulJump(targetId: string): SoulJumpPlan {
 function SoulUnlockedContent() {
   const { t } = useI18n();
   const sc = useSoulCopy();
-  const { user, natalChartId, sessionReady } = useApp();
+  const { user, natalChartId, sessionReady, biohackingUnlocked } = useApp();
   const [charts, setCharts] = useState<SavedChartRow[]>([]);
   const [chartsLoading, setChartsLoading] = useState(true);
   const [chartsError, setChartsError] = useState<string | null>(null);
+  const [addPersonOpen, setAddPersonOpen] = useState(false);
+  const appliedAddQueryRef = useRef(false);
 
   const [friendId, setFriendId] = useState<number | null>(null);
   const [recentPersonIds, setRecentPersonIds] = useState<number[]>([]);
@@ -577,6 +580,22 @@ function SoulUnlockedContent() {
   );
 
 
+  useEffect(() => {
+    if (!hasMe || !biohackingUnlocked || appliedAddQueryRef.current) return;
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("add") !== "person") return;
+    appliedAddQueryRef.current = true;
+    setAddPersonOpen(true);
+    params.delete("add");
+    const qs = params.toString();
+    window.history.replaceState(
+      null,
+      "",
+      `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`,
+    );
+  }, [hasMe, biohackingUnlocked]);
+
   return (
     <div className="space-y-3 sm:space-y-4" data-testid="soul-unlocked">
       {!sessionReady || chartsLoading || Boolean(!user && readSessionToken()) ? (
@@ -610,6 +629,7 @@ function SoulUnlockedContent() {
             viewMode={viewMode}
             onSelectPerson={handleSelectPerson}
             onChangeViewMode={setViewMode}
+            onAddPerson={() => setAddPersonOpen(true)}
           />
 
           {viewMode === "compass" && meRow ? (
@@ -622,6 +642,7 @@ function SoulUnlockedContent() {
                 handleSelectPerson(nextId);
                 setViewMode("connections");
               }}
+              onAddPerson={() => setAddPersonOpen(true)}
             />
           ) : !enoughPeople ? (
             <div
@@ -634,14 +655,15 @@ function SoulUnlockedContent() {
               <p className="mb-3 type-caption text-fg-secondary">
                 {t("soul.chrome.emptyAddBody")}
               </p>
-              <Link
-                href="/profile?new=person#people-form"
+              <button
+                type="button"
+                onClick={() => setAddPersonOpen(true)}
                 data-soul-cta-add-person="soul-cta-add-person"
                 className="inline-flex min-h-11 items-center rounded-xl bg-growth px-4 py-2.5 text-sm font-medium text-fg-inverse hover:bg-growth-deep"
                 data-testid="soul-cta-chart"
               >
-                {t("soul.chrome.addPersonOnChart")}
-              </Link>
+                {t("soul.chrome.addPerson")}
+              </button>
             </div>
           ) : (
             <div className="space-y-3 lg:grid lg:grid-cols-[minmax(0,390px)_minmax(0,1fr)] lg:items-start lg:gap-5 lg:space-y-0">
@@ -665,6 +687,7 @@ function SoulUnlockedContent() {
                   onRemoveAsPartner={() => {
                     void handleRemoveAsPartner();
                   }}
+                  onAddPerson={() => setAddPersonOpen(true)}
                 />
 
                 <div data-testid="soul-playbook" className="space-y-3">
@@ -896,6 +919,24 @@ function SoulUnlockedContent() {
           )}
         </>
       )}
+      <AddPersonSheet
+        open={addPersonOpen}
+        onClose={() => setAddPersonOpen(false)}
+        context="soul"
+        savedCount={charts.length}
+        maxPeople={20}
+        onCreated={(created) => {
+          setCharts((prev) =>
+            prev.some((r) => r.id === created.id) ? prev : [...prev, created],
+          );
+          handleSelectPerson(created.id);
+          setViewMode("connections");
+          setAddPersonOpen(false);
+          if (user?.id) {
+            void api.charts(user.id).then(setCharts).catch(() => undefined);
+          }
+        }}
+      />
     </div>
   );
 }

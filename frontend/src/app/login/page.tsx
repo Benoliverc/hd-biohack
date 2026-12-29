@@ -28,10 +28,10 @@ export default function LoginPage() {
   const [identifier, setIdentifier] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [firstName, setFirstName] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const [showSignInHint, setShowSignInHint] = useState(false);
   const [loading, setLoading] = useState(false);
 
   async function applySession(
@@ -55,6 +55,7 @@ export default function LoginPage() {
     e.preventDefault();
     setError(null);
     setInfo(null);
+    setShowSignInHint(false);
     const u = identifier.trim();
     if (!u || !password) {
       setError(t("login.missingCreds"));
@@ -80,13 +81,22 @@ export default function LoginPage() {
     e.preventDefault();
     setError(null);
     setInfo(null);
+    setShowSignInHint(false);
     const em = email.trim();
     if (!em || !password) {
       setError(t("login.missingCreateFields"));
       return;
     }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) {
+      setError(t("login.invalidEmail"));
+      return;
+    }
     if (password.length < 8) {
       setError(t("login.passwordTooShort"));
+      return;
+    }
+    if (new TextEncoder().encode(password).length > 72) {
+      setError(t("login.passwordTooLong"));
       return;
     }
     setLoading(true);
@@ -94,15 +104,28 @@ export default function LoginPage() {
       const session = await api.register({
         email: em,
         password,
-        first_name: firstName.trim() || undefined,
+        preferred_locale: locale === "nl" ? "nl" : "en",
       });
       await applySession(session.access_token, session.user, "create");
     } catch (err) {
       const status = isApiError(err) ? err.status : 0;
-      if (status === 400 || status === 401 || status === 403) {
+      const msg = err instanceof Error ? err.message : "";
+      if (status === 400) {
+        const lower = msg.toLowerCase();
+        if (lower.includes("email")) {
+          setError(t("login.invalidEmail"));
+        } else if (lower.includes("72")) {
+          setError(t("login.passwordTooLong"));
+        } else if (lower.includes("8")) {
+          setError(t("login.passwordTooShort"));
+        } else {
+          setError(msg || t("login.invalidEmail"));
+        }
+      } else if (status === 401 || status === 403) {
         setError(t("login.genericAuthError"));
+        setShowSignInHint(true);
       } else {
-        setError(err instanceof Error && err.message ? err.message : t("login.genericAuthError"));
+        setError(msg || t("login.genericAuthError"));
       }
     } finally {
       setLoading(false);
@@ -199,9 +222,13 @@ export default function LoginPage() {
                     mode === "signin" ? "login-tab-selected text-fg font-semibold" : "font-medium text-fg-secondary hover:text-fg"
                   }`}
                   onClick={() => {
+                    if (mode === "create" && email.trim() && !identifier.trim()) {
+                      setIdentifier(email.trim());
+                    }
                     setMode("signin");
                     setError(null);
                     setInfo(null);
+                    setShowSignInHint(false);
                   }}
                   data-testid="login-tab-signin"
                 >
@@ -215,9 +242,13 @@ export default function LoginPage() {
                     mode === "create" ? "login-tab-selected text-fg font-semibold" : "font-medium text-fg-secondary hover:text-fg"
                   }`}
                   onClick={() => {
+                    if (mode === "signin" && identifier.includes("@") && !email.trim()) {
+                      setEmail(identifier.trim());
+                    }
                     setMode("create");
                     setError(null);
                     setInfo(null);
+                    setShowSignInHint(false);
                   }}
                   data-testid="login-tab-create"
                 >
@@ -258,6 +289,7 @@ export default function LoginPage() {
                       setMode("forgot");
                       setError(null);
                       setInfo(null);
+                      setShowSignInHint(false);
                       setEmail(identifier.includes("@") ? identifier : "");
                     }}
                     data-testid="login-forgot-link"
@@ -287,23 +319,12 @@ export default function LoginPage() {
                     <input
                       autoComplete="email"
                       type="email"
-                      className="min-h-12 w-full rounded-xl border border-border bg-canvas px-3.5 text-base text-fg outline-none ring-growth/40 placeholder:text-fg-muted focus:border-growth focus:ring-2"
+                      className="min-h-12 w-full rounded-xl border border-border bg-canvas px-3.5 text-base text-fg outline-none placeholder:text-fg-muted focus:border-growth focus:ring-2 focus:ring-growth"
                       placeholder={t("login.emailPlaceholder")}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       disabled={loading}
                       data-testid="create-email"
-                    />
-                  </label>
-                  <label className="block space-y-1.5">
-                    <span className="type-body font-medium text-fg-secondary">{t("login.firstNameOptional")}</span>
-                    <input
-                      autoComplete="given-name"
-                      className="min-h-12 w-full rounded-xl border border-border bg-canvas px-3.5 text-base text-fg outline-none ring-growth/40 placeholder:text-fg-muted focus:border-growth focus:ring-2"
-                      value={firstName}
-                      onChange={(e) => setFirstName(e.target.value)}
-                      disabled={loading}
-                      data-testid="create-first-name"
                     />
                   </label>
                   <PasswordField
@@ -315,8 +336,33 @@ export default function LoginPage() {
                     t={t}
                     autoComplete="new-password"
                   />
-                  <p className="type-caption text-fg-secondary">{t("login.passwordLengthHint")}</p>
+                  {password.length >= 8 ? (
+                    <p
+                      className="type-caption font-medium text-growth"
+                      data-testid="create-password-ready"
+                    >
+                      ✓ {t("login.passwordReady")}
+                    </p>
+                  ) : (
+                    <p className="type-caption text-fg-secondary">{t("login.passwordLengthHint")}</p>
+                  )}
                   {error && <AuthError message={error} />}
+                  {showSignInHint && (
+                    <button
+                      type="button"
+                      data-testid="create-switch-to-signin-hint"
+                      onClick={() => {
+                        setIdentifier(email.trim());
+                        setMode("signin");
+                        setError(null);
+                        setInfo(null);
+                        setShowSignInHint(false);
+                      }}
+                      className="inline-flex min-h-11 items-center type-body font-medium text-growth underline-offset-2 hover:underline"
+                    >
+                      {t("login.switchToSignInHint")}
+                    </button>
+                  )}
                   <button
                     type="submit"
                     disabled={loading}

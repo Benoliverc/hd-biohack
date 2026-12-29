@@ -410,3 +410,42 @@ def test_chart_save_inventory_protocol_soul_use_session_user():
             headers=headers,
         )
         assert soul.status_code == 200, soul.text
+
+
+def test_register_persists_preferred_locale():
+    with _client() as c:
+        nl = c.post(
+            "/auth/register",
+            json={
+                "email": "dutch.signup@example.com",
+                "password": "password1",
+                "preferred_locale": "nl",
+            },
+        )
+        assert nl.status_code == 200, nl.text
+        nl_body = nl.json()
+        assert nl_body["user"]["preferred_locale"] == "nl"
+        me = c.get("/auth/me", headers={"Authorization": f"Bearer {nl_body['access_token']}"})
+        assert me.status_code == 200, me.text
+        assert me.json()["preferred_locale"] == "nl"
+
+        bad = c.post(
+            "/auth/register",
+            json={
+                "email": "bad.locale@example.com",
+                "password": "password1",
+                "preferred_locale": "xx",
+            },
+        )
+        assert bad.status_code == 400, bad.text
+
+        omitted = c.post(
+            "/auth/register",
+            json={
+                "email": "default.locale@example.com",
+                "password": "password1",
+            },
+        )
+        assert omitted.status_code == 200, omitted.text
+        assert omitted.json()["user"]["preferred_locale"] is None
+
