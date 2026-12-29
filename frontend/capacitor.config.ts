@@ -6,7 +6,7 @@ const config: CapacitorConfig = {
   webDir: "out",
   server: {
     androidScheme: "https",
-    iosScheme: "https",
+    iosScheme: "capacitor",
   },
   plugins: {
     LocalNotifications: {

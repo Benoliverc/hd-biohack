@@ -68,7 +68,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {THEME_BOOT_SCRIPT}
         </Script>
         <Script id="baseline-session-presence-boot" strategy="beforeInteractive">
-          {`try{if(localStorage.getItem("hd-biohack:session-token")){document.documentElement.setAttribute("data-baseline-session-pending","1")}}catch(e){}`}
+          {`try{var p=window.location.pathname;if((p==="/login"||p==="/login/")&&localStorage.getItem("hd-biohack:session-token")){document.documentElement.setAttribute("data-baseline-session-pending","1");setTimeout(function(){document.documentElement.removeAttribute("data-baseline-session-pending")},3500)}}catch(e){}`}
         </Script>
         <ThemeProvider>
           <AppProvider>

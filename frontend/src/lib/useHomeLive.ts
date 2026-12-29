@@ -123,6 +123,7 @@ export function useHomeLive(args: {
                 user_id: userId,
                 self_chart_id: you.id,
                 friend_chart_id: person.id,
+                context: "life",
               });
               if (!reading?.signature?.id) return null;
               const isPartner = person.role === "partner" || reading.friend?.role === "partner";

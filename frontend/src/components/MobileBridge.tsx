@@ -14,6 +14,8 @@ import { useApp } from "@/lib/store";
 import { useI18n } from "@/lib/i18n";
 import { readSessionToken } from "@/lib/session";
 import { listenForMorningReminderTap, syncMorningReminder } from "@/lib/morningReminder";
+import { api } from "@/lib/api";
+import { flushPendingCompletions } from "@/lib/protocolCompletions";
 
 const CANVAS_LIGHT = "#f7f6f2";
 const CANVAS_DARK = "#121513";
@@ -58,10 +60,26 @@ export function MobileBridge() {
   const [retrying, setRetrying] = useState(false);
   const sessionReadyRef = useRef(sessionReady);
   const signedInRef = useRef(Boolean(user));
+  const userIdRef = useRef<number | null>(user?.id ?? null);
   const localeRef = useRef(locale);
   sessionReadyRef.current = sessionReady;
   signedInRef.current = Boolean(user);
+  userIdRef.current = user?.id ?? null;
   localeRef.current = locale;
+
+  // Flush queued offline completion ticks on reconnect (web + native) and sign-in.
+  useEffect(() => {
+    const flushNow = () => {
+      const uid = userIdRef.current;
+      if (uid == null || !readSessionToken()) return;
+      void flushPendingCompletions(uid, (id, payload) =>
+        api.putProtocolCompletion(id, payload)
+      );
+    };
+    if (user?.id != null) flushNow();
+    window.addEventListener("online", flushNow);
+    return () => window.removeEventListener("online", flushNow);
+  }, [user?.id]);
 
   // 1. Status bar theme sync + splash screen dismiss
   useEffect(() => {
@@ -143,6 +161,9 @@ export function MobileBridge() {
     void Network.addListener("networkStatusChange", (status) => {
       if (!active) return;
       setOffline(!status.connected);
+      if (status.connected) {
+        window.dispatchEvent(new Event("online"));
+      }
     }).then((listener) => {
       if (!active) {
         void listener.remove();
@@ -178,6 +199,12 @@ export function MobileBridge() {
         locale: localeRef.current,
         signedIn: signedInRef.current && Boolean(readSessionToken()),
       });
+      const uid = userIdRef.current;
+      if (uid != null && readSessionToken()) {
+        void flushPendingCompletions(uid, (id, payload) =>
+          api.putProtocolCompletion(id, payload)
+        );
+      }
     };
 
     void App.addListener("appStateChange", ({ isActive }) => {
@@ -242,7 +269,7 @@ export function MobileBridge() {
       role="status"
       aria-live="polite"
       data-testid="mobile-offline-banner"
-      className="safe-area-top safe-area-x sticky top-0 z-50 border-b border-border bg-elevated/95 backdrop-blur"
+      className="safe-area-top safe-area-x sticky top-0 z-[60] border-b border-border bg-elevated"
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 text-xs text-fg sm:text-sm">
         <div className="flex min-w-0 items-center gap-2.5">

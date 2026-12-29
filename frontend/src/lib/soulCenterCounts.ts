@@ -106,6 +106,19 @@ export function soulCenterCounts(
   return counts;
 }
 
+/** Render-safe wrapper around soulCenterCounts: logs invariant violations and returns null. */
+export function safeSoulCenterCounts(
+  strip: readonly ConditioningRow[] | null | undefined,
+  composite: CompositeCenters | null | undefined,
+): SoulCenterCounts | null {
+  try {
+    return soulCenterCounts(strip, composite);
+  } catch (err) {
+    console.warn("safeSoulCenterCounts fallback:", err);
+    return null;
+  }
+}
+
 export function joinCenterNames(names: readonly string[], locale: "en" | "nl"): string {
   if (names.length <= 1) return names[0] ?? "";
   const conj = locale === "nl" ? "en" : "and";

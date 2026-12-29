@@ -20,9 +20,10 @@ const PUBLIC_PATHS = new Set(["/login", "/reset-password", "/privacy", "/delete-
 export function AuthGate({ children }: { children: React.ReactNode }) {
   const pathname = normalizePathname(usePathname());
   const router = useRouter();
-  const { sessionReady, user, usersError, natalChart, natalBindingLoading } = useApp();
-  const { t } = useI18n();
+  const { sessionReady, user, usersError, natalChart, natalBindingLoading, refreshUsers, signOut } = useApp();
+  const { t, locale } = useI18n();
   const [hydrated, setHydrated] = useState(false);
+  const [retryingSession, setRetryingSession] = useState(false);
   useEffect(() => {
     setHydrated(true);
   }, []);
@@ -71,6 +72,61 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   // Avoid flashing protected UI before we know session state
   if (!sessionReady && !isPublic) {
     return <RouteSkeleton pathname={pathname} label={t("auth.loading")} />;
+  }
+
+  // Degraded session: token exists but /auth/me failed due to network/5xx/timeout.
+  // Never render protected children without a loaded User (avoids Free paywall flash & hangs).
+  if (!isPublic && sessionReady && !user && usersError && readSessionToken()) {
+    return (
+      <div
+        className="mx-auto flex min-h-[50vh] max-w-md flex-col items-center justify-center px-4 text-center"
+        data-testid="auth-degraded-recovery"
+      >
+        <div className="w-full rounded-2xl border border-border bg-elevated p-6 shadow-soft">
+          <h1 className="text-lg font-semibold text-fg">
+            {locale === "nl"
+              ? "We kunnen Baseline even niet bereiken"
+              : "We couldn't reach Baseline right now"}
+          </h1>
+          <p className="mt-2 text-sm text-fg-secondary">{usersError}</p>
+          <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
+            <button
+              type="button"
+              disabled={retryingSession}
+              onClick={async () => {
+                setRetryingSession(true);
+                try {
+                  await refreshUsers();
+                } finally {
+                  setRetryingSession(false);
+                }
+              }}
+              data-testid="auth-retry-button"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-growth px-5 py-2.5 text-sm font-semibold text-fg-inverse hover:bg-growth-deep disabled:opacity-60"
+            >
+              {retryingSession
+                ? locale === "nl"
+                  ? "Bezig…"
+                  : "Retrying…"
+                : locale === "nl"
+                  ? "Opnieuw proberen"
+                  : "Retry"}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                signOut();
+                router.replace("/login");
+              }}
+              data-testid="auth-signout-button"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-canvas px-5 py-2.5 text-sm font-medium text-fg hover:bg-sunken"
+            >
+              {locale === "nl" ? "Uitloggen" : "Sign out"}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   if (!isPublic && (!readSessionUserId() || !readSessionToken()) && !user) {

@@ -17,10 +17,13 @@ import {
 } from "@/lib/kitSetupDismiss";
 import { triggerHaptic } from "@/lib/haptics";
 import {
+  clearPendingCompletion,
   dayKeyInZone,
   DEFAULT_PROTOCOLS_TZ,
+  enqueuePendingCompletion,
   loadDayCompletions,
   mergeServerCompletions,
+  pendingItemIdsForDay,
   saveDayCompletions,
   setCompletionNote,
   setCompletionReflection,
@@ -284,10 +287,11 @@ export default function TodayIndication({
         }
         const baseForToday = completionsRef.current;
         const dirty = dirtyItemsRef.current;
+        const pendingToday = pendingItemIdsForDay(userId, chartId, dayKey);
         const todayRows = (byDay.get(dayKey) || []).filter(
           (row) => !dirty.has(row.item_id)
         );
-        const merged = mergeServerCompletions(baseForToday, todayRows);
+        const merged = mergeServerCompletions(baseForToday, todayRows, pendingToday);
         completionsRef.current = merged;
         setCompletions(merged);
         saveDayCompletions(userId, chartId, dayKey, merged);
@@ -295,7 +299,7 @@ export default function TodayIndication({
         for (const [d, rows] of Array.from(byDay.entries())) {
           if (d === dayKey) continue;
           const base = loadDayCompletions(userId, chartId, d);
-          const m = mergeServerCompletions(base, rows);
+          const m = mergeServerCompletions(base, rows, pendingItemIdsForDay(userId, chartId, d));
           saveDayCompletions(userId, chartId, d, m);
         }
       } catch {
@@ -358,20 +362,24 @@ export default function TodayIndication({
         }, 520);
       }
       const row = next[itemId];
+      const payload = {
+        chart_id: chartId,
+        day: dayKey,
+        item_id: itemId,
+        kind,
+        label: row?.label || label,
+        done: Boolean(row?.done),
+        note: row?.note ?? null,
+        reflection: row?.done ? (row?.reflection ?? null) : null,
+        context_json: row?.context ?? moveContextSnapshot ?? null,
+      };
       void api
-        .putProtocolCompletion(userId, {
-          chart_id: chartId,
-          day: dayKey,
-          item_id: itemId,
-          kind,
-          label: row?.label || label,
-          done: Boolean(row?.done),
-          note: row?.note ?? null,
-          reflection: row?.done ? (row?.reflection ?? null) : null,
-          context_json: row?.context ?? moveContextSnapshot ?? null,
+        .putProtocolCompletion(userId, payload)
+        .then(() => {
+          clearPendingCompletion(userId, chartId, dayKey, itemId);
         })
         .catch(() => {
-          /* offline, local cache keeps the tap */
+          enqueuePendingCompletion({ userId, chartId, day: dayKey, itemId, payload });
         });
     },
     [userId, chartId, dayKey, moveContextSnapshot]
@@ -393,19 +401,24 @@ export default function TodayIndication({
       setCompletions(next);
       saveDayCompletions(userId, chartId, dayKey, next);
       setReflectionSyncOffline(false);
+      const payload = {
+        chart_id: chartId,
+        day: dayKey,
+        item_id: itemId,
+        kind: row.kind,
+        label: row.label,
+        done: Boolean(row.done),
+        note: row.note ?? null,
+        reflection: row.reflection ?? null,
+        context_json: row.context ?? moveContextSnapshot ?? null,
+      };
       void api
-        .putProtocolCompletion(userId, {
-          chart_id: chartId,
-          day: dayKey,
-          item_id: itemId,
-          kind: row.kind,
-          label: row.label,
-          done: Boolean(row.done),
-          note: row.note ?? null,
-          reflection: row.reflection ?? null,
-          context_json: row.context ?? moveContextSnapshot ?? null,
+        .putProtocolCompletion(userId, payload)
+        .then(() => {
+          clearPendingCompletion(userId, chartId, dayKey, itemId);
         })
         .catch(() => {
+          enqueuePendingCompletion({ userId, chartId, day: dayKey, itemId, payload });
           setReflectionSyncOffline(true);
         });
     },
@@ -422,20 +435,24 @@ export default function TodayIndication({
       completionsRef.current = next;
       setCompletions(next);
       saveDayCompletions(userId, chartId, dayKey, next);
+      const payload = {
+        chart_id: chartId,
+        day: dayKey,
+        item_id: itemId,
+        kind: row.kind,
+        label: row.label,
+        done: Boolean(row.done),
+        note: row.note ?? null,
+        reflection: row.reflection ?? null,
+        context_json: row.context ?? moveContextSnapshot ?? null,
+      };
       void api
-        .putProtocolCompletion(userId, {
-          chart_id: chartId,
-          day: dayKey,
-          item_id: itemId,
-          kind: row.kind,
-          label: row.label,
-          done: Boolean(row.done),
-          note: row.note ?? null,
-          reflection: row.reflection ?? null,
-          context_json: row.context ?? moveContextSnapshot ?? null,
+        .putProtocolCompletion(userId, payload)
+        .then(() => {
+          clearPendingCompletion(userId, chartId, dayKey, itemId);
         })
         .catch(() => {
-          /* offline, local cache keeps the note */
+          enqueuePendingCompletion({ userId, chartId, day: dayKey, itemId, payload });
         });
     },
     [userId, chartId, dayKey, moveContextSnapshot]

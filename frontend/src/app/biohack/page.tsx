@@ -37,10 +37,13 @@ import {
   dayKeyInZone,
   clearStaleTimedLeads,
   doneMapForProtocolRows,
+  clearPendingCompletion,
+  enqueuePendingCompletion,
   formatWeekDayLabel,
   loadDayCompletions,
   loadWeekCompleted,
   mergeServerCompletions,
+  pendingItemIdsForDay,
   timedLeadCountsAsDone,
   resolveProtocolsTz,
   saveDayCompletions,
@@ -646,18 +649,28 @@ export default function BiohackPage() {
       item: { done: boolean; label: string; kind: CompletionKind; note?: string }
     ) => {
       if (!user || !youChart) return;
+      const payload = {
+        chart_id: youChart.id,
+        day: dayKey,
+        item_id: itemId,
+        kind: item.kind,
+        label: item.label,
+        done: item.done,
+        note: item.done ? item.note ?? null : null,
+      };
       void api
-        .putProtocolCompletion(user.id, {
-          chart_id: youChart.id,
-          day: dayKey,
-          item_id: itemId,
-          kind: item.kind,
-          label: item.label,
-          done: item.done,
-          note: item.done ? item.note ?? null : null,
+        .putProtocolCompletion(user.id, payload)
+        .then(() => {
+          clearPendingCompletion(user.id, youChart.id, dayKey, itemId);
         })
         .catch(() => {
-          /* local cache remains; silent for v1 */
+          enqueuePendingCompletion({
+            userId: user.id,
+            chartId: youChart.id,
+            day: dayKey,
+            itemId,
+            payload,
+          });
         });
     },
     [user, youChart, dayKey]
@@ -695,7 +708,11 @@ export default function BiohackPage() {
         }
         const dirty = dirtyItemsRef.current;
         const todayRows = (byDay.get(dayKey) || []).filter((row) => !dirty.has(row.item_id));
-        const merged = mergeServerCompletions(completionsRef.current, todayRows);
+        const merged = mergeServerCompletions(
+          completionsRef.current,
+          todayRows,
+          pendingItemIdsForDay(activeUserId, activeChartId, dayKey)
+        );
         completionsRef.current = merged;
         setCompletions(merged);
         saveDayCompletions(activeUserId, activeChartId, dayKey, merged);
@@ -703,7 +720,7 @@ export default function BiohackPage() {
         for (const [d, rows] of Array.from(byDay.entries())) {
           if (d === dayKey) continue;
           const base = loadDayCompletions(activeUserId, activeChartId, d);
-          const m = mergeServerCompletions(base, rows);
+          const m = mergeServerCompletions(base, rows, pendingItemIdsForDay(activeUserId, activeChartId, d));
           saveDayCompletions(activeUserId, activeChartId, d, m);
         }
         setWeekRows(loadWeekCompleted(activeUserId, activeChartId, new Date(), protocolsTz));
@@ -726,14 +743,13 @@ export default function BiohackPage() {
     (id: string, note: string) => {
       if (!user || !youChart) return;
       dirtyItemsRef.current.add(id);
-      setCompletions((prev) => {
-        const next = setCompletionNote(prev, id, note);
-        saveDayCompletions(user.id, youChart.id, dayKey, next);
-        const item = next[id];
-        if (item) syncCompletionToServer(id, item);
-        return next;
-      });
-      queueMicrotask(() => refreshWeek());
+      const next = setCompletionNote(completionsRef.current, id, note);
+      completionsRef.current = next;
+      setCompletions(next);
+      saveDayCompletions(user.id, youChart.id, dayKey, next);
+      const item = next[id];
+      if (item) syncCompletionToServer(id, item);
+      refreshWeek();
     },
     [user, youChart, dayKey, refreshWeek, syncCompletionToServer]
   );
@@ -921,15 +937,18 @@ export default function BiohackPage() {
         ? null
         : prev
     );
+    const prevInventory = inventory;
+    const prevProtocol = protocol;
+    const prevIndication = indication;
     setInventory((list) => list.filter((row) => row.id !== item.id));
     setProtocol((prev) => dropShelfItemFromPlan(prev, item.name));
     setIndication((prev) => dropShelfItemFromIndication(prev, item.name));
-    const before = snapTimedLeads(protocol);
+    const before = snapTimedLeads(prevProtocol);
     try {
       await api.removeInventory(user.id, item.id);
       await refreshInventory();
       if (focusInvId === item.id) setFocusInvId(null);
-      if (protocol) {
+      if (prevProtocol) {
         const next = await loadProtocol({ rebuild: true });
         if (next) {
           setKitStatus(announceKitChange(before, snapTimedLeads(next), "remove", item.name, t));
@@ -938,6 +957,9 @@ export default function BiohackPage() {
         setKitStatus(t("protocols.removedPlanRefreshed", { name: item.name }));
       }
     } catch (e) {
+      setInventory(prevInventory);
+      setProtocol(prevProtocol);
+      setIndication(prevIndication);
       setError(e instanceof Error ? e.message : String(e));
     } finally {
       setRemovingId(null);
@@ -1075,29 +1097,29 @@ export default function BiohackPage() {
       if (!user || !youChart) return;
       dirtyItemsRef.current.add(it.id);
       void triggerHaptic("light");
-      setCompletions((prev) => {
-        const wasComplete =
-          checkItems.length > 0 &&
-          checkItems.every((c) => timedLeadCountsAsDone(prev[c.id], c.label, c.altLabels));
-        const next = toggleCompletion(prev, it.id, { label: it.label, kind: it.kind });
-        saveDayCompletions(user.id, youChart.id, dayKey, next);
-        const item = next[it.id];
-        if (item) syncCompletionToServer(it.id, item);
-        const nowComplete =
-          checkItems.length > 0 &&
-          checkItems.every((c) => timedLeadCountsAsDone(next[c.id], c.label, c.altLabels));
-        if (!wasComplete && nowComplete && it.kind === "move") {
-          if (flashTimer.current) clearTimeout(flashTimer.current);
-          setCompleteFlash(true);
-          flashTimer.current = setTimeout(() => setCompleteFlash(false), 3200);
-        } else if (!nowComplete) {
-          if (flashTimer.current) clearTimeout(flashTimer.current);
-          flashTimer.current = null;
-          setCompleteFlash(false);
-        }
-        return next;
-      });
-      queueMicrotask(() => refreshWeek());
+      const prev = completionsRef.current;
+      const wasComplete =
+        checkItems.length > 0 &&
+        checkItems.every((c) => timedLeadCountsAsDone(prev[c.id], c.label, c.altLabels));
+      const next = toggleCompletion(prev, it.id, { label: it.label, kind: it.kind });
+      completionsRef.current = next;
+      setCompletions(next);
+      saveDayCompletions(user.id, youChart.id, dayKey, next);
+      const item = next[it.id];
+      if (item) syncCompletionToServer(it.id, item);
+      const nowComplete =
+        checkItems.length > 0 &&
+        checkItems.every((c) => timedLeadCountsAsDone(next[c.id], c.label, c.altLabels));
+      if (!wasComplete && nowComplete && it.kind === "move") {
+        if (flashTimer.current) clearTimeout(flashTimer.current);
+        setCompleteFlash(true);
+        flashTimer.current = setTimeout(() => setCompleteFlash(false), 3200);
+      } else if (!nowComplete) {
+        if (flashTimer.current) clearTimeout(flashTimer.current);
+        flashTimer.current = null;
+        setCompleteFlash(false);
+      }
+      refreshWeek();
     },
     [user, youChart, dayKey, checkItems, refreshWeek, syncCompletionToServer]
   );

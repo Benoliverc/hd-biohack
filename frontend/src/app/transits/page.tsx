@@ -113,6 +113,8 @@ export default function TransitsPage() {
   /** Full natal chart_json for share card BodyGraph (no PII on the image). */
   const [youChartPayload, setYouChartPayload] = useState<Record<string, unknown> | null>(null);
   const [youReady, setYouReady] = useState(false);
+  const [chartsLoadError, setChartsLoadError] = useState<string | null>(null);
+  const [chartsRetryNonce, setChartsRetryNonce] = useState(0);
   const [data, setData] = useState<TransitResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -189,10 +191,12 @@ export default function TransitsPage() {
       return;
     }
     let cancelled = false;
+    setChartsLoadError(null);
     api
       .charts(activeUserId)
       .then((rows) => {
         if (cancelled) return;
+        setChartsLoadError(null);
         const selfRow = resolveYouChart(rows, natalChartId);
         const summary = selfRow ? summaryFromSelf(selfRow) : null;
         setYouChart(summary);
@@ -210,17 +214,18 @@ export default function TransitsPage() {
           setNatalChart(null);
         }
       })
-      .catch(() => {
+      .catch((e) => {
         if (!cancelled) {
           setYouChart(null);
           setYouChartPayload(null);
+          setChartsLoadError(e instanceof Error ? e.message : String(e));
           setYouReady(true);
         }
       });
     return () => {
       cancelled = true;
     };
-  }, [activeUserId, natalBindingLoading, natalChartId, setNatalChart]);
+  }, [activeUserId, natalBindingLoading, natalChartId, setNatalChart, chartsRetryNonce]);
 
   const fetchToday = useCallback(
     async (opts?: { quiet?: boolean }) => {
@@ -780,7 +785,30 @@ export default function TransitsPage() {
           <p className="type-meta">{t("page.today.lookingUp")}</p>
         ) : null}
 
-        {!resolvingYou && !youChart && (
+        {!resolvingYou && !youChart && chartsLoadError && (
+          <div
+            className="rounded-2xl border border-energy bg-elevated px-5 py-6 text-center"
+            data-testid="today-charts-load-error"
+            role="alert"
+          >
+            <p className="text-base font-semibold text-fg">
+              {locale === "nl"
+                ? "We konden je chart nu niet laden"
+                : "We could not load your chart right now"}
+            </p>
+            <p className="mx-auto mt-2 max-w-md text-sm text-fg-secondary">{chartsLoadError}</p>
+            <button
+              type="button"
+              onClick={() => setChartsRetryNonce((n) => n + 1)}
+              className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-xl bg-growth px-5 py-2.5 text-sm font-medium text-fg-inverse"
+              data-testid="today-charts-load-retry"
+            >
+              {t("page.protocols.retry")}
+            </button>
+          </div>
+        )}
+
+        {!resolvingYou && !youChart && !chartsLoadError && (
           <div
             className="rounded-2xl border border-dashed border-border bg-elevated px-5 py-8 text-center"
             data-testid="today-empty-no-you"

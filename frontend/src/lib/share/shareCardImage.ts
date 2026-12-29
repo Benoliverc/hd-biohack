@@ -33,12 +33,25 @@ export async function shareCardImage(
       data: base64,
       directory: Directory.Cache,
     });
-    await Share.share({
-      title: title || "Baseline",
-      text: title || "Baseline",
-      url: written.uri,
-      dialogTitle: title || "Share Baseline",
-    });
+    try {
+      await Share.share({
+        title: title || "Baseline",
+        text: title || "Baseline",
+        url: written.uri,
+        dialogTitle: title || "Share Baseline",
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message.toLowerCase() : String(err).toLowerCase();
+      if (
+        (err instanceof DOMException && err.name === "AbortError") ||
+        msg.includes("share canceled") ||
+        msg.includes("canceled") ||
+        msg.includes("cancelled")
+      ) {
+        return "shared";
+      }
+      throw err;
+    }
     return "shared";
   }
 

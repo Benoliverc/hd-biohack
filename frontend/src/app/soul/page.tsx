@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   api,
+  isApiError,
   type SavedChartRow,
   type SoulCard,
   type SoulContext,
@@ -140,6 +141,8 @@ function SoulUnlockedContent() {
 
   const [friendId, setFriendId] = useState<number | null>(null);
   const [recentPersonIds, setRecentPersonIds] = useState<number[]>([]);
+  const recentPersonIdsRef = useRef<number[]>([]);
+  recentPersonIdsRef.current = recentPersonIds;
   const context = PLAYBOOK_CONTEXT;
 
   // A reading is stored with the person it was requested for; render only when that is
@@ -301,11 +304,10 @@ function SoulUnlockedContent() {
       setFriendId(next);
       if (user?.id != null) {
         writeSoulLastPersonId(user.id, next);
-        setRecentPersonIds((prev) => {
-          const updated = recordSoulRecentPersonId(prev, next);
-          writeSoulRecentPersonIds(user.id, updated);
-          return updated;
-        });
+        const updated = recordSoulRecentPersonId(recentPersonIdsRef.current, next);
+        recentPersonIdsRef.current = updated;
+        setRecentPersonIds(updated);
+        writeSoulRecentPersonIds(user.id, updated);
       }
     },
     [user?.id, meId, context],
@@ -313,10 +315,11 @@ function SoulUnlockedContent() {
 
   const handleMarkAsPartner = useCallback(async () => {
     if (!selectedFriend || markingPartner) return;
+    const safeLabel = (selectedFriend.label || "").trim() || "Friend";
     setMarkingPartner(true);
     setMarkPartnerError(null);
     try {
-      await api.renameChart(selectedFriend.id, selectedFriend.label || "", "partner");
+      await api.renameChart(selectedFriend.id, safeLabel, "partner");
       // Quiet charts refresh (avoid soul-loading flash) so switcher & ribbon gain Partner.
       if (user?.id) {
         const rows = await api.charts(user.id);
@@ -335,11 +338,12 @@ function SoulUnlockedContent() {
 
   const handleRemoveAsPartner = useCallback(async () => {
     if (!selectedFriend || removingPartner) return;
+    const safeLabel = (selectedFriend.label || "").trim() || "Friend";
     setRemovingPartner(true);
     setRemovePartnerError(null);
     try {
       // Clear the Partner tag only: same label, existing rename API, person stays selected.
-      await api.renameChart(selectedFriend.id, selectedFriend.label || "", "person");
+      await api.renameChart(selectedFriend.id, safeLabel, "person");
       if (user?.id) {
         const rows = await api.charts(user.id);
         setCharts(rows);
@@ -424,12 +428,9 @@ function SoulUnlockedContent() {
       })
       .catch((e) => {
         if (cancelled) return;
+        const status = isApiError(e) ? e.status : 0;
         const msg = e instanceof Error ? e.message : String(e);
-        const missing =
-          /not found|404|method not allowed|soul sync needs/i.test(msg) ||
-          msg.trim() === "" ||
-          /\/soul\/sync/i.test(msg);
-        if (/^not found$/i.test(msg.trim()) || missing) {
+        if (status === 405 || (status === 404 && !/chart not found/i.test(msg))) {
           setApiMissing(true);
           setSyncError(null);
         } else {
