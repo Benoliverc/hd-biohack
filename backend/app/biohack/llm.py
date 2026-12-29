@@ -2,11 +2,14 @@
 from __future__ import annotations
 
 import json
+import logging
 from typing import Any
 
 import httpx
 
 from ..config import get_settings
+
+logger = logging.getLogger(__name__)
 
 
 SYSTEM = (
@@ -27,7 +30,8 @@ def maybe_synthesize(protocol: dict[str, Any]) -> dict[str, Any]:
         text = _call_llm(provider, settings.llm_api_key, protocol)
         protocol = {**protocol, "coaching_copy": text, "source": f"rules+{provider}"}
     except Exception as exc:  # noqa: BLE001
-        protocol = {**protocol, "coaching_copy_error": str(exc)}
+        logger.warning("LLM coaching synthesis failed (%s): %s", provider, type(exc).__name__)
+        protocol = {**protocol, "coaching_copy_error": "synthesis_unavailable"}
     return protocol
 
 

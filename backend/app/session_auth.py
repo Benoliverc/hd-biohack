@@ -247,14 +247,17 @@ def rate_limit(key: str, *, limit: int, window_sec: float, request: Request | No
 
     ip = _client_ip(request)
     bucket = f"{key}:{ip}"
-    now = time.time()
+    now = time.monotonic()
     with _rate_lock:
         if now - _rate_last_prune > _RATE_PRUNE_INTERVAL or len(_rate) > _RATE_MAX_KEYS:
             stale = [k for k, ts in _rate.items() if not ts or now - ts[-1] > 3600.0]
             for k in stale:
                 _rate.pop(k, None)
             if len(_rate) > _RATE_MAX_KEYS:
-                _rate.clear()
+                ordered = sorted(_rate.items(), key=lambda item: item[1][-1] if item[1] else 0.0)
+                drop_count = max(1, len(ordered) // 4)
+                for k, _ in ordered[:drop_count]:
+                    _rate.pop(k, None)
             _rate_last_prune = now
         hits = [t for t in _rate.get(bucket, []) if now - t < window_sec]
         if len(hits) >= limit:
