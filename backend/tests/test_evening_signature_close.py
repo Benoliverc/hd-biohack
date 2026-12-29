@@ -57,6 +57,32 @@ def _ensure_user() -> User:
         db2.close()
 
 
+_TOKEN_CACHE: dict[int, dict[str, str]] = {}
+
+
+def _headers_for(user: User) -> dict[str, str]:
+    cached = _TOKEN_CACHE.get(user.id)
+    if cached is not None:
+        return cached
+    db = _db()
+    try:
+        row = db.get(User, user.id)
+        if row and not row.password_hash:
+            row.password_hash = hash_password("test123")
+            db.commit()
+        email = row.email if row else user.email
+        username = (row.username if row else None) or "EveningClose"
+    finally:
+        db.close()
+    r = client.post("/auth/login", json={"username": email, "password": "test123"})
+    if r.status_code != 200:
+        r = client.post("/auth/login", json={"username": username, "password": "test123"})
+    assert r.status_code == 200, r.text
+    headers = {"Authorization": f"Bearer {r.json()['access_token']}"}
+    _TOKEN_CACHE[user.id] = headers
+    return headers
+
+
 def _ensure_chart(user_id: int) -> int:
     db = _db()
     try:
@@ -67,8 +93,11 @@ def _ensure_chart(user_id: int) -> int:
         )
         if row:
             return row.id
+        user = db.get(User, user_id)
+        headers = _headers_for(user) if user is not None else {}
         create = client.post(
             "/chart/calculate",
+            headers=headers,
             json={
                 "birth_date": "1990-05-15",
                 "birth_time": "14:30:00",
@@ -89,6 +118,7 @@ def _ensure_chart(user_id: int) -> int:
 
 def test_evening_kind_persists():
     user = _ensure_user()
+    headers = _headers_for(user)
     chart_id = _ensure_chart(user.id)
     day = date(2026, 11, 6).isoformat()
     payload = {
@@ -100,7 +130,9 @@ def test_evening_kind_persists():
         "done": True,
         "note": "quiet yes",
     }
-    res = client.put(f"/users/{user.id}/protocol-completions", json=payload)
+    res = client.put(
+        f"/users/{user.id}/protocol-completions", json=payload, headers=headers
+    )
     assert res.status_code == 200, res.text
     body = res.json()
     assert body["kind"] == "evening"
@@ -112,6 +144,7 @@ def test_evening_kind_persists():
     listed = client.get(
         f"/users/{user.id}/protocol-completions",
         params={"chart_id": chart_id, "day": day},
+        headers=headers,
     )
     assert listed.status_code == 200
     items = listed.json()["items"]

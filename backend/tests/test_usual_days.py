@@ -5,7 +5,6 @@ Run: python tests/test_usual_days.py
 
 from __future__ import annotations
 
-import os
 import sqlite3
 import sys
 from datetime import date
@@ -13,68 +12,84 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-os.environ["SEED_DEV_USERS"] = "false"
-os.environ["BETA_FULL_ACCESS"] = "true"
-os.environ["SQLITE_PATH"] = str(Path("/tmp/hd-biohack-test-usual-days.db"))
-os.environ["RESEND_API_KEY"] = ""
-os.environ["ADMIN_EMAILS"] = ""
-
-_DB = Path(os.environ["SQLITE_PATH"])
-_DB.unlink(missing_ok=True)
-
-# Existing cupboard from before usual_days. ALTER must add the column only.
-_conn = sqlite3.connect(_DB)
-_conn.execute(
-    """
-    CREATE TABLE user_supplement_inventory (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        user_id INTEGER NOT NULL,
-        name VARCHAR(255) NOT NULL,
-        notes TEXT DEFAULT '',
-        active BOOLEAN DEFAULT 1,
-        is_usual BOOLEAN DEFAULT 0,
-        usual_when VARCHAR(16)
-    )
-    """
-)
-_conn.execute(
-    "INSERT INTO user_supplement_inventory "
-    "(user_id, name, notes, active, is_usual, usual_when) "
-    "VALUES (1, 'Kept row', '', 1, 1, 'evening')"
-)
-_conn.commit()
-_conn.close()
-
-from app.config import get_settings
-
-get_settings.cache_clear()
-
 from fastapi.testclient import TestClient
-from sqlalchemy import inspect
+from sqlalchemy import create_engine, inspect
+from sqlalchemy.orm import sessionmaker
 
-from app.database import SessionLocal, engine, init_db
+from app.database import init_db
 from app.main import app
 from app.models import SupplementInventory
 
-init_db()
-
 
 def test_migration_adds_usual_days_and_keeps_existing_columns():
-    cols = {c["name"] for c in inspect(engine).get_columns("user_supplement_inventory")}
-    assert "usual_days" in cols
-    assert "is_usual" in cols
-    assert "usual_when" in cols
-    assert "name" in cols
-    assert "notes" in cols
-    assert "active" in cols
-    db = SessionLocal()
+    """Upgrade a pre-usual_days cupboard on a private SQLite file.
+
+    Do not change process-wide SQLITE_PATH or ADMIN_EMAILS. Those leaks made
+    later admin checks fail and hid the kept row on the suite database.
+    """
+    import app.database as database
+
+    db_path = Path("/tmp/hd-biohack-test-usual-days-migration.db")
+    db_path.unlink(missing_ok=True)
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        """
+        CREATE TABLE user_supplement_inventory (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            name VARCHAR(255) NOT NULL,
+            notes TEXT DEFAULT '',
+            active BOOLEAN DEFAULT 1,
+            is_usual BOOLEAN DEFAULT 0,
+            usual_when VARCHAR(16)
+        )
+        """
+    )
+    conn.execute(
+        "INSERT INTO user_supplement_inventory "
+        "(user_id, name, notes, active, is_usual, usual_when) "
+        "VALUES (1, 'Kept row', '', 1, 1, 'evening')"
+    )
+    conn.commit()
+    conn.close()
+
+    temp_engine = create_engine(
+        f"sqlite:///{db_path}",
+        connect_args={"check_same_thread": False},
+        future=True,
+    )
+    TempSession = sessionmaker(
+        bind=temp_engine, autoflush=False, autocommit=False, future=True
+    )
+    old_engine = database.engine
     try:
-        row = db.query(SupplementInventory).filter(SupplementInventory.name == "Kept row").one()
-        assert row.is_usual is True
-        assert row.usual_when == "evening"
-        assert row.usual_days is None
+        database.engine = temp_engine
+        database._ensure_inventory_usual_columns()
+        cols = {
+            c["name"] for c in inspect(temp_engine).get_columns("user_supplement_inventory")
+        }
+        assert "usual_days" in cols
+        assert "is_usual" in cols
+        assert "usual_when" in cols
+        assert "name" in cols
+        assert "notes" in cols
+        assert "active" in cols
+        db = TempSession()
+        try:
+            row = (
+                db.query(SupplementInventory)
+                .filter(SupplementInventory.name == "Kept row")
+                .one()
+            )
+            assert row.is_usual is True
+            assert row.usual_when == "evening"
+            assert row.usual_days is None
+        finally:
+            db.close()
     finally:
-        db.close()
+        database.engine = old_engine
+        temp_engine.dispose()
+        db_path.unlink(missing_ok=True)
     print("PASS: migration adds usual_days and keeps the existing row")
 
 
@@ -93,6 +108,7 @@ def _register(c: TestClient) -> dict:
 
 
 def test_patch_usual_days_and_every_day_default():
+    init_db()
     with TestClient(app) as c:
         session = _register(c)
         headers = session["headers"]

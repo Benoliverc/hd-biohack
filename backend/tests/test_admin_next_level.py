@@ -10,14 +10,9 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-os.environ["ADMIN_EMAILS"] = (
-    "benjaminlammens@gmail.com,benjamin@test.hd-biohack.local,admin@test.hd-biohack.local"
-)
-
 from app.config import get_settings
 
-get_settings.cache_clear()
-
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
@@ -41,6 +36,36 @@ from app.usage import (
 )
 
 client = TestClient(app)
+_ADMIN_TOKEN: dict[str, str] | None = None
+
+
+def _admin_headers(admin: User) -> dict[str, str]:
+    global _ADMIN_TOKEN
+    if _ADMIN_TOKEN is None:
+        login = client.post(
+            "/auth/login", json={"username": admin.email, "password": "Wolkje"}
+        )
+        assert login.status_code == 200, login.text
+        _ADMIN_TOKEN = {"Authorization": f"Bearer {login.json()['access_token']}"}
+    return _ADMIN_TOKEN
+
+
+_ADMIN_EMAILS = (
+    "benjaminlammens@gmail.com,benjamin@test.hd-biohack.local,admin@test.hd-biohack.local"
+)
+
+
+@pytest.fixture(autouse=True)
+def _admin_allowlist():
+    prev = os.environ.get("ADMIN_EMAILS")
+    os.environ["ADMIN_EMAILS"] = _ADMIN_EMAILS
+    get_settings.cache_clear()
+    yield
+    if prev is None:
+        os.environ.pop("ADMIN_EMAILS", None)
+    else:
+        os.environ["ADMIN_EMAILS"] = prev
+    get_settings.cache_clear()
 
 # 2026-11-15 04:30 HKT == 2026-11-14 20:30 UTC (inside 00:00–08:00 HKT)
 EARLY_HKT = datetime(2026, 11, 14, 20, 30, 0)
@@ -502,7 +527,11 @@ def test_funnel_counts_match_fixtures():
         assert steps["move_done"]["dropoff"] == 4
 
         assert pulse["funnel_7"]["steps"][0]["label"] == "Signed up"
-        r = client.get(f"/admin/overview/pulse?actor_user_id={admin.id}")
+        admin_headers = _admin_headers(admin)
+        r = client.get(
+            f"/admin/overview/pulse?actor_user_id={admin.id}",
+            headers=admin_headers,
+        )
         assert r.status_code == 200, r.text
         body = r.json()
         assert "funnel_7" in body and "funnel_30" in body and "health" in body
@@ -613,9 +642,16 @@ def test_literacy_event_write_auth_and_rejection():
         db.close()
 
     # Non-admin can write; admin route still 403 for a non-admin actor.
-    r403 = client.get(f"/admin/insights?actor_user_id={uid}&period=7")
+    r403 = client.get(
+        f"/admin/insights?actor_user_id={uid}&period=7",
+        headers=headers,
+    )
     assert r403.status_code == 403
-    r200 = client.get(f"/admin/insights?actor_user_id={admin.id}&period=7")
+    admin_headers = _admin_headers(admin)
+    r200 = client.get(
+        f"/admin/insights?actor_user_id={admin.id}&period=7",
+        headers=admin_headers,
+    )
     assert r200.status_code == 200, r200.text
     assert "literacy" in r200.json()
     print("PASS: literacy writes accepted; unknown rejected; unauth/fail are 204")

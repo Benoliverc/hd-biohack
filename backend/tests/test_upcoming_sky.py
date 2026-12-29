@@ -163,7 +163,7 @@ def test_upcoming_endpoint_uses_same_bucket_as_today(monkeypatch):
     from app.api import routes as routes_mod
 
     fixed = date(2026, 11, 11)
-    monkeypatch.setattr(routes_mod, "hkt_today", lambda: fixed)
+    monkeypatch.setattr(routes_mod, "hkt_today", lambda tz_name=None: fixed)
 
     today = client.get("/transits/today")
     upcoming = client.get("/transits/upcoming")
@@ -189,7 +189,7 @@ def test_upcoming_stable_inside_one_bucket(monkeypatch):
     from app.api import routes as routes_mod
 
     fixed = date(2026, 11, 11)
-    monkeypatch.setattr(routes_mod, "hkt_today", lambda: fixed)
+    monkeypatch.setattr(routes_mod, "hkt_today", lambda tz_name=None: fixed)
     a = client.get("/transits/upcoming").json()
     b = client.get("/transits/upcoming").json()
     assert a == b
@@ -211,9 +211,9 @@ def test_upcoming_changes_across_0700_boundary(monkeypatch):
 
     d0 = date(2026, 11, 11)
     d1 = date(2026, 11, 12)
-    monkeypatch.setattr(routes_mod, "hkt_today", lambda: d0)
+    monkeypatch.setattr(routes_mod, "hkt_today", lambda tz_name=None: d0)
     before = client.get("/transits/upcoming").json()
-    monkeypatch.setattr(routes_mod, "hkt_today", lambda: d1)
+    monkeypatch.setattr(routes_mod, "hkt_today", lambda tz_name=None: d1)
     after = client.get("/transits/upcoming").json()
 
     assert before["today"] == d0.isoformat()
@@ -239,7 +239,7 @@ def test_upcoming_missing_chart_404(monkeypatch):
     from app.api import routes as routes_mod
 
     init_db()
-    monkeypatch.setattr(routes_mod, "hkt_today", lambda: date(2026, 11, 11))
+    monkeypatch.setattr(routes_mod, "hkt_today", lambda tz_name=None: date(2026, 11, 11))
     res = client.get("/transits/upcoming", params={"natal_chart_id": 9_999_999})
     assert res.status_code == 404
 

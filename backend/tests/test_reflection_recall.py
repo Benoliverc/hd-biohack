@@ -696,6 +696,7 @@ def test_recall_rows_excluded_from_counts_history_and_list():
 
 def test_transits_today_refresh_is_sticky():
     user = _ensure_user()
+    headers = _headers_for()
     chart_id = _ensure_chart(user.id)
     _clear(user.id, chart_id)
     live_today = _account_today(user)
@@ -703,6 +704,7 @@ def test_transits_today_refresh_is_sticky():
     probe = client.get(
         "/transits/today",
         params={"natal_chart_id": chart_id, "user_id": user.id},
+        headers=headers,
     )
     assert probe.status_code == 200, probe.text
     indication = probe.json()["indication"]
@@ -753,10 +755,12 @@ def test_transits_today_refresh_is_sticky():
     first = client.get(
         "/transits/today",
         params={"natal_chart_id": chart_id, "user_id": user.id},
+        headers=headers,
     )
     second = client.get(
         "/transits/today",
         params={"natal_chart_id": chart_id, "user_id": user.id},
+        headers=headers,
     )
     assert first.status_code == 200, first.text
     assert second.status_code == 200, second.text
