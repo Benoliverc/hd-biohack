@@ -13,7 +13,6 @@ os.environ["SEED_DEV_USERS"] = "false"
 os.environ["BETA_FULL_ACCESS"] = "true"
 os.environ["SQLITE_PATH"] = str(Path("/tmp/hd-biohack-test-user-created-at.db"))
 os.environ["RESEND_API_KEY"] = ""
-os.environ["ADMIN_EMAILS"] = "admin@test.hd-biohack.local"
 
 Path(os.environ["SQLITE_PATH"]).unlink(missing_ok=True)
 

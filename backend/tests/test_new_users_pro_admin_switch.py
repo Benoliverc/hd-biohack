@@ -12,7 +12,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 os.environ["SEED_DEV_USERS"] = "false"
 os.environ["BETA_FULL_ACCESS"] = "false"
 os.environ["SQLITE_PATH"] = str(Path("/tmp/hd-biohack-test-new-users-pro-admin-switch.db"))
-os.environ["ADMIN_EMAILS"] = "admin@test.hd-biohack.local,benjamin@test.hd-biohack.local"
 
 Path(os.environ["SQLITE_PATH"]).unlink(missing_ok=True)
 
@@ -41,14 +40,22 @@ client = TestClient(app)
 @pytest.fixture(autouse=True)
 def _overlay_off_and_isolated_settings():
     prev = os.environ.get("BETA_FULL_ACCESS")
+    prev_admin = os.environ.get("ADMIN_EMAILS")
     os.environ["BETA_FULL_ACCESS"] = "false"
     os.environ["SEED_DEV_USERS"] = "false"
+    os.environ["ADMIN_EMAILS"] = (
+        "admin@test.hd-biohack.local,benjamin@test.hd-biohack.local"
+    )
     get_settings.cache_clear()
     yield
     if prev is None:
         os.environ.pop("BETA_FULL_ACCESS", None)
     else:
         os.environ["BETA_FULL_ACCESS"] = prev
+    if prev_admin is None:
+        os.environ.pop("ADMIN_EMAILS", None)
+    else:
+        os.environ["ADMIN_EMAILS"] = prev_admin
     get_settings.cache_clear()
 
 
@@ -104,10 +111,19 @@ def _ensure_admin_and_member() -> tuple[User, User]:
         db2.close()
 
 
+_TOKEN_CACHE: dict[tuple[str, str], dict[str, str]] = {}
+
+
 def _auth_headers(username: str, password: str) -> dict[str, str]:
+    key = (username, password)
+    cached = _TOKEN_CACHE.get(key)
+    if cached is not None:
+        return cached
     r = client.post("/auth/login", json={"username": username, "password": password})
     assert r.status_code == 200, r.text
-    return {"Authorization": f"Bearer {r.json()['access_token']}"}
+    headers = {"Authorization": f"Bearer {r.json()['access_token']}"}
+    _TOKEN_CACHE[key] = headers
+    return headers
 
 
 def test_register_defaults_to_pro_and_caller_cannot_pick_tier():

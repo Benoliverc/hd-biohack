@@ -10,6 +10,7 @@ stores only a SHA-256 hash so logout can revoke the row.
 from __future__ import annotations
 
 import hashlib
+import os
 import secrets
 import threading
 import time
@@ -197,14 +198,36 @@ _RATE_PRUNE_INTERVAL = 300.0
 _RATE_MAX_KEYS = 4096
 
 
+def _running_on_railway() -> bool:
+    return bool(
+        (os.environ.get("RAILWAY_ENVIRONMENT") or "").strip()
+        or (os.environ.get("RAILWAY_PROJECT_ID") or "").strip()
+    )
+
+
+def _single_ip(value: str) -> str:
+    token = (value or "").strip()
+    if not token or "," in token:
+        return ""
+    return token
+
+
 def _client_ip(request: Request | None) -> str:
+    """Return a rate-limit key the caller cannot pick.
+
+    X-Forwarded-For is ignored. The leftmost hop is client-controlled unless a
+    proxy replaces the whole header, and Railway does not promise a fixed hop
+    count. On Railway the public edge overwrites X-Real-IP with the connecting
+    client, so that header is the per-user key. The socket peer is the Railway
+    proxy, so using it would put every caller in one bucket. Off Railway, use
+    the connection address.
+    """
     if request is None:
         return ""
-    forwarded = request.headers.get("x-forwarded-for", "")
-    if forwarded:
-        first = forwarded.split(",", 1)[0].strip()
-        if first:
-            return first
+    if _running_on_railway():
+        real_ip = _single_ip(request.headers.get("x-real-ip", ""))
+        if real_ip:
+            return real_ip
     return (request.client.host if request.client else "") or ""
 
 

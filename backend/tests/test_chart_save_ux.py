@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -11,14 +12,19 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.auth import hash_password
+from app.config import get_settings
 from app.database import SessionLocal, init_db
 from app.main import app
 from app.models import NatalChart, User
 
 client = TestClient(app)
+_TOKEN_CACHE: dict[int, dict[str, str]] = {}
 
 def _headers_for(user: User) -> dict[str, str]:
     """Login so chart save uses the session user (client user_id is ignored)."""
+    cached = _TOKEN_CACHE.get(user.id)
+    if cached is not None:
+        return cached
     # Ensure password login works
     db = _db()
     try:
@@ -35,7 +41,9 @@ def _headers_for(user: User) -> dict[str, str]:
     if r.status_code != 200:
         r = client.post("/auth/login", json={"username": username, "password": "test123"})
     assert r.status_code == 200, r.text
-    return {"Authorization": f"Bearer {r.json()['access_token']}"}
+    headers = {"Authorization": f"Bearer {r.json()['access_token']}"}
+    _TOKEN_CACHE[user.id] = headers
+    return headers
 
 
 
@@ -156,40 +164,50 @@ def test_update_rejects_slot_kind_change():
 
 def test_free_create_friend_rejected():
     """Free users cannot create People charts (403)."""
-    user = _ensure_user()
-    headers = _headers_for(user)
-    # Ensure free
-    db = _db()
+    prev_beta = os.environ.get("BETA_FULL_ACCESS")
+    os.environ["BETA_FULL_ACCESS"] = "false"
+    get_settings.cache_clear()
     try:
-        u = db.get(User, user.id)
-        assert u is not None
-        u.subscription_tier = "free"
-        u.biohacking_enabled = False
-        db.commit()
-        db.query(NatalChart).filter(NatalChart.user_id == user.id).delete()
-        db.commit()
-    finally:
-        db.close()
+        user = _ensure_user()
+        headers = _headers_for(user)
+        # Ensure free
+        db = _db()
+        try:
+            u = db.get(User, user.id)
+            assert u is not None
+            u.subscription_tier = "free"
+            u.biohacking_enabled = False
+            db.commit()
+            db.query(NatalChart).filter(NatalChart.user_id == user.id).delete()
+            db.commit()
+        finally:
+            db.close()
 
-    r = client.post(
-        "/chart/calculate",
-        headers=headers,
-        json={
-            "birth_date": "1988-01-02",
-            "birth_time": "08:15:00",
-            "birth_city": "Hong Kong",
-            "lat": 22.3193,
-            "lon": 114.1694,
-            "user_id": user.id,
-            "save": True,
-            "label": "Friend B",
-            "slot_kind": "friend",
-        },
-    )
-    assert r.status_code == 403, r.text
-    detail = r.json()["detail"].lower()
-    assert "pro" in detail or "people" in detail or "me chart" in detail
-    print("PASS: Free create friend rejected with 403")
+        r = client.post(
+            "/chart/calculate",
+            headers=headers,
+            json={
+                "birth_date": "1988-01-02",
+                "birth_time": "08:15:00",
+                "birth_city": "Hong Kong",
+                "lat": 22.3193,
+                "lon": 114.1694,
+                "user_id": user.id,
+                "save": True,
+                "label": "Friend B",
+                "slot_kind": "friend",
+            },
+        )
+        assert r.status_code == 403, r.text
+        detail = r.json()["detail"].lower()
+        assert "pro" in detail or "people" in detail or "me chart" in detail
+        print("PASS: Free create friend rejected with 403")
+    finally:
+        if prev_beta is None:
+            os.environ.pop("BETA_FULL_ACCESS", None)
+        else:
+            os.environ["BETA_FULL_ACCESS"] = prev_beta
+        get_settings.cache_clear()
 
 
 def _ensure_pro_user() -> User:
@@ -229,6 +247,7 @@ def _ensure_pro_user() -> User:
 
 def test_pro_create_friend_omits_id_inserts():
     user = _ensure_pro_user()
+    headers = _headers_for(user)
     db = _db()
     try:
         before = db.query(NatalChart).filter(NatalChart.user_id == user.id).count()

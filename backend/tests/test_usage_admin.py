@@ -10,15 +10,9 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-# Ensure admin allowlist before settings are cached for this process.
-os.environ["ADMIN_EMAILS"] = (
-    "benjaminlammens@gmail.com,benjamin@test.hd-biohack.local,admin@test.hd-biohack.local"
-)
-
 from app.config import get_settings
 
-get_settings.cache_clear()
-
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
@@ -40,6 +34,23 @@ from app.usage import (
 
 
 client = TestClient(app)
+
+_ADMIN_EMAILS = (
+    "benjaminlammens@gmail.com,benjamin@test.hd-biohack.local,admin@test.hd-biohack.local"
+)
+
+
+@pytest.fixture(autouse=True)
+def _admin_allowlist():
+    prev = os.environ.get("ADMIN_EMAILS")
+    os.environ["ADMIN_EMAILS"] = _ADMIN_EMAILS
+    get_settings.cache_clear()
+    yield
+    if prev is None:
+        os.environ.pop("ADMIN_EMAILS", None)
+    else:
+        os.environ["ADMIN_EMAILS"] = prev
+    get_settings.cache_clear()
 
 
 def _clear_page_view_debounce() -> None:
@@ -93,6 +104,11 @@ def _ensure_users() -> tuple[User, User]:
             db.add(non)
             db.commit()
             db.refresh(non)
+        elif not non.password_hash:
+            non.password_hash = hash_password("sam123")
+            non.username = non.username or "Sam"
+            db.commit()
+            db.refresh(non)
 
         admin_id, non_id = admin.id, non.id
     finally:
@@ -119,18 +135,47 @@ def test_admin_email_allowlist():
     print("PASS: admin email allowlist")
 
 
+_TOKEN_CACHE: dict[tuple[str, str], dict[str, str]] = {}
+
+
+def _auth_headers(username: str, password: str) -> dict[str, str]:
+    key = (username, password)
+    cached = _TOKEN_CACHE.get(key)
+    if cached is not None:
+        return cached
+    r = client.post("/auth/login", json={"username": username, "password": password})
+    assert r.status_code == 200, r.text
+    headers = {"Authorization": f"Bearer {r.json()['access_token']}"}
+    _TOKEN_CACHE[key] = headers
+    return headers
+
+
+def _admin_headers() -> dict[str, str]:
+    return _auth_headers("benjamin@test.hd-biohack.local", "Wolkje")
+
+
+def _non_admin_headers() -> dict[str, str]:
+    return _auth_headers("sam@test.hd-biohack.local", "sam123")
+
+
 def test_ac2_non_admin_403():
     admin, non = _ensure_users()
-    r = client.get(f"/admin/usage/events?actor_user_id={non.id}")
+    headers = _non_admin_headers()
+    r = client.get(f"/admin/usage/events?actor_user_id={non.id}", headers=headers)
     assert r.status_code == 403, r.text
-    r2 = client.get(f"/admin/usage/stats/daily?actor_user_id={non.id}")
+    r2 = client.get(
+        f"/admin/usage/stats/daily?actor_user_id={non.id}", headers=headers
+    )
     assert r2.status_code == 403
     print("PASS AC2: non-admin 403")
 
 
 def test_ac1_admin_can_list_events():
     admin, _ = _ensure_users()
-    r = client.get(f"/admin/usage/events?actor_user_id={admin.id}&limit=10")
+    r = client.get(
+        f"/admin/usage/events?actor_user_id={admin.id}&limit=10",
+        headers=_admin_headers(),
+    )
     assert r.status_code == 200, r.text
     body = r.json()
     assert "total" in body and "items" in body
@@ -184,6 +229,7 @@ def test_ac4_chart_generated_even_without_save():
     # Hong Kong seeded city — no live geocode needed
     r = client.post(
         "/chart/calculate",
+        headers=_admin_headers(),
         json={
             "birth_date": "1990-05-15",
             "birth_time": "14:30",
@@ -215,9 +261,11 @@ def test_ac4_chart_generated_even_without_save():
 
 def test_ac5_protocol_generated():
     admin, _ = _ensure_users()
+    headers = _admin_headers()
     # Protocol endpoint now requires a saved natal chart for the user.
     save = client.post(
         "/chart/calculate",
+        headers=headers,
         json={
             "birth_date": "1990-05-15",
             "birth_time": "14:30",
@@ -245,6 +293,7 @@ def test_ac5_protocol_generated():
 
     r = client.post(
         "/biohack/protocol",
+        headers=headers,
         json={"user_id": admin.id, "natal_chart_id": natal_id},
     )
     assert r.status_code == 200, r.text
@@ -330,7 +379,8 @@ def test_ac6_unique_users_logged_in():
 
     r = client.get(
         f"/admin/usage/stats/daily?actor_user_id={admin.id}"
-        f"&from={day.isoformat()}&to={day.isoformat()}"
+        f"&from={day.isoformat()}&to={day.isoformat()}",
+        headers=_admin_headers(),
     )
     assert r.status_code == 200, r.text
     row = r.json()[0]
@@ -350,8 +400,13 @@ def test_ac7_week_month_rollups():
     finally:
         db.close()
     admin, _ = _ensure_users()
-    assert client.get(f"/admin/usage/stats/weekly?actor_user_id={admin.id}").status_code == 200
-    assert client.get(f"/admin/usage/stats/monthly?actor_user_id={admin.id}").status_code == 200
+    headers = _admin_headers()
+    assert client.get(
+        f"/admin/usage/stats/weekly?actor_user_id={admin.id}", headers=headers
+    ).status_code == 200
+    assert client.get(
+        f"/admin/usage/stats/monthly?actor_user_id={admin.id}", headers=headers
+    ).status_code == 200
     print("PASS AC7: week/month endpoints")
 
 
@@ -359,7 +414,8 @@ def test_ac8_empty_events_ok():
     admin, _ = _ensure_users()
     # Far-future day with no events
     r = client.get(
-        f"/admin/usage/events?actor_user_id={admin.id}&day=2099-01-01"
+        f"/admin/usage/events?actor_user_id={admin.id}&day=2099-01-01",
+        headers=_admin_headers(),
     )
     assert r.status_code == 200
     body = r.json()
@@ -424,7 +480,11 @@ def test_page_view_known_path_records_metadata():
     finally:
         before.close()
 
-    r = client.post("/usage/page-view", json={"path": "/biohack", "user_id": admin.id})
+    r = client.post(
+        "/usage/page-view",
+        json={"path": "/biohack", "user_id": admin.id},
+        headers=_admin_headers(),
+    )
     assert r.status_code == 204, r.text
 
     after = _db()
@@ -549,12 +609,26 @@ def test_page_view_logged_in_increments_views_and_unique():
     finally:
         db.close()
 
+    a_headers = _auth_headers(f"pv_a_{stamp}@example.com", "password123")
+    b_headers = _auth_headers(f"pv_b_{stamp}@example.com", "password123")
     _clear_page_view_debounce()
-    assert client.post("/usage/page-view", json={"path": "/soul", "user_id": a_id}).status_code == 204
+    assert client.post(
+        "/usage/page-view",
+        json={"path": "/soul", "user_id": a_id},
+        headers=a_headers,
+    ).status_code == 204
     _clear_page_view_debounce()
-    assert client.post("/usage/page-view", json={"path": "/soul", "user_id": a_id}).status_code == 204
+    assert client.post(
+        "/usage/page-view",
+        json={"path": "/soul", "user_id": a_id},
+        headers=a_headers,
+    ).status_code == 204
     _clear_page_view_debounce()
-    assert client.post("/usage/page-view", json={"path": "/soul", "user_id": b_id}).status_code == 204
+    assert client.post(
+        "/usage/page-view",
+        json={"path": "/soul", "user_id": b_id},
+        headers=b_headers,
+    ).status_code == 204
 
     db = _db()
     try:
@@ -580,10 +654,15 @@ def test_page_visits_in_week_month_rollups():
     finally:
         db.close()
     admin, _ = _ensure_users()
-    r = client.get(f"/admin/usage/stats/weekly?actor_user_id={admin.id}")
+    headers = _admin_headers()
+    r = client.get(
+        f"/admin/usage/stats/weekly?actor_user_id={admin.id}", headers=headers
+    )
     assert r.status_code == 200
     assert "page_visits" in r.json()[-1]
-    r2 = client.get(f"/admin/usage/stats/monthly?actor_user_id={admin.id}")
+    r2 = client.get(
+        f"/admin/usage/stats/monthly?actor_user_id={admin.id}", headers=headers
+    )
     assert r2.status_code == 200
     assert "page_visits" in r2.json()[-1]
     print("PASS: week/month page_visits")
@@ -592,16 +671,25 @@ def test_page_visits_in_week_month_rollups():
 def test_default_events_exclude_page_view_pages_filter_includes():
     _clear_page_view_debounce()
     admin, _ = _ensure_users()
+    headers = _admin_headers()
     # Ensure at least one page_view exists
-    client.post("/usage/page-view", json={"path": "/transits", "user_id": admin.id})
+    client.post(
+        "/usage/page-view",
+        json={"path": "/transits", "user_id": admin.id},
+        headers=headers,
+    )
 
-    r_all = client.get(f"/admin/usage/events?actor_user_id={admin.id}&limit=200")
+    r_all = client.get(
+        f"/admin/usage/events?actor_user_id={admin.id}&limit=200",
+        headers=headers,
+    )
     assert r_all.status_code == 200
     items_all = r_all.json()["items"]
     assert all(i["event_type"] != "page_view" for i in items_all)
 
     r_pages = client.get(
-        f"/admin/usage/events?actor_user_id={admin.id}&event_type=page_view&limit=200"
+        f"/admin/usage/events?actor_user_id={admin.id}&event_type=page_view&limit=200",
+        headers=headers,
     )
     assert r_pages.status_code == 200
     items_pages = r_pages.json()["items"]
@@ -639,15 +727,15 @@ def test_page_view_path_normalization():
 
 def test_non_admin_still_403_on_usage_stats():
     _, non = _ensure_users()
-    assert client.get(f"/admin/usage/stats/daily?actor_user_id={non.id}").status_code == 403
-    assert client.get(f"/admin/usage/events?actor_user_id={non.id}&event_type=page_view").status_code == 403
+    headers = _non_admin_headers()
+    assert client.get(
+        f"/admin/usage/stats/daily?actor_user_id={non.id}", headers=headers
+    ).status_code == 403
+    assert client.get(
+        f"/admin/usage/events?actor_user_id={non.id}&event_type=page_view",
+        headers=headers,
+    ).status_code == 403
     print("PASS: non-admin 403 on usage (incl page_view filter)")
-
-def _auth_headers(username: str, password: str) -> dict[str, str]:
-    r = client.post("/auth/login", json={"username": username, "password": password})
-    assert r.status_code == 200, r.text
-    return {"Authorization": f"Bearer {r.json()['access_token']}"}
-
 
 def test_set_tier_requires_admin_and_allows_any_person():
     """PATCH /users/{id}/tier: admin may change any person; non-admin cannot."""

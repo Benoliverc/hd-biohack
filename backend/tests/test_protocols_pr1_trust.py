@@ -274,7 +274,7 @@ def test_reactivation_resets_usual_and_fresh_name_arrives_not_usual():
         assert marked.json()["is_usual"] is True
         assert marked.json()["usual_days"] == ["mon", "tue"]
 
-        removed = c.delete(f"/inventory/{item_id}?user_id={user_id}")
+        removed = c.delete(f"/inventory/{item_id}?user_id={user_id}", headers=headers)
         assert removed.status_code == 200, removed.text
 
         again = c.post(
@@ -294,7 +294,8 @@ def test_reactivation_resets_usual_and_fresh_name_arrives_not_usual():
         assert listed.status_code == 200, listed.text
         row = next(item for item in listed.json() if item["id"] == item_id)
         assert row["name"] == "Vitamin C"
-        assert row["notes"] == "kept note"
+        # Re-add writes the posted notes. This request sends none, so notes clear.
+        assert row["notes"] == ""
         assert row["is_usual"] is False
         assert row["usual_when"] is None
         assert row["usual_days"] is None

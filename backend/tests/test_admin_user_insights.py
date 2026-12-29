@@ -9,14 +9,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-os.environ["ADMIN_EMAILS"] = (
-    "benjaminlammens@gmail.com,benjamin@test.hd-biohack.local,admin@test.hd-biohack.local"
-)
-
 from app.config import get_settings
 
-get_settings.cache_clear()
-
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
@@ -31,6 +26,37 @@ from app.usage import (
 )
 
 client = TestClient(app)
+_TOKEN_CACHE: dict[tuple[str, str], dict[str, str]] = {}
+
+
+def _login_headers(username: str, password: str) -> dict[str, str]:
+    key = (username, password)
+    cached = _TOKEN_CACHE.get(key)
+    if cached is not None:
+        return cached
+    login = client.post("/auth/login", json={"username": username, "password": password})
+    assert login.status_code == 200, login.text
+    headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+    _TOKEN_CACHE[key] = headers
+    return headers
+
+
+_ADMIN_EMAILS = (
+    "benjaminlammens@gmail.com,benjamin@test.hd-biohack.local,admin@test.hd-biohack.local"
+)
+
+
+@pytest.fixture(autouse=True)
+def _admin_allowlist():
+    prev = os.environ.get("ADMIN_EMAILS")
+    os.environ["ADMIN_EMAILS"] = _ADMIN_EMAILS
+    get_settings.cache_clear()
+    yield
+    if prev is None:
+        os.environ.pop("ADMIN_EMAILS", None)
+    else:
+        os.environ["ADMIN_EMAILS"] = prev
+    get_settings.cache_clear()
 
 
 def _db() -> Session:
@@ -148,18 +174,34 @@ def test_admin_insights_and_pulse_gate():
             db.add(non)
             db.commit()
             db.refresh(non)
+        if not non.password_hash:
+            non.password_hash = hash_password("sam123")
+            db.commit()
         non_id = non.id
+        non_email = non.email
     finally:
         db.close()
 
-    r = client.get(f"/admin/insights?actor_user_id={non_id}&period=30")
+    non_headers = _login_headers(non_email, "sam123")
+    admin_headers = _login_headers(admin.email, "Wolkje")
+
+    r = client.get(
+        f"/admin/insights?actor_user_id={non_id}&period=30",
+        headers=non_headers,
+    )
     assert r.status_code == 403
-    r2 = client.get(f"/admin/overview/pulse?actor_user_id={admin.id}")
+    r2 = client.get(
+        f"/admin/overview/pulse?actor_user_id={admin.id}",
+        headers=admin_headers,
+    )
     assert r2.status_code == 200, r2.text
     body = r2.json()
     assert "new_today_count" in body
     assert "total_accounts" in body
-    r3 = client.get(f"/admin/insights?actor_user_id={admin.id}&period=30")
+    r3 = client.get(
+        f"/admin/insights?actor_user_id={admin.id}&period=30",
+        headers=admin_headers,
+    )
     assert r3.status_code == 200, r3.text
     ins = r3.json()
     assert ins["period_days"] == 30
@@ -223,13 +265,20 @@ def test_activation_rollup_me_natal():
 
 def test_admin_users_list_and_detail():
     admin = _ensure_admin()
-    r = client.get(f"/admin/users?actor_user_id={admin.id}&limit=10")
+    admin_headers = _login_headers(admin.email, "Wolkje")
+    r = client.get(
+        f"/admin/users?actor_user_id={admin.id}&limit=10",
+        headers=admin_headers,
+    )
     assert r.status_code == 200, r.text
     page = r.json()
     assert "total" in page and "items" in page
     assert page["total"] >= 1
     uid = page["items"][0]["id"]
-    d = client.get(f"/admin/users/{uid}?actor_user_id={admin.id}")
+    d = client.get(
+        f"/admin/users/{uid}?actor_user_id={admin.id}",
+        headers=admin_headers,
+    )
     assert d.status_code == 200, d.text
     detail = d.json()
     assert detail["id"] == uid
@@ -239,7 +288,10 @@ def test_admin_users_list_and_detail():
     assert "has_me_natal" in detail
     assert "recent_events" in detail
     # search
-    r2 = client.get(f"/admin/users?actor_user_id={admin.id}&q=benjamin")
+    r2 = client.get(
+        f"/admin/users?actor_user_id={admin.id}&q=benjamin",
+        headers=admin_headers,
+    )
     assert r2.status_code == 200
     assert r2.json()["total"] >= 1
     print("PASS: people list + detail privacy-safe")

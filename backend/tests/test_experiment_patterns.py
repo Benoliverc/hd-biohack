@@ -843,6 +843,7 @@ def test_endpoint_read_only_auth_and_transits_unchanged():
     first_today = client.get(
         "/transits/today",
         params={"natal_chart_id": chart_id, "user_id": user.id},
+        headers=headers,
     )
     assert first_today.status_code == 200, first_today.text
     recall_before = first_today.json()["indication"]["reflection_recall"]
@@ -892,6 +893,7 @@ def test_endpoint_read_only_auth_and_transits_unchanged():
     second_today = client.get(
         "/transits/today",
         params={"natal_chart_id": chart_id, "user_id": user.id},
+        headers=headers,
     )
     assert second_today.status_code == 200, second_today.text
     recall_after = second_today.json()["indication"]["reflection_recall"]
