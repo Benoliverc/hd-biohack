@@ -101,6 +101,7 @@ from ..schemas import (
     ExperimentPatternsOut,
     ProtocolCompletionIn,
     ProtocolCompletionOut,
+    TodayIndication,
     ProtocolCompletionsOut,
     ProtocolRequest,
     ProtocolResponseOut,
@@ -809,7 +810,7 @@ def list_protocol_completions(
             q = q.filter(ProtocolCompletion.day <= day_to)
     rows = q.order_by(ProtocolCompletion.day, ProtocolCompletion.item_id).all()
     items = [
-        r
+        ProtocolCompletionOut.model_validate(r)
         for r in rows
         if r.kind != RECALL_KIND and not str(r.item_id or "").startswith("recall:")
     ]
@@ -1084,8 +1085,8 @@ def calc_chart(
             row.birth_time = birth_time
             row.time_unknown = time_unknown
             row.birth_city = body.birth_city
-            row.lat = geo["lat"]
-            row.lon = geo["lon"]
+            row.lat = float(str(geo["lat"]))
+            row.lon = float(str(geo["lon"]))
             row.timezone = chart.get("timezone")
             row.chart_json = chart
             db.commit()
@@ -1438,7 +1439,11 @@ def transits_today(
         )
         indication["reflection_recall"] = recall
 
-    return TransitResponse(transit=transit, overlay=overlay, indication=indication)
+    return TransitResponse(
+        transit=transit,
+        overlay=overlay,
+        indication=TodayIndication.model_validate(indication) if indication is not None else None,
+    )
 
 
 

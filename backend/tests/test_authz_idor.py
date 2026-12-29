@@ -112,7 +112,12 @@ def test_transits_and_soul_idor_protection():
 
         soul_foreign = client.post(
             "/soul/sync",
-            json={"self_chart_id": chart_b_id, "friend_chart_id": chart_a_id, "context": "life"},
+            json={
+                "user_id": _user_b["id"],
+                "self_chart_id": chart_b_id,
+                "friend_chart_id": chart_a_id,
+                "context": "life",
+            },
             headers=headers_b,
         )
         assert soul_foreign.status_code == 404, soul_foreign.text

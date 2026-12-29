@@ -141,7 +141,7 @@ def _own_chart(db: Session, user: User) -> NatalChart | None:
     )
 
 
-@router.get("/mind-style", response_model=MindStyleStateOut)
+@router.get("/mind-style", response_model=MindStyleStateOut, response_model_exclude_none=True)
 def get_mind_style(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
@@ -150,7 +150,7 @@ def get_mind_style(
     return _row_out(row)
 
 
-@router.put("/mind-style", response_model=MindStyleStateOut)
+@router.put("/mind-style", response_model=MindStyleStateOut, response_model_exclude_none=True)
 def put_mind_style(
     body: MindStylePut,
     db: Session = Depends(get_db),
@@ -191,7 +191,7 @@ def put_mind_style(
     return _row_out(row)
 
 
-@router.patch("/mind-style", response_model=MindStyleStateOut)
+@router.patch("/mind-style", response_model=MindStyleStateOut, response_model_exclude_none=True)
 def patch_mind_style(
     body: MindStylePatch,
     db: Session = Depends(get_db),
