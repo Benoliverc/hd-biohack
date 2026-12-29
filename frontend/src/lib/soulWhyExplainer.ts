@@ -8,7 +8,7 @@
  * Zero React dependency, zero em/en dashes, informal Dutch (je/jij/jullie).
  */
 import type { SoulBadge, SoulSyncResult } from "@/lib/api";
-import { soulCenterCounts } from "@/lib/soulCenterCounts";
+import { safeSoulCenterCounts } from "@/lib/soulCenterCounts";
 import {
   soulChannelElementId,
   type SoulChannelRole,
@@ -787,7 +787,7 @@ export function buildSoulWhyModel(args: {
   const selfDefinedCount = strip.filter((r) => r.self === "defined").length;
   const friendDefinedCount = strip.filter((r) => r.friend === "defined").length;
 
-  const counts = soulCenterCounts(strip, result.composite);
+  const counts = safeSoulCenterCounts(strip, result.composite);
   const compositeDefined =
     counts?.compositeDefined ??
     (typeof result.composite?.defined_count === "number"

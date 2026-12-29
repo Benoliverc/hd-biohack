@@ -264,7 +264,128 @@ export function saveDayCompletions(
   }
 }
 
-/** Merge server rows into a day map (server wins on conflict). */
+const PENDING_OUTBOX_KEY = "hd-biohack:pending-completions:v1";
+
+export type PendingCompletionEntry = {
+  userId: number;
+  chartId: number;
+  day: string;
+  itemId: string;
+  payload: {
+    chart_id: number;
+    day: string;
+    item_id: string;
+    kind: CompletionKind;
+    label: string;
+    done: boolean;
+    note?: string | null;
+    reflection?: MoveReflection | null;
+    context_json?: Record<string, unknown> | null;
+  };
+  queuedAt: number;
+};
+
+function pendingOutboxKey(userId: number, chartId: number, day: string, itemId: string): string {
+  return `${userId}:${chartId}:${day}:${itemId}`;
+}
+
+export function loadPendingCompletions(): PendingCompletionEntry[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(PENDING_OUTBOX_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as PendingCompletionEntry[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function savePendingCompletions(entries: PendingCompletionEntry[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (entries.length === 0) {
+      window.localStorage.removeItem(PENDING_OUTBOX_KEY);
+    } else {
+      window.localStorage.setItem(PENDING_OUTBOX_KEY, JSON.stringify(entries));
+    }
+  } catch {
+    /* ignore quota */
+  }
+}
+
+export function enqueuePendingCompletion(entry: Omit<PendingCompletionEntry, "queuedAt">): void {
+  const targetKey = pendingOutboxKey(entry.userId, entry.chartId, entry.day, entry.itemId);
+  const rest = loadPendingCompletions().filter(
+    (row) => pendingOutboxKey(row.userId, row.chartId, row.day, row.itemId) !== targetKey
+  );
+  rest.push({ ...entry, queuedAt: Date.now() });
+  savePendingCompletions(rest);
+}
+
+export function clearPendingCompletion(
+  userId: number,
+  chartId: number,
+  day: string,
+  itemId: string
+): void {
+  const targetKey = pendingOutboxKey(userId, chartId, day, itemId);
+  const next = loadPendingCompletions().filter(
+    (row) => pendingOutboxKey(row.userId, row.chartId, row.day, row.itemId) !== targetKey
+  );
+  savePendingCompletions(next);
+}
+
+export function pendingItemIdsForDay(userId: number, chartId: number, day: string): Set<string> {
+  const out = new Set<string>();
+  for (const row of loadPendingCompletions()) {
+    if (row.userId === userId && row.chartId === chartId && row.day === day) {
+      out.add(row.itemId);
+    }
+  }
+  return out;
+}
+
+let _flushInFlight: Promise<number> | null = null;
+
+export async function flushPendingCompletions(
+  userId: number,
+  upsertFn: (userId: number, payload: PendingCompletionEntry["payload"]) => Promise<unknown>
+): Promise<number> {
+  if (_flushInFlight) return _flushInFlight;
+  _flushInFlight = (async () => {
+    const entries = loadPendingCompletions();
+    let flushed = 0;
+    const keep: PendingCompletionEntry[] = [];
+    for (const entry of entries) {
+      if (entry.userId !== userId) {
+        keep.push(entry);
+        continue;
+      }
+      try {
+        await upsertFn(userId, entry.payload);
+        flushed += 1;
+      } catch (err) {
+        const status =
+          err && typeof err === "object" && "status" in err
+            ? Number((err as { status?: unknown }).status || 0)
+            : 0;
+        // Drop permanent 4xx errors (except auth/timeout/rate-limit); retry transient/network/5xx.
+        const permanent = status >= 400 && status < 500 && status !== 401 && status !== 408 && status !== 429;
+        if (!permanent) {
+          keep.push(entry);
+        }
+      }
+    }
+    savePendingCompletions(keep);
+    return flushed;
+  })().finally(() => {
+    _flushInFlight = null;
+  });
+  return _flushInFlight;
+}
+
+/** Merge server rows into a day map (server wins except for unsynced local pending items). */
 export function mergeServerCompletions(
   local: DayCompletions,
   serverItems: Array<{
@@ -275,11 +396,13 @@ export function mergeServerCompletions(
     note?: string | null;
     reflection?: string | null;
     context_json?: Record<string, unknown> | null;
-  }>
+  }>,
+  pendingItemIds?: ReadonlySet<string>
 ): DayCompletions {
   const next: DayCompletions = { ...local };
   for (const row of serverItems) {
     if (isNonPracticeSeedRow(row.item_id, row.kind)) continue;
+    if (pendingItemIds && pendingItemIds.has(row.item_id) && next[row.item_id]) continue;
     const reflection = normalizeMoveReflection(row.reflection);
     const context =
       row.context_json && typeof row.context_json === "object" && !Array.isArray(row.context_json)

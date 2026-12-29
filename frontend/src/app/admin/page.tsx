@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   api,
+  isApiError,
   type AdminInsights,
   type AdminOverviewPulse,
   type AdminPlatforms,
@@ -269,9 +270,8 @@ export default function AdminPage() {
         setMonthly(await api.adminUsageStatsMonthly(user.id, 12));
       }
     } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
-      if (/admin only|403/i.test(msg)) setForbidden(true);
-      else setError(msg);
+      if (isApiError(e) && e.status === 403) setForbidden(true);
+      else setError(e instanceof Error ? e.message : String(e));
     } finally {
       setLoadingStats(false);
     }
@@ -291,9 +291,8 @@ export default function AdminPage() {
       setEvents(page.items);
       setTotal(page.total);
     } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
-      if (/admin only|403/i.test(msg)) setForbidden(true);
-      else setError(msg);
+      if (isApiError(e) && e.status === 403) setForbidden(true);
+      else setError(e instanceof Error ? e.message : String(e));
     } finally {
       setLoadingEvents(false);
     }
@@ -305,9 +304,8 @@ export default function AdminPage() {
     try {
       setPulse(await api.adminOverviewPulse(user.id, LIVE_WEB_BUILD));
     } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
-      if (/admin only|403/i.test(msg)) setForbidden(true);
-      else setError(msg);
+      if (isApiError(e) && e.status === 403) setForbidden(true);
+      else setError(e instanceof Error ? e.message : String(e));
     } finally {
       setLoadingPulse(false);
     }
@@ -319,9 +317,8 @@ export default function AdminPage() {
     try {
       setPlatforms(await api.adminPlatforms(user.id, LIVE_WEB_BUILD));
     } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
-      if (/admin only|403/i.test(msg)) setForbidden(true);
-      else setError(msg);
+      if (isApiError(e) && e.status === 403) setForbidden(true);
+      else setError(e instanceof Error ? e.message : String(e));
     } finally {
       setLoadingPlatforms(false);
     }
@@ -333,9 +330,8 @@ export default function AdminPage() {
     try {
       setInsights(await api.adminInsights(user.id, insightsPeriod));
     } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
-      if (/admin only|403/i.test(msg)) setForbidden(true);
-      else setError(msg);
+      if (isApiError(e) && e.status === 403) setForbidden(true);
+      else setError(e instanceof Error ? e.message : String(e));
     } finally {
       setLoadingInsights(false);
     }
@@ -358,9 +354,8 @@ export default function AdminPage() {
       setPeople(page.items);
       setPeopleTotal(page.total);
     } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
-      if (/admin only|403/i.test(msg)) setForbidden(true);
-      else setError(msg);
+      if (isApiError(e) && e.status === 403) setForbidden(true);
+      else setError(e instanceof Error ? e.message : String(e));
     } finally {
       setLoadingPeople(false);
     }
@@ -382,9 +377,8 @@ export default function AdminPage() {
       try {
         setDetail(await api.adminUserDetail(user.id, id, LIVE_WEB_BUILD));
       } catch (e) {
-        const msg = e instanceof Error ? e.message : String(e);
-        if (/admin only|403/i.test(msg)) setForbidden(true);
-        else setError(msg);
+        if (isApiError(e) && e.status === 403) setForbidden(true);
+        else setError(e instanceof Error ? e.message : String(e));
       } finally {
         setLoadingDetail(false);
       }

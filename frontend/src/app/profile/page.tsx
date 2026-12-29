@@ -357,11 +357,28 @@ function ProfilePage() {
   /** People charts only: person | partner relationship label. */
   const [personRole, setPersonRole] = useState<"person" | "partner">("person");
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [chartsLoadError, setChartsLoadError] = useState<string | null>(null);
+  const [chartsRetryNonce, setChartsRetryNonce] = useState(0);
+  const [pendingConfirm, setPendingConfirm] = useState<{
+    message: string;
+    confirmLabel?: string;
+    destructive?: boolean;
+    onConfirm: () => void;
+  } | null>(null);
   const [personEditorOpen, setPersonEditorOpen] = useState(true);
   const [recentPersonIds, setRecentPersonIds] = useState<number[]>([]);
   const [morePeopleOpen, setMorePeopleOpen] = useState(false);
   const peopleFormRef = useRef<HTMLDivElement | null>(null);
   const userId = user?.id ?? null;
+
+  useEffect(() => {
+    if (!pendingConfirm) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPendingConfirm(null);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [pendingConfirm]);
 
   useEffect(() => {
     setRecentPersonIds(userId != null ? readChartRecentPersonIds(userId) : []);
@@ -633,6 +650,7 @@ function ProfilePage() {
       setViewMode(null);
       setSavedForm(null);
       setError(null);
+      setChartsLoadError(null);
       setSavedPeople([]);
       setEditingChartId(null);
       editingChartIdRef.current = null;
@@ -641,6 +659,7 @@ function ProfilePage() {
       try {
         const rows = await refreshPeople(user.id);
         if (cancelled || peopleFetchGen.current !== gen) return;
+        setChartsLoadError(null);
         if (!rows.length) {
           // Leave birth fields empty — demo only via labeled "Try demo chart" control.
           setDemoBirthActive(false);
@@ -669,8 +688,9 @@ function ProfilePage() {
         // No You yet: leave fields empty for first-run. Do not auto-apply a person chart.
         if (preferred && isSelfRow(preferred)) applyRow(preferred);
         setHydratedUserId(user.id);
-      } catch {
+      } catch (e) {
         if (!cancelled && peopleFetchGen.current === gen) {
+          setChartsLoadError(e instanceof Error ? e.message : String(e));
           setHydratedUserId(user.id);
         }
       }
@@ -686,6 +706,7 @@ function ProfilePage() {
     refreshPeople,
     applyRow,
     pickPreferredRow,
+    chartsRetryNonce,
   ]);
 
   // Honor a new ?person= (Soul arrival, reload, or the query catching up after a switch).
@@ -1048,7 +1069,8 @@ function ProfilePage() {
   /** saveIntent: update = overwrite selected; create = always insert; preview = calc only. */
   const submit = async (
     saveIntent: "update" | "create" | "preview",
-    kindOverride?: SaveAs
+    kindOverride?: SaveAs,
+    skipReplaceConfirm = false
   ) => {
     const save = saveIntent !== "preview";
     setBusyMode(save ? "save" : "preview");
@@ -1105,16 +1127,22 @@ function ProfilePage() {
         throw new Error(t("chart.people.enterNameNotMe"));
       }
 
-      if (saveIntent === "update" && selectedSavedRow) {
-        const ok =
+      if (saveIntent === "update" && selectedSavedRow && !skipReplaceConfirm) {
+        const message =
           frozenSlot === "self"
-            ? window.confirm(
-                t("chart.people.confirmReplaceYou")
-              )
-            : window.confirm(
-                t("chart.people.confirmReplacePerson", { name: friendChipLabel(selectedSavedRow, t("chart.people.personFallback")) })
-              );
-        if (!ok) return;
+            ? t("chart.people.confirmReplaceYou")
+            : t("chart.people.confirmReplacePerson", {
+                name: friendChipLabel(selectedSavedRow, t("chart.people.personFallback")),
+              });
+        setPendingConfirm({
+          message,
+          confirmLabel: locale === "nl" ? "Overschrijven" : "Replace",
+          onConfirm: () => {
+            setPendingConfirm(null);
+            void submit(saveIntent, kindOverride, true);
+          },
+        });
+        return;
       }
 
       let useLat = lat;
@@ -1339,14 +1367,8 @@ function ProfilePage() {
     setPersonEditorOpen(false);
   };
 
-  const deletePerson = async (row: SavedChartRow) => {
+  const executeDeletePerson = async (row: SavedChartRow) => {
     if (!user) return;
-    const ok = window.confirm(
-      isSelfRow(row)
-        ? t("chart.people.confirmRemoveYou")
-        : t("chart.people.confirmRemovePerson", { name: friendChipLabel(row, t("chart.people.personFallback")) })
-    );
-    if (!ok) return;
     setDeletingId(row.id);
     setError(null);
     try {
@@ -1382,6 +1404,24 @@ function ProfilePage() {
     } finally {
       setDeletingId(null);
     }
+  };
+
+  const deletePerson = (row: SavedChartRow) => {
+    if (!user) return;
+    const message = isSelfRow(row)
+      ? t("chart.people.confirmRemoveYou")
+      : t("chart.people.confirmRemovePerson", {
+          name: friendChipLabel(row, t("chart.people.personFallback")),
+        });
+    setPendingConfirm({
+      message,
+      confirmLabel: locale === "nl" ? "Verwijderen" : "Remove",
+      destructive: true,
+      onConfirm: () => {
+        setPendingConfirm(null);
+        void executeDeletePerson(row);
+      },
+    });
   };
 
   const handleTabChange = (next: ChartTab) => {
@@ -1633,16 +1673,14 @@ function ProfilePage() {
     }
   };
   const handleToggleShowAllBridges = () => {
-    setShowAllBridges((prev) => {
-      const next = !prev;
-      if (next) {
-        setActiveBridgeChipId(null);
-        handleP1Select(null);
-        setMapLayer("chart");
-        setSkyLayerOn(false);
-      }
-      return next;
-    });
+    const next = !showAllBridges;
+    setShowAllBridges(next);
+    if (next) {
+      setActiveBridgeChipId(null);
+      handleP1Select(null);
+      setMapLayer("chart");
+      setSkyLayerOn(false);
+    }
   };
   const friendRows = savedPeople.filter((r) => r.slot_kind === "friend");
   const storeHasYou = natalChartId != null;
@@ -2558,6 +2596,35 @@ function ProfilePage() {
           </div>
         )}
 
+        {chartsLoadError && savedPeople.length === 0 && (
+          <div
+            role="alert"
+            data-testid="profile-charts-load-error"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-energy bg-elevated px-4 py-3 text-sm text-fg"
+          >
+            <div className="min-w-0 space-y-0.5">
+              <p className="font-semibold text-fg">
+                {locale === "nl"
+                  ? "We konden je opgeslagen charts niet laden"
+                  : "We could not load your saved charts"}
+              </p>
+              <p className="text-xs text-fg-secondary">{chartsLoadError}</p>
+            </div>
+            <button
+              type="button"
+              data-testid="profile-charts-load-retry"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-growth px-4 py-2 text-sm font-medium text-fg-inverse"
+              onClick={() => {
+                setChartsLoadError(null);
+                setHydratedUserId(null);
+                setChartsRetryNonce((n) => n + 1);
+              }}
+            >
+              {t("page.protocols.retry")}
+            </button>
+          </div>
+        )}
+
         {chart ? (
           <ChartUtilityBar
             hasMultiplePeople={hasMultiplePeople}
@@ -2880,6 +2947,45 @@ function ProfilePage() {
           </>
         ) : null}
       </div>
+
+      {pendingConfirm ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          onClick={() => setPendingConfirm(null)}
+          data-testid="profile-confirm-backdrop"
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={locale === "nl" ? "Bevestiging" : "Confirmation"}
+            className="w-full max-w-sm rounded-2xl border border-border bg-elevated p-5 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+            data-testid="profile-confirm-dialog"
+          >
+            <p className="text-sm leading-relaxed text-fg">{pendingConfirm.message}</p>
+            <div className="mt-5 flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={() => setPendingConfirm(null)}
+                className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-border bg-sunken px-4 py-2 text-sm font-medium text-fg transition hover:opacity-90"
+                data-testid="profile-confirm-cancel"
+              >
+                {t("settings.cancel")}
+              </button>
+              <button
+                type="button"
+                onClick={pendingConfirm.onConfirm}
+                className={`inline-flex min-h-[44px] items-center justify-center rounded-xl px-4 py-2 text-sm font-medium text-fg-inverse transition hover:opacity-90 ${
+                  pendingConfirm.destructive ? "bg-danger" : "bg-growth"
+                }`}
+                data-testid="profile-confirm-accept"
+              >
+                {pendingConfirm.confirmLabel || (locale === "nl" ? "Bevestigen" : "Confirm")}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </>
   );
 }

@@ -3,7 +3,7 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Activity, FlaskConical, Orbit, Eye, EyeOff, Sparkles } from "lucide-react";
-import { api } from "@/lib/api";
+import { api, isApiError } from "@/lib/api";
 import { useApp } from "@/lib/store";
 import { useLoginLocale } from "./loginLocale";
 import { writeSessionToken } from "@/lib/session";
@@ -64,8 +64,13 @@ export default function LoginPage() {
     try {
       const session = await api.login(u, password);
       await applySession(session.access_token, session.user, "signin");
-    } catch {
-      setError(t("login.genericAuthError"));
+    } catch (err) {
+      const status = isApiError(err) ? err.status : 0;
+      if (status === 400 || status === 401 || status === 403) {
+        setError(t("login.genericAuthError"));
+      } else {
+        setError(err instanceof Error && err.message ? err.message : t("login.genericAuthError"));
+      }
     } finally {
       setLoading(false);
     }
@@ -92,8 +97,13 @@ export default function LoginPage() {
         first_name: firstName.trim() || undefined,
       });
       await applySession(session.access_token, session.user, "create");
-    } catch {
-      setError(t("login.genericAuthError"));
+    } catch (err) {
+      const status = isApiError(err) ? err.status : 0;
+      if (status === 400 || status === 401 || status === 403) {
+        setError(t("login.genericAuthError"));
+      } else {
+        setError(err instanceof Error && err.message ? err.message : t("login.genericAuthError"));
+      }
     } finally {
       setLoading(false);
     }

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId } from "react";
+import { useEffect, useId } from "react";
 import { X } from "lucide-react";
 import type { SavedChartRow } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
@@ -174,6 +174,14 @@ export function ChartInspectorPanel({
   const { t, locale } = useI18n();
   const { CENTER_COPY, AUTHORITY_PLAIN, AUTHORITY_COPY, channelMeaning } = useHdCopyLazy();
   const titleId = useId();
+  useEffect(() => {
+    if (variant !== "sheet" || !selection) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onSelect(null);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [variant, selection, onSelect]);
   const definedSet = new Set(definedCenters.map(normCenter));
   const name = personName.trim();
   const skyGates = liveSkyGateSet ?? transitGateSet;
@@ -1047,6 +1055,8 @@ export function ChartInspectorPanel({
       className="chart-p1-sheet-backdrop lg:hidden"
       onClick={() => onSelect(null)}
       data-testid="chart-mobile-inspector-sheet"
+      role="dialog"
+      aria-modal="true"
     >
       <div className="chart-p1-sheet-card" onClick={(e) => e.stopPropagation()}>
         <div className="mx-auto mb-2.5 h-1 w-9 rounded-full bg-border" aria-hidden="true" />
@@ -1074,6 +1084,14 @@ export function ChartVisualKeyModal({
   onClose: () => void;
 }) {
   const { t } = useI18n();
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
   if (!open) return null;
 
   const items = [

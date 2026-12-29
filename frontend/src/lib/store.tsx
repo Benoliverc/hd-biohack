@@ -345,7 +345,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [previewAsFree, user]);
 
   const handleSetUserId = useCallback((id: number) => {
-    // Clear synchronously so the next paint never shows the previous user's natal.
+    // Clear synchronously so the next paint never shows the previous user's natal or cached data.
+    if (userIdRef.current !== id) {
+      clearAllApiCaches();
+    }
     setNatalChart(null);
     setNatalBindingLoading(true);
     writeSessionUserId(id);
@@ -358,6 +361,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     // the chart here left Today, Chart, and Protocols on the loading
     // line, because the bind effect only reruns when the id changes.
     if (userIdRef.current !== u.id) {
+      clearAllApiCaches();
       setNatalChart(null);
       setNatalBindingLoading(true);
     }

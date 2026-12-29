@@ -39,6 +39,7 @@ import {
   formatWeekDayLabel,
   loadDayCompletions,
   mergeServerCompletions,
+  pendingItemIdsForDay,
   resolveProtocolsTz,
   saveDayCompletions,
   weekDayKeysInZone,
@@ -98,7 +99,11 @@ function collectWindowRows(args: {
     if (day < args.from || day > args.to) continue;
     if (args.currentWeekKeys.has(day)) continue;
     const base = loadDayCompletions(args.userId, args.chartId, day);
-    const merged = mergeServerCompletions(base, byDay.get(day) || []);
+    const merged = mergeServerCompletions(
+      base,
+      byDay.get(day) || [],
+      pendingItemIdsForDay(args.userId, args.chartId, day)
+    );
     if (args.persist) saveDayCompletions(args.userId, args.chartId, day, merged);
     rows.push(...rowsFromDayMap(day, merged));
   }

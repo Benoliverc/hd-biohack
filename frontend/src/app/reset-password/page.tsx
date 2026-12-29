@@ -3,7 +3,7 @@
 import { FormEvent, Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
-import { api } from "@/lib/api";
+import { api, isApiError } from "@/lib/api";
 import { useApp } from "@/lib/store";
 import { useI18n } from "@/lib/i18n";
 import { writeSessionToken } from "@/lib/session";
@@ -14,7 +14,7 @@ function ResetForm() {
   const params = useSearchParams();
   const token = (params.get("token") || "").trim();
   const { setSessionUser } = useApp();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -37,8 +37,17 @@ function ResetForm() {
       writeSessionToken(session.access_token);
       setSessionUser(session.user);
       router.replace("/");
-    } catch {
-      setError(t("reset.expired"));
+    } catch (err) {
+      const status = isApiError(err) ? err.status : 0;
+      if (status === 400 || status === 401 || status === 404) {
+        setError(t("reset.expired"));
+      } else {
+        setError(
+          locale === "nl"
+            ? "We konden je wachtwoord nu niet opslaan. Controleer je verbinding en probeer het opnieuw."
+            : "We couldn't reach Baseline right now. Check your connection and try again."
+        );
+      }
     } finally {
       setLoading(false);
     }
@@ -106,7 +115,7 @@ function ResetForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <div className="flex min-h-[100dvh] items-start justify-center bg-canvas px-4 py-10">
+    <div className="safe-area-top safe-area-bottom safe-area-x flex min-h-[100dvh] items-start justify-center bg-canvas px-4 py-10">
       <Suspense fallback={<div className="type-body text-fg-muted">…</div>}>
         <ResetForm />
       </Suspense>

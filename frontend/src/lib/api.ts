@@ -15,6 +15,15 @@ function authHeaders(): Record<string, string> {
   return {};
 }
 
+function readActiveCacheUserScope(): string {
+  if (typeof window === "undefined") return "anon";
+  try {
+    return window.localStorage.getItem("hd-biohack:user-id") || "anon";
+  } catch {
+    return "anon";
+  }
+}
+
 
 function isNetworkFailure(err: unknown): boolean {
   if (!(err instanceof Error)) return false;
@@ -48,29 +57,75 @@ export function isApiError(err: unknown): err is ApiError {
   return err instanceof ApiError || (err instanceof Error && err.name === "ApiError" && typeof (err as ApiError).status === "number");
 }
 
-async function req<T>(path: string, init?: RequestInit): Promise<T> {
+const DEFAULT_TIMEOUT_MS = 15_000;
+
+function formatApiDetail(detail: unknown): string {
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail)) {
+    const msgs = detail
+      .map((item) =>
+        item && typeof item === "object" && "msg" in item
+          ? String((item as { msg?: unknown }).msg || "").trim()
+          : String(item || "").trim()
+      )
+      .filter(Boolean);
+    if (msgs.length) return msgs.join("; ");
+  }
+  try {
+    return JSON.stringify(detail);
+  } catch {
+    return String(detail);
+  }
+}
+
+async function req<T>(
+  path: string,
+  init?: RequestInit & { timeoutMs?: number }
+): Promise<T> {
+  const { timeoutMs = DEFAULT_TIMEOUT_MS, signal: callerSignal, ...restInit } = init || {};
+  const controller = new AbortController();
+  let timedOut = false;
+  const timer =
+    timeoutMs > 0
+      ? setTimeout(() => {
+          timedOut = true;
+          controller.abort();
+        }, timeoutMs)
+      : null;
+  const onCallerAbort = () => controller.abort();
+  if (callerSignal) {
+    if (callerSignal.aborted) controller.abort();
+    else callerSignal.addEventListener("abort", onCallerAbort, { once: true });
+  }
   let res: Response;
   try {
     res = await fetch(`${API_BASE}${path}`, {
-      ...init,
+      ...restInit,
+      signal: controller.signal,
       headers: {
         "Content-Type": "application/json",
         ...getClientHeaders(),
         ...authHeaders(),
-        ...(init?.headers || {}),
+        ...(restInit.headers || {}),
       },
       cache: "no-store",
     });
   } catch (err) {
+    if (timedOut) {
+      throw new ApiError("Request timed out. Check your connection and try again.", 408);
+    }
     if (isNetworkFailure(err)) throw new Error(NETWORK_HINT);
     throw err instanceof Error ? err : new Error(String(err));
+  } finally {
+    if (timer) clearTimeout(timer);
+    if (callerSignal) callerSignal.removeEventListener("abort", onCallerAbort);
   }
   if (!res.ok) {
     const text = await res.text();
     let msg = text || res.statusText;
     try {
       const j = JSON.parse(text);
-      if (j?.detail) msg = typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail);
+      if (j?.detail) msg = formatApiDetail(j.detail);
     } catch {
       /* keep raw */
     }
@@ -95,7 +150,16 @@ let chartsGeneration = 0;
  */
 const apiCache = new Map<string, { value: unknown; expiresAt: number }>();
 const apiInflight = new Map<string, Promise<unknown>>();
+const apiPrefixEpoch = new Map<string, number>();
 let apiCacheGeneration = 0;
+
+function prefixEpochForKey(key: string): number {
+  let max = 0;
+  for (const [prefix, epoch] of apiPrefixEpoch.entries()) {
+    if (key.startsWith(prefix) && epoch > max) max = epoch;
+  }
+  return max;
+}
 
 function cachedGet<T>(key: string, ttlMs: number, loader: () => Promise<T>): Promise<T> {
   const now = Date.now();
@@ -106,9 +170,10 @@ function cachedGet<T>(key: string, ttlMs: number, loader: () => Promise<T>): Pro
   const pending = apiInflight.get(key);
   if (pending) return pending as Promise<T>;
   const gen = apiCacheGeneration;
+  const epoch = prefixEpochForKey(key);
   const request = loader()
     .then((value) => {
-      if (gen === apiCacheGeneration) {
+      if (gen === apiCacheGeneration && prefixEpochForKey(key) === epoch) {
         apiCache.set(key, { value, expiresAt: Date.now() + ttlMs });
       }
       return value;
@@ -122,6 +187,9 @@ function cachedGet<T>(key: string, ttlMs: number, loader: () => Promise<T>): Pro
 
 export function invalidateCachePrefix(...prefixes: string[]) {
   if (prefixes.length === 0) return;
+  for (const p of prefixes) {
+    apiPrefixEpoch.set(p, (apiPrefixEpoch.get(p) ?? 0) + 1);
+  }
   for (const key of Array.from(apiCache.keys())) {
     if (prefixes.some((p) => key.startsWith(p))) apiCache.delete(key);
   }
@@ -1309,7 +1377,7 @@ export const api = {
   },
   soulSync: (body: SoulSyncRequest) => {
     const payload = {
-      context: "work",
+      context: "life",
       protocols: [],
       ...body,
     };
@@ -1382,8 +1450,10 @@ export const api = {
       ),
     );
   },
-  getMindStyle: () =>
-    cachedGet("mindStyle:me", 300_000, () => req<MindStyleState>("/mind-style")),
+  getMindStyle: () => {
+    const scope = readActiveCacheUserScope();
+    return cachedGet(`mindStyle:${scope}`, 300_000, () => req<MindStyleState>("/mind-style"));
+  },
   putMindStyle: (body: MindStyleSave) =>
     req<MindStyleState>("/mind-style", { method: "PUT", body: JSON.stringify(body) }).then((res) => {
       invalidateCachePrefix("mindStyle:", "mindStyleCombined:");
@@ -1405,7 +1475,8 @@ export const api = {
     const q = new URLSearchParams({ locale });
     if (chartId != null) q.set("chart_id", String(chartId));
     const qs = q.toString();
-    return cachedGet(`mindStyleCombined:${qs}`, 300_000, () =>
+    const scope = readActiveCacheUserScope();
+    return cachedGet(`mindStyleCombined:${scope}:${qs}`, 300_000, () =>
       req<MindStyleCombinedView | null>(`/mind-style/combined-view?${qs}`),
     );
   },

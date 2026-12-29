@@ -101,7 +101,7 @@ export function ChartUtilityBar({
   }, [moreOpen, onCloseMore]);
 
   return (
-    <div ref={rootRef} className="chart-utility-bar relative" data-testid="chart-person-bar" aria-label={barAriaLabel}>
+    <div ref={rootRef} className="chart-utility-bar" data-testid="chart-person-bar" aria-label={barAriaLabel}>
       <div className="flex items-center justify-between gap-1 sm:gap-2">
         <div
           className="flex min-w-0 flex-1 items-center gap-1 sm:gap-1.5"
