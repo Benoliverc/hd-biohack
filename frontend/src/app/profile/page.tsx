@@ -12,7 +12,6 @@ import { CityPicker } from "@/components/CityPicker";
 import { FirstRunChartForm, type FirstRunBirth } from "@/components/FirstRunChartForm";
 import type { DeepDiveDomain } from "@/components/ChartDeepDive";
 import { ChartBodygraph } from "@/components/ChartBodygraph";
-import { ChartTypeBox } from "@/components/ChartTypeBox";
 import { ChartUtilityBar } from "@/components/ChartUtilityBar";
 import { ChartInspectorPanel, ChartVisualKeyModal } from "@/components/ChartInspectorPanel";
 import { ChartProposalTabs } from "@/components/ChartProposalTabs";
@@ -325,11 +324,6 @@ function ProfilePage() {
   const [error, setError] = useState<string | null>(null);
   const [busyMode, setBusyMode] = useState<BusyMode>(null);
   const [viewMode, setViewMode] = useState<ViewMode>(null);
-  /** The preview on screen was just calculated, so its Type box starts open. */
-  const [previewJustGenerated, setPreviewJustGenerated] = useState(false);
-  useEffect(() => {
-    if (viewMode !== "preview") setPreviewJustGenerated(false);
-  }, [viewMode]);
   const [savedForm, setSavedForm] = useState<FormSnapshot | null>(null);
   const [hydratedUserId, setHydratedUserId] = useState<number | null>(null);
   const [savedPeople, setSavedPeople] = useState<SavedChartRow[]>([]);
@@ -384,7 +378,6 @@ function ProfilePage() {
   /** True while DEMO_BIRTH is loaded into the form (never implied as "your" chart). */
   const [demoBirthActive, setDemoBirthActive] = useState(false);
   const [p1Tab, setP1Tab] = useState<ChartTab>("essentials");
-  const [typeEssayExpandToken, setTypeEssayExpandToken] = useState(0);
   const [defEssayExpandToken, setDefEssayExpandToken] = useState(0);
   const [planetsExpandToken, setPlanetsExpandToken] = useState(0);
   const [centerExpandRequest, setCenterExpandRequest] = useState<{ center: CenterKey; seq: number } | null>(null);
@@ -839,6 +832,14 @@ function ProfilePage() {
             await scrollChartSectionIntoView(scrollTarget, motionScrollBehavior());
           })();
         }
+      } else if (raw === "mind-style" || raw === "mind-style-combined") {
+        setP1Tab("mind_style");
+        if (scroll) {
+          void (async () => {
+            await waitTwoFrames();
+            await scrollChartSectionIntoView(raw, motionScrollBehavior());
+          })();
+        }
       } else if (
         raw.startsWith("deep-dive-") ||
         raw === "snapshot-incarnation-cross" ||
@@ -879,6 +880,7 @@ function ProfilePage() {
     setSkyLayerOn(false);
     setMapLayer("chart");
     setP1CenterFilter("all");
+    setP1Tab((prev) => (prev === "mind_style" ? "essentials" : prev));
     setActiveBridgeChipId(null);
     setShowAllBridges(false);
     setP1Selection(null);
@@ -892,6 +894,8 @@ function ProfilePage() {
     if (fromHash) {
       setP1Tab(tabFromDomain(fromHash));
       if (fromHash === "planets") setPlanetsExpandToken((v) => v + 1);
+    } else if (raw === "mind-style" || raw === "mind-style-combined") {
+      setP1Tab("mind_style");
     } else if (
       raw.startsWith("deep-dive-") ||
       raw === "snapshot-incarnation-cross" ||
@@ -1218,7 +1222,6 @@ function ProfilePage() {
         setChart(res.chart);
         setPreviewTimeUnknown(timeUnknown);
         setViewMode("preview");
-        setPreviewJustGenerated(true);
       }
     } catch (e) {
       setError(mapSaveError(e instanceof Error ? e.message : String(e)));
@@ -1401,6 +1404,9 @@ function ProfilePage() {
     } else if (id === "snapshot-digestion") {
       handleTabChange("essentials");
       scrollTarget = "snapshot-digestion";
+    } else if (id === "mind-style" || id === "mind-style-combined") {
+      handleTabChange("mind_style");
+      scrollTarget = id;
     } else if (id.startsWith("deep-dive-")) {
       handleTabChange("essentials");
       if (id === "deep-dive-planets") setPlanetsExpandToken((v) => v + 1);
@@ -1416,6 +1422,38 @@ function ProfilePage() {
     else setShowAllBridges(false);
     if (next?.kind === "center") replaceCenterParam(slugFromCenterKey(next.center));
     else replaceCenterParam(null);
+  };
+
+  const highlightOnMap = (next: ChartSelection | null) => {
+    handleP1Select(next);
+    if (
+      next &&
+      typeof window !== "undefined" &&
+      window.innerWidth < 1024
+    ) {
+      void scrollChartSectionIntoView("bodygraph", motionScrollBehavior());
+    } else if (
+      next &&
+      typeof window !== "undefined" &&
+      window.innerWidth >= 1024 &&
+      desktopInspectorRef.current
+    ) {
+      const headerH =
+        parseFloat(
+          getComputedStyle(document.documentElement).getPropertyValue("--app-header-h"),
+        ) || 88;
+      const utilH =
+        parseFloat(
+          getComputedStyle(document.documentElement).getPropertyValue("--chart-section-nav-h"),
+        ) || 52;
+      const rect = desktopInspectorRef.current.getBoundingClientRect();
+      if (rect.top < headerH + utilH) {
+        desktopInspectorRef.current.scrollIntoView({
+          behavior: motionScrollBehavior(),
+          block: "nearest",
+        });
+      }
+    }
   };
 
   const onSelectCenter = (next: string | null) => {
@@ -2668,37 +2706,8 @@ function ProfilePage() {
                   savedPeople={savedPeople}
                   currentChartId={viewMode === "saved" ? editingChartId : null}
                   selection={p1Selection}
-                  onHighlightChannelOnMap={(next) => {
-                    handleP1Select(next);
-                    if (
-                      next &&
-                      typeof window !== "undefined" &&
-                      window.innerWidth < 1024
-                    ) {
-                      void scrollChartSectionIntoView("bodygraph", motionScrollBehavior());
-                    } else if (
-                      next &&
-                      typeof window !== "undefined" &&
-                      window.innerWidth >= 1024 &&
-                      desktopInspectorRef.current
-                    ) {
-                      const headerH =
-                        parseFloat(
-                          getComputedStyle(document.documentElement).getPropertyValue("--app-header-h"),
-                        ) || 88;
-                      const utilH =
-                        parseFloat(
-                          getComputedStyle(document.documentElement).getPropertyValue("--chart-section-nav-h"),
-                        ) || 52;
-                      const rect = desktopInspectorRef.current.getBoundingClientRect();
-                      if (rect.top < headerH + utilH) {
-                        desktopInspectorRef.current.scrollIntoView({
-                          behavior: motionScrollBehavior(),
-                          block: "nearest",
-                        });
-                      }
-                    }
-                  }}
+                  onHighlightChannelOnMap={highlightOnMap}
+                  onHighlightCenterOnMap={highlightOnMap}
                   onSelect={(next) => {
                     handleP1Select(next);
                     if (
@@ -2741,7 +2750,6 @@ function ProfilePage() {
                   personName={chartPersonName}
                   variableArrows={variableArrowsFromChart(chart)}
                   timeUnknown={environmentApprox}
-                  typeEssayExpandToken={typeEssayExpandToken}
                   defEssayExpandToken={defEssayExpandToken}
                   planetsExpandToken={planetsExpandToken}
                   centerExpandRequest={centerExpandRequest}
@@ -2754,23 +2762,6 @@ function ProfilePage() {
                     setShowAllBridges(false);
                     setActiveBridgeChipId(null);
                   }}
-                  compareTypesSlot={
-                    <ChartTypeBox
-                      actualType={typeKey}
-                      personName={chartPersonName}
-                      openStorageKey={
-                        user && viewMode === "saved" && selectedSavedRow
-                          ? { userId: user.id, chartId: selectedSavedRow.id }
-                          : undefined
-                      }
-                      initialOpen={viewMode === "preview" && previewJustGenerated}
-                      onReadMoreInDeepDive={() => {
-                        handleTabChange("essentials");
-                        setTypeEssayExpandToken((v) => v + 1);
-                        jumpToSection("deep-dive-type");
-                      }}
-                    />
-                  }
                   mindStyleEnabled={
                     viewMode === "saved" &&
                     selectedSavedRow != null &&

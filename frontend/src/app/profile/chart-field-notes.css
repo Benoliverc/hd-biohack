@@ -863,7 +863,7 @@ html.dark .chart-synth-card,
   background: var(--growth-soft);
 }
 
-/* Flat sticky 3-tab bar */
+/* Flat sticky tab bar (3 tabs default, 4 when Mind style is enabled on own chart) */
 .chart-p1-tabs {
   position: sticky;
   top: calc(var(--app-header-h, 5.5rem) + var(--chart-section-nav-h, 3.1rem));
@@ -874,6 +874,10 @@ html.dark .chart-synth-card,
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
+}
+
+.chart-p1-tabs.has-mind-style {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 @media (min-width: 1024px) {
@@ -888,6 +892,10 @@ html.dark .chart-synth-card,
 .chart-p1-tab-btn {
   position: relative;
   appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   border: 0;
   background: transparent;
   color: var(--fg-secondary);
@@ -895,8 +903,9 @@ html.dark .chart-synth-card,
   font-weight: 500;
   min-height: 44px;
   padding: 0 6px;
+  white-space: nowrap;
   cursor: pointer;
-  transition: color 150ms ease;
+  transition: color 150ms ease, background-color 150ms ease;
 }
 
 .chart-p1-tab-btn:hover {
@@ -917,6 +926,49 @@ html.dark .chart-synth-card,
   height: 2px;
   border-radius: 999px;
   background: var(--growth-text);
+}
+
+.chart-p1-tab-btn.is-mind-style {
+  color: var(--energy-ink);
+  border-radius: 10px 10px 0 0;
+}
+
+.chart-p1-tab-btn.is-mind-style:hover {
+  background: color-mix(in srgb, var(--energy-soft) 68%, transparent);
+  color: var(--energy-ink);
+}
+
+.chart-p1-tab-btn.is-mind-style.is-active {
+  background: var(--energy-soft);
+  color: var(--energy-ink);
+  font-weight: 600;
+}
+
+.chart-p1-tab-btn.is-mind-style.is-active::after {
+  background: var(--energy);
+}
+
+.chart-p1-ms-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--energy);
+  flex-shrink: 0;
+}
+
+@media (max-width: 420px) {
+  .chart-p1-tabs.has-mind-style {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.82fr) minmax(0, 0.9fr) minmax(0, 1.2fr);
+  }
+  .chart-p1-tabs.has-mind-style .chart-p1-tab-btn {
+    padding: 0 3px;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .chart-p1-tabs.has-mind-style .chart-p1-tab-btn.is-active::after {
+    left: 6px;
+    right: 6px;
+  }
 }
 
 /* Mobile inspector bottom sheet: ultra-light unblurred backdrop so the cross-highlighted BodyGraph stays razor-sharp */
@@ -1580,4 +1632,66 @@ html.dark .chart-synth-card,
     transition: none;
   }
 }
+
+/* Scannable Centers sheet dots, open filter ring, and dashed Open badge */
+.chart-ctr-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.chart-ctr-dot.is-sage {
+  background: var(--growth-text);
+}
+
+.chart-ctr-dot.is-clay {
+  background: var(--energy);
+}
+
+.chart-ctr-dot.is-sand {
+  background: var(--fact-border);
+}
+
+.chart-ctr-dot.is-open {
+  background: transparent;
+  border: 1.5px dashed var(--fg-muted);
+}
+
+.chart-ctr-filter-ring {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: 1.5px dashed var(--fg-muted);
+  flex-shrink: 0;
+}
+
+.chart-ch-circuit-badge.is-open-center {
+  border-style: dashed;
+  border-color: var(--border);
+  background: var(--canvas);
+  color: var(--fg-secondary);
+}
+
+/* Dedicated Mind style tab panel shell (warm amber accent, distinct from sage Chart tabs) */
+.chart-mindstyle-header {
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--energy) 46%, var(--border));
+  background: linear-gradient(160deg, var(--energy-soft) 0%, var(--elevated) 72%);
+  padding: 15px 16px;
+}
+
+.chart-mindstyle-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--energy) 45%, var(--border));
+  background: var(--canvas);
+  color: var(--energy-ink);
+  padding: 2px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 
