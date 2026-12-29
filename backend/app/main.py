@@ -69,7 +69,7 @@ def cleanup_probe_user() -> None:
             try:
                 db.execute(sql_text(f"DELETE FROM {table} WHERE user_id = :uid"), {"uid": uid})
             except Exception:
-                pass
+                logger.warning("Probe cleanup failed for table %s", table, exc_info=True)
         db.delete(row)
         db.commit()
     finally:
@@ -89,6 +89,16 @@ async def lifespan(_: FastAPI):
         seed_test_password_users()
     db = SessionLocal()
     try:
+        try:
+            from .session_auth import prune_expired_auth_rows
+
+            prune_expired_auth_rows(db, force=True)
+        except Exception:
+            logger.warning("Startup auth row pruning failed", exc_info=True)
+            try:
+                db.rollback()
+            except Exception:
+                pass
         seed_geocode_cache(db)
         try:
             from .geocode.service import cleanup_fuzzy_geocode_cache
@@ -100,6 +110,7 @@ async def lifespan(_: FastAPI):
                 db.add(DataMigration(name=FUZZY_GEO_MIGRATION))
                 db.commit()
         except Exception:
+            logger.warning("Startup fuzzy geocode cleanup migration failed", exc_info=True)
             try:
                 db.rollback()
             except Exception:
@@ -113,6 +124,7 @@ async def lifespan(_: FastAPI):
                 db.add(DataMigration(name=BACKFILL_MIGRATION))
                 db.commit()
         except Exception:
+            logger.warning("Startup usage backfill migration failed", exc_info=True)
             try:
                 db.rollback()
             except Exception:

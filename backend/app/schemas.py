@@ -1,9 +1,16 @@
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
-from typing import Any, Literal
+from datetime import date, datetime
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_serializer, model_validator
+from pydantic import BaseModel, ConfigDict, Field, PlainSerializer, model_validator
+
+from .time_utils import format_utc_z
+
+UtcDatetime = Annotated[
+    datetime,
+    PlainSerializer(format_utc_z, return_type=str, when_used="json"),
+]
 
 
 class BirthDataIn(BaseModel):
@@ -249,22 +256,13 @@ class UserOut(BaseModel):
     first_name: str | None = None
     is_admin: bool = False
     # Account created time (DB naive UTC). Shown as unambiguous UTC on the wire.
-    created_at: datetime
+    created_at: UtcDatetime
     # Effective Pro access (includes BETA_FULL_ACCESS). FE must not invent this.
     biohacking_unlocked: bool = False
     beta_full_access: bool = False
 
     class Config:
         from_attributes = True
-
-    @field_serializer("created_at", when_used="json")
-    def serialize_created_at_utc(self, value: datetime) -> str:
-        """Naive DB values are UTC; always emit Z / +00:00, never a bare local string."""
-        if value.tzinfo is None:
-            aware = value.replace(tzinfo=timezone.utc)
-        else:
-            aware = value.astimezone(timezone.utc)
-        return aware.isoformat().replace("+00:00", "Z")
 
     @model_validator(mode="after")
     def _populate_entitlements(self) -> "UserOut":
@@ -329,7 +327,7 @@ class ProtocolCompletionOut(BaseModel):
     note: str | None = None
     reflection: str | None = None
     context_json: dict[str, Any] | None = None
-    updated_at: datetime | None = None
+    updated_at: UtcDatetime | None = None
 
     class Config:
         from_attributes = True
@@ -464,7 +462,7 @@ class UsageEventOut(BaseModel):
     display_name: str = ""
     username: str | None = None
     event_type: str
-    created_at: datetime
+    created_at: UtcDatetime
     metadata: dict[str, Any] = Field(default_factory=dict)
     is_seed_or_dev: bool = False
 
@@ -711,14 +709,14 @@ class AdminNewUserBrief(BaseModel):
     display_name: str = ""
     username: str | None = None
     email: str
-    created_at: datetime
+    created_at: UtcDatetime
 
 
 class AdminSignupBannerItem(BaseModel):
     user_id: int | None = None
     display_name: str = ""
     email: str = ""
-    created_at: datetime
+    created_at: UtcDatetime
     source: str = "signup_event"
     platform: str | None = None
     app_version: str | None = None
@@ -782,7 +780,7 @@ class AdminVersionRowOut(BaseModel):
     web_version: str | None = None
     status: str = "unknown"
     users: int = 0
-    last_seen_at: datetime | None = None
+    last_seen_at: UtcDatetime | None = None
 
 
 class AdminBreakdownItemOut(BaseModel):
@@ -897,8 +895,8 @@ class AdminUserListItem(BaseModel):
     username: str | None = None
     display_name: str = ""
     first_name: str | None = None
-    created_at: datetime | None = None
-    last_login_at: datetime | None = None
+    created_at: UtcDatetime | None = None
+    last_login_at: UtcDatetime | None = None
     login_count: int = 0
     subscription_tier: str = "free"
     biohacking_enabled: bool = False
@@ -906,11 +904,11 @@ class AdminUserListItem(BaseModel):
     beta_full_access: bool = False
     has_me_natal: bool = False
     saved_people_count: int = 0
-    last_active_at: datetime | None = None
+    last_active_at: UtcDatetime | None = None
     last_platform: str | None = None
     last_app_version: str | None = None
     last_web_version: str | None = None
-    last_seen_at: datetime | None = None
+    last_seen_at: UtcDatetime | None = None
     version_status: str = "unknown"
     preferred_locale: str | None = None
     preferred_timezone: str | None = None
@@ -928,15 +926,15 @@ class AdminUserDetailOut(BaseModel):
     username: str | None = None
     display_name: str = ""
     first_name: str | None = None
-    created_at: datetime | None = None
+    created_at: UtcDatetime | None = None
     auth_provider: str = "password"
     subscription_tier: str = "free"
     biohacking_enabled: bool = False
     biohacking_unlocked: bool = False
     beta_full_access: bool = False
     login_count: int = 0
-    first_login_at: datetime | None = None
-    last_login_at: datetime | None = None
+    first_login_at: UtcDatetime | None = None
+    last_login_at: UtcDatetime | None = None
     days_since_last_login: float | None = None
     has_me_natal: bool = False
     people_count: int = 0
@@ -952,7 +950,7 @@ class AdminUserDetailOut(BaseModel):
     last_platform: str | None = None
     last_app_version: str | None = None
     last_web_version: str | None = None
-    last_seen_at: datetime | None = None
+    last_seen_at: UtcDatetime | None = None
     version_status: str = "unknown"
     preferred_locale: str | None = None
     preferred_timezone: str | None = None

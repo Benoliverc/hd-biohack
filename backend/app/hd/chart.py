@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 import threading
 from typing import Any
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from .channels import active_channels, defined_centers, hanging_gates
 from .environment import environment_from_node_longitudes, with_environment
@@ -39,13 +39,35 @@ def get_timezone_finder():
 
 
 def resolve_timezone_at(lat: float, lon: float) -> str | None:
-    """Thread-safe IANA timezone lookup without deprecated closest_timezone_at."""
+    """Thread-safe IANA timezone lookup with POSIX Etc/GMT longitude fallback for open water."""
     tf = get_timezone_finder()
     with _TF_LOCK:
         tz_name = tf.timezone_at(lat=lat, lng=lon)
-        if not tz_name and hasattr(tf, "timezone_at_land"):
-            tz_name = tf.timezone_at_land(lat=lat, lng=lon)
-    return tz_name
+    if tz_name:
+        return tz_name
+    if -90.0 <= lat <= 90.0 and -180.0 <= lon <= 180.0:
+        offset = max(-12, min(12, int(round(lon / 15.0))))
+        if offset == 0:
+            return "UTC"
+        # POSIX Etc/GMT sign is inverted relative to UTC east/west offsets.
+        return f"Etc/GMT{-offset:+d}"
+    return None
+
+
+def is_ambiguous_local_time(
+    year: int,
+    month: int,
+    day: int,
+    hour: int,
+    minute: int,
+    second: int,
+    tz_name: str,
+) -> bool:
+    """Return True when a local civil wall clock occurred twice (DST fall-back)."""
+    tz = ZoneInfo(tz_name)
+    dt0 = datetime(year, month, day, hour, minute, second, tzinfo=tz, fold=0).astimezone(timezone.utc)
+    dt1 = datetime(year, month, day, hour, minute, second, tzinfo=tz, fold=1).astimezone(timezone.utc)
+    return dt0 != dt1
 
 PLANET_ORDER = [
     "Sun", "Earth", "Moon", "North_Node", "South_Node",
@@ -78,10 +100,13 @@ def local_birth_to_utc(
     tz_name = resolve_timezone_at(lat, lon)
     if not tz_name:
         raise ValueError(f"Could not resolve timezone for ({lat}, {lon})")
-    tz = ZoneInfo(tz_name)
-    # fold=0 is the documented policy for ambiguous fall-back wall clocks.
-    local = datetime(year, month, day, hour, minute, second, tzinfo=tz, fold=0)
-    utc = local.astimezone(timezone.utc)
+    try:
+        tz = ZoneInfo(tz_name)
+        # fold=0 is the documented policy for ambiguous fall-back wall clocks.
+        local = datetime(year, month, day, hour, minute, second, tzinfo=tz, fold=0)
+        utc = local.astimezone(timezone.utc)
+    except (ZoneInfoNotFoundError, OverflowError) as exc:
+        raise ValueError("Invalid timezone or birth date.") from exc
     roundtrip = utc.astimezone(tz)
     wall = (year, month, day, hour, minute, second)
     got = (
@@ -127,9 +152,13 @@ def calculate_chart(
     timezone_name: str | None = None,
 ) -> dict[str, Any]:
     """Compute complete natal Human Design chart."""
+    ambiguous_local = False
     if birth_utc is None:
         birth_utc, timezone_name = local_birth_to_utc(
             year, month, day, hour, minute, second, lat, lon
+        )
+        ambiguous_local = is_ambiguous_local_time(
+            year, month, day, hour, minute, second, timezone_name
         )
     else:
         if birth_utc.tzinfo is None:
@@ -183,6 +212,7 @@ def calculate_chart(
         "birth_utc": birth_utc.isoformat(),
         "design_utc": design_dt.isoformat(),
         "timezone": timezone_name,
+        "ambiguous_local_time": ambiguous_local,
         "lat": lat,
         "lon": lon,
         "personality": pers_act,
@@ -262,13 +292,18 @@ def _calculate_transits_cached(utc_epoch_sec: int) -> dict[str, Any]:
     }
 
 
-def calculate_transits(when: datetime | None = None) -> dict[str, Any]:
-    """Current planetary positions mapped to gates/lines (cached by UTC second)."""
+def _calculate_transits_ro(when: datetime | None = None) -> dict[str, Any]:
+    """Read-only cached transit dict without deepcopy (do not mutate caller result)."""
     when = when or datetime.now(timezone.utc)
     if when.tzinfo is None:
         when = when.replace(tzinfo=timezone.utc)
     utc = when.astimezone(timezone.utc)
-    return copy.deepcopy(_calculate_transits_cached(int(utc.timestamp())))
+    return _calculate_transits_cached(int(utc.timestamp()))
+
+
+def calculate_transits(when: datetime | None = None) -> dict[str, Any]:
+    """Current planetary positions mapped to gates/lines (cached by UTC second)."""
+    return copy.deepcopy(_calculate_transits_ro(when))
 
 
 def planet_display_name(name: str) -> str:

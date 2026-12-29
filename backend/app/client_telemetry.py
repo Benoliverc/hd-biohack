@@ -6,11 +6,16 @@ directly with stock Python.
 
 from __future__ import annotations
 
+import logging
 import re
 import threading
 import time
 from datetime import datetime, timedelta
 from typing import Any
+
+from .time_utils import as_naive_utc, utcnow_naive
+
+logger = logging.getLogger(__name__)
 
 VALID_PLATFORMS = ("ios_app", "android_app", "web_mobile", "web_desktop")
 PLATFORM_ORDER = ("ios_app", "android_app", "web_mobile", "web_desktop", "none")
@@ -262,7 +267,7 @@ def touch_user_client(
         ):
             return
 
-    now_utc = datetime.utcnow()
+    now_utc = utcnow_naive()
     cur_platform = getattr(user, "last_platform", None) or ""
     cur_web = getattr(user, "last_web_version", None) or ""
     cur_seen = getattr(user, "last_seen_at", None)
@@ -274,7 +279,7 @@ def touch_user_client(
         and cur_web
         and cur_web != LEGACY_WEB_VERSION
         and cur_seen is not None
-        and (now_utc - cur_seen) < timedelta(hours=24)
+        and (now_utc - as_naive_utc(cur_seen)) < timedelta(hours=24)
     )
 
     try:
@@ -295,6 +300,7 @@ def touch_user_client(
                 getattr(user, "last_web_version", None) or web_ver,
             )
     except Exception:  # noqa: BLE001
+        logger.warning("Failed to update client telemetry for user_id=%s", uid, exc_info=True)
         try:
             db.rollback()
         except Exception:  # noqa: BLE001
@@ -342,4 +348,4 @@ def touch_user_client_bg(
         finally:
             db.close()
     except Exception:  # noqa: BLE001
-        pass
+        logger.warning("Background client telemetry failed for user_id=%s", user_id, exc_info=True)

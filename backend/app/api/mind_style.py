@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from ..time_utils import format_utc_z, utcnow_naive
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel
@@ -102,7 +102,7 @@ def _row_out(row: UserMindStyle | None) -> dict:
             "tf": row.spectrum_tf,
             "jp": row.spectrum_jp,
         },
-        "updated_at": row.updated_at.isoformat() if row.updated_at else None,
+        "updated_at": format_utc_z(row.updated_at) if row.updated_at else None,
     }
 
 
@@ -161,7 +161,7 @@ def put_mind_style(
     axes = _validate_axes(body.axes)
     spectrum = _validate_spectrum(body.spectrum)
     letters = axes["ei"] + axes["sn"] + axes["tf"] + axes["jp"]
-    now = datetime.utcnow()
+    now = utcnow_naive()
     row = db.get(UserMindStyle, user.id)
     if row is None:
         row = UserMindStyle(user_id=user.id, created_at=now)
@@ -201,7 +201,7 @@ def patch_mind_style(
         raise HTTPException(422, "Status is required.")
     if body.status not in STATUSES:
         raise HTTPException(422, "Status must be active, paused, or hidden.")
-    now = datetime.utcnow()
+    now = utcnow_naive()
     row = db.get(UserMindStyle, user.id)
     if row is None:
         if body.status != "hidden":

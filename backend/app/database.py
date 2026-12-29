@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 from collections.abc import Generator
+import logging
 
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from .config import get_settings
+
+logger = logging.getLogger(__name__)
 
 
 class Base(DeclarativeBase):
@@ -161,9 +164,10 @@ def _ensure_user_auth_columns() -> None:
     # Unique index on username (nullable allowed; SQLite treats NULL as distinct)
     with engine.begin() as conn:
         try:
-            conn.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_users_username ON users (username)"))
+            with conn.begin_nested():
+                conn.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_users_username ON users (username)"))
         except Exception:  # noqa: BLE001
-            pass
+            logger.warning("Failed to ensure unique index ix_users_username", exc_info=True)
 
 
 def _ensure_user_settings_columns() -> None:
@@ -271,19 +275,24 @@ def _ensure_performance_indexes() -> None:
     statements = (
         "CREATE INDEX IF NOT EXISTS ix_users_created_at ON users (created_at)",
         "CREATE INDEX IF NOT EXISTS ix_users_last_seen_at ON users (last_seen_at)",
+        "CREATE INDEX IF NOT EXISTS ix_users_last_login_at ON users (last_login_at)",
         "CREATE INDEX IF NOT EXISTS ix_natal_charts_user_slot ON natal_charts (user_id, slot_kind)",
         "CREATE INDEX IF NOT EXISTS ix_inventory_user_active ON user_supplement_inventory (user_id, active)",
         "CREATE INDEX IF NOT EXISTS ix_weekly_protocols_user_week ON weekly_protocols (user_id, week_start)",
         "CREATE INDEX IF NOT EXISTS ix_protocol_completions_day_kind ON protocol_completions (day, kind)",
+        "CREATE INDEX IF NOT EXISTS ix_protocol_completions_kind_day ON protocol_completions (kind, day)",
+        "CREATE INDEX IF NOT EXISTS ix_usage_events_user_type_created ON usage_events (user_id, event_type, created_at)",
+        "CREATE INDEX IF NOT EXISTS ix_password_reset_tokens_user_used ON password_reset_tokens (user_id, used_at)",
         "CREATE INDEX IF NOT EXISTS ix_protocol_completions_user_chart_kind_day ON protocol_completions (user_id, chart_id, kind, day)",
         "CREATE INDEX IF NOT EXISTS ix_auth_sessions_user_revoked ON auth_sessions (user_id, revoked_at)",
     )
     with engine.begin() as conn:
         for stmt in statements:
             try:
-                conn.execute(text(stmt))
+                with conn.begin_nested():
+                    conn.execute(text(stmt))
             except Exception:  # noqa: BLE001
-                pass
+                logger.warning("Failed to ensure index: %s", stmt, exc_info=True)
 
 
 FREE_USERS_TO_PRO_MIGRATION = "upgrade_existing_free_users_to_pro_20261119"

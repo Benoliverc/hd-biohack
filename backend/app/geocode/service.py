@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 import re
+
+import anyio
+from sqlalchemy import or_
 import threading
 import time
 import unicodedata
@@ -572,7 +575,18 @@ def _local_suggest_matches(query: str, db: Session, limit: int = 8) -> tuple[lis
         if len(results) >= limit:
             return results[:limit], seen
 
-    rows = db.query(GeocodeCache).limit(200).all()
+    pattern = f"%{key}%"
+    rows = (
+        db.query(GeocodeCache)
+        .filter(
+            or_(
+                GeocodeCache.query_key.ilike(pattern),
+                GeocodeCache.display_name.ilike(pattern),
+            )
+        )
+        .limit(50)
+        .all()
+    )
     cache_hits: list[tuple[int, GeocodeCache]] = []
     for row in rows:
         raw = row.raw if isinstance(row.raw, dict) else {}
@@ -633,7 +647,7 @@ async def suggest_cities_async(query: str, db: Session, limit: int = 8) -> list[
     q = query.strip()
     if len(q) < 1:
         return []
-    results, seen = _local_suggest_matches(q, db, limit=limit)
+    results, seen = await anyio.to_thread.run_sync(lambda: _local_suggest_matches(q, db, limit=limit))
     if len(results) >= limit:
         return results[:limit]
     if len(q) >= 2:
@@ -723,21 +737,22 @@ async def geocode_city_async(query: str, db: Session) -> dict:
 
     coords = _parse_lat_lon(query)
     if coords:
-        coords["timezone"] = _timezone_at(coords["lat"], coords["lon"])
+        coords["timezone"] = await anyio.to_thread.run_sync(_timezone_at, coords["lat"], coords["lon"])
         return coords
 
     matched = _match_seed(query)
     if matched:
         _, data = matched
-        return _seed_response(data)
+        return await anyio.to_thread.run_sync(_seed_response, data)
 
-    hit = _cache_hit(db, key)
+    hit = await anyio.to_thread.run_sync(_cache_hit, db, key)
     if hit:
         return hit
 
     remote = await _geocode_open_meteo_async(query) or await _geocode_nominatim_async(query)
     if remote:
-        return _store(
+        return await anyio.to_thread.run_sync(
+            _store,
             db,
             key,
             remote["display_name"],

@@ -31,9 +31,11 @@ from ..checkin.novelty import (
 from ..checkin.patterns import build_experiment_patterns
 from ..checkin.recall import RECALL_KIND, build_reflection_recall
 from ..checkin.prescription import RECENT_MOVE_WINDOW_DAYS
-from ..database import get_db
+import copy
+from ..database import SessionLocal, get_db
+from ..time_utils import utcnow_naive
 from ..geocode import geocode_city, geocode_city_async, list_seed_cities, suggest_cities_async
-from ..hd.chart import calculate_chart, calculate_transits, overlay_transits, present_chart
+from ..hd.chart import _calculate_transits_ro, calculate_chart, overlay_transits, present_chart
 from ..hd.bridged_windows import annotate_bridged_channel_windows
 from ..hd.soul_sync import CONTEXT_IDS, compute_soul_sync
 from ..models import (
@@ -164,14 +166,46 @@ def _resolved_birth_time(data: BirthDataIn) -> str:
     return raw
 
 
+def _memoized_sky_calcs(natal: dict | None):
+    """Per-request memoized read-only transit/overlay callables shared across walks."""
+    t_memo: dict[datetime, dict] = {}
+    o_memo: dict[str, dict] = {}
+
+    def calc_t(when: datetime) -> dict:
+        cached = t_memo.get(when)
+        if cached is not None:
+            return cached
+        res = _calculate_transits_ro(when)
+        t_memo[when] = res
+        return res
+
+    def calc_o(n: dict, tr: dict) -> dict:
+        key_dt = tr.get("at_utc")
+        if n is natal and isinstance(key_dt, str):
+            # Reuse overlay for the exact same natal dict and UTC instant within this request.
+            cached = o_memo.get(key_dt)
+            if cached is not None:
+                return cached
+            res = overlay_transits(n, tr)
+            o_memo[key_dt] = res
+            return res
+        return overlay_transits(n, tr)
+
+    return calc_t, calc_o
+
+
 def _parse_birth(birth_date: str, birth_time: str) -> tuple[int, int, int, int, int, int]:
     try:
         y, m, d = (int(x) for x in birth_date.strip().split("-"))
+        if not (1800 <= y <= 2100):
+            raise ValueError("Birth year out of range")
         date(y, m, d)
         parts = birth_time.strip().split(":")
+        if len(parts) not in (2, 3):
+            raise ValueError("Birth time format invalid")
         hour = int(parts[0])
-        minute = int(parts[1]) if len(parts) > 1 else 0
-        second = int(parts[2]) if len(parts) > 2 else 0
+        minute = int(parts[1])
+        second = int(parts[2]) if len(parts) == 3 else 0
         if not (0 <= hour <= 23 and 0 <= minute <= 59 and 0 <= second <= 59):
             raise ValueError("Birth time out of range")
     except ValueError as exc:
@@ -767,7 +801,7 @@ def upsert_daily_intention(
     )
     if row:
         row.text = text
-        row.updated_at = datetime.utcnow()
+        row.updated_at = utcnow_naive()
     else:
         row = UserDailyIntention(user_id=user_id, day=body.day, text=text)
         db.add(row)
@@ -783,7 +817,7 @@ def upsert_daily_intention(
         if not row:
             raise
         row.text = text
-        row.updated_at = datetime.utcnow()
+        row.updated_at = utcnow_naive()
         db.commit()
     db.refresh(row)
     return row
@@ -950,7 +984,7 @@ def upsert_protocol_completion(
             row.reflection = reflection
         if "context_json" in fields_set and context_json is not None:
             row.context_json = context_json
-        row.updated_at = datetime.utcnow()
+        row.updated_at = utcnow_naive()
     else:
         row = ProtocolCompletion(
             user_id=user_id,
@@ -991,7 +1025,7 @@ def upsert_protocol_completion(
             row.reflection = reflection
         if "context_json" in fields_set and context_json is not None:
             row.context_json = context_json
-        row.updated_at = datetime.utcnow()
+        row.updated_at = utcnow_naive()
         db.commit()
     db.refresh(row)
     return row
@@ -1280,15 +1314,11 @@ def transits_today(
             raise HTTPException(401, "Not authenticated")
         require_self(current, user_id)
         user = current
-    tz_name = _account_tz_name(user)
+    tz_name = _account_tz_name(user or current)
     day = hkt_today(tz_name)
     when_today = hkt_bucket_instant(day, tz_name)
     when_yest = hkt_bucket_instant(day - timedelta(days=1), tz_name)
 
-    transit = calculate_transits(when_today)
-    prev_transit = calculate_transits(when_yest)
-    overlay = None
-    prev_overlay = None
     natal = None
     if natal_chart_id:
         if current is None:
@@ -1297,15 +1327,21 @@ def transits_today(
         if not row or row.user_id != current.id:
             raise HTTPException(404, "Natal chart not found")
         natal = row.chart_json
-        overlay = overlay_transits(natal, transit)
-        prev_overlay = overlay_transits(natal, prev_transit)
+    memo_t, memo_o = _memoized_sky_calcs(natal)
+    transit = copy.deepcopy(memo_t(when_today))
+    prev_transit = memo_t(when_yest)
+    overlay = None
+    prev_overlay = None
+    if natal is not None:
+        overlay = copy.deepcopy(memo_o(natal, transit))
+        prev_overlay = memo_o(natal, prev_transit)
         annotate_bridged_channel_windows(
             natal,
             overlay,
             day,
             tz_name,
-            calc_transit=calculate_transits,
-            calc_overlay=overlay_transits,
+            calc_transit=memo_t,
+            calc_overlay=memo_o,
         )
 
     owned_names: list[str] = []
@@ -1346,13 +1382,11 @@ def transits_today(
             novelty_day=day,
             tz_name=tz_name,
         )
-        pinned_kit_item_ids = _done_kit_pick_ids(
-            db,
-            user_id=user_id,
-            natal_chart_id=natal_chart_id,
-            novelty_day=day,
-            tz_name=tz_name,
-        )
+        pinned_kit_item_ids = {
+            str(h["item_id"])
+            for h in history
+            if h.get("day") == day.isoformat() and str(h.get("item_id") or "").startswith("today-kit:")
+        }
         avoid_supplement_ids = _avoid_supplement_ids(history, day)
 
     prev_indication = None
@@ -1376,8 +1410,8 @@ def transits_today(
         prev_indication=prev_indication,
         day=day,
         tz_name=tz_name,
-        calc_transit=calculate_transits,
-        calc_overlay=overlay_transits if natal else None,
+        calc_transit=memo_t,
+        calc_overlay=memo_o if natal is not None else None,
         owned_names=owned_names,
         inventory_notes=inventory_notes,
         biohacking_unlocked=bio_unlocked,
@@ -1480,7 +1514,7 @@ def transits_upcoming(
             raise HTTPException(401, "Not authenticated")
         require_self(current, user_id)
         user = current
-    tz_name = _account_tz_name(user)
+    tz_name = _account_tz_name(user or current)
     day = hkt_today(tz_name)
     natal = None
     if natal_chart_id:
@@ -1491,11 +1525,12 @@ def transits_upcoming(
             raise HTTPException(404, "Natal chart not found")
         natal = row.chart_json
 
+    memo_t, memo_o = _memoized_sky_calcs(natal)
     payload = compute_upcoming_horizon(
         natal=natal,
         day=day,
-        calc_transit=calculate_transits,
-        calc_overlay=overlay_transits if natal else None,
+        calc_transit=memo_t,
+        calc_overlay=memo_o if natal is not None else None,
         tz_name=tz_name,
     )
     return UpcomingSkyResponse(**payload)
@@ -1742,18 +1777,19 @@ def protocol(
     when_today = hkt_bucket_instant(day, tz_name)
     when_yest = hkt_bucket_instant(day - timedelta(days=1), tz_name)
     natal = natal_row.chart_json
-    transit = calculate_transits(when_today)
-    prev_transit = calculate_transits(when_yest)
-    overlay = overlay_transits(natal, transit)
+    memo_t, memo_o = _memoized_sky_calcs(natal)
+    transit = memo_t(when_today)
+    prev_transit = memo_t(when_yest)
+    overlay = copy.deepcopy(memo_o(natal, transit))
     annotate_bridged_channel_windows(
         natal,
         overlay,
         day,
         tz_name,
-        calc_transit=calculate_transits,
-        calc_overlay=overlay_transits,
+        calc_transit=memo_t,
+        calc_overlay=memo_o,
     )
-    prev_overlay = overlay_transits(natal, prev_transit)
+    prev_overlay = memo_o(natal, prev_transit)
     inv_rows = (
         db.query(SupplementInventory)
         .filter(
@@ -1778,13 +1814,11 @@ def protocol(
         novelty_day=day,
         tz_name=tz_name,
     )
-    pinned_kit_item_ids = _done_kit_pick_ids(
-        db,
-        user_id=owner_id,
-        natal_chart_id=natal_row.id,
-        novelty_day=day,
-        tz_name=tz_name,
-    )
+    pinned_kit_item_ids = {
+        str(h["item_id"])
+        for h in history
+        if h.get("day") == day.isoformat() and str(h.get("item_id") or "").startswith("today-kit:")
+    }
     avoid_supplement_ids = _avoid_supplement_ids(history, day)
     prev_indication = derive_today_indication(
         natal,
@@ -1803,8 +1837,8 @@ def protocol(
         prev_indication=prev_indication,
         day=day,
         tz_name=tz_name,
-        calc_transit=calculate_transits,
-        calc_overlay=overlay_transits,
+        calc_transit=memo_t,
+        calc_overlay=memo_o,
         owned_names=inv,
         inventory_notes=inv_notes,
         biohacking_unlocked=bio_unlocked,
@@ -1844,27 +1878,51 @@ def protocol(
         skip_timed_lead_names=timed_lead_excluded_names(inv_rows, day),
         day_key=day.isoformat(),
     )
+    # Snapshot ORM attributes and release the read session before external LLM HTTP (up to 45s).
+    natal_chart_id_val = natal_row.id
+    user_email_val = user.email
+    sub_tier_val = user.subscription_tier
+    bio_enabled_val = user.biohacking_enabled
+    week_start = completion_day
+    db.close()
+
     proto = maybe_synthesize(proto)
 
-    # Persist weekly snapshot
-    week_start = date.today()
-    snap = WeeklyProtocol(user_id=owner_id, week_start=week_start, protocol_json=proto)
-    db.add(snap)
-    db.commit()
-    db.refresh(snap)
+    # Upsert weekly snapshot on a short-lived write session.
+    write_db = SessionLocal()
+    try:
+        snap = (
+            write_db.query(WeeklyProtocol)
+            .filter(WeeklyProtocol.user_id == owner_id, WeeklyProtocol.week_start == week_start)
+            .order_by(WeeklyProtocol.id.desc())
+            .first()
+        )
+        if snap is not None:
+            snap.protocol_json = proto
+            snap.created_at = utcnow_naive()
+        else:
+            snap = WeeklyProtocol(user_id=owner_id, week_start=week_start, protocol_json=proto)
+            write_db.add(snap)
+        write_db.commit()
+        write_db.refresh(snap)
+        snap_id = snap.id
+    finally:
+        write_db.close()
+
     record_usage_event(
-        user=user,
+        user_id=owner_id,
+        email=user_email_val,
         event_type="protocol_generated",
         metadata={
-            "protocol_id": snap.id,
-            "natal_chart_id": natal_row.id,
+            "protocol_id": snap_id,
+            "natal_chart_id": natal_chart_id_val,
         },
     )
 
     return {
         "entitlement": {
-            "subscription_tier": user.subscription_tier,
-            "biohacking_enabled": user.biohacking_enabled,
+            "subscription_tier": sub_tier_val,
+            "biohacking_enabled": bio_enabled_val,
             "biohacking_unlocked": bio_unlocked,
         },
         "overlay": overlay,
@@ -1889,7 +1947,7 @@ def _run_page_view_bg(
             client_info=client_info,
         )
     except Exception:  # noqa: BLE001
-        pass
+        logger.warning("Background page_view recording failed", exc_info=True)
 
 
 def _run_literacy_event_bg(
@@ -1912,7 +1970,7 @@ def _run_literacy_event_bg(
             client_info=client_info,
         )
     except Exception:  # noqa: BLE001
-        pass
+        logger.warning("Background literacy_event recording failed", exc_info=True)
 
 
 @router.post("/usage/page-view", status_code=204)
@@ -1932,7 +1990,7 @@ def usage_page_view(
             client_info=extract_client_info(request),
         )
     except Exception:  # noqa: BLE001
-        pass
+        logger.warning("Failed to enqueue page_view task", exc_info=True)
     return Response(status_code=204)
 
 
@@ -1958,7 +2016,7 @@ def usage_literacy(
             client_info=extract_client_info(request),
         )
     except Exception:  # noqa: BLE001
-        pass
+        logger.warning("Failed to enqueue literacy_event task", exc_info=True)
     return Response(status_code=204)
 
 
