@@ -957,3 +957,98 @@ class AdminUserDetailOut(BaseModel):
     preferred_locale: str | None = None
     preferred_timezone: str | None = None
     is_seed_or_dev: bool = False
+
+
+class SavedChartOut(BaseModel):
+    id: int
+    label: str
+    slot_kind: str = "self"
+    role: str = "self"
+    birth_date: str
+    birth_time: str
+    time_unknown: bool = False
+    birth_city: str
+    lat: float
+    lon: float
+    timezone: str | None = None
+    type: str | None = None
+    profile: str | None = None
+    authority: str | None = None
+    strategy: str | None = None
+    chart: dict[str, Any]
+
+
+class ChartRenameOut(BaseModel):
+    id: int
+    label: str
+    slot_kind: str = "self"
+    role: str = "self"
+
+
+class ChartDeleteOut(BaseModel):
+    ok: bool = True
+    id: int
+
+
+class InventoryItemOut(BaseModel):
+    id: int
+    name: str
+    notes: str = ""
+    is_usual: bool = False
+    usual_when: str | None = None
+    usual_days: list[str] | None = None
+
+
+class InventoryCreateOut(BaseModel):
+    id: int
+    name: str
+    active: bool = True
+    is_usual: bool = False
+    usual_when: str | None = None
+    usual_days: list[str] | None = None
+    duplicate: bool = False
+
+
+class InventoryDeleteOut(BaseModel):
+    ok: bool = True
+    id: int
+
+
+class ProtocolEntitlementOut(BaseModel):
+    subscription_tier: str
+    biohacking_enabled: bool
+    biohacking_unlocked: bool
+
+
+class ProtocolResponseOut(BaseModel):
+    entitlement: ProtocolEntitlementOut
+    overlay: dict[str, Any] | None = None
+    indication: TodayIndication | None = None
+    protocol: dict[str, Any]
+
+
+class MindStyleAxesOut(BaseModel):
+    ei: str | None = None
+    sn: str | None = None
+    tf: str | None = None
+    jp: str | None = None
+
+
+class MindStyleSpectrumOut(BaseModel):
+    ei: int | None = None
+    sn: int | None = None
+    tf: int | None = None
+    jp: int | None = None
+
+
+class MindStyleStateOut(BaseModel):
+    status: str
+    letters: str | None = None
+    axes: MindStyleAxesOut | None = None
+    source: str | None = None
+    spectrum: MindStyleSpectrumOut | None = None
+    updated_at: str | None = None
+
+
+class MindStyleDeleteOut(BaseModel):
+    ok: bool = True

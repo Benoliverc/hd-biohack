@@ -37,11 +37,18 @@ class EnvironmentNodeMismatch(ValueError):
     """Design North and South Node disagree on Color/Tone — a calculator bug, not a chart."""
 
 
+_LEGACY_NODE_TOL_DEG = 2e-6
+
+
+def _node_opposition_delta(north: float, south: float) -> float:
+    return abs(((south - north) % 360.0) - 180.0)
+
+
 def environment_from_node_longitudes(north: float, south: float) -> dict[str, Any]:
     """Environment fields from Design North/South Node longitudes (tropical degrees)."""
     nn = longitude_to_color_tone(north)
     sn = longitude_to_color_tone(south)
-    if nn != sn:
+    if nn != sn and _node_opposition_delta(north, south) > _LEGACY_NODE_TOL_DEG:
         raise EnvironmentNodeMismatch(f"Design nodes disagree: NN color/tone {nn} vs SN {sn}")
     color, tone = nn
     return {

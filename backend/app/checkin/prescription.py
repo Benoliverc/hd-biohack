@@ -492,14 +492,14 @@ def sky_changed_from_payload(payload: dict[str, Any] | None) -> bool:
     """True when vs-yesterday / the daily signal shows the sky itself moved."""
     if not payload:
         return True
-    sky_fields = {"moon", "sun", "hanging", "bridge", "centers"}
+    sky_fields = {"moon", "sun", "earth", "hanging_pressure", "bridge", "newly_defined", "hanging", "centers"}
     vs = payload.get("vs_yesterday") or []
     if any(isinstance(d, dict) and str(d.get("field") or "") in sky_fields for d in vs):
         return True
     daily = payload.get("daily_signal") or {}
     if isinstance(daily, dict):
         source = str(daily.get("source") or "")
-        quiet = bool(daily.get("quiet"))
+        quiet = bool(daily.get("quiet")) or source == "quiet"
         if source and source != "continuity" and not quiet:
             return True
     return False

@@ -12,7 +12,7 @@ from .channels import active_channels, defined_centers, hanging_gates
 from .environment import environment_from_node_longitudes, with_environment
 from .ephemeris import _SWE_LOCK, datetime_to_jd, find_design_jd, positions_at
 from .incarnation_cross import incarnation_cross_for_chart, with_incarnation_cross
-from .mandala import GateLine, longitude_to_gate_line
+from .mandala import GateLine, longitude_to_gate_line, opposite_gate
 from .variables import variables_from_longitudes, with_variables
 from .type_authority import (
     derive_authority,
@@ -27,15 +27,25 @@ _TF_LOCK = threading.Lock()
 
 
 def get_timezone_finder():
-    """Shared lazy TimezoneFinder singleton (~50MB RAM saved vs per-module instances)."""
+    """Shared lazy TimezoneFinder singleton (in_memory=True for thread safety)."""
     global _TF_INSTANCE
     if _TF_INSTANCE is None:
         with _TF_LOCK:
             if _TF_INSTANCE is None:
                 from timezonefinder import TimezoneFinder
 
-                _TF_INSTANCE = TimezoneFinder()
+                _TF_INSTANCE = TimezoneFinder(in_memory=True)
     return _TF_INSTANCE
+
+
+def resolve_timezone_at(lat: float, lon: float) -> str | None:
+    """Thread-safe IANA timezone lookup without deprecated closest_timezone_at."""
+    tf = get_timezone_finder()
+    with _TF_LOCK:
+        tz_name = tf.timezone_at(lat=lat, lng=lon)
+        if not tz_name and hasattr(tf, "timezone_at_land"):
+            tz_name = tf.timezone_at_land(lat=lat, lng=lon)
+    return tz_name
 
 PLANET_ORDER = [
     "Sun", "Earth", "Moon", "North_Node", "South_Node",
@@ -52,7 +62,7 @@ def local_birth_to_utc(
     year: int, month: int, day: int,
     hour: int, minute: int, second: int,
     lat: float, lon: float,
-) -> datetime:
+) -> tuple[datetime, str]:
     """Convert local civil birth time at lat/lon to exact UTC using IANA TZDB.
 
     Ambiguous fall-back times (the repeated hour when clocks move back) use
@@ -65,10 +75,7 @@ def local_birth_to_utc(
     Silently shifting the birth time would compute a different chart, so the
     caller should treat this as a validation error.
     """
-    tf = get_timezone_finder()
-    tz_name = tf.timezone_at(lat=lat, lng=lon)
-    if not tz_name:
-        tz_name = tf.closest_timezone_at(lat=lat, lng=lon)
+    tz_name = resolve_timezone_at(lat, lon)
     if not tz_name:
         raise ValueError(f"Could not resolve timezone for ({lat}, {lon})")
     tz = ZoneInfo(tz_name)
@@ -90,13 +97,20 @@ def local_birth_to_utc(
 
 
 def _activations(positions: dict, color: str) -> list[dict]:
+    sun_gate, sun_line = longitude_to_gate_line(positions["Sun"].longitude)
+    nn_gate, nn_line = longitude_to_gate_line(positions["North_Node"].longitude)
     rows = []
     for name in PLANET_ORDER:
         pos = positions[name]
-        gate, line = longitude_to_gate_line(pos.longitude)
+        if name == "Earth":
+            gate, line = opposite_gate(sun_gate), sun_line
+        elif name == "South_Node":
+            gate, line = opposite_gate(nn_gate), nn_line
+        else:
+            gate, line = longitude_to_gate_line(pos.longitude)
         rows.append({
             "planet": name,
-            "longitude": round(pos.longitude, 6),
+            "longitude": float(pos.longitude),
             "gate": gate,
             "line": line,
             "label": f"{gate}.{line}",

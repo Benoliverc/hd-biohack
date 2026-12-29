@@ -50,11 +50,16 @@ def _pack(field: str, names: Mapping[int, str], longitude: float) -> dict[str, A
     }
 
 
+_LEGACY_NODE_TOL_DEG = 2e-6
+
+
 def _agreeing_node_color_tone(north: float, south: float) -> tuple[int, int]:
     nn = longitude_to_color_tone(north)
     sn = longitude_to_color_tone(south)
     if nn != sn:
-        raise PerspectiveNodeMismatch(f"Personality nodes disagree: NN color/tone {nn} vs SN {sn}")
+        delta = abs(((south - north) % 360.0) - 180.0)
+        if delta > _LEGACY_NODE_TOL_DEG:
+            raise PerspectiveNodeMismatch(f"Personality nodes disagree: NN color/tone {nn} vs SN {sn}")
     return nn
 
 
@@ -92,7 +97,7 @@ def _planet_longitude(rows: Any, planet: str) -> float | None:
         if not isinstance(row, Mapping) or row.get("planet") != planet:
             continue
         lon = row.get("longitude")
-        if _is_longitude(lon):
+        if lon is not None and _is_longitude(lon):
             return float(lon)
         return None
     return None

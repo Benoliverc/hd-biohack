@@ -13,6 +13,7 @@ from ..hd.chart import present_chart
 from ..mind_style.engine import build_combined_view
 from ..mind_style.spectrum import spectrum_payload
 from ..models import NatalChart, User, UserMindStyle
+from ..schemas import MindStyleDeleteOut, MindStyleStateOut
 from ..session_auth import get_current_user
 
 router = APIRouter()
@@ -119,7 +120,7 @@ def _validate_axes(axes: AxesIn) -> dict[str, str]:
 def _validate_spectrum(spectrum: SpectrumIn | None) -> dict[str, int | None]:
     if spectrum is None:
         return {"ei": None, "sn": None, "tf": None, "jp": None}
-    out = {}
+    out: dict[str, int | None] = {}
     for axis in AXIS_LETTERS:
         value = getattr(spectrum, axis)
         if value is None:
@@ -140,7 +141,7 @@ def _own_chart(db: Session, user: User) -> NatalChart | None:
     )
 
 
-@router.get("/mind-style")
+@router.get("/mind-style", response_model=MindStyleStateOut)
 def get_mind_style(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
@@ -149,7 +150,7 @@ def get_mind_style(
     return _row_out(row)
 
 
-@router.put("/mind-style")
+@router.put("/mind-style", response_model=MindStyleStateOut)
 def put_mind_style(
     body: MindStylePut,
     db: Session = Depends(get_db),
@@ -190,7 +191,7 @@ def put_mind_style(
     return _row_out(row)
 
 
-@router.patch("/mind-style")
+@router.patch("/mind-style", response_model=MindStyleStateOut)
 def patch_mind_style(
     body: MindStylePatch,
     db: Session = Depends(get_db),
@@ -225,7 +226,7 @@ def patch_mind_style(
     return _row_out(row)
 
 
-@router.delete("/mind-style")
+@router.delete("/mind-style", response_model=MindStyleDeleteOut)
 def delete_mind_style(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),

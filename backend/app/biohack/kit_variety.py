@@ -455,11 +455,11 @@ def empty_kit_fact_cta() -> str:
 
 # Patterns that fail Ship Gate trust (disease / prescribe / diagnose).
 _FACT_BANNED = re.compile(
-    r"("
+    r"\b("
     r"cure|cures|treats?|treatment|prevents?|prevention|diagnose|diagnosis|"
-    r"disease|cancer|diabetes|depression|prescri(?:be|ption)|mg|iu|"
+    r"disease|cancer|diabetes|depression|prescri(?:be|ption)|mg\b|iu\b|"
     r"you should take|take \d"
-    r")",
+    r")\b",
     re.I,
 )
 

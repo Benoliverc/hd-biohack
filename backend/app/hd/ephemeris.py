@@ -110,18 +110,18 @@ def positions_at(jd: float) -> dict[str, PlanetPosition]:
         pos.name = name
         out[name] = pos
 
-    # Earth = Sun opposite
+    # Earth = Sun opposite (avoid unnecessary % 360 drift)
     sun = out["Sun"]
     out["Earth"] = PlanetPosition(
         name="Earth",
-        longitude=(sun.longitude + 180.0) % 360.0,
+        longitude=(sun.longitude - 180.0 if sun.longitude >= 180.0 else sun.longitude + 180.0),
         speed=sun.speed,
     )
     # South Node = North Node opposite
     nn = out["North_Node"]
     out["South_Node"] = PlanetPosition(
         name="South_Node",
-        longitude=(nn.longitude + 180.0) % 360.0,
+        longitude=(nn.longitude - 180.0 if nn.longitude >= 180.0 else nn.longitude + 180.0),
         speed=nn.speed,
     )
     return out

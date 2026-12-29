@@ -12,7 +12,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..config import get_settings
-from ..hd.chart import get_timezone_finder
+from ..hd.chart import resolve_timezone_at
 from ..models import GeocodeCache
 
 _last_call = 0.0
@@ -22,8 +22,7 @@ _rate_limit_lock = threading.Lock()
 def _timezone_at(lat: float, lon: float) -> str | None:
     """IANA timezone for coords; None if unresolved."""
     try:
-        tf = get_timezone_finder()
-        return tf.timezone_at(lat=lat, lng=lon) or tf.closest_timezone_at(lat=lat, lng=lon)
+        return resolve_timezone_at(lat, lon)
     except Exception:  # noqa: BLE001
         return None
 
