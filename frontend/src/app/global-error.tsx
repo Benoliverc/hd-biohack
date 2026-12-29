@@ -63,8 +63,11 @@ export default function GlobalError({
             >
               Try again
             </button>
-            <a
-              href="/transits"
+            <button
+              type="button"
+              onClick={() => {
+                if (typeof window !== "undefined") window.location.assign("/transits");
+              }}
               style={{
                 minHeight: "44px",
                 padding: "10px 20px",
@@ -74,13 +77,13 @@ export default function GlobalError({
                 color: "#1a1f1c",
                 fontWeight: 500,
                 fontSize: "14px",
-                textDecoration: "none",
+                cursor: "pointer",
                 display: "inline-flex",
                 alignItems: "center",
               }}
             >
               Go to Today
-            </a>
+            </button>
           </div>
         </div>
       </body>

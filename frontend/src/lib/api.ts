@@ -155,9 +155,9 @@ let apiCacheGeneration = 0;
 
 function prefixEpochForKey(key: string): number {
   let max = 0;
-  for (const [prefix, epoch] of apiPrefixEpoch.entries()) {
+  apiPrefixEpoch.forEach((epoch, prefix) => {
     if (key.startsWith(prefix) && epoch > max) max = epoch;
-  }
+  });
   return max;
 }
 
