@@ -4,8 +4,8 @@ import type { Locale } from "@/lib/i18n/types";
 export type WelcomeStorySlide = 0 | 1 | 2;
 
 type BundleLocale = "en" | "nl";
-type HdTypeId = "projector" | "manifesting_generator" | "generator" | "manifestor" | "reflector";
-type AuthorityId =
+export type HdTypeId = "projector" | "manifesting_generator" | "generator" | "manifestor" | "reflector";
+export type AuthorityId =
   | "emotional"
   | "sacral"
   | "splenic"

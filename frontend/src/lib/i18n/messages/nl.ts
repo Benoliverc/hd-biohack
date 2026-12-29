@@ -1799,6 +1799,10 @@ export const messages = {
   "welcome.map.soulBody": "Zie hoe je energie vonkt, kalmeert of oprekt met een partner, vriend of collega.",
   "welcome.map.openAction": "Open {tab}",
   "welcome.map.stayOnChart": "Je bent hier",
+  "welcome.map.rhythmToday": "Ochtend",
+  "welcome.map.rhythmProtocols": "Ritme",
+  "welcome.map.rhythmChart": "Blauwdruk",
+  "welcome.map.rhythmSoul": "Samen",
   "welcome.settings.openStory": "Open mijn 60-sec chartverhaal",
   ...todaySoulMessages,
 } as const;

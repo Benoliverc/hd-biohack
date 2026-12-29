@@ -1800,6 +1800,10 @@ export const messages = {
   "welcome.map.soulBody": "See how your energy sparks, steadies, or stretches with a partner, friend, or teammate.",
   "welcome.map.openAction": "Open {tab}",
   "welcome.map.stayOnChart": "You're here",
+  "welcome.map.rhythmToday": "Morning",
+  "welcome.map.rhythmProtocols": "Rhythm",
+  "welcome.map.rhythmChart": "Blueprint",
+  "welcome.map.rhythmSoul": "Together",
   "welcome.settings.openStory": "Open my 60-sec chart story",
   ...todaySoulMessages,
 } as const;
