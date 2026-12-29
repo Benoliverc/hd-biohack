@@ -4,14 +4,17 @@ import { useEffect, useState } from "react";
 import { api, type SavedChartRow } from "@/lib/api";
 import {
   chartDetailsFromRow,
+  firstSentence,
   howYouDecideLine,
-  moveHeadline,
   pickHomeSoulPerson,
   pickYouChartRow,
   protocolStackRows,
   quietPairLabel,
+  todaySummaryFromResponse,
   type HomeChartDetails,
+  type HomeSoulSummary,
   type HomeStackRow,
+  type HomeTodaySummary,
 } from "@/lib/homeLive";
 import { useI18n } from "@/lib/i18n";
 import {
@@ -25,23 +28,27 @@ import { partnerSignatureForId } from "@/components/soul/partnerSignatureCopy";
 
 export type HomeLiveState = {
   decideLine: string | null;
+  today: HomeTodaySummary | null;
   todayHeadline: string | null;
   stackRows: HomeStackRow[] | null;
   chart: HomeChartDetails | null;
-  soul: {
-    youTypeProfile: string;
-    personTypeProfile: string;
-    signatureTitle: string;
-  } | null;
+  mindStyleLetters: string | null;
+  soul: HomeSoulSummary | null;
+  soulEmpty: boolean;
 };
 
 const EMPTY: HomeLiveState = {
   decideLine: null,
+  today: null,
   todayHeadline: null,
   stackRows: null,
   chart: null,
+  mindStyleLetters: null,
   soul: null,
+  soulEmpty: false,
 };
+
+const MIND_STYLE_RE = /^[A-Z]{4}$/i;
 
 export function useHomeLive(args: {
   enabled: boolean;
@@ -86,38 +93,34 @@ export function useHomeLive(args: {
       const chart = chartDetailsFromRow(you);
       setState((prev) => ({ ...prev, decideLine, chart }));
 
-      const todayP = api
-        .transitsToday(chartId, { userId })
-        .then((res) => moveHeadline(res.indication, t))
+      const day = dayKeyInZone(zone);
+      const localCompletions = loadDayCompletions(userId, chartId, day);
+
+      const dayResP = api
+        .listProtocolCompletions(userId, chartId, { day })
+        .catch(() => ({ items: [] }));
+
+      const todayResP = api.transitsToday(chartId, { userId }).catch(() => null);
+
+      const mindStyleP = api
+        .getMindStyle()
+        .then((res) => {
+          if (res?.status !== "active") return null;
+          const letters = typeof res.letters === "string" ? res.letters.trim() : "";
+          return MIND_STYLE_RE.test(letters) ? letters.toUpperCase() : null;
+        })
         .catch(() => null);
 
-      const stackP = proUnlocked
-        ? (async () => {
-            try {
-              const day = dayKeyInZone(zone);
-              const local = loadDayCompletions(userId, chartId, day);
-              const [proto, dayRes] = await Promise.all([
-                api.protocol(userId, chartId),
-                api.listProtocolCompletions(userId, chartId, { day }).catch(() => ({ items: [] })),
-              ]);
-              const completions = mergeServerCompletions(local, dayRes.items);
-              const stack = protocolStackRows({
-                protocol: proto.protocol,
-                completions,
-                locale,
-                slotLabel,
-              });
-              return stack.length ? stack : null;
-            } catch {
-              return null;
-            }
-          })()
+      const protoResP = proUnlocked
+        ? api.protocol(userId, chartId).catch(() => null)
         : Promise.resolve(null);
 
-      const soulP = proUnlocked
+      const soulP: Promise<{ soul: HomeSoulSummary | null; soulEmpty: boolean }> = proUnlocked
         ? (async () => {
             const person = pickHomeSoulPerson(rows, you?.id ?? chartId, userId);
-            if (!you || !person) return null;
+            if (!you || !person) {
+              return { soul: null, soulEmpty: true };
+            }
             try {
               const reading = await api.soulSync({
                 user_id: userId,
@@ -125,32 +128,73 @@ export function useHomeLive(args: {
                 friend_chart_id: person.id,
                 context: "life",
               });
-              if (!reading?.signature?.id) return null;
+              if (!reading?.signature?.id) return { soul: null, soulEmpty: false };
               const isPartner = person.role === "partner" || reading.friend?.role === "partner";
-              const copy = isPartner
-                ? partnerSignatureForId(reading.signature.id, t)
-                : friendSignatureForId(reading.signature.id, t);
+              const partnerCopy = isPartner ? partnerSignatureForId(reading.signature.id, t) : null;
+              const friendCopy = isPartner ? null : friendSignatureForId(reading.signature.id, t);
+              const copy = partnerCopy ?? friendCopy;
               const signatureTitle = copy?.title || String(reading.signature.label || "").trim();
-              if (!signatureTitle) return null;
+              if (!signatureTitle) return { soul: null, soulEmpty: false };
+              const rawCue = partnerCopy
+                ? partnerCopy.hook || partnerCopy.body || ""
+                : friendCopy?.body || "";
+              const signatureCue = firstSentence(rawCue) || undefined;
+              const personName = person.label?.trim() || t("home.soul.person");
               return {
-                youTypeProfile: quietPairLabel(you.type, you.profile),
-                personTypeProfile: quietPairLabel(person.type, person.profile),
-                signatureTitle,
+                soul: {
+                  personName,
+                  isPartner,
+                  youTypeProfile: quietPairLabel(you.type, you.profile),
+                  personTypeProfile: quietPairLabel(person.type, person.profile),
+                  signatureTitle,
+                  signatureChip: copy?.chip || undefined,
+                  signatureCue,
+                },
+                soulEmpty: false,
               };
             } catch {
-              return null;
+              return { soul: null, soulEmpty: false };
             }
           })()
-        : Promise.resolve(null);
+        : Promise.resolve({ soul: null, soulEmpty: false });
 
-      const [todayHeadline, stackRows, soul] = await Promise.all([todayP, stackP, soulP]);
+      const [dayRes, todayRes, mindStyleLetters, protoRes, soulRes] = await Promise.all([
+        dayResP,
+        todayResP,
+        mindStyleP,
+        protoResP,
+        soulP,
+      ]);
       if (cancelled) return;
+
+      const completions = mergeServerCompletions(localCompletions, dayRes.items);
+      const today = todaySummaryFromResponse({
+        response: todayRes,
+        completions,
+        natalType: you?.type ?? null,
+        locale,
+        t,
+      });
+
+      const stack = protoRes
+        ? protocolStackRows({
+            protocol: protoRes.protocol,
+            completions,
+            locale,
+            slotLabel,
+          })
+        : [];
+      const stackRows = stack.length ? stack : null;
+
       setState({
         decideLine,
-        todayHeadline,
+        today,
+        todayHeadline: today?.headline ?? null,
         stackRows,
         chart,
-        soul,
+        mindStyleLetters,
+        soul: soulRes.soul,
+        soulEmpty: soulRes.soulEmpty,
       });
     })();
 

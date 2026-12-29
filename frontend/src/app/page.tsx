@@ -2,14 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  Activity,
-  ArrowRight,
-  ChevronDown,
-  FlaskConical,
-  Sparkles,
-  UserRound,
-} from "lucide-react";
+import { ArrowRight, ChevronDown, Compass, UserRound } from "lucide-react";
+import { HomeAppMapModal } from "@/components/home/HomeAppMapModal";
+import { HomeAppMapArt, HomeBeginnerEmblem } from "@/components/home/HomeCardArtwork";
 import { HomeLiveCards } from "@/components/home/HomeLiveCards";
 import { useApp } from "@/lib/store";
 import { useI18n } from "@/lib/i18n";
@@ -48,8 +43,8 @@ export default function HomePage() {
   const { t, locale } = useI18n();
   const ready = !natalBindingLoading;
   const hasChart = ready && Boolean(natalChart) && natalChart?.slot_kind !== "friend";
-  const proHero = hasChart && biohackingUnlocked;
   const zone = user?.preferred_timezone?.trim() || DEFAULT_PROTOCOLS_TZ;
+  const [mapOpen, setMapOpen] = useState(false);
 
   const firstName = user?.first_name?.trim() || "";
   const greeting = useMemo(() => {
@@ -65,338 +60,272 @@ export default function HomePage() {
   }, [firstName, zone, t]);
 
   const chartLabel = natalChart?.label?.trim() || t("common.me");
-  const chipParts = [
-    natalChart?.label?.trim() || t("common.me"),
-    natalChart?.birth_city?.trim(),
-    natalChart?.birth_date?.trim(),
-  ].filter(Boolean);
-  const chipText = chipParts.join(" · ");
 
   const [homeDate, setHomeDate] = useState("");
   useEffect(() => {
-    if (!proHero) {
+    if (!hasChart) {
       setHomeDate("");
       return;
     }
     setHomeDate(formatHomeDate(locale, zone));
-  }, [proHero, locale, zone]);
+  }, [hasChart, locale, zone]);
 
   const live = useHomeLive({
-    enabled: Boolean(proHero && user?.id && natalChart?.id),
+    enabled: Boolean(hasChart && user?.id && natalChart?.id),
     userId: user?.id ?? null,
     chartId: natalChart?.id ?? null,
     timeZone: zone,
     biohackingUnlocked,
   });
 
-  const fallbackCards = {
-    today: {
+  const chipSummary = live.chart?.shortTypeProfile
+    ? `${chartLabel} · ${live.chart.shortTypeProfile}`
+    : chartLabel;
+
+  const todaySettled = Boolean(biohackingUnlocked && live.today?.moveDone);
+
+  const beginnerMapCards = [
+    {
+      kind: "today" as const,
       href: "/transits",
       testId: "home-card-today",
-      icon: Activity,
       title: t("home.outcome.today.title"),
-      body: t("home.outcome.today.body"),
-      b1: t("home.outcome.today.b1"),
-      b2: t("home.outcome.today.b2"),
-      status: !ready
-        ? "…"
-        : hasChart
-          ? t("home.status.ready")
-          : t("home.status.needsChart"),
+      pill: t("home.map.todayPill"),
+      desc: t("home.map.todayDesc"),
     },
-    protocols: {
+    {
+      kind: "protocols" as const,
       href: "/biohack",
       testId: "home-view-protocols",
-      icon: FlaskConical,
       title: t("home.outcome.protocols.title"),
-      body: t("home.outcome.protocols.body"),
-      b1: t("home.outcome.protocols.b1"),
-      b2: t("home.outcome.protocols.b2"),
-      status: !ready
-        ? "…"
-        : !hasChart
-          ? t("home.status.needsChart")
-          : biohackingUnlocked
-            ? t("home.status.ready")
-            : t("home.status.proUnlock"),
+      pill: t("home.map.protocolsPill"),
+      desc: t("home.map.protocolsDesc"),
     },
-    chart: {
+    {
+      kind: "chart" as const,
       href: "/profile",
       testId: "home-card-chart",
-      icon: UserRound,
       title: t("home.outcome.chart.title"),
-      body: t("home.outcome.chart.body"),
-      b1: t("home.outcome.chart.b1"),
-      b2: t("home.outcome.chart.b2"),
-      status: !ready
-        ? "…"
-        : hasChart
-          ? natalChart?.label?.trim()
-            ? chartLabel
-            : t("home.status.saved")
-          : t("home.status.notSaved"),
+      pill: t("home.map.chartPill"),
+      desc: t("home.map.chartDesc"),
     },
-    soul: {
+    {
+      kind: "soul" as const,
       href: "/soul",
       testId: "home-card-soul",
-      icon: Sparkles,
       title: t("home.outcome.soul.title"),
-      body: t("home.outcome.soul.body"),
-      b1: t("home.outcome.soul.b1"),
-      b2: undefined as string | undefined,
-      status: !ready
-        ? "…"
-        : !hasChart
-          ? t("home.status.needsChart")
-          : biohackingUnlocked
-            ? t("home.status.ready")
-            : t("home.status.proUnlock"),
+      pill: t("home.map.soulPill"),
+      desc: t("home.map.soulDesc"),
     },
-  };
+  ];
 
   return (
-    <div className="space-y-8 pb-4">
-      {/* Hero */}
-      <section
-        className={`rounded-3xl border border-border bg-elevated p-6 shadow-soft sm:p-8${
-          proHero ? " home-pro-hero" : ""
-        }`}
-      >
-        {proHero ? (
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <time
-              data-testid="home-date"
-              className="min-h-[1.15em] whitespace-nowrap text-[12px] font-semibold uppercase tracking-[0.08em] text-growth"
-            >
-              {homeDate}
-            </time>
-            <Link
-              href="/profile"
-              data-testid="home-chart-chip"
-              className="inline-flex max-w-[58%] items-center gap-1 rounded-full border border-border bg-canvas py-1.5 pl-[7px] pr-2 text-[13px] font-medium text-fg"
-            >
-              <UserRound className="h-3.5 w-3.5 shrink-0 text-fg-secondary" aria-hidden />
-              <span className="min-w-0 truncate">{chartLabel}</span>
-              <span className="text-fg-secondary" aria-hidden>
-                ·
-              </span>
-              <span className="relative inline-flex min-h-11 min-w-11 items-center justify-center gap-0.5 px-1 text-fg-secondary">
-                {t("common.change")}
-                <ChevronDown className="h-3.5 w-3.5 shrink-0" aria-hidden />
-              </span>
-            </Link>
-          </div>
-        ) : (
-          <p className="mb-2 type-chip tracking-[0.12em] text-growth">
-            {t("home.eyebrow")}
-          </p>
-        )}
-
-        {natalBindingLoading ? (
-          <div className="space-y-3" aria-busy="true" aria-live="polite">
-            <div className="h-9 w-11/12 max-w-md animate-pulse rounded-lg bg-sunken sm:h-10" />
-            <div className="h-4 w-full max-w-xl animate-pulse rounded bg-sunken" />
-          </div>
-        ) : proHero ? (
-          <>
-            <h1
-              className="mb-3 type-display"
-              data-testid={greeting ? "home-greeting" : "home-title"}
-            >
-              {greeting ? greeting : t("home.title.hasChart")}
-            </h1>
-            {live.decideLine ? (
-              <div className="home-how-you-decide" data-testid="home-how-you-decide">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-growth-ink">
-                    {t("chart.people.howYouDecide")}
-                  </span>
-                  <Link
-                    href="/profile"
-                    data-testid="home-open-chart"
-                    className="relative inline-flex min-h-11 min-w-11 items-center justify-end gap-1 text-sm font-medium text-growth-ink"
-                  >
-                    {t("home.cta.openChart")}
-                    <ArrowRight className="h-[15px] w-[15px]" aria-hidden />
-                  </Link>
-                </div>
-                <p
-                  className="mt-1 text-[22px] font-medium leading-[1.28] text-fg [font-family:var(--font-display,inherit)]"
-                  data-testid="home-how-you-decide-line"
-                >
-                  {live.decideLine}
-                </p>
-              </div>
-            ) : null}
-          </>
-        ) : (
-          <>
-            <h1
-              className="mb-3 type-display"
-              data-testid={greeting ? "home-greeting" : "home-title"}
-            >
-              {greeting
-                ? greeting
-                : hasChart
-                  ? t("home.title.hasChart")
-                  : t("home.title.noChart")}
-            </h1>
-            {greeting && (
-              <p className="mb-2 text-base font-medium text-fg sm:text-lg">
-                {hasChart
-                  ? t("home.title.hasChart")
-                  : t("home.title.noChart")}
-              </p>
-            )}
-            <p className="max-w-2xl text-fg-secondary">
-              {hasChart
-                ? biohackingUnlocked
-                  ? t("home.blurb.pro")
-                  : t("home.blurb.free")
-                : t("home.blurb.noChart")}
-            </p>
-          </>
-        )}
-
-        {/* One filled growth primary per state. Returners go to Today. No Protocols-first flash while loading. */}
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-          {natalBindingLoading ? (
+    <div className="space-y-6 pb-6 pt-1">
+      {natalBindingLoading ? (
+        <section className="space-y-6" aria-busy="true" aria-live="polite">
+          <div className="space-y-3">
+            <div className="h-4 w-28 animate-pulse rounded bg-sunken" />
+            <div className="h-10 w-64 max-w-full animate-pulse rounded-lg bg-sunken" />
+            <div className="h-4 w-96 max-w-full animate-pulse rounded bg-sunken" />
             <div
-              className="inline-flex h-10 w-full animate-pulse rounded-xl bg-growth/30 sm:w-40"
+              className="mt-2 h-11 w-40 animate-pulse rounded-xl bg-sunken"
               aria-hidden
               data-testid="home-calculate-chart-skeleton"
             />
-          ) : !hasChart ? (
-            <>
+          </div>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {[0, 1, 2, 3].map((idx) => (
+              <div
+                key={idx}
+                className="home-card h-64 animate-pulse bg-elevated p-5"
+                aria-hidden
+              />
+            ))}
+          </div>
+        </section>
+      ) : hasChart ? (
+        <>
+          {/* Compact Editorial Greeting Header */}
+          <section className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <time
+                data-testid="home-date"
+                className="min-h-[1.15em] text-xs font-semibold uppercase tracking-[0.1em] text-growth-text"
+              >
+                {homeDate}
+                {homeDate && !biohackingUnlocked ? ` · ${t("home.eyebrow.freeSuffix")}` : ""}
+              </time>
               <Link
                 href="/profile"
-                data-testid="home-calculate-chart"
-                className="inline-flex min-h-10 w-full items-center justify-center rounded-xl bg-growth px-4 py-2.5 text-sm font-medium text-fg-inverse hover:bg-growth-deep sm:w-auto"
+                data-testid="home-chart-chip"
+                className="inline-flex min-h-11 max-w-[65%] items-center gap-1.5 rounded-full border border-border bg-elevated px-3.5 text-[13px] font-medium text-fg transition hover:border-growth-text"
               >
-                {t("home.cta.calculate")}
-              </Link>
-              <Link
-                href="/transits"
-                data-testid="home-secondary-sky"
-                className="inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-border px-4 py-2.5 text-sm text-fg hover:border-energy sm:w-auto"
-              >
-                {t("home.cta.seeSky")}
-              </Link>
-            </>
-          ) : biohackingUnlocked ? (
-            <Link
-              href="/transits"
-              data-testid="home-primary-today"
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-growth px-4 py-2.5 text-[15px] font-medium text-fg-inverse hover:bg-growth-deep"
-            >
-              {t("home.cta.seeTodaysMove")}
-              <ArrowRight className="h-4 w-4" aria-hidden />
-            </Link>
-          ) : (
-            <>
-              <Link
-                href="/transits"
-                data-testid="home-primary-today"
-                className="inline-flex min-h-10 w-full items-center justify-center rounded-xl bg-growth px-4 py-2.5 text-sm font-medium text-fg-inverse hover:bg-growth-deep sm:w-auto"
-              >
-                {t("home.cta.todaysSky")}
-              </Link>
-              <Link
-                href="/profile"
-                data-testid="home-calculate-chart"
-                className="inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-border px-4 py-2.5 text-sm text-fg hover:border-growth sm:w-auto"
-              >
-                {t("home.cta.openYourChart")}
-              </Link>
-              <Link
-                href="/biohack"
-                data-testid="home-view-protocols-ghost"
-                className="inline-flex min-h-10 w-full items-center justify-center rounded-xl px-3 py-2.5 text-sm font-medium text-fg-secondary underline-offset-2 hover:underline sm:w-auto"
-              >
-                {t("home.cta.protocolsPro")}
-              </Link>
-            </>
-          )}
-        </div>
-
-        {/* Continue strip for Free with a saved chart. Pro Change lives in the top chip. */}
-        {hasChart && natalChart && !biohackingUnlocked ? (
-          <div className="mt-5 flex flex-col gap-2 rounded-2xl border border-border bg-canvas px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex min-w-0 flex-wrap items-center gap-2 text-sm">
-              <span className="inline-flex max-w-full items-center truncate rounded-full border border-border bg-elevated px-3 py-1.5 font-medium shadow-sm">
-                {chipText}
-              </span>
-              <Link
-                href="/profile"
-                className="shrink-0 text-sm font-medium text-fg-secondary underline-offset-2 hover:underline"
-              >
-                {t("common.change")}
+                <UserRound className="h-3.5 w-3.5 shrink-0 text-fg-secondary" aria-hidden />
+                <span className="min-w-0 truncate">{chipSummary}</span>
+                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-fg-secondary" aria-hidden />
               </Link>
             </div>
-            <p className="type-caption text-fg-secondary">
-              {t("home.morning.free")}
-            </p>
-          </div>
-        ) : null}
-      </section>
 
-      {/* Outcome cards: Today, Protocols, Chart, Soul */}
-      {proHero ? (
-        <HomeLiveCards
-          live
-          todayHeadline={live.todayHeadline}
-          stackRows={live.stackRows}
-          chart={live.chart}
-          soul={live.soul}
-          fallback={fallbackCards}
-        />
-      ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            fallbackCards.today,
-            fallbackCards.protocols,
-            fallbackCards.chart,
-            fallbackCards.soul,
-          ].map((card) => {
-            const Icon = card.icon;
-            return (
-              <Link
-                key={card.href}
-                href={card.href}
-                data-testid={card.testId}
-                className="group flex flex-col rounded-2xl border border-border bg-elevated p-5 shadow-soft transition hover:border-growth/50"
-              >
-                <span className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-sunken text-growth">
-                  <Icon className="h-5 w-5" aria-hidden />
-                </span>
-                <div className="mb-1 flex flex-wrap items-center gap-2">
-                  <h2 className="type-section text-fg group-hover:text-growth">
-                    {card.title}
-                  </h2>
-                  <span className="type-chip inline-flex items-center rounded-full border border-border bg-sunken px-2 py-0.5 font-medium text-fg-secondary">
-                    {card.status}
+            <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-6">
+              <div className="min-w-0 space-y-2">
+                <h1
+                  className="text-[32px] font-medium leading-[1.12] tracking-[-0.015em] text-fg [font-family:var(--font-display,inherit)] sm:text-[38px]"
+                  data-testid={greeting ? "home-greeting" : "home-title"}
+                >
+                  {greeting ? greeting : t("home.title.hasChart")}
+                </h1>
+
+                {live.decideLine ? (
+                  <p
+                    className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm leading-relaxed text-fg-secondary"
+                    data-testid="home-how-you-decide"
+                  >
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-growth-text">
+                      <Compass className="h-[15px] w-[15px]" aria-hidden />
+                      {t("chart.people.howYouDecide")}:
+                    </span>
+                    <span data-testid="home-how-you-decide-line">{live.decideLine}</span>
+                    <Link
+                      href="/profile"
+                      data-testid="home-open-chart"
+                      className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-semibold text-growth-ink underline-offset-2 hover:underline dark:text-growth-text"
+                    >
+                      <span>{t("home.cta.yourChart")}</span>
+                      <ArrowRight className="h-3 w-3" aria-hidden />
+                    </Link>
+                  </p>
+                ) : !biohackingUnlocked ? (
+                  <p className="text-sm leading-relaxed text-fg-secondary">
+                    {t("home.free.subtitle")}
+                  </p>
+                ) : null}
+              </div>
+
+              <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center md:shrink-0">
+                <Link
+                  href="/transits"
+                  data-testid="home-primary-today"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-growth px-[18px] text-sm font-semibold text-fg-inverse transition hover:bg-growth-deep"
+                >
+                  <span>
+                    {todaySettled ? t("home.cta.reviewToday") : t("home.cta.openToday")}
                   </span>
+                  <ArrowRight className="h-4 w-4" aria-hidden />
+                </Link>
+                <button
+                  type="button"
+                  data-testid="home-how-it-works"
+                  onClick={() => setMapOpen(true)}
+                  className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-xl border border-border bg-elevated px-3.5 text-[13px] font-medium text-fg transition hover:border-growth-text hover:bg-sunken"
+                >
+                  {t("home.cta.howItWorks")}
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <HomeLiveCards
+            chartLabel={chartLabel}
+            biohackingUnlocked={biohackingUnlocked}
+            timeZone={zone}
+            today={live.today}
+            stackRows={live.stackRows}
+            chart={live.chart}
+            mindStyleLetters={live.mindStyleLetters}
+            soul={live.soul}
+            soulEmpty={live.soulEmpty}
+          />
+        </>
+      ) : (
+        <>
+          {/* Calm Beginner Welcome Hero */}
+          <section className="home-card p-6 sm:p-8">
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0 flex-1 space-y-4">
+                <div className="max-w-xl space-y-2.5">
+                  <p className="text-xs font-semibold uppercase tracking-[0.1em] text-growth-text">
+                    {t("home.eyebrow.welcome")}
+                  </p>
+                  <h1
+                    className="text-[32px] font-medium leading-[1.12] tracking-[-0.015em] text-fg [font-family:var(--font-display,inherit)] sm:text-[40px]"
+                    data-testid={greeting ? "home-greeting" : "home-title"}
+                  >
+                    {greeting ? greeting : t("home.title.noChart")}
+                  </h1>
+                  <p className="text-[15px] leading-relaxed text-fg-secondary">
+                    {t("home.blurb.noChart")}
+                  </p>
                 </div>
-                <div className="type-body text-fg-secondary">
-                  <p>{card.body}</p>
-                  <ul className="mt-2 list-disc space-y-0.5 pl-4">
-                    <li>{card.b1}</li>
-                    {card.b2 ? <li>{card.b2}</li> : null}
-                  </ul>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Link
+                    href="/profile"
+                    data-testid="home-calculate-chart"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-growth px-[18px] text-sm font-semibold text-fg-inverse transition hover:bg-growth-deep"
+                  >
+                    <span>{t("home.cta.calculate")}</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden />
+                  </Link>
+                  <Link
+                    href="/transits"
+                    data-testid="home-secondary-sky"
+                    className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-xl border border-border bg-elevated px-4 text-[13px] font-medium text-fg transition hover:border-growth-text hover:bg-sunken"
+                  >
+                    {t("home.cta.seeSky")}
+                  </Link>
                 </div>
-              </Link>
-            );
-          })}
-        </div>
+              </div>
+              <HomeBeginnerEmblem />
+            </div>
+          </section>
+
+          {/* 4-Card Minimalist App Map */}
+          <section className="space-y-3">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <h2 className="text-[22px] font-medium text-fg [font-family:var(--font-display,inherit)]">
+                {t("home.map.title")}
+              </h2>
+              <span className="text-xs text-fg-secondary">{t("home.map.calmHint")}</span>
+            </div>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {beginnerMapCards.map((card) => (
+                <Link
+                  key={card.href}
+                  href={card.href}
+                  data-testid={card.testId}
+                  className="home-card home-card-link gap-3 p-4"
+                >
+                  <div className="home-art-frame flex items-center justify-center p-2">
+                    <HomeAppMapArt kind={card.kind} />
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[20px] font-medium text-fg [font-family:var(--font-display,inherit)]">
+                        {card.title}
+                      </span>
+                      <span className="inline-flex items-center rounded-full border border-border bg-sunken px-2.5 py-0.5 text-xs font-semibold text-fg-secondary">
+                        {card.pill}
+                      </span>
+                    </div>
+                    <p className="text-sm leading-relaxed text-fg-secondary">{card.desc}</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        </>
       )}
 
-      {/* Thin trust line */}
-      <p className="text-center type-body text-fg-secondary">
-        {t("home.trust.line")}
-        <span className="mt-1 block text-xs text-fg-secondary/80">
-          {t("home.trust.disclaimer")}
-        </span>
-      </p>
+      {/* Thin trust footer */}
+      <footer className="space-y-1 border-t border-border pt-4 text-center">
+        <p className="text-xs leading-relaxed text-fg-secondary">{t("home.trust.line")}</p>
+        <p className="text-xs text-fg-muted">{t("home.trust.disclaimer")}</p>
+      </footer>
+
+      <HomeAppMapModal
+        open={mapOpen}
+        onClose={() => setMapOpen(false)}
+        isBeginner={!hasChart}
+      />
     </div>
   );
 }

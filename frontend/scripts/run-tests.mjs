@@ -14,6 +14,7 @@ const CURATED_SCRIPTS = [
   "assert-dark-theme-contrast.mjs",
   "assert-day41-polish-bundle.mjs",
   "assert-four-tabs-alignment.mjs",
+  "assert-home-redesign-v3.mjs",
   "assert-i18n-settings-5-locales.mjs",
   "assert-login-hd-guide.mjs",
   "assert-mind-style-proposal-1.mjs",
