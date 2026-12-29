@@ -8,10 +8,10 @@ import { DeepDiveEssayBody } from "@/components/DeepDiveEssayBody";
 import { MindStyleSection } from "@/components/MindStyleSection";
 import { ChartFourArrowsCard } from "@/components/ChartFourArrowsCard";
 import { ChartChannelsSheet } from "@/components/ChartChannelsSheet";
+import { ChartCentersSheet } from "@/components/ChartCentersSheet";
 import LiteracyCoach from "@/components/LiteracyCoach";
 import { profilePresentation } from "@/lib/profilePresentation";
 import { displayCenter, type CenterKey } from "@/lib/hdCore";
-import { openCenterQuestionKey, openCenterQuestionOtherKey } from "@/lib/openCenterQuestions";
 import { buildChartSynthesis } from "@/lib/chartSynthesisCopy";
 import {
   snapshotDefinitionCopy,
@@ -22,13 +22,9 @@ import {
   SNAPSHOT_EMOTIONAL_RESPOND_CONNECTOR,
   SNAPSHOT_EMOTIONAL_RESPOND_CONNECTOR_OTHER,
 } from "@/lib/essays/snapshotShortCopy";
-import {
-  snapshotAuthorityOtherPlain,
-  snapshotCenterOtherTip,
-} from "@/lib/essays/snapshotOtherPersonCopy";
+import { snapshotAuthorityOtherPlain } from "@/lib/essays/snapshotOtherPersonCopy";
 import { snapshotProfileLine } from "@/lib/essays/snapshotProfileVoice";
 import {
-  deepDiveDefinedCenterCopy,
   deepDiveDefinitionCopy,
   deepDiveProfileLearnMore,
 } from "@/lib/essays/chartVoiceDeep";
@@ -50,7 +46,6 @@ import { isEnvironmentName } from "@/lib/essays/snapshotEnvironmentCopy";
 import { crossGateLabel, readIncarnationCross } from "@/lib/incarnationCross";
 import { crossGateMeaning } from "@/lib/incarnationCrossGateMeanings";
 import {
-  CENTER_GATES,
   CENTER_READING_ORDER,
   GATE_TO_CENTER,
   HD_PLANET_ORDER,
@@ -81,6 +76,7 @@ export type ChartProposalTabsProps = {
   selection: ChartSelection | null;
   onSelect: (next: ChartSelection | null) => void;
   onHighlightChannelOnMap?: (next: ChartSelection | null) => void;
+  onHighlightCenterOnMap?: (next: ChartSelection | null) => void;
   chart: Record<string, unknown>;
   personality: Activation[];
   design: Activation[];
@@ -98,8 +94,6 @@ export type ChartProposalTabsProps = {
   personName?: string;
   variableArrows?: VariableArrows;
   timeUnknown: boolean;
-  compareTypesSlot?: ReactNode;
-  typeEssayExpandToken?: number;
   defEssayExpandToken?: number;
   planetsExpandToken?: number;
   centerExpandRequest?: { center: CenterKey; seq: number } | null;
@@ -158,6 +152,7 @@ export function ChartProposalTabs({
   selection,
   onSelect,
   onHighlightChannelOnMap,
+  onHighlightCenterOnMap,
   chart,
   personality,
   design,
@@ -175,8 +170,6 @@ export function ChartProposalTabs({
   personName = "",
   variableArrows,
   timeUnknown,
-  compareTypesSlot,
-  typeEssayExpandToken = 0,
   defEssayExpandToken = 0,
   planetsExpandToken = 0,
   centerExpandRequest = null,
@@ -205,18 +198,10 @@ export function ChartProposalTabs({
     onCenterFilterChange?.(next);
   };
   const [expandedEssays, setExpandedEssays] = useState<Record<string, boolean>>({});
-  const [seenExpandToken, setSeenExpandToken] = useState(typeEssayExpandToken);
   const [seenDefExpandToken, setSeenDefExpandToken] = useState(defEssayExpandToken);
   const [seenPlanetsExpandToken, setSeenPlanetsExpandToken] = useState(planetsExpandToken);
-  const [seenCenterExpandSeq, setSeenCenterExpandSeq] = useState(centerExpandRequest?.seq ?? 0);
-  const [compareOpen, setCompareOpen] = useState(false);
   const [planetsOpen, setPlanetsOpen] = useState(false);
   const [showAllPlanets, setShowAllPlanets] = useState(false);
-
-  if (seenExpandToken !== typeEssayExpandToken) {
-    setSeenExpandToken(typeEssayExpandToken);
-    setExpandedEssays((prev) => ({ ...prev, type: true }));
-  }
 
   if (seenDefExpandToken !== defEssayExpandToken) {
     setSeenDefExpandToken(defEssayExpandToken);
@@ -226,11 +211,6 @@ export function ChartProposalTabs({
   if (seenPlanetsExpandToken !== planetsExpandToken) {
     setSeenPlanetsExpandToken(planetsExpandToken);
     setPlanetsOpen(true);
-  }
-
-  if (centerExpandRequest && seenCenterExpandSeq !== centerExpandRequest.seq) {
-    setSeenCenterExpandSeq(centerExpandRequest.seq);
-    setExpandedEssays((prev) => ({ ...prev, [`center-${centerExpandRequest.center}`]: true }));
   }
 
   const toggleEssay = (key: string) =>
@@ -283,6 +263,11 @@ export function ChartProposalTabs({
     { id: "centers", label: t("chart.p1.tabCenters") },
     { id: "channels", label: t("chart.p1.tabChannels") },
   ];
+  if (mindStyleEnabled) {
+    tabs.push({ id: "mind_style", label: t("chart.p1.tabMindStyle") });
+  }
+  const effectiveTab: ChartTab =
+    !mindStyleEnabled && tab === "mind_style" ? "essentials" : tab;
 
   const cross = readIncarnationCross(chart);
   const digestion = isDigestionName(chart.digestion) ? chart.digestion : null;
@@ -301,10 +286,14 @@ export function ChartProposalTabs({
         <div id="activations" />
       </div>
 
-      {/* Flat sticky 3-tab bar */}
-      <div className="chart-p1-tabs mb-3" role="group" aria-label={t("chart.deepDive.domains")}>
+      {/* Flat sticky tab bar (3 tabs default, 4 tabs on own saved chart with Mind style) */}
+      <div
+        className={`chart-p1-tabs mb-3${mindStyleEnabled ? " has-mind-style" : ""}`}
+        role="group" aria-label={t("chart.deepDive.domains")}
+      >
         {tabs.map((item) => {
-          const active = tab === item.id;
+          const active = effectiveTab === item.id;
+          const isMindStyle = item.id === "mind_style";
           return (
             <button
               key={item.id}
@@ -312,16 +301,17 @@ export function ChartProposalTabs({
               id={`chart-p1-tab-${item.id}`}
               aria-pressed={active}
               onClick={() => onTabChange(item.id)}
-              className={`chart-p1-tab-btn ${active ? "is-active" : ""}`}
+              className={`chart-p1-tab-btn${isMindStyle ? " is-mind-style" : ""}${active ? " is-active" : ""}`}
             >
-              {item.label}
+              {isMindStyle ? <span className="chart-p1-ms-dot" aria-hidden="true" /> : null}
+              <span>{item.label}</span>
             </button>
           );
         })}
       </div>
 
-      <div aria-labelledby={`chart-p1-tab-${tab}`} className="space-y-3">
-        {tab === "essentials" ? (
+      <div aria-labelledby={`chart-p1-tab-${effectiveTab}`} className="space-y-3">
+        {effectiveTab === "essentials" ? (
           <>
             {synthesis ? (
               <div
@@ -430,16 +420,15 @@ export function ChartProposalTabs({
               </div>
             ) : null}
 
-            {!name ? (
-              <ChartFourArrowsCard
-                digestion={digestion}
-                environment={environment}
-                perspective={perspective}
-                motivation={motivation}
-                variableArrows={variableArrows}
-                timeUnknown={timeUnknown}
-              />
-            ) : null}
+            <ChartFourArrowsCard
+              digestion={digestion}
+              environment={environment}
+              perspective={perspective}
+              motivation={motivation}
+              variableArrows={variableArrows}
+              timeUnknown={timeUnknown}
+              personName={name}
+            />
 
             {/* Type & Strategy card */}
             <div id="deep-dive-type" className="rounded-2xl border border-border bg-elevated p-4">
@@ -639,24 +628,6 @@ export function ChartProposalTabs({
               </div>
             ) : null}
 
-            {/* Quiet collapsible Compare all 5 Types drawer wrapping ChartTypeBox */}
-            <div>
-              <button
-                type="button"
-                onClick={() => setCompareOpen((v) => !v)}
-                className="flex min-h-11 w-full items-center justify-between rounded-2xl border border-border bg-elevated px-4 py-2.5 text-sm font-semibold text-fg transition hover:border-growth"
-              >
-                <span>{t("chart.p1.compareTypes")}</span>
-                <ChevronDown
-                  className={`h-4 w-4 text-fg-muted transition-transform ${compareOpen ? "rotate-180" : ""}`}
-                  aria-hidden="true"
-                />
-              </button>
-              {compareOpen ? (
-                <div className="mt-2">{compareTypesSlot}</div>
-              ) : null}
-            </div>
-
             {/* Quiet collapsible Planetary Activations drawer (Big 4 + Expand to All 13) */}
             <div id="deep-dive-planets" data-testid="chart-planets-disclosure">
               <button
@@ -753,8 +724,6 @@ export function ChartProposalTabs({
               ) : null}
             </div>
 
-            <MindStyleSection enabled={mindStyleEnabled} chartId={mindStyleChartId} />
-
             <LiteracyCoach
               variant="chart"
               personName={name}
@@ -763,129 +732,25 @@ export function ChartProposalTabs({
           </>
         ) : null}
 
-        {tab === "centers" ? (
-          <>
-            <div className="flex flex-wrap gap-1.5">
-              <button
-                type="button"
-                onClick={() => setCenterFilter("all")}
-                className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
-                  centerFilter === "all"
-                    ? "border-fg bg-fg text-canvas"
-                    : "border-border bg-elevated text-fg-secondary hover:text-fg"
-                }`}
-              >
-                {t("chart.p1.filterAll")}
-              </button>
-              <button
-                type="button"
-                onClick={() => setCenterFilter("defined")}
-                className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
-                  centerFilter === "defined"
-                    ? "border-fg bg-fg text-canvas"
-                    : "border-border bg-elevated text-fg-secondary hover:text-fg"
-                }`}
-              >
-                {t("chart.p1.filterDefined", { n: defCount })}
-              </button>
-              <button
-                type="button"
-                onClick={() => setCenterFilter("open")}
-                className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
-                  centerFilter === "open"
-                    ? "border-fg bg-fg text-canvas"
-                    : "border-border bg-elevated text-fg-secondary hover:text-fg"
-                }`}
-              >
-                {t("chart.p1.filterOpen", { n: openCount })}
-              </button>
-            </div>
-
-            <div className="space-y-2.5">
-              {CENTER_READING_ORDER.filter((ck) => {
-                const isDef = definedSet.has(ck);
-                if (centerFilter === "defined") return isDef;
-                if (centerFilter === "open") return !isDef;
-                return true;
-              }).map((ck) => {
-                const isDef = definedSet.has(ck);
-                const isSel = selection?.kind === "center" && selection.center === ck;
-                const copy = CENTER_COPY[ck];
-                const gCount = (CENTER_GATES[ck] || []).filter((g) => activatedGates.has(g)).length;
-                const openQKey = !isDef
-                  ? name
-                    ? openCenterQuestionOtherKey(ck)
-                    : openCenterQuestionKey(ck)
-                  : null;
-                const openQuestion = openQKey ? (name ? t(openQKey, { name }) : t(openQKey)) : null;
-                const otherOpenTip = !isDef && name ? snapshotCenterOtherTip(ck, locale, name) : null;
-                const essayKey = `center-${ck}`;
-                return (
-                  <div
-                    key={ck}
-                    className={`rounded-2xl border p-4 transition ${
-                      isSel
-                        ? "border-growth bg-growth-soft"
-                        : "border-border bg-elevated hover:border-growth"
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      className="w-full text-left"
-                      onClick={() =>
-                        onSelect(isSel ? null : { kind: "center", center: ck })
-                      }
-                    >
-                      <p className="flex items-center justify-between text-xs font-semibold">
-                        <span className={isDef ? "text-growth" : "text-fg-muted"}>
-                          {isDef ? t("chart.deepDive.definedConsistent") : t("chart.deepDive.openAmplifies")}
-                        </span>
-                        <span className="text-fg-muted">
-                          {gCount === 1
-                            ? t("chart.p1.activeGatesCountOne")
-                            : t("chart.p1.activeGatesCount", { n: gCount })}
-                        </span>
-                      </p>
-                      <h3 className="mt-1 text-base font-semibold text-fg">{displayCenter(ck)}</h3>
-                      <p className="mt-1 text-sm leading-relaxed text-fg-secondary">
-                        {otherOpenTip || (isDef ? copy?.defined : copy?.open) || ""}
-                      </p>
-                      {openQuestion ? (
-                        <div className="chart-checkin-box mt-2.5 space-y-0.5">
-                          <p className="text-xs font-semibold uppercase tracking-wide text-energy-ink">
-                            {name
-                              ? t("chart.p1.notSelfCheckInOther", { name })
-                              : t("chart.p1.notSelfCheckIn")}
-                          </p>
-                          <p className="chart-checkin-quote display-serif">
-                            &ldquo;{openQuestion}&rdquo;
-                          </p>
-                        </div>
-                      ) : null}
-                    </button>
-                    {isDef ? (
-                      <>
-                        <ExpandButton
-                          open={Boolean(expandedEssays[essayKey])}
-                          onClick={() => toggleEssay(essayKey)}
-                        />
-                        {expandedEssays[essayKey] ? (
-                          <div className="mt-2.5 border-t border-border pt-2.5 text-sm leading-relaxed text-fg-secondary">
-                            <DeepDiveEssayBody
-                              text={deepDiveDefinedCenterCopy(ck, locale, name || undefined)}
-                            />
-                          </div>
-                        ) : null}
-                      </>
-                    ) : null}
-                  </div>
-                );
-              })}
-            </div>
-          </>
+        {effectiveTab === "centers" ? (
+          <ChartCentersSheet
+            centerFilter={centerFilter}
+            onCenterFilterChange={setCenterFilter}
+            definedCenters={definedCenters}
+            activeChannels={activeChannels}
+            activatedGates={activatedGates}
+            selection={selection}
+            onSelect={onSelect}
+            onHighlightCenterOnMap={onHighlightCenterOnMap ?? onSelect}
+            savedPeople={savedPeople}
+            currentChartId={currentChartId}
+            personName={name}
+            centerExpandRequest={centerExpandRequest}
+            CENTER_COPY={CENTER_COPY}
+          />
         ) : null}
 
-        {tab === "channels" ? (
+        {effectiveTab === "channels" ? (
           <div className="space-y-3">
             <ChartChannelsSheet
               activeChannels={activeChannels}
@@ -981,6 +846,25 @@ export function ChartProposalTabs({
                 <p className="mt-1.5 text-sm text-fg-secondary">{t("chart.deepDive.noHanging")}</p>
               )}
             </div>
+          </div>
+        ) : null}
+
+        {effectiveTab === "mind_style" && mindStyleEnabled ? (
+          <div data-testid="chart-mindstyle-tab-panel" className="chart-mindstyle-shell space-y-3">
+            <div className="chart-mindstyle-header">
+              <span className="chart-mindstyle-badge">{t("chart.p1.mindStyleBadge")}</span>
+              <h3 className="display-serif mt-2 text-[20px] font-medium leading-tight text-fg">
+                {t("chart.p1.mindStyleTitle")}
+              </h3>
+              <p className="mt-1 text-sm leading-relaxed text-fg-secondary">
+                {t("mindStyle.cardNote")}
+              </p>
+            </div>
+            <MindStyleSection
+              enabled={mindStyleEnabled}
+              chartId={mindStyleChartId}
+              inDedicatedTab
+            />
           </div>
         ) : null}
       </div>

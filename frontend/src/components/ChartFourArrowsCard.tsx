@@ -7,6 +7,7 @@ import {
   ENVIRONMENT_ARROW_COPY,
   MOTIVATION_ARROW_COPY,
   PERSPECTIVE_ARROW_COPY,
+  fillArrowPersonName,
   stripVariableLeadPrefix,
 } from "@/lib/chartArrowsCopy";
 import {
@@ -36,6 +37,7 @@ export type ChartFourArrowsCardProps = {
   motivation: MotivationName | null;
   variableArrows?: VariableArrows;
   timeUnknown: boolean;
+  personName?: string;
 };
 
 type ArrowTile = {
@@ -46,7 +48,7 @@ type ArrowTile = {
   dir: ArrowDirection | null;
   cue: string;
   body: string;
-  tryThis: string;
+  actionLine: string;
   caveat: string;
 };
 
@@ -117,22 +119,35 @@ export function ChartFourArrowsCard({
   motivation,
   variableArrows,
   timeUnknown,
+  personName = "",
 }: ChartFourArrowsCardProps) {
   const { t, locale } = useI18n();
   const [selectedKey, setSelectedKey] = useState<VariableKey>("environment");
+  const otherName = personName.trim();
+  const nameArg = otherName || undefined;
+
+  const kicker = otherName
+    ? t("chart.p1.arrowsKickerOther", { name: otherName })
+    : t("chart.p1.arrowsKicker");
+  const subtitle = otherName
+    ? t("chart.p1.arrowsSubtitleOther", { name: otherName })
+    : t("chart.p1.arrowsSubtitle");
+  const actionLabel = otherName
+    ? t("chart.p1.arrowsWithThem", { name: otherName })
+    : t("chart.p1.arrowsTryThis");
 
   const tiles: ArrowTile[] = [];
   if (digestion) {
     const meta = DIGESTION_ARROW_COPY[digestion][locale];
     tiles.push({
       key: "digestion",
-      question: t("chart.p1.arrowsQDigestion"),
+      question: otherName ? t("chart.p1.arrowsQDigestionOther") : t("chart.p1.arrowsQDigestion"),
       featureLabel: locale === "nl" ? "Spijsvertering" : "Digestion",
       valueName: digestion,
       dir: variableArrows?.digestion ?? null,
       cue: meta.cue,
-      body: stripVariableLeadPrefix(digestionLiteracy(digestion, locale), digestion),
-      tryThis: meta.tryThis,
+      body: stripVariableLeadPrefix(digestionLiteracy(digestion, locale, nameArg), digestion),
+      actionLine: otherName ? fillArrowPersonName(meta.withThem, otherName) : meta.tryThis,
       caveat: timeUnknown ? snapshotVariableCaveat("Digestion", locale) : "",
     });
   }
@@ -140,13 +155,13 @@ export function ChartFourArrowsCard({
     const meta = ENVIRONMENT_ARROW_COPY[environment][locale];
     tiles.push({
       key: "environment",
-      question: t("chart.p1.arrowsQEnvironment"),
+      question: otherName ? t("chart.p1.arrowsQEnvironmentOther") : t("chart.p1.arrowsQEnvironment"),
       featureLabel: locale === "nl" ? "Omgeving" : "Environment",
       valueName: environment,
       dir: variableArrows?.environment ?? null,
       cue: meta.cue,
-      body: snapshotEnvironmentCopy(environment, locale),
-      tryThis: meta.tryThis,
+      body: stripVariableLeadPrefix(snapshotEnvironmentCopy(environment, locale, nameArg), environment),
+      actionLine: otherName ? fillArrowPersonName(meta.withThem, otherName) : meta.tryThis,
       caveat: timeUnknown ? SNAPSHOT_ENVIRONMENT_APPROX_CAVEAT[locale] : "",
     });
   }
@@ -154,13 +169,13 @@ export function ChartFourArrowsCard({
     const meta = PERSPECTIVE_ARROW_COPY[perspective][locale];
     tiles.push({
       key: "perspective",
-      question: t("chart.p1.arrowsQPerspective"),
+      question: otherName ? t("chart.p1.arrowsQPerspectiveOther") : t("chart.p1.arrowsQPerspective"),
       featureLabel: locale === "nl" ? "Perspectief" : "Perspective",
       valueName: perspective,
       dir: variableArrows?.perspective ?? null,
       cue: meta.cue,
-      body: stripVariableLeadPrefix(perspectiveLiteracy(perspective, locale), perspective),
-      tryThis: meta.tryThis,
+      body: stripVariableLeadPrefix(perspectiveLiteracy(perspective, locale, nameArg), perspective),
+      actionLine: otherName ? fillArrowPersonName(meta.withThem, otherName) : meta.tryThis,
       caveat: timeUnknown ? snapshotVariableCaveat("Perspective", locale) : "",
     });
   }
@@ -168,13 +183,13 @@ export function ChartFourArrowsCard({
     const meta = MOTIVATION_ARROW_COPY[motivation][locale];
     tiles.push({
       key: "motivation",
-      question: t("chart.p1.arrowsQMotivation"),
+      question: otherName ? t("chart.p1.arrowsQMotivationOther") : t("chart.p1.arrowsQMotivation"),
       featureLabel: locale === "nl" ? "Motivatie" : "Motivation",
       valueName: motivation,
       dir: variableArrows?.motivation ?? null,
       cue: meta.cue,
-      body: stripVariableLeadPrefix(motivationLiteracy(motivation, locale), motivation),
-      tryThis: meta.tryThis,
+      body: stripVariableLeadPrefix(motivationLiteracy(motivation, locale, nameArg), motivation),
+      actionLine: otherName ? fillArrowPersonName(meta.withThem, otherName) : meta.tryThis,
       caveat: timeUnknown ? snapshotVariableCaveat("Motivation", locale) : "",
     });
   }
@@ -199,10 +214,10 @@ export function ChartFourArrowsCard({
         <div className="chart-arrows-head">
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-wide text-growth">
-              {t("chart.p1.arrowsKicker")}
+              {kicker}
             </p>
             <p className="mt-1 text-sm leading-snug text-fg-secondary">
-              {t("chart.p1.arrowsSubtitle")}
+              {subtitle}
             </p>
           </div>
           <MiniArrowsDiagram directions={directions} selectedKey={selected.key} />
@@ -222,7 +237,7 @@ export function ChartFourArrowsCard({
         <div
           className="grid grid-cols-2 gap-2"
           role="group"
-          aria-label={t("chart.p1.arrowsKicker")}
+          aria-label={kicker}
         >
           {tiles.map((tile) => {
             const isSel = tile.key === selected.key;
@@ -279,8 +294,8 @@ export function ChartFourArrowsCard({
           {selected.body}
         </p>
         <p className="mt-2 text-xs leading-relaxed text-fg">
-          <strong className="font-semibold">{t("chart.p1.arrowsTryThis")}</strong>{" "}
-          {selected.tryThis}
+          <strong className="font-semibold">{actionLabel}</strong>{" "}
+          {selected.actionLine}
         </p>
         {selected.caveat ? (
           <p className="mt-2 text-xs leading-snug text-fg-muted">

@@ -39,7 +39,15 @@ function axesComplete(axes: Record<Axis, string | null>): boolean {
   return AXES.every((axis) => Boolean(axes[axis]));
 }
 
-export function MindStyleSection({ enabled, chartId }: { enabled: boolean; chartId?: number | null }) {
+export function MindStyleSection({
+  enabled,
+  chartId,
+  inDedicatedTab = false,
+}: {
+  enabled: boolean;
+  chartId?: number | null;
+  inDedicatedTab?: boolean;
+}) {
   const { t, locale } = useI18n();
   const [state, setState] = useState<MindStyleState | null>(null);
   const [view, setView] = useState<MindStyleCombinedView | null>(null);
@@ -92,13 +100,42 @@ export function MindStyleSection({ enabled, chartId }: { enabled: boolean; chart
     node.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
   }, [savedNote, view]);
 
-  if (!enabled || !state || state.status === "hidden") return null;
+  if (!enabled || !state) return null;
+  if (state.status === "hidden" && !inDedicatedTab) return null;
 
   const openSheet = () => setSheetOpen(true);
 
   return (
     <div id="mind-style" className="scroll-mt-[var(--chart-scroll-mt)]">
-      {state.status === "active" && state.letters ? (
+      {state.status === "hidden" ? (
+        <div
+          className="rounded-[18px] border border-dashed border-[color:var(--fact-border)] bg-energy-soft px-4 py-4"
+          data-testid="mind-style-hidden-card"
+        >
+          <p className="text-sm leading-relaxed text-fg-secondary">
+            {t("chart.p1.mindStyleHiddenBody")}
+          </p>
+          <div className="mt-3">
+            <button
+              type="button"
+              className="inline-flex min-h-11 items-center rounded-full border border-energy bg-canvas px-4 text-sm font-medium text-energy-ink"
+              data-testid="mind-style-unhide"
+              onClick={() => {
+                setActionError(null);
+                const restore = state.letters
+                  ? api.patchMindStyle("active")
+                  : api.deleteMindStyle();
+                void restore
+                  .then(() => reload())
+                  .catch(() => setActionError(t("settings.saveFailed")));
+              }}
+            >
+              {t("chart.p1.mindStyleShowAction")}
+            </button>
+          </div>
+          {actionError ? <p className="mt-2 text-xs text-danger">{actionError}</p> : null}
+        </div>
+      ) : state.status === "active" && state.letters ? (
         <MindStylePointCard
           view={view}
           letters={state.letters}
