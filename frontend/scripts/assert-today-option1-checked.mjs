@@ -36,7 +36,7 @@ for (const [label, val] of [["EN", enLogged], ["NL", nlLogged]]) {
 }
 assert.doesNotMatch(nlLogged, /\b(u|uw)\b/i, "NL formal pronoun forbidden");
 
-// 2. TodayIndication Option 1 structure: Sky Setup above Display Serif Type Move
+// 2. TodayIndication Option 1 structure: Display Serif Type Move above Sky Setup
 assert.match(todayInd, /import\s*\{\s*moonMoveTypeLine\s*\}\s*from\s*"@\/lib\/todayMoonMoveTypeCopy";/);
 assert.doesNotMatch(todayInd, /moonMoveTypeLabel/);
 assert.match(todayInd, /humanGateCue\(moonGate, t\)/);
@@ -48,9 +48,9 @@ assert.match(todayInd, /const moveText = typeLine \|\| moonMove\?\.headline \|\|
 const skySetupIdx = todayInd.indexOf('data-testid="main-action-weather-meaning"');
 const headlineIdx = todayInd.indexOf('data-testid="main-action-text"');
 const backIdx = todayInd.indexOf('data-testid="main-action-why-details"');
-assert.ok(skySetupIdx > 0, "main-action-weather-meaning preserved on Sky Setup");
-assert.ok(headlineIdx > skySetupIdx, "Sky Setup renders before main-action-text");
-assert.ok(backIdx > headlineIdx, "main-action-text stays on the front face");
+assert.ok(headlineIdx > 0, "main-action-text preserved on front face");
+assert.ok(skySetupIdx > headlineIdx, "Sky Setup renders below main-action-text");
+assert.ok(backIdx > skySetupIdx, "Sky Setup stays on the front face");
 assert.match(todayInd, /className="today-sky-setup-row"/);
 assert.match(todayInd, /className="today-sky-setup-dot is-warm"/);
 assert.match(todayInd, /data-move-personalized=\{typeLine \? "true" : "false"\}/);
