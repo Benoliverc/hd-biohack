@@ -6,6 +6,8 @@ import { useI18n } from "@/lib/i18n";
 import { useHdCopyLazy } from "@/lib/essays/useHdCopyLazy";
 import { DeepDiveEssayBody } from "@/components/DeepDiveEssayBody";
 import { MindStyleSection } from "@/components/MindStyleSection";
+import { ChartFourArrowsCard } from "@/components/ChartFourArrowsCard";
+import { ChartChannelsSheet } from "@/components/ChartChannelsSheet";
 import LiteracyCoach from "@/components/LiteracyCoach";
 import { profilePresentation } from "@/lib/profilePresentation";
 import { displayCenter, type CenterKey } from "@/lib/hdCore";
@@ -26,7 +28,6 @@ import {
 } from "@/lib/essays/snapshotOtherPersonCopy";
 import { snapshotProfileLine } from "@/lib/essays/snapshotProfileVoice";
 import {
-  channelEssayForPerson,
   deepDiveDefinedCenterCopy,
   deepDiveDefinitionCopy,
   deepDiveProfileLearnMore,
@@ -36,13 +37,8 @@ import { deepDiveTypeSections } from "@/lib/essays/deepDiveTypeCopy";
 import { joiningGateDeepDiveCopy, type JoiningGateSpec } from "@/lib/essays/joiningGateDeepDive";
 import { deepDiveIncarnationCrossEssay } from "@/lib/essays/deepDiveIncarnationCrossPack";
 import {
-  digestionLiteracy,
   incarnationCrossDeepDiveParagraphs,
   incarnationCrossLiteracy,
-  motivationLiteracy,
-  perspectiveLiteracy,
-  snapshotVariableCaveat,
-  snapshotVariableValue,
 } from "@/lib/chartLiteracyCopy";
 import {
   isDigestionName,
@@ -50,19 +46,12 @@ import {
   isPerspectiveName,
   type VariableArrows,
 } from "@/lib/chartVariables";
-import {
-  isEnvironmentName,
-  SNAPSHOT_ENVIRONMENT_APPROX_CAVEAT,
-  snapshotEnvironmentCopy,
-  snapshotEnvironmentValue,
-} from "@/lib/essays/snapshotEnvironmentCopy";
+import { isEnvironmentName } from "@/lib/essays/snapshotEnvironmentCopy";
 import { crossGateLabel, readIncarnationCross } from "@/lib/incarnationCross";
 import { crossGateMeaning } from "@/lib/incarnationCrossGateMeanings";
-import { NL_SOUL_CHANNEL_NAMES } from "@/lib/i18n/soulChannelNames.nl";
 import {
   CENTER_GATES,
   CENTER_READING_ORDER,
-  CHANNEL_NAMES,
   GATE_TO_CENTER,
   HD_PLANET_ORDER,
   PLANET_GLYPH,
@@ -75,11 +64,9 @@ import type { SavedChartRow } from "@/lib/api";
 import { findCircleGateBridges } from "@/lib/chartCircleBridge";
 import {
   PLANET_META,
-  channelCircuitLabel,
   type ActiveChannelSummary,
   type ChartSelection,
   type ChartTab,
-  type VariableKey,
 } from "@/lib/chartBodygraphInteractive";
 
 type Activation = Record<string, unknown>;
@@ -89,11 +76,11 @@ export type ChartProposalTabsProps = {
   onTabChange: (next: ChartTab) => void;
   centerFilter?: "all" | "defined" | "open";
   onCenterFilterChange?: (next: "all" | "defined" | "open") => void;
-  onActivateVariablesLayer?: () => void;
   savedPeople?: readonly SavedChartRow[];
   currentChartId?: number | null;
   selection: ChartSelection | null;
   onSelect: (next: ChartSelection | null) => void;
+  onHighlightChannelOnMap?: (next: ChartSelection | null) => void;
   chart: Record<string, unknown>;
   personality: Activation[];
   design: Activation[];
@@ -114,6 +101,7 @@ export type ChartProposalTabsProps = {
   compareTypesSlot?: ReactNode;
   typeEssayExpandToken?: number;
   defEssayExpandToken?: number;
+  planetsExpandToken?: number;
   centerExpandRequest?: { center: CenterKey; seq: number } | null;
   channelExpandRequest?: { key: string; seq: number } | null;
   liveSkyGateSet?: Set<number>;
@@ -165,11 +153,11 @@ export function ChartProposalTabs({
   onTabChange,
   centerFilter: controlledCenterFilter,
   onCenterFilterChange,
-  onActivateVariablesLayer,
   savedPeople = [],
   currentChartId = null,
   selection,
   onSelect,
+  onHighlightChannelOnMap,
   chart,
   personality,
   design,
@@ -190,6 +178,7 @@ export function ChartProposalTabs({
   compareTypesSlot,
   typeEssayExpandToken = 0,
   defEssayExpandToken = 0,
+  planetsExpandToken = 0,
   centerExpandRequest = null,
   channelExpandRequest = null,
   liveSkyGateSet,
@@ -218,9 +207,10 @@ export function ChartProposalTabs({
   const [expandedEssays, setExpandedEssays] = useState<Record<string, boolean>>({});
   const [seenExpandToken, setSeenExpandToken] = useState(typeEssayExpandToken);
   const [seenDefExpandToken, setSeenDefExpandToken] = useState(defEssayExpandToken);
+  const [seenPlanetsExpandToken, setSeenPlanetsExpandToken] = useState(planetsExpandToken);
   const [seenCenterExpandSeq, setSeenCenterExpandSeq] = useState(centerExpandRequest?.seq ?? 0);
-  const [seenChannelExpandSeq, setSeenChannelExpandSeq] = useState(channelExpandRequest?.seq ?? 0);
   const [compareOpen, setCompareOpen] = useState(false);
+  const [planetsOpen, setPlanetsOpen] = useState(false);
   const [showAllPlanets, setShowAllPlanets] = useState(false);
 
   if (seenExpandToken !== typeEssayExpandToken) {
@@ -233,14 +223,14 @@ export function ChartProposalTabs({
     setExpandedEssays((prev) => ({ ...prev, def: true }));
   }
 
+  if (seenPlanetsExpandToken !== planetsExpandToken) {
+    setSeenPlanetsExpandToken(planetsExpandToken);
+    setPlanetsOpen(true);
+  }
+
   if (centerExpandRequest && seenCenterExpandSeq !== centerExpandRequest.seq) {
     setSeenCenterExpandSeq(centerExpandRequest.seq);
     setExpandedEssays((prev) => ({ ...prev, [`center-${centerExpandRequest.center}`]: true }));
-  }
-
-  if (channelExpandRequest && seenChannelExpandSeq !== channelExpandRequest.seq) {
-    setSeenChannelExpandSeq(channelExpandRequest.seq);
-    setExpandedEssays((prev) => ({ ...prev, [`ch-${channelExpandRequest.key}`]: true }));
   }
 
   const toggleEssay = (key: string) =>
@@ -286,18 +276,12 @@ export function ChartProposalTabs({
       })
     : null;
 
-  const localizedChannelName = (key: string, fallback: string) =>
-    locale === "nl" && NL_SOUL_CHANNEL_NAMES[key]
-      ? NL_SOUL_CHANNEL_NAMES[key]
-      : fallback || CHANNEL_NAMES[key] || key;
-
   const visiblePlanets = showAllPlanets ? HD_PLANET_ORDER : HD_PLANET_ORDER.slice(0, 4);
 
   const tabs: Array<{ id: ChartTab; label: string }> = [
     { id: "essentials", label: t("chart.p1.tabEssentials") },
     { id: "centers", label: t("chart.p1.tabCenters") },
     { id: "channels", label: t("chart.p1.tabChannels") },
-    { id: "advanced", label: t("chart.p1.tabAdvanced") },
   ];
 
   const cross = readIncarnationCross(chart);
@@ -317,7 +301,7 @@ export function ChartProposalTabs({
         <div id="activations" />
       </div>
 
-      {/* Flat sticky 4-tab bar */}
+      {/* Flat sticky 3-tab bar */}
       <div className="chart-p1-tabs mb-3" role="group" aria-label={t("chart.deepDive.domains")}>
         {tabs.map((item) => {
           const active = tab === item.id;
@@ -444,6 +428,17 @@ export function ChartProposalTabs({
                   </button>
                 ) : null}
               </div>
+            ) : null}
+
+            {!name ? (
+              <ChartFourArrowsCard
+                digestion={digestion}
+                environment={environment}
+                perspective={perspective}
+                motivation={motivation}
+                variableArrows={variableArrows}
+                timeUnknown={timeUnknown}
+              />
             ) : null}
 
             {/* Type & Strategy card */}
@@ -594,6 +589,56 @@ export function ChartProposalTabs({
               ) : null}
             </div>
 
+            {cross ? (
+              <div id="deep-dive-incarnation-cross" className="rounded-2xl border border-border bg-elevated p-4">
+                <p className="text-xs font-semibold text-growth">Incarnation Cross</p>
+                <h3 className="mt-1 text-base font-semibold text-fg">
+                  {cross.name} · {cross.shorthand}
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-fg-secondary">
+                  {incarnationCrossLiteracy(cross.angle, locale, name || undefined)}
+                </p>
+                <ExpandButton
+                  open={Boolean(expandedEssays.cross)}
+                  onClick={() => toggleEssay("cross")}
+                />
+                {expandedEssays.cross ? (
+                  <div className="mt-3 space-y-2 border-t border-border pt-3 text-sm leading-relaxed text-fg-secondary">
+                    <p className="text-xs text-fg-muted">
+                      {t("chart.p1.crossAngle", { angle: cross.angle })} · {t("chart.p1.sunLabel")} {crossGateLabel(cross.personality_sun)} / {t("chart.p1.earthLabel")}{" "}
+                      {crossGateLabel(cross.personality_earth)} · Design {t("chart.p1.sunLabel")}{" "}
+                      {crossGateLabel(cross.design_sun)} / {t("chart.p1.earthLabel")} {crossGateLabel(cross.design_earth)}
+                    </p>
+                    {(() => {
+                      const essay = deepDiveIncarnationCrossEssay(cross.key, locale, name || undefined);
+                      if (essay) {
+                        return (
+                          <>
+                            <h4 className="font-semibold text-fg">{essay.title}</h4>
+                            {essay.paragraphs.map((p, i) => (
+                              <p key={i}>{p}</p>
+                            ))}
+                          </>
+                        );
+                      }
+                      return incarnationCrossDeepDiveParagraphs(
+                        cross.name,
+                        cross.angle,
+                        {
+                          personalitySun: cross.personality_sun.gate,
+                          personalityEarth: cross.personality_earth.gate,
+                          designSun: cross.design_sun.gate,
+                          designEarth: cross.design_earth.gate,
+                        },
+                        locale,
+                        name || undefined,
+                      ).map((p, i) => <p key={i}>{p}</p>);
+                    })()}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+
             {/* Quiet collapsible Compare all 5 Types drawer wrapping ChartTypeBox */}
             <div>
               <button
@@ -609,6 +654,102 @@ export function ChartProposalTabs({
               </button>
               {compareOpen ? (
                 <div className="mt-2">{compareTypesSlot}</div>
+              ) : null}
+            </div>
+
+            {/* Quiet collapsible Planetary Activations drawer (Big 4 + Expand to All 13) */}
+            <div id="deep-dive-planets" data-testid="chart-planets-disclosure">
+              <button
+                type="button"
+                aria-expanded={planetsOpen}
+                onClick={() => setPlanetsOpen((v) => !v)}
+                className="flex min-h-11 w-full items-center justify-between gap-2 rounded-2xl border border-border bg-elevated px-4 py-2.5 text-sm font-semibold text-fg transition hover:border-growth"
+              >
+                <span className="truncate">{t("chart.p1.planetsTitle")}</span>
+                <span className="flex shrink-0 items-center gap-2 text-xs font-medium text-fg-muted">
+                  <span>{t("chart.p1.planetsSub")}</span>
+                  <ChevronDown
+                    className={`h-4 w-4 text-fg-muted transition-transform ${planetsOpen ? "rotate-180" : ""}`}
+                    aria-hidden="true"
+                  />
+                </span>
+              </button>
+              {planetsOpen ? (
+                <div className="mt-2 rounded-2xl border border-border bg-elevated p-4">
+                  <p className="flex items-center justify-between text-xs font-semibold">
+                    <span className="text-growth">{t("chart.deepDive.tabPlanets")}</span>
+                    <span className="text-fg-muted">
+                      {showAllPlanets ? t("chart.p1.allThirteenLabel") : t("chart.p1.bigFourLabel")}
+                    </span>
+                  </p>
+                  <div className="mt-2 overflow-x-auto">
+                    <table className="w-full border-collapse text-sm" style={{ fontVariantNumeric: "tabular-nums" }}>
+                      <thead>
+                        <tr className="border-b border-border text-xs text-fg-muted">
+                          <th className="py-1.5 text-left font-semibold">{t("chart.p1.planetCol")}</th>
+                          <th className="py-1.5 text-center font-semibold">Design</th>
+                          <th className="py-1.5 text-center font-semibold">Personality</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {visiblePlanets.map((pl) => {
+                          const dText = readGateLineText(design, pl);
+                          const pText = readGateLineText(personality, pl);
+                          const dActive = selection?.kind === "planet" && selection.side === "design" && selection.planet === pl;
+                          const pActive = selection?.kind === "planet" && selection.side === "personality" && selection.planet === pl;
+                          const pm = PLANET_META[pl];
+                          return (
+                            <tr key={pl} className="border-b border-border">
+                              <td className="py-1.5 text-fg">
+                                <span className="mr-1.5 inline-block w-4 text-center">{PLANET_GLYPH[pl] || ""}</span>
+                                {pm ? pm.name[locale] : pl.replace("_", " ")}
+                              </td>
+                              <td className="py-1 text-center">
+                                <button
+                                  type="button"
+                                  onClick={() => onSelect({ kind: "planet", side: "design", planet: pl })}
+                                  className={`rounded-lg border px-2 py-0.5 text-xs font-semibold transition ${
+                                    dActive
+                                      ? "border-energy bg-energy-soft text-energy-ink"
+                                      : "border-transparent text-energy-ink hover:bg-sunken"
+                                  }`}
+                                >
+                                  {dText}
+                                </button>
+                              </td>
+                              <td className="py-1 text-center">
+                                <button
+                                  type="button"
+                                  onClick={() => onSelect({ kind: "planet", side: "personality", planet: pl })}
+                                  className={`rounded-lg border px-2 py-0.5 text-xs font-semibold transition ${
+                                    pActive
+                                      ? "border-growth bg-growth-soft text-growth-ink"
+                                      : "border-transparent text-fg hover:bg-sunken"
+                                  }`}
+                                >
+                                  {pText}
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowAllPlanets((v) => !v)}
+                    className="mt-3 flex min-h-10 w-full items-center justify-between rounded-xl border border-border bg-sunken px-3.5 text-xs font-semibold text-fg transition hover:border-growth"
+                  >
+                    <span>
+                      {showAllPlanets ? t("chart.p1.collapsePlanets") : t("chart.p1.showAllPlanets")}
+                    </span>
+                    <ChevronDown
+                      className={`h-3.5 w-3.5 text-fg-muted transition-transform ${showAllPlanets ? "rotate-180" : ""}`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                </div>
               ) : null}
             </div>
 
@@ -745,74 +886,20 @@ export function ChartProposalTabs({
         ) : null}
 
         {tab === "channels" ? (
-          <div className="space-y-2.5">
-            {activeChannels.length > 0 ? (
-              activeChannels.map((ch) => {
-                const isSel = selection?.kind === "channel" && selection.key === ch.key;
-                const pHas = personalityGates.has(ch.a) || personalityGates.has(ch.b);
-                const dHas = designGates.has(ch.a) || designGates.has(ch.b);
-                const ownTag = pHas && dHas ? t("chart.p1.bothLabel") : dHas ? "Design" : "Personality";
-                const essayKey = `ch-${ch.key}`;
-                return (
-                  <div
-                    key={ch.key}
-                    className={`rounded-2xl border p-4 transition ${
-                      isSel
-                        ? "border-growth bg-growth-soft"
-                        : "border-border bg-elevated hover:border-growth"
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      className="w-full text-left"
-                      onClick={() =>
-                        onSelect(
-                          isSel ? null : { kind: "channel", key: ch.key, a: ch.a, b: ch.b },
-                        )
-                      }
-                    >
-                      <p className="flex items-center justify-between text-xs font-semibold">
-                        <span className="text-growth">{channelCircuitLabel(ch.key, locale)}</span>
-                        <span className="text-fg-muted">{ownTag}</span>
-                      </p>
-                      <h3 className="mt-1 text-base font-semibold text-fg">
-                        {ch.key} {localizedChannelName(ch.key, ch.name)}
-                      </h3>
-                      <p className="mt-0.5 text-xs text-fg-muted">
-                        {ch.centers.map(displayCenter).join(" ↔ ")}
-                      </p>
-                    </button>
-                    <ExpandButton
-                      open={Boolean(expandedEssays[essayKey])}
-                      onClick={() => toggleEssay(essayKey)}
-                    />
-                    {expandedEssays[essayKey] ? (
-                      <div className="mt-2.5 border-t border-border pt-2.5 text-sm leading-relaxed text-fg-secondary">
-                        <DeepDiveEssayBody
-                          text={
-                            name
-                              ? channelEssayForPerson([ch.a, ch.b], ch.name, locale, name)
-                              : channelMeaning([ch.a, ch.b], ch.name)
-                          }
-                        />
-                      </div>
-                    ) : null}
-                  </div>
-                );
-              })
-            ) : (
-              <div className="rounded-2xl border border-border bg-elevated p-4">
-                <p className="text-xs font-semibold text-growth">{t("chart.deepDive.noFullChannels")}</p>
-                <h3 className="mt-1 text-base font-semibold text-fg">{t("chart.p1.noChannelsTitle")}</h3>
-                <p className="mt-1 text-sm text-fg-secondary">
-                  {name
-                    ? t("chart.deepDive.alwaysOnHelp.other", { name })
-                    : t("chart.deepDive.alwaysOnHelp")}
-                </p>
-              </div>
-            )}
+          <div className="space-y-3">
+            <ChartChannelsSheet
+              activeChannels={activeChannels}
+              selection={selection}
+              onHighlightChannelOnMap={onHighlightChannelOnMap ?? onSelect}
+              personalityGates={personalityGates}
+              designGates={designGates}
+              personName={name}
+              currentChartId={currentChartId}
+              channelExpandRequest={channelExpandRequest}
+              channelMeaning={channelMeaning}
+            />
 
-            <div className="rounded-2xl border border-border bg-elevated p-4">
+            <div className="rounded-[18px] border border-border bg-elevated p-4">
               <p className="flex items-center justify-between text-xs font-semibold">
                 <span className="text-growth">{t("chart.p1.hangingGatesTitle")}</span>
                 <span className="text-fg-muted">
@@ -893,208 +980,6 @@ export function ChartProposalTabs({
               ) : (
                 <p className="mt-1.5 text-sm text-fg-secondary">{t("chart.deepDive.noHanging")}</p>
               )}
-            </div>
-          </div>
-        ) : null}
-
-        {tab === "advanced" ? (
-          <div className="space-y-3">
-            {cross ? (
-              <div id="deep-dive-incarnation-cross" className="rounded-2xl border border-border bg-elevated p-4">
-                <p className="text-xs font-semibold text-growth">Incarnation Cross</p>
-                <h3 className="mt-1 text-base font-semibold text-fg">
-                  {cross.name} · {cross.shorthand}
-                </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-fg-secondary">
-                  {incarnationCrossLiteracy(cross.angle, locale, name || undefined)}
-                </p>
-                <ExpandButton
-                  open={Boolean(expandedEssays.cross)}
-                  onClick={() => toggleEssay("cross")}
-                />
-                {expandedEssays.cross ? (
-                  <div className="mt-3 space-y-2 border-t border-border pt-3 text-sm leading-relaxed text-fg-secondary">
-                    <p className="text-xs text-fg-muted">
-                      {t("chart.p1.crossAngle", { angle: cross.angle })} · {t("chart.p1.sunLabel")} {crossGateLabel(cross.personality_sun)} / {t("chart.p1.earthLabel")}{" "}
-                      {crossGateLabel(cross.personality_earth)} · Design {t("chart.p1.sunLabel")}{" "}
-                      {crossGateLabel(cross.design_sun)} / {t("chart.p1.earthLabel")} {crossGateLabel(cross.design_earth)}
-                    </p>
-                    {(() => {
-                      const essay = deepDiveIncarnationCrossEssay(cross.key, locale, name || undefined);
-                      if (essay) {
-                        return (
-                          <>
-                            <h4 className="font-semibold text-fg">{essay.title}</h4>
-                            {essay.paragraphs.map((p, i) => (
-                              <p key={i}>{p}</p>
-                            ))}
-                          </>
-                        );
-                      }
-                      return incarnationCrossDeepDiveParagraphs(
-                        cross.name,
-                        cross.angle,
-                        {
-                          personalitySun: cross.personality_sun.gate,
-                          personalityEarth: cross.personality_earth.gate,
-                          designSun: cross.design_sun.gate,
-                          designEarth: cross.design_earth.gate,
-                        },
-                        locale,
-                        name || undefined,
-                      ).map((p, i) => <p key={i}>{p}</p>);
-                    })()}
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
-
-            {/* 4 Variable Arrows Interactive Grid */}
-            <div className="rounded-2xl border border-border bg-elevated p-4">
-              <p className="flex items-center justify-between text-xs font-semibold">
-                <span className="text-growth">{t("chart.p1.variablesTitle")}</span>
-                <span className="text-fg-muted">{t("chart.p1.variablesTapHint")}</span>
-              </p>
-              <div className="mt-2.5 grid grid-cols-2 gap-2">
-                {(
-                  [
-                    {
-                      key: "digestion" as VariableKey,
-                      label: locale === "nl" ? "Spijsvertering" : "Digestion",
-                      value: digestion ? snapshotVariableValue(digestion, locale, timeUnknown) : null,
-                      caveat: digestion && timeUnknown ? snapshotVariableCaveat("Digestion", locale) : "",
-                      copy: digestion ? digestionLiteracy(digestion, locale, name || undefined) : "",
-                    },
-                    {
-                      key: "environment" as VariableKey,
-                      label: locale === "nl" ? "Omgeving" : "Environment",
-                      value: environment ? snapshotEnvironmentValue(environment, locale, timeUnknown) : null,
-                      caveat: environment && timeUnknown ? SNAPSHOT_ENVIRONMENT_APPROX_CAVEAT[locale] : "",
-                      copy: environment ? snapshotEnvironmentCopy(environment, locale, name || undefined) : "",
-                    },
-                    {
-                      key: "perspective" as VariableKey,
-                      label: locale === "nl" ? "Perspectief" : "Perspective",
-                      value: perspective ? snapshotVariableValue(perspective, locale, timeUnknown) : null,
-                      caveat: perspective && timeUnknown ? snapshotVariableCaveat("Perspective", locale) : "",
-                      copy: perspective ? perspectiveLiteracy(perspective, locale, name || undefined) : "",
-                    },
-                    {
-                      key: "motivation" as VariableKey,
-                      label: locale === "nl" ? "Motivatie" : "Motivation",
-                      value: motivation ? snapshotVariableValue(motivation, locale, timeUnknown) : null,
-                      caveat: motivation && timeUnknown ? snapshotVariableCaveat("Motivation", locale) : "",
-                      copy: motivation ? motivationLiteracy(motivation, locale, name || undefined) : "",
-                    },
-                  ] as const
-                ).map((item) => {
-                  const dir = variableArrows?.[item.key] ?? null;
-                  const isSel = selection?.kind === "variable" && selection.variable === item.key;
-                  return (
-                    <button
-                      key={item.key}
-                      type="button"
-                      onClick={() => {
-                        onActivateVariablesLayer?.();
-                        onSelect({ kind: "variable", variable: item.key });
-                      }}
-                      className={`flex flex-col items-start rounded-xl border p-2.5 text-left transition ${
-                        isSel
-                          ? "border-growth bg-growth-soft"
-                          : "border-border bg-sunken hover:border-growth"
-                      }`}
-                    >
-                      <span className="text-xs text-fg-muted">{item.label}</span>
-                      <span className="mt-0.5 text-xs font-semibold text-fg">
-                        {dir === "left" ? "◀ " : dir === "right" ? "▶ " : ""}
-                        {item.value || (dir === "left" ? t("chart.p1.activeDir") : dir === "right" ? t("chart.p1.receptiveDir") : "-")}
-                      </span>
-                      {timeUnknown && item.caveat ? (
-                        <span className="mt-1 text-[11px] leading-snug text-fg-muted">
-                          {item.caveat}
-                        </span>
-                      ) : null}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Planetary Activations Table (Big 4 + Expand to All 13) */}
-            <div className="rounded-2xl border border-border bg-elevated p-4">
-              <p className="flex items-center justify-between text-xs font-semibold">
-                <span className="text-growth">{t("chart.deepDive.tabPlanets")}</span>
-                <span className="text-fg-muted">
-                  {showAllPlanets ? t("chart.p1.allThirteenLabel") : t("chart.p1.bigFourLabel")}
-                </span>
-              </p>
-              <div className="mt-2 overflow-x-auto">
-                <table className="w-full border-collapse text-sm" style={{ fontVariantNumeric: "tabular-nums" }}>
-                  <thead>
-                    <tr className="border-b border-border text-xs text-fg-muted">
-                      <th className="py-1.5 text-left font-semibold">{t("chart.p1.planetCol")}</th>
-                      <th className="py-1.5 text-center font-semibold">Design</th>
-                      <th className="py-1.5 text-center font-semibold">Personality</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {visiblePlanets.map((pl) => {
-                      const dText = readGateLineText(design, pl);
-                      const pText = readGateLineText(personality, pl);
-                      const dActive = selection?.kind === "planet" && selection.side === "design" && selection.planet === pl;
-                      const pActive = selection?.kind === "planet" && selection.side === "personality" && selection.planet === pl;
-                      const pm = PLANET_META[pl];
-                      return (
-                        <tr key={pl} className="border-b border-border">
-                          <td className="py-1.5 text-fg">
-                            <span className="mr-1.5 inline-block w-4 text-center">{PLANET_GLYPH[pl] || ""}</span>
-                            {pm ? pm.name[locale] : pl.replace("_", " ")}
-                          </td>
-                          <td className="py-1 text-center">
-                            <button
-                              type="button"
-                              onClick={() => onSelect({ kind: "planet", side: "design", planet: pl })}
-                              className={`rounded-lg border px-2 py-0.5 text-xs font-semibold transition ${
-                                dActive
-                                  ? "border-energy bg-energy-soft text-energy-ink"
-                                  : "border-transparent text-energy-ink hover:bg-sunken"
-                              }`}
-                            >
-                              {dText}
-                            </button>
-                          </td>
-                          <td className="py-1 text-center">
-                            <button
-                              type="button"
-                              onClick={() => onSelect({ kind: "planet", side: "personality", planet: pl })}
-                              className={`rounded-lg border px-2 py-0.5 text-xs font-semibold transition ${
-                                pActive
-                                  ? "border-growth bg-growth-soft text-growth-ink"
-                                  : "border-transparent text-fg hover:bg-sunken"
-                              }`}
-                            >
-                              {pText}
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowAllPlanets((v) => !v)}
-                className="mt-3 flex min-h-10 w-full items-center justify-between rounded-xl border border-border bg-sunken px-3.5 text-xs font-semibold text-fg transition hover:border-growth"
-              >
-                <span>
-                  {showAllPlanets ? t("chart.p1.collapsePlanets") : t("chart.p1.showAllPlanets")}
-                </span>
-                <ChevronDown
-                  className={`h-3.5 w-3.5 text-fg-muted transition-transform ${showAllPlanets ? "rotate-180" : ""}`}
-                  aria-hidden="true"
-                />
-              </button>
             </div>
           </div>
         ) : null}
