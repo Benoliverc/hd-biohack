@@ -2,14 +2,14 @@
 export const PROFILE_COMBO_ESSAYS: Record<string, string> = {
   "1/3": `Je onderzoekt eerst, en leert daarna door dingen uit te proberen. Een hobbel op de weg is informatie, geen vonnis.
 
-Naar buiten: Investigator
+Naar buiten: Onderzoeker
 Je voelt je beter met een stevige basis: feiten, een plan, en bewijs dat het houdt. Als die basis dun voelt, bereid je meer voor en stel je uit. Als hij stevig voelt, kun je met stille zekerheid delen wat je weet. Anderen leunen vaak op het werk dat jij al hebt nagegaan.
 
-Daaronder: Martyr
+Daaronder: Martelaar
 Onder die zorgvuldigheid leer je ook door te doen. Je probeert, je ziet wat er écht gebeurt, en je past het plan aan. Fouten zijn data. De kunst is weer opstaan en de waarheid vertellen over wat faalde, zonder van jezelf het mislukte resultaat te maken.
 
 Hoe de twee samenwerken
-De onderzoeker in je wilt zekerheid voordat je begint. De kant van vallen en opstaan laat een plan niet theoretisch blijven: het leven test het. Samen bouw je kennis die contact met de echte wereld heeft gehad, niet alleen goede aantekeningen. De wrijving is ongeduld: eeuwig in onderzoek blijven, of erin springen zonder enige basis. Het juiste midden is genoeg onderzoek om te beginnen, en daarna genoeg eerlijkheid om de uitkomst het plan te laten bijstellen.
+De onderzoeker in je wil zekerheid voordat je begint. De kant van vallen en opstaan laat een plan niet theoretisch blijven: het leven test het. Samen bouw je kennis die contact met de echte wereld heeft gehad, niet alleen goede aantekeningen. De wrijving is ongeduld: eeuwig in onderzoek blijven, of erin springen zonder enige basis. Het juiste midden is genoeg onderzoek om te beginnen, en daarna genoeg eerlijkheid om de uitkomst het plan te laten bijstellen.
 
 Dagelijks leven, werk en beslissingen
 Geef jezelf in het dagelijks leven een kort onderzoeksvenster en een startdatum. Behandel op het werk de eerste versie als een test, geen eindexamen, en schrijf op wat je zou veranderen. Doe bij beslissingen het graafwerk dat je stevig maakt, kies een moment om de keuze in het écht te proberen, en kijk daarna terug in plaats van het in je hoofd over te doen. Mensen die een perfecte eerste versie nodig hebben, zullen jou frustreren, en jij hen; zeg op tijd dat je leert door te proberen.
@@ -22,7 +22,7 @@ Doe je graafwerk vóór een grote toezegging, en zet dan een datum om het in de 
 
   "1/4": `Je graaft naar een stevige basis, en daarna reizen kansen via mensen die je al kent.
 
-Naar buiten: Investigator
+Naar buiten: Onderzoeker
 Je wilt de grond onder je voeten voelen: studie, vaardigheid, en bewijs. Tot de fundering écht voelt, voelt jezelf naar voren zetten of van richting veranderen wankel. Zodra hij stevig is, kun je wat je weet met stille zekerheid aanbieden.
 
 Daaronder: Opportunist
@@ -42,7 +42,7 @@ Zet een standaard voor “stevig genoeg,” en deel het dan met mensen die je al
 
   "2/4": `Natuurlijke gave ontmoet netwerk: mensen merken wat je doet zonder dat je het probeert, en het leven schuift vaak verder via vrienden zodra je uit je stille tijd komt.
 
-Naar buiten: Hermit
+Naar buiten: Kluizenaar
 Je draagt talent dat vanbuiten moeiteloos kan lijken en voor jou mysterieus voelt. Mensen wijzen aan wat je van nature doet. Tijd alleen laadt die gave op; presteren op verzoek put haar uit. Het gaat beter als je wordt uitgenodigd, niet elke ruimte in geduwd.
 
 Daaronder: Opportunist
@@ -62,10 +62,10 @@ Plan stilte, en laat vertrouwde mensen je toch kunnen bereiken. Als iemand die j
 
   "2/5": `Je hebt een natuurlijke gave, en mensen zetten je vaak neer als de praktische oplosser. Je hebt nog steeds stille tijd nodig om de gave écht te houden.
 
-Naar buiten: Hermit
+Naar buiten: Kluizenaar
 Wat jij goed doet, kan voor anderen makkelijk lijken en voor jou voelen als “zo ben ik gewoon.” Je hebt tijd alleen nodig om die gave in vorm te houden. Het gaat beter als je naar buiten wordt geroepen, niet in een rij gezet om te presteren.
 
-Daaronder: Heretic
+Daaronder: Ketter
 Daaronder nemen mensen vaak aan dat jij het praktische antwoord hebt op wat er misgaat. Dat kan nuttig zijn als je écht een oplossing hebt die helpt, en uitputtend als je elke hoop en elke blaam opneemt. Je hebt een helder gevoel nodig welke problemen van jou zijn.
 
 Hoe de twee samenwerken
@@ -82,10 +82,10 @@ Als iemand je vraagt het op te lossen, neem een moment. Als het van jou is en je
 
   "3/5": `Je leert door tegen het leven aan te botsen, en daarna nemen mensen aan dat jij de praktische oplossing hebt.
 
-Naar buiten: Martyr
+Naar buiten: Martelaar
 Je bent gebouwd om te proberen, te zien wat er gebeurt, en bij te stellen. Banden ontstaan en breken. Ervaring is hoe je te weten komt wat waar is. Veerkracht is weer opstaan en eerlijk zijn over het resultaat, geen schoon dossier hebben.
 
-Daaronder: Heretic
+Daaronder: Ketter
 Daaronder nemen anderen vaak aan dat jij het praktische antwoord hebt. Jouw geleefde experimenten kunnen nuttig worden voor meer mensen dan jij alleen, als je écht een oplossing hebt, en als je niet elke crisis als een persoonlijk examen oppakt.
 
 Hoe de twee samenwerken
@@ -102,10 +102,10 @@ Houd een eenvoudig overzicht bij van proeven en resultaten. Als iemand je vraagt
 
   "3/6": `Je experimenteert vroeg, doet dan een stap terug om toe te kijken, en belichaamt later wat je hebt geleerd.
 
-Naar buiten: Martyr
+Naar buiten: Martelaar
 Het eerste hoofdstuk voelt vaak als proberen, missen, en opnieuw proberen. Dat is geen omweg; zo verzamel je het materiaal. Eerlijkheid over wat er gebeurde telt meer dan er ervaren uitzien voordat je het bent.
 
-Daaronder: Role Model
+Daaronder: Rolmodel
 Daaronder werkt een langere boog: na genoeg experimenten heb je een stillere periode nodig om ze te begrijpen, en daarna word je iemand wiens leven het voorbeeld is, niet alleen het advies. Je hoeft het hoofdstuk “voorbeeld” niet te forceren.
 
 Hoe de twee samenwerken
@@ -125,7 +125,7 @@ Vraag na een belangrijke proef wat ze je leert, niet hoe ze je diskwalificeert. 
 Naar buiten: Opportunist
 Je leven beweegt via vertrouwde mensen. Deuren gaan open omdat iemand je al kent en vertrouwt. Investeren in die relaties is geen netwerktheater; zo werkt je pad écht.
 
-Daaronder: Role Model
+Daaronder: Rolmodel
 Daaronder groei je ook in hoofdstukken: proberen, een stap terug, en later leven wat je hebt geleerd zodat anderen een geloofwaardig pad kunnen zien. Je hoeft niet het afgeronde voorbeeld te zijn voor iedereen die je aardig vindt.
 
 Hoe de twee samenwerken
@@ -145,7 +145,7 @@ Zeg ja tegen de deuren die passen bij het hoofdstuk waarin je zit, en houd één
 Naar buiten: Opportunist
 Mensen die je al kent, zijn hoe kansen binnenkomen. Invloed reist langs die relaties. Warmte en opvolging in je kring tellen meer dan het bereiken van onbekenden.
 
-Daaronder: Investigator
+Daaronder: Onderzoeker
 Daaronder heb je nog steeds een basis nodig: feiten, vaardigheid, en het gevoel dat de grond houdt. Een deur kan opengaan voordat je je klaar voelt. Het werk is de fundering te blijven bouwen, zodat je, als een vertrouwd iemand je uitnodigt, er ook écht doorheen kunt lopen.
 
 Hoe de twee samenwerken
@@ -162,10 +162,10 @@ Maak een eenvoudige afvinklijst voor “klaar genoeg.” Als een bekend persoon 
 
   "5/1": `Mensen zien je vaak als de praktische oplosser, en jij hebt een onderzochte basis nodig voordat je dat draagt.
 
-Naar buiten: Heretic
+Naar buiten: Ketter
 Anderen nemen vaak aan dat jij het antwoord hebt op het probleem voor hen. Dat kan een echte gave zijn als je een praktische oplossing hebt die voor meer dan één persoon houdt. Het wordt zwaar als je elke hoop en elke blaam op je neemt. Je moet weten welke problemen van jou zijn.
 
-Daaronder: Investigator
+Daaronder: Onderzoeker
 Daaronder sta je eigenlijk niet graag op dunne grond. Je wilt feiten, een kader, en bewijs. Het gezondere ja is het ja dat je genoeg hebt onderzocht om achter te staan, ook als iemand een directe oplossing wil.
 
 Hoe de twee samenwerken
@@ -182,10 +182,10 @@ Als het verzoek komt, koop een beetje tijd: “Ik kijk hier goed naar en kom ter
 
   "5/2": `Je wordt vaak neergezet als de oplosser, terwijl je gave stille tijd wil. Zichtbaarheid en eenzaamheid moeten elkaar afwisselen.
 
-Naar buiten: Heretic
+Naar buiten: Ketter
 Mensen zien praktische oplossingen in je en willen je vaak midden in het probleem. Dat werkt als het probleem van jou is om op te lossen en je de energie hebt. Het faalt als je de standaardredding wordt van elke ruimte waarin je binnenkomt.
 
-Daaronder: Hermit
+Daaronder: Kluizenaar
 Daaronder heeft de gave die je nuttig maakt tijd alleen nodig. Vanbuiten lijkt het natuurlijk. Ze blijft gezond als je wordt uitgenodigd, niet zonder pauze ingepland, en als je lang genoeg kunt verdwijnen om op te laden.
 
 Hoe de twee samenwerken
@@ -202,10 +202,10 @@ Houd een zichtbare weg open waarop de juiste mensen kunnen vragen, en een besche
 
   "6/2": `Je groeit via hoofdstukken richting een levend voorbeeld, met een natuurlijke gave die anderen aanwijzen, en je hebt nog steeds tijd alleen nodig.
 
-Naar buiten: Role Model
+Naar buiten: Rolmodel
 Je leven heeft een langere vorm: een tijd van proberen, een stillere periode waarin je toekijkt en integreert, en een latere periode waarin je leeft wat je hebt geleerd. Je wordt met de tijd een voorbeeld, niet door het aan te kondigen. Je hoeft niet naar het laatste hoofdstuk te springen.
 
-Daaronder: Hermit
+Daaronder: Kluizenaar
 Daaronder heb je een gave die anderen opmerken, en die heeft eenzaamheid nodig. Het gaat beter als je in beeld wordt gevraagd, niet op een podium wordt geduwd. Tijd alleen is geen terugtrekking van het voorbeeld: het is een deel van hoe het voorbeeld waar blijft.
 
 Hoe de twee samenwerken
@@ -222,10 +222,10 @@ Leef het hoofdstuk waarin je écht zit, en zeg dat als iemand je als afgerond wi
 
   "6/3": `Je groeit richting een levend voorbeeld, en je blijft ook leren door te proberen. Het stillere hoofdstuk en het experiment delen één leven.
 
-Naar buiten: Role Model
+Naar buiten: Rolmodel
 Er zit een langer proces in je: proberen, een stap terug, en dan leven wat je hebt geleerd zodat anderen een geloofwaardig pad kunnen zien. Je kunt dat voorbeeld worden zonder te doen alsof het pad schoon was.
 
-Daaronder: Martyr
+Daaronder: Martelaar
 Daaronder stop je nooit helemaal met ontdekken door contact. Zelfs als je de stevige wilt zijn, blijft het leven proeven aanbieden. Dat diskwalificeert het voorbeeld niet: het houdt het eerlijk, zolang je de waarheid vertelt over wat je nog aan het testen bent.
 
 Hoe de twee samenwerken

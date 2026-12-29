@@ -14,9 +14,9 @@ Voldoening is het gevoel dat je op koers bent: het werk of de dag steekt je vanb
   },
   "Manifesting Generator": {
     summary: "Je beweegt snel zodra iets een echt ja is, en je vertelt het de mensen voordat je van koers verandert. (Type: Manifesting Generator)",
-    learnMore: `Je hebt een gestage werkenergie die aangaat wanneer het leven je iets geeft om op te antwoorden (in Human Design heet die motor de Sacral) en een pad naar je Throat, zodat je, zodra iets een echt ja is, snel kunt bewegen, stappen kunt overslaan, en meer dan één interesse tegelijk kunt vasthouden. Die snelheid is geen vrijbrief om vanuit je hoofd te lanceren. Je antwoordt nog steeds eerst (hetzelfde ja of nee vanuit je buik als een Generator) en daarna informeer je de mensen die het raakt voordat je van koers verandert. Informeren is geen toestemming vragen; het is wrijving verminderen, zodat je vaart niemand verrast.
+    learnMore: `Je hebt een gestage werkenergie die aangaat wanneer het leven je iets geeft om op te reageren (in Human Design heet die motor de Sacral) en een pad naar je Throat, zodat je, zodra iets een echt ja is, snel kunt bewegen, stappen kunt overslaan, en meer dan één interesse tegelijk kunt vasthouden. Die snelheid is geen vrijbrief om vanuit je hoofd te lanceren. Je antwoordt nog steeds eerst (hetzelfde ja of nee vanuit je buik als een Generator) en daarna informeer je de mensen die het raakt voordat je van koers verandert. Informeren is geen toestemming vragen; het is wrijving verminderen, zodat je vaart niemand verrast.
 
-Voldoening gemengd met een gevoel van succes verschijnt wanneer de Sacral aanstaat en anderen niet in het duister worden gelaten. Frustratie gemengd met woede verschijnt wanneer je het antwoorden overslaat, te vroeg springt, of je opgesloten voelt in één lineair pad. Meerdere passies zijn niet wispelturig wanneer elke stap een echt ja was; het wordt uitputtend wanneer je elk idee achternazit om de pauze te vermijden die je zou vertellen welke er écht van jou is.`,
+Voldoening gemengd met een gevoel van succes verschijnt wanneer het Sacraal aanstaat en anderen niet in het duister worden gelaten. Frustratie gemengd met woede verschijnt wanneer je het antwoorden overslaat, te vroeg springt, of je opgesloten voelt in één lineair pad. Meerdere passies zijn niet wispelturig wanneer elke stap een echt ja was; het wordt uitputtend wanneer je elk idee achternazit om de pauze te vermijden die je zou vertellen welke er écht van jou is.`,
   },
   Manifestor: {
     summary: "Jij bent er om te beginnen, en om de mensen die het raakt te vertellen voordat je beweegt. (Type: Manifestor)",
@@ -38,7 +38,7 @@ Succes is het kenmerk: de juiste mensen trekken je de juiste ruimtes in en je be
 
 Voor grote beslissingen, wacht ongeveer een maancyclus (ruwweg achtentwintig dagen) zodat je de keuze vanuit veel innerlijk weer kunt proeven, in plaats van vast te zetten op één geladen dag. Je bent niet hier om "besluiteloos" te zijn; je bent hier om grondig te zijn. Helderheid die een volle cyclus overleeft, is van jou.
 
-Verrassing en vreugde zijn het kenmerk van een Reflector op een gezonde plek. Teleurstelling komt wanneer je te snel besluit of ergens blijft dat je niet terugliefheeft. Behandel omgeving als de belangrijkste hefboom, en let op wie je wordt naast verschillende mensen, in plaats van een persoonlijkheid af te dwingen die nooit bedoeld was om in elke ruimte hetzelfde te blijven.`,
+Verrassing en vreugde zijn het kenmerk van een Reflector op een gezonde plek. Teleurstelling komt wanneer je te snel besluit of ergens blijft dat niet goed voelt voor jou. Behandel omgeving als de belangrijkste hefboom, en let op wie je wordt naast verschillende mensen, in plaats van een persoonlijkheid af te dwingen die nooit bedoeld was om in elke ruimte hetzelfde te blijven.`,
   },
 };
 
@@ -46,15 +46,15 @@ export const STRATEGY_COPY: Record<string, { summary: string; learnMore: string 
 {
   "To Respond": {
     summary: "Wacht op iets echts om op te antwoorden: een ja vanuit je buik wint het van een slim plan.",
-    learnMore: `Je bent ontworpen om in beweging te komen nadat het leven je iets geeft om op te antwoorden: een persoon, een vraag, een uitnodiging, een geluid, of een kans die buiten je hoofd verschijnt. Je Sacral is een gestage reactie vanuit je buik: hij licht op bij een ja, wordt dof bij een nee, of blijft onduidelijk wanneer de timing nog niet is. Die reactie is sneller en eerlijker dan een slim plan. Wachten om te antwoorden is geen passiviteit. Het is de wereld het gesprek laten beginnen, zodat je energie iets echts kan ontmoeten.
+    learnMore: `Je bent ontworpen om in beweging te komen nadat het leven je iets geeft om op te reageren: een persoon, een vraag, een uitnodiging, een geluid, of een kans die buiten je hoofd verschijnt. Je Sacral is een gestage reactie vanuit je buik: hij licht op bij een ja, wordt dof bij een nee, of blijft onduidelijk wanneer de timing nog niet is. Die reactie is sneller en eerlijker dan een slim plan. Wachten om te antwoorden is geen passiviteit. Het is de wereld het gesprek laten beginnen, zodat je energie iets echts kan ontmoeten.
 
 In de praktijk ziet dit eruit als pauzeren voordat je jezelf aanbiedt, solliciteert, of de volgende stap verzint. Geef je lichaam iets concreets om op te reageren. Een ja voelt vaak als warmte, uitzetting, of een onmiskenbaar mmm-ja. Een nee voelt vlak, zwaar, of alsof je jezelf erin zou moeten praten. Als het geen duidelijk ja is, behandel het als een nee of een nog-niet, niet als een puzzel die je hoofd moet oplossen.
 
-Wanneer je correct antwoordt, hebben werk en relaties meestal meer flow en minder geploeter, dat is voldoening. Wanneer je vanuit druk begint, anderen wilt behagen, of een verhaal volgt over wat je zou moeten willen, bouwt frustratie op. Gebruik frustratie als informatie: je zei waarschijnlijk ja zonder een sacral ja, of je duwt een plan dat niemand écht voor je heeft neergelegd.`,
+Wanneer je correct reageert, hebben werk en relaties meestal meer flow en minder geploeter, dat is voldoening. Wanneer je vanuit druk begint, anderen wilt behagen, of een verhaal volgt over wat je zou moeten willen, bouwt frustratie op. Gebruik frustratie als informatie: je zei waarschijnlijk ja zonder een sacral ja, of je duwt een plan dat niemand écht voor je heeft neergelegd.`,
   },
   "To Respond (then inform)": {
     summary: "Wacht op een ja vanuit je buik, en vertel het daarna de mensen die het raakt voordat je beweegt.",
-    learnMore: `Je wacht nog steeds om te antwoorden voordat je beweegt. Er verschijnt een persoon, een vraag of een kans, en je Sacral antwoordt met een ja, een nee, of een nog-niet. Dat antwoord vanuit je buik moet nog steeds eerst komen: snelheid is geen vrijbrief om vanuit je hoofd te lanceren. Na een echt ja, vertel de mensen die het raakt wat je op het punt staat te doen, of dat je van koers verandert. Informeren is geen toestemming vragen. Het is wrijving verminderen, zodat je snelle, stappen-overslaande energie anderen niet laat rennen.
+    learnMore: `Je wacht nog steeds om te reageren voordat je beweegt. Er verschijnt een persoon, een vraag of een kans, en je Sacral antwoordt met een ja, een nee, of een nog-niet. Dat antwoord vanuit je buik moet nog steeds eerst komen: snelheid is geen vrijbrief om vanuit je hoofd te lanceren. Na een echt ja, vertel de mensen die het raakt wat je op het punt staat te doen, of dat je van koers verandert. Informeren is geen toestemming vragen. Het is wrijving verminderen, zodat je snelle, stappen-overslaande energie anderen niet laat rennen.
 
 Van dag tot dag is de volgorde: wacht op iets echts, voel het lichaam antwoorden, en zeg de volgende stap voordat je erin verdwijnt. Een korte "Ik ga dit doen en dat laten vallen" voorkomt vaak de weerstand die voelt alsof de wereld op de rem trapt. Als de Sacral stil is, vul de stilte dan niet met een plan alleen omdat je het snel kunt uitvoeren.
 
@@ -82,7 +82,7 @@ Succes is het gevoel dat de juiste mensen je de juiste ruimtes in trokken en je 
 
 Dit betekent niet dat je geen lunch kunt kiezen of een eenvoudige mail kunt beantwoorden. Het betekent dat de grote toezeggingen (waar je woont, met wie je een band aangaat, een baan, een verhuizing) een langere proef willen. Praat met verschillende mensen, bezoek de plek meer dan eens, en let op wie je wordt naast de optie, in plaats van een persoonlijkheid af te dwingen die in elke ruimte hetzelfde blijft. Je bent niet besluiteloos; je bent grondig.
 
-Verrassing en vreugde verschijnen wanneer een keuze na een volle cyclus nog steeds van jou voelt, vooral in een omgeving die je terugliefheeft. Teleurstelling komt wanneer je te snel besluit of ergens blijft dat alleen op één dag goed voelde. Behandel tijd en omgeving als de belangrijkste hefbomen, en vertrouw de helderheid die de maand overleeft.`,
+Verrassing en vreugde verschijnen wanneer een keuze na een volle cyclus nog steeds van jou voelt, vooral in een omgeving die echt bij je past. Teleurstelling komt wanneer je te snel besluit of ergens blijft dat alleen op één dag goed voelde. Behandel tijd en omgeving als de belangrijkste hefbomen, en vertrouw de helderheid die de maand overleeft.`,
   },
 };
 
@@ -108,7 +108,7 @@ Wanneer je je buik volgt, blijft energie meestal beschikbaar voor waar je ja teg
     summary: "Een stil instinct over veiligheid en timing in het moment: makkelijk voor je hoofd om plat te praten.",
     learnMore: `Je authority is splenic: een stil, instinctief weten in het moment over gezondheid, veiligheid en timing. De Spleen spreekt één keer, zacht, en discussieert niet. Het kan voelen als een plotseling "dit is oké" of "ga nu weg", zonder een toespraak erbij. Je hoofd is veel luider, dus het is makkelijk om jezelf een paar seconden later uit die tik te praten en dat redeneren vervolgens wijsheid te noemen.
 
-In de praktijk merkt je de eerste flikkering op (een gevoel van welzijn, een trekking van voorzichtigheid, het gevoel dat de timing klopt of niet) en geef je die meer gewicht dan het verhaal dat volgt. Splenic tikken gaan over het nu, niet over een dossier bewijzen voor volgende maand. Je krijgt misschien geen tweede waarschuwing in dezelfde woorden. Achteraf opschrijven kan je helpen je eigen smaak van instinct te leren, maar de beslissing zelf gebeurt in het moment, niet in een spreadsheet.
+In de praktijk merk je de eerste flikkering op (een gevoel van welzijn, een trekking van voorzichtigheid, het gevoel dat de timing klopt of niet) en geef je die meer gewicht dan het verhaal dat volgt. Splenic tikken gaan over het nu, niet over een dossier bewijzen voor volgende maand. Je krijgt misschien geen tweede waarschuwing in dezelfde woorden. Achteraf opschrijven kan je helpen je eigen smaak van instinct te leren, maar de beslissing zelf gebeurt in het moment, niet in een spreadsheet.
 
 Wanneer je het vertrouwt, voelt het leven vaak eenvoudiger en veiliger, ook als je niet elke keuze aan anderen kunt uitleggen. Wanneer je het overrult, zeg je later misschien "ik wist het": die zin is meestal de spleen die je negeerde. Verwar angstspiralen of de angst van anderen niet met een echte splenic tik; de echte is kort, stil, en specifiek voor dit moment.`,
   },
@@ -137,7 +137,7 @@ In de praktijk neem je grote beslissingen over de maand heen. Bezoek de plek mee
 Verrassing en vreugde zijn tekenen dat je lang genoeg hebt gewacht op een plek die bij je past. Teleurstelling betekent vaak dat je een tijdelijke weerspiegeling tot een blijvend ja hebt bevroren, of dat je ergens bleef dat nooit tot "dit ben ik" is gaan voelen. Laat de cyclus afronden, en kies dan wat nog steeds waar is.`,
   },
   "Mental / Environmental (Outer Authority)": {
-    summary: "Gebruik vertrouwde mensen en gezonde ruimtes: het hoofd weerspiegelt; het baas niet in z’n eentje.",
+    summary: "Gebruik vertrouwde mensen en gezonde ruimtes: het hoofd weerspiegelt; het is niet alleen de baas.",
     learnMore: `Je hebt geen innerlijke motor-authority die beslissingen neemt vanuit een gestage emotionele golf, een sacral antwoord, de spleen, of hartswil. Je hoofd is uitstekend in weerspiegelen, vergelijken en dingen uitspreken, en het is niet bedoeld om in z’n eentje de baas te zijn. Helderheid komt uit gezonde omgevingen en vertrouwde klankborden: de juiste ruimtes en de juiste mensen helpen je zien, terwijl de verkeerde je mentaal laten tollen.
 
 In de praktijk zet je een grote keuze niet vast in isolatie of in een stressvolle ruimte. Neem de vraag mee een stuk wandelen, zit bij mensen die goed luisteren, en let op hoe dezelfde optie in verschillende settings voelt. Je zoekt wat helder wordt wanneer de omgeving steunend is, niet naar een luider argument in je hoofd. Andere mensen zijn spiegels en klankborden; ze moeten geen commissie worden die voor je besluit.
@@ -237,7 +237,7 @@ export function profileLearnMore(profile: string): string {
     `Onbewuste lijn (Design) ${b}. ${pb?.name}:\n${pb?.brief || ""}\n\n` +
     `Samen is ${a}/${b} een huis met twee verdiepingen: lijn ${a} is hoe anderen je eerst ontmoeten en hoe je bewust verschijnt; ` +
     `lijn ${b} is het diepere proces daaronder dat kleurt hoe je ervaring verteert. ` +
-    `Geen van beide lijnen is beter: de kunst is het uiterlijke stijl en het innerlijke proces als een paar te laten werken, in plaats van tegen elkaar te vechten.`
+    `Geen van beide lijnen is beter: de kunst is de uiterlijke stijl en het innerlijke proces als een paar te laten werken, in plaats van tegen elkaar te vechten.`
   );
 }
 
@@ -264,7 +264,7 @@ export const CENTER_COPY: Record<CenterKey, { defined: string; open: string; bod
     bodyHint: "Identiteit, richting, lever-/bloedthema’s in de traditionele HD-lichaamskaart.",
   },
   Heart: {
-    defined: "Altijd-aan wil: je kunt beloften maken en houden vanuit het Heart.",
+    defined: "Altijd-aan wil: je kunt beloften maken en houden vanuit het Hart.",
     open: "Wil komt en gaat: bewijs je waarde niet door overwerk; rust wanneer de wil inzakt.",
     bodyHint: "Wil, maag-/hart-/galthema’s, druk om jezelf te bewijzen / eigenwaarde wanneer open.",
   },
@@ -320,7 +320,7 @@ export const AUTHORITY_PLAIN: Record<string, string> =
   "Ego / Heart": "Het ja van je lichaam is wat je eerlijk wilt en kunt volhouden: beloften die je kunt houden.",
   "Self-Projected": "Het ja van je lichaam verschijnt wanneer je jezelf hoort praten in het juiste gezelschap.",
   Lunar: "Het ja van je lichaam heeft tijd nodig: proef over een maancyclus voordat je grote keuzes vastzet.",
-  "Mental / Environmental (Outer Authority)": "Je besluit met vertrouwde klankborden en gezonde ruimtes: het hoofd weerspiegelt, het baas niet in z’n eentje.",
+  "Mental / Environmental (Outer Authority)": "Je besluit met vertrouwde klankborden en gezonde ruimtes: het hoofd weerspiegelt, het is niet alleen de baas.",
 };
 
 export const OPEN_CENTER_WATCH: Record<string, string> =

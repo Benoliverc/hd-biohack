@@ -415,7 +415,7 @@ export function buildRelationalBridgeSummary(args: {
       isSplitBridge: true,
       label:
         locale === "nl"
-          ? `✦ Gate ${splitBridgeHit.gate} · Split-brug`
+          ? `✦ Poort ${splitBridgeHit.gate} · Gespleten brug`
           : `✦ Gate ${splitBridgeHit.gate} · Split bridge`,
     });
     highlightGates.add(splitBridgeHit.gate);

@@ -27,14 +27,14 @@ const COPY = {
     whatOther:
       "Een joining gate is het ontbrekende uiteinde van een pad tussen twee aparte gebieden van de grafiek van {name}. {name} houdt al \u00e9\u00e9n kant vast; die ene poort zou de gebieden aan elkaar haken.",
     specificYou:
-      "Op jouw grafiek zou Gate {gate} {areaA} met {areaB} verbinden. Een ander persoon die Gate {gate} vasthoudt, of de hemel die die poort belicht, kan de verbinding een tijdje compleet maken.",
+      "Op jouw grafiek zou Poort {gate} {areaA} met {areaB} verbinden. Iemand anders die Poort {gate} vasthoudt, of de hemel die die poort belicht, kan de verbinding een tijdje compleet maken.",
     specificOther:
-      "Op de grafiek van {name} zou Gate {gate} {areaA} met {areaB} verbinden. Een ander persoon die Gate {gate} vasthoudt, of de hemel die die poort belicht, kan de verbinding een tijdje compleet maken.",
+      "Op de grafiek van {name} zou Poort {gate} {areaA} met {areaB} verbinden. Iemand anders die Poort {gate} vasthoudt, of de hemel die die poort belicht, kan de verbinding een tijdje compleet maken.",
     whyYou:
       "Dit is belangrijk omdat die ontbrekende schakel magnetisch kan aanvoelen. De juiste persoon, of een dag waarop de hemel die poort belicht, kan die twee gebieden een tijdje als \u00e9\u00e9n laten werken: het kan voelen als opluchting of chemie, niet als een verandering van je definition.",
     whyOther:
       "Dit is belangrijk omdat die ontbrekende schakel magnetisch kan aanvoelen. De juiste persoon, of een dag waarop de hemel die poort belicht, kan die twee gebieden een tijdje als \u00e9\u00e9n laten werken: het kan voelen als opluchting of chemie, niet als een verandering van de definition van {name}.",
-    linkName: "Poort {gate}, opent Deep dive Definition",
+    linkName: "Poort {gate}, opent Verdieping Definitie",
   },
 } as const satisfies Record<Locale, Record<string, string>>;
 

@@ -18,6 +18,7 @@ const CURATED_SCRIPTS = [
   "assert-i18n-settings-5-locales.mjs",
   "assert-login-hd-guide.mjs",
   "assert-mind-style-proposal-1.mjs",
+  "assert-nl-hd-consistency.mjs",
   "assert-primary-nav-390-labels.mjs",
   "assert-protocol-completions.mjs",
   "assert-protocols-1b-blueprint.mjs",

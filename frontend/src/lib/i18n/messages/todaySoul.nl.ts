@@ -1,4 +1,4 @@
-/** Today wow change-line pass — localized soul copy (keys + parameters). */
+/** Today wow change-line pass: localized soul copy (keys + parameters). */
 export const todaySoulMessages = {
   "today.changeLine.firstFilled": "Dag 1 van dit hoofdstuk.",
   "today.changeLine.continuity": "Hetzelfde Zon-hoofdstuk, dag {n}.",

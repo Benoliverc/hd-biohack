@@ -8,19 +8,19 @@ import type { DeepDiveEssay } from "./deepDiveStrategyAuthority.en";
 export const STRATEGY_OTHER_NL: Record<string, DeepDiveEssay> = {
   "To Respond": {
     summary:
-      "{name} wacht op iets echts om op te antwoorden: een ja vanuit de buik wint het van een slim plan.",
-    learnMore: `{name} is ontworpen om in beweging te komen nadat het leven deze persoon iets geeft om op te antwoorden: een persoon, een vraag, een uitnodiging, een geluid, of een kans die buiten het hoofd verschijnt. De Sacral van {name} is een gestage reactie vanuit de buik: die licht op bij een ja, wordt dof bij een nee, of blijft onduidelijk wanneer de timing nog niet is. Die reactie is sneller en eerlijker dan een slim plan. Wachten om te antwoorden is geen passiviteit. Het is de wereld het gesprek laten beginnen, zodat de energie van {name} iets echts kan ontmoeten.
+      "{name} wacht op iets echts om op te reageren: een ja vanuit de buik wint het van een slim plan.",
+    learnMore: `{name} is ontworpen om in beweging te komen nadat het leven deze persoon iets geeft om op te reageren: een persoon, een vraag, een uitnodiging, een geluid, of een kans die buiten het hoofd verschijnt. De Sacral van {name} is een gestage reactie vanuit de buik: die licht op bij een ja, wordt dof bij een nee, of blijft onduidelijk wanneer de timing nog niet is. Die reactie is sneller en eerlijker dan een slim plan. Wachten om te antwoorden is geen passiviteit. Het is de wereld het gesprek laten beginnen, zodat de energie van {name} iets echts kan ontmoeten.
 
 In de praktijk ziet dit eruit als pauzeren voordat {name} zich aanbiedt, solliciteert, of de volgende stap verzint. Het lichaam heeft iets concreets nodig om op te reageren. Een ja voelt vaak als warmte, uitzetting, of een onmiskenbaar mmm-ja. Een nee voelt vlak, zwaar, of alsof deze persoon zichzelf erin zou moeten praten. Als het geen duidelijk ja is, is het een nee of een nog-niet, niet een puzzel die het hoofd moet oplossen.
 
-Wanneer {name} correct antwoordt, hebben werk en relaties meestal meer flow en minder geploeter, dat is voldoening. Wanneer deze persoon vanuit druk begint, anderen wil behagen, of een verhaal volgt over wat zou moeten, bouwt frustratie op. Frustratie is informatie: er was waarschijnlijk een ja zonder een sacral ja, of er wordt een plan geduwd dat niemand echt heeft neergelegd.`,
+Wanneer {name} correct reageert, hebben werk en relaties meestal meer flow en minder geploeter, dat is voldoening. Wanneer deze persoon vanuit druk begint, anderen wil behagen, of een verhaal volgt over wat zou moeten, bouwt frustratie op. Frustratie is informatie: er was waarschijnlijk een ja zonder een sacral ja, of er wordt een plan geduwd dat niemand echt heeft neergelegd.`,
   },
   "To Respond (then inform)": {
     summary:
       "{name} wacht op een ja vanuit de buik, en vertelt het daarna de mensen die het raakt voordat deze persoon beweegt.",
-    learnMore: `{name} wacht nog steeds om te antwoorden voordat deze persoon beweegt. Er verschijnt een persoon, een vraag of een kans, en de Sacral van {name} antwoordt met een ja, een nee, of een nog-niet. Dat antwoord vanuit de buik moet nog steeds eerst komen: snelheid is geen vrijbrief om vanuit het hoofd te lanceren. Na een echt ja horen de mensen die het raakt wat {name} op het punt staat te doen, of dat de koers verandert. Informeren is geen toestemming vragen. Het is wrijving verminderen, zodat de snelle, stappen-overslaande energie anderen niet laat rennen.
+    learnMore: `{name} wacht nog steeds om te reageren voordat deze persoon beweegt. Er verschijnt een persoon, een vraag of een kans, en de Sacral van {name} antwoordt met een ja, een nee, of een nog-niet. Dat antwoord vanuit de buik moet nog steeds eerst komen: snelheid is geen vrijbrief om vanuit het hoofd te lanceren. Na een echt ja horen de mensen die het raakt wat {name} op het punt staat te doen, of dat de koers verandert. Informeren is geen toestemming vragen. Het is wrijving verminderen, zodat de snelle, stappen-overslaande energie anderen niet laat rennen.
 
-Van dag tot dag is de volgorde: wachten op iets echts, het lichaam laten antwoorden, en de volgende stap zeggen voordat {name} erin verdwijnt. Een korte "Ik ga dit doen en dat laten vallen" voorkomt vaak de weerstand die voelt alsof de wereld op de rem trapt. Als de Sacral stil is, vult deze persoon de stilte niet met een plan alleen omdat het snel uitvoerbaar is.
+Van dag tot dag is de volgorde: wachten op iets echts, het lichaam laten reageren, en de volgende stap zeggen voordat {name} erin verdwijnt. Een korte "Ik ga dit doen en dat laten vallen" voorkomt vaak de weerstand die voelt alsof de wereld op de rem trapt. Als de Sacral stil is, vult deze persoon de stilte niet met een plan alleen omdat het snel uitvoerbaar is.
 
 Wanneer deze strategy werkt, kan {name} in het natuurlijke tempo bewegen zonder voortdurend verrassing te moeten repareren. Wanneer het antwoorden wordt overgeslagen of informeren wordt vergeten, volgen meestal frustratie en een vlaag woede, omdat er zonder ja een toezegging was, of omdat anderen een verandering proberen te beheersen die nooit is verteld. De pauze is alleen lang genoeg om te antwoorden en te informeren; daarna mag het snel gaan.`,
   },
@@ -63,16 +63,16 @@ Wanneer de golf wordt geëerd, voelen beslissingen meestal gesetteld eerder dan 
   Sacral: {
     summary:
       "Het ja-of-nee vanuit de buik van {name} in het nu telt: is het niet duidelijk, dan is het een nee of nog-niet.",
-    learnMore: `De authority van {name} is sacral: in het nu antwoordt het lichaam visceraal met ja of nee: vaak een geluid, een trek naar iets toe, of een vlakheid die makkelijk mist wanneer deze persoon druk bezig is met uitleggen. Dit is geen vijfjarenplan. Het is een antwoord op wat er nú voor {name} ligt. Als het geen duidelijk ja is, is het een nee, of een nog-niet. Een misschien dat moet worden gerechtvaardigd, is meestal het hoofd dat de buik probeert te overrulen.
+    learnMore: `De autoriteit van {name} is sacraal: in het nu reageert het lichaam visceraal met ja of nee: vaak een geluid, een trek naar iets toe, of een vlakheid die makkelijk mist wanneer deze persoon druk bezig is met uitleggen. Dit is geen vijfjarenplan. Het is een antwoord op wat er nú voor {name} ligt. Als het geen duidelijk ja is, is het een nee, of een nog-niet. Een misschien dat moet worden gerechtvaardigd, is meestal het hoofd dat de buik probeert te overrulen.
 
-In de praktijk werken vragen die het lichaam kan beantwoorden, geen essays. "Wil ik dit?" "Is dit een ja voor dinsdag?" De tekens zijn uitzetting, levendigheid, of een mmm-ja versus strakheid, dofheid, of het gevoel dat deze persoon zichzelf erin moet praten. Andere mensen kunnen opties voorleggen; niemand anders kan de Sacral van {name} voelen. Als er tijd nodig is, komt dat misschien omdat er nog niets concreets is om op te antwoorden: een duidelijker aanbod helpt meer dan een mentale beslissing forceren.
+In de praktijk werken vragen die het lichaam kan beantwoorden, geen essays. "Wil ik dit?" "Is dit een ja voor dinsdag?" De tekens zijn uitzetting, levendigheid, of een mmm-ja versus strakheid, dofheid, of het gevoel dat deze persoon zichzelf erin moet praten. Andere mensen kunnen opties voorleggen; niemand anders kan de Sacral van {name} voelen. Als er tijd nodig is, komt dat misschien omdat er nog niets concreets is om op te reageren: een duidelijker aanbod helpt meer dan een mentale beslissing forceren.
 
 Wanneer de buik wordt gevolgd, blijft energie meestal beschikbaar voor waar {name} ja tegen zei. Wanneer die wordt overrulet om beleefd, indrukwekkend of trouw aan een oud plan te zijn, bouwt frustratie op en sleept het lichaam vaak. De reactie in het moment blijft betrouwbaar, ook als die nog niet kan worden uitgelegd, en de uitleg komt ná het ja of nee, niet ervoor.`,
   },
   Splenic: {
     summary:
       "Een stil instinct van {name} over veiligheid en timing in het moment: makkelijk voor het hoofd om plat te praten.",
-    learnMore: `De authority van {name} is splenic: een stil, instinctief weten in het moment over gezondheid, veiligheid en timing. De Spleen spreekt één keer, zacht, en discussieert niet. Het kan voelen als een plotseling "dit is oké" of "ga nu weg", zonder een toespraak erbij. Het hoofd is veel luider, dus het is makkelijk om een paar seconden later over die tik heen te praten en dat redeneren vervolgens wijsheid te noemen.
+    learnMore: `De autoriteit van {name} is milt: een stil, instinctief weten in het moment over gezondheid, veiligheid en timing. De Milt spreekt één keer, zacht, en discussieert niet. Het kan voelen als een plotseling "dit is oké" of "ga nu weg", zonder een toespraak erbij. Het hoofd is veel luider, dus het is makkelijk om een paar seconden later over die tik heen te praten en dat redeneren vervolgens wijsheid te noemen.
 
 In de praktijk telt de eerste flikkering (een gevoel van welzijn, een trekking van voorzichtigheid, het gevoel dat de timing klopt of niet) zwaarder dan het verhaal dat volgt. Splenic tikken gaan over het nu, niet over een dossier bewijzen voor volgende maand. Een tweede waarschuwing in dezelfde woorden hoeft niet te komen. Achteraf opschrijven kan {name} helpen de eigen smaak van instinct te leren, maar de beslissing zelf gebeurt in het moment, niet in een spreadsheet.
 
@@ -88,7 +88,7 @@ Wanneer deze authority wordt geëerd, betekent het woord van {name} iets voor de
   },
   "Self-Projected": {
     summary: "{name} praat het uit: de richting klinkt in de eigen stem.",
-    learnMore: `De authority van {name} is self-projected: de richting wordt gehoord door die uit te spreken. Helderheid leeft in de stem en de identiteit (in zichzelf horen praten over de keuze) niet in stille analyse van elke hoek. De juiste luisteraars en de juiste omgeving doen ertoe. Die luisteraars beslissen niet voor {name}; de ruimte is er zodat de eigen woorden laten zien wie deze persoon is in relatie tot de optie.
+    learnMore: `De autoriteit van {name} is zelf-geprojecteerd: de richting wordt gehoord door die uit te spreken. Helderheid leeft in de stem en de identiteit (in zichzelf horen praten over de keuze) niet in stille analyse van elke hoek. De juiste luisteraars en de juiste omgeving doen ertoe. Die luisteraars beslissen niet voor {name}; de ruimte is er zodat de eigen woorden laten zien wie deze persoon is in relatie tot de optie.
 
 In de praktijk werkt het uitpraten met mensen die kunnen luisteren zonder meteen te willen oplossen of te ronselen. Wat {name} zichzelf hoort zeggen telt, en hoe de toon verandert wanneer het ene pad wordt beschreven versus het andere. Een echte richting klinkt vaak als herkenning: de woorden hebben leven. Als {name} stilvalt, overstemd wordt, of het antwoord gaat opvoeren waarvan anderen het lijken te willen, kan de ruimte veranderen en kan deze persoon opnieuw spreken.
 
@@ -105,7 +105,7 @@ Verrassing en vreugde zijn tekenen dat er lang genoeg is gewacht op een plek die
   "Mental / Environmental (Outer Authority)": {
     summary:
       "{name} gebruikt vertrouwde mensen en gezonde ruimtes: het hoofd weerspiegelt; het commandeert niet alleen.",
-    learnMore: `{name} heeft geen innerlijke motor-authority die beslissingen neemt vanuit een gestage emotionele golf, een sacral antwoord, de spleen, of hartswil. Het hoofd is uitstekend in weerspiegelen, vergelijken en dingen uitspreken, en het is niet bedoeld om alleen de baas te zijn. Helderheid komt uit gezonde omgevingen en vertrouwde klankborden: de juiste ruimtes en de juiste mensen helpen {name} zien, terwijl de verkeerde deze persoon mentaal laten tollen.
+    learnMore: `{name} heeft geen innerlijke motor-autoriteit die beslissingen neemt vanuit een gestage emotionele golf, een sacrale reactie, de milt, of hartswil. Het hoofd is uitstekend in weerspiegelen, vergelijken en dingen uitspreken, en het is niet bedoeld om alleen de baas te zijn. Helderheid komt uit gezonde omgevingen en vertrouwde klankborden: de juiste ruimtes en de juiste mensen helpen {name} zien, terwijl de verkeerde deze persoon mentaal laten tollen.
 
 In de praktijk wordt een grote keuze niet vastgezet in isolatie of in een stressvolle ruimte. De vraag kan mee een stuk wandelen, bij mensen die goed luisteren, en dezelfde optie kan in verschillende settings worden gevoeld. Wat helder wordt wanneer de omgeving steunend is, telt meer dan een luider argument in het hoofd. Andere mensen zijn spiegels en klankborden; geen commissie die voor {name} besluit.
 
