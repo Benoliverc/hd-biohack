@@ -1497,6 +1497,7 @@ export const messages = {
   "today.tabs.ahead": "Komend",
   "today.move.markDone": "Gedaan",
   "today.move.done": "Voltooid",
+  "today.move.logged": "Move gedaan",
   "today.sky.openOnChart": "Bekijk hemel op je Chart",
   "today.sky.tempBadge": "Tijdelijk aan",
   "today.sky.spotlightLabel": "Gekoppelde brug",

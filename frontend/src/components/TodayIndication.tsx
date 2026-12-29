@@ -40,7 +40,7 @@ import {
   type MessageKey,
 } from "@/lib/i18n";
 import { moonMoveCopy } from "@/lib/todayMoonMoveCopy";
-import { moonMoveTypeLabel, moonMoveTypeLine } from "@/lib/todayMoonMoveTypeCopy";
+import { moonMoveTypeLine } from "@/lib/todayMoonMoveTypeCopy";
 import {
   localizeDisclaimer,
   localizeDrivers,
@@ -53,6 +53,7 @@ import {
   skyCompletesPick,
 } from "@/lib/bridgedChannels";
 import {
+  humanGateCue,
   shortBridgeDuration,
   shortBridgeSummary,
 } from "@/lib/todayV2Helpers";
@@ -498,8 +499,10 @@ export default function TodayIndication({
   const daily = indication.daily_signal;
   const vs = indication.vs_yesterday || [];
   const moonMove = moonMoveCopy(moonGate, locale);
-  // Moon gate copy is the Move. The daily signal can switch to the Sun, so it is not the headline.
-  const moveText = moonMove?.headline || localizeMove(indication, t);
+  const typeLine = moonMoveTypeLine(moonGate, locale, natalType);
+  // Option 1: Sky Setup anchors the theme above the Type-specific Display Serif Move.
+  const skySetupText = (humanGateCue(moonGate, t) || moonMove?.support || "").trim();
+  const moveText = typeLine || moonMove?.headline || localizeMove(indication, t);
   const whyText = localizeWhy(indication, t);
   const whyLayers = whyPlainLayers(indication, t);
   const whyLead = whyLayers.lead || whyLayers.sky || whyText;
@@ -520,11 +523,7 @@ export default function TodayIndication({
   );
   const skyPick = skyCompletesPick(bridgedChannels, noveltyDay);
   const leadBridge = skyPick?.lead ?? bridgedChannels[0] ?? null;
-  // Missing Moon gate keeps the current headline and hides the supporting line.
-  const supportingText = moonMove?.support || "";
-  const hideBottomAside = !supportingText.trim();
-  const typeLabel = moonMoveTypeLabel(natalType);
-  const typeLine = moonMoveTypeLine(moonGate, locale, natalType);
+  const hideSkySetup = !skySetupText;
   const savedMoveNote = (moveNote || "").trim();
   const showMoveNoteField = noteFieldOpen;
   const canTap = Boolean(userId && chartId);
@@ -563,7 +562,7 @@ export default function TodayIndication({
     >
       <div className="today-flip-stage">
         <div className={`today-flip-inner${whyFlipped ? " is-flipped" : ""}`}>
-          {/* Front face: calm Move + top-right 54px check + locked-height Option A footer */}
+          {/* Front face: Sky Setup + Type Move + top-right 54px check + locked-height Option A footer */}
           <section
             className={`today-flip-face is-front today-move-card${moveDone ? " today-move-achieved" : ""}`}
             aria-label={t("today.moveForToday")}
@@ -572,9 +571,18 @@ export default function TodayIndication({
             <div className="today-move-body">
               <div className="today-move-top-row">
                 <div className="min-w-0 pt-0.5">
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-growth">
-                    {t("today.moveForToday")}
-                  </h3>
+                  <div className="today-move-kicker-slot">
+                    {moveDone ? (
+                      <span className="today-move-logged-pill" data-testid="today-move-logged-pill">
+                        <Check className="h-3 w-3 shrink-0" strokeWidth={3} aria-hidden />
+                        <span>{t("today.move.logged")}</span>
+                      </span>
+                    ) : (
+                      <h3 className="text-xs font-semibold uppercase tracking-wide text-growth">
+                        {t("today.moveForToday")}
+                      </h3>
+                    )}
+                  </div>
                   {typeMetaLine ? (
                     <p className="mt-1 text-xs font-medium text-fg-secondary">{typeMetaLine}</p>
                   ) : null}
@@ -597,7 +605,7 @@ export default function TodayIndication({
                       className="today-move-check-draw"
                       d="M5 12.5 9.8 17.2 19 7.2"
                       stroke="currentColor"
-                      strokeWidth="2.6"
+                      strokeWidth="2.7"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
@@ -605,44 +613,27 @@ export default function TodayIndication({
                 </button>
               </div>
 
-              <p
-                className="display-serif text-[26px] sm:text-[28px] leading-[1.16] text-fg"
-                data-testid="main-action-text"
-              >
-                {moveText}
-              </p>
-
-              {hideBottomAside ? null : (
+              {hideSkySetup ? null : (
                 <aside
                   id="main-action-status"
                   data-testid="main-action-status"
-                  aria-label={supportingText}
+                  aria-label={skySetupText}
+                  className="today-sky-setup-row"
                 >
-                  <p
-                    className={`w-full text-[14.5px] leading-relaxed text-fg-secondary ${
-                      moveDone ? "opacity-[0.88]" : ""
-                    }`}
-                    data-testid="main-action-weather-meaning"
-                  >
-                    {supportingText}
+                  <span className="today-sky-setup-dot is-warm" aria-hidden />
+                  <p className="today-sky-setup-text" data-testid="main-action-weather-meaning">
+                    {skySetupText}
                   </p>
                 </aside>
               )}
 
-              {typeLine && typeLabel ? (
-                <div
-                  className="today-move-nudge rounded-xl border border-border bg-canvas px-3 py-2.5"
-                  data-testid="today-move-type-block"
-                >
-                  <span className="today-nudge-dot" aria-hidden />
-                  <p className="min-w-0 text-[13px] leading-relaxed text-fg-secondary" data-testid="today-move-type-line">
-                    <strong className="font-semibold text-fg">
-                      {t("today.v2.asTypePrefix", { type: natalType || typeLabel })}
-                    </strong>{" "}
-                    {typeLine}
-                  </p>
-                </div>
-              ) : null}
+              <p
+                className="display-serif text-[26px] sm:text-[28px] leading-[1.16] text-fg"
+                data-testid="main-action-text"
+                data-move-personalized={typeLine ? "true" : "false"}
+              >
+                {moveText}
+              </p>
             </div>
 
             <div className="today-card-footer">
@@ -655,7 +646,7 @@ export default function TodayIndication({
                   >
                     {moveReflection ? (
                       <>
-                        <p className="text-xs font-medium text-fg-muted">
+                        <p className="today-footer-caption text-xs font-medium text-fg-muted">
                           {t("today.v2.experimentLogged")}
                         </p>
                         <div className="mt-1 flex flex-nowrap items-center gap-1.5" data-testid="today-move-reflection">
@@ -696,7 +687,7 @@ export default function TodayIndication({
                       </>
                     ) : (
                       <>
-                        <p className="text-xs font-medium text-fg-muted">
+                        <p className="today-footer-caption text-xs font-medium text-fg-muted">
                           {t("today.reflection.prompt")}
                         </p>
                         <div
@@ -731,7 +722,7 @@ export default function TodayIndication({
                   </div>
                 ) : (
                   <>
-                    <span className="text-xs font-medium text-fg-muted">
+                    <span className="today-footer-caption text-xs font-medium text-fg-muted">
                       {t("today.v2.todaysSky")}
                     </span>
                     <button
