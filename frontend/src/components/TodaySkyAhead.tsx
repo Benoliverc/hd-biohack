@@ -10,6 +10,7 @@ import {
 } from "@/lib/api";
 import { energySpaceAsideLine } from "@/lib/energySpaceRotation";
 import { useI18n, type MessageKey } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n/types";
 import {
   alsoTodayLines,
   changeLineLead,
@@ -32,12 +33,12 @@ import {
 
 type TFn = (key: MessageKey, vars?: Record<string, string | number>) => string;
 
-function vsPillLabel(d: VsYesterdayDelta, t: TFn): string {
+function vsPillLabel(d: VsYesterdayDelta, t: TFn, locale: Locale): string {
   if (d.field === "moon" && d.from === "same conditioning") {
     return t("today.vs.sameConditioning");
   }
-  const from = formatVsYesterdayValue(d.field, d.from);
-  const to = formatVsYesterdayValue(d.field, d.to);
+  const from = formatVsYesterdayValue(d.field, d.from, locale);
+  const to = formatVsYesterdayValue(d.field, d.to, locale);
   const vars = { from, to };
   if (d.field === "moon") return t("vs.moon", vars);
   if (d.field === "sun") return t("vs.sun", vars);
@@ -166,12 +167,17 @@ export default function TodaySkyAhead({
   const skyParts = skyPick
     ? skyCompletesParts(skyPick.lead, t, noveltyDay, locale, noveltyYear)
     : null;
-  const alsoLines = alsoTodayLines(indication, t, {
-    hasCompletes: skyPick != null,
-    bridgedChannels,
-    noveltyDay,
-    completesLeadGate: skyPick?.lead.transit_gates?.[0] ?? null,
-  });
+  const alsoLines = alsoTodayLines(
+    indication,
+    t,
+    {
+      hasCompletes: skyPick != null,
+      bridgedChannels,
+      noveltyDay,
+      completesLeadGate: skyPick?.lead.transit_gates?.[0] ?? null,
+    },
+    locale,
+  );
   const visibleSkyLines = [skyParts?.line, ...alsoLines].filter(
     (line): line is string => typeof line === "string" && line.trim().length > 0
   );
@@ -426,7 +432,7 @@ export default function TodaySkyAhead({
                   className="inline-flex min-h-9 items-center rounded-full border border-border bg-sunken px-3 py-1.5 text-xs text-fg-secondary"
                   data-testid={`vs-${d.field}`}
                 >
-                  {vsPillLabel(d, t)}
+                  {vsPillLabel(d, t, locale)}
                 </span>
               ))}
             </div>
@@ -635,7 +641,7 @@ export default function TodaySkyAhead({
                 className="inline-flex min-h-9 items-center rounded-full border border-border bg-sunken px-3 py-1.5 text-xs text-fg-secondary"
                 data-testid={`vs-${d.field}`}
               >
-                {vsPillLabel(d, t)}
+                {vsPillLabel(d, t, locale)}
               </span>
             ))}
           </div>

@@ -49,7 +49,7 @@ assert.match(navBlock, /labelKey: "nav.protocols"/);
 assert.match(navBlock, /labelKey: "nav.chart"/);
 assert.match(navBlock, /labelKey: "nav.soul"/);
 
-const labels = {
+const enLabels = {
   "nav.today": "Today",
   "nav.protocols": "Protocols",
   "nav.chart": "Chart",
@@ -57,8 +57,18 @@ const labels = {
   "nav.howToRead": "How to read",
   "nav.howToUse": "How to use",
 };
-for (const [key, value] of Object.entries(labels)) {
+const nlLabels = {
+  "nav.today": "Today",
+  "nav.protocols": "Protocols",
+  "nav.chart": "Chart",
+  "nav.soul": "Soul",
+  "nav.howToRead": "Hoe lees je dit",
+  "nav.howToUse": "Zo werkt het",
+};
+for (const [key, value] of Object.entries(enLabels)) {
   assert.equal(catalogValue(en, key), value, `en ${key}`);
+}
+for (const [key, value] of Object.entries(nlLabels)) {
   assert.equal(catalogValue(nl, key), value, `nl ${key}`);
 }
 

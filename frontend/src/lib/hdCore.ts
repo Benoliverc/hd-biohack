@@ -1,6 +1,8 @@
 /** Lightweight Human Design core helpers and literacy constants (zero essay imports). */
 
 import type { MessageKey } from "@/lib/i18n/messages";
+import type { Locale } from "@/lib/i18n/types";
+import { NL_SOUL_CHANNEL_NAMES } from "@/lib/i18n/soulChannelNames.nl";
 
 export const CENTER_ORDER = [
   "Head",
@@ -16,13 +18,283 @@ export const CENTER_ORDER = [
 
 export type CenterKey = (typeof CENTER_ORDER)[number];
 
-export function displayCenter(key: string): string {
-  const map: Record<string, string> = {
-    Solar_Plexus: "Solar Plexus",
-    Heart: "Ego / Heart",
-    G: "G / Identity",
-  };
-  return map[key] || key;
+export type VariableKind = "digestion" | "environment" | "perspective" | "motivation";
+
+const CENTER_EN_MAP: Record<string, string> = {
+  Solar_Plexus: "Solar Plexus",
+  Heart: "Ego / Heart",
+  G: "G / Identity",
+};
+
+const CENTER_NL_MAP: Record<string, string> = {
+  Head: "Hoofd",
+  Ajna: "Ajna",
+  Throat: "Keel",
+  G: "G-centrum",
+  Heart: "Hart",
+  Solar_Plexus: "Solar Plexus",
+  Sacral: "Sacraal",
+  Spleen: "Milt",
+  Root: "Wortel",
+};
+
+function normCenterKeyForDisplay(raw: string): string {
+  const trimmed = String(raw || "").trim();
+  const lower = trimmed
+    .toLowerCase()
+    .replace(/[\s/_-]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+  if (lower === "head" || lower === "crown" || lower === "hoofd") return "Head";
+  if (lower === "ajna") return "Ajna";
+  if (lower === "throat" || lower === "keel") return "Throat";
+  if (
+    lower === "g" ||
+    lower === "g_center" ||
+    lower === "g_centrum" ||
+    lower === "g_identity" ||
+    lower === "identity" ||
+    lower === "self"
+  ) {
+    return "G";
+  }
+  if (lower === "heart" || lower === "ego" || lower === "ego_heart" || lower === "hart" || lower === "will") {
+    return "Heart";
+  }
+  if (lower === "solar_plexus" || lower === "solarplexus" || lower === "emotional" || lower === "zonnevlecht") {
+    return "Solar_Plexus";
+  }
+  if (lower === "sacral" || lower === "sacraal") return "Sacral";
+  if (lower === "spleen" || lower === "splenic" || lower === "milt") return "Spleen";
+  if (lower === "root" || lower === "wortel") return "Root";
+  return trimmed;
+}
+
+export function displayCenter(key: string, locale: Locale = "en"): string {
+  const norm = normCenterKeyForDisplay(key);
+  if (locale === "nl") return CENTER_NL_MAP[norm] || key;
+  return CENTER_EN_MAP[norm] || key;
+}
+
+export const PROFILE_LINE_NAMES_NL: Record<number, string> = {
+  1: "Onderzoeker",
+  2: "Kluizenaar",
+  3: "Martelaar",
+  4: "Opportunist",
+  5: "Ketter",
+  6: "Rolmodel",
+};
+
+export function displayAuthority(raw: string, locale: Locale = "en"): string {
+  const value = String(raw || "").trim();
+  if (!value || locale !== "nl") return value;
+  const lower = value.toLowerCase();
+  if (lower.startsWith("emotional") || lower.includes("solar plexus")) {
+    return "Emotionele autoriteit (Solar Plexus)";
+  }
+  if (lower.startsWith("sacral")) return "Sacrale autoriteit";
+  if (lower.startsWith("splenic") || lower.includes("spleen")) return "Milt-autoriteit";
+  if (lower.startsWith("ego") || lower.includes("heart")) return "Ego-autoriteit (Hart)";
+  if (lower.startsWith("self-projected") || lower.startsWith("self projected")) {
+    return "Zelf-geprojecteerde autoriteit";
+  }
+  if (lower.startsWith("mental") || lower.includes("environment") || lower.includes("outer")) {
+    return "Mentale autoriteit (Omgeving)";
+  }
+  if (lower.startsWith("none") || lower.includes("lunar") || lower.includes("maancyclus")) {
+    return "Maan-autoriteit (Maancyclus)";
+  }
+  return value;
+}
+
+export function displayAuthorityShort(raw: string, locale: Locale = "en"): string {
+  const value = String(raw || "").trim();
+  if (!value) return "";
+  const lower = value.toLowerCase();
+  if (locale === "nl") {
+    if (lower.startsWith("emotional") || lower.includes("solar plexus")) return "Emotioneel";
+    if (lower.startsWith("sacral")) return "Sacraal";
+    if (lower.startsWith("splenic") || lower.includes("spleen")) return "Milt";
+    if (lower.startsWith("ego") || lower.includes("heart")) return "Ego";
+    if (lower.startsWith("self-projected") || lower.startsWith("self projected")) return "Zelf-geprojecteerd";
+    if (lower.startsWith("mental") || lower.includes("environment") || lower.includes("outer")) return "Mentaal";
+    if (lower.startsWith("none") || lower.includes("lunar") || lower.includes("maancyclus")) return "Maancyclus";
+    return value;
+  }
+  if (lower.startsWith("emotional")) return "Emotional";
+  if (lower.startsWith("mental")) return "Mental";
+  if (lower.startsWith("ego")) return "Ego";
+  if (lower.startsWith("none") || lower.includes("lunar")) return "Lunar";
+  return value.replace(/\s+Authority$/i, "").trim() || value;
+}
+
+export function displayStrategy(raw: string, locale: Locale = "en"): string {
+  const value = String(raw || "").trim();
+  if (!value || locale !== "nl") return value;
+  const lower = value.toLowerCase();
+  if (lower.startsWith("wait for the invitation") || lower.startsWith("wait for invitation")) {
+    return "Wachten op de uitnodiging";
+  }
+  if (
+    lower.startsWith("respond, then inform") ||
+    lower.startsWith("to respond (then inform)") ||
+    (lower.includes("respond") && lower.includes("inform"))
+  ) {
+    return "Reageren en informeren";
+  }
+  if (lower.startsWith("wait to respond") || lower.startsWith("to respond") || lower === "respond") {
+    return "Wachten om te reageren";
+  }
+  if (lower.startsWith("inform") || lower.startsWith("to inform")) {
+    return "Informeren";
+  }
+  if (lower.includes("lunar") || lower.includes("maancyclus")) {
+    return "Wachten op een maancyclus";
+  }
+  return value;
+}
+
+export function displayStrategyShort(raw: string, locale: Locale = "en"): string {
+  const value = String(raw || "").trim();
+  const lower = value.toLowerCase();
+  if (lower.startsWith("wait for the invitation") || lower.startsWith("wait for invitation")) {
+    return locale === "nl" ? "Wachten op uitnodiging" : "Wait · Invite";
+  }
+  if (
+    lower.startsWith("respond, then inform") ||
+    lower.startsWith("to respond (then inform)") ||
+    (lower.includes("respond") && lower.includes("inform"))
+  ) {
+    return locale === "nl" ? "Reageren + informeren" : "Respond + Inform";
+  }
+  if (lower.startsWith("wait to respond") || lower.startsWith("to respond") || lower === "respond") {
+    return locale === "nl" ? "Reageren" : "Respond";
+  }
+  if (lower.startsWith("inform") || lower.startsWith("to inform")) {
+    return locale === "nl" ? "Informeren" : "Inform first";
+  }
+  if (lower.includes("lunar") || lower.includes("maancyclus")) {
+    return locale === "nl" ? "Maancyclus" : "Lunar cycle";
+  }
+  return value || (locale === "nl" ? "Strategie" : "Strategy");
+}
+
+export function displayDefinition(raw: string, locale: Locale = "en"): string {
+  const value = String(raw || "").trim();
+  if (!value || locale !== "nl") return value;
+  const lower = value.toLowerCase();
+  if (lower === "none (reflector)" || lower === "no definition" || lower === "none") {
+    return "Geen definitie (Reflector)";
+  }
+  if (lower === "single" || lower === "single definition") return "Enkelvoudige definitie";
+  if (lower === "split" || lower === "split definition") return "Gespleten definitie";
+  if (lower === "triple split" || lower === "triple split definition") return "Drievoudig gespleten definitie";
+  if (lower === "quadruple split" || lower === "quadruple split definition") return "Viervoudig gespleten definitie";
+  return value;
+}
+
+export function displayDefinitionShort(raw: string, locale: Locale = "en"): string {
+  const value = String(raw || "").trim();
+  if (!value) return "";
+  const lower = value.toLowerCase();
+  if (lower === "no definition" || lower === "none" || lower === "none (reflector)") {
+    return locale === "nl" ? "Open" : "None";
+  }
+  if (locale === "nl") {
+    if (lower === "single" || lower === "single definition") return "Enkelvoudig";
+    if (lower === "split" || lower === "split definition") return "Gespleten";
+    if (lower === "triple split" || lower === "triple split definition") return "Drievoudig gespleten";
+    if (lower === "quadruple split" || lower === "quadruple split definition") return "Viervoudig gespleten";
+  }
+  return value;
+}
+
+const PLANET_NL_MAP: Record<string, string> = {
+  Sun: "Zon",
+  Earth: "Aarde",
+  Moon: "Maan",
+  North_Node: "Noordknoop",
+  "North Node": "Noordknoop",
+  South_Node: "Zuidknoop",
+  "South Node": "Zuidknoop",
+  Mercury: "Mercurius",
+  Venus: "Venus",
+  Mars: "Mars",
+  Jupiter: "Jupiter",
+  Saturn: "Saturnus",
+  Uranus: "Uranus",
+  Neptune: "Neptunus",
+  Pluto: "Pluto",
+};
+
+export function displayPlanet(raw: string, locale: Locale = "en"): string {
+  const value = String(raw || "").trim();
+  if (!value) return "";
+  if (locale === "nl") return PLANET_NL_MAP[value] || value.replace(/_/g, " ");
+  if (value === "North_Node") return "North Node";
+  if (value === "South_Node") return "South Node";
+  return value.replace(/_/g, " ");
+}
+
+const VARIABLE_VALUE_NL: Record<VariableKind, Record<string, string>> = {
+  digestion: {
+    Appetite: "Eetlust",
+    Taste: "Smaak",
+    Thirst: "Dorst",
+    Touch: "Aanraking",
+    Sound: "Geluid",
+    Light: "Licht",
+  },
+  environment: {
+    Caves: "Grotten",
+    Markets: "Markten",
+    Workshops: "Werkplaatsen",
+    Mountains: "Bergen",
+    Valleys: "Valleien",
+    Shores: "Kusten",
+  },
+  perspective: {
+    Personal: "Persoonlijk",
+    Possibility: "Mogelijkheid",
+    Power: "Kracht",
+    Wanting: "Verlangen",
+    Probability: "Waarschijnlijkheid",
+    Communion: "Verbinding",
+  },
+  motivation: {
+    Fear: "Angst",
+    Hope: "Hoop",
+    Desire: "Verlangen",
+    Need: "Behoefte",
+    Guilt: "Schuldgevoel",
+    Innocence: "Onschuld",
+  },
+};
+
+export function displayVariableValue(
+  kind: VariableKind,
+  raw: string,
+  locale: Locale = "en",
+): string {
+  const value = String(raw || "").trim();
+  if (!value || locale !== "nl") return value;
+  return VARIABLE_VALUE_NL[kind]?.[value] || value;
+}
+
+export function displayChannelName(
+  gatesOrKey: string | readonly number[],
+  fallback = "",
+  locale: Locale = "en",
+): string {
+  let key = "";
+  if (typeof gatesOrKey === "string") {
+    const parts = gatesOrKey.split("-").map((p) => Number(p.trim())).filter((n) => Number.isFinite(n) && n > 0);
+    key = parts.length >= 2 ? [...parts].sort((a, b) => a - b).join("-") : gatesOrKey.trim();
+  } else {
+    const nums = gatesOrKey.map(Number).filter((n) => Number.isFinite(n) && n > 0).sort((a, b) => a - b);
+    if (nums.length >= 2) key = `${nums[0]}-${nums[1]}`;
+  }
+  if (locale === "nl" && key && NL_SOUL_CHANNEL_NAMES[key]) return NL_SOUL_CHANNEL_NAMES[key];
+  return fallback || key;
 }
 
 /** Per-line profile themes. briefs are ~3× the old one-liners for Profile UI. */

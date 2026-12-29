@@ -264,12 +264,17 @@ def test_spectrum_cards_en_and_nl():
     c = _client()
     user = _register(c, "mind-spectrum@example.com")
     h = _headers(user["access_token"])
+    uid = user["user"]["id"]
     en = c.get("/mind-style/spectrum?locale=en", headers=h).json()
     nl = c.get("/mind-style/spectrum?locale=nl", headers=h).json()
     assert len(en["cards"]) == 4
     assert en["cards"][0]["scenario"].startswith("After a full day")
     assert nl["cards"][0]["left"] == "Tijd met mensen"
     assert len(en["cards"][0]["scale_labels"]) == 5
+
+    c.patch(f"/users/{uid}/settings", json={"preferred_locale": "nl"}, headers=h)
+    pref_nl = c.get("/mind-style/spectrum", headers=h).json()
+    assert pref_nl["cards"][0]["left"] == "Tijd met mensen"
 
 
 def test_hypothetical_62_enfp_uses_copy_fix():
@@ -285,6 +290,24 @@ def test_hypothetical_62_enfp_uses_copy_fix():
     assert "wijst dezelfde kant op" in nl["preview"]
     assert "looks in the same direction" not in en["portrait"][2]
     assert en["letters_blocks"][2]["chart_parts"][0] == "Projector"
+
+    nl_full = build_combined_view(
+        {
+            "type": "Projector",
+            "strategy": "Wait for the Invitation",
+            "authority": "Emotional Authority",
+            "definition": "Split Definition",
+            "profile": "6/2",
+            "undefined_centers": ["Head"],
+        },
+        "ENFP",
+        "nl",
+    )
+    brief_nl = {row["label"]: row["value"] for row in nl_full["chart_brief"]}
+    assert "Rolmodel / Kluizenaar" in brief_nl["Profiel"]
+    assert "Emotionele autoriteit" in brief_nl["Hoe je besluit"]
+    assert brief_nl["Definitie"] == "Gespleten definitie"
+    assert brief_nl["Open centra"] == "Hoofd"
 
 
 def test_sample_chart_intj_matches_example_portrait():

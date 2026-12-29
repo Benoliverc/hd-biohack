@@ -7,6 +7,7 @@ import type { SavedChartRow, TodayIndicationPayload, TransitResponse } from "@/l
 import { CHANNEL_NAMES } from "@/lib/bodygraphGeometryV2";
 import { variableArrowsFromChart, type VariableArrows } from "@/lib/chartVariables";
 import { snapshotStrategyCopy } from "@/lib/essays/snapshotShortCopy";
+import { displayAuthorityShort, displayChannelName } from "@/lib/hdCore";
 import type { Locale } from "@/lib/i18n/types";
 import { profilePresentation } from "@/lib/profilePresentation";
 import { graphFromChart } from "@/lib/share/graphFromChart";
@@ -107,33 +108,31 @@ export function moveHeadline(
   return text || null;
 }
 
-export function authorityShort(authority: string): string {
-  const raw = String(authority || "").trim();
-  if (!raw) return "";
-  if (raw.startsWith("Emotional")) return "Emotional";
-  if (raw.startsWith("Mental")) return "Mental";
-  if (raw.startsWith("Ego")) return "Ego";
-  if (raw.startsWith("None")) return "Lunar";
-  return raw.replace(/\s+Authority$/i, "").trim() || raw;
+export function authorityShort(authority: string, locale: Locale = "en"): string {
+  return displayAuthorityShort(authority, locale);
 }
 
-export function profileLine(profile: string): string {
+export function profileLine(profile: string, locale: Locale = "en"): string {
   const raw = String(profile || "").trim();
   if (!raw) return "";
-  return profilePresentation(raw).value;
+  return profilePresentation(raw, "", locale).value;
 }
 
-export function channelChipLabel(channel: {
-  gates?: number[];
-  name?: string;
-}): string | null {
+export function channelChipLabel(
+  channel: {
+    gates?: number[];
+    name?: string;
+  },
+  locale: Locale = "en",
+): string | null {
   const gates = (channel.gates || [])
     .map(Number)
     .filter((n) => Number.isFinite(n) && n > 0)
     .sort((a, b) => a - b);
   if (gates.length < 2) return null;
   const key = `${gates[0]}-${gates[1]}`;
-  const name = String(channel.name || CHANNEL_NAMES[key] || "").trim();
+  const fallbackName = String(channel.name || CHANNEL_NAMES[key] || "").trim();
+  const name = displayChannelName(key, fallbackName, locale);
   return name ? `${key}: ${name}` : key;
 }
 
@@ -198,7 +197,7 @@ export function todaySummaryFromResponse(args: {
 
   const moveId = indication.move_item_id || "today-move";
   const moveDone = Boolean(args.completions[moveId]?.done);
-  const forecast = tomorrowForecast(indication, null, args.t);
+  const forecast = tomorrowForecast(indication, null, args.t, args.locale);
   const tomorrowLine = (forecast?.headline || localizeTomorrow(indication, args.t) || "").trim() || null;
 
   return {
@@ -223,7 +222,10 @@ export type HomeChartDetails = {
   shortTypeProfile: string;
 };
 
-export function chartDetailsFromRow(row: SavedChartRow | null | undefined): HomeChartDetails | null {
+export function chartDetailsFromRow(
+  row: SavedChartRow | null | undefined,
+  locale: Locale = "en",
+): HomeChartDetails | null {
   if (!row) return null;
   const chart = row.chart && typeof row.chart === "object" ? row.chart : null;
   const type = String(row.type || chart?.type || "").trim();
@@ -233,7 +235,7 @@ export function chartDetailsFromRow(row: SavedChartRow | null | undefined): Home
   if (!type || !profile || !chart) return null;
   const graph = graphFromChart(chart);
   const channels = (graph.channels || [])
-    .map((channel) => channelChipLabel(channel))
+    .map((channel) => channelChipLabel(channel, locale))
     .filter((label): label is string => Boolean(label));
   const variableArrows = variableArrowsFromChart(chart as Record<string, unknown>);
   const hasAnyArrow = Boolean(
@@ -244,8 +246,8 @@ export function chartDetailsFromRow(row: SavedChartRow | null | undefined): Home
   );
   return {
     type,
-    profile: profileLine(profile),
-    authority: authorityShort(authority),
+    profile: profileLine(profile, locale),
+    authority: authorityShort(authority, locale),
     strategy,
     channels,
     graph,

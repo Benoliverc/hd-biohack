@@ -11,7 +11,13 @@ import { ChartChannelsSheet } from "@/components/ChartChannelsSheet";
 import { ChartCentersSheet } from "@/components/ChartCentersSheet";
 import LiteracyCoach from "@/components/LiteracyCoach";
 import { profilePresentation } from "@/lib/profilePresentation";
-import { displayCenter, type CenterKey } from "@/lib/hdCore";
+import {
+  displayAuthority,
+  displayCenter,
+  displayDefinition,
+  displayStrategy,
+  type CenterKey,
+} from "@/lib/hdCore";
 import { buildChartSynthesis } from "@/lib/chartSynthesisCopy";
 import {
   snapshotDefinitionCopy,
@@ -245,8 +251,8 @@ export function ChartProposalTabs({
     return [
       {
         gate: join.gate,
-        areaA: areaA.map((c) => displayCenter(c)).join(" + "),
-        areaB: areaB.map((c) => displayCenter(c)).join(" + "),
+        areaA: areaA.map((c) => displayCenter(c, locale)).join(" + "),
+        areaB: areaB.map((c) => displayCenter(c, locale)).join(" + "),
       },
     ];
   });
@@ -464,7 +470,7 @@ export function ChartProposalTabs({
                       </p>
                       <p className="text-xs font-semibold text-fg">
                         {t("chart.p1.openCenterName", {
-                          center: displayCenter(synthesis.keyOpenCenter),
+                          center: displayCenter(synthesis.keyOpenCenter, locale),
                         })}
                       </p>
                     </div>
@@ -493,12 +499,12 @@ export function ChartProposalTabs({
                 <span className="text-fg-muted">{profileStr}</span>
               </p>
               <h3 className="mt-1 text-base font-semibold text-fg">
-                {typeKey} · {strategyStr}
+                {typeKey} · {displayStrategy(strategyStr, locale)}
               </h3>
               <p className="mt-1.5 text-sm leading-relaxed text-fg-secondary">
                 {(name
                   ? snapshotStrategyOtherCopy(strategyStr, locale, name)
-                  : snapshotStrategyCopy(strategyStr, locale)) ?? strategyStr}
+                  : snapshotStrategyCopy(strategyStr, locale)) ?? displayStrategy(strategyStr, locale)}
               </p>
               <ExpandButton open={Boolean(expandedEssays.type)} onClick={() => toggleEssay("type")} />
               {expandedEssays.type ? (
@@ -527,13 +533,13 @@ export function ChartProposalTabs({
             <div id="deep-dive-inner-authority" className="rounded-2xl border border-border bg-elevated p-4">
               <p className="flex items-center justify-between text-xs font-semibold text-growth">
                 <span>{t("chart.people.authority")}</span>
-                <span className="text-fg-muted">{authorityStr}</span>
+                <span className="text-fg-muted">{displayAuthority(authorityStr, locale)}</span>
               </p>
               <p className="mt-1.5 text-sm leading-relaxed text-fg-secondary">
                 {(name && snapshotAuthorityOtherPlain(authorityStr, locale, name)) ||
                   AUTHORITY_PLAIN[authorityStr] ||
                   AUTHORITY_COPY[authorityStr]?.summary ||
-                  authorityStr}
+                  displayAuthority(authorityStr, locale)}
               </p>
               {needsEmotionalRespondConnector(strategyStr, authorityStr) ? (
                 <p className="mt-2 text-sm text-fg-secondary">
@@ -559,7 +565,7 @@ export function ChartProposalTabs({
                 <span className="text-fg-muted">{profileStr}</span>
               </p>
               <h3 className="mt-1 text-base font-semibold text-fg">
-                {profilePresentation(profileStr).value}
+                {profilePresentation(profileStr, "", locale).value}
               </h3>
               <p className="mt-1.5 text-sm leading-relaxed text-fg-secondary">
                 {snapshotProfileLine(profileStr, locale, name || undefined)}
@@ -584,11 +590,11 @@ export function ChartProposalTabs({
                 <span>{t("chart.people.definition")}</span>
                 <span className="text-fg-muted">{areas.length}</span>
               </p>
-              <h3 className="mt-1 text-base font-semibold text-fg">{definitionStr}</h3>
+              <h3 className="mt-1 text-base font-semibold text-fg">{displayDefinition(definitionStr, locale)}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-fg-secondary">
                 {(name
                   ? snapshotDefinitionOtherCopy(definitionStr, locale, name)
-                  : snapshotDefinitionCopy(definitionStr, locale)) ?? definitionStr}
+                  : snapshotDefinitionCopy(definitionStr, locale)) ?? displayDefinition(definitionStr, locale)}
               </p>
               {joins.length > 0 ? (
                 <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -599,7 +605,7 @@ export function ChartProposalTabs({
                       onClick={() => onSelect({ kind: "gate", gate: j.gate })}
                       className="rounded-full border border-growth bg-growth-soft px-2.5 py-1 text-xs font-semibold text-growth-ink"
                     >
-                      Gate {j.gate} ({Math.min(j.from, j.to)}-{Math.max(j.from, j.to)})
+                      {locale === "nl" ? "Poort" : "Gate"} {j.gate} ({Math.min(j.from, j.to)}-{Math.max(j.from, j.to)})
                     </button>
                   ))}
                 </div>
@@ -636,7 +642,9 @@ export function ChartProposalTabs({
 
             {cross ? (
               <div id="deep-dive-incarnation-cross" className="rounded-2xl border border-border bg-elevated p-4">
-                <p className="text-xs font-semibold text-growth">Incarnation Cross</p>
+                <p className="text-xs font-semibold text-growth">
+                  {locale === "nl" ? "Incarnatiekruis" : "Incarnation Cross"}
+                </p>
                 <h3 className="mt-1 text-base font-semibold text-fg">
                   {cross.name} · {cross.shorthand}
                 </h3>

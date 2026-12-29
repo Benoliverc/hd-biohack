@@ -30,7 +30,13 @@ import {
 } from "@/lib/essays/snapshotEnvironmentCopy";
 import { crossGateMeaning } from "@/lib/incarnationCrossGateMeanings";
 import { NL_SOUL_CHANNEL_NAMES } from "@/lib/i18n/soulChannelNames.nl";
-import { displayCenter, type CenterKey } from "@/lib/hdCore";
+import {
+  displayAuthority,
+  displayCenter,
+  displayStrategy,
+  displayVariableValue,
+  type CenterKey,
+} from "@/lib/hdCore";
 import { openCenterQuestionKey, openCenterQuestionOtherKey } from "@/lib/openCenterQuestions";
 import { typeCompassInfo } from "@/lib/chartSynthesisCopy";
 import {
@@ -210,7 +216,7 @@ export function ChartInspectorPanel({
               onClick={() => onSelect({ kind: "center", center: sampleOpenCenter })}
               className="rounded-full border border-growth bg-growth-soft px-3 py-1 text-xs font-semibold text-growth-ink transition hover:opacity-90"
             >
-              {t("chart.p1.tryOpenCenter", { center: displayCenter(sampleOpenCenter) })}
+              {t("chart.p1.tryOpenCenter", { center: displayCenter(sampleOpenCenter, locale) })}
             </button>
             <button
               type="button"
@@ -276,7 +282,7 @@ export function ChartInspectorPanel({
               {isDef ? t("chart.deepDive.definedConsistent") : t("chart.deepDive.openAmplifies")}
             </p>
             <h3 id={titleId} className="mt-0.5 text-lg font-semibold tracking-tight text-fg">
-              {displayCenter(selection.center)}
+              {displayCenter(selection.center, locale)}
             </h3>
           </div>
           {openQuestion ? (
@@ -320,7 +326,7 @@ export function ChartInspectorPanel({
               <span className="font-semibold">{t("chart.p1.definedByYou")}</span>{" "}
               {t("chart.p1.definedByYouBody", {
                 name,
-                center: displayCenter(selection.center),
+                center: displayCenter(selection.center, locale),
               })}
             </div>
           ) : friendDefiners.length > 0 ? (
@@ -528,7 +534,7 @@ export function ChartInspectorPanel({
             ) : null}
             <div>
               <strong className="text-fg">{t("chart.p1.connects")}</strong>{" "}
-              {ca ? displayCenter(ca) : ""} ↔ {cb ? displayCenter(cb) : ""}
+              {ca ? displayCenter(ca, locale) : ""} ↔ {cb ? displayCenter(cb, locale) : ""}
             </div>
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -537,14 +543,14 @@ export function ChartInspectorPanel({
               onClick={() => onSelect({ kind: "gate", gate: selection.a })}
               className="rounded-full border border-border bg-elevated px-2.5 py-1 text-xs font-medium text-fg hover:border-growth"
             >
-              Gate {selection.a} · {crossGateMeaning(selection.a).shortName}
+              {locale === "nl" ? "Poort" : "Gate"} {selection.a} · {crossGateMeaning(selection.a).shortName}
             </button>
             <button
               type="button"
               onClick={() => onSelect({ kind: "gate", gate: selection.b })}
               className="rounded-full border border-border bg-elevated px-2.5 py-1 text-xs font-medium text-fg hover:border-growth"
             >
-              Gate {selection.b} · {crossGateMeaning(selection.b).shortName}
+              {locale === "nl" ? "Poort" : "Gate"} {selection.b} · {crossGateMeaning(selection.b).shortName}
             </button>
             {isCompleteNatal ? (
               <button
@@ -618,11 +624,11 @@ export function ChartInspectorPanel({
                 ? t("chart.p1.joiningGateKicker")
                 : isSky
                   ? t("chart.p1.transitGateKicker")
-                  : `Gate ${g}${homeCenter ? ` · ${displayCenter(homeCenter)}` : ""}`}
+                  : `${locale === "nl" ? "Poort" : "Gate"} ${g}${homeCenter ? ` · ${displayCenter(homeCenter, locale)}` : ""}`}
             </p>
             <div className="mt-0.5 flex flex-wrap items-center gap-2">
               <h3 id={titleId} className="text-lg font-semibold tracking-tight text-fg">
-                Gate {g}: {gInfo.shortName}
+                {locale === "nl" ? "Poort" : "Gate"} {g}: {gInfo.shortName}
               </h3>
               {isNatalAndSky ? (
                 <span
@@ -791,7 +797,7 @@ export function ChartInspectorPanel({
                 onClick={() => onSelect({ kind: "center", center: homeCenter })}
                 className="rounded-full border border-border bg-elevated px-2.5 py-1 text-xs font-medium text-fg hover:border-growth"
               >
-                {t("chart.p1.inspectCenter", { center: displayCenter(homeCenter) })}
+                {t("chart.p1.inspectCenter", { center: displayCenter(homeCenter, locale) })}
               </button>
             ) : null}
             {pairs.map((pr) => {
@@ -871,9 +877,9 @@ export function ChartInspectorPanel({
           {parsed ? (
             <div className="rounded-xl border border-border bg-sunken p-2.5 text-xs leading-relaxed text-fg-secondary">
               <strong className="text-fg">
-                Gate {parsed.gate}: {crossGateMeaning(parsed.gate).shortName}
+                {locale === "nl" ? "Poort" : "Gate"} {parsed.gate}: {crossGateMeaning(parsed.gate).shortName}
               </strong>
-              {homeCenter ? ` · ${displayCenter(homeCenter)}` : ""}
+              {homeCenter ? ` · ${displayCenter(homeCenter, locale)}` : ""}
               <p className="mt-1">{crossGateMeaning(parsed.gate)[locale]}</p>
               {parsed.line && LINE_META[parsed.line] ? (
                 <p className="mt-1 text-fg-muted">{LINE_META[parsed.line][locale]}</p>
@@ -896,7 +902,7 @@ export function ChartInspectorPanel({
                 onClick={() => onSelect({ kind: "center", center: homeCenter })}
                 className="rounded-full border border-border bg-elevated px-2.5 py-1 text-xs font-medium text-fg hover:border-growth"
               >
-                {t("chart.p1.inspectCenter", { center: displayCenter(homeCenter) })}
+                {t("chart.p1.inspectCenter", { center: displayCenter(homeCenter, locale) })}
               </button>
             ) : null}
             {planetPairs.map((pr) => {
@@ -963,7 +969,7 @@ export function ChartInspectorPanel({
             <h3 id={titleId} className="mt-0.5 text-lg font-semibold tracking-tight text-fg">
               {dir === "left" ? "◀ " : dir === "right" ? "▶ " : ""}
               {variableTitle(k, locale)}
-              {typeof rawVal === "string" && rawVal ? `: ${rawVal}` : ""}
+              {typeof rawVal === "string" && rawVal ? `: ${displayVariableValue(k, rawVal, locale)}` : ""}
               {dir ? ` (${dirLabel})` : ""}
             </h3>
           </div>
@@ -980,11 +986,13 @@ export function ChartInspectorPanel({
     if (selection.signal === "strategy") {
       const text =
         (name ? snapshotStrategyOtherCopy(strategy, locale, name) : snapshotStrategyCopy(strategy, locale)) ??
-        strategy;
+        displayStrategy(strategy, locale);
       return (
         <div className="chart-v9-inspector space-y-2" {...dialogAttrs}>
           <p className="text-xs font-semibold text-growth">{t("chart.people.strategy")}</p>
-          <h3 id={titleId} className="text-lg font-semibold tracking-tight text-fg">{strategy}</h3>
+          <h3 id={titleId} className="text-lg font-semibold tracking-tight text-fg">
+            {displayStrategy(strategy, locale)}
+          </h3>
           <p className="text-sm leading-relaxed text-fg-secondary">{text}</p>
         </div>
       );
@@ -994,11 +1002,13 @@ export function ChartInspectorPanel({
         (name && snapshotAuthorityOtherPlain(authority, locale, name)) ||
         AUTHORITY_PLAIN[authority] ||
         AUTHORITY_COPY[authority]?.summary ||
-        authority;
+        displayAuthority(authority, locale);
       return (
         <div className="chart-v9-inspector space-y-2" {...dialogAttrs}>
           <p className="text-xs font-semibold text-growth">{t("chart.people.authority")}</p>
-          <h3 id={titleId} className="text-lg font-semibold tracking-tight text-fg">{authority}</h3>
+          <h3 id={titleId} className="text-lg font-semibold tracking-tight text-fg">
+            {displayAuthority(authority, locale)}
+          </h3>
           <p className="text-sm leading-relaxed text-fg-secondary">{text}</p>
         </div>
       );

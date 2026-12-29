@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useI18n } from "@/lib/i18n";
+import { displayVariableValue } from "@/lib/hdCore";
 import {
   DIGESTION_ARROW_COPY,
   ENVIRONMENT_ARROW_COPY,
@@ -143,7 +144,7 @@ export function ChartFourArrowsCard({
       key: "digestion",
       question: otherName ? t("chart.p1.arrowsQDigestionOther") : t("chart.p1.arrowsQDigestion"),
       featureLabel: locale === "nl" ? "Spijsvertering" : "Digestion",
-      valueName: digestion,
+      valueName: displayVariableValue("digestion", digestion, locale),
       dir: variableArrows?.digestion ?? null,
       cue: meta.cue,
       body: stripVariableLeadPrefix(digestionLiteracy(digestion, locale, nameArg), digestion),
@@ -157,7 +158,7 @@ export function ChartFourArrowsCard({
       key: "environment",
       question: otherName ? t("chart.p1.arrowsQEnvironmentOther") : t("chart.p1.arrowsQEnvironment"),
       featureLabel: locale === "nl" ? "Omgeving" : "Environment",
-      valueName: environment,
+      valueName: displayVariableValue("environment", environment, locale),
       dir: variableArrows?.environment ?? null,
       cue: meta.cue,
       body: stripVariableLeadPrefix(snapshotEnvironmentCopy(environment, locale, nameArg), environment),
@@ -171,7 +172,7 @@ export function ChartFourArrowsCard({
       key: "perspective",
       question: otherName ? t("chart.p1.arrowsQPerspectiveOther") : t("chart.p1.arrowsQPerspective"),
       featureLabel: locale === "nl" ? "Perspectief" : "Perspective",
-      valueName: perspective,
+      valueName: displayVariableValue("perspective", perspective, locale),
       dir: variableArrows?.perspective ?? null,
       cue: meta.cue,
       body: stripVariableLeadPrefix(perspectiveLiteracy(perspective, locale, nameArg), perspective),
@@ -185,7 +186,7 @@ export function ChartFourArrowsCard({
       key: "motivation",
       question: otherName ? t("chart.p1.arrowsQMotivationOther") : t("chart.p1.arrowsQMotivation"),
       featureLabel: locale === "nl" ? "Motivatie" : "Motivation",
-      valueName: motivation,
+      valueName: displayVariableValue("motivation", motivation, locale),
       dir: variableArrows?.motivation ?? null,
       cue: meta.cue,
       body: stripVariableLeadPrefix(motivationLiteracy(motivation, locale, nameArg), motivation),

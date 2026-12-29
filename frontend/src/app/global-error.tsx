@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 export default function GlobalError({
   error,
@@ -9,12 +9,23 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const [isNl, setIsNl] = useState(false);
+
   useEffect(() => {
     console.error("Baseline global error boundary:", error);
+    try {
+      const docLang = document.documentElement.lang || "";
+      const stored = localStorage.getItem("hd-biohack:preferred-locale") || "";
+      if (docLang.toLowerCase().startsWith("nl") || stored.toLowerCase().startsWith("nl")) {
+        setIsNl(true);
+      }
+    } catch {
+      /* ignore */
+    }
   }, [error]);
 
   return (
-    <html lang="en">
+    <html lang={isNl ? "nl" : "en"}>
       <body
         style={{
           margin: 0,
@@ -40,10 +51,12 @@ export default function GlobalError({
           }}
         >
           <h1 style={{ fontSize: "18px", fontWeight: 600, margin: 0 }}>
-            Something went wrong
+            {isNl ? "Er is iets misgegaan" : "Something went wrong"}
           </h1>
           <p style={{ fontSize: "14px", color: "#525c56", marginTop: "8px", lineHeight: 1.5 }}>
-            Your saved data is safe. Reload to continue using Baseline.
+            {isNl
+              ? "Je opgeslagen gegevens zijn veilig. Laad opnieuw om verder te gaan met Baseline."
+              : "Your saved data is safe. Reload to continue using Baseline."}
           </p>
           <div style={{ marginTop: "20px", display: "flex", gap: "10px", justifyContent: "center" }}>
             <button
@@ -61,7 +74,7 @@ export default function GlobalError({
                 cursor: "pointer",
               }}
             >
-              Try again
+              {isNl ? "Opnieuw proberen" : "Try again"}
             </button>
             <button
               type="button"
@@ -82,7 +95,7 @@ export default function GlobalError({
                 alignItems: "center",
               }}
             >
-              Go to Today
+              {isNl ? "Naar Today" : "Go to Today"}
             </button>
           </div>
         </div>

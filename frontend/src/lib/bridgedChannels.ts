@@ -1,5 +1,6 @@
 import type { BridgedChannel, TransitPlanet } from "@/lib/api";
 import { GATE_TO_CENTER } from "@/lib/bodygraphGeometryV2";
+import { displayCenter, displayChannelName, displayPlanet } from "@/lib/hdCore";
 import type { MessageKey } from "@/lib/i18n/messages";
 import type { Locale } from "@/lib/i18n/types";
 
@@ -134,20 +135,28 @@ export function bridgeMeaningText(
   return name ? `${name}. ${fallback}` : fallback;
 }
 
-export function formatTransitPlanets(planets: TransitPlanet[] | undefined): string {
+export function formatTransitPlanets(
+  planets: TransitPlanet[] | undefined,
+  locale: Locale = "en",
+): string {
   const names = (planets || []).map((p) => p.name).filter(Boolean);
   // Unique, preserve order
   const seen = new Set<string>();
   const unique: string[] = [];
   for (const n of names) {
-    if (seen.has(n)) continue;
-    seen.add(n);
-    unique.push(n);
+    const label = displayPlanet(n, locale);
+    if (seen.has(label)) continue;
+    seen.add(label);
+    unique.push(label);
   }
   return unique.join(", ");
 }
 
-export function bridgeOwnershipText(channel: BridgedChannel, t: TFn): string {
+export function bridgeOwnershipText(
+  channel: BridgedChannel,
+  t: TFn,
+  locale: Locale = "en",
+): string {
   if (channel.kind === "transit_transit") {
     return t("page.today.bridgeSkyHoldsBoth");
   }
@@ -159,7 +168,7 @@ export function bridgeOwnershipText(channel: BridgedChannel, t: TFn): string {
     // Don't invent an end. If kind is hanging but payload is incomplete, stay quiet.
     return t("page.today.bridgeSkyHoldsBoth");
   }
-  const planet = formatTransitPlanets(channel.transit_planets);
+  const planet = formatTransitPlanets(channel.transit_planets, locale);
   return t("page.today.bridgeYouHold", { n, m, planet });
 }
 
@@ -230,7 +239,8 @@ export function skyCompletesPick(
 }
 
 /** Everyday center names for the sky-completes sentence only. */
-function everydayCenter(key: string): string {
+function everydayCenter(key: string, locale: Locale = "en"): string {
+  if (locale === "nl") return displayCenter(key, "nl");
   if (key === "G") return "Identity";
   if (key === "Heart") return "Heart";
   if (key === "Solar_Plexus") return "Solar Plexus";
@@ -254,14 +264,15 @@ export type BridgeEndsPanelModel = {
   right: BridgeEndsTile;
 };
 
-/** Tile label: Identity without the word center. */
-export function bridgeTileCenterName(centerKey: string): string {
-  return everydayCenter(centerKey);
+/** Tile label: Identity without the word center (or canonical Dutch center name). */
+export function bridgeTileCenterName(centerKey: string, locale: Locale = "en"): string {
+  return everydayCenter(centerKey, locale);
 }
 
-/** Joins sentence: Identity is written Identity center. */
-export function bridgeSentenceCenterName(centerKey: string): string {
-  const name = everydayCenter(centerKey);
+/** Joins sentence: Identity is written Identity center (Dutch uses G-centrum). */
+export function bridgeSentenceCenterName(centerKey: string, locale: Locale = "en"): string {
+  const name = everydayCenter(centerKey, locale);
+  if (locale === "nl") return name;
   return name === "Identity" ? "Identity center" : name;
 }
 
@@ -276,7 +287,11 @@ function centerKeyForGate(gate: number | null): string | null {
   return key ? key : null;
 }
 
-function planetsForGate(channel: BridgedChannel, gate: number): string | null {
+function planetsForGate(
+  channel: BridgedChannel,
+  gate: number,
+  locale: Locale = "en",
+): string | null {
   const names = (channel.transit_planets || [])
     .filter((row) => finiteGate(row.gate) === gate)
     .map((row) => (row.name || "").trim())
@@ -285,9 +300,10 @@ function planetsForGate(channel: BridgedChannel, gate: number): string | null {
   const seen = new Set<string>();
   const unique: string[] = [];
   for (const name of names) {
-    if (seen.has(name)) continue;
-    seen.add(name);
-    unique.push(name);
+    const label = displayPlanet(name, locale);
+    if (seen.has(label)) continue;
+    seen.add(label);
+    unique.push(label);
   }
   return unique.join(", ");
 }
@@ -296,6 +312,7 @@ function tileForGate(
   channel: BridgedChannel,
   gate: number,
   side: BridgeEndsSide,
+  locale: Locale = "en",
 ): BridgeEndsTile | null {
   const centerKey = centerKeyForGate(gate);
   if (!centerKey) return null;
@@ -303,9 +320,9 @@ function tileForGate(
     side,
     gate,
     centerKey,
-    tileCenter: bridgeTileCenterName(centerKey),
-    sentenceCenter: bridgeSentenceCenterName(centerKey),
-    planet: side === "sky" ? planetsForGate(channel, gate) : null,
+    tileCenter: bridgeTileCenterName(centerKey, locale),
+    sentenceCenter: bridgeSentenceCenterName(centerKey, locale),
+    planet: side === "sky" ? planetsForGate(channel, gate, locale) : null,
   };
 }
 
@@ -315,14 +332,17 @@ function tileForGate(
  * not from the order of the centers array.
  * Missing gate or center: return null and leave the card unchanged.
  */
-export function bridgeEndsPanel(channel: BridgedChannel): BridgeEndsPanelModel | null {
+export function bridgeEndsPanel(
+  channel: BridgedChannel,
+  locale: Locale = "en",
+): BridgeEndsPanelModel | null {
   if (channel.kind === "transit_transit") {
     const skyGates = (channel.transit_gates || [])
       .map((gate) => finiteGate(gate))
       .filter((gate): gate is number => gate != null);
     if (skyGates.length < 2) return null;
-    const left = tileForGate(channel, skyGates[0], "sky");
-    const right = tileForGate(channel, skyGates[1], "sky");
+    const left = tileForGate(channel, skyGates[0], "sky", locale);
+    const right = tileForGate(channel, skyGates[1], "sky", locale);
     if (!left || !right) return null;
     return { skyHoldsBoth: true, left, right };
   }
@@ -330,8 +350,8 @@ export function bridgeEndsPanel(channel: BridgedChannel): BridgeEndsPanelModel |
   const natal = finiteGate(channel.natal_gates?.[0]);
   const sky = finiteGate(channel.transit_gates?.[0]);
   if (natal == null || sky == null) return null;
-  const left = tileForGate(channel, natal, "you");
-  const right = tileForGate(channel, sky, "sky");
+  const left = tileForGate(channel, natal, "you", locale);
+  const right = tileForGate(channel, sky, "sky", locale);
   if (!left || !right) return null;
   return { skyHoldsBoth: false, left, right };
 }
@@ -370,22 +390,26 @@ export function bridgeStartedOnNoveltyDay(
   return start === noveltyDay;
 }
 
-function planetPhrase(channel: BridgedChannel): string {
-  const planet = formatTransitPlanets(channel.transit_planets);
+function planetPhrase(channel: BridgedChannel, locale: Locale = "en"): string {
+  const planet = formatTransitPlanets(channel.transit_planets, locale);
   return planet ? ` (${planet})` : "";
 }
 
-function skySentenceVars(channel: BridgedChannel): Record<string, string | number> {
+function skySentenceVars(
+  channel: BridgedChannel,
+  locale: Locale = "en",
+): Record<string, string | number> {
   const [a, b] = sortedGatePair(channel.gates);
+  const pairKey = a != null && b != null ? `${a}-${b}` : "";
   return {
     m: channel.transit_gates?.[0] ?? "",
     n: channel.natal_gates?.[0] ?? "",
-    planetPhrase: planetPhrase(channel),
+    planetPhrase: planetPhrase(channel, locale),
     a: a ?? "",
     b: b ?? "",
-    name: channel.name,
-    centerA: everydayCenter(channel.centers?.[0] ?? ""),
-    centerB: everydayCenter(channel.centers?.[1] ?? ""),
+    name: displayChannelName(pairKey, channel.name, locale),
+    centerA: everydayCenter(channel.centers?.[0] ?? "", locale),
+    centerB: everydayCenter(channel.centers?.[1] ?? "", locale),
   };
 }
 
@@ -417,22 +441,26 @@ export function skyCompletesParts(
   noveltyYear: number
 ): SkyCompletesParts {
   const startedToday = bridgeStartedOnNoveltyDay(channel, noveltyDay);
-  const vars = skySentenceVars(channel);
+  const vars = skySentenceVars(channel, locale);
   const heading = t("today.skyCompletes.heading");
   const caption = t("today.skyCompletes.notAlwaysOn");
   const line = t(
     startedToday ? "today.skyCompletes.startedToday" : "today.skyCompletes.ongoing",
     vars
   );
-  const emphasisSpan = `(Bridge ${vars.a}-${vars.b}): ${vars.name}`;
-  const emphasisAt = line.indexOf(emphasisSpan);
+  const bridgeWord = locale === "nl" ? "Brug" : "Bridge";
+  const emphasisSpan = `(${bridgeWord} ${vars.a}-${vars.b}): ${vars.name}`;
+  const altEmphasisSpan = `(Bridge ${vars.a}-${vars.b}): ${vars.name}`;
+  const matchedSpan =
+    line.indexOf(emphasisSpan) >= 0 ? emphasisSpan : altEmphasisSpan;
+  const emphasisAt = line.indexOf(matchedSpan);
   const body = {
     heading,
     caption,
     line,
     lead: emphasisAt >= 0 ? line.slice(0, emphasisAt) : line,
-    emphasis: emphasisAt >= 0 ? emphasisSpan : "",
-    trail: emphasisAt >= 0 ? line.slice(emphasisAt + emphasisSpan.length) : "",
+    emphasis: emphasisAt >= 0 ? matchedSpan : "",
+    trail: emphasisAt >= 0 ? line.slice(emphasisAt + matchedSpan.length) : "",
   };
   if (startedToday) {
     const end = channel.window_end ?? null;
@@ -501,15 +529,17 @@ export function skyBridgeHighlightJustForToday(
   return Boolean(end && parseIsoDate(end) && end === noveltyDay);
 }
 
-/** Visible chip text. Bridge stays English. Gate pair matches bridgeChannelSlug. */
+/** Visible chip text. Gate pair matches bridgeChannelSlug. */
 export function skyBridgeHighlightLabel(
   channel: Pick<BridgedChannel, "gates" | "name" | "window_start" | "window_end">,
   noveltyDay: string | null | undefined,
-  t: TFn
+  t: TFn,
+  locale: Locale = "en",
 ): string {
   const [a, b] = sortedGatePair(channel.gates);
+  const pairKey = a != null && b != null ? `${a}-${b}` : "";
   const line = t("today.skyBridgeHighlight.line", {
-    name: channel.name,
+    name: displayChannelName(pairKey, channel.name, locale),
     a: a ?? "",
     b: b ?? "",
   });
@@ -527,12 +557,15 @@ export function skyBridgeHighlightGroupedLabel(t: TFn): string {
  * when that window opens and closes on the novelty day.
  */
 export function skyBridgeHighlightGroupedChip(
-  channel: Pick<BridgedChannel, "name" | "window_start" | "window_end">,
+  channel: Pick<BridgedChannel, "name" | "window_start" | "window_end"> & { gates?: number[] },
   noveltyDay: string | null | undefined,
-  t: TFn
+  t: TFn,
+  locale: Locale = "en",
 ): { name: string; suffix: string | null } {
+  const [a, b] = sortedGatePair(channel.gates);
+  const pairKey = a != null && b != null ? `${a}-${b}` : "";
   return {
-    name: channel.name,
+    name: displayChannelName(pairKey, channel.name, locale),
     suffix: skyBridgeHighlightJustForToday(channel, noveltyDay)
       ? `· ${t("today.skyBridgeHighlight.groupedJustForToday")}`
       : null,

@@ -90,7 +90,7 @@ export function useHomeLive(args: {
       if (cancelled) return;
       const you = pickYouChartRow(rows, chartId);
       const decideLine = howYouDecideLine(you, locale);
-      const chart = chartDetailsFromRow(you);
+      const chart = chartDetailsFromRow(you, locale);
       setState((prev) => ({ ...prev, decideLine, chart }));
 
       const day = dayKeyInZone(zone);

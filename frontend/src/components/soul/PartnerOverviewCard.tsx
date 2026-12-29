@@ -111,7 +111,7 @@ function GuidanceBlock({
       <ul className="divide-y divide-border">
         {items.map((item) => {
           const centerKey = definedTogetherCenterKey(item.id, definedCenters, conditioningStrip);
-          const centerName = centerKey ? displayCenter(centerKey) : "";
+          const centerName = centerKey ? displayCenter(centerKey, locale) : "";
           const bodyText = centerKey
             ? t("soul.partner.definedTogether.body")
             : resolveLoveEditorialText(

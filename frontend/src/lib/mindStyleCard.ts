@@ -38,10 +38,10 @@ const SAMPLE_COPY: Record<
     differ:
       "Waar ze schuren: mensen en rust. Je laadt meestal op met mensen, terwijl je 2e lijn en je energie als Projector rust en stilte nodig hebben. Tijd met mensen geeft je energie, en tijd alleen is wat die energie laat terugkomen.",
     letters: {
-      E: "Met Split Definition kunnen andere mensen helpen verbinden wat in jou gescheiden voelt. Iets met iemand doorspreken kan de gescheiden delen verbonden laten voelen.",
-      N: "Power, je perspectief, geeft de toekomst die je voor je ziet een praktische kant. Je open Head kan de vragen van andere mensen opzuigen, dus merk op welke toekomst van jou is.",
-      F: "Met Emotional Authority komt hoe je je voelt over de betrokkenen met de tijd tot rust. De mensen die bij je blijven, laten je veel zien over wat je waardeert.",
-      P: "Met Emotional Authority geeft opties openhouden je gevoel de tijd om tot rust te komen. De open optie die als een echte uitnodiging naar je toe komt, is een nadere blik waard.",
+      E: "Met Gespleten definitie kunnen andere mensen helpen verbinden wat in jou gescheiden voelt. Iets met iemand doorspreken kan de gescheiden delen verbonden laten voelen.",
+      N: "Kracht, je perspectief, geeft de toekomst die je voor je ziet een praktische kant. Je open Hoofd kan de vragen van andere mensen opzuigen, dus merk op welke toekomst van jou is.",
+      F: "Met Emotionele autoriteit komt hoe je je voelt over de betrokkenen met de tijd tot rust. De mensen die bij je blijven, laten je veel zien over wat je waardeert.",
+      P: "Met Emotionele autoriteit geeft opties openhouden je gevoel de tijd om tot rust te komen. De open optie die als een echte uitnodiging naar je toe komt, is een nadere blik waard.",
     },
   },
 };
@@ -113,11 +113,11 @@ function isSampleView(view: MindStyleCombinedView): boolean {
   const n = byLetter.N;
   const f = byLetter.F;
   const p = byLetter.P;
-  if (!e?.text.includes("Split Definition")) return false;
-  if (!n?.text.includes("Power")) return false;
-  if (!/open Head/i.test(`${n.text} ${n.chart_line}`)) return false;
-  if (!f?.text.includes("Emotional Authority")) return false;
-  if (!p?.text.includes("Emotional Authority")) return false;
+  if (!e || !/Split Definition|Gespleten definitie/i.test(e.text)) return false;
+  if (!n || !/Power|Kracht/i.test(n.text)) return false;
+  if (!/open Head|open Hoofd/i.test(`${n.text} ${n.chart_line}`)) return false;
+  if (!f || !/Emotional Authority|Emotionele autoriteit/i.test(f.text)) return false;
+  if (!p || !/Emotional Authority|Emotionele autoriteit/i.test(p.text)) return false;
   return true;
 }
 

@@ -36,7 +36,7 @@ import {
   type TodaySkyStatus,
 } from "@/lib/chartTodaySky";
 import {
-  CENTER_LABEL_LAYOUT,
+  centerLabelForLocale,
   PLANET_META,
   UPGRADED_VIEWBOX,
   authorityShortLabel,
@@ -423,7 +423,7 @@ function ChartBodygraphImpl({
 
   if (activeSelection) {
     let focusLabel = "";
-    if (activeSelection.kind === "center") focusLabel = displayCenter(activeSelection.center);
+    if (activeSelection.kind === "center") focusLabel = displayCenter(activeSelection.center, locale);
     else if (activeSelection.kind === "channel") focusLabel = `${activeSelection.key} ${localizedChannelTitle(activeSelection.key, nameByKey.get(activeSelection.key) || "", locale)}`;
     else if (activeSelection.kind === "gate") focusLabel = `Gate ${activeSelection.gate}`;
     else if (activeSelection.kind === "planet") {
@@ -954,7 +954,7 @@ function ChartBodygraphImpl({
               </Link>
             ) : authority || definition ? (
               <span>
-                {[authorityShortLabel(authority), definitionShortLabel(definition, locale)]
+                {[authorityShortLabel(authority, locale), definitionShortLabel(definition, locale)]
                   .filter(Boolean)
                   .join(" · ")}
               </span>
@@ -969,7 +969,7 @@ function ChartBodygraphImpl({
           >
             {crossLabel}
             {name && soulHref && !relationalBridgeSlot && (authority || definition)
-              ? ` · ${[authorityShortLabel(authority), definitionShortLabel(definition, locale)].filter(Boolean).join(" · ")}`
+              ? ` · ${[authorityShortLabel(authority, locale), definitionShortLabel(definition, locale)].filter(Boolean).join(" · ")}`
               : ""}
           </p>
         ) : null}
@@ -1143,10 +1143,10 @@ function ChartBodygraphImpl({
                   const d = roundedPolyPath(pts, 13);
                   const innerD = roundedPolyPath(insetPoly(pts, 0.8), 9);
                   const isSelCenter = hl.centers.has(key);
-                  const labelSpec = CENTER_LABEL_LAYOUT[key as CenterKey];
+                  const labelSpec = centerLabelForLocale(key as CenterKey, locale);
                   const ariaLabel = isDef
-                    ? t("chart.bodygraph.definedCenter", { center: displayCenter(key) })
-                    : t("chart.bodygraph.openCenter", { center: displayCenter(key) });
+                    ? t("chart.bodygraph.definedCenter", { center: displayCenter(key, locale) })
+                    : t("chart.bodygraph.openCenter", { center: displayCenter(key, locale) });
 
                   let cOp = 1;
                   if (lens === "openness") cOp = isDef ? 0.3 : 1;
@@ -1604,7 +1604,7 @@ function ChartBodygraphImpl({
           >
             <span className="text-xs leading-tight text-fg-muted">{t("chart.people.authority")}</span>
             <span className="max-w-full truncate text-xs font-semibold text-fg">
-              {authorityShortLabel(authority) || authority}
+              {authorityShortLabel(authority, locale) || authority}
             </span>
           </button>
           <button

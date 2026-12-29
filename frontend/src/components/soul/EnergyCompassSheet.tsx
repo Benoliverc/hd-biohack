@@ -78,7 +78,7 @@ function InspectionBody({
   onClose: () => void;
   onOpenReading: (friendId: number) => void;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { analysis } = node;
   const emCount = analysis.roles.electromagnetic.length;
   const compCount = analysis.roles.companionship.length;
@@ -86,7 +86,7 @@ function InspectionBody({
   const dominanceCount = analysis.roles.dominance.length;
   const sharedCentersCount = analysis.sharedDefinedCenters.length;
   const openMotorsText = analysis.openMotorActivations
-    .map((c) => displayCenter(c))
+    .map((c) => displayCenter(c, locale))
     .join(", ");
 
   const statPills: string[] = [];

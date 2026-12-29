@@ -198,7 +198,7 @@ export function ChartChannelsSheet({
           ].filter(Boolean);
           const preview = extractChannelPreview(essayText, stripNames);
           const guidance = channelCardGuidance(ch.key, locale);
-          const centersText = ch.centers.map(displayCenter).join(" ↔ ");
+          const centersText = ch.centers.map((c) => displayCenter(c, locale)).join(" ↔ ");
 
           return (
             <div

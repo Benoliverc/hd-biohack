@@ -345,7 +345,12 @@ def forgot_password(
         settings = get_settings()
         base = (settings.frontend_base_url or "").rstrip("/") or "http://localhost:3000"
         reset_url = f"{base}/reset-password?token={raw}"
-        background_tasks.add_task(send_password_reset_email, to_email=user.email, reset_url=reset_url)
+        background_tasks.add_task(
+            send_password_reset_email,
+            to_email=user.email,
+            reset_url=reset_url,
+            locale=user.preferred_locale or "en",
+        )
     return MessageOut(message=GENERIC_RESET_OK)
 
 
