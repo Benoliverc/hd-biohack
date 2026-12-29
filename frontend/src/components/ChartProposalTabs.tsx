@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useHdCopyLazy } from "@/lib/essays/useHdCopyLazy";
 import { DeepDiveEssayBody } from "@/components/DeepDiveEssayBody";
@@ -103,6 +103,9 @@ export type ChartProposalTabsProps = {
   onActivateSkyLens?: () => void;
   mindStyleEnabled: boolean;
   mindStyleChartId: number | null;
+  welcomeStorySeen?: boolean;
+  onOpenWelcomeStory?: (slide?: 0 | 1 | 2) => void;
+  onDismissWelcomeBanner?: () => void;
   onCoachJump: (targetId: string, domain?: "core" | "centers" | "channels" | "planets") => void;
 };
 
@@ -179,6 +182,9 @@ export function ChartProposalTabs({
   onActivateSkyLens,
   mindStyleEnabled,
   mindStyleChartId,
+  welcomeStorySeen = true,
+  onOpenWelcomeStory,
+  onDismissWelcomeBanner,
   onCoachJump,
 }: ChartProposalTabsProps) {
   const { t, locale } = useI18n();
@@ -313,6 +319,54 @@ export function ChartProposalTabs({
       <div aria-labelledby={`chart-p1-tab-${effectiveTab}`} className="space-y-3">
         {effectiveTab === "essentials" ? (
           <>
+            {!name && onOpenWelcomeStory && !welcomeStorySeen ? (
+              <div
+                data-testid="chart-welcome-starter-banner"
+                className="ws-starter-banner space-y-2.5"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-growth">
+                      {t("welcome.starter.badge")}
+                    </p>
+                    <h3 className="mt-0.5 text-[15px] font-semibold leading-snug text-fg">
+                      {t("welcome.starter.title")}
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={t("welcome.starter.dismiss")}
+                    data-testid="chart-welcome-starter-dismiss"
+                    onClick={onDismissWelcomeBanner}
+                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-canvas text-fg-secondary transition hover:border-growth hover:text-fg"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+                <p className="text-xs leading-relaxed text-fg-secondary">
+                  {t("welcome.starter.body")}
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    data-testid="chart-welcome-starter-cta-story"
+                    onClick={() => onOpenWelcomeStory(0)}
+                    className="inline-flex min-h-11 items-center rounded-full bg-growth px-4 text-xs font-semibold text-fg-inverse transition hover:bg-growth-deep"
+                  >
+                    {t("welcome.starter.ctaStory")}
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="chart-welcome-starter-cta-map"
+                    onClick={() => onOpenWelcomeStory(2)}
+                    className="inline-flex min-h-11 items-center rounded-full border border-border bg-canvas px-4 text-xs font-semibold text-fg transition hover:border-growth"
+                  >
+                    {t("welcome.starter.ctaMap")}
+                  </button>
+                </div>
+              </div>
+            ) : null}
+
             {synthesis ? (
               <div
                 data-testid="chart-essentials-synthesis"
@@ -724,11 +778,23 @@ export function ChartProposalTabs({
               ) : null}
             </div>
 
-            <LiteracyCoach
-              variant="chart"
-              personName={name}
-              onJump={(targetId, meta) => onCoachJump(targetId, meta?.deepDiveTab)}
-            />
+            <div className="flex flex-wrap items-center gap-2">
+              <LiteracyCoach
+                variant="chart"
+                personName={name}
+                onJump={(targetId, meta) => onCoachJump(targetId, meta?.deepDiveTab)}
+              />
+              {!name && onOpenWelcomeStory ? (
+                <button
+                  type="button"
+                  data-testid="chart-reopen-welcome-story"
+                  onClick={() => onOpenWelcomeStory(0)}
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border bg-elevated px-3 py-2 text-xs font-medium text-fg transition hover:border-growth hover:text-growth-ink"
+                >
+                  {t("welcome.starter.reopenPill")}
+                </button>
+              ) : null}
+            </div>
           </>
         ) : null}
 
