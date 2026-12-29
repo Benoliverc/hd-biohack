@@ -109,16 +109,20 @@ export function MindStyleSection({
     <div id="mind-style" className="scroll-mt-[var(--chart-scroll-mt)]">
       {state.status === "hidden" ? (
         <div
-          className="rounded-[18px] border border-dashed border-[color:var(--fact-border)] bg-energy-soft px-4 py-4"
+          className="ms-empty-card px-4 py-5"
           data-testid="mind-style-hidden-card"
         >
-          <p className="text-sm leading-relaxed text-fg-secondary">
+          <span className="ms-empty-badge">{t("chart.p1.mindStyleBadge")}</span>
+          <h3 className="display-serif mt-2.5 text-[21px] font-medium leading-tight text-fg">
+            {t("chart.p1.mindStyleTitle")}
+          </h3>
+          <p className="mt-1.5 text-sm leading-relaxed text-fg-secondary">
             {t("chart.p1.mindStyleHiddenBody")}
           </p>
-          <div className="mt-3">
+          <div className="mt-4">
             <button
               type="button"
-              className="inline-flex min-h-11 items-center rounded-full border border-energy bg-canvas px-4 text-sm font-medium text-energy-ink"
+              className="ms-primary-btn"
               data-testid="mind-style-unhide"
               onClick={() => {
                 setActionError(null);
@@ -152,38 +156,60 @@ export function MindStyleSection({
         />
       ) : (
         <div
-          className="rounded-xl border border-dashed border-border bg-sunken px-3 py-3"
+          className="ms-empty-card p-4"
           data-testid="mind-style-invite"
         >
-          <p className="text-sm text-fg">
-            <span className="font-semibold">{t("mindStyle.row")}:</span>{" "}
-            <span className="text-fg-muted">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="ms-empty-badge">{t("chart.p1.mindStyleBadge")}</span>
+            <span className="text-xs font-semibold text-[color:var(--ms-ink)]">
               {state.status === "paused" ? t("mindStyle.off") : t("mindStyle.optional")}
             </span>
-          </p>
-          {state.status !== "paused" ? (
-            <p className="mt-1 text-sm leading-relaxed text-fg-secondary">{t("mindStyle.emptyBody")}</p>
-          ) : null}
-          <div className="mt-3 flex flex-wrap items-center gap-3">
+          </div>
+          <h3 className="display-serif mt-2.5 text-[21px] font-medium leading-tight text-fg">
+            {t("chart.p1.mindStyleTitle")}
+          </h3>
+          {state.status === "paused" && state.letters ? (
+            <div className="mt-3 flex flex-wrap items-center gap-2.5">
+              <span className="ms-paused-code" data-testid="mind-style-paused-code">
+                {state.letters.trim().toUpperCase()}
+              </span>
+              <span className="text-sm text-fg-secondary">{t("mindStyle.row")}</span>
+            </div>
+          ) : (
+            <p className="mt-1.5 text-sm leading-relaxed text-fg-secondary">
+              {t("mindStyle.emptyBody")}
+            </p>
+          )}
+          <div className="mt-4 flex flex-wrap items-center gap-2.5">
             {state.status === "paused" ? (
-              <button
-                type="button"
-                className="inline-flex min-h-11 items-center rounded-full border border-growth bg-canvas px-4 text-sm font-medium text-growth"
-                data-testid="mind-style-turn-on"
-                onClick={() => {
-                  setActionError(null);
-                  void api
-                    .patchMindStyle("active")
-                    .then(() => reload())
-                    .catch(() => setActionError(t("settings.saveFailed")));
-                }}
-              >
-                {t("mindStyle.turnOn")}
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="ms-primary-btn"
+                  data-testid="mind-style-turn-on"
+                  onClick={() => {
+                    setActionError(null);
+                    void api
+                      .patchMindStyle("active")
+                      .then(() => reload())
+                      .catch(() => setActionError(t("settings.saveFailed")));
+                  }}
+                >
+                  {t("mindStyle.turnOn")}
+                </button>
+                <button
+                  type="button"
+                  className="ms-secondary-btn"
+                  data-testid="mind-style-change"
+                  onClick={openSheet}
+                >
+                  {t("mindStyle.change")}
+                </button>
+              </>
             ) : (
               <button
                 type="button"
-                className="inline-flex min-h-11 items-center rounded-full border border-growth bg-canvas px-4 text-sm font-medium text-growth"
+                className="ms-primary-btn"
                 data-testid="mind-style-add"
                 onClick={openSheet}
               >
@@ -193,7 +219,7 @@ export function MindStyleSection({
             {state.status !== "paused" ? (
               <button
                 type="button"
-                className="min-h-11 text-sm text-fg-muted"
+                className="min-h-11 px-2 text-sm font-medium text-[color:var(--ms-ink)] underline-offset-2 hover:underline"
                 data-testid="mind-style-hide"
                 onClick={() => {
                   setActionError(null);
@@ -408,9 +434,21 @@ export function MindStyleSheet({
             {step === "review" ? (
               <p className="mt-2 text-sm leading-relaxed text-fg-secondary">{t("mindStyle.reviewLead")}</p>
             ) : null}
-            <p className="mt-3 text-sm font-medium text-energy-ink" data-testid="mind-style-letter-preview">
-              {preview}
-            </p>
+            <div
+              className="mt-3 flex items-center gap-2"
+              data-testid="mind-style-letter-preview"
+              aria-label={preview}
+            >
+              {preview.split("").map((ch, idx) => (
+                <span
+                  key={`${AXES[idx]}-${ch}`}
+                  aria-hidden="true"
+                  className={`ms-sheet-preview-tile${ch !== "·" ? " is-filled" : ""}`}
+                >
+                  {ch}
+                </span>
+              ))}
+            </div>
             <div className="mt-3 space-y-3">
               {AXES.map((axis) => (
                 <AxisToggle
@@ -430,7 +468,7 @@ export function MindStyleSheet({
               type="button"
               disabled={!canSave || saving}
               data-testid="mind-style-save"
-              className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-growth px-4 text-sm font-semibold text-white disabled:opacity-50"
+              className="ms-primary-btn mt-4 w-full"
               onClick={() => void save()}
             >
               {t("mindStyle.save")}
@@ -439,7 +477,7 @@ export function MindStyleSheet({
             {step === "letters" ? (
               <button
                 type="button"
-                className="mt-3 min-h-11 w-full text-sm text-growth"
+                className="mt-3 min-h-11 w-full text-sm font-medium text-[color:var(--ms-ink)] underline-offset-2 hover:underline"
                 onClick={() => {
                   setCardIndex(0);
                   setStep("spectrum");
@@ -496,7 +534,7 @@ function AxisToggle({
     <div>
       <div className="mb-1 flex items-center justify-between gap-2">
         <p className="text-sm font-medium text-fg">{t(AXIS_LABEL[axis])}</p>
-        {marker ? <span className="text-xs text-energy-ink">{marker}</span> : null}
+        {marker ? <span className="text-xs font-medium text-[color:var(--ms-ink)]">{marker}</span> : null}
         {lean ? <span className="text-xs text-fg-muted">{lean}</span> : null}
       </div>
       <div role="radiogroup" aria-label={t(AXIS_LABEL[axis])} className="grid grid-cols-2 gap-2">
@@ -511,12 +549,10 @@ function AxisToggle({
               type="button"
               role="radio"
               aria-checked={selected}
-              className={`min-h-11 rounded-xl border px-2 text-sm ${
-                selected ? "border-growth bg-growth-soft text-fg" : "border-border bg-elevated text-fg-secondary"
-              }`}
+              className={`ms-axis-btn${selected ? " is-selected" : ""}`}
               onClick={() => onChange(letter)}
             >
-              <span className="font-medium text-energy-ink">{letter}</span> {t(key as MessageKey)}
+              <span className="ms-axis-letter">{letter}</span> {t(key as MessageKey)}
             </button>
           );
         })}
@@ -560,13 +596,11 @@ function SpectrumCard({
               role="radio"
               aria-checked={selected}
               aria-label={card.scale_labels[i]}
-              className={`flex h-11 w-11 items-center justify-center rounded-full border ${
-                selected ? "border-growth bg-growth-soft" : "border-border"
-              }`}
+              className={`ms-scale-btn${selected ? " is-selected" : ""}`}
               onClick={() => onPick(point)}
             >
               <span
-                className={`rounded-full ${selected ? "bg-growth" : "bg-fg-muted"}`}
+                className={`ms-scale-dot${selected ? " is-selected" : ""}`}
                 style={{ width: sizes[i], height: sizes[i] }}
               />
             </button>
@@ -585,7 +619,7 @@ function SpectrumCard({
         <button
           type="button"
           disabled={value == null}
-          className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-growth px-4 text-sm font-semibold text-white disabled:opacity-50"
+          className="ms-primary-btn flex-1"
           onClick={onNext}
         >
           {index === 3 ? t("mindStyle.seeLetters") : t("mindStyle.next")}

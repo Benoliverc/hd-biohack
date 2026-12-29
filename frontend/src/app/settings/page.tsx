@@ -10,6 +10,7 @@ import { useApp } from "@/lib/store";
 import { DEFAULT_PROTOCOLS_TZ } from "@/lib/protocolCompletions";
 import { detectDeviceTimezone, readableTimezoneLabel } from "@/lib/deviceTimezone";
 import { MindStyleSheet } from "@/components/MindStyleSection";
+import "@/components/mind-style.css";
 import { ensureLocaleCatalog, useI18n, translate, type Locale } from "@/lib/i18n";
 import {
   disableMorningReminder,

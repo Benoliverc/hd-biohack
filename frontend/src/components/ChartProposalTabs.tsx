@@ -851,15 +851,6 @@ export function ChartProposalTabs({
 
         {effectiveTab === "mind_style" && mindStyleEnabled ? (
           <div data-testid="chart-mindstyle-tab-panel" className="chart-mindstyle-shell space-y-3">
-            <div className="chart-mindstyle-header">
-              <span className="chart-mindstyle-badge">{t("chart.p1.mindStyleBadge")}</span>
-              <h3 className="display-serif mt-2 text-[20px] font-medium leading-tight text-fg">
-                {t("chart.p1.mindStyleTitle")}
-              </h3>
-              <p className="mt-1 text-sm leading-relaxed text-fg-secondary">
-                {t("mindStyle.cardNote")}
-              </p>
-            </div>
             <MindStyleSection
               enabled={mindStyleEnabled}
               chartId={mindStyleChartId}

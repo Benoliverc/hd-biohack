@@ -26,25 +26,100 @@ assert.match(section, /mind-style-invite/, "empty and paused states stay");
 assert.match(section, /mind-style-hide/, "hidden control stays on the empty state");
 assert.match(section, /status === "hidden"/, "hidden Mind style still renders nothing");
 
-assert.match(card, /bg-energy-soft/, "card uses energy-soft fill");
-assert.match(card, /--fact-border/, "card uses fact-border");
-assert.match(card, /border-l-energy/, "card has an energy left rail");
-assert.match(card, /text-energy-ink/, "labels and links use energy-ink");
-assert.doesNotMatch(card, /text-fg-muted/, "card does not use fg-muted for small text");
-assert.doesNotMatch(card, /text-growth/, "card does not use green text");
+const msCss = read("src/components/mind-style.css");
+const globals = read("src/app/globals.css");
+
+function hexToRgb(hex) {
+  const h = hex.replace("#", "").trim();
+  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+}
+function lum(hex) {
+  const [r, g, b] = hexToRgb(hex).map((v) => {
+    const s = v / 255;
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function contrast(a, b) {
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+function grabVars(src, marker) {
+  const i = src.indexOf(marker);
+  assert.ok(i >= 0, `missing ${marker}`);
+  const block = src.slice(i, src.indexOf("}", i));
+  const out = {};
+  for (const m of block.matchAll(/--([a-z0-9-]+):\s*(#[0-9a-fA-F]{6})/g)) {
+    out[m[1]] = m[2].toLowerCase();
+  }
+  return out;
+}
+
+// Mineral Indigo tokens exist in both light and dark scopes and meet WCAG AA >= 4.5:1
+const lightMs = grabVars(msCss, ":root {");
+const darkMs = grabVars(msCss, "html.dark,");
+const lightBase = grabVars(globals, ":root {");
+const darkBase = grabVars(globals, "html.dark,");
+for (const [label, fg, bg] of [
+  ["light hero fg on from", lightMs["ms-hero-fg"], lightMs["ms-hero-from"]],
+  ["light hero fg on mid", lightMs["ms-hero-fg"], lightMs["ms-hero-mid"]],
+  ["light hero fg on to", lightMs["ms-hero-fg"], lightMs["ms-hero-to"]],
+  ["light hero muted on to", lightMs["ms-hero-muted"], lightMs["ms-hero-to"]],
+  ["light accent on canvas", lightMs["ms-accent"], lightBase.canvas],
+  ["light ink on soft", lightMs["ms-ink"], lightMs["ms-soft"]],
+  ["light ink on soft-strong", lightMs["ms-ink"], lightMs["ms-soft-strong"]],
+  ["light fg on soft", lightBase.fg, lightMs["ms-soft"]],
+  ["light fg-secondary on soft", lightBase["fg-secondary"], lightMs["ms-soft"]],
+  ["light btn fg on bg", lightMs["ms-btn-fg"], lightMs["ms-btn-bg"]],
+  ["light meet ink on bg", lightMs["ms-meet-ink"], lightMs["ms-meet-bg"]],
+  ["light differ ink on bg", lightMs["ms-differ-ink"], lightMs["ms-differ-bg"]],
+  ["dark hero fg on from", darkMs["ms-hero-fg"], darkMs["ms-hero-from"]],
+  ["dark hero fg on mid", darkMs["ms-hero-fg"], darkMs["ms-hero-mid"]],
+  ["dark hero fg on to", darkMs["ms-hero-fg"], darkMs["ms-hero-to"]],
+  ["dark hero muted on to", darkMs["ms-hero-muted"], darkMs["ms-hero-to"]],
+  ["dark accent on canvas", darkMs["ms-accent"], darkBase.canvas],
+  ["dark accent on soft", darkMs["ms-accent"], darkMs["ms-soft"]],
+  ["dark ink on soft", darkMs["ms-ink"], darkMs["ms-soft"]],
+  ["dark ink on soft-strong", darkMs["ms-ink"], darkMs["ms-soft-strong"]],
+  ["dark fg on soft", darkBase.fg, darkMs["ms-soft"]],
+  ["dark fg-secondary on soft", darkBase["fg-secondary"], darkMs["ms-soft"]],
+  ["dark btn fg on bg", darkMs["ms-btn-fg"], darkMs["ms-btn-bg"]],
+  ["dark meet ink on bg", darkMs["ms-meet-ink"], darkMs["ms-meet-bg"]],
+  ["dark differ ink on bg", darkMs["ms-differ-ink"], darkMs["ms-differ-bg"]],
+]) {
+  assert.ok(fg && bg, `missing color token for ${label}`);
+  assert.ok(contrast(fg, bg) >= 4.5, `${label} failed AA (${contrast(fg, bg).toFixed(2)}:1)`);
+}
+
+// Prominent 4-letter type code, inline Change button inside hero, and interactive hero tiles
+assert.match(card, /className="ms-card scroll-mt-\[var\(--chart-scroll-mt\)\]"/, "card uses ms-card indigo surface");
+assert.match(card, /className="ms-hero"/, "card renders the deep indigo hero");
+assert.match(card, /data-testid="mind-style-type-code"/, "card displays prominent type code");
+assert.match(card, /data-testid=\{`mind-style-hero-letter-\$\{ch\}`\}/, "hero renders interactive letter tiles");
+const heroChangeIdx = card.indexOf('data-testid="mind-style-change"');
+const drawerIdx = card.indexOf('data-testid="mind-style-letters"');
+assert.ok(heroChangeIdx > 0 && drawerIdx > heroChangeIdx, "Change letters sits directly in hero above the drawer");
 assert.match(card, /aria-expanded=\{open\}/, "toggle exposes aria-expanded");
 assert.match(card, /mind-style-combined-heading/, "card keeps the fit heading");
 assert.doesNotMatch(card, /mind-style-combined-heading[\s\S]{0,180}type-display/, "heading does not use type-display");
-assert.match(card, /text-\[16px\]/, "heading renders at 16 px");
 assert.match(section, /id="mind-style"/, "Settings Chart anchor stays on the Mind style block");
 assert.match(section, /export function MindStyleSheet/, "Settings can open the Mind style sheet");
-assert.match(card, /min-h-11/, "toggle is at least 44 px tall");
+assert.match(card, /min-h-11|min-height:\s*44px/, "toggle is at least 44 px tall");
+assert.match(msCss, /\.ms-hero-change-btn[\s\S]*min-height:\s*44px/, "hero Change button is at least 44 px tall");
+assert.match(msCss, /\.ms-toggle-btn[\s\S]*min-height:\s*44px/, "drawer toggle is at least 44 px tall");
 assert.match(card, /prefers-reduced-motion/, "card respects reduced motion");
 assert.match(card, /EXPAND_MS = 220/, "card uses the snapshot motion duration");
-assert.match(card, /mindStyle.change/, "Change letters sits in the opened card");
-assert.match(card, /mindStyle.turnOff/, "Turn off Mind style sits in the opened card");
+assert.match(card, /mindStyle.change/, "Change letters is on the card");
+assert.match(card, /mindStyle.turnOff/, "Turn off Mind style stays in the card footer");
 assert.doesNotMatch(card, /chart_brief/, "repeated chart list is dropped");
 assert.doesNotMatch(card, /portrait/, "portrait is dropped");
+
+// Mind style files stay page-level CSS imported (no CSS import inside TSX), bar-free, >=12px, and non-green
+assert.doesNotMatch(card, /\.css["']/, "MindStylePointCard must not import CSS directly");
+assert.doesNotMatch(section, /\.css["']/, "MindStyleSection must not import CSS directly");
+assert.doesNotMatch(card, /text-fg-muted/, "card does not use fg-muted for small text");
+assert.doesNotMatch(card, /text-growth|bg-growth/, "card does not use green text or fill");
+assert.doesNotMatch(section, /text-growth|bg-growth/, "MindStyleSection does not use green text or fill");
 
 assert.match(en, /"mindStyle.cardSource": "Mind style \{letters\} · Chosen by you"/);
 assert.match(en, /"mindStyle.seeEachLetter": "See each letter"/);
@@ -60,13 +135,17 @@ assert.match(nl, /"mindStyle.hideLetters": "Verberg de letters"/);
 assert.match(nl, /"mindStyle.eachLetter": "Elke letter, naast je chart"/);
 
 const dash = /[\u2013\u2014]/;
+const sub12Re = /font-size:\s*1[01](?:\.\d+)?px\b|\btext-\[1[01]px\]/;
 for (const [name, src] of [
   ["card", card],
   ["helper", helper],
   ["section", section],
+  ["mind-style.css", msCss],
 ]) {
   assert.doesNotMatch(src, dash, `${name} has an em or en dash`);
   assert.doesNotMatch(src, /plain language/i, `${name} uses the banned phrase`);
+  assert.doesNotMatch(src, /border-left|border-l-[234]/i, `${name} contains a left rail bar`);
+  assert.doesNotMatch(src, sub12Re, `${name} contains sub-12px font`);
 }
 
 function sampleView(locale) {

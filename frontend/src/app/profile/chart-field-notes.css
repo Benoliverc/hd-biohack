@@ -929,30 +929,30 @@ html.dark .chart-synth-card,
 }
 
 .chart-p1-tab-btn.is-mind-style {
-  color: var(--energy-ink);
+  color: var(--ms-ink, #2c2568);
   border-radius: 10px 10px 0 0;
 }
 
 .chart-p1-tab-btn.is-mind-style:hover {
-  background: color-mix(in srgb, var(--energy-soft) 68%, transparent);
-  color: var(--energy-ink);
+  background: var(--ms-soft, #eeecfb);
+  color: var(--ms-ink, #2c2568);
 }
 
 .chart-p1-tab-btn.is-mind-style.is-active {
-  background: var(--energy-soft);
-  color: var(--energy-ink);
+  background: var(--ms-soft-strong, #e1ddf8);
+  color: var(--ms-ink, #2c2568);
   font-weight: 600;
 }
 
 .chart-p1-tab-btn.is-mind-style.is-active::after {
-  background: var(--energy);
+  background: var(--ms-accent, #4c42a8);
 }
 
 .chart-p1-ms-dot {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 999px;
-  background: var(--energy);
+  background: var(--ms-accent, #4c42a8);
   flex-shrink: 0;
 }
 
@@ -1671,27 +1671,6 @@ html.dark .chart-synth-card,
   border-color: var(--border);
   background: var(--canvas);
   color: var(--fg-secondary);
-}
-
-/* Dedicated Mind style tab panel shell (warm amber accent, distinct from sage Chart tabs) */
-.chart-mindstyle-header {
-  border-radius: 18px;
-  border: 1px solid color-mix(in srgb, var(--energy) 46%, var(--border));
-  background: linear-gradient(160deg, var(--energy-soft) 0%, var(--elevated) 72%);
-  padding: 15px 16px;
-}
-
-.chart-mindstyle-badge {
-  display: inline-flex;
-  align-items: center;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--energy) 45%, var(--border));
-  background: var(--canvas);
-  color: var(--energy-ink);
-  padding: 2px 9px;
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
 }
 
 

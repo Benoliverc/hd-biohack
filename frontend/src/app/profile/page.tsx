@@ -31,6 +31,7 @@ import {
   type ChartTab,
 } from "@/lib/chartBodygraphInteractive";
 import "./chart-field-notes.css";
+import "@/components/mind-style.css";
 import { variableArrowsFromChart } from "@/lib/chartVariables";
 import { chartHeaderCross } from "@/lib/incarnationCross";
 import { ShareBaselineButton } from "@/components/share/ShareBaselineButton";

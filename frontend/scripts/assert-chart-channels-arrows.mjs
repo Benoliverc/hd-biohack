@@ -207,7 +207,7 @@ assert.doesNotMatch(inspectorTsx, /"essentials" \| "centers" \| "channels" \| "a
 assert.match(chartCss, /\.chart-p1-tabs\s*\{[\s\S]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\);/);
 assert.match(chartCss, /\.chart-p1-tabs\.has-mind-style\s*\{[\s\S]*grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\);/);
 assert.match(chartCss, /\.chart-p1-tab-btn\.is-mind-style/);
-assert.match(chartCss, /\.chart-mindstyle-header/);
+assert.match(chartCss, /\.chart-p1-tab-btn\.is-mind-style[\s\S]*--ms-/);
 
 // Map bar remains clean (no Variables / Aa)
 assert.doesNotMatch(bodygraphTsx, /chart-layer-variables|chart-toggle-center-labels/);
@@ -280,7 +280,7 @@ for (const [k, v] of [...enP1.entries(), ...nlP1.entries()]) {
   assert.ok(!/[\u2013\u2014]/.test(v), `i18n key ${k} contains em/en dash`);
 }
 
-// Design hygiene on all new/modified Chart files
+// Design hygiene on all new/modified Chart and Mind style files
 const badCssOp = /(?:border|bg|ring|text)-(?:growth|energy|growth-soft|energy-soft|sunken|elevated|canvas|fg|border|danger)\/\d+/;
 const sub12Re = /font-size:\s*1[01](?:\.\d+)?px\b|\btext-\[1[01]px\]/;
 for (const [name, src] of [
@@ -292,6 +292,9 @@ for (const [name, src] of [
   ["ChartFourArrowsCard.tsx", arrowsTsx],
   ["ChartProposalTabs.tsx", tabsTsx],
   ["chart-field-notes.css", chartCss],
+  ["mind-style.css", read("src/components/mind-style.css")],
+  ["MindStylePointCard.tsx", read("src/components/MindStylePointCard.tsx")],
+  ["MindStyleSection.tsx", mindStyleTsx],
 ]) {
   assert.ok(!/[\u2013\u2014]/.test(src), `${name} contains em/en dash`);
   assert.ok(!/border-left|border-l-[234]/i.test(src), `${name} contains border-left bar`);
