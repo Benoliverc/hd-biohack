@@ -1571,6 +1571,8 @@ export const messages = {
   "protocols.v2.dialWired": "Wired & fast",
   "protocols.v2.liftedPrefix": "Lifted to top",
   "protocols.v2.bestNow": "Best right now",
+  "protocols.v2.momentsHeading": "Today's moments",
+  "protocols.v2.momentsCountAria": "{done} of {total} daily moments checked",
   "protocols.v2.fromCupboard": "From cupboard",
   "protocols.v2.chartSide": "Chart side",
   "protocols.v2.habitSide": "Habit side",

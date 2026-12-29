@@ -1570,6 +1570,8 @@ export const messages = {
   "protocols.v2.dialWired": "Snel en vol",
   "protocols.v2.liftedPrefix": "Bovenaan",
   "protocols.v2.bestNow": "Beste voor nu",
+  "protocols.v2.momentsHeading": "Momenten vandaag",
+  "protocols.v2.momentsCountAria": "{done} van {total} dagelijkse momenten afgevinkt",
   "protocols.v2.fromCupboard": "Uit kastje",
   "protocols.v2.chartSide": "Chart-kant",
   "protocols.v2.habitSide": "Actie-kant",

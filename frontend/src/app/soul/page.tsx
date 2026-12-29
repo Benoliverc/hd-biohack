@@ -645,7 +645,7 @@ function SoulUnlockedContent() {
           ) : (
             <div className="space-y-3 lg:grid lg:grid-cols-[minmax(0,390px)_minmax(0,1fr)] lg:items-start lg:gap-5 lg:space-y-0">
               {/* Left Column on desktop / Top stack on mobile: Pair Ribbon + Hero Card */}
-              <div className="space-y-3 lg:sticky lg:top-[calc(var(--app-header-h,5.5rem)+var(--soul-utility-bar-h,52px)+0.5rem)] lg:max-h-[calc(100vh-var(--app-header-h,5.5rem)-var(--soul-utility-bar-h,52px)-1rem)] lg:overflow-y-auto lg:pb-2 lg:[scrollbar-width:none] lg:[&::-webkit-scrollbar]:hidden">
+              <div className="soul-pair-sticky-col">
                 <SoulPairCard
                   meRow={meRow}
                   personOptions={personOptions}

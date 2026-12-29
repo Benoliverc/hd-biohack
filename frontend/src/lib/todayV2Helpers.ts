@@ -35,7 +35,7 @@ function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/** Crisp 1-line summary for Sky (4) highlight rows and Ahead bridge notes. */
+/** Crisp 1-line summary for Sky (4) highlight rows. */
 export function shortBridgeSummary(
   channel: Pick<BridgedChannel, "gates" | "name">,
   t: TFn,
@@ -46,6 +46,24 @@ export function shortBridgeSummary(
   const cleaned = firstSentence
     .replace(/^(?:while this is on|zolang deze brug aanstaat),\s*/i, "")
     .replace(/^(?:you may find it easier to|you may|kun je|kan het makkelijker zijn om|kan het)\s+/i, "")
+    .replace(/,\s*and want to\b/i, " and a pull to")
+    .trim();
+  return capitalize(cleaned || firstSentence);
+}
+
+/** Natural full-clause summary for Ahead bridge_on rows (EN and NL). */
+export function aheadBridgeSummary(
+  channel: Pick<BridgedChannel, "gates" | "name">,
+  t: TFn,
+): string {
+  const raw = bridgeMeaningText(channel, t).trim();
+  if (!raw) return "";
+  const firstSentence = raw.split(/\.\s+/)[0]?.replace(/\.$/, "").trim() || raw;
+  const cleaned = firstSentence
+    .replace(/^(?:while this is on|zolang deze brug aanstaat),\s*/i, "")
+    .replace(/^kun je\s+/i, "je kunt ")
+    .replace(/^kan het\s+/i, "het kan ")
+    .replace(/^kunnen (je vaardigheid en je diepte)\s+/i, "$1 kunnen ")
     .trim();
   return capitalize(cleaned || firstSentence);
 }
@@ -84,6 +102,21 @@ export function humanGateCue(gate: number | null | undefined, t: TFn): string {
   const key = `today.gateCue.${g}`;
   if (!isMessageKey(key)) return "";
   return t(key);
+}
+
+/** Future-safe gate cue for Tomorrow and Next 7 Days without "today" / "vandaag". */
+export function futureGateCue(gate: number | null | undefined, t: TFn): string {
+  const raw = humanGateCue(gate, t);
+  if (!raw) return "";
+  return raw
+    .replace(/\bThe pace today\b/g, "The pace")
+    .replace(/\bHet tempo van vandaag\b/g, "Het tempo")
+    .replace(/,\s*(?:today|vandaag)\b/gi, "")
+    .replace(/\b(?:today|vandaag)\s*(?=[.,;:!?])/gi, "")
+    .replace(/\s+\b(?:today|vandaag)\b(?=\s)/gi, "")
+    .replace(/\s{2,}/g, " ")
+    .replace(/\s+([.,;:!?])/g, "$1")
+    .trim();
 }
 
 /** Short capitalized weekday label (e.g. Wed / Wo) for an ISO YYYY-MM-DD date. */
@@ -133,7 +166,7 @@ export function tomorrowForecast(
     ? validGate(tm.sun_gate_tomorrow) ?? validGate(tm.sun_gate_today)
     : validGate(tm.moon_gate_tomorrow) ?? validGate(tm.moon_gate_today);
 
-  const cue = humanGateCue(targetGate, t);
+  const cue = futureGateCue(targetGate, t);
   const headline = cue || localizeTomorrow(indication, t);
   if (!headline) return null;
 
@@ -169,21 +202,21 @@ function primaryHumanChangeLine(changes: UpcomingChange[], t: TFn): string {
   const top = changes[0];
   if (!top) return "";
   if (top.kind === "sun_theme_turns") {
-    const cue = humanGateCue(top.sun_gate, t);
+    const cue = futureGateCue(top.sun_gate, t);
     return cue
       ? t("today.v2.aheadSunTurns", { cue })
       : t("today.v2.aheadSunTurnsPlain");
   }
   if (top.kind === "bridge_on") {
     const name = bridgeDisplayName(top);
-    const summary = shortBridgeSummary({ gates: top.gates ?? [], name: top.channel || "" }, t);
+    const summary = aheadBridgeSummary({ gates: top.gates ?? [], name: top.channel || "" }, t);
     return t("today.v2.aheadBridgeOn", { name, summary });
   }
   if (top.kind === "bridge_clears") {
     return t("today.v2.aheadBridgeClears", { name: bridgeDisplayName(top) });
   }
   if (top.kind === "moon_leaves") {
-    const cue = humanGateCue(top.moon_gate, t);
+    const cue = futureGateCue(top.moon_gate, t);
     if (cue) return cue;
     const g = validGate(top.moon_gate);
     return g != null ? t("today.v2.tagMoonGate", { gate: g }) : "";
