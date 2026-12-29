@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import type { SavedChartRow } from "@/lib/api";
@@ -54,7 +54,7 @@ function projectionStrokeFor(q: CompassQuadrant): string {
   return "var(--fg-secondary)";
 }
 
-export default function EnergyCompass({
+function EnergyCompassImpl({
   meRow,
   personOptions,
   initialSelectedId = null,
@@ -573,3 +573,6 @@ export default function EnergyCompass({
     </div>
   );
 }
+
+const EnergyCompass = memo(EnergyCompassImpl);
+export default EnergyCompass;

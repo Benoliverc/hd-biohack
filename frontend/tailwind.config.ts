@@ -37,7 +37,10 @@ const config: Config = {
           soft: "var(--energy-soft)",
         },
         recovery: "var(--recovery)",
-        danger: "var(--danger)",
+        danger: {
+          DEFAULT: "var(--danger)",
+          soft: "var(--danger-soft)",
+        },
         focus: "var(--focus)",
       },
       borderRadius: {

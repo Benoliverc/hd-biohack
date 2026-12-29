@@ -6,7 +6,7 @@ import { useI18n } from "@/lib/i18n";
 import { CHANNEL_NAMES } from "@/lib/bodygraphGeometryV2";
 import { displayCenter } from "@/lib/hdCore";
 import { NL_SOUL_CHANNEL_NAMES } from "@/lib/i18n/soulChannelNames.nl";
-import { channelEssayForPerson } from "@/lib/essays/chartVoiceDeep";
+import { channelEssayForPerson, useChartVoiceDeepLazy } from "@/lib/essays/chartVoiceDeep";
 import { channelCardGuidance, extractChannelPreview } from "@/lib/chartChannelCards";
 import {
   CHANNEL_CIRCUIT,
@@ -59,6 +59,7 @@ export function ChartChannelsSheet({
   channelMeaning,
 }: ChartChannelsSheetProps) {
   const { t, locale } = useI18n();
+  useChartVoiceDeepLazy(locale);
   const [openChannelKey, setOpenChannelKey] = useState<string | null>(null);
   const [circuitFilter, setCircuitFilter] = useState<"all" | CircuitFamily>("all");
   const personIdentity = `${currentChartId ?? "self"}:${personName}`;

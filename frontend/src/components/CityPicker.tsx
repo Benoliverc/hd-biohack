@@ -282,7 +282,7 @@ export function CityPicker({
             <li key={`${r.display_name}-${r.lat}-${r.lon}`}>
               <button
                 type="button"
-                className="flex min-h-10 w-full items-start justify-between gap-2 px-3 py-2.5 text-left hover:bg-growth/15"
+                className="flex min-h-10 w-full items-start justify-between gap-2 px-3 py-2.5 text-left hover:bg-growth-soft"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => pick(r)}
               >

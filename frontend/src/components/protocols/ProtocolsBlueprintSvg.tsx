@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useSyncExternalStore } from "react";
+import { memo, useId, useMemo, useSyncExternalStore } from "react";
 import {
   CENTER_SHAPES,
   CURVE_BY_KEY,
@@ -136,7 +136,7 @@ function blueprintPalette(dark: boolean) {
   };
 }
 
-export function ProtocolsBlueprintSvg({
+function ProtocolsBlueprintSvgImpl({
   definedCenters,
   activeChannelKeys,
   top3,
@@ -490,3 +490,5 @@ export function ProtocolsMiniBlueprintSvg({
     </svg>
   );
 }
+
+export const ProtocolsBlueprintSvg = memo(ProtocolsBlueprintSvgImpl);

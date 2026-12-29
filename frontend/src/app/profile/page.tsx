@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { api, SavedChartRow, type TransitOverlay } from "@/lib/api";
 import { skyMarks, type TodaySkyStatus } from "@/lib/chartTodaySky";
 import { useI18n } from "@/lib/i18n";
+import { useDialogFocusReturn } from "@/lib/useDialogFocusReturn";
 import { useApp } from "@/lib/store";
 import { CityPicker } from "@/components/CityPicker";
 import { FirstRunChartForm, type FirstRunBirth } from "@/components/FirstRunChartForm";
@@ -369,10 +370,14 @@ function ProfilePage() {
   const [recentPersonIds, setRecentPersonIds] = useState<number[]>([]);
   const [morePeopleOpen, setMorePeopleOpen] = useState(false);
   const peopleFormRef = useRef<HTMLDivElement | null>(null);
+  const confirmCancelRef = useRef<HTMLButtonElement | null>(null);
   const userId = user?.id ?? null;
+
+  useDialogFocusReturn(Boolean(pendingConfirm));
 
   useEffect(() => {
     if (!pendingConfirm) return;
+    confirmCancelRef.current?.focus();
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setPendingConfirm(null);
     };
@@ -1720,7 +1725,7 @@ function ProfilePage() {
             <span className="font-semibold">
               {t("chart.people.editingNamed", { name: friendChipLabel(selectedSavedRow, t("chart.people.personFallback")) })}
             </span>{" "}
-            Your chart stays as-is.
+            {locale === "nl" ? "Je eigen chart blijft zoals die is." : "Your chart stays as-is."}
           </>
         ),
       };
@@ -2965,6 +2970,7 @@ function ProfilePage() {
             <p className="text-sm leading-relaxed text-fg">{pendingConfirm.message}</p>
             <div className="mt-5 flex items-center justify-end gap-2.5">
               <button
+                ref={confirmCancelRef}
                 type="button"
                 onClick={() => setPendingConfirm(null)}
                 className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-border bg-sunken px-4 py-2 text-sm font-medium text-fg transition hover:opacity-90"

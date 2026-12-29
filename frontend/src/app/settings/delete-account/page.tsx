@@ -255,7 +255,7 @@ export default function SettingsDeleteAccountPage() {
           ref={deleteSubmitRef}
           disabled={savingDelete}
           data-testid="settings-delete-submit"
-          className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-danger bg-transparent px-4 py-2.5 text-sm font-semibold text-danger hover:bg-danger/5 disabled:opacity-50 sm:w-auto"
+          className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-danger bg-transparent px-4 py-2.5 text-sm font-semibold text-danger hover:bg-danger-soft disabled:opacity-50 sm:w-auto"
         >
           {savingDelete ? t("common.saving") : t("settings.deleteAccountSubmit")}
         </button>
@@ -300,7 +300,7 @@ export default function SettingsDeleteAccountPage() {
                 disabled={savingDelete}
                 data-testid="settings-delete-confirm-proceed"
                 onClick={() => void onConfirmDelete()}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-danger bg-transparent px-4 py-2.5 text-sm font-semibold text-danger hover:bg-danger/5 disabled:opacity-50"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-danger bg-transparent px-4 py-2.5 text-sm font-semibold text-danger hover:bg-danger-soft disabled:opacity-50"
               >
                 {savingDelete ? t("common.saving") : t("settings.deleteAccountSubmit")}
               </button>

@@ -59,7 +59,7 @@ function ResetForm() {
       <p className="mt-1 type-body text-fg-muted">{t("reset.hint")}</p>
       {!token ? (
         <div className="mt-6 space-y-3">
-          <p role="alert" className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 type-body text-danger">
+          <p role="alert" className="rounded-lg border border-danger bg-danger-soft px-3 py-2 type-body text-danger">
             {t("reset.expired")}
           </p>
           <Link href="/login" className="inline-block font-medium text-growth underline-offset-2 hover:underline">
@@ -85,14 +85,13 @@ function ResetForm() {
                 className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-fg-muted hover:text-fg"
                 onClick={() => setShowPw((v) => !v)}
                 aria-label={showPw ? t("login.hidePassword") : t("login.showPassword")}
-                tabIndex={-1}
               >
                 {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
           </label>
           {error && (
-            <p role="alert" className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 type-body text-danger">
+            <p role="alert" className="rounded-lg border border-danger bg-danger-soft px-3 py-2 type-body text-danger">
               {error}{" "}
               <Link href="/login" className="font-medium underline-offset-2 hover:underline">
                 {t("login.forgotPassword")}
@@ -115,8 +114,8 @@ function ResetForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <div className="safe-area-top safe-area-bottom safe-area-x min-h-[100dvh] bg-canvas">
-      <div className="flex min-h-[100dvh] items-start justify-center px-4 py-10">
+    <div className="safe-area-top safe-area-bottom safe-area-x flex min-h-[100dvh] flex-col bg-canvas">
+      <div className="flex flex-1 items-start justify-center px-4 py-10">
         <Suspense fallback={<div className="type-body text-fg-muted">…</div>}>
           <ResetForm />
         </Suspense>

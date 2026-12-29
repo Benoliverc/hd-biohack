@@ -26,6 +26,7 @@ import { useI18n, type MessageKey } from "@/lib/i18n";
 import { localizeProtocolText } from "@/lib/protocolNl";
 import { useApp, type NatalChartSummary } from "@/lib/store";
 import { triggerHaptic } from "@/lib/haptics";
+import { pruneDatedStorageKeys } from "@/lib/pruneDatedStorage";
 import { formatResetsIn, noveltyDayKey, prevNoveltyDayKey } from "@/lib/timezone";
 import { youChipLabel } from "@/lib/youChipLabel";
 import { authorityShortLabel } from "@/lib/chartBodygraphInteractive";
@@ -123,6 +124,7 @@ function loadLeadFingerprint(key: string): string | null {
 
 function saveLeadFingerprint(key: string, fingerprint: string, whatsNew?: WhatsNew | null) {
   if (typeof window === "undefined") return;
+  pruneDatedStorageKeys("hd-biohack:protocol-leads:v1:", 45);
   try {
     localStorage.setItem(
       key,
@@ -786,6 +788,7 @@ export default function BiohackPage() {
           .catch(() => {});
         const protoRes = await api.protocol(user.id, youChart.id, {
           yesterdayLeadFingerprint: yFp,
+          force: Boolean(opts?.rebuild),
         });
         if (req !== protocolReq.current || !isCurrentProtocolStackEpoch(epoch)) return null;
         setProtocol(protoRes.protocol);

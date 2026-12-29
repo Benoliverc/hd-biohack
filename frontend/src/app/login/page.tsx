@@ -352,7 +352,7 @@ export default function LoginPage() {
                   {info && (
                     <p
                       role="status"
-                      className="rounded-lg border border-growth/30 bg-growth/10 px-3 py-2 type-body text-fg-secondary"
+                      className="rounded-lg border border-growth bg-growth-soft px-3 py-2 type-body text-growth-ink"
                       data-testid="forgot-success"
                     >
                       {info}
@@ -434,7 +434,7 @@ function AuthError({ message }: { message: string }) {
   return (
     <p
       role="alert"
-      className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 type-body text-danger"
+      className="rounded-lg border border-danger bg-danger-soft px-3 py-2 type-body text-danger"
       data-testid="login-error"
     >
       {message}

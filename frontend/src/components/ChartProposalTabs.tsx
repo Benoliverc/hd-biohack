@@ -27,6 +27,7 @@ import { snapshotProfileLine } from "@/lib/essays/snapshotProfileVoice";
 import {
   deepDiveDefinitionCopy,
   deepDiveProfileLearnMore,
+  useChartVoiceDeepLazy,
 } from "@/lib/essays/chartVoiceDeep";
 import { deepDiveAuthorityCopy, deepDiveStrategyCopy } from "@/lib/essays/deepDiveStrategyAuthorityCopy";
 import { deepDiveTypeSections } from "@/lib/essays/deepDiveTypeCopy";
@@ -188,6 +189,7 @@ export function ChartProposalTabs({
   onCoachJump,
 }: ChartProposalTabsProps) {
   const { t, locale } = useI18n();
+  useChartVoiceDeepLazy(locale);
   const {
     CENTER_COPY,
     AUTHORITY_PLAIN,

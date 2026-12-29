@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Check, ChevronDown } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import type { SavedChartRow } from "@/lib/api";
@@ -10,7 +10,7 @@ import { openCenterQuestionKey, openCenterQuestionOtherKey } from "@/lib/openCen
 import { pickKeyOpenCenter } from "@/lib/chartSynthesisCopy";
 import { snapshotCenterOtherTip } from "@/lib/essays/snapshotOtherPersonCopy";
 import { centerInspectorCopy } from "@/lib/essays/chartVoiceInspector";
-import { deepDiveDefinedCenterCopy } from "@/lib/essays/chartVoiceDeep";
+import { deepDiveDefinedCenterCopy, useChartVoiceDeepLazy } from "@/lib/essays/chartVoiceDeep";
 import { findCircleCenterDefiners, openCenterContrast } from "@/lib/chartCircleBridge";
 import { centerCardGuidance } from "@/lib/chartCenterCards";
 import { crossGateMeaning } from "@/lib/incarnationCrossGateMeanings";
@@ -57,12 +57,13 @@ export function ChartCentersSheet({
   CENTER_COPY,
 }: ChartCentersSheetProps) {
   const { t, locale } = useI18n();
+  useChartVoiceDeepLazy(locale);
   const initialOpen = () => pickKeyOpenCenter(definedCenters) ?? CENTER_READING_ORDER[0];
   const [openCenterKey, setOpenCenterKey] = useState<CenterKey | null>(initialOpen);
   const [expandedFullGuide, setExpandedFullGuide] = useState<Record<string, boolean>>({});
   const personIdentity = `${currentChartId ?? "self"}:${personName}`;
   const [seenPersonIdentity, setSeenPersonIdentity] = useState(personIdentity);
-  const [seenExpandSeq, setSeenExpandSeq] = useState(centerExpandRequest?.seq ?? 0);
+  const lastExpandSeqRef = useRef(centerExpandRequest?.seq ?? 0);
 
   if (seenPersonIdentity !== personIdentity) {
     setSeenPersonIdentity(personIdentity);
@@ -70,8 +71,9 @@ export function ChartCentersSheet({
     setExpandedFullGuide({});
   }
 
-  if (centerExpandRequest && seenExpandSeq !== centerExpandRequest.seq) {
-    setSeenExpandSeq(centerExpandRequest.seq);
+  useEffect(() => {
+    if (!centerExpandRequest || lastExpandSeqRef.current === centerExpandRequest.seq) return;
+    lastExpandSeqRef.current = centerExpandRequest.seq;
     setOpenCenterKey(centerExpandRequest.center);
     const reqDefined = new Set(definedCenters.map(normCenter)).has(centerExpandRequest.center);
     if (
@@ -80,7 +82,7 @@ export function ChartCentersSheet({
     ) {
       onCenterFilterChange("all");
     }
-  }
+  }, [centerExpandRequest, centerFilter, definedCenters, onCenterFilterChange]);
 
   const definedSet = new Set(definedCenters.map(normCenter));
   const defCount = CENTER_READING_ORDER.filter((ck) => definedSet.has(ck)).length;

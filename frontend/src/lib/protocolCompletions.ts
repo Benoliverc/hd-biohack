@@ -51,6 +51,27 @@ export type WeekCompletedRow = {
 };
 
 const V1_PREFIX = "hd-biohack:protocol-done:v1:";
+const _prunedPrefixes = new Set<string>();
+const _DATE_SUFFIX_RE = /(\d{4}-\d{2}-\d{2})$/;
+
+function pruneDatedStorageKeys(prefix: string, keepDays = 45): void {
+  if (typeof window === "undefined" || _prunedPrefixes.has(prefix)) return;
+  _prunedPrefixes.add(prefix);
+  try {
+    const cutoffDay = new Date(Date.now() - Math.max(1, keepDays) * 86_400_000).toISOString().slice(0, 10);
+    const toRemove: string[] = [];
+    for (let i = 0; i < window.localStorage.length; i += 1) {
+      const k = window.localStorage.key(i);
+      if (!k || !k.startsWith(prefix)) continue;
+      const m = _DATE_SUFFIX_RE.exec(k);
+      if (m && m[1] < cutoffDay) toRemove.push(k);
+    }
+    for (const k of toRemove) window.localStorage.removeItem(k);
+  } catch {
+    /* ignore storage errors */
+  }
+}
+
 const V2_PREFIX = "hd-biohack:protocol-done:v2:";
 
 /** Fallback when preferred_timezone is unset, matches prior HKT behaviour. */
@@ -254,6 +275,8 @@ export function saveDayCompletions(
   map: DayCompletions
 ): void {
   if (typeof window === "undefined") return;
+  pruneDatedStorageKeys(V2_PREFIX, 45);
+  pruneDatedStorageKeys(V1_PREFIX, 45);
   try {
     window.localStorage.setItem(
       dayStorageKey(userId, chartId, day),
