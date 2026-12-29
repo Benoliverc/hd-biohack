@@ -406,11 +406,11 @@ class MessageOut(BaseModel):
 
 class InventoryItemIn(BaseModel):
     user_id: int
-    name: str
-    notes: str = ""
+    name: str = Field(..., min_length=1, max_length=255)
+    notes: str = Field(default="", max_length=2000)
     active: bool = True
     is_usual: bool = False
-    usual_when: str | None = None
+    usual_when: str | None = Field(default=None, max_length=16)
     # mon..sun. Null or empty means every day. Ignored unless the item is usual.
     usual_days: list[str] | None = None
 
@@ -420,7 +420,7 @@ class InventoryItemPatch(BaseModel):
 
     is_usual: bool | None = None
     # morning | midday | evening; empty string clears. Null = leave unchanged.
-    usual_when: str | None = None
+    usual_when: str | None = Field(default=None, max_length=16)
     # mon..sun. Null or empty means every day. Omit to leave unchanged.
     usual_days: list[str] | None = None
 
@@ -429,7 +429,7 @@ class ProtocolRequest(BaseModel):
     user_id: int
     natal_chart_id: int | None = None
     # FE-persisted post-rotation fingerprint from previous HKT day (anti-whiplash).
-    yesterday_lead_fingerprint: str | None = None
+    yesterday_lead_fingerprint: str | None = Field(default=None, max_length=512)
 
 
 class TelemetryIn(BaseModel):
@@ -441,7 +441,7 @@ class TelemetryIn(BaseModel):
     deep_sleep_mins: float | None = None
     steps: int | None = None
     active_calories: float | None = None
-    source_device: str | None = None
+    source_device: str | None = Field(default=None, max_length=128)
 
 
 class GeocodeOut(BaseModel):
@@ -488,14 +488,14 @@ class PageVisitsStats(BaseModel):
 
 
 class PageViewIn(BaseModel):
-    path: str
+    path: str = Field(..., min_length=1, max_length=256)
     user_id: int | None = None
 
 
 class LiteracyEventIn(BaseModel):
-    action: str
-    variant: str
-    step_id: str | None = None
+    action: str = Field(..., min_length=1, max_length=64)
+    variant: str = Field(..., min_length=1, max_length=64)
+    step_id: str | None = Field(default=None, max_length=128)
 
 
 class UsageStatsDay(BaseModel):

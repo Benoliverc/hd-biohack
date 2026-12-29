@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+import logging
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.responses import JSONResponse
 
 from .api.mind_style import router as mind_style_router
 from .api.routes import router
@@ -14,6 +16,8 @@ from .hd.ephemeris import init_ephemeris
 from .geocode.service import seed_geocode_cache
 from .auth import ensure_dev_users, seed_password_users
 from .usage import backfill_usage_from_history
+
+logger = logging.getLogger(__name__)
 
 
 def seed_dev_users() -> None:
@@ -118,12 +122,34 @@ async def lifespan(_: FastAPI):
     yield
 
 
+settings = get_settings()
 app = FastAPI(
     title="Baseline API",
     version="1.0.0",
     description="Baseline: Human Design chart, transit overlay, and protocol engine (V1)",
+    docs_url=None if settings.is_production else "/docs",
+    redoc_url=None if settings.is_production else "/redoc",
+    openapi_url=None if settings.is_production else "/openapi.json",
     lifespan=lifespan,
 )
+
+
+@app.exception_handler(Exception)
+async def _unhandled_exception_handler(request: Request, _exc: Exception) -> JSONResponse:
+    logger.exception("Unhandled error on %s %s", request.method, request.url.path)
+    return JSONResponse(status_code=500, content={"detail": "Internal server error."})
+
+
+@app.middleware("http")
+async def _security_headers_middleware(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    if settings.is_production:
+        response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    return response
+
 
 CAPACITOR_CORS_ORIGINS = (
     "https://localhost",
@@ -139,8 +165,8 @@ def cors_allow_origins(cors_origins: str, *, production: bool) -> list[str]:
     Production (ENV=production) must set an explicit origin list and must not
     include '*'.
     """
-    origins = [o.strip() for o in cors_origins.split(",") if o.strip()]
-    if production and "*" in origins:
+    origins = [o.strip().rstrip("/") for o in cors_origins.split(",") if o.strip().rstrip("/")]
+    if production and any("*" in o for o in origins):
         raise RuntimeError(
             "CORS_ORIGINS must not include '*' in production."
         )
@@ -157,7 +183,6 @@ def cors_allow_origins(cors_origins: str, *, production: bool) -> list[str]:
     return ["*"]
 
 
-settings = get_settings()
 if settings.is_production and "cors_origins" not in settings.model_fields_set:
     raise RuntimeError(
         "CORS_ORIGINS must be set in production. Refusing to fall back to '*'."
@@ -167,9 +192,15 @@ app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=[
+        "Authorization",
+        "Content-Type",
+        "X-Client-Platform",
+        "X-Client-App-Version",
+        "X-Client-Web-Version",
+    ],
 )
 
 app.include_router(router)
@@ -178,6 +209,8 @@ app.include_router(mind_style_router)
 
 @app.get("/")
 def root():
+    if settings.is_production:
+        return {"name": "hd-biohack", "version": "1.0.0"}
     return {
         "name": "hd-biohack",
         "version": "1.0.0",

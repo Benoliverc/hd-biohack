@@ -26,17 +26,49 @@ PASSWORD_USERS: list[tuple[str, str, str]] = [
 ]
 
 
+MAX_PASSWORD_BYTES = 72
+
+
+def validate_new_password(plain: str) -> str | None:
+    """Return an error string if a new password fails length/whitespace/bcrypt-byte checks."""
+    if not plain or not plain.strip() or len(plain) < 8:
+        return "Password must be at least 8 characters"
+    if len(plain.encode("utf-8")) > MAX_PASSWORD_BYTES:
+        return "Password must be at most 72 bytes."
+    return None
+
+
 def hash_password(plain: str) -> str:
-    return bcrypt.hashpw(plain.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+    encoded = plain.encode("utf-8")
+    if len(encoded) > MAX_PASSWORD_BYTES:
+        raise ValueError("Password must be at most 72 bytes.")
+    return bcrypt.hashpw(encoded, bcrypt.gensalt()).decode("utf-8")
+
+
+_DUMMY_PASSWORD_HASH = hash_password("baseline-dummy-timing-guard")
 
 
 def verify_password(plain: str, password_hash: str | None) -> bool:
     if not password_hash:
         return False
+    encoded = plain.encode("utf-8")
+    if len(encoded) > MAX_PASSWORD_BYTES:
+        return False
     try:
-        return bcrypt.checkpw(plain.encode("utf-8"), password_hash.encode("utf-8"))
+        return bcrypt.checkpw(encoded, password_hash.encode("utf-8"))
     except (ValueError, TypeError):
         return False
+
+
+def verify_password_constant_time(plain: str, password_hash: str | None) -> bool:
+    """Verify password while spending bcrypt work even when no password hash exists."""
+    if not password_hash:
+        try:
+            bcrypt.checkpw(b"baseline-dummy-timing-mismatch", _DUMMY_PASSWORD_HASH.encode("utf-8"))
+        except (ValueError, TypeError):
+            pass
+        return False
+    return verify_password(plain, password_hash)
 
 
 def seed_password_users(db: Session) -> None:

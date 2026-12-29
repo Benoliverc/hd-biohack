@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from datetime import date, datetime, timedelta
+import logging
+import re
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Query, Request, Response
@@ -63,7 +65,9 @@ from ..session_auth import (
 )
 from ..mail import send_password_reset_email
 from ..config import get_settings
-from ..auth import hash_password, verify_password
+from ..auth import hash_password, validate_new_password, verify_password, verify_password_constant_time
+
+logger = logging.getLogger(__name__)
 from ..client_telemetry import client_meta_fields, extract_client_info, touch_user_client
 from ..usage import (
     backfill_usage_from_history,
@@ -201,7 +205,8 @@ def login(body: LoginIn, request: Request, db: Session = Depends(get_db)):
             .filter(func.lower(User.username) == ident.lower())
             .first()
         )
-    if not user or not verify_password(body.password, user.password_hash):
+    pw_ok = verify_password_constant_time(body.password, user.password_hash if user else None)
+    if user is None or not pw_ok:
         raise HTTPException(401, GENERIC_AUTH_ERROR)
     token = create_session(db, user)
     touch_last_login(db, user)
@@ -216,8 +221,11 @@ _RESERVED_EMAIL_DOMAINS = frozenset({"localhost", "local", "invalid", "example",
 _RESERVED_EMAIL_SUFFIXES = (".local", ".invalid", ".example", ".test")
 
 
+_EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]{2,}$")
+
+
 def _is_disallowed_email_domain(email: str) -> bool:
-    if "@" not in email:
+    if not _EMAIL_RE.match(email):
         return True
     domain = email.split("@", 1)[-1].strip().lower()
     if not domain or "." not in domain:
@@ -234,8 +242,9 @@ def register(body: RegisterIn, request: Request, db: Session = Depends(get_db)):
     email = body.email.strip().lower()
     if _is_disallowed_email_domain(email):
         raise HTTPException(400, "Enter a valid email address.")
-    if len(body.password) < 8:
-        raise HTTPException(400, "Password must be at least 8 characters")
+    pw_err = validate_new_password(body.password)
+    if pw_err:
+        raise HTTPException(400, pw_err)
     existing = db.query(User).filter(func.lower(User.email) == email).first()
     if existing:
         # Generic, do not reveal that the email exists
@@ -310,8 +319,9 @@ def forgot_password(
 def reset_password(body: ResetPasswordIn, request: Request, db: Session = Depends(get_db)):
     """Consume one-time token, set password, start a signed session (go home)."""
     rate_limit("reset", limit=10, window_sec=600, request=request)
-    if len(body.password) < 8:
-        raise HTTPException(400, "Password must be at least 8 characters")
+    pw_err = validate_new_password(body.password)
+    if pw_err:
+        raise HTTPException(400, pw_err)
     user = consume_password_reset_token(db, body.token.strip(), commit=False)
     if not user:
         raise HTTPException(400, "This reset link expired. Request a new one.")
@@ -337,8 +347,9 @@ def change_password(
 ):
     """Change the current user's password, revoke every session, and issue a new one."""
     rate_limit("change-password", limit=10, window_sec=600, request=request)
-    if len(body.new_password) < 8:
-        raise HTTPException(400, "Password must be at least 8 characters")
+    pw_err = validate_new_password(body.new_password)
+    if pw_err:
+        raise HTTPException(400, pw_err)
     if not verify_password(body.current_password, user.password_hash):
         raise HTTPException(401, GENERIC_AUTH_ERROR)
     if verify_password(body.new_password, user.password_hash):
@@ -1051,7 +1062,8 @@ def calc_chart(
     except ValueError as e:
         raise HTTPException(422, str(e)) from e
     except Exception as e:  # noqa: BLE001
-        raise HTTPException(500, f"Chart calculation failed: {e}") from e
+        logger.exception("Chart calculation failed")
+        raise HTTPException(500, "Chart calculation failed.") from e
 
     natal_id = None
     if body.save:
@@ -1246,6 +1258,7 @@ def delete_chart(
 
 @router.get("/transits/today", response_model=TransitResponse)
 def transits_today(
+    request: Request,
     natal_chart_id: int | None = None,
     user_id: int | None = Query(
         None,
@@ -1258,6 +1271,7 @@ def transits_today(
     db: Session = Depends(get_db),
     current: User | None = Depends(get_optional_user),
 ):
+    rate_limit("transits-today", limit=120, window_sec=60, request=request)
     # Bucket ephemeris at 07:00 in the account timezone for novelty day D and D-1
     # so refreshes are stable within the day (Daily Novelty Contract).
     user = None
@@ -1449,6 +1463,7 @@ def transits_today(
 
 @router.get("/transits/upcoming", response_model=UpcomingSkyResponse)
 def transits_upcoming(
+    request: Request,
     natal_chart_id: int | None = None,
     user_id: int | None = Query(
         None,
@@ -1458,6 +1473,7 @@ def transits_upcoming(
     current: User | None = Depends(get_optional_user),
 ):
     """Next 7 novelty days (tomorrow through day+7) at the same bucket as /transits/today."""
+    rate_limit("transits-upcoming", limit=60, window_sec=60, request=request)
     user = None
     if user_id is not None:
         if current is None:
@@ -1700,9 +1716,11 @@ def list_inventory(
 @router.post("/biohack/protocol", response_model=ProtocolResponseOut)
 def protocol(
     body: ProtocolRequest,
+    request: Request,
     db: Session = Depends(get_db),
     current: User = Depends(get_current_user),
 ):
+    rate_limit("biohack-protocol", limit=30, window_sec=60, request=request)
     if not _user_has_biohacking(current):
         raise HTTPException(403, "Protocols require Pro")
     # Ignore client-supplied user_id, act as the session user only.
@@ -1905,6 +1923,7 @@ def usage_page_view(
     current: User | None = Depends(get_optional_user),
 ):
     """Best-effort primary-nav page visit. Always 204; never fails the caller."""
+    rate_limit("usage-page-view", limit=120, window_sec=60, request=request)
     try:
         background_tasks.add_task(
             _run_page_view_bg,
@@ -1925,6 +1944,7 @@ def usage_literacy(
     current: User | None = Depends(get_optional_user),
 ):
     """Authenticated best-effort How to read event. Always 204; never fails the caller."""
+    rate_limit("usage-literacy", limit=120, window_sec=60, request=request)
     try:
         if current is None:
             return Response(status_code=204)
@@ -2138,10 +2158,12 @@ def telemetry_ingest(
 @router.post("/soul/sync", response_model=SoulSyncOut)
 def soul_sync(
     body: SoulSyncIn,
+    request: Request,
     db: Session = Depends(get_db),
     current: User = Depends(get_current_user),
 ):
     """Aura Alchemy between two natal charts owned by the same user."""
+    rate_limit("soul-sync", limit=60, window_sec=60, request=request)
     if body.self_chart_id == body.friend_chart_id:
         raise HTTPException(400, "Pick two different charts")
     if body.context not in CONTEXT_IDS:
