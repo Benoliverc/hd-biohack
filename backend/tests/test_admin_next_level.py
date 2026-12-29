@@ -212,7 +212,7 @@ def _add_completion(
 def test_early_hkt_timestamp_buckets_into_hkt_day():
     """00:00–08:00 HKT lands on the HKT calendar day, not the previous UTC date."""
     init_db()
-    admin = _ensure_admin()
+    _ensure_admin()
     stamp = int(datetime.utcnow().timestamp())
     db = _db()
     try:
@@ -347,6 +347,11 @@ def test_seed_excluded_from_decision_numbers_but_counted_in_including_seed():
         start, end = hkt_day_bounds_utc(hkt_today_date())
         mid = start + timedelta(hours=4)
 
+        pulse_before = overview_new_user_pulse(db)
+        daily_before = stats_daily(db, from_day=hkt_today_date(), to_day=hkt_today_date())
+        funnel_before = compute_activation_funnel(db, period_days=7)
+        signed_before = next(s for s in funnel_before["steps"] if s["key"] == "signed_up")
+
         real = _make_user(db, f"real_seed_{stamp}@example.com", created_at=mid)
         seed = _make_user(
             db, f"seed_dev_{stamp}@test.hd-biohack.local", created_at=mid
@@ -372,8 +377,11 @@ def test_seed_excluded_from_decision_numbers_but_counted_in_including_seed():
         )
 
         pulse = overview_new_user_pulse(db)
-        assert pulse["total_accounts"] <= pulse["total_accounts_including_seed"]
-        assert pulse["total_accounts_including_seed"] >= pulse["total_accounts"] + 1
+        assert pulse["total_accounts"] == pulse_before["total_accounts"] + 1
+        assert (
+            pulse["total_accounts_including_seed"]
+            == pulse_before["total_accounts_including_seed"] + 2
+        )
         new_ids = {u["id"] for u in pulse["new_today"]}
         assert real.id in new_ids
         assert seed.id not in new_ids
@@ -401,21 +409,17 @@ def test_seed_excluded_from_decision_numbers_but_counted_in_including_seed():
         )
         assert seed_logins >= 1
         # Seed must not appear in unique login / today unique counts.
-        # Verify by computing uniques from the same bucket helpers.
-        assert daily[0]["unique_users_logged_in"] >= 1
-        # Re-count uniques from non-seed only for this isolated pair via health/funnel.
+        assert daily[0]["unique_users_logged_in"] == daily_before[0]["unique_users_logged_in"] + 1
         health = pulse["health"]
-        assert health["unique_logins_today"] >= 1
+        assert health["unique_logins_today"] == pulse_before["health"]["unique_logins_today"] + 1
 
         with patch("app.usage.hkt_today_date", return_value=hkt_today_date()):
             ins = compute_insights(db, period_days=7)
-        # Seed user must not inflate new_users / active_users for this window
-        # (can't assert exact totals; assert seed-created user isn't required).
+        assert ins["period_days"] == 7
         funnel = compute_activation_funnel(db, period_days=7)
         signed = next(s for s in funnel["steps"] if s["key"] == "signed_up")
-        # The real user is in the cohort; the seed user is not.
-        # Isolate: build a 7d funnel and compare counts after adding only these two today.
-        assert signed["count"] >= 1
+        # Real user is in the cohort; seed user is excluded.
+        assert signed["count"] == signed_before["count"] + 1
     finally:
         db.close()
     print("PASS: seed excluded from decision numbers, still in total_accounts_including_seed")

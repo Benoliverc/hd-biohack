@@ -22,7 +22,6 @@ from app.models import NatalChart, UsageEvent, User
 from app.usage import (
     compute_insights,
     overview_new_user_pulse,
-    touch_last_login,
 )
 
 client = TestClient(app)
@@ -250,7 +249,6 @@ def test_activation_rollup_me_natal():
             )
         )
         db.commit()
-        uid = u.id
     finally:
         db.close()
 

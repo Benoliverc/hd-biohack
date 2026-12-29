@@ -14,7 +14,6 @@ from app.checkin.prescription import (
     _cap_words,
     _word_count,
     build_prescription,
-    pick_dominant_moment,
     pick_kit_for_moment,
 )
 from app.checkin.rules import MAIN_ACTION_MAX_WORDS
@@ -414,7 +413,6 @@ def test_offered_move_item_id_stable():
 
 def test_midday_emotional_wave_one_item_magnesium_kit():
     """Alex case: one-item Magnesium kit must yield live kit_item for midday Move."""
-    from app.checkin.prescription import pick_dominant_moment
 
     natal = _natal(
         type="Generator",
@@ -584,7 +582,6 @@ def test_glycinate_midday_steady_prefers_evening_over_breakfast():
     assert hit.get("when") == "evening"
     assert "breakfast" not in str(hit.get("when") or "").lower()
     # bank when text should be evening-primary
-    raw_when = str(hit.get("moment_chip") or "")
     assert hit.get("kit_action_id") in (
         "magnesium_glycinate_a1",
         "magnesium_glycinate_a2",

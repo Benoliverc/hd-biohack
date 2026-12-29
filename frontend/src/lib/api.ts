@@ -38,10 +38,21 @@ function isNetworkFailure(err: unknown): boolean {
   );
 }
 
-const NETWORK_HINT =
-  API_BASE.startsWith("http")
-    ? `Can't reach the API at ${API_BASE}. Check that the Railway service is up, CORS_ORIGINS includes this site, and NEXT_PUBLIC_API_URL has no trailing slash.`
-    : "Can't reach the API. Check that the backend is running and that the app uses the Next rewrite (/api/backend), or set NEXT_PUBLIC_API_URL to the absolute FastAPI HTTPS URL for mobile/static builds.";
+function networkHint(): string {
+  let nl = false;
+  if (typeof window !== "undefined") {
+    try {
+      const saved = (window.localStorage.getItem("hd-biohack:locale") || "").trim().toLowerCase();
+      const lang = (document.documentElement.lang || "").trim().toLowerCase();
+      nl = saved.startsWith("nl") || (!saved && lang.startsWith("nl"));
+    } catch {
+      /* ignore */
+    }
+  }
+  return nl
+    ? "We konden de server niet bereiken. Controleer je verbinding en probeer het opnieuw."
+    : "We could not reach the server. Check your connection and try again.";
+}
 
 /** HTTP failure from req(); status is preserved so callers can tell 401 from network blips. */
 export class ApiError extends Error {
@@ -114,7 +125,7 @@ async function req<T>(
     if (timedOut) {
       throw new ApiError("Request timed out. Check your connection and try again.", 408);
     }
-    if (isNetworkFailure(err)) throw new Error(NETWORK_HINT);
+    if (isNetworkFailure(err)) throw new Error(networkHint());
     throw err instanceof Error ? err : new Error(String(err));
   } finally {
     if (timer) clearTimeout(timer);

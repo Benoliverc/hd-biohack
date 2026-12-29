@@ -38,7 +38,7 @@ def seed_test_password_users() -> None:
 def cleanup_probe_user() -> None:
     """Delete ONLY the auth-audit probe user (id 18 / exact email) if present."""
     from sqlalchemy import text as sql_text
-    from .database import SessionLocal, engine
+    from .database import SessionLocal
     from .models import User
 
     db = SessionLocal()

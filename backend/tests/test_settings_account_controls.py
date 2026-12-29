@@ -161,7 +161,7 @@ def _seed_owned_rows(user_id: int, email: str, *, second_session: bool = True) -
     try:
         user = db.get(User, user_id)
         assert user is not None
-        raw_reset = create_password_reset_token(db, user)
+        create_password_reset_token(db, user)
         ids["reset_raw"] = 1
         if second_session:
             create_session(db, user)

@@ -387,11 +387,11 @@ def pick_kit_lead(
         chip_bits.append(energy_label)
     centers = list((action.get("moments") or {}).get("centers") or [])
     if focus_centers:
-        for c in focus_centers:
-            if c in centers or str(c).replace(" ", "_") in {
+        for center in focus_centers:
+            if center in centers or str(center).replace(" ", "_") in {
                 str(x).replace(" ", "_") for x in centers
             }:
-                chip_bits.append(str(c).replace("_", " "))
+                chip_bits.append(str(center).replace("_", " "))
                 break
     if not chip_bits and slot:
         chip_bits.append(slot.title())

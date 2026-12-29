@@ -21,7 +21,6 @@ from app.hd.variables import (
     MOTIVATION_BY_COLOR,
     PERSPECTIVE_BY_COLOR,
     VARIABLE_KEYS,
-    variables_for_chart,
     variables_from_longitudes,
     with_variables,
 )

@@ -718,36 +718,8 @@ def _slot_from_stack(
     if not stack_items:
         return None
     # No owned kit: allow non-owned stack recommendation only.
-    avoid = {str(x) for x in (avoid_ids or ())}
-    owned_hits = [it for it in stack_items if _inv_hit(it["name"], owned)]
-    if owned:
-        # Owned path already returned above; reaching here means owned was empty.
-        owned_hits = []
-    if avoid and owned_hits:
-        from .kit_variety import match_owned_supplements
-
-        filtered: list[dict] = []
-        for it in owned_hits:
-            matched = match_owned_supplements([it["name"]])
-            sid = str((matched[0].get("id") if matched else "") or "")
-            if sid and sid in avoid:
-                continue
-            filtered.append(it)
-        if filtered:
-            owned_hits = filtered
-        else:
-            # Every owned stack hit was already used earlier today — no duplicate
-            return None
-    # Rotate among owned stack hits across HKT days when bank missed.
-    if len(owned_hits) > 1 and ctx.get("day_key"):
-        import hashlib
-
-        key = f"stack|{ctx.get('day_key')}|{when}|{','.join(sorted(owned))}"
-        idx = int(hashlib.sha256(key.encode()).hexdigest()[:8], 16) % len(owned_hits)
-        pick = owned_hits[idx]
-    else:
-        pick = owned_hits[0] if owned_hits else stack_items[0]
-    row = _plan_item(
+    pick = stack_items[0]
+    return _plan_item(
         when,
         pick["name"],
         "As on your label / clinician guidance",
@@ -755,16 +727,6 @@ def _slot_from_stack(
         owned,
         priority,
     )
-    # Attach kit id when bank knows this name so used_kit_ids can track it
-    if row.get("in_inventory") and not row.get("kit_supplement_id"):
-        from .kit_variety import match_owned_supplements
-
-        matched = match_owned_supplements([pick["name"]])
-        if matched:
-            row = dict(row)
-            row["kit_supplement_id"] = str(matched[0].get("id") or "")
-            row["matched_as"] = str(matched[0].get("matched_as") or pick["name"])
-    return row
 
 
 def _pick_timed_supports(
@@ -787,12 +749,10 @@ def _pick_timed_supports(
     Always-on daylight / caffeine / magnesium are NOT the permanent lead trio —
     they live in baseline_kit instead. Kit leads rotate by HKT day + moment fit.
     """
-    undefined = set(natal.get("undefined_centers", []))
     defined = set(natal.get("defined_centers", []))
     newly = set(overlay.get("newly_defined_centers", []))
     focus = set(focus_centers) | newly
     authority_raw = str(natal.get("authority") or "")
-    open_sp = "Solar_Plexus" in undefined
     auth_l = authority_raw.lower()
     emotional_auth = "emotional" in auth_l or "solar plexus" in auth_l
     sacral_def = "Sacral" in defined
@@ -1193,7 +1153,8 @@ def _build_actionable_plans(
             f"({strategy or 'Strategy'}). Keep open centers from borrowing urgency."
         )
 
-    daily_signal = ind.get("daily_signal") if isinstance(ind.get("daily_signal"), dict) else {}
+    raw_daily_signal = ind.get("daily_signal")
+    daily_signal: dict[str, Any] = raw_daily_signal if isinstance(raw_daily_signal, dict) else {}
     signal_source = str(daily_signal.get("source") or "") or None
     # Prefer not to fight Today's "From your kit" line (same HKT day).
     today_kit = ind.get("kit_item") if isinstance(ind.get("kit_item"), dict) else None

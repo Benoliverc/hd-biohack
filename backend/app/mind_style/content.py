@@ -7,6 +7,8 @@ follow that voice. The review list of newly written strings is written_strings.j
 
 from __future__ import annotations
 
+from typing import Any
+
 LINE_NAMES = {
     1: "Investigator",
     2: "Hermit",
@@ -119,7 +121,7 @@ PORTRAIT_CLAUSES = {
     },
 }
 
-LABELS = {
+LABELS: dict[str, dict[str, Any]] = {
     "en": {
         "source": "Your chart + Mind style {letters}, chosen by you",
         "heading": "How your chart and Mind style fit together",

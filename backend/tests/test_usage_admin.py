@@ -23,7 +23,6 @@ from app.models import UsageEvent, User
 from app.usage import (
     admin_email_set,
     is_admin_email,
-    record_page_view,
     record_usage_event,
     stats_daily,
     stats_monthly,
@@ -376,7 +375,6 @@ def test_ac6_unique_users_logged_in():
         assert len(daily) == 1
         # Other logins may exist for this HKT day; these two non-seed users must be counted.
         assert daily[0]["unique_users_logged_in"] >= 2
-        a_id, b_id = u1.id, u2.id
     finally:
         db.close()
 
@@ -429,44 +427,19 @@ def test_ac8_empty_events_ok():
 
 def test_ac9_event_write_failure_does_not_break_login():
     admin, _ = _ensure_users()
-    with patch("app.api.routes.record_usage_event", side_effect=RuntimeError("boom")):
-        # record_usage_event itself swallows — but if route called a raising version:
-        pass
-    # The helper swallows; patch SessionLocal inside usage to raise on commit
     with patch("app.usage.SessionLocal") as mock_sl:
         mock_db = mock_sl.return_value
         mock_db.commit.side_effect = RuntimeError("db blip")
-        # Should not raise
+        # Direct helper must not raise
         record_usage_event(
             user_id=admin.id,
             email=admin.email,
             event_type="login",
         )
-    r = client.post("/auth/login", json={"username": "Benjamin", "password": "Wolkje"})
+        # Login route must still return 200 even when usage DB writes fail
+        r = client.post("/auth/login", json={"username": "Benjamin", "password": "Wolkje"})
     assert r.status_code == 200, r.text
     print("PASS AC9: best-effort logging + login still 200")
-
-
-if __name__ == "__main__":
-    test_admin_email_allowlist()
-    test_ac2_non_admin_403()
-    test_ac1_admin_can_list_events()
-    test_ac3_login_records_event()
-    test_ac4_chart_generated_even_without_save()
-    test_ac5_protocol_generated()
-    test_ac6_unique_users_logged_in()
-    test_ac7_week_month_rollups()
-    test_ac8_empty_events_ok()
-    test_ac9_event_write_failure_does_not_break_login()
-    test_page_view_known_path_records_metadata()
-    test_page_view_unknown_path_writes_nothing()
-    test_page_view_logged_out_counts_views_not_unique()
-    test_page_view_logged_in_increments_views_and_unique()
-    test_page_visits_in_week_month_rollups()
-    test_default_events_exclude_page_view_pages_filter_includes()
-    test_page_view_path_normalization()
-    test_non_admin_still_403_on_usage_stats()
-    print("ALL usage admin tests passed")
 
 
 
@@ -817,4 +790,26 @@ def test_set_tier_requires_admin_and_allows_any_person():
     assert body4["subscription_tier"] == "biohacker_pro"
     assert body4["biohacking_enabled"] is True
     print("PASS: set_tier admin may change any person; non-admin cannot")
+
+
+if __name__ == "__main__":
+    test_admin_email_allowlist()
+    test_ac2_non_admin_403()
+    test_ac1_admin_can_list_events()
+    test_ac3_login_records_event()
+    test_ac4_chart_generated_even_without_save()
+    test_ac5_protocol_generated()
+    test_ac6_unique_users_logged_in()
+    test_ac7_week_month_rollups()
+    test_ac8_empty_events_ok()
+    test_ac9_event_write_failure_does_not_break_login()
+    test_page_view_known_path_records_metadata()
+    test_page_view_unknown_path_writes_nothing()
+    test_page_view_logged_out_counts_views_not_unique()
+    test_page_view_logged_in_increments_views_and_unique()
+    test_page_visits_in_week_month_rollups()
+    test_default_events_exclude_page_view_pages_filter_includes()
+    test_page_view_path_normalization()
+    test_non_admin_still_403_on_usage_stats()
+    print("ALL usage admin tests passed")
 

@@ -232,7 +232,7 @@ def test_why_does_not_restate_chips():
         "alone",
         natal={"type": "Projector", "strategy": "Wait for the Invitation"},
     )
-    text, why, micro = action.text, action.why, action.micro
+    _text, why, micro = action.text, action.why, action.micro
     low = why.lower()
     assert "energy is" not in low
     assert "drained" not in low
@@ -407,7 +407,7 @@ def test_main_action_sky_on_hyper_and_charged():
             transit=transit,
             overlay={"newly_defined_centers": [], "bridged_channels": []},
         )
-        text, why, micro = action.text, action.why, action.micro
+        text, why, _micro = action.text, action.why, action.micro
         # Sky / gate mechanics live in Why — Main stays plain ≤20 words.
         why_l = why.lower()
         assert "sun 12.3" in why_l or "moon 44.2" in why_l, (level, why)
@@ -496,7 +496,7 @@ def test_consecutive_hkt_days_different_daily_signal_keys():
 def test_sky_story_chapter_and_tomorrow_tease():
     """Sky Story: chapter lines under signal inputs; tomorrow never a Move."""
     from datetime import date
-    from app.checkin.novelty import compute_sky_story, compute_tomorrow_tease
+    from app.checkin.novelty import compute_sky_story
 
     natal = _natal()
     today = _transit(sun_g=50, sun_l=5, moon_g=51, moon_l=4)
@@ -549,8 +549,8 @@ def test_sky_story_first_day_fallback():
 
 
 def test_sky_story_bridge_day_count_with_walker():
-    from datetime import date, timedelta
-    from app.checkin.novelty import compute_sky_story, hkt_bucket_instant
+    from datetime import date
+    from app.checkin.novelty import compute_sky_story
 
     natal = _natal()
     bridge = {
@@ -609,7 +609,7 @@ def test_derive_attaches_sky_story():
 
 def test_tomorrow_tease_moon_leaves_vs_holds():
     from datetime import date
-    from app.checkin.novelty import compute_tomorrow_tease, hkt_bucket_instant
+    from app.checkin.novelty import compute_tomorrow_tease
 
     day = date(2026, 10, 24)
     today = _transit(sun_g=50, sun_l=4, moon_g=17, moon_l=1)

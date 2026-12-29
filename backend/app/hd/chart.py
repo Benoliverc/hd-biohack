@@ -12,7 +12,7 @@ from .channels import active_channels, defined_centers, hanging_gates
 from .environment import environment_from_node_longitudes, with_environment
 from .ephemeris import _SWE_LOCK, datetime_to_jd, find_design_jd, positions_at
 from .incarnation_cross import incarnation_cross_for_chart, with_incarnation_cross
-from .mandala import GateLine, longitude_to_gate_line, opposite_gate
+from .mandala import longitude_to_gate_line, opposite_gate
 from .variables import variables_from_longitudes, with_variables
 from .type_authority import (
     derive_authority,
@@ -303,8 +303,11 @@ def _annotate_bridged_channel(
     for act in transit.get("activations") or []:
         if not isinstance(act, dict):
             continue
+        raw_gate = act.get("gate")
+        if raw_gate is None:
+            continue
         try:
-            gate = int(act.get("gate"))
+            gate = int(raw_gate)
         except (TypeError, ValueError):
             continue
         if gate not in transit_end_set:

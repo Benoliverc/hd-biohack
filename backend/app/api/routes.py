@@ -514,7 +514,6 @@ def _move_selection_context(
     for Pro down-ranking.
     """
     history: list[dict] = []
-    avoid_move_texts: list[str] = []
     avoid: list[str] = []
     avoid_today: list[str] = []
     if user_id is not None and natal_chart_id is not None:
@@ -1046,7 +1045,7 @@ def calc_chart(
     try:
         chart = calculate_chart(
             y, m, d, hour, minute, second,
-            lat=geo["lat"], lon=geo["lon"],
+            lat=float(geo["lat"]), lon=float(geo["lon"]),  # type: ignore[arg-type]
         )
     except ValueError as e:
         raise HTTPException(422, str(e)) from e
@@ -2109,7 +2108,6 @@ def telemetry_ingest(
 ):
     """V2 stub: accept wearable daily metrics for future protocol merge."""
     require_self(current, body.user_id)
-    user = current
     existing = (
         db.query(UserBiometricsDaily)
         .filter(UserBiometricsDaily.user_id == body.user_id, UserBiometricsDaily.day == body.day)

@@ -1579,7 +1579,7 @@ function WeekSkyCard({
       <div className="mt-3 space-y-3">
       {theme && (
         <p className="type-body text-fg" data-testid="week-theme">
-          {theme}
+          {localizeProtocolText(locale, theme)}
         </p>
       )}
       {skyNote && (
@@ -1590,7 +1590,7 @@ function WeekSkyCard({
               {t("page.protocols.skyNoteThisWeek")}
             </span>
           </summary>
-          <p className="mt-1.5 type-body text-fg-secondary">{skyNote}</p>
+          <p className="mt-1.5 type-body text-fg-secondary">{localizeProtocolText(locale, skyNote)}</p>
         </details>
       )}
 
@@ -1617,7 +1617,7 @@ function WeekSkyCard({
               {groupedDays.map(({ day, rows }) => (
                 <li key={day}>
                   <p className="type-caption font-medium text-fg-secondary">
-                    {formatWeekDayLabel(day)}
+                    {formatWeekDayLabel(day, locale)}
                   </p>
                   <ul className="mt-1.5 space-y-1.5">
                     {rows.map((r) => {
