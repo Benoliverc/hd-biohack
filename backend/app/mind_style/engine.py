@@ -445,12 +445,10 @@ def reinforce_themes(facts: dict, letters: str, locale: str) -> list[dict]:
             full = locked
         else:
             clauses = []
-            letter = item["hits"][0][1]
-            for mechanic, hit_letter, _weight in sorted(item["hits"], key=lambda hit: _rank(hit[0])):
+            for mechanic, _hit_letter, _weight in sorted(item["hits"], key=lambda hit: _rank(hit[0])):
                 clause = MECHANIC_CLAUSE[locale].get(mechanic)
                 if clause:
                     clauses.append(clause)
-                letter = hit_letter
             close = {
                 "en": {
                     "looking_ahead": "Looking at what something could become keeps that direction in view.",
@@ -612,7 +610,7 @@ def build_combined_view(chart: dict, letters: str, locale: str) -> dict:
         portrait_paragraph_2(letters, locale),
         portrait_paragraph_3(reinforce, pull, locale),
     ]
-    rule_ids = []
+    rule_ids: list[str] = []
     for block in blocks:
         rule_ids.extend(f"letter:{block['letter']}:{mechanic}" for mechanic in block["mechanics"])
     for theme in reinforce + pull:

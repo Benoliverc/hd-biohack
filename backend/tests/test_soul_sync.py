@@ -1004,7 +1004,7 @@ def test_copy_parts_present_and_english_bodies_unchanged():
         assert isinstance(part.get("params"), dict), path
 
     # English bodies used by existing pins still match the pre-CopyPart wording.
-    mag = compute_soul_sync(a, b, context="life")
+    compute_soul_sync(a, b, context="life")
     # nameless (no partner meta) still has English lede and nameless love keys
     nameless = compute_soul_sync(
         a,

@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from app.auth import hash_password
 from app.database import SessionLocal, init_db
 from app.main import app
-from app.models import NatalChart, ProtocolCompletion, User, UserDailyIntention
+from app.models import NatalChart, ProtocolCompletion, User
 
 client = TestClient(app)
 

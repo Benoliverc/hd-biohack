@@ -1743,7 +1743,7 @@ def build_cards(
     )
 
     # Card 4 — somatic_playbook
-    protocols: list[dict[str, str]] = []
+    protocols: list[dict[str, Any]] = []
     if sacral_asymmetry(type_a, type_b):
         sacral_name = first_name_from_label(label_b)
         sacral_lead = (

@@ -1,7 +1,6 @@
 import { createRoot, type Root } from "react-dom/client";
 import { type ReactElement } from "react";
 import { toBlob } from "html-to-image";
-import html2canvas from "html2canvas";
 import { inlineSvgStyles } from "./inlineSvgStyles";
 
 function waitFrames(n = 2): Promise<void> {
@@ -214,6 +213,7 @@ async function elementToPngBlob(
     // (even after SVG flatten). html2canvas with foreignObjectRendering:false
     // redraws the DOM on this same node and does not taint.
     void err;
+    const { default: html2canvas } = await import("html2canvas");
     const canvas = await html2canvas(el, {
       width,
       height,

@@ -112,53 +112,68 @@ def test_transits_and_soul_idor_protection():
 
         soul_foreign = client.post(
             "/soul/sync",
-            json={"self_chart_id": chart_b_id, "friend_chart_id": chart_a_id, "context": "life"},
+            json={
+                "user_id": _user_b["id"],
+                "self_chart_id": chart_b_id,
+                "friend_chart_id": chart_a_id,
+                "context": "life",
+            },
             headers=headers_b,
         )
         assert soul_foreign.status_code == 404, soul_foreign.text
 
 
 def test_pro_only_inventory_and_protocol_gate():
+    prev_beta = os.environ.get("BETA_FULL_ACCESS")
+    os.environ["BETA_FULL_ACCESS"] = "false"
+    get_settings.cache_clear()
     init_db()
-    with TestClient(app) as client:
-        headers_free, free_user = _register(client, "free-gate@example.com")
-        db = SessionLocal()
-        try:
-            row = db.get(User, free_user["id"])
-            assert row is not None
-            row.subscription_tier = "free"
-            row.biohacking_enabled = False
-            db.commit()
-        finally:
-            db.close()
+    try:
+        with TestClient(app) as client:
+            headers_free, free_user = _register(client, "free-gate@example.com")
+            db = SessionLocal()
+            try:
+                row = db.get(User, free_user["id"])
+                assert row is not None
+                row.subscription_tier = "free"
+                row.biohacking_enabled = False
+                db.commit()
+            finally:
+                db.close()
 
-        assert client.get(f"/inventory/{free_user['id']}", headers=headers_free).status_code == 403
-        assert (
-            client.post(
-                "/inventory",
-                json={"user_id": free_user["id"], "name": "Magnesium"},
-                headers=headers_free,
-            ).status_code
-            == 403
-        )
-        assert (
-            client.patch("/inventory/1", json={"is_usual": True}, headers=headers_free).status_code
-            == 403
-        )
-        assert (
-            client.delete(
-                f"/inventory/1?user_id={free_user['id']}", headers=headers_free
-            ).status_code
-            == 403
-        )
-        assert (
-            client.post(
-                "/biohack/protocol",
-                json={"user_id": free_user["id"]},
-                headers=headers_free,
-            ).status_code
-            == 403
-        )
+            assert client.get(f"/inventory/{free_user['id']}", headers=headers_free).status_code == 403
+            assert (
+                client.post(
+                    "/inventory",
+                    json={"user_id": free_user["id"], "name": "Magnesium"},
+                    headers=headers_free,
+                ).status_code
+                == 403
+            )
+            assert (
+                client.patch("/inventory/1", json={"is_usual": True}, headers=headers_free).status_code
+                == 403
+            )
+            assert (
+                client.delete(
+                    f"/inventory/1?user_id={free_user['id']}", headers=headers_free
+                ).status_code
+                == 403
+            )
+            assert (
+                client.post(
+                    "/biohack/protocol",
+                    json={"user_id": free_user["id"]},
+                    headers=headers_free,
+                ).status_code
+                == 403
+            )
+    finally:
+        if prev_beta is None:
+            os.environ.pop("BETA_FULL_ACCESS", None)
+        else:
+            os.environ["BETA_FULL_ACCESS"] = prev_beta
+        get_settings.cache_clear()
 
 
 def test_reset_password_atomic_rollback_preserves_token():

@@ -1092,7 +1092,7 @@ def build_prescription(
         "kit_usual_applies": bool(kit_usual_applies),
         "usual_delta": usual_delta,
         "kit_item": None
-        if placeholder
+        if placeholder or kit_item is None
         else {
             "name": kit_item["name"],
             "dose": kit_item.get("dose") or "",

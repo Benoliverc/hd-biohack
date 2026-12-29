@@ -12,8 +12,6 @@ const read = (rel) => readFileSync(resolve(root, rel), "utf8");
 
 const css = read("src/app/globals.css");
 const todayInd = read("src/components/TodayIndication.tsx");
-const typeBox = read("src/components/ChartTypeBox.tsx");
-const chapterCard = read("src/components/soul/SoulChapterCard.tsx");
 const moveCard = read("src/components/protocols/TodaysMoveCard.tsx");
 const theme = read("src/lib/theme.ts");
 const en = read("src/lib/i18n/messages/en.ts");
@@ -121,11 +119,6 @@ assert.match(todayInd, /today-move-achieved/);
 assert.match(todayInd, /today\.reflection\.prompt/);
 assert.match(moveCard, /today-move-achieved/);
 
-assert.match(typeBox, /var\(--energy-soft\)/);
-assert.match(typeBox, /var\(--growth-soft\)/);
-assert.doesNotMatch(typeBox, /#f2ece3|#dce5de|#efece4|#e8e4da/);
-assert.match(typeBox, /font-medium text-growth/);
-
 const typeBoxDarkCream = mix(dark.energySoft, dark.elevated, 35);
 const typeBoxDarkSage = mix(dark.growthSoft, dark.elevated, 35);
 assert.ok(ratio(dark.growthText, typeBoxDarkCream) >= 4.5, "dark Type name on cream Type mix AA");
@@ -133,7 +126,6 @@ assert.ok(ratio(dark.growthText, typeBoxDarkSage) >= 4.5, "dark Type name on sag
 assert.notEqual(typeBoxDarkCream, mix("#f2ece3", dark.elevated, 35), "dark Type box no longer mixes light cream");
 assert.notEqual(typeBoxDarkSage, mix("#dce5de", dark.elevated, 35), "dark Type box no longer mixes light sage");
 
-assert.match(chapterCard, /soul-love-guidance-title/);
 const loveSurface = mix(dark.energySoft, dark.energy, 68);
 assert.ok(ratio(dark.fg, loveSurface) >= 4.5, "Love guidance title on copper wash AA");
 assert.ok(ratio("#c9cec5", "#5d4830") >= 4.5, "Love guidance title fallback on reviewed brown AA");

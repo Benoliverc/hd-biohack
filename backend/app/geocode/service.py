@@ -432,7 +432,7 @@ def _geocode_nominatim(query: str) -> dict | None:
         "User-Agent": settings.nominatim_user_agent,
         "Accept": "application/json",
     }
-    params = {"q": query, "format": "json", "limit": 1}
+    params: dict[str, str | int] = {"q": query, "format": "json", "limit": 1}
     try:
         with httpx.Client(timeout=4.0) as client:
             r = client.get(
@@ -461,7 +461,7 @@ async def _geocode_nominatim_async(query: str) -> dict | None:
         "User-Agent": settings.nominatim_user_agent,
         "Accept": "application/json",
     }
-    params = {"q": query, "format": "json", "limit": 1}
+    params: dict[str, str | int] = {"q": query, "format": "json", "limit": 1}
     try:
         async with httpx.AsyncClient(timeout=4.0) as client:
             r = await client.get(
@@ -479,7 +479,7 @@ async def _geocode_nominatim_async(query: str) -> dict | None:
 
 def _geocode_open_meteo(query: str) -> dict | None:
     """Free Open-Meteo geocoding — works from many cloud IPs where Nominatim 403s."""
-    params = {"name": query, "count": 1, "language": "en", "format": "json"}
+    params: dict[str, str | int] = {"name": query, "count": 1, "language": "en", "format": "json"}
     try:
         with httpx.Client(timeout=4.0) as client:
             r = client.get("https://geocoding-api.open-meteo.com/v1/search", params=params)
@@ -490,7 +490,7 @@ def _geocode_open_meteo(query: str) -> dict | None:
 
 
 async def _geocode_open_meteo_async(query: str) -> dict | None:
-    params = {"name": query, "count": 1, "language": "en", "format": "json"}
+    params: dict[str, str | int] = {"name": query, "count": 1, "language": "en", "format": "json"}
     try:
         async with httpx.AsyncClient(timeout=4.0) as client:
             r = await client.get("https://geocoding-api.open-meteo.com/v1/search", params=params)
@@ -501,7 +501,7 @@ async def _geocode_open_meteo_async(query: str) -> dict | None:
 
 
 def _suggest_open_meteo(query: str, limit: int = 6) -> list[dict]:
-    params = {"name": query, "count": limit, "language": "en", "format": "json"}
+    params: dict[str, str | int] = {"name": query, "count": limit, "language": "en", "format": "json"}
     try:
         with httpx.Client(timeout=4.0) as client:
             r = client.get("https://geocoding-api.open-meteo.com/v1/search", params=params)
@@ -512,7 +512,7 @@ def _suggest_open_meteo(query: str, limit: int = 6) -> list[dict]:
 
 
 async def _suggest_open_meteo_async(query: str, limit: int = 6) -> list[dict]:
-    params = {"name": query, "count": limit, "language": "en", "format": "json"}
+    params: dict[str, str | int] = {"name": query, "count": limit, "language": "en", "format": "json"}
     try:
         async with httpx.AsyncClient(timeout=4.0) as client:
             r = await client.get("https://geocoding-api.open-meteo.com/v1/search", params=params)

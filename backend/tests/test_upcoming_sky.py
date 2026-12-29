@@ -240,7 +240,25 @@ def test_upcoming_missing_chart_404(monkeypatch):
 
     init_db()
     monkeypatch.setattr(routes_mod, "hkt_today", lambda tz_name=None: date(2026, 11, 11))
-    res = client.get("/transits/upcoming", params={"natal_chart_id": 9_999_999})
+    unauth = client.get("/transits/upcoming", params={"natal_chart_id": 9_999_999})
+    assert unauth.status_code == 401
+
+    reg = client.post(
+        "/auth/register",
+        json={"email": "upcoming-404@example.com", "password": "secret-pass-1", "first_name": "Sky"},
+    )
+    if reg.status_code == 401:
+        reg = client.post(
+            "/auth/login",
+            json={"username": "upcoming-404@example.com", "password": "secret-pass-1"},
+        )
+    assert reg.status_code == 200, reg.text
+    headers = {"Authorization": f"Bearer {reg.json()['access_token']}"}
+    res = client.get(
+        "/transits/upcoming",
+        params={"natal_chart_id": 9_999_999},
+        headers=headers,
+    )
     assert res.status_code == 404
 
 

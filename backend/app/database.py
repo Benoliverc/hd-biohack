@@ -296,7 +296,9 @@ def upgrade_existing_free_users_to_pro() -> int:
     switch back to Free) must not re-upgrade rows. Returns the number of rows
     upgraded on this run (0 if already applied).
     """
-    from sqlalchemy import inspect
+    from typing import cast
+
+    from sqlalchemy import Table, inspect
 
     from .models import DataMigration, User
 
@@ -304,7 +306,7 @@ def upgrade_existing_free_users_to_pro() -> int:
     if "users" not in insp.get_table_names():
         return 0
 
-    Base.metadata.create_all(bind=engine, tables=[DataMigration.__table__])
+    Base.metadata.create_all(bind=engine, tables=[cast(Table, DataMigration.__table__)])
 
     db = SessionLocal()
     try:
@@ -353,7 +355,9 @@ def _ensure_user_is_admin_column() -> None:
 
 def backfill_users_is_admin() -> int:
     """One-time backfill: grant persisted is_admin=True only to existing registered ADMIN_EMAILS rows."""
-    from sqlalchemy import func, inspect
+    from typing import cast
+
+    from sqlalchemy import Table, func, inspect
 
     from .models import DataMigration, User
     from .usage import admin_email_set
@@ -362,7 +366,7 @@ def backfill_users_is_admin() -> int:
     if "users" not in insp.get_table_names():
         return 0
 
-    Base.metadata.create_all(bind=engine, tables=[DataMigration.__table__])
+    Base.metadata.create_all(bind=engine, tables=[cast(Table, DataMigration.__table__)])
     emails = sorted(admin_email_set())
 
     db = SessionLocal()

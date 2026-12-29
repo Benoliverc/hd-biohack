@@ -191,7 +191,7 @@ def consume_password_reset_token(db: Session, raw: str, *, commit: bool = True) 
         )
         .values(used_at=now)
     )
-    if (result.rowcount or 0) != 1:
+    if (getattr(result, "rowcount", 0) or 0) != 1:
         db.rollback()
         return None
     if commit:

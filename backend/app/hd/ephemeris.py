@@ -59,7 +59,7 @@ def _calc_lon(jd: float, body: int) -> PlanetPosition:
         if ret < 0:
             # Fallback to Moshier if file missing
             result, ret = swe.calc_ut(jd, body, swe.FLG_MOSEPH | swe.FLG_SPEED)
-    lon, lat, dist, lon_speed = result[0], result[1], result[2], result[3]
+    lon, lat, _dist, lon_speed = result[0], result[1], result[2], result[3]
     return PlanetPosition(name="", longitude=lon % 360.0, latitude=lat, speed=lon_speed)
 
 

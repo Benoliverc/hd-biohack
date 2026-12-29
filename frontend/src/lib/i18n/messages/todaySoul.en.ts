@@ -438,7 +438,7 @@ export const todaySoulMessages = {
   "today.skyStory.sunNewLine": "Sun still Gate {gate}, now line {line}.",
   "today.skyStory.sunStill": "Sun and Earth are still in this theme: day {day}.",
   // Unnamed bridge parts are replaced with bridgeNamed or omitted before render.
-  "today.skyStory.bridgeOn": "Channel {a}-{b} is on as a temporary bridge.",
+  "today.skyStory.bridgeOn": "A temporary bridge switched on today.",
   "today.skyStory.bridgeDay": "This bridge is on day {day}.",
   "today.skyStory.bridgeActive": "A bridge is active today.",
   "today.skyStory.bridgeCleared": "Yesterday's bridge cleared.",

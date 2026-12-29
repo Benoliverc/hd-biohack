@@ -559,18 +559,18 @@ def backfill_usage_from_history(db: Session) -> dict[str, int]:
         )
         added_charts += 1
 
-    for row in db.query(WeeklyProtocol).all():
-        if row.id in existing_protocol_ids:
+    for proto in db.query(WeeklyProtocol).all():
+        if proto.id in existing_protocol_ids:
             continue
-        u = users.get(row.user_id)
+        u = users.get(proto.user_id)
         db.add(
             UsageEvent(
-                user_id=row.user_id,
+                user_id=proto.user_id,
                 email=(u.email if u else "")[:255],
                 event_type="protocol_generated",
-                created_at=row.created_at or datetime.utcnow(),
+                created_at=proto.created_at or datetime.utcnow(),
                 metadata_json={
-                    "protocol_id": row.id,
+                    "protocol_id": proto.id,
                     "natal_chart_id": None,
                     "backfill": True,
                 },
@@ -960,22 +960,22 @@ def overview_new_user_pulse(
     seen_ids: set[int] = set()
     user_map = {u.id: u for u in users}
     for r in signup_rows:
-        u = user_map.get(r.user_id) if r.user_id is not None else None
-        if u is not None and is_seed_or_dev_user(u):
+        signup_user = user_map.get(r.user_id) if r.user_id is not None else None
+        if signup_user is not None and is_seed_or_dev_user(signup_user):
             continue
-        if u is None and _is_seed_or_dev_email(r.email):
+        if signup_user is None and _is_seed_or_dev_email(r.email):
             continue
         meta = r.metadata_json if isinstance(r.metadata_json, dict) else {}
         banner.append(
             {
                 "user_id": r.user_id,
-                "display_name": (u.display_name if u else "") or "",
-                "email": r.email or (u.email if u else ""),
+                "display_name": (signup_user.display_name if signup_user else "") or "",
+                "email": r.email or (signup_user.email if signup_user else ""),
                 "created_at": r.created_at,
                 "source": "signup_event",
-                "platform": meta.get("platform") or (getattr(u, "last_platform", None) if u else None),
-                "app_version": meta.get("app_version") or (getattr(u, "last_app_version", None) if u else None),
-                "web_version": meta.get("web_version") or (getattr(u, "last_web_version", None) if u else None),
+                "platform": meta.get("platform") or (getattr(signup_user, "last_platform", None) if signup_user else None),
+                "app_version": meta.get("app_version") or (getattr(signup_user, "last_app_version", None) if signup_user else None),
+                "web_version": meta.get("web_version") or (getattr(signup_user, "last_web_version", None) if signup_user else None),
             }
         )
         if r.user_id is not None:
@@ -1425,7 +1425,7 @@ def compute_insights(db: Session, *, period_days: int = 30) -> dict[str, Any]:
             UsageEvent.event_type == "chart_generated",
             UsageEvent.created_at >= start,
             UsageEvent.created_at < end,
-            UsageEvent.user_id.in_(active_ids) if active_ids else False,
+            UsageEvent.user_id.in_(active_ids),
         )
         .count()
         if active_ids
@@ -1437,7 +1437,7 @@ def compute_insights(db: Session, *, period_days: int = 30) -> dict[str, Any]:
             UsageEvent.event_type == "protocol_generated",
             UsageEvent.created_at >= start,
             UsageEvent.created_at < end,
-            UsageEvent.user_id.in_(active_ids) if active_ids else False,
+            UsageEvent.user_id.in_(active_ids),
         )
         .count()
         if active_ids
