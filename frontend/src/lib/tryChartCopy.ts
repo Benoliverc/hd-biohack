@@ -178,7 +178,9 @@ export function computeLiveSkyPreview(
     }
   }
 
-  const combined = new Set<number>([...natalGates, ...transitGates]);
+  const combined = new Set<number>();
+  natalGates.forEach((g) => combined.add(g));
+  transitGates.forEach((g) => combined.add(g));
   let bridgeCount = 0;
   for (const [a, b] of channels) {
     if (natalChannels.has(normChannelKey(a, b))) continue;
