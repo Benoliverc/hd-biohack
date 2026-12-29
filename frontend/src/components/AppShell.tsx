@@ -49,7 +49,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <main className="app-bottom-safe safe-area-x mx-auto max-w-6xl px-4 pt-8">
+    <main className="app-bottom-safe app-main-pad-x mx-auto max-w-6xl pt-8">
       <AuthGate>{children}</AuthGate>
     </main>
   );

@@ -357,6 +357,11 @@ html:has(.app-header[data-scrolled="true"]) .chart-section-nav {
   padding-right: env(safe-area-inset-right, 0px);
 }
 
+.app-main-pad-x {
+  padding-left: max(1rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1rem, env(safe-area-inset-right, 0px));
+}
+
 .app-bottom-safe {
   padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
 }

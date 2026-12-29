@@ -115,10 +115,12 @@ function ResetForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <div className="safe-area-top safe-area-bottom safe-area-x flex min-h-[100dvh] items-start justify-center bg-canvas px-4 py-10">
-      <Suspense fallback={<div className="type-body text-fg-muted">…</div>}>
-        <ResetForm />
-      </Suspense>
+    <div className="safe-area-top safe-area-bottom safe-area-x min-h-[100dvh] bg-canvas">
+      <div className="flex min-h-[100dvh] items-start justify-center px-4 py-10">
+        <Suspense fallback={<div className="type-body text-fg-muted">…</div>}>
+          <ResetForm />
+        </Suspense>
+      </div>
     </div>
   );
 }
