@@ -44,12 +44,27 @@ PLANET_ORDER = [
 ]
 
 
+class NonExistentLocalTimeError(ValueError):
+    """Raised when a local civil time never occurred because clocks jumped forward."""
+
+
 def local_birth_to_utc(
     year: int, month: int, day: int,
     hour: int, minute: int, second: int,
     lat: float, lon: float,
 ) -> datetime:
-    """Convert local civil birth time at lat/lon to exact UTC using IANA TZDB."""
+    """Convert local civil birth time at lat/lon to exact UTC using IANA TZDB.
+
+    Ambiguous fall-back times (the repeated hour when clocks move back) use
+    fold=0, the first occurrence of that wall clock, which is still on summer
+    time. Example: Europe/Brussels 2023-10-29 02:30 maps to 00:30 UTC.
+
+    Non-existent spring-forward times (the skipped hour when clocks jump
+    ahead) are rejected with NonExistentLocalTimeError. Detection round-trips
+    local.astimezone(timezone.utc).astimezone(tz) and compares the wall clock.
+    Silently shifting the birth time would compute a different chart, so the
+    caller should treat this as a validation error.
+    """
     tf = get_timezone_finder()
     tz_name = tf.timezone_at(lat=lat, lng=lon)
     if not tz_name:
@@ -57,8 +72,21 @@ def local_birth_to_utc(
     if not tz_name:
         raise ValueError(f"Could not resolve timezone for ({lat}, {lon})")
     tz = ZoneInfo(tz_name)
-    local = datetime(year, month, day, hour, minute, second, tzinfo=tz)
-    return local.astimezone(timezone.utc), tz_name
+    # fold=0 is the documented policy for ambiguous fall-back wall clocks.
+    local = datetime(year, month, day, hour, minute, second, tzinfo=tz, fold=0)
+    utc = local.astimezone(timezone.utc)
+    roundtrip = utc.astimezone(tz)
+    wall = (year, month, day, hour, minute, second)
+    got = (
+        roundtrip.year, roundtrip.month, roundtrip.day,
+        roundtrip.hour, roundtrip.minute, roundtrip.second,
+    )
+    if got != wall:
+        raise NonExistentLocalTimeError(
+            "Local birth time does not exist because clocks jumped forward "
+            "for daylight saving time. Enter a time that occurred."
+        )
+    return utc, tz_name
 
 
 def _activations(positions: dict, color: str) -> list[dict]:

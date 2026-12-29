@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from pathlib import Path
 
@@ -59,6 +60,19 @@ class Settings(BaseSettings):
         default="http://localhost:3000,http://127.0.0.1:3000,https://localhost,capacitor://localhost",
         validation_alias=AliasChoices("CORS_ORIGINS", "ALLOWED_ORIGINS", "cors_origins"),
     )
+    # ENV=production (also APP_ENV / ENVIRONMENT) marks a production process.
+    app_env: str = Field(
+        default="",
+        validation_alias=AliasChoices("ENV", "APP_ENV", "ENVIRONMENT", "app_env"),
+    )
+
+    @property
+    def is_production(self) -> bool:
+        value = (self.app_env or "").strip().lower()
+        if value in {"production", "prod"}:
+            return True
+        railway = (os.environ.get("RAILWAY_ENVIRONMENT") or "").strip().lower()
+        return railway == "production"
 
     @property
     def use_postgres(self) -> bool:

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -53,6 +53,29 @@ class MindStylePatch(BaseModel):
 
 def _locale(locale: str | None) -> str:
     return "nl" if (locale or "").lower().startswith("nl") else "en"
+
+
+def _accept_language_tag(header: str | None) -> str | None:
+    if not header:
+        return None
+    first = header.split(",", 1)[0].split(";", 1)[0].strip()
+    return first or None
+
+
+def _combined_view_locale(
+    locale: str | None,
+    preferred_locale: str | None,
+    accept_language: str | None,
+) -> str:
+    """Query locale, then account preferred_locale, then Accept-Language, then en."""
+    if locale is not None and locale.strip():
+        return _locale(locale)
+    if preferred_locale and preferred_locale.strip():
+        return _locale(preferred_locale)
+    header_tag = _accept_language_tag(accept_language)
+    if header_tag:
+        return _locale(header_tag)
+    return "en"
 
 
 def _row_out(row: UserMindStyle | None) -> dict:
@@ -224,11 +247,17 @@ def get_spectrum(
 
 @router.get("/mind-style/combined-view")
 def get_combined_view(
-    locale: str = Query("en"),
+    request: Request,
+    locale: str | None = Query(None),
     chart_id: int | None = Query(None),
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
+    resolved_locale = _combined_view_locale(
+        locale,
+        user.preferred_locale,
+        request.headers.get("accept-language"),
+    )
     row = db.get(UserMindStyle, user.id)
     if row is None or row.status != "active" or not row.letters:
         return None
@@ -242,4 +271,4 @@ def get_combined_view(
     if chart_row is None or not chart_row.chart_json:
         return None
     chart = present_chart(chart_row.chart_json)
-    return build_combined_view(chart, row.letters, _locale(locale))
+    return build_combined_view(chart, row.letters, resolved_locale)

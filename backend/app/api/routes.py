@@ -990,9 +990,12 @@ def geocode_seeds():
 @router.post("/chart/calculate", response_model=ChartResponse)
 def calc_chart(
     body: BirthDataIn,
+    request: Request,
     db: Session = Depends(get_db),
     current: User | None = Depends(get_optional_user),
 ):
+    # Generous for profile editing and switching, strict enough to stop abuse.
+    rate_limit("chart-calculate", limit=60, window_sec=60, request=request)
     if body.lat is not None and body.lon is not None:
         if not (-90.0 <= body.lat <= 90.0 and -180.0 <= body.lon <= 180.0):
             raise HTTPException(422, "Coordinates out of range.")
@@ -1016,6 +1019,8 @@ def calc_chart(
             y, m, d, hour, minute, second,
             lat=geo["lat"], lon=geo["lon"],
         )
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from e
     except Exception as e:  # noqa: BLE001
         raise HTTPException(500, f"Chart calculation failed: {e}") from e
 
