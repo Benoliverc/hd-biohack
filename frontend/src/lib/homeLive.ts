@@ -3,8 +3,9 @@
  * Reads existing chart, Today, Protocols, and Soul payloads. No new endpoints.
  */
 
-import type { SavedChartRow, TodayIndicationPayload } from "@/lib/api";
+import type { SavedChartRow, TodayIndicationPayload, TransitResponse } from "@/lib/api";
 import { CHANNEL_NAMES } from "@/lib/bodygraphGeometryV2";
+import { variableArrowsFromChart, type VariableArrows } from "@/lib/chartVariables";
 import { snapshotStrategyCopy } from "@/lib/essays/snapshotShortCopy";
 import type { Locale } from "@/lib/i18n/types";
 import { profilePresentation } from "@/lib/profilePresentation";
@@ -15,7 +16,10 @@ import {
   type SoulPersonOption,
 } from "@/lib/soulLastSelected";
 import { quietTypeProfile } from "@/lib/soulPairNames";
-import { localizeMove } from "@/lib/todayCopy";
+import { localizeMove, localizeTomorrow } from "@/lib/todayCopy";
+import { moonMoveCopy } from "@/lib/todayMoonMoveCopy";
+import { moonMoveTypeLine } from "@/lib/todayMoonMoveTypeCopy";
+import { humanGateCue, tomorrowForecast } from "@/lib/todayV2Helpers";
 import type { MessageKey } from "@/lib/i18n";
 import { localizeProtocolText } from "@/lib/protocolNl";
 import {
@@ -133,6 +137,80 @@ export function channelChipLabel(channel: {
   return name ? `${key}: ${name}` : key;
 }
 
+export type HomeTodaySummary = {
+  headline: string;
+  personalCue: string | null;
+  moonGate: number | null;
+  bridgeCount: number;
+  moveDone: boolean;
+  tomorrowLine: string | null;
+};
+
+export type HomeSoulSummary = {
+  personName: string;
+  isPartner: boolean;
+  youTypeProfile: string;
+  personTypeProfile: string;
+  signatureTitle: string;
+  signatureChip?: string;
+  signatureCue?: string;
+};
+
+function extractMoonGate(transit: Record<string, unknown> | null | undefined): number | null {
+  if (!transit || typeof transit !== "object") return null;
+  const activations = (transit as { activations?: unknown }).activations;
+  if (!Array.isArray(activations)) return null;
+  for (const row of activations) {
+    if (!row || typeof row !== "object") continue;
+    const rec = row as { planet?: unknown; gate?: unknown };
+    if (String(rec.planet || "").toLowerCase() === "moon") {
+      const g = Number(rec.gate);
+      if (Number.isInteger(g) && g >= 1 && g <= 64) return g;
+    }
+  }
+  return null;
+}
+
+export function todaySummaryFromResponse(args: {
+  response: TransitResponse | null | undefined;
+  completions: DayCompletions;
+  natalType: string | null;
+  locale: Locale;
+  t: TFn;
+}): HomeTodaySummary | null {
+  const indication = args.response?.indication;
+  if (!indication || !indication.has_natal) return null;
+
+  const moonGate = extractMoonGate(args.response?.transit ?? null);
+  const bridgeCount = args.response?.overlay?.bridged_channels?.length ?? 0;
+  const moonMove = moonMoveCopy(moonGate, args.locale);
+  const headline = (moonMove?.headline || moveHeadline(indication, args.t) || "").trim();
+  if (!headline) return null;
+
+  const typeLine = (moonMoveTypeLine(moonGate, args.locale, args.natalType) || "").trim();
+  const fallbackCue = (humanGateCue(moonGate, args.t) || moonMove?.support || "").trim();
+  const personalCue =
+    typeLine && typeLine !== headline
+      ? typeLine
+      : fallbackCue && fallbackCue !== headline
+        ? fallbackCue
+        : null;
+
+  const moveId = indication.move_item_id || "today-move";
+  const moveDone = Boolean(args.completions[moveId]?.done);
+  const forecast = tomorrowForecast(indication, null, args.t);
+  const tomorrowLine = (forecast?.headline || localizeTomorrow(indication, args.t) || "").trim() || null;
+
+  return {
+    headline,
+    personalCue,
+    moonGate,
+    bridgeCount,
+    moveDone,
+    tomorrowLine,
+  };
+}
+
 export type HomeChartDetails = {
   type: string;
   profile: string;
@@ -140,6 +218,9 @@ export type HomeChartDetails = {
   strategy: string;
   channels: string[];
   graph: ReturnType<typeof graphFromChart>;
+  variableArrows: VariableArrows;
+  hasAnyArrow: boolean;
+  shortTypeProfile: string;
 };
 
 export function chartDetailsFromRow(row: SavedChartRow | null | undefined): HomeChartDetails | null {
@@ -154,6 +235,13 @@ export function chartDetailsFromRow(row: SavedChartRow | null | undefined): Home
   const channels = (graph.channels || [])
     .map((channel) => channelChipLabel(channel))
     .filter((label): label is string => Boolean(label));
+  const variableArrows = variableArrowsFromChart(chart as Record<string, unknown>);
+  const hasAnyArrow = Boolean(
+    variableArrows.digestion ||
+      variableArrows.environment ||
+      variableArrows.perspective ||
+      variableArrows.motivation,
+  );
   return {
     type,
     profile: profileLine(profile),
@@ -161,6 +249,9 @@ export function chartDetailsFromRow(row: SavedChartRow | null | undefined): Home
     strategy,
     channels,
     graph,
+    variableArrows,
+    hasAnyArrow,
+    shortTypeProfile: quietPairLabel(type, profile),
   };
 }
 
