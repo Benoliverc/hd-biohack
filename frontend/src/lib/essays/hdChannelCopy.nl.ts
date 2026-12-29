@@ -461,7 +461,7 @@ Gezonde expressie behandelt Gemeenschap als een betrouwbaar vermogen om te richt
 In de praktijk
 Let op waar Gemeenschap al werkt zonder kracht, en waar je het duwt voor goedkeuring of controle. Benoem het thema in gewone taal tegenover samenwerkers, zodat ze je consistentie niet meer persoonlijk opnemen. Keer terug naar het ja van het lichaam voordat je het volume van het kanaal opvoert.`,
 
-  "39-55": `Emotie is stemming als brandstof: druk die provocerend de geest test, en de geest antwoordt.
+  "39-55": `Emotie is stemming als brandstof: druk die provocerend de geest test, en de geest reageert.
 
 Wat het is
 Emotie is stemming als brandstof: druk die provocerend geest en emotionele diepte test. Wanneer het gedefinieerd is, wek je emotioneel weer dat jezelf en anderen kan provoceren naar eerlijkheid van geest. Melancholie en hartstocht staan allebei op het menu; de gave is emotionele creativiteit, niet stemming dumpen als blaam.

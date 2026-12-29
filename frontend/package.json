@@ -84,6 +84,7 @@
     "assert:day41-polish-bundle": "node scripts/assert-day41-polish-bundle.mjs",
     "assert:soul-bottom-tabs-alignment": "node scripts/assert-soul-bottom-tabs-alignment.mjs",
     "assert:chart-channels-arrows": "node scripts/assert-chart-channels-arrows.mjs",
+    "assert:nl-hd-consistency": "node scripts/assert-nl-hd-consistency.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/run-tests.mjs"
   },

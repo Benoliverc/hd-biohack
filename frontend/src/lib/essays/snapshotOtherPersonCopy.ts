@@ -7,6 +7,7 @@
  * `{name}` is the person's display name (friendChipLabel, same as the Type box).
  * Retired 27 Nov 2026: de/fr/es are not selectable and resolve to English.
  */
+import { PROFILE_LINE_NAMES_NL } from "@/lib/hdCore";
 import type { Locale, LocaleCopy } from "@/lib/i18n/types";
 import { withPersonName } from "./snapshotShortCopy";
 
@@ -43,7 +44,7 @@ export const SNAPSHOT_AUTHORITY_PLAIN_OTHER: Record<BundleLocale, Record<string,
     "Ego / Heart": "Het ja van {name} is wat {name} eerlijk wil en kan volhouden: beloften die {name} kan houden.",
     "Self-Projected": "Het ja van {name} verschijnt wanneer {name} zichzelf hoort praten in het juiste gezelschap.",
     Lunar: "Het ja van {name} heeft tijd nodig: proeven over een maancyclus voordat grote keuzes worden vastgezet.",
-    "Mental / Environmental (Outer Authority)": "{name} besluit met vertrouwde klankborden en gezonde ruimtes: het hoofd weerspiegelt, het baas niet in z’n eentje.",
+    "Mental / Environmental (Outer Authority)": "{name} besluit met vertrouwde klankborden en gezonde ruimtes: het hoofd weerspiegelt, het is niet alleen de baas.",
   },
 };
 
@@ -77,7 +78,7 @@ export const SNAPSHOT_OPEN_CENTER_WATCH_OTHER: Record<BundleLocale, Record<strin
     G: "Richting kan meebewegen met de ruimte: een andere plek helpt {name} voordat een doel wordt geforceerd.",
     Heart: "Wilskracht kan wisselend voelen: waarde hoeft niet bewezen te worden door te veel toe te zeggen.",
     Solar_Plexus: "{name} versterkt de emoties eromheen: check wat van {name} is voordat er besloten wordt.",
-    Sacral: "{name} heeft geen gestage werk-motor: rust is strategy, geen falen.",
+    Sacral: "{name} heeft geen gestage werk-motor: rust is strategie, geen falen.",
     Spleen: "{name} kan angstvibes oppikken: een pauze helpt voordat de gezondheidsschrik-konijnenholen beginnen.",
     Root: "{name} versterkt haast: de deadlines van andere mensen zijn niet automatisch die van {name}.",
   },
@@ -114,10 +115,10 @@ export const SNAPSHOT_PROFILE_LINES_OTHER: Record<BundleLocale, Record<number, s
 export const SNAPSHOT_PROFILE_FALLBACK_OTHER: Record<BundleLocale, string> = {
   en: "{name}'s profile is how they meet the world and how they digest experience.",
   es: "El Profile de {name} es cómo sale al mundo y cómo digiere la experiencia.",
-  nl: "Het Profile van {name} is hoe {name} de wereld ontmoet en ervaring verteert.",
+  nl: "Het Profiel van {name} is hoe {name} de wereld ontmoet en ervaring verteert.",
 };
 
-/** Line names stay English (feature names); section labels match each bundle's profilePlainLine. */
+/** Line names localize via hdCore for Dutch; section labels match each bundle's profilePlainLine. */
 const PROFILE_LINE_NAMES: Record<number, string> = {
   1: "Investigator",
   2: "Hermit",
@@ -139,10 +140,11 @@ export function snapshotProfileOtherLine(profile: string, locale: Locale, name: 
   if (!m) return withPersonName(SNAPSHOT_PROFILE_FALLBACK_OTHER[bundle], name);
   const a = Number(m[1]);
   const b = Number(m[2]);
+  const lineNames = bundle === "nl" ? PROFILE_LINE_NAMES_NL : PROFILE_LINE_NAMES;
   const lines = SNAPSHOT_PROFILE_LINES_OTHER[bundle];
   const labels = PROFILE_LABELS[bundle];
   return withPersonName(
-    `${a}/${b}: ${PROFILE_LINE_NAMES[a] || "?"} / ${PROFILE_LINE_NAMES[b] || "?"}.\n\n` +
+    `${a}/${b}: ${lineNames[a] || "?"} / ${lineNames[b] || "?"}.\n\n` +
       `${labels.outward.replace("{n}", String(a))}: ${lines[a] || ""}\n\n` +
       `${labels.underneath.replace("{n}", String(b))}: ${lines[b] || ""}`,
     name,

@@ -25,7 +25,7 @@ export const CENTER_VOICE_NL: Record<CenterKey, { defined: string; open: string;
     bodyHint: "Identiteit, richting, lever-/bloedthema’s in de traditionele HD-lichaamskaart.",
   },
   Heart: {
-    defined: "Altijd-aan wil: {name} kan beloften maken en houden vanuit het Heart.",
+    defined: "Altijd-aan wil: {name} kan beloften maken en houden vanuit het Hart.",
     open: "Wil komt en gaat: waarde bewijzen door overwerk is niet het punt; rust is nodig wanneer de wil inzakt.",
     bodyHint: "Wil, maag-/hart-/galthema’s, druk om zichzelf te bewijzen / eigenwaarde wanneer open.",
   },
@@ -35,7 +35,7 @@ export const CENTER_VOICE_NL: Record<CenterKey, { defined: string; open: string;
     bodyHint: "Zenuwstelsel / emotionele golf, gevoeligheid van de darm-brein-as.",
   },
   Sacral: {
-    defined: "Altijd-aan werk-en-leven-energie wanneer {name} antwoordt: ja/nee vanuit de buik.",
+    defined: "Altijd-aan werk-en-leven-energie wanneer {name} reageert: ja/nee vanuit de buik.",
     open: "Geen altijd-aan werk-motor: rust en echte uitnodigingen doen er meer toe.",
     bodyHint: "Vitaliteit, seksualiteit, werkvermogen, thema’s van voortplanting / darmenergie.",
   },

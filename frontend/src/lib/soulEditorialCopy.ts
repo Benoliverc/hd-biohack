@@ -725,7 +725,7 @@ const PLAYBOOK_BLOCKS: Record<string, LocalizedBlock> = {
     headline: { en: "Energy wind-down", nl: "Energie afbouwen" },
     summary: {
       en: "You & {name} share uneven battery energy. Long days together can quietly overcharge the non-Sacral.",
-      nl: "Jij en {name} hebben een ander energietempo. Lange dagen samen laden de niet-Sacral soms te vol.",
+      nl: "Jij en {name} hebben een ander energietempo. Lange dagen samen laden de niet-Sacraal soms te vol.",
     },
     action: {
       en: "Take 30 to 60 minutes solo before sleep after big days together.",
@@ -737,7 +737,7 @@ const PLAYBOOK_BLOCKS: Record<string, LocalizedBlock> = {
     headline: { en: "Energy wind-down", nl: "Energie afbouwen" },
     summary: {
       en: "One of you runs steady Sacral battery; the other needs quiet time to discharge it.",
-      nl: "Een van jullie heeft vaste Sacral-energie; de ander moet die rustig laten zakken.",
+      nl: "Een van jullie heeft vaste Sacrale energie; de ander moet die rustig laten zakken.",
     },
     action: {
       en: "Take 30 to 60 minutes solo before sleep after big days together.",
