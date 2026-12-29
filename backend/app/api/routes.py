@@ -205,7 +205,8 @@ def login(body: LoginIn, request: Request, db: Session = Depends(get_db)):
             .filter(func.lower(User.username) == ident.lower())
             .first()
         )
-    if not verify_password_constant_time(body.password, user.password_hash if user else None):
+    pw_ok = verify_password_constant_time(body.password, user.password_hash if user else None)
+    if user is None or not pw_ok:
         raise HTTPException(401, GENERIC_AUTH_ERROR)
     token = create_session(db, user)
     touch_last_login(db, user)
