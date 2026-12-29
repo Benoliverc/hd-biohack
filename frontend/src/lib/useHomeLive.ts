@@ -130,14 +130,14 @@ export function useHomeLive(args: {
               });
               if (!reading?.signature?.id) return { soul: null, soulEmpty: false };
               const isPartner = person.role === "partner" || reading.friend?.role === "partner";
-              const copy = isPartner
-                ? partnerSignatureForId(reading.signature.id, t)
-                : friendSignatureForId(reading.signature.id, t);
+              const partnerCopy = isPartner ? partnerSignatureForId(reading.signature.id, t) : null;
+              const friendCopy = isPartner ? null : friendSignatureForId(reading.signature.id, t);
+              const copy = partnerCopy ?? friendCopy;
               const signatureTitle = copy?.title || String(reading.signature.label || "").trim();
               if (!signatureTitle) return { soul: null, soulEmpty: false };
-              const rawCue = isPartner
-                ? ((copy && "hook" in copy ? copy.hook : "") || copy?.body || "")
-                : (copy?.body || "");
+              const rawCue = partnerCopy
+                ? partnerCopy.hook || partnerCopy.body || ""
+                : friendCopy?.body || "";
               const signatureCue = firstSentence(rawCue) || undefined;
               const personName = person.label?.trim() || t("home.soul.person");
               return {
