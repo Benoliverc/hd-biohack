@@ -21,6 +21,8 @@ type Props = {
   ) => void;
   /** First-run Chart surface: quieter typeahead, no Resolve / default lat-lon chrome. */
   variant?: "default" | "first-run";
+  /** Render suggestion dropdown as overlay or inline flow (for scrollable sheets). */
+  dropdownMode?: "overlay" | "inline";
   fieldError?: string | null;
 };
 
@@ -68,10 +70,12 @@ export function CityPicker({
   disabled = false,
   onChange,
   variant = "default",
+  dropdownMode = "overlay",
   fieldError = null,
 }: Props) {
   const { t } = useI18n();
   const firstRun = variant === "first-run";
+  const inlineDropdown = dropdownMode === "inline";
   const [q, setQ] = useState(value);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -222,24 +226,50 @@ export function CityPicker({
           {t("chart.firstRun.cityLabel")}
         </span>
         <div className="relative flex gap-2">
-          <input
-            className={`w-full rounded-lg border border-border bg-sunken px-3 py-2 text-base sm:text-sm disabled:cursor-wait disabled:opacity-60 ${
-              firstRun ? "min-h-11" : ""
-            }`}
-            value={q}
-            onChange={(e) => search(e.target.value)}
-            onFocus={() => {
-              if (results.length) setOpen(true);
-            }}
-            placeholder={
-              disabled && !firstRun
-                ? t("common.loading")
-                : t("chart.firstRun.cityPlaceholder")
-            }
-            autoComplete="off"
-            disabled={disabled}
-            aria-invalid={firstRun && Boolean(fieldError) ? true : undefined}
-          />
+          <div className="relative min-w-0 flex-1">
+            <input
+              className={`w-full rounded-lg border border-border bg-sunken px-3 py-2 text-base sm:text-sm disabled:cursor-wait disabled:opacity-60 ${
+                firstRun ? "min-h-11" : ""
+              } ${!disabled && q.trim().length > 0 ? "pr-11" : ""}`}
+              value={q}
+              onChange={(e) => search(e.target.value)}
+              onFocus={() => {
+                if (results.length) setOpen(true);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && open && results.length > 0 && !isResolved) {
+                  e.preventDefault();
+                  pick(results[0]);
+                }
+              }}
+              placeholder={
+                disabled && !firstRun
+                  ? t("common.loading")
+                  : t("chart.firstRun.cityPlaceholder")
+              }
+              autoComplete="off"
+              disabled={disabled}
+              aria-invalid={firstRun && Boolean(fieldError) ? true : undefined}
+            />
+            {!disabled && q.trim().length > 0 ? (
+              <button
+                type="button"
+                aria-label={t("chart.firstRun.cityClear")}
+                onClick={() => {
+                  resolvedLabel.current = "";
+                  setQ("");
+                  setResults([]);
+                  setOpen(false);
+                  setGeoError(null);
+                  if (timer.current) clearTimeout(timer.current);
+                  onChange("", null, null, null);
+                }}
+                className="absolute right-0.5 top-1/2 flex min-h-10 min-w-10 -translate-y-1/2 items-center justify-center rounded-lg text-base text-fg-muted hover:text-fg"
+              >
+                <span aria-hidden="true">×</span>
+              </button>
+            ) : null}
+          </div>
           {/* Resolve only when unresolved and typing (not lat/lon mode) — hidden on first-run */}
           {!firstRun && !isResolved && !manual && (
             <button
@@ -266,7 +296,13 @@ export function CityPicker({
       )}
 
       {open && !disabled && (
-        <ul className="absolute left-0 right-0 z-50 mt-1 max-h-48 overflow-auto rounded-xl border border-border bg-sunken text-sm shadow-xl">
+        <ul
+          className={
+            inlineDropdown
+              ? "mt-1.5 max-h-44 overflow-auto rounded-xl border border-border bg-sunken text-sm shadow-soft"
+              : "absolute left-0 right-0 z-50 mt-1 max-h-48 overflow-auto rounded-xl border border-border bg-sunken text-sm shadow-xl"
+          }
+        >
           {results.length === 0 && (
             <li className="px-3 py-2 text-fg-muted">
               {firstRun
@@ -355,13 +391,13 @@ export function CityPicker({
       )}
 
       {firstRun ? (
-        disabled ? null : isResolved && firstRunConfirm ? (
-          <p className="type-caption text-fg" data-testid="first-run-city-confirm">
-            {firstRunConfirm}
+        disabled ? null : loading ? (
+          <p className="type-caption text-fg-secondary" data-testid="first-run-city-loading">
+            {t("chart.firstRun.resolvingCity")}
           </p>
-        ) : q.trim() && !isResolved && !fieldError ? (
-          <p className="type-caption text-fg" data-testid="first-run-city-unresolved">
-            {t("chart.firstRun.cityUnresolved")}
+        ) : isResolved && firstRunConfirm ? (
+          <p className="type-caption text-growth" data-testid="first-run-city-confirm">
+            ✓ {firstRunConfirm}
           </p>
         ) : null
       ) : disabled ? (

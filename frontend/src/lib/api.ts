@@ -1108,7 +1108,12 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ username, password }),
     }),
-  register: (body: { email: string; password: string; first_name?: string }) =>
+  register: (body: {
+    email: string;
+    password: string;
+    first_name?: string;
+    preferred_locale?: string;
+  }) =>
     req<AuthSession>("/auth/register", {
       method: "POST",
       body: JSON.stringify(body),

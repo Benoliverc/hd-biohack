@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
+import { BirthDateInput } from "@/components/BirthDateInput";
 import { CityPicker } from "@/components/CityPicker";
 import { useI18n } from "@/lib/i18n";
 
@@ -44,6 +45,7 @@ export function FirstRunChartForm({
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const name = (firstName || "").trim();
   const cityPinned = birth.lat != null && birth.lon != null;
+  const cityReady = cityPinned || birth.birthCity.trim().length >= 2;
 
   useEffect(() => {
     if (!ready) return;
@@ -55,7 +57,7 @@ export function FirstRunChartForm({
     const next: FieldErrors = {};
     if (!birth.birthDate) next.date = t("chart.firstRun.errorDate");
     if (!birth.timeUnknown && !birth.birthTime) next.time = t("chart.firstRun.errorTime");
-    if (!cityPinned) next.city = t("chart.firstRun.errorCity");
+    if (!cityReady) next.city = t("chart.firstRun.errorCity");
     setFieldErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -83,27 +85,28 @@ export function FirstRunChartForm({
         </p>
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          <label className="text-sm">
-            <span className="mb-1 block text-fg">{t("chart.firstRun.dateLabel")}</span>
-            <input
-              ref={dateRef}
-              type="date"
-              data-testid="first-run-birth-date"
-              className="min-h-11 w-full rounded-lg border border-border bg-sunken px-3 py-2 text-base sm:text-sm disabled:cursor-wait disabled:opacity-60"
+          <div className="text-sm">
+            <span id="first-run-date-label" className="mb-1 block text-fg">
+              {t("chart.firstRun.dateLabel")}
+            </span>
+            <BirthDateInput
               value={birth.birthDate}
-              onChange={(e) => {
-                onChange({ birthDate: e.target.value });
+              onChange={(nextIso) => {
+                onChange({ birthDate: nextIso });
                 if (fieldErrors.date) setFieldErrors((prev) => ({ ...prev, date: undefined }));
               }}
+              dayInputRef={dateRef}
+              testId="first-run-birth-date"
+              ariaLabelledBy="first-run-date-label"
               disabled={!ready || busy}
-              autoComplete="bday"
+              invalid={Boolean(fieldErrors.date)}
             />
             {fieldErrors.date && (
               <p className="mt-1 type-caption text-danger" data-testid="first-run-date-error">
                 {fieldErrors.date}
               </p>
             )}
-          </label>
+          </div>
           <div className="text-sm">
             <label className="block">
               <span className="mb-1 block text-fg">{t("chart.firstRun.timeLabel")}</span>
@@ -168,7 +171,7 @@ export function FirstRunChartForm({
                   lon,
                   timezone: timezone === undefined ? birth.timezone : timezone,
                 });
-                if (lat != null && lon != null && fieldErrors.city) {
+                if (((lat != null && lon != null) || city.trim().length >= 2) && fieldErrors.city) {
                   setFieldErrors((prev) => ({ ...prev, city: undefined }));
                 }
               }}

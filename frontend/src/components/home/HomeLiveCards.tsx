@@ -491,7 +491,7 @@ export function HomeLiveCards({
         </Link>
       ) : biohackingUnlocked && soulEmpty ? (
         <Link
-          href="/soul"
+          href="/soul?add=person"
           data-testid="home-card-soul"
           className="home-card home-card-link home-card-soul gap-3.5 p-4 sm:p-[18px]"
         >

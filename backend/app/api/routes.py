@@ -286,11 +286,17 @@ def register(body: RegisterIn, request: Request, db: Session = Depends(get_db)):
     first = (body.first_name or "").strip() or None
     if first and len(first) > 64:
         raise HTTPException(400, "first_name must be at most 64 characters")
+    pref_locale = (
+        _validate_preferred_locale(body.preferred_locale)
+        if body.preferred_locale is not None
+        else None
+    )
     display = first or email.split("@")[0]
     user = User(
         email=email,
         display_name=display,
         first_name=first,
+        preferred_locale=pref_locale,
         auth_provider="password",
         subscription_tier="biohacker_pro",
         biohacking_enabled=True,

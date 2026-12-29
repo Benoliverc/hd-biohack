@@ -20,6 +20,7 @@ type Props = {
   viewMode: "connections" | "compass";
   onSelectPerson: (id: number) => void;
   onChangeViewMode: (next: "connections" | "compass") => void;
+  onAddPerson?: () => void;
 };
 
 /**
@@ -34,6 +35,7 @@ export default function SoulUtilityBar({
   viewMode,
   onSelectPerson,
   onChangeViewMode,
+  onAddPerson,
 }: Props) {
   const { t } = useI18n();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -167,6 +169,19 @@ export default function SoulUtilityBar({
                 className={`h-3.5 w-3.5 transition-transform ${menuOpen ? "rotate-180" : ""}`}
               />
             </button>
+          ) : onAddPerson ? (
+            <button
+              type="button"
+              data-testid="soul-utility-add-person"
+              aria-label={t("soul.chrome.addPerson")}
+              onClick={() => {
+                void triggerHaptic("light");
+                onAddPerson();
+              }}
+              className="soul-recent-chip is-icon shrink-0"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden />
+            </button>
           ) : (
             <Link
               href="/profile?new=person#people-form"
@@ -231,15 +246,30 @@ export default function SoulUtilityBar({
                 })}
               </div>
               <div className="my-1 border-t border-border" />
-              <Link
-                href="/profile?new=person#people-form"
-                data-testid="soul-utility-add-person"
-                onClick={() => setMenuOpen(false)}
-                className="flex min-h-10 items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-medium text-growth hover:bg-sunken"
-              >
-                <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                <span>{t("soul.chrome.addPersonOnChart")}</span>
-              </Link>
+              {onAddPerson ? (
+                <button
+                  type="button"
+                  data-testid="soul-utility-add-person"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onAddPerson();
+                  }}
+                  className="flex min-h-10 w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-medium text-growth hover:bg-sunken"
+                >
+                  <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                  <span>{t("soul.chrome.addPerson")}</span>
+                </button>
+              ) : (
+                <Link
+                  href="/profile?new=person#people-form"
+                  data-testid="soul-utility-add-person"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex min-h-10 items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-medium text-growth hover:bg-sunken"
+                >
+                  <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                  <span>{t("soul.chrome.addPersonOnChart")}</span>
+                </Link>
+              )}
             </div>
           ) : null}
         </div>

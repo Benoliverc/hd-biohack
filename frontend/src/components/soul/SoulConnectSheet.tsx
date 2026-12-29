@@ -13,6 +13,7 @@ type SoulConnectSheetProps = {
   selectedId: number | null;
   onSelect: (id: number) => void;
   onClose: () => void;
+  onAddPerson?: () => void;
 };
 
 export default function SoulConnectSheet({
@@ -21,6 +22,7 @@ export default function SoulConnectSheet({
   selectedId,
   onSelect,
   onClose,
+  onAddPerson,
 }: SoulConnectSheetProps) {
   const { t } = useI18n();
   const titleId = useId();
@@ -155,20 +157,40 @@ export default function SoulConnectSheet({
               </button>
             );
           })}
-          <Link
-            href="/profile?new=person#people-form"
-            className="soul-connect-add"
-            data-testid="soul-add-person"
-            onClick={onClose}
-          >
-            <span className="soul-connect-av" aria-hidden>
-              +
-            </span>
-            <span>
-              {t("soul.chrome.addPerson")}
-              <small>{t("soul.sheet.addHint")}</small>
-            </span>
-          </Link>
+          {onAddPerson ? (
+            <button
+              type="button"
+              className="soul-connect-add"
+              data-testid="soul-add-person"
+              onClick={() => {
+                onClose();
+                onAddPerson();
+              }}
+            >
+              <span className="soul-connect-av" aria-hidden>
+                +
+              </span>
+              <span>
+                {t("soul.chrome.addPerson")}
+                <small>{t("soul.sheet.addHint")}</small>
+              </span>
+            </button>
+          ) : (
+            <Link
+              href="/profile?new=person#people-form"
+              className="soul-connect-add"
+              data-testid="soul-add-person"
+              onClick={onClose}
+            >
+              <span className="soul-connect-av" aria-hidden>
+                +
+              </span>
+              <span>
+                {t("soul.chrome.addPerson")}
+                <small>{t("soul.sheet.addHint")}</small>
+              </span>
+            </Link>
+          )}
         </div>
       </div>
     </>,
