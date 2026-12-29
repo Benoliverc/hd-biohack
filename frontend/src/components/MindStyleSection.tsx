@@ -8,6 +8,7 @@ import {
   type MindStyleState,
 } from "@/lib/api";
 import { useI18n, type MessageKey } from "@/lib/i18n";
+import { useDialogFocusReturn } from "@/lib/useDialogFocusReturn";
 import { MindStylePointCard } from "@/components/MindStylePointCard";
 
 type Axis = "ei" | "sn" | "tf" | "jp";
@@ -293,13 +294,20 @@ export function MindStyleSheet({
   const [cardsLocale, setCardsLocale] = useState<string | null>(null);
   const sourceRef = useRef<"self_entered" | "spectrum">(initial.source === "spectrum" ? "spectrum" : "self_entered");
 
+  useDialogFocusReturn(true);
+
   useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     titleRef.current?.focus();
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
   }, [onClose]);
 
   useEffect(() => {

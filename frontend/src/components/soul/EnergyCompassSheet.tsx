@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { ArrowUpRight, Sparkles, X } from "lucide-react";
 import { useI18n, type MessageKey } from "@/lib/i18n";
+import { useDialogFocusReturn } from "@/lib/useDialogFocusReturn";
 import { displayCenter } from "@/lib/hdCore";
 import type { CompassNode, CompassQuadrant } from "@/lib/soulEnergyCompass";
 import SoulQuadrantGraphic from "@/components/soul/SoulQuadrantGraphic";
@@ -301,6 +302,7 @@ export default function EnergyCompassSheet({
   onCloseRef.current = onClose;
 
   const isSheetOpen = mode === "sheet" && node != null;
+  useDialogFocusReturn(isSheetOpen);
 
   useEffect(() => {
     if (!isSheetOpen) return;

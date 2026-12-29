@@ -203,7 +203,7 @@ export const CROSS_GATE_MEANINGS: readonly CrossGateMeaning[] = [
     gate: 32,
     shortName: "Continuity",
     en: "This gate is about continuity: sensing what will last, and what will not.",
-    nl: "Deze gate gaat over continuiteit: voelen wat blijft, en wat niet.",
+    nl: "Deze gate gaat over continuïteit: voelen wat blijft, en wat niet.",
   },
   {
     gate: 33,

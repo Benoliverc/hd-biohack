@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { memo, Fragment, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { displayCenter, type CenterKey } from "@/lib/hdCore";
 import { joiningGateLinkLabel } from "@/lib/essays/joiningGateDeepDive";
 import { useI18n } from "@/lib/i18n";
@@ -185,7 +185,7 @@ function variableTitleShort(key: VariableKey, locale: string): string {
   return "Motivatie";
 }
 
-export function ChartBodygraph({
+function ChartBodygraphImpl({
   definedCenters,
   channels,
   activatedGates = [],
@@ -1688,3 +1688,5 @@ export function WouldJoinSentence({ gates, onOpen }: { gates: number[]; onOpen?:
     </>
   );
 }
+
+export const ChartBodygraph = memo(ChartBodygraphImpl);

@@ -190,13 +190,13 @@ export function FirstRunChartForm({
 
         {saveError && (
           <div
-            className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-danger/50 bg-danger/10 px-3 py-2"
+            className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-danger bg-danger-soft px-3 py-2"
             data-testid="first-run-save-error"
           >
             <p className="type-body text-danger">{saveError}</p>
             <button
               type="submit"
-              className="min-h-10 rounded-lg border border-danger/40 px-3 py-2 type-caption font-medium text-danger hover:bg-danger/10"
+              className="min-h-10 rounded-lg border border-danger px-3 py-2 type-caption font-medium text-danger hover:bg-danger-soft"
               disabled={busy || !ready}
             >
               {t("chart.firstRun.retry")}

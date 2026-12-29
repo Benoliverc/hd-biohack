@@ -404,7 +404,7 @@ export const PLANET_META: Record<string, PlanetMeta> = {
   },
   Neptune: {
     name: { en: "Neptune", nl: "Neptunus" },
-    weight: { en: "Intuition & fog", nl: "Intuitie & nevel" },
+    weight: { en: "Intuition & fog", nl: "Intuïtie & nevel" },
     desc: {
       en: "Subtle spiritual resonance that clears with honest discernment.",
       nl: "Subtiele resonantie die helder wordt met eerlijk onderscheid.",

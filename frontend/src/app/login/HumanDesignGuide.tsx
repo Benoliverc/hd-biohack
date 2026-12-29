@@ -74,14 +74,21 @@ function clickCreateTab() {
   return true;
 }
 
+let pendingOpenCreateTimer: number | null = null;
+
 /** Uses the existing Create account tab. Does not submit the form. */
 function openCreateAccount() {
+  if (pendingOpenCreateTimer !== null) {
+    window.clearTimeout(pendingOpenCreateTimer);
+    pendingOpenCreateTimer = null;
+  }
   if (clickCreateTab()) {
     scrollToCard();
     return;
   }
   document.querySelector<HTMLButtonElement>("[data-testid='login-back-to-signin']")?.click();
-  window.setTimeout(() => {
+  pendingOpenCreateTimer = window.setTimeout(() => {
+    pendingOpenCreateTimer = null;
     clickCreateTab();
     scrollToCard();
   }, 0);
@@ -157,7 +164,13 @@ export function HumanDesignGuide() {
       });
     }
     cards.forEach((card) => card.addEventListener("toggle", onToggle));
-    return () => cards.forEach((card) => card.removeEventListener("toggle", onToggle));
+    return () => {
+      cards.forEach((card) => card.removeEventListener("toggle", onToggle));
+      if (pendingOpenCreateTimer !== null) {
+        window.clearTimeout(pendingOpenCreateTimer);
+        pendingOpenCreateTimer = null;
+      }
+    };
   }, []);
 
   const protocols: { lead?: string; body: string }[] = [
@@ -187,13 +200,13 @@ export function HumanDesignGuide() {
               </p>
               <p className="hd-lede">{copy.lede2}</p>
             </div>
-            <figure className="bg-figure" aria-label="Abstract bodygraph">
+            <figure className="bg-figure" aria-label={locale === "nl" ? "Abstracte bodygraph" : "Abstract bodygraph"}>
               {/* Editorial plate from the locked PNG. next/image's wrapper would fight the 4:5 crop. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 className="bg-plate"
                 src="/login/hd-intro-bodygraph.png"
-                alt="Abstract Human Design bodygraph. Filled shapes are defined centers, outlined shapes are open centers, and small gold dots mark gates."
+                alt={locale === "nl" ? "Abstracte Human Design bodygraph. Gevulde vormen zijn gedefinieerde centers, omlijnde vormen zijn open centers en kleine gouden stippen markeren gates." : "Abstract Human Design bodygraph. Filled shapes are defined centers, outlined shapes are open centers, and small gold dots mark gates."}
                 width={1200}
                 height={1500}
               />
@@ -365,7 +378,7 @@ export function HumanDesignGuide() {
                 <div
                   className="profile-pair"
                   role="img"
-                  aria-label="Example profile 1/3: the first number, 1, is the Personality line; the second number, 3, is the Design line."
+                  aria-label={locale === "nl" ? "Voorbeeldprofiel 1/3: het eerste cijfer, 1, is de Personality-lijn; het tweede cijfer, 3, is de Design-lijn." : "Example profile 1/3: the first number, 1, is the Personality line; the second number, 3, is the Design line."}
                   data-testid="login-hd-profile-pair"
                 >
                   <div className="side p">

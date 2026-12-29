@@ -17,6 +17,7 @@ import {
   deepDiveDefinedCenterCopy,
   deepDiveDefinitionCopy,
   deepDiveProfileLearnMore,
+  useChartVoiceDeepLazy,
 } from "@/lib/essays/chartVoiceDeep";
 import { deepDiveAuthorityCopy, deepDiveStrategyCopy } from "@/lib/essays/deepDiveStrategyAuthorityCopy";
 import { deepDiveTypeSections } from "@/lib/essays/deepDiveTypeCopy";
@@ -354,6 +355,7 @@ function CentersMatrix({
   personName?: string;
 }) {
   const { t, locale } = useI18n();
+  useChartVoiceDeepLazy(locale);
   const { DEEP_DIVE_DEFINED_CENTER_COPY } = useHdCopyLazy();
   const controlled = openCenter !== undefined;
   const [internalExpanded, setInternalExpanded] = useState<CenterKey | null>(null);
@@ -462,6 +464,7 @@ export function ChartDeepDive({
   onOpenCenter?: (center: CenterKey | null) => void;
 }) {
   const { t, locale } = useI18n();
+  useChartVoiceDeepLazy(locale);
   const {
     DEFINITION_COPY,
     profileLearnMore,

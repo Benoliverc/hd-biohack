@@ -34,6 +34,7 @@
 
   --recovery: #cbad80;
   --danger: #8f4a3a;
+  --danger-soft: #f5ebe8;
   --focus: #3a5642;
 
   --topbar-frost-fill: rgba(247, 246, 242, 0.72);
@@ -74,6 +75,7 @@ html.dark,
 
   --recovery: #cbad80;
   --danger: #c47a6a;
+  --danger-soft: #281b19;
   --focus: #4a6b53;
 
   --topbar-frost-fill: rgba(18, 21, 19, 0.66);

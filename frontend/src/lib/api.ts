@@ -18,7 +18,7 @@ function authHeaders(): Record<string, string> {
 function readActiveCacheUserScope(): string {
   if (typeof window === "undefined") return "anon";
   try {
-    return window.localStorage.getItem("hd-biohack:user-id") || "anon";
+    return window.localStorage.getItem("hd-biohack:session-user-id") || "anon";
   } catch {
     return "anon";
   }
@@ -38,20 +38,27 @@ function isNetworkFailure(err: unknown): boolean {
   );
 }
 
-function networkHint(): string {
-  let nl = false;
-  if (typeof window !== "undefined") {
-    try {
-      const saved = (window.localStorage.getItem("hd-biohack:locale") || "").trim().toLowerCase();
-      const lang = (document.documentElement.lang || "").trim().toLowerCase();
-      nl = saved.startsWith("nl") || (!saved && lang.startsWith("nl"));
-    } catch {
-      /* ignore */
-    }
+function isDutchLocaleHint(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const saved = (window.localStorage.getItem("hd-biohack:preferred-locale") || "").trim().toLowerCase();
+    const lang = (document.documentElement.lang || "").trim().toLowerCase();
+    return saved.startsWith("nl") || (!saved && lang.startsWith("nl"));
+  } catch {
+    return false;
   }
-  return nl
+}
+
+function networkHint(): string {
+  return isDutchLocaleHint()
     ? "We konden de server niet bereiken. Controleer je verbinding en probeer het opnieuw."
     : "We could not reach the server. Check your connection and try again.";
+}
+
+function timeoutHint(): string {
+  return isDutchLocaleHint()
+    ? "De aanvraag duurde te lang. Controleer je verbinding en probeer het opnieuw."
+    : "Request timed out. Check your connection and try again.";
 }
 
 /** HTTP failure from req(); status is preserved so callers can tell 401 from network blips. */
@@ -123,7 +130,7 @@ async function req<T>(
     });
   } catch (err) {
     if (timedOut) {
-      throw new ApiError("Request timed out. Check your connection and try again.", 408);
+      throw new ApiError(timeoutHint(), 408);
     }
     if (isNetworkFailure(err)) throw new Error(networkHint());
     throw err instanceof Error ? err : new Error(String(err));
@@ -1170,6 +1177,7 @@ export const api = {
           "mindStyleCombined:",
           "completions:",
           "patterns:",
+          "protocol:",
         );
       }
       return res;
@@ -1189,6 +1197,7 @@ export const api = {
         "mindStyleCombined:",
         "completions:",
         "patterns:",
+        "protocol:",
       );
       return res;
     }),
@@ -1205,6 +1214,7 @@ export const api = {
         "mindStyleCombined:",
         "completions:",
         "patterns:",
+        "protocol:",
       );
       return res;
     }),
@@ -1234,21 +1244,28 @@ export const api = {
   protocol: (
     userId: number,
     natalChartId?: number,
-    opts?: { yesterdayLeadFingerprint?: string | null }
-  ) =>
-    req<{
-      entitlement: Record<string, unknown>;
-      overlay: Record<string, unknown>;
-      indication: TodayIndicationPayload | null;
-      protocol: Record<string, unknown>;
-    }>("/biohack/protocol", {
-      method: "POST",
-      body: JSON.stringify({
-        user_id: userId,
-        natal_chart_id: natalChartId ?? null,
-        yesterday_lead_fingerprint: opts?.yesterdayLeadFingerprint ?? null,
-      }),
-    }),
+    opts?: { yesterdayLeadFingerprint?: string | null; force?: boolean }
+  ) => {
+    const key = `protocol:${userId}:${natalChartId ?? "self"}:${opts?.yesterdayLeadFingerprint ?? ""}`;
+    if (opts?.force) {
+      invalidateCachePrefix("protocol:");
+    }
+    return cachedGet(key, 120_000, () =>
+      req<{
+        entitlement: Record<string, unknown>;
+        overlay: Record<string, unknown>;
+        indication: TodayIndicationPayload | null;
+        protocol: Record<string, unknown>;
+      }>("/biohack/protocol", {
+        method: "POST",
+        body: JSON.stringify({
+          user_id: userId,
+          natal_chart_id: natalChartId ?? null,
+          yesterday_lead_fingerprint: opts?.yesterdayLeadFingerprint ?? null,
+        }),
+      })
+    );
+  },
   inventory: (userId: number) =>
     cachedGet(`inventory:${userId}`, 120_000, () => req<InventoryItem[]>(`/inventory/${userId}`)),
   addInventory: (userId: number, name: string) =>
@@ -1264,7 +1281,7 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ user_id: userId, name }),
     }).then((res) => {
-      invalidateCachePrefix("inventory:", "transitsToday:");
+      invalidateCachePrefix("inventory:", "transitsToday:", "protocol:");
       return res;
     }),
   patchInventory: (
@@ -1279,14 +1296,14 @@ export const api = {
       method: "PATCH",
       body: JSON.stringify(body),
     }).then((res) => {
-      invalidateCachePrefix("inventory:", "transitsToday:");
+      invalidateCachePrefix("inventory:", "transitsToday:", "protocol:");
       return res;
     }),
   removeInventory: (userId: number, itemId: number) =>
     req<{ ok: boolean; id: number }>(`/inventory/${itemId}?user_id=${userId}`, {
       method: "DELETE",
     }).then((res) => {
-      invalidateCachePrefix("inventory:", "transitsToday:");
+      invalidateCachePrefix("inventory:", "transitsToday:", "protocol:");
       return res;
     }),
   recordPageView: (path: string, userId?: number | null) => {
@@ -1413,7 +1430,7 @@ export const api = {
       method: "PATCH",
       body: JSON.stringify(body),
     }).then((res) => {
-      invalidateCachePrefix("transitsToday:", "transitsUpcoming:");
+      invalidateCachePrefix("transitsToday:", "transitsUpcoming:", "protocol:");
       return res;
     }),
   listProtocolCompletions: (

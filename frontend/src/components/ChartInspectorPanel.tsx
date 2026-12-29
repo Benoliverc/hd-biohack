@@ -7,7 +7,8 @@ import type { SavedChartRow } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useHdCopyLazy } from "@/lib/essays/useHdCopyLazy";
 import { centerInspectorCopy } from "@/lib/essays/chartVoiceInspector";
-import { channelEssayForPerson } from "@/lib/essays/chartVoiceDeep";
+import { channelEssayForPerson, useChartVoiceDeepLazy } from "@/lib/essays/chartVoiceDeep";
+import { useDialogFocusReturn } from "@/lib/useDialogFocusReturn";
 import { snapshotStrategyCopy, snapshotStrategyOtherCopy } from "@/lib/essays/snapshotShortCopy";
 import { snapshotAuthorityOtherPlain } from "@/lib/essays/snapshotOtherPersonCopy";
 import {
@@ -172,8 +173,11 @@ export function ChartInspectorPanel({
   onOpenSoulForPerson,
 }: ChartInspectorPanelProps) {
   const { t, locale } = useI18n();
+  useChartVoiceDeepLazy(locale);
   const { CENTER_COPY, AUTHORITY_PLAIN, AUTHORITY_COPY, channelMeaning } = useHdCopyLazy();
   const titleId = useId();
+  useDialogFocusReturn(variant === "sheet" && Boolean(selection));
+  const dialogAttrs = variant === "sheet" ? {} : { role: "dialog" as const, "aria-modal": "false" as const, "aria-labelledby": titleId };
   useEffect(() => {
     if (variant !== "sheet" || !selection) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -260,9 +264,7 @@ export function ChartInspectorPanel({
       return (
         <div
           data-testid="chart-center-inspector"
-          role="dialog"
-          aria-modal="false"
-          aria-labelledby={titleId}
+          {...dialogAttrs}
           className="chart-v9-inspector space-y-2.5"
         >
           <div>
@@ -441,7 +443,7 @@ export function ChartInspectorPanel({
             ? t("chart.p1.needsGateBadge", { g: missingGate })
             : t("chart.p1.incompleteChannelKicker");
       return (
-        <div className="chart-v9-inspector space-y-2.5" role="dialog" aria-modal="false" aria-labelledby={titleId}>
+        <div className="chart-v9-inspector space-y-2.5" {...dialogAttrs}>
           <div>
             <p
               className={`text-xs font-semibold ${
@@ -605,7 +607,7 @@ export function ChartInspectorPanel({
           : null;
 
       return (
-        <div className="chart-v9-inspector space-y-2.5" role="dialog" aria-modal="false" aria-labelledby={titleId}>
+        <div className="chart-v9-inspector space-y-2.5" {...dialogAttrs}>
           <div>
             <p
               className={`text-xs font-semibold ${
@@ -850,7 +852,7 @@ export function ChartInspectorPanel({
           })
         : [];
       return (
-        <div className="chart-v9-inspector space-y-2.5" role="dialog" aria-modal="false" aria-labelledby={titleId}>
+        <div className="chart-v9-inspector space-y-2.5" {...dialogAttrs}>
           <div>
             <p className={`text-xs font-semibold ${isD ? "text-energy-ink" : "text-growth"}`}>
               {isD ? t("chart.p1.designSideNote") : t("chart.p1.personalitySideNote")}
@@ -953,7 +955,7 @@ export function ChartInspectorPanel({
       }
       const isDesignSide = k === "digestion" || k === "environment";
       return (
-        <div className="chart-v9-inspector space-y-2.5" role="dialog" aria-modal="false" aria-labelledby={titleId}>
+        <div className="chart-v9-inspector space-y-2.5" {...dialogAttrs}>
           <div>
             <p className={`text-xs font-semibold ${isDesignSide ? "text-energy-ink" : "text-growth"}`}>
               {t("chart.p1.variableKicker")} · {isDesignSide ? "Design" : "Personality"}
@@ -980,7 +982,7 @@ export function ChartInspectorPanel({
         (name ? snapshotStrategyOtherCopy(strategy, locale, name) : snapshotStrategyCopy(strategy, locale)) ??
         strategy;
       return (
-        <div className="chart-v9-inspector space-y-2" role="dialog" aria-modal="false" aria-labelledby={titleId}>
+        <div className="chart-v9-inspector space-y-2" {...dialogAttrs}>
           <p className="text-xs font-semibold text-growth">{t("chart.people.strategy")}</p>
           <h3 id={titleId} className="text-lg font-semibold tracking-tight text-fg">{strategy}</h3>
           <p className="text-sm leading-relaxed text-fg-secondary">{text}</p>
@@ -994,7 +996,7 @@ export function ChartInspectorPanel({
         AUTHORITY_COPY[authority]?.summary ||
         authority;
       return (
-        <div className="chart-v9-inspector space-y-2" role="dialog" aria-modal="false" aria-labelledby={titleId}>
+        <div className="chart-v9-inspector space-y-2" {...dialogAttrs}>
           <p className="text-xs font-semibold text-growth">{t("chart.people.authority")}</p>
           <h3 id={titleId} className="text-lg font-semibold tracking-tight text-fg">{authority}</h3>
           <p className="text-sm leading-relaxed text-fg-secondary">{text}</p>
@@ -1003,7 +1005,7 @@ export function ChartInspectorPanel({
     }
     const compass = typeCompassInfo(typeName, locale, name || undefined);
     return (
-      <div className="chart-v9-inspector space-y-2.5" role="dialog" aria-modal="false" aria-labelledby={titleId}>
+      <div className="chart-v9-inspector space-y-2.5" {...dialogAttrs}>
         <div>
           <p className="text-xs font-semibold text-growth">{t("chart.p1.signalLabel")}</p>
           <h3 id={titleId} className="text-lg font-semibold tracking-tight text-fg">{compass.full}</h3>
@@ -1057,6 +1059,7 @@ export function ChartInspectorPanel({
       data-testid="chart-mobile-inspector-sheet"
       role="dialog"
       aria-modal="true"
+      aria-labelledby={titleId}
     >
       <div className="chart-p1-sheet-card" onClick={(e) => e.stopPropagation()}>
         <div className="mx-auto mb-2.5 h-1 w-9 rounded-full bg-border" aria-hidden="true" />
@@ -1084,6 +1087,7 @@ export function ChartVisualKeyModal({
   onClose: () => void;
 }) {
   const { t } = useI18n();
+  useDialogFocusReturn(open);
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {

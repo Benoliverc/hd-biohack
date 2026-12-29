@@ -59,6 +59,23 @@ const nextConfig = isMobile
         NEXT_PUBLIC_APP_BUILD: APP_BUILD,
         NEXT_PUBLIC_APP_BUILD_DATE: APP_BUILD_DATE,
       },
+      async headers() {
+        return [
+          {
+            source: "/:path*",
+            headers: [
+              { key: "X-Frame-Options", value: "DENY" },
+              { key: "X-Content-Type-Options", value: "nosniff" },
+              { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+              { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+              {
+                key: "Strict-Transport-Security",
+                value: "max-age=31536000; includeSubDomains",
+              },
+            ],
+          },
+        ];
+      },
       async rewrites() {
         // Local/dev only: proxy /api/backend → FastAPI on this machine.
         // Production (Vercel): set NEXT_PUBLIC_API_URL to the Railway HTTPS URL —

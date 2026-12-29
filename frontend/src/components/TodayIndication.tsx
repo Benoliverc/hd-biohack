@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import {
   api,
@@ -134,7 +134,7 @@ const KIT_CARD = "today-aligned-card bg-elevated";
 const KIT_CTA = "today-aligned-footer-link min-h-11";
 
 
-export default function TodayIndication({
+function TodayIndicationImpl({
   indication,
   loading = false,
   error = null,
@@ -1409,3 +1409,6 @@ export default function TodayIndication({
     </div>
   );
 }
+
+const TodayIndication = memo(TodayIndicationImpl);
+export default TodayIndication;

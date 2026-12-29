@@ -938,6 +938,27 @@ export function resolveDialGuidance(args: {
   };
 }
 
+const _prunedPrefixes = new Set<string>();
+const _DATE_SUFFIX_RE = /(\d{4}-\d{2}-\d{2})$/;
+
+function pruneDatedStorageKeys(prefix: string, keepDays = 45): void {
+  if (typeof window === "undefined" || _prunedPrefixes.has(prefix)) return;
+  _prunedPrefixes.add(prefix);
+  try {
+    const cutoffDay = new Date(Date.now() - Math.max(1, keepDays) * 86_400_000).toISOString().slice(0, 10);
+    const toRemove: string[] = [];
+    for (let i = 0; i < window.localStorage.length; i += 1) {
+      const k = window.localStorage.key(i);
+      if (!k || !k.startsWith(prefix)) continue;
+      const m = _DATE_SUFFIX_RE.exec(k);
+      if (m && m[1] < cutoffDay) toRemove.push(k);
+    }
+    for (const k of toRemove) window.localStorage.removeItem(k);
+  } catch {
+    /* ignore storage errors */
+  }
+}
+
 function dialStorageKey(userId: number, chartId: number, dayKey: string): string {
   return `hd-biohack:protocol-dial:v1:${userId}:${chartId}:${dayKey}`;
 }
@@ -962,6 +983,7 @@ export function saveDialLevel(
   level: EnergyDialLevel,
 ): void {
   if (typeof window === "undefined") return;
+  pruneDatedStorageKeys("hd-biohack:protocol-dial:v1:", 45);
   try {
     window.localStorage.setItem(dialStorageKey(userId, chartId, dayKey), String(level));
   } catch {

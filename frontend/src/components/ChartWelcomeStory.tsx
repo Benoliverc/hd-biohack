@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Sparkles, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { useDialogFocusReturn } from "@/lib/useDialogFocusReturn";
 import { displayCenter, type CenterKey } from "@/lib/hdCore";
 import { openCenterQuestionKey } from "@/lib/openCenterQuestions";
 import {
@@ -679,6 +680,8 @@ export function ChartWelcomeStory({
       setSlide(initialSlide);
     }
   }
+
+  useDialogFocusReturn(open);
 
   useEffect(() => {
     if (open && scrollRef.current) {

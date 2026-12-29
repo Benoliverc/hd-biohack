@@ -43,25 +43,30 @@ let nlPromise: Promise<HdCopyBundle> | null = null;
 function loadNlHdCopy(): Promise<HdCopyBundle> {
   if (cachedNl) return Promise.resolve(cachedNl);
   if (!nlPromise) {
-    nlPromise = import("@/lib/essays/hdCopy.nl").then((mod) => {
-      cachedNl = {
-        TYPE_COPY: mod.TYPE_COPY,
-        STRATEGY_COPY: mod.STRATEGY_COPY,
-        AUTHORITY_COPY: mod.AUTHORITY_COPY,
-        DEFINITION_COPY: mod.DEFINITION_COPY,
-        PROFILE_LINES: mod.PROFILE_LINES,
-        CENTER_COPY: mod.CENTER_COPY,
-        DEEP_DIVE_DEFINED_CENTER_COPY: mod.DEEP_DIVE_DEFINED_CENTER_COPY,
-        TYPE_BATTERY: mod.TYPE_BATTERY,
-        AUTHORITY_PLAIN: mod.AUTHORITY_PLAIN,
-        OPEN_CENTER_WATCH: mod.OPEN_CENTER_WATCH,
-        profileLearnMore: mod.profileLearnMore,
-        profilePlainLine: mod.profilePlainLine,
-        centersToWatch: mod.centersToWatch,
-        channelMeaning: mod.channelMeaning,
-      };
-      return cachedNl;
-    });
+    nlPromise = import("@/lib/essays/hdCopy.nl")
+      .then((mod) => {
+        cachedNl = {
+          TYPE_COPY: mod.TYPE_COPY,
+          STRATEGY_COPY: mod.STRATEGY_COPY,
+          AUTHORITY_COPY: mod.AUTHORITY_COPY,
+          DEFINITION_COPY: mod.DEFINITION_COPY,
+          PROFILE_LINES: mod.PROFILE_LINES,
+          CENTER_COPY: mod.CENTER_COPY,
+          DEEP_DIVE_DEFINED_CENTER_COPY: mod.DEEP_DIVE_DEFINED_CENTER_COPY,
+          TYPE_BATTERY: mod.TYPE_BATTERY,
+          AUTHORITY_PLAIN: mod.AUTHORITY_PLAIN,
+          OPEN_CENTER_WATCH: mod.OPEN_CENTER_WATCH,
+          profileLearnMore: mod.profileLearnMore,
+          profilePlainLine: mod.profilePlainLine,
+          centersToWatch: mod.centersToWatch,
+          channelMeaning: mod.channelMeaning,
+        };
+        return cachedNl;
+      })
+      .catch((err) => {
+        nlPromise = null;
+        throw err;
+      });
   }
   return nlPromise;
 }
@@ -74,9 +79,13 @@ export function useHdCopyLazy(): HdCopyBundle {
   useEffect(() => {
     if (locale !== "nl" || nlBundle) return;
     let cancelled = false;
-    void loadNlHdCopy().then((bundle) => {
-      if (!cancelled) setNlBundle(bundle);
-    });
+    void loadNlHdCopy()
+      .then((bundle) => {
+        if (!cancelled) setNlBundle(bundle);
+      })
+      .catch(() => {
+        /* keep EN fallback; next retry clears nlPromise */
+      });
     return () => {
       cancelled = true;
     };
