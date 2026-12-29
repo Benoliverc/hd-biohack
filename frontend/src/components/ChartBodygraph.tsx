@@ -818,6 +818,7 @@ export function ChartBodygraph({
         y += 19.6;
         return;
       }
+      const isBig4 = idx < 4;
       const isActive = hl.planets.has(`${side}:${planet}`);
       const glyph = PLANET_GLYPH[planet] || "";
       const rowTextColor = isActive ? (isLeft ? "var(--v9-clay)" : "var(--v9-fg)") : "var(--v9-fg)";

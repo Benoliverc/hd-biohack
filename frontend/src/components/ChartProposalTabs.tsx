@@ -301,7 +301,7 @@ export function ChartProposalTabs({
         <div id="activations" />
       </div>
 
-      {/* Flat sticky 4-tab bar */}
+      {/* Flat sticky 3-tab bar */}
       <div className="chart-p1-tabs mb-3" role="group" aria-label={t("chart.deepDive.domains")}>
         {tabs.map((item) => {
           const active = tab === item.id;
