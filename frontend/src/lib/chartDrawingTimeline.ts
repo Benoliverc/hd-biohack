@@ -40,13 +40,27 @@ export const CHANNEL_PAIRS_LIST: ReadonlyArray<readonly [number, number]> = [
   [37, 40], [39, 55], [42, 53], [47, 64],
 ];
 
+export type TwoSkiesKickerKey =
+  | "chart.drawing.beat1Kicker"
+  | "chart.drawing.beat2Kicker"
+  | "chart.drawing.beat3Kicker"
+  | "chart.drawing.beat4Kicker"
+  | "chart.drawing.beat5Kicker";
+
+export type TwoSkiesLineKey =
+  | "chart.drawing.beat1Line"
+  | "chart.drawing.beat2Line"
+  | "chart.drawing.beat3Line"
+  | "chart.drawing.beat4Line"
+  | "chart.drawing.beat5Line";
+
 export type TwoSkiesBeatSpec = {
   index: ChartDrawingBeatIndex;
   start: number;
   end: number;
-  kickerKey: string;
-  lineKey: string;
-  reflectorLineKey?: string;
+  kickerKey: TwoSkiesKickerKey;
+  lineKey: TwoSkiesLineKey;
+  reflectorLineKey?: "chart.drawing.beat4ReflectorLine";
 };
 
 export const TWO_SKIES_BEATS: readonly TwoSkiesBeatSpec[] = [
