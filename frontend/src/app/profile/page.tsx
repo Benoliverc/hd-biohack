@@ -416,6 +416,7 @@ function ProfilePage() {
   const [demoBirthActive, setDemoBirthActive] = useState(false);
   const [p1Tab, setP1Tab] = useState<ChartTab>("essentials");
   const [defEssayExpandToken, setDefEssayExpandToken] = useState(0);
+  const [crossExpandToken, setCrossExpandToken] = useState(0);
   const [planetsExpandToken, setPlanetsExpandToken] = useState(0);
   const [centerExpandRequest, setCenterExpandRequest] = useState<{ center: CenterKey; seq: number } | null>(null);
   const [channelExpandRequest, setChannelExpandRequest] = useState<{ key: string; seq: number } | null>(null);
@@ -890,14 +891,28 @@ function ProfilePage() {
         }
       } else if (
         raw.startsWith("deep-dive-") ||
+        raw === "snapshot-definition" ||
         raw === "snapshot-incarnation-cross" ||
         raw === "snapshot-digestion"
       ) {
         setP1Tab("essentials");
         if (raw === "deep-dive-planets") setPlanetsExpandToken((v) => v + 1);
+        if (raw === "deep-dive-definition" || raw === "snapshot-definition") {
+          setDefEssayExpandToken((v) => v + 1);
+        }
+        if (
+          raw === "snapshot-incarnation-cross" ||
+          raw === "deep-dive-incarnation-cross"
+        ) {
+          setCrossExpandToken((v) => v + 1);
+        }
         if (scroll) {
           const scrollTarget =
-            raw === "snapshot-incarnation-cross" ? "deep-dive-incarnation-cross" : raw;
+            raw === "snapshot-incarnation-cross"
+              ? "deep-dive-incarnation-cross"
+              : raw === "snapshot-definition"
+                ? "deep-dive-definition"
+                : raw;
           void (async () => {
             await waitTwoFrames();
             await scrollChartSectionIntoView(scrollTarget, motionScrollBehavior());
@@ -946,11 +961,21 @@ function ProfilePage() {
       setP1Tab("mind_style");
     } else if (
       raw.startsWith("deep-dive-") ||
+      raw === "snapshot-definition" ||
       raw === "snapshot-incarnation-cross" ||
       raw === "snapshot-digestion"
     ) {
       setP1Tab("essentials");
       if (raw === "deep-dive-planets") setPlanetsExpandToken((v) => v + 1);
+      if (raw === "deep-dive-definition" || raw === "snapshot-definition") {
+        setDefEssayExpandToken((v) => v + 1);
+      }
+      if (
+        raw === "snapshot-incarnation-cross" ||
+        raw === "deep-dive-incarnation-cross"
+      ) {
+        setCrossExpandToken((v) => v + 1);
+      }
     }
     if (!raw) return;
     const targetId =
@@ -958,9 +983,11 @@ function ProfilePage() {
         ? "deep-dive-planets"
         : raw === "snapshot-incarnation-cross"
           ? "deep-dive-incarnation-cross"
-          : DEEP_SECTION_IDS.has(raw)
-            ? "deep-dive"
-            : raw;
+          : raw === "snapshot-definition"
+            ? "deep-dive-definition"
+            : DEEP_SECTION_IDS.has(raw)
+              ? "deep-dive"
+              : raw;
     let cancelled = false;
     void (async () => {
       await waitTwoFrames();
@@ -1538,8 +1565,16 @@ function ProfilePage() {
       handleTabChange("essentials");
       setPlanetsExpandToken((v) => v + 1);
       scrollTarget = "deep-dive-planets";
-    } else if (id === "snapshot-incarnation-cross") {
+    } else if (id === "deep-dive-definition" || id === "snapshot-definition") {
       handleTabChange("essentials");
+      setDefEssayExpandToken((v) => v + 1);
+      scrollTarget = "deep-dive-definition";
+    } else if (
+      id === "snapshot-incarnation-cross" ||
+      id === "deep-dive-incarnation-cross"
+    ) {
+      handleTabChange("essentials");
+      setCrossExpandToken((v) => v + 1);
       scrollTarget = "deep-dive-incarnation-cross";
     } else if (id === "snapshot-digestion") {
       handleTabChange("essentials");
@@ -1553,7 +1588,10 @@ function ProfilePage() {
     }
     const url = `${window.location.pathname}${window.location.search}#${id}`;
     window.history.replaceState(null, "", url);
-    void scrollChartSectionIntoView(scrollTarget, motionScrollBehavior());
+    void (async () => {
+      await waitTwoFrames();
+      await scrollChartSectionIntoView(scrollTarget, motionScrollBehavior());
+    })();
   };
 
   const handleP1Select = (next: ChartSelection | null) => {
@@ -2982,6 +3020,7 @@ function ProfilePage() {
                   variableArrows={variableArrowsFromChart(chart)}
                   timeUnknown={environmentApprox}
                   defEssayExpandToken={defEssayExpandToken}
+                  crossExpandToken={crossExpandToken}
                   planetsExpandToken={planetsExpandToken}
                   centerExpandRequest={centerExpandRequest}
                   channelExpandRequest={channelExpandRequest}

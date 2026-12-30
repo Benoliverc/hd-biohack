@@ -11,6 +11,7 @@ import { ChartChannelsSheet } from "@/components/ChartChannelsSheet";
 import { ChartCentersSheet } from "@/components/ChartCentersSheet";
 import LiteracyCoach from "@/components/LiteracyCoach";
 import { profilePresentation } from "@/lib/profilePresentation";
+import { openCenterQuestionKey, openCenterQuestionOtherKey } from "@/lib/openCenterQuestions";
 import {
   displayAuthority,
   displayCenter,
@@ -102,6 +103,7 @@ export type ChartProposalTabsProps = {
   variableArrows?: VariableArrows;
   timeUnknown: boolean;
   defEssayExpandToken?: number;
+  crossExpandToken?: number;
   planetsExpandToken?: number;
   centerExpandRequest?: { center: CenterKey; seq: number } | null;
   channelExpandRequest?: { key: string; seq: number } | null;
@@ -125,6 +127,11 @@ function readGateLineText(rows: Activation[], planet: string): string {
   const l = Number(row.line);
   if (!Number.isFinite(g) || g <= 0) return "-";
   return Number.isFinite(l) && l > 0 ? `${g}.${l}` : String(g);
+}
+
+function countEssaySections(text: string): number {
+  const blocks = text.split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
+  return blocks.length >= 2 ? blocks.length : 0;
 }
 
 function ExpandButton({
@@ -181,6 +188,7 @@ export function ChartProposalTabs({
   variableArrows,
   timeUnknown,
   defEssayExpandToken = 0,
+  crossExpandToken = 0,
   planetsExpandToken = 0,
   centerExpandRequest = null,
   channelExpandRequest = null,
@@ -205,32 +213,54 @@ export function ChartProposalTabs({
     channelMeaning,
   } = useHdCopyLazy();
 
+  const name = personName.trim();
+  const chartIdentity = `${currentChartId ?? "unsaved"}:${name}:${typeKey}:${profileStr}`;
+  const [seenChartIdentity, setSeenChartIdentity] = useState(chartIdentity);
+
   const [internalCenterFilter, setInternalCenterFilter] = useState<"all" | "defined" | "open">("all");
   const centerFilter = controlledCenterFilter ?? internalCenterFilter;
   const setCenterFilter = (next: "all" | "defined" | "open") => {
     if (controlledCenterFilter === undefined) setInternalCenterFilter(next);
     onCenterFilterChange?.(next);
   };
+  const [antennaOpen, setAntennaOpen] = useState(false);
+  const [deeperOpen, setDeeperOpen] = useState(false);
   const [expandedEssays, setExpandedEssays] = useState<Record<string, boolean>>({});
   const [seenDefExpandToken, setSeenDefExpandToken] = useState(defEssayExpandToken);
+  const [seenCrossExpandToken, setSeenCrossExpandToken] = useState(crossExpandToken);
   const [seenPlanetsExpandToken, setSeenPlanetsExpandToken] = useState(planetsExpandToken);
   const [planetsOpen, setPlanetsOpen] = useState(false);
   const [showAllPlanets, setShowAllPlanets] = useState(false);
 
+  if (seenChartIdentity !== chartIdentity) {
+    setSeenChartIdentity(chartIdentity);
+    setAntennaOpen(false);
+    setDeeperOpen(false);
+    setExpandedEssays({});
+    setPlanetsOpen(false);
+  }
+
   if (seenDefExpandToken !== defEssayExpandToken) {
     setSeenDefExpandToken(defEssayExpandToken);
+    setDeeperOpen(true);
     setExpandedEssays((prev) => ({ ...prev, def: true }));
+  }
+
+  if (seenCrossExpandToken !== crossExpandToken) {
+    setSeenCrossExpandToken(crossExpandToken);
+    setDeeperOpen(true);
+    setExpandedEssays((prev) => ({ ...prev, cross: true }));
   }
 
   if (seenPlanetsExpandToken !== planetsExpandToken) {
     setSeenPlanetsExpandToken(planetsExpandToken);
+    setDeeperOpen(true);
     setPlanetsOpen(true);
   }
 
   const toggleEssay = (key: string) =>
     setExpandedEssays((prev) => ({ ...prev, [key]: !prev[key] }));
 
-  const name = personName.trim();
   const definedSet = new Set(definedCenters.map(normCenter));
   const defCount = CENTER_READING_ORDER.filter((c) => definedSet.has(c)).length;
   const openCount = 9 - defCount;
@@ -270,6 +300,17 @@ export function ChartProposalTabs({
       })
     : null;
 
+  const openQKey = synthesis?.keyOpenCenter
+    ? name
+      ? openCenterQuestionOtherKey(synthesis.keyOpenCenter)
+      : openCenterQuestionKey(synthesis.keyOpenCenter)
+    : null;
+  const openQuestion = openQKey
+    ? name
+      ? t(openQKey, { name })
+      : t(openQKey)
+    : null;
+
   const visiblePlanets = showAllPlanets ? HD_PLANET_ORDER : HD_PLANET_ORDER.slice(0, 4);
 
   const tabs: Array<{ id: ChartTab; label: string }> = [
@@ -288,6 +329,54 @@ export function ChartProposalTabs({
   const environment = isEnvironmentName(chart.environment) ? chart.environment : null;
   const perspective = isPerspectiveName(chart.perspective) ? chart.perspective : null;
   const motivation = isMotivationName(chart.motivation) ? chart.motivation : null;
+
+  const typeSections = deepDiveTypeSections(typeKey, locale, name || undefined);
+  const stratDeep = deepDiveStrategyCopy(strategyStr, locale, name || undefined);
+  const typeSectionCount = typeSections.length + (stratDeep ? 1 : 0);
+
+  const authText = deepDiveAuthorityCopy(authorityStr, locale, name || undefined)?.learnMore || "";
+  const authSectionCount = countEssaySections(authText);
+
+  const profileText = name
+    ? deepDiveProfileLearnMore(profileStr, locale, name)
+    : profileLearnMore(profileStr);
+  const profileSectionCount = countEssaySections(profileText);
+
+  const deeperPreview = [
+    displayDefinition(definitionStr, locale),
+    cross?.name,
+    t("chart.p1.deeperPlanetsShort"),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  const allGuidesOpen = Boolean(
+    expandedEssays.type &&
+      expandedEssays.auth &&
+      expandedEssays.profile &&
+      deeperOpen &&
+      expandedEssays.def &&
+      (!cross || expandedEssays.cross),
+  );
+
+  const handleToggleAllGuides = () => {
+    if (allGuidesOpen) {
+      setExpandedEssays({});
+      setDeeperOpen(false);
+      setPlanetsOpen(false);
+      setAntennaOpen(false);
+    } else {
+      setExpandedEssays({
+        type: true,
+        auth: true,
+        profile: true,
+        def: true,
+        ...(cross ? { cross: true } : {}),
+      });
+      setDeeperOpen(true);
+      setPlanetsOpen(true);
+    }
+  };
 
   return (
     <section id="deep-dive" className="relative">
@@ -378,111 +467,148 @@ export function ChartProposalTabs({
             {synthesis ? (
               <div
                 data-testid="chart-essentials-synthesis"
-                className="chart-synth-card space-y-3"
+                className="chart-synth-card"
               >
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-growth">
-                    {synthesis.kicker}
+                <div className="chart-synth-body space-y-3">
+                  <div>
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-growth">
+                        {synthesis.kicker}
+                      </p>
+                      <span
+                        className="text-xs font-medium text-fg-secondary"
+                        data-testid="chart-synth-identity"
+                      >
+                        {typeKey}
+                        {profileStr ? ` · ${profileStr}` : ""}
+                      </span>
+                    </div>
+                    <h3 className="chart-synth-title display-serif mt-1">
+                      {synthesis.headline}
+                    </h3>
+                  </div>
+                  <p className="text-sm leading-relaxed text-fg-secondary">
+                    {synthesis.body}
                   </p>
-                  <h3 className="chart-synth-title display-serif mt-1">
-                    {synthesis.headline}
-                  </h3>
-                </div>
-                <p className="text-sm leading-relaxed text-fg-secondary">
-                  {synthesis.body}
-                </p>
 
-                <div className="flex flex-wrap gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => onTabChange("centers")}
-                    className="inline-flex min-h-8 items-center rounded-full border border-border bg-elevated px-2.5 py-1 text-xs font-medium text-fg transition hover:border-growth"
-                  >
-                    {t("chart.p1.synthStatCenters", { def: defCount, open: openCount })}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onTabChange("channels")}
-                    className="inline-flex min-h-8 items-center rounded-full border border-border bg-elevated px-2.5 py-1 text-xs font-medium text-fg transition hover:border-growth"
-                  >
-                    {activeChannels.length === 1
-                      ? t("chart.p1.synthStatChannelsOne")
-                      : t("chart.p1.synthStatChannels", { n: activeChannels.length })}
-                  </button>
-                  {liveSkyBridgeCount > 0 ? (
+                  <div className="flex flex-wrap gap-1.5">
                     <button
                       type="button"
-                      onClick={() => onActivateSkyLens?.()}
-                      className="inline-flex min-h-8 items-center rounded-full border border-dashed border-energy bg-energy-soft px-2.5 py-1 text-xs font-semibold text-energy-ink transition hover:opacity-90"
+                      onClick={() => onTabChange("centers")}
+                      className="inline-flex min-h-8 items-center rounded-full border border-border bg-elevated px-2.5 py-1 text-xs font-medium text-fg transition hover:border-growth"
                     >
-                      {t("chart.p1.synthStatSkyBridges", { n: liveSkyBridgeCount })}
+                      {t("chart.p1.synthStatCenters", { def: defCount, open: openCount })}
                     </button>
-                  ) : null}
-                </div>
+                    <button
+                      type="button"
+                      onClick={() => onTabChange("channels")}
+                      className="inline-flex min-h-8 items-center rounded-full border border-border bg-elevated px-2.5 py-1 text-xs font-medium text-fg transition hover:border-growth"
+                    >
+                      {activeChannels.length === 1
+                        ? t("chart.p1.synthStatChannelsOne")
+                        : t("chart.p1.synthStatChannels", { n: activeChannels.length })}
+                    </button>
+                    {liveSkyBridgeCount > 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => onActivateSkyLens?.()}
+                        className="inline-flex min-h-8 items-center rounded-full border border-dashed border-energy bg-energy-soft px-2.5 py-1 text-xs font-semibold text-energy-ink transition hover:opacity-90"
+                      >
+                        {t("chart.p1.synthStatSkyBridges", { n: liveSkyBridgeCount })}
+                      </button>
+                    ) : null}
+                  </div>
 
-                <div
-                  data-testid="chart-essentials-compass"
-                  className="space-y-2 border-t border-border pt-3"
-                >
-                  <p className="text-xs font-semibold uppercase tracking-wide text-fg-muted">
-                    {name
-                      ? t("chart.p1.compassTitleOther", { name })
-                      : t("chart.p1.compassTitle")}
-                  </p>
-                  <div className="grid grid-cols-2 gap-2">
-                    <div className="rounded-xl border border-growth bg-elevated p-3">
-                      <p className="text-xs font-semibold text-growth">
-                        {t("chart.p1.inFlowLabel")}
-                      </p>
-                      <p className="mt-0.5 text-sm font-semibold text-fg">
-                        {synthesis.compass.inFlowLabel}
-                      </p>
-                      <p className="mt-0.5 text-xs leading-snug text-fg-secondary">
-                        {synthesis.compass.inFlowDesc}
-                      </p>
-                    </div>
-                    <div className="rounded-xl border border-energy bg-elevated p-3">
-                      <p className="text-xs font-semibold text-energy-ink">
-                        {t("chart.p1.offTrackLabel")}
-                      </p>
-                      <p className="mt-0.5 text-sm font-semibold text-fg">
-                        {synthesis.compass.offTrackLabel}
-                      </p>
-                      <p className="mt-0.5 text-xs leading-snug text-fg-secondary">
-                        {synthesis.compass.offTrackDesc}
-                      </p>
+                  <div
+                    data-testid="chart-essentials-compass"
+                    className="space-y-2 border-t border-border pt-3"
+                  >
+                    <p className="text-xs font-semibold uppercase tracking-wide text-fg-muted">
+                      {name
+                        ? t("chart.p1.compassTitleOther", { name })
+                        : t("chart.p1.compassTitle")}
+                    </p>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="rounded-xl border border-growth bg-elevated p-3">
+                        <p className="text-xs font-semibold text-growth">
+                          {t("chart.p1.inFlowLabel")}
+                        </p>
+                        <p className="mt-0.5 text-sm font-semibold text-fg">
+                          {synthesis.compass.inFlowLabel}
+                        </p>
+                        <p className="mt-0.5 text-xs leading-snug text-fg-secondary">
+                          {synthesis.compass.inFlowDesc}
+                        </p>
+                      </div>
+                      <div className="rounded-xl border border-energy bg-elevated p-3">
+                        <p className="text-xs font-semibold text-energy-ink">
+                          {t("chart.p1.offTrackLabel")}
+                        </p>
+                        <p className="mt-0.5 text-sm font-semibold text-fg">
+                          {synthesis.compass.offTrackLabel}
+                        </p>
+                        <p className="mt-0.5 text-xs leading-snug text-fg-secondary">
+                          {synthesis.compass.offTrackDesc}
+                        </p>
+                      </div>
                     </div>
                   </div>
                 </div>
 
                 {synthesis.keyOpenCenter ? (
-                  <button
-                    type="button"
-                    data-testid="chart-synthesis-open-antenna"
-                    onClick={() =>
-                      onSelect({ kind: "center", center: synthesis.keyOpenCenter! })
-                    }
-                    className="flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-xl border border-dashed border-border bg-elevated px-3 py-2.5 text-left transition hover:border-energy"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-xs text-fg-muted">
-                        {t("chart.p1.keyOpenAntenna")}
-                      </p>
-                      <p className="text-xs font-semibold text-fg">
-                        {t("chart.p1.openCenterName", {
-                          center: displayCenter(synthesis.keyOpenCenter, locale),
-                        })}
-                      </p>
-                    </div>
-                    <span className="shrink-0 whitespace-nowrap text-xs font-semibold text-growth">
-                      {t("chart.p1.seeCheckInQuestion")} →
-                    </span>
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      data-testid="chart-synthesis-open-antenna"
+                      aria-expanded={antennaOpen}
+                      onClick={() => setAntennaOpen((v) => !v)}
+                      className="chart-synth-antenna-footer"
+                    >
+                      <span className="min-w-0 text-xs font-semibold text-energy-ink">
+                        {t("chart.p1.keyOpenAntenna")}:{" "}
+                        <span className="text-fg">
+                          {t("chart.p1.openCenterName", {
+                            center: displayCenter(synthesis.keyOpenCenter, locale),
+                          })}
+                        </span>
+                      </span>
+                      <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-semibold text-energy-ink">
+                        <span>{t("chart.p1.seeCheckInQuestion")}</span>
+                        <ChevronDown
+                          className={`h-3.5 w-3.5 transition-transform ${antennaOpen ? "rotate-180" : ""}`}
+                          aria-hidden="true"
+                        />
+                      </span>
+                    </button>
+                    {antennaOpen ? (
+                      <div
+                        data-testid="chart-synthesis-open-antenna-drawer"
+                        className="chart-synth-antenna-drawer space-y-2"
+                      >
+                        {openQuestion ? (
+                          <p className="text-sm leading-relaxed text-fg">
+                            &ldquo;{openQuestion}&rdquo;
+                          </p>
+                        ) : null}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onSelect({ kind: "center", center: synthesis.keyOpenCenter! })
+                          }
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-growth hover:underline"
+                        >
+                          <span>{t("chart.p1.inspectOnMap")}</span>
+                          <span aria-hidden="true">&rarr;</span>
+                        </button>
+                      </div>
+                    ) : null}
+                  </>
                 ) : null}
               </div>
             ) : null}
 
             <ChartFourArrowsCard
+              key={chartIdentity}
               digestion={digestion}
               environment={environment}
               perspective={perspective}
@@ -492,300 +618,394 @@ export function ChartProposalTabs({
               personName={name}
             />
 
-            {/* Type & Strategy card */}
-            <div id="deep-dive-type" className="rounded-2xl border border-border bg-elevated p-4">
-              <p className="flex items-center justify-between text-xs font-semibold text-growth">
-                <span>Type &amp; {t("chart.people.strategy")}</span>
-                <span className="text-fg-muted">{profileStr}</span>
-              </p>
-              <h3 className="mt-1 text-base font-semibold text-fg">
-                {typeKey} · {displayStrategy(strategyStr, locale)}
-              </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-fg-secondary">
-                {(name
-                  ? snapshotStrategyOtherCopy(strategyStr, locale, name)
-                  : snapshotStrategyCopy(strategyStr, locale)) ?? displayStrategy(strategyStr, locale)}
-              </p>
-              <ExpandButton open={Boolean(expandedEssays.type)} onClick={() => toggleEssay("type")} />
-              {expandedEssays.type ? (
-                <div className="mt-3 space-y-3 border-t border-border pt-3 text-sm leading-relaxed text-fg-secondary">
-                  {deepDiveTypeSections(typeKey, locale, name || undefined).map(({ heading, body }) => (
-                    <section key={heading}>
-                      <h4 className="font-semibold text-fg">{heading}</h4>
-                      <p className="mt-1">{body}</p>
-                    </section>
-                  ))}
-                  {(() => {
-                    const stratDeep = deepDiveStrategyCopy(strategyStr, locale, name || undefined);
-                    if (!stratDeep) return null;
-                    return (
+            {/* Unified Core Blueprint sheet */}
+            <div data-testid="chart-core-blueprint" className="chart-ch-sheet divide-y divide-border">
+              <div className="flex items-center justify-between px-4 py-2.5">
+                <span className="text-xs font-semibold uppercase tracking-wide text-fg-muted">
+                  {t("chart.p1.coreBlueprintTitle")}
+                </span>
+                <span className="text-xs font-medium text-fg-muted">3</span>
+              </div>
+
+              {/* Type & Strategy row */}
+              <div id="deep-dive-type" className="px-4 py-3.5">
+                <p className="flex items-center justify-between gap-2 text-xs font-semibold text-growth">
+                  <span>Type &amp; {t("chart.people.strategy")}</span>
+                  <span className="font-medium text-fg-muted">{typeKey}</span>
+                </p>
+                <h3 className="mt-1 text-base font-semibold text-fg">
+                  {typeKey} · {displayStrategy(strategyStr, locale)}
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-fg-secondary">
+                  {(name
+                    ? snapshotStrategyOtherCopy(strategyStr, locale, name)
+                    : snapshotStrategyCopy(strategyStr, locale)) ?? displayStrategy(strategyStr, locale)}
+                </p>
+                <ExpandButton
+                  open={Boolean(expandedEssays.type)}
+                  onClick={() => toggleEssay("type")}
+                >
+                  {expandedEssays.type
+                    ? t("chart.p1.hideEssay")
+                    : typeSectionCount >= 2
+                      ? t("chart.p1.readMoreSections", { n: typeSectionCount })
+                      : t("chart.p1.readFullEssay")}
+                </ExpandButton>
+                {expandedEssays.type ? (
+                  <div className="mt-3 space-y-3 border-t border-border pt-3 text-sm leading-relaxed text-fg-secondary">
+                    {typeSections.map(({ heading, body }) => (
+                      <section key={heading}>
+                        <h4 className="font-semibold text-fg">{heading}</h4>
+                        <p className="mt-1">{body}</p>
+                      </section>
+                    ))}
+                    {stratDeep ? (
                       <section id="deep-dive-strategy" className="pt-1">
                         <h4 className="font-semibold text-fg">{t("chart.people.strategy")}</h4>
                         <p className="mt-1">{stratDeep.learnMore}</p>
                       </section>
-                    );
-                  })()}
-                </div>
-              ) : null}
-            </div>
-
-            {/* Decision Authority card */}
-            <div id="deep-dive-inner-authority" className="rounded-2xl border border-border bg-elevated p-4">
-              <p className="flex items-center justify-between text-xs font-semibold text-growth">
-                <span>{t("chart.people.authority")}</span>
-                <span className="text-fg-muted">{displayAuthority(authorityStr, locale)}</span>
-              </p>
-              <p className="mt-1.5 text-sm leading-relaxed text-fg-secondary">
-                {(name && snapshotAuthorityOtherPlain(authorityStr, locale, name)) ||
-                  AUTHORITY_PLAIN[authorityStr] ||
-                  AUTHORITY_COPY[authorityStr]?.summary ||
-                  displayAuthority(authorityStr, locale)}
-              </p>
-              {needsEmotionalRespondConnector(strategyStr, authorityStr) ? (
-                <p className="mt-2 text-sm text-fg-secondary">
-                  {name
-                    ? SNAPSHOT_EMOTIONAL_RESPOND_CONNECTOR_OTHER[locale]
-                    : SNAPSHOT_EMOTIONAL_RESPOND_CONNECTOR[locale]}
-                </p>
-              ) : null}
-              <ExpandButton open={Boolean(expandedEssays.auth)} onClick={() => toggleEssay("auth")} />
-              {expandedEssays.auth ? (
-                <div className="mt-3 border-t border-border pt-3 text-sm leading-relaxed text-fg-secondary">
-                  <DeepDiveEssayBody
-                    text={deepDiveAuthorityCopy(authorityStr, locale, name || undefined)?.learnMore || ""}
-                  />
-                </div>
-              ) : null}
-            </div>
-
-            {/* Profile card */}
-            <div id="deep-dive-profile" className="rounded-2xl border border-border bg-elevated p-4">
-              <p className="flex items-center justify-between text-xs font-semibold text-growth">
-                <span>{t("chart.people.profile")}</span>
-                <span className="text-fg-muted">{profileStr}</span>
-              </p>
-              <h3 className="mt-1 text-base font-semibold text-fg">
-                {profilePresentation(profileStr, "", locale).value}
-              </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-fg-secondary">
-                {snapshotProfileLine(profileStr, locale, name || undefined)}
-              </p>
-              <ExpandButton open={Boolean(expandedEssays.profile)} onClick={() => toggleEssay("profile")} />
-              {expandedEssays.profile ? (
-                <div className="mt-3 border-t border-border pt-3 text-sm leading-relaxed text-fg-secondary">
-                  <DeepDiveEssayBody
-                    text={
-                      name
-                        ? deepDiveProfileLearnMore(profileStr, locale, name)
-                        : profileLearnMore(profileStr)
-                    }
-                  />
-                </div>
-              ) : null}
-            </div>
-
-            {/* Definition card */}
-            <div id="deep-dive-definition" className="rounded-2xl border border-border bg-elevated p-4">
-              <p className="flex items-center justify-between text-xs font-semibold text-growth">
-                <span>{t("chart.people.definition")}</span>
-                <span className="text-fg-muted">{areas.length}</span>
-              </p>
-              <h3 className="mt-1 text-base font-semibold text-fg">{displayDefinition(definitionStr, locale)}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-fg-secondary">
-                {(name
-                  ? snapshotDefinitionOtherCopy(definitionStr, locale, name)
-                  : snapshotDefinitionCopy(definitionStr, locale)) ?? displayDefinition(definitionStr, locale)}
-              </p>
-              {joins.length > 0 ? (
-                <div className="mt-2.5 flex flex-wrap gap-1.5">
-                  {joins.map((j) => (
-                    <button
-                      key={`${j.from}-${j.to}`}
-                      type="button"
-                      onClick={() => onSelect({ kind: "gate", gate: j.gate })}
-                      className="rounded-full border border-growth bg-growth-soft px-2.5 py-1 text-xs font-semibold text-growth-ink"
-                    >
-                      {locale === "nl" ? "Poort" : "Gate"} {j.gate} ({Math.min(j.from, j.to)}-{Math.max(j.from, j.to)})
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-              <ExpandButton open={Boolean(expandedEssays.def)} onClick={() => toggleEssay("def")} />
-              {expandedEssays.def ? (
-                <div className="mt-3 space-y-2 border-t border-border pt-3 text-sm leading-relaxed text-fg-secondary">
-                  {joiningSpecs.length > 0 ? (
-                    (() => {
-                      const jCopy = joiningGateDeepDiveCopy(locale, name || undefined, joiningSpecs);
-                      return (
-                        <div className="space-y-2 pb-2">
-                          <h4 className="font-semibold text-fg">{t("chart.v9.joiningGate")}</h4>
-                          <p>{jCopy.what}</p>
-                          {jCopy.specifics.map((para, i) => (
-                            <p key={i}>{para}</p>
-                          ))}
-                          <p>{jCopy.why}</p>
-                        </div>
-                      );
-                    })()
-                  ) : null}
-                  <DeepDiveEssayBody
-                    text={
-                      (name
-                        ? deepDiveDefinitionCopy(definitionStr, locale, name)
-                        : DEFINITION_COPY[definitionStr]
-                      )?.learnMore || ""
-                    }
-                  />
-                </div>
-              ) : null}
-            </div>
-
-            {cross ? (
-              <div id="deep-dive-incarnation-cross" className="rounded-2xl border border-border bg-elevated p-4">
-                <p className="text-xs font-semibold text-growth">
-                  {locale === "nl" ? "Incarnatiekruis" : "Incarnation Cross"}
-                </p>
-                <h3 className="mt-1 text-base font-semibold text-fg">
-                  {cross.name} · {cross.shorthand}
-                </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-fg-secondary">
-                  {incarnationCrossLiteracy(cross.angle, locale, name || undefined)}
-                </p>
-                <ExpandButton
-                  open={Boolean(expandedEssays.cross)}
-                  onClick={() => toggleEssay("cross")}
-                />
-                {expandedEssays.cross ? (
-                  <div className="mt-3 space-y-2 border-t border-border pt-3 text-sm leading-relaxed text-fg-secondary">
-                    <p className="text-xs text-fg-muted">
-                      {t("chart.p1.crossAngle", { angle: cross.angle })} · {t("chart.p1.sunLabel")} {crossGateLabel(cross.personality_sun)} / {t("chart.p1.earthLabel")}{" "}
-                      {crossGateLabel(cross.personality_earth)} · Design {t("chart.p1.sunLabel")}{" "}
-                      {crossGateLabel(cross.design_sun)} / {t("chart.p1.earthLabel")} {crossGateLabel(cross.design_earth)}
-                    </p>
-                    {(() => {
-                      const essay = deepDiveIncarnationCrossEssay(cross.key, locale, name || undefined);
-                      if (essay) {
-                        return (
-                          <>
-                            <h4 className="font-semibold text-fg">{essay.title}</h4>
-                            {essay.paragraphs.map((p, i) => (
-                              <p key={i}>{p}</p>
-                            ))}
-                          </>
-                        );
-                      }
-                      return incarnationCrossDeepDiveParagraphs(
-                        cross.name,
-                        cross.angle,
-                        {
-                          personalitySun: cross.personality_sun.gate,
-                          personalityEarth: cross.personality_earth.gate,
-                          designSun: cross.design_sun.gate,
-                          designEarth: cross.design_earth.gate,
-                        },
-                        locale,
-                        name || undefined,
-                      ).map((p, i) => <p key={i}>{p}</p>);
-                    })()}
+                    ) : null}
+                    <ExpandButton open onClick={() => toggleEssay("type")}>
+                      {t("chart.p1.closeGuide")}
+                    </ExpandButton>
                   </div>
                 ) : null}
               </div>
-            ) : null}
 
-            {/* Quiet collapsible Planetary Activations drawer (Big 4 + Expand to All 13) */}
-            <div id="deep-dive-planets" data-testid="chart-planets-disclosure">
+              {/* Decision Authority row */}
+              <div id="deep-dive-inner-authority" className="px-4 py-3.5">
+                <p className="flex items-center justify-between gap-2 text-xs font-semibold text-growth">
+                  <span>{t("chart.people.authority")}</span>
+                  <span className="font-medium text-fg-muted">{displayAuthority(authorityStr, locale)}</span>
+                </p>
+                <p className="mt-1.5 text-sm leading-relaxed text-fg-secondary">
+                  {(name && snapshotAuthorityOtherPlain(authorityStr, locale, name)) ||
+                    AUTHORITY_PLAIN[authorityStr] ||
+                    AUTHORITY_COPY[authorityStr]?.summary ||
+                    displayAuthority(authorityStr, locale)}
+                </p>
+                {needsEmotionalRespondConnector(strategyStr, authorityStr) ? (
+                  <p className="mt-2 text-sm text-fg-secondary">
+                    {name
+                      ? SNAPSHOT_EMOTIONAL_RESPOND_CONNECTOR_OTHER[locale]
+                      : SNAPSHOT_EMOTIONAL_RESPOND_CONNECTOR[locale]}
+                  </p>
+                ) : null}
+                <ExpandButton
+                  open={Boolean(expandedEssays.auth)}
+                  onClick={() => toggleEssay("auth")}
+                >
+                  {expandedEssays.auth
+                    ? t("chart.p1.hideEssay")
+                    : authSectionCount >= 2
+                      ? t("chart.p1.readMoreSections", { n: authSectionCount })
+                      : t("chart.p1.readFullEssay")}
+                </ExpandButton>
+                {expandedEssays.auth ? (
+                  <div className="mt-3 border-t border-border pt-3 text-sm leading-relaxed text-fg-secondary">
+                    <DeepDiveEssayBody text={authText} />
+                    <ExpandButton open onClick={() => toggleEssay("auth")}>
+                      {t("chart.p1.closeGuide")}
+                    </ExpandButton>
+                  </div>
+                ) : null}
+              </div>
+
+              {/* Profile row (profile number included plainly, no green highlight) */}
+              <div id="deep-dive-profile" className="px-4 py-3.5">
+                <p className="flex items-center justify-between gap-2 text-xs font-semibold text-growth">
+                  <span>{t("chart.people.profile")}</span>
+                  <span className="font-medium text-fg-muted">{profileStr}</span>
+                </p>
+                <h3 className="mt-1 text-base font-semibold text-fg">
+                  {profilePresentation(profileStr, "", locale).value}
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-fg-secondary">
+                  {snapshotProfileLine(profileStr, locale, name || undefined)}
+                </p>
+                <ExpandButton
+                  open={Boolean(expandedEssays.profile)}
+                  onClick={() => toggleEssay("profile")}
+                >
+                  {expandedEssays.profile
+                    ? t("chart.p1.hideEssay")
+                    : profileSectionCount >= 2
+                      ? t("chart.p1.readMoreSections", { n: profileSectionCount })
+                      : t("chart.p1.readFullEssay")}
+                </ExpandButton>
+                {expandedEssays.profile ? (
+                  <div className="mt-3 border-t border-border pt-3 text-sm leading-relaxed text-fg-secondary">
+                    <DeepDiveEssayBody text={profileText} />
+                    <ExpandButton open onClick={() => toggleEssay("profile")}>
+                      {t("chart.p1.closeGuide")}
+                    </ExpandButton>
+                  </div>
+                ) : null}
+              </div>
+            </div>
+
+            {/* Informative Deeper chart layers drawer (collapsed by default) */}
+            <div data-testid="chart-deeper-layers" className="chart-ch-sheet">
               <button
                 type="button"
-                aria-expanded={planetsOpen}
-                onClick={() => setPlanetsOpen((v) => !v)}
-                className="flex min-h-11 w-full items-center justify-between gap-2 rounded-2xl border border-border bg-elevated px-4 py-2.5 text-sm font-semibold text-fg transition hover:border-growth"
+                data-testid="chart-deeper-layers-toggle"
+                aria-expanded={deeperOpen}
+                onClick={() => setDeeperOpen((v) => !v)}
+                className="chart-ch-trigger"
               >
-                <span className="truncate">{t("chart.p1.planetsTitle")}</span>
-                <span className="flex shrink-0 items-center gap-2 text-xs font-medium text-fg-muted">
-                  <span>{t("chart.p1.planetsSub")}</span>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-semibold text-fg">
+                        {t("chart.p1.deeperLayersTitle")}
+                      </span>
+                      <span className="rounded-full border border-border bg-sunken px-2 py-0.5 text-xs font-medium text-fg-secondary">
+                        {t("chart.p1.deeperLayersCount", { n: cross ? 3 : 2 })}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 truncate text-xs text-fg-muted">
+                      {deeperPreview}
+                    </p>
+                  </div>
                   <ChevronDown
-                    className={`h-4 w-4 text-fg-muted transition-transform ${planetsOpen ? "rotate-180" : ""}`}
+                    className={`h-4 w-4 shrink-0 text-fg-muted transition-transform ${deeperOpen ? "rotate-180" : ""}`}
                     aria-hidden="true"
                   />
-                </span>
+                </div>
               </button>
-              {planetsOpen ? (
-                <div className="mt-2 rounded-2xl border border-border bg-elevated p-4">
-                  <p className="flex items-center justify-between text-xs font-semibold">
-                    <span className="text-growth">{t("chart.deepDive.tabPlanets")}</span>
-                    <span className="text-fg-muted">
-                      {showAllPlanets ? t("chart.p1.allThirteenLabel") : t("chart.p1.bigFourLabel")}
-                    </span>
-                  </p>
-                  <div className="mt-2 overflow-x-auto">
-                    <table className="w-full border-collapse text-sm" style={{ fontVariantNumeric: "tabular-nums" }}>
-                      <thead>
-                        <tr className="border-b border-border text-xs text-fg-muted">
-                          <th className="py-1.5 text-left font-semibold">{t("chart.p1.planetCol")}</th>
-                          <th className="py-1.5 text-center font-semibold">Design</th>
-                          <th className="py-1.5 text-center font-semibold">Personality</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {visiblePlanets.map((pl) => {
-                          const dText = readGateLineText(design, pl);
-                          const pText = readGateLineText(personality, pl);
-                          const dActive = selection?.kind === "planet" && selection.side === "design" && selection.planet === pl;
-                          const pActive = selection?.kind === "planet" && selection.side === "personality" && selection.planet === pl;
-                          const pm = PLANET_META[pl];
-                          return (
-                            <tr key={pl} className="border-b border-border">
-                              <td className="py-1.5 text-fg">
-                                <span className="mr-1.5 inline-block w-4 text-center">{PLANET_GLYPH[pl] || ""}</span>
-                                {pm ? pm.name[locale] : pl.replace("_", " ")}
-                              </td>
-                              <td className="py-1 text-center">
-                                <button
-                                  type="button"
-                                  onClick={() => onSelect({ kind: "planet", side: "design", planet: pl })}
-                                  className={`rounded-lg border px-2 py-0.5 text-xs font-semibold transition ${
-                                    dActive
-                                      ? "border-energy bg-energy-soft text-energy-ink"
-                                      : "border-transparent text-energy-ink hover:bg-sunken"
-                                  }`}
-                                >
-                                  {dText}
-                                </button>
-                              </td>
-                              <td className="py-1 text-center">
-                                <button
-                                  type="button"
-                                  onClick={() => onSelect({ kind: "planet", side: "personality", planet: pl })}
-                                  className={`rounded-lg border px-2 py-0.5 text-xs font-semibold transition ${
-                                    pActive
-                                      ? "border-growth bg-growth-soft text-growth-ink"
-                                      : "border-transparent text-fg hover:bg-sunken"
-                                  }`}
-                                >
-                                  {pText}
-                                </button>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
+
+              {deeperOpen ? (
+                <div className="space-y-2.5 border-t border-border p-3">
+                  {/* Definition */}
+                  <div id="deep-dive-definition" className="rounded-xl border border-border bg-sunken p-3.5">
+                    <p className="flex items-center justify-between text-xs font-semibold text-growth">
+                      <span>{t("chart.people.definition")}</span>
+                      <span className="text-fg-muted">{areas.length}</span>
+                    </p>
+                    <h3 className="mt-1 text-base font-semibold text-fg">{displayDefinition(definitionStr, locale)}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-fg-secondary">
+                      {(name
+                        ? snapshotDefinitionOtherCopy(definitionStr, locale, name)
+                        : snapshotDefinitionCopy(definitionStr, locale)) ?? displayDefinition(definitionStr, locale)}
+                    </p>
+                    {joins.length > 0 ? (
+                      <div className="mt-2.5 flex flex-wrap gap-1.5">
+                        {joins.map((j) => (
+                          <button
+                            key={`${j.from}-${j.to}`}
+                            type="button"
+                            onClick={() => onSelect({ kind: "gate", gate: j.gate })}
+                            className="rounded-full border border-growth bg-growth-soft px-2.5 py-1 text-xs font-semibold text-growth-ink"
+                          >
+                            {locale === "nl" ? "Poort" : "Gate"} {j.gate} ({Math.min(j.from, j.to)}-{Math.max(j.from, j.to)})
+                          </button>
+                        ))}
+                      </div>
+                    ) : null}
+                    <ExpandButton open={Boolean(expandedEssays.def)} onClick={() => toggleEssay("def")} />
+                    {expandedEssays.def ? (
+                      <div className="mt-3 space-y-2 border-t border-border pt-3 text-sm leading-relaxed text-fg-secondary">
+                        {joiningSpecs.length > 0 ? (
+                          (() => {
+                            const jCopy = joiningGateDeepDiveCopy(locale, name || undefined, joiningSpecs);
+                            return (
+                              <div className="space-y-2 pb-2">
+                                <h4 className="font-semibold text-fg">{t("chart.v9.joiningGate")}</h4>
+                                <p>{jCopy.what}</p>
+                                {jCopy.specifics.map((para, i) => (
+                                  <p key={i}>{para}</p>
+                                ))}
+                                <p>{jCopy.why}</p>
+                              </div>
+                            );
+                          })()
+                        ) : null}
+                        <DeepDiveEssayBody
+                          text={
+                            (name
+                              ? deepDiveDefinitionCopy(definitionStr, locale, name)
+                              : DEFINITION_COPY[definitionStr]
+                            )?.learnMore || ""
+                          }
+                        />
+                        <ExpandButton open onClick={() => toggleEssay("def")}>
+                          {t("chart.p1.closeGuide")}
+                        </ExpandButton>
+                      </div>
+                    ) : null}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowAllPlanets((v) => !v)}
-                    className="mt-3 flex min-h-10 w-full items-center justify-between rounded-xl border border-border bg-sunken px-3.5 text-xs font-semibold text-fg transition hover:border-growth"
-                  >
-                    <span>
-                      {showAllPlanets ? t("chart.p1.collapsePlanets") : t("chart.p1.showAllPlanets")}
-                    </span>
-                    <ChevronDown
-                      className={`h-3.5 w-3.5 text-fg-muted transition-transform ${showAllPlanets ? "rotate-180" : ""}`}
-                      aria-hidden="true"
-                    />
-                  </button>
+
+                  {/* Incarnation Cross */}
+                  {cross ? (
+                    <div id="deep-dive-incarnation-cross" className="rounded-xl border border-border bg-sunken p-3.5">
+                      <p className="text-xs font-semibold text-growth">
+                        {locale === "nl" ? "Incarnatiekruis" : "Incarnation Cross"}
+                      </p>
+                      <h3 className="mt-1 text-base font-semibold text-fg">
+                        {cross.name} · {cross.shorthand}
+                      </h3>
+                      <p className="mt-1.5 text-sm leading-relaxed text-fg-secondary">
+                        {incarnationCrossLiteracy(cross.angle, locale, name || undefined)}
+                      </p>
+                      <ExpandButton
+                        open={Boolean(expandedEssays.cross)}
+                        onClick={() => toggleEssay("cross")}
+                      />
+                      {expandedEssays.cross ? (
+                        <div className="mt-3 space-y-2 border-t border-border pt-3 text-sm leading-relaxed text-fg-secondary">
+                          <p className="text-xs text-fg-muted">
+                            {t("chart.p1.crossAngle", { angle: cross.angle })} · {t("chart.p1.sunLabel")} {crossGateLabel(cross.personality_sun)} / {t("chart.p1.earthLabel")}{" "}
+                            {crossGateLabel(cross.personality_earth)} · Design {t("chart.p1.sunLabel")}{" "}
+                            {crossGateLabel(cross.design_sun)} / {t("chart.p1.earthLabel")} {crossGateLabel(cross.design_earth)}
+                          </p>
+                          {(() => {
+                            const essay = deepDiveIncarnationCrossEssay(cross.key, locale, name || undefined);
+                            if (essay) {
+                              return (
+                                <>
+                                  <h4 className="font-semibold text-fg">{essay.title}</h4>
+                                  {essay.paragraphs.map((p, i) => (
+                                    <p key={i}>{p}</p>
+                                  ))}
+                                </>
+                              );
+                            }
+                            return incarnationCrossDeepDiveParagraphs(
+                              cross.name,
+                              cross.angle,
+                              {
+                                personalitySun: cross.personality_sun.gate,
+                                personalityEarth: cross.personality_earth.gate,
+                                designSun: cross.design_sun.gate,
+                                designEarth: cross.design_earth.gate,
+                              },
+                              locale,
+                              name || undefined,
+                            ).map((p, i) => <p key={i}>{p}</p>);
+                          })()}
+                          <ExpandButton open onClick={() => toggleEssay("cross")}>
+                            {t("chart.p1.closeGuide")}
+                          </ExpandButton>
+                        </div>
+                      ) : null}
+                    </div>
+                  ) : null}
+
+                  {/* Nested Planetary Activations disclosure (Big 4 + Expand to All 13) */}
+                  <div id="deep-dive-planets" data-testid="chart-planets-disclosure" className="rounded-xl border border-border bg-sunken">
+                    <button
+                      type="button"
+                      aria-expanded={planetsOpen}
+                      onClick={() => setPlanetsOpen((v) => !v)}
+                      className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-fg transition hover:opacity-90"
+                    >
+                      <span className="truncate">{t("chart.p1.planetsTitle")}</span>
+                      <span className="flex shrink-0 items-center gap-2 text-xs font-medium text-fg-muted">
+                        <span>{t("chart.p1.planetsSub")}</span>
+                        <ChevronDown
+                          className={`h-4 w-4 text-fg-muted transition-transform ${planetsOpen ? "rotate-180" : ""}`}
+                          aria-hidden="true"
+                        />
+                      </span>
+                    </button>
+                    {planetsOpen ? (
+                      <div className="border-t border-border px-3.5 pb-3.5 pt-3">
+                        <p className="flex items-center justify-between text-xs font-semibold">
+                          <span className="text-growth">{t("chart.deepDive.tabPlanets")}</span>
+                          <span className="text-fg-muted">
+                            {showAllPlanets ? t("chart.p1.allThirteenLabel") : t("chart.p1.bigFourLabel")}
+                          </span>
+                        </p>
+                        <div className="mt-2 overflow-x-auto">
+                          <table className="w-full border-collapse text-sm" style={{ fontVariantNumeric: "tabular-nums" }}>
+                            <thead>
+                              <tr className="border-b border-border text-xs text-fg-muted">
+                                <th className="py-1.5 text-left font-semibold">{t("chart.p1.planetCol")}</th>
+                                <th className="py-1.5 text-center font-semibold">Design</th>
+                                <th className="py-1.5 text-center font-semibold">Personality</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {visiblePlanets.map((pl) => {
+                                const dText = readGateLineText(design, pl);
+                                const pText = readGateLineText(personality, pl);
+                                const dActive = selection?.kind === "planet" && selection.side === "design" && selection.planet === pl;
+                                const pActive = selection?.kind === "planet" && selection.side === "personality" && selection.planet === pl;
+                                const pm = PLANET_META[pl];
+                                return (
+                                  <tr key={pl} className="border-b border-border">
+                                    <td className="py-1.5 text-fg">
+                                      <span className="mr-1.5 inline-block w-4 text-center">{PLANET_GLYPH[pl] || ""}</span>
+                                      {pm ? pm.name[locale] : pl.replace("_", " ")}
+                                    </td>
+                                    <td className="py-1 text-center">
+                                      <button
+                                        type="button"
+                                        onClick={() => onSelect({ kind: "planet", side: "design", planet: pl })}
+                                        className={`rounded-lg border px-2 py-0.5 text-xs font-semibold transition ${
+                                          dActive
+                                            ? "border-energy bg-energy-soft text-energy-ink"
+                                            : "border-transparent text-energy-ink hover:bg-elevated"
+                                        }`}
+                                      >
+                                        {dText}
+                                      </button>
+                                    </td>
+                                    <td className="py-1 text-center">
+                                      <button
+                                        type="button"
+                                        onClick={() => onSelect({ kind: "planet", side: "personality", planet: pl })}
+                                        className={`rounded-lg border px-2 py-0.5 text-xs font-semibold transition ${
+                                          pActive
+                                            ? "border-growth bg-growth-soft text-growth-ink"
+                                            : "border-transparent text-fg hover:bg-elevated"
+                                        }`}
+                                      >
+                                        {pText}
+                                      </button>
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setShowAllPlanets((v) => !v)}
+                          className="mt-3 flex min-h-10 w-full items-center justify-between rounded-xl border border-border bg-elevated px-3.5 text-xs font-semibold text-fg transition hover:border-growth"
+                        >
+                          <span>
+                            {showAllPlanets ? t("chart.p1.collapsePlanets") : t("chart.p1.showAllPlanets")}
+                          </span>
+                          <ChevronDown
+                            className={`h-3.5 w-3.5 text-fg-muted transition-transform ${showAllPlanets ? "rotate-180" : ""}`}
+                            aria-hidden="true"
+                          />
+                        </button>
+                      </div>
+                    ) : null}
+                  </div>
                 </div>
               ) : null}
+            </div>
+
+            {/* Quiet expand-all footer */}
+            <div
+              data-testid="chart-expand-all-bar"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-sunken px-3.5 py-2.5"
+            >
+              <span className="text-xs text-fg-muted">
+                {t("chart.p1.expandAllPrompt")}
+              </span>
+              <button
+                type="button"
+                data-testid="chart-expand-all-btn"
+                onClick={handleToggleAllGuides}
+                className="inline-flex min-h-9 items-center rounded-full border border-border bg-elevated px-3 py-1 text-xs font-semibold text-fg transition hover:border-growth"
+              >
+                {allGuidesOpen ? t("chart.p1.collapseAllBtn") : t("chart.p1.expandAllBtn")}
+              </button>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">

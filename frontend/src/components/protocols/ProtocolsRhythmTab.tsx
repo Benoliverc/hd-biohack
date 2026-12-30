@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ChevronDown } from "lucide-react";
 import { triggerHaptic } from "@/lib/haptics";
 import { useI18n } from "@/lib/i18n";
 import type { DayCompletions } from "@/lib/protocolCompletions";
@@ -94,6 +95,8 @@ export function ProtocolsRhythmTab({
   const [flippedSlots, setFlippedSlots] = useState<Record<string, boolean>>({});
   const [flipPhases, setFlipPhases] = useState<Record<string, "out" | "in">>({});
   const [dialAnimating, setDialAnimating] = useState(false);
+  const [guardrailsOpen, setGuardrailsOpen] = useState(false);
+  const [basicsOpen, setBasicsOpen] = useState(false);
   const flipTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
   const dialTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pickRef = useRef<HTMLElement | null>(null);
@@ -249,31 +252,35 @@ export function ProtocolsRhythmTab({
       <div className="proto-rhythm-moments">
         {/* Optional Today's Cupboard Pick */}
         {todayKitPick ? (
-        <section
-          ref={pickRef}
-          className={`proto-card${doneMap[todayKitPick.id] ? " is-done" : ""}${
-            highlightTodayKitPick ? " is-spotlight" : ""
-          }`}
-          data-testid="protocol-today-kit-pick"
-        >
-          <div className="proto-card-body">
-            <div className="proto-moment-row">
-              <CheckCircleButton
-                done={Boolean(doneMap[todayKitPick.id])}
-                ariaLabel={todayKitPick.label}
-                onClick={() => onToggle(todayKitPick)}
-              />
-              <div className="min-w-0 flex-1 pt-0.5">
-                <p className="proto-kicker is-growth">{t("protocols.v2.kitPickKicker")}</p>
-                <p className="proto-moment-title mt-1">{todayKitPick.label}</p>
-                {todayKitPick.why ? (
-                  <p className="mt-1 text-[13px] text-fg-secondary">{todayKitPick.why}</p>
-                ) : null}
-              </div>
+          <section
+            ref={pickRef}
+            className={`proto-card proto-kit-ribbon${doneMap[todayKitPick.id] ? " is-done" : ""}${
+              highlightTodayKitPick ? " is-spotlight" : ""
+            }`}
+            data-testid="protocol-today-kit-pick"
+          >
+            <CheckCircleButton
+              done={Boolean(doneMap[todayKitPick.id])}
+              ariaLabel={todayKitPick.label}
+              onClick={() => onToggle(todayKitPick)}
+            />
+            <div className="min-w-0 flex-1">
+              <p
+                className={`truncate text-[14px] font-semibold leading-tight ${
+                  doneMap[todayKitPick.id] ? "text-growth-ink line-through" : "text-fg"
+                }`}
+              >
+                {todayKitPick.label}
+              </p>
+              <p className="mt-0.5 truncate text-xs text-fg-secondary">
+                {doneMap[todayKitPick.id]
+                  ? t("protocols.v2.kitPickDone")
+                  : todayKitPick.why || t("protocols.v2.kitPickKicker")}
+              </p>
             </div>
-          </div>
-        </section>
-      ) : null}
+            <span className="proto-role-pill shrink-0">{t("protocols.v2.kitPickPill")}</span>
+          </section>
+        ) : null}
 
       {/* Reorderable Moment Flip Cards (habit front stays clean) */}
       <section
@@ -524,69 +531,170 @@ export function ProtocolsRhythmTab({
       </div>
 
       {/* Today's Guardrails & Everyday Basics */}
-      {doList.length > 0 || dontList.length > 0 || tickableBasics.length > 0 ? (
-        <div className="proto-rhythm-support">
-          {doList.length > 0 || dontList.length > 0 ? (
-            <section className="proto-card" data-testid="protocols-guardrails">
-              <div className="proto-card-body">
-                <p className="proto-kicker">{t("protocols.v2.guardTitle")}</p>
-                <div className="mt-2.5 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-                  {doList.length > 0 ? (
-                    <div>
-                      <h3 className="proto-kicker is-growth mb-1.5">{t("protocols.v2.doLabel")}</h3>
-                      <ul className="list-disc space-y-1 pl-4 text-[13px] text-fg-secondary">
-                        {doList.map((line, i) => (
-                          <li key={i}>{line}</li>
-                        ))}
-                      </ul>
+      {doList.length > 0 || dontList.length > 0 || tickableBasics.length > 0 ? (() => {
+        const basicsDone = tickableBasics.filter((it) => Boolean(doneMap[it.id])).length;
+        const guardPreview = doList[0] || dontList[0] || "";
+        return (
+          <div className="proto-rhythm-support">
+            <div className="proto-card proto-support-sheet">
+              {doList.length > 0 || dontList.length > 0 ? (
+                <section className="proto-support-row" data-testid="protocols-guardrails">
+                  <button
+                    type="button"
+                    className="proto-support-trigger"
+                    data-testid="protocols-guardrails-toggle"
+                    aria-expanded={guardrailsOpen}
+                    aria-label={t("protocols.v2.guardAria")}
+                    onClick={() => {
+                      void triggerHaptic("light");
+                      setGuardrailsOpen((v) => !v);
+                    }}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="proto-kicker">{t("protocols.v2.guardTitle")}</span>
+                        <span className="proto-role-pill">
+                          {t("protocols.v2.guardBadge", {
+                            doCount: doList.length,
+                            dontCount: dontList.length,
+                          })}
+                        </span>
+                      </div>
+                      {!guardrailsOpen && guardPreview ? (
+                        <p className="mt-1 truncate text-xs text-fg-secondary">{guardPreview}</p>
+                      ) : null}
+                    </div>
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 text-fg-muted transition-transform duration-150 ${
+                        guardrailsOpen ? "rotate-180" : ""
+                      }`}
+                      aria-hidden
+                    />
+                  </button>
+                  {guardrailsOpen ? (
+                    <div className="border-t border-border px-4 pb-4 pt-3">
+                      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+                        {doList.length > 0 ? (
+                          <div>
+                            <h3 className="proto-kicker is-growth mb-1.5">
+                              {t("protocols.v2.doLabel")}
+                            </h3>
+                            <ul className="list-disc space-y-1 pl-4 text-[13px] text-fg-secondary">
+                              {doList.map((line, i) => (
+                                <li key={i}>{line}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        ) : null}
+                        {dontList.length > 0 ? (
+                          <div>
+                            <h3 className="proto-kicker is-warm mb-1.5">
+                              {t("protocols.v2.dontLabel")}
+                            </h3>
+                            <ul className="list-disc space-y-1 pl-4 text-[13px] text-fg-secondary">
+                              {dontList.map((line, i) => (
+                                <li key={i}>{line}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        ) : null}
+                      </div>
                     </div>
                   ) : null}
-                  {dontList.length > 0 ? (
-                    <div>
-                      <h3 className="proto-kicker is-warm mb-1.5">{t("protocols.v2.dontLabel")}</h3>
-                      <ul className="list-disc space-y-1 pl-4 text-[13px] text-fg-secondary">
-                        {dontList.map((line, i) => (
-                          <li key={i}>{line}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  ) : null}
-                </div>
-              </div>
-            </section>
-          ) : null}
+                </section>
+              ) : null}
 
-          {tickableBasics.length > 0 ? (
-            <section className="proto-card" data-testid="protocols-everyday-basics">
-              <div className="proto-card-body">
-                <p className="proto-kicker">{t("protocols.v2.basicsLabel")}</p>
-                <div className="mt-2.5 flex flex-wrap gap-2">
-                  {tickableBasics.map((it) => {
-                    const on = Boolean(doneMap[it.id]);
-                    return (
-                      <button
-                        key={it.id}
-                        type="button"
-                        aria-pressed={on}
-                        data-testid={`protocol-basic-${it.id}`}
-                        onClick={() => onToggle(it)}
-                        className={`min-h-11 rounded-full border px-3.5 py-2 text-[13px] transition ${
-                          on
-                            ? "border-growth bg-growth-soft font-semibold text-growth-ink"
-                            : "border-border bg-canvas font-medium text-fg hover:border-growth"
+              {tickableBasics.length > 0 ? (
+                <section className="proto-support-row" data-testid="protocols-everyday-basics">
+                  <button
+                    type="button"
+                    className="proto-support-trigger"
+                    data-testid="protocols-basics-toggle"
+                    aria-expanded={basicsOpen}
+                    aria-label={t("protocols.v2.basicsAria")}
+                    onClick={() => {
+                      void triggerHaptic("light");
+                      setBasicsOpen((v) => !v);
+                    }}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="proto-kicker">{t("protocols.v2.basicsLabel")}</span>
+                      </div>
+                      {!basicsOpen ? (
+                        <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                          {tickableBasics.slice(0, 6).map((it) => {
+                            const on = Boolean(doneMap[it.id]);
+                            return (
+                              <span
+                                key={it.id}
+                                className="inline-flex min-w-0 items-center gap-1.5 text-xs text-fg-secondary"
+                              >
+                                <span
+                                  className={`proto-dot${on ? "" : " is-empty"}`}
+                                  aria-hidden
+                                />
+                                <span className="max-w-[120px] truncate">{it.label}</span>
+                              </span>
+                            );
+                          })}
+                        </div>
+                      ) : null}
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <span
+                        className={`proto-count-pill${
+                          basicsDone === tickableBasics.length
+                            ? " is-complete"
+                            : basicsDone > 0
+                              ? " is-active"
+                              : ""
                         }`}
                       >
-                        {on ? "✓ " : "+ "}
-                        {it.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </section>
-          ) : null}
-        </div>
-      ) : null}
+                        {basicsDone === tickableBasics.length
+                          ? `✓ ${basicsDone}/${tickableBasics.length}`
+                          : `${basicsDone}/${tickableBasics.length}`}
+                      </span>
+                      <ChevronDown
+                        className={`h-4 w-4 shrink-0 text-fg-muted transition-transform duration-150 ${
+                          basicsOpen ? "rotate-180" : ""
+                        }`}
+                        aria-hidden
+                      />
+                    </div>
+                  </button>
+                  {basicsOpen ? (
+                    <div className="border-t border-border px-4 pb-4 pt-3">
+                      <div className="flex flex-wrap gap-2">
+                        {tickableBasics.map((it) => {
+                          const on = Boolean(doneMap[it.id]);
+                          return (
+                            <button
+                              key={it.id}
+                              type="button"
+                              aria-pressed={on}
+                              data-testid={`protocol-basic-${it.id}`}
+                              onClick={() => onToggle(it)}
+                              className={`min-h-11 rounded-full border px-3.5 py-2 text-[13px] transition ${
+                                on
+                                  ? "border-growth bg-growth-soft font-semibold text-growth-ink"
+                                  : "border-border bg-canvas font-medium text-fg hover:border-growth"
+                              }`}
+                            >
+                              {on ? "✓ " : "+ "}
+                              {it.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ) : null}
+                </section>
+              ) : null}
+            </div>
+          </div>
+        );
+      })() : null}
 
       {weekCardSlot ? <div className="proto-rhythm-week">{weekCardSlot}</div> : null}
     </div>

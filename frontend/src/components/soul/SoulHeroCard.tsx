@@ -202,7 +202,7 @@ export default function SoulHeroCard({
           {closed.paragraph1}
         </p>
       ) : null}
-      {closed.paragraph2 ? (
+      {!showWhy && closed.paragraph2 ? (
         <p className="soul-hero-copy mt-3 max-w-2xl" data-testid="soul-hero-paragraph-2">
           {closed.paragraph2}
         </p>
@@ -232,6 +232,14 @@ export default function SoulHeroCard({
             className="soul-hero-why-body space-y-4 pt-1"
             data-testid={result.badges.length > 0 ? "soul-badges" : undefined}
           >
+            {closed.paragraph2 ? (
+              <p
+                className="text-[14px] leading-relaxed text-fg-secondary max-w-prose"
+                data-testid="soul-hero-paragraph-2"
+              >
+                {closed.paragraph2}
+              </p>
+            ) : null}
             {/* Beat 1: One-sentence mental model + open 9-center map + 3 hairline summary rows */}
             <section className="space-y-3.5" data-testid="soul-why-overview">
               <p className="text-[15px] leading-relaxed text-fg max-w-prose">

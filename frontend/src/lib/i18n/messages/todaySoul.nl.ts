@@ -673,6 +673,7 @@ export const todaySoulMessages = {
   "soul.upgrade.spectrum.jumpPlaybookAria": "Toon {label} in Draaiboek",
   "soul.upgrade.spectrum.jumpLoveAria": "Toon {label} bij Liefde",
   "soul.upgrade.spectrum.closeAria": "Verberg spectrumdetails",
+  "soul.upgrade.spectrum.tapBarHint": "Tik op een balk om te zien wat dit stuurt",
   "soul.upgrade.channels.summaryCountOne": "1 actief kanaal tussen jou en {name}.",
   "soul.upgrade.channels.summaryCount": "{count} actieve kanalen tussen jou en {name}.",
   "soul.upgrade.channels.summaryFallbackName": "deze persoon",

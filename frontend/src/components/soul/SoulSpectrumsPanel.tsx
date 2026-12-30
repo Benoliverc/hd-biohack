@@ -46,11 +46,6 @@ function clampPct(value: number): number {
   return Math.max(0, Math.min(100, value));
 }
 
-function defaultOpenId(spectrums: readonly SoulSpectrum[]): string | null {
-  if (spectrums.some((s) => s.id === "auric_charge")) return "auric_charge";
-  return spectrums[0]?.id ?? null;
-}
-
 function destinationAriaKey(target: Exclude<SoulDriverTarget, { kind: "none" }>): SoulUpgradeKey {
   if (target.kind === "channel") return "soul.upgrade.spectrum.jumpAria";
   if (target.kind === "center") return "soul.upgrade.spectrum.jumpCentersAria";
@@ -70,14 +65,12 @@ export default function SoulSpectrumsPanel({
 }: SoulSpectrumsPanelProps) {
   const { locale } = useI18n();
   const sc = useSoulCopy();
-  const [openId, setOpenId] = useState<string | null>(() => defaultOpenId(spectrums));
-  const [userChose, setUserChose] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
   const [expandedDriversFor, setExpandedDriversFor] = useState<string | null>(null);
 
   useEffect(() => {
-    if (userChose) return;
-    setOpenId(defaultOpenId(spectrums));
-  }, [spectrums, userChose]);
+    setOpenId((prev) => (prev && spectrums.some((s) => s.id === prev) ? prev : null));
+  }, [spectrums]);
 
   const openSpectrum = useMemo(
     () => spectrums.find((s) => s.id === openId) ?? null,
@@ -207,7 +200,6 @@ export default function SoulSpectrumsPanel({
               })}
               onClick={() => {
                 void triggerHaptic("light");
-                setUserChose(true);
                 setOpenId((prev) => (prev === s.id ? null : s.id));
               }}
               className={[
@@ -249,6 +241,15 @@ export default function SoulSpectrumsPanel({
         })}
       </div>
 
+      {!openSpectrum ? (
+        <p
+          className="text-center text-xs text-fg-muted"
+          data-testid="soul-spectrum-hint"
+        >
+          {soulUpgradeText(locale, "soul.upgrade.spectrum.tapBarHint")}
+        </p>
+      ) : null}
+
       {openSpectrum ? (
         <div
           id="soul-spectrum-detail"
@@ -267,7 +268,6 @@ export default function SoulSpectrumsPanel({
               aria-label={soulUpgradeText(locale, "soul.upgrade.spectrum.closeAria")}
               onClick={() => {
                 void triggerHaptic("light");
-                setUserChose(true);
                 setOpenId(null);
               }}
               className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-fg-muted hover:bg-sunken hover:text-fg focus-visible:ring-2 focus-visible:ring-focus"
