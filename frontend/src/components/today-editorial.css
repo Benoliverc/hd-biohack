@@ -429,8 +429,40 @@ html.dark .today-flip-face.is-back,
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  gap: 14px;
-  padding: 18px 18px 16px;
+  gap: 12px;
+  padding: 16px 18px 14px;
+}
+
+.today-flip-face.is-back .today-move-body {
+  gap: 10px;
+  padding: 14px 16px 12px;
+}
+
+.today-move-stage {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: 6px 0 8px;
+}
+
+.today-first-move-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--fg-muted);
+}
+
+.today-first-move-cue-ring {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--growth) 62%, var(--border));
 }
 
 .today-move-top-row {
@@ -620,13 +652,13 @@ html.dark .today-flip-face.is-front.today-move-achieved [data-testid="main-actio
 /* Option A Card Footer (fixed min-height locks card height across states) */
 .today-card-footer {
   display: flex;
-  min-height: 74px;
+  min-height: 68px;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   border-top: 1px solid var(--border);
   background: color-mix(in srgb, var(--sunken) 52%, var(--elevated));
-  padding: 10px 16px;
+  padding: 9px 16px;
   transition: background-color 240ms ease, border-color 240ms ease;
 }
 
@@ -831,20 +863,34 @@ html.dark .today-flip-pill-btn.is-active,
   border-color: var(--growth-text);
 }
 
+.today-why-lead {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.today-bridge-summary {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
 .today-lead-bridge-tile {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   border-radius: 12px;
   border: 1px solid color-mix(in srgb, var(--energy) 40%, var(--border));
   background: var(--canvas);
-  padding: 10px 12px;
+  padding: 8px 11px;
 }
 
 .today-mech-list {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
 }
 
 .today-mech-row {
@@ -855,8 +901,8 @@ html.dark .today-flip-pill-btn.is-active,
   border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--canvas);
-  padding: 5px 10px;
-  font-size: 13px;
+  padding: 4px 9px;
+  font-size: 12.5px;
 }
 
 /* Sky (4) tappable overview highlight rows */

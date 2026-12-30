@@ -1653,6 +1653,7 @@ export const messages = {
   "today.move.markDone": "Gedaan",
   "today.move.done": "Voltooid",
   "today.move.logged": "Move gedaan",
+  "today.move.firstCue": "Tik op het rondje zodra je dit vandaag probeert.",
   "today.sky.openOnChart": "Bekijk hemel op je Chart",
   "today.sky.tempBadge": "Tijdelijk aan",
   "today.sky.spotlightLabel": "Gekoppelde brug",
