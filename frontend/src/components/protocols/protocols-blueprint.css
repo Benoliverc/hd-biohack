@@ -1249,6 +1249,56 @@ html.dark .proto-week-dot.is-done,
   color: var(--growth-text);
 }
 
+.proto-support-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.proto-guard-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.proto-guard-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.proto-week-day-row {
+  padding: 2px 0;
+}
+
+.proto-week-day-trigger {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  padding: 6px 0;
+  text-align: left;
+  cursor: pointer;
+  transition: opacity 150ms ease;
+}
+
+.proto-week-day-trigger:hover {
+  opacity: 0.8;
+}
+
+.proto-week-day-trigger:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .proto-tab,
   .proto-card,
@@ -1259,7 +1309,8 @@ html.dark .proto-week-dot.is-done,
   .proto-check-ring,
   .proto-check-svg,
   .proto-focus-row,
-  .proto-support-trigger {
+  .proto-support-trigger,
+  .proto-week-day-trigger {
     animation: none !important;
     transition: none !important;
   }

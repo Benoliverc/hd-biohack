@@ -160,9 +160,13 @@ function SoulUnlockedContent() {
   const [activeSection, setActiveSection] = useState<SoulSectionId>("playbook");
   const [channelJump, setChannelJump] = useState<SoulChannelJump | null>(null);
   const [highlightedCenter, setHighlightedCenter] = useState<string | null>(null);
-  const [openPlaybookCard, setOpenPlaybookCard] = useState<string | null | undefined>(
-    undefined,
-  );
+  const [openPlaybookCard, setOpenPlaybookCard] = useState<string | null>(null);
+  const [loveFocusElementId, setLoveFocusElementId] = useState<string | null>(null);
+  const [allExpanded, setAllExpanded] = useState(false);
+  const [expandAllSignal, setExpandAllSignal] = useState<{
+    expanded: boolean;
+    seq: number;
+  } | null>(null);
   const [markingPartner, setMarkingPartner] = useState(false);
   const [markPartnerError, setMarkPartnerError] = useState<string | null>(null);
   const [removingPartner, setRemovingPartner] = useState(false);
@@ -283,9 +287,12 @@ function SoulUnlockedContent() {
 
   // Changing person resets nested states and selects Love (for Partner) or Playbook.
   useEffect(() => {
-    setOpenPlaybookCard(undefined);
+    setOpenPlaybookCard(null);
+    setLoveFocusElementId(null);
     setChannelJump(null);
     setHighlightedCenter(null);
+    setAllExpanded(false);
+    setExpandAllSignal(null);
     setMarkPartnerError(null);
     setRemovePartnerError(null);
     hashJumpDoneRef.current = false;
@@ -480,6 +487,7 @@ function SoulUnlockedContent() {
   const handleJumpToLove = useCallback((elementId: string) => {
     setChannelJump(null);
     setHighlightedCenter(null);
+    setLoveFocusElementId(elementId);
     setActiveSection("love");
     void (async () => {
       await waitTwoFrames();
@@ -545,15 +553,29 @@ function SoulUnlockedContent() {
     return ordered;
   }, [result]);
 
-  const handleTogglePlaybookCard = useCallback(
-    (cardId: string) => {
-      setOpenPlaybookCard((prev) => {
-        const cur = prev === undefined ? (orderedCards[0]?.id ?? null) : prev;
-        return cur === cardId ? null : cardId;
-      });
-    },
-    [orderedCards],
-  );
+  const handleTogglePlaybookCard = useCallback((cardId: string) => {
+    setOpenPlaybookCard((prev) => {
+      const cur = prev;
+      return cur === cardId ? null : cardId;
+    });
+  }, []);
+
+  const handleToggleExpandAll = useCallback(() => {
+    void triggerHaptic("light");
+    const next = !allExpanded;
+    setAllExpanded(next);
+    setExpandAllSignal((signal) => ({
+      expanded: next,
+      seq: (signal?.seq ?? 0) + 1,
+    }));
+  }, [allExpanded]);
+
+  const handleSelectSection = useCallback((sectionId: SoulSectionId) => {
+    void triggerHaptic("light");
+    setAllExpanded(false);
+    setExpandAllSignal(null);
+    setActiveSection(sectionId);
+  }, []);
 
   const handleJumpToCompass = useCallback(() => {
     void triggerHaptic("light");
@@ -667,7 +689,7 @@ function SoulUnlockedContent() {
             </div>
           ) : (
             <div className="space-y-3 lg:grid lg:grid-cols-[minmax(0,390px)_minmax(0,1fr)] lg:items-start lg:gap-5 lg:space-y-0">
-              {/* Left Column on desktop / Top stack on mobile: Pair Ribbon + Hero Card */}
+              {/* Left Column on desktop / Top stack on mobile: Slim Pair Ribbon + Calm Hero Card */}
               <div className="soul-pair-sticky-col">
                 <SoulPairCard
                   meRow={meRow}
@@ -679,6 +701,7 @@ function SoulUnlockedContent() {
                   markPartnerError={markPartnerError}
                   removePartnerError={removePartnerError}
                   compassQuadrant={activeCompassCoords?.quadrant ?? null}
+                  hideQuadrant
                   onJumpToCompass={handleJumpToCompass}
                   onSelectPerson={handleSelectPerson}
                   onMarkAsPartner={() => {
@@ -734,6 +757,9 @@ function SoulUnlockedContent() {
                           friendLabel={selectedFriend?.label}
                           disclaimer={sc(result.disclaimer_part, result.disclaimer)}
                           compassQuadrant={activeCompassCoords?.quadrant ?? null}
+                          hideDisclaimer
+                          expandAllSignal={expandAllSignal}
+                          onJumpToCompass={handleJumpToCompass}
                           onJumpToChannel={handleJumpToChannel}
                           onJumpToCenter={handleJumpToCenter}
                           onJumpToPlaybookCard={handleJumpToPlaybookCard}
@@ -741,33 +767,6 @@ function SoulUnlockedContent() {
                           onJumpSection={handleSoulJump}
                         />
                       </div>
-
-                      {result.friend?.role === "partner" ? (
-                        <p
-                          className="type-caption text-center tracking-wide text-fg-secondary"
-                          data-testid="soul-explore-bond"
-                        >
-                          {t("soul.chrome.exploreBond")}
-                        </p>
-                      ) : null}
-
-                      <LiteracyCoach
-                        variant="soul"
-                        onJump={(targetId) => {
-                          const loveJump =
-                            targetId === "soul-pickers" || targetId === "soul-chapter-love";
-                          if (loveJump) {
-                            const partnerReady =
-                              result.friend?.role === "partner" &&
-                              Boolean(result.partner_overview);
-                            void handleSoulJump(
-                              partnerReady ? "soul-chapter-love" : "soul-pickers",
-                            );
-                            return;
-                          }
-                          void handleSoulJump(targetId);
-                        }}
-                      />
                     </>
                   ) : null}
                 </div>
@@ -809,10 +808,7 @@ function SoulUnlockedContent() {
                           type="button"
                           data-testid={`soul-tab-${tab.id}`}
                           aria-pressed={active}
-                          onClick={() => {
-                            void triggerHaptic("light");
-                            setActiveSection(tab.id);
-                          }}
+                          onClick={() => handleSelectSection(tab.id)}
                           className={[
                             "soul-section-tab",
                             tab.isLove ? "is-love" : "",
@@ -853,6 +849,8 @@ function SoulUnlockedContent() {
                           chapterActive
                           compositeDefinedCenters={result.composite?.defined_centers ?? null}
                           conditioningStrip={result.conditioning_strip}
+                          expandAllSignal={expandAllSignal}
+                          focusElementId={loveFocusElementId}
                           onJumpToChannel={handleJumpToChannel}
                           onJumpToCenter={handleJumpToCenter}
                         />
@@ -870,6 +868,7 @@ function SoulUnlockedContent() {
                         friendName={friendFirstName}
                         isPartner={isPartner}
                         openCardId={openPlaybookCard}
+                        expandAllSignal={expandAllSignal}
                         onToggleCard={handleTogglePlaybookCard}
                         onJumpToChannel={handleJumpToChannel}
                       />
@@ -891,6 +890,7 @@ function SoulUnlockedContent() {
                           selfGates={selfGates}
                           friendGates={friendGates}
                           highlight={channelJump}
+                          expandAllSignal={expandAllSignal}
                           onClearHighlight={handleClearChannelJump}
                           onOpenCenters={handleOpenCentersFromChannels}
                         />
@@ -908,10 +908,56 @@ function SoulUnlockedContent() {
                           composite={result.composite}
                           friendName={friendFirstName}
                           highlightedCenter={highlightedCenter}
+                          expandAllSignal={expandAllSignal}
                           onClearHighlight={() => setHighlightedCenter(null)}
                         />
                       </div>
                     ) : null}
+                  </div>
+
+                  {/* Calm toggle: expand or collapse everything on the active tab */}
+                  <div className="soul-calm-expand-bar" data-testid="soul-expand-all-bar">
+                    <span className="text-xs text-fg-secondary">
+                      {t("soul.calm.expandAllPrompt")}
+                    </span>
+                    <button
+                      type="button"
+                      data-testid="soul-expand-all-btn"
+                      aria-pressed={allExpanded}
+                      onClick={handleToggleExpandAll}
+                      className="inline-flex min-h-9 items-center rounded-full border border-border bg-elevated px-3.5 py-1.5 text-xs font-semibold text-fg transition hover:border-growth hover:text-growth-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                    >
+                      {allExpanded
+                        ? t("soul.calm.collapseAllBtn")
+                        : t("soul.calm.expandAllBtn")}
+                    </button>
+                  </div>
+
+                  {/* Quiet footer: coach & disclaimer below content */}
+                  <div className="flex flex-col gap-2 pt-1">
+                    <LiteracyCoach
+                      variant="soul"
+                      onJump={(targetId) => {
+                        const loveJump =
+                          targetId === "soul-pickers" || targetId === "soul-chapter-love";
+                        if (loveJump) {
+                          const partnerReady =
+                            result.friend?.role === "partner" &&
+                            Boolean(result.partner_overview);
+                          void handleSoulJump(
+                            partnerReady ? "soul-chapter-love" : "soul-pickers",
+                          );
+                          return;
+                        }
+                        void handleSoulJump(targetId);
+                      }}
+                    />
+                    <p
+                      className="type-caption text-center text-fg-muted sm:text-left"
+                      data-testid="soul-disclaimer"
+                    >
+                      {sc(result.disclaimer_part, result.disclaimer)}
+                    </p>
                   </div>
                 </div>
               ) : null}

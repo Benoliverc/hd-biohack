@@ -532,8 +532,10 @@ export function ProtocolsRhythmTab({
 
       {/* Today's Guardrails & Everyday Basics */}
       {doList.length > 0 || dontList.length > 0 || tickableBasics.length > 0 ? (() => {
+        const cleanGuardrailLine = (line: string): string =>
+          line.replace(/\(([^()]+)\s+\(([^()]+)\)\)/g, "($1, $2)");
         const basicsDone = tickableBasics.filter((it) => Boolean(doneMap[it.id])).length;
-        const guardPreview = doList[0] || dontList[0] || "";
+        const guardPreview = doList[0] ? cleanGuardrailLine(doList[0]) : dontList[0] ? cleanGuardrailLine(dontList[0]) : "";
         return (
           <div className="proto-rhythm-support">
             <div className="proto-card proto-support-sheet">
@@ -552,7 +554,7 @@ export function ProtocolsRhythmTab({
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="proto-kicker">{t("protocols.v2.guardTitle")}</span>
+                        <span className="proto-support-title">{t("protocols.v2.guardTitle")}</span>
                         <span className="proto-role-pill">
                           {t("protocols.v2.guardBadge", {
                             doCount: doList.length,
@@ -561,7 +563,7 @@ export function ProtocolsRhythmTab({
                         </span>
                       </div>
                       {!guardrailsOpen && guardPreview ? (
-                        <p className="mt-1 truncate text-xs text-fg-secondary">{guardPreview}</p>
+                        <p className="mt-1 truncate text-xs text-fg-muted">{guardPreview}</p>
                       ) : null}
                     </div>
                     <ChevronDown
@@ -576,24 +578,40 @@ export function ProtocolsRhythmTab({
                       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
                         {doList.length > 0 ? (
                           <div>
-                            <h3 className="proto-kicker is-growth mb-1.5">
+                            <h3 className="proto-kicker is-growth mb-2">
                               {t("protocols.v2.doLabel")}
                             </h3>
-                            <ul className="list-disc space-y-1 pl-4 text-[13px] text-fg-secondary">
+                            <ul className="proto-guard-list">
                               {doList.map((line, i) => (
-                                <li key={i}>{line}</li>
+                                <li key={i} className="proto-guard-item">
+                                  <span className="proto-dot mt-2" aria-hidden />
+                                  <span className="min-w-0 text-[13px] leading-relaxed text-fg-secondary">
+                                    {cleanGuardrailLine(line)}
+                                  </span>
+                                </li>
                               ))}
                             </ul>
                           </div>
                         ) : null}
                         {dontList.length > 0 ? (
-                          <div>
-                            <h3 className="proto-kicker is-warm mb-1.5">
+                          <div
+                            className={
+                              doList.length > 0
+                                ? "border-t border-border pt-3 sm:border-t-0 sm:pt-0 lg:border-t lg:pt-3"
+                                : ""
+                            }
+                          >
+                            <h3 className="proto-kicker is-warm mb-2">
                               {t("protocols.v2.dontLabel")}
                             </h3>
-                            <ul className="list-disc space-y-1 pl-4 text-[13px] text-fg-secondary">
+                            <ul className="proto-guard-list">
                               {dontList.map((line, i) => (
-                                <li key={i}>{line}</li>
+                                <li key={i} className="proto-guard-item">
+                                  <span className="proto-dot is-open mt-2" aria-hidden />
+                                  <span className="min-w-0 text-[13px] leading-relaxed text-fg-secondary">
+                                    {cleanGuardrailLine(line)}
+                                  </span>
+                                </li>
                               ))}
                             </ul>
                           </div>
@@ -618,26 +636,23 @@ export function ProtocolsRhythmTab({
                     }}
                   >
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="proto-kicker">{t("protocols.v2.basicsLabel")}</span>
-                      </div>
+                      <span className="proto-support-title block">{t("protocols.v2.basicsLabel")}</span>
                       {!basicsOpen ? (
-                        <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                          {tickableBasics.slice(0, 6).map((it) => {
-                            const on = Boolean(doneMap[it.id]);
-                            return (
-                              <span
-                                key={it.id}
-                                className="inline-flex min-w-0 items-center gap-1.5 text-xs text-fg-secondary"
-                              >
+                        <div className="mt-1 flex min-w-0 items-center gap-2">
+                          <span className="inline-flex shrink-0 items-center gap-1" aria-hidden>
+                            {tickableBasics.slice(0, 6).map((it) => {
+                              const on = Boolean(doneMap[it.id]);
+                              return (
                                 <span
+                                  key={it.id}
                                   className={`proto-dot${on ? "" : " is-empty"}`}
-                                  aria-hidden
                                 />
-                                <span className="max-w-[120px] truncate">{it.label}</span>
-                              </span>
-                            );
-                          })}
+                              );
+                            })}
+                          </span>
+                          <span className="min-w-0 truncate text-xs text-fg-muted">
+                            {tickableBasics.map((it) => it.label).join(" · ")}
+                          </span>
                         </div>
                       ) : null}
                     </div>

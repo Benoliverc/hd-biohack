@@ -26,6 +26,7 @@ type SoulPairCardProps = {
   onMarkAsPartner: () => void;
   onRemoveAsPartner: () => void;
   onAddPerson?: () => void;
+  hideQuadrant?: boolean;
 };
 
 function quadrantLabelKey(q: CompassQuadrant): MessageKey {
@@ -47,6 +48,7 @@ export default function SoulPairCard({
   onMarkAsPartner,
   onRemoveAsPartner,
   onAddPerson,
+  hideQuadrant = false,
 }: SoulPairCardProps) {
   const { t } = useI18n();
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -66,13 +68,12 @@ export default function SoulPairCard({
   return (
     <>
       <div
-        className={`soul-ribbon${isPartnerSelected ? " is-partner" : ""}`}
+        className={`soul-ribbon is-slim${isPartnerSelected ? " is-partner" : ""}`}
         id="soul-pickers"
         data-testid="soul-pickers"
       >
-        {/* Row 1: Compact pair identity + clickable Compass quadrant chip */}
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
-          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+          <div className="flex min-w-0 items-center gap-1.5">
             <span
               className="soul-ribbon-you"
               aria-label={meMeta ? `${t("soul.chrome.youLocked")} (${meMeta})` : t("soul.chrome.youLocked")}
@@ -102,70 +103,73 @@ export default function SoulPairCard({
                 className="h-4 w-4 shrink-0 text-fg-muted"
               />
             </button>
+            {personMeta ? (
+              <span className="hidden truncate text-xs text-fg-muted sm:inline" data-testid="soul-ribbon-meta">
+                · {personMeta}
+              </span>
+            ) : null}
           </div>
 
-          {compassQuadrant && onJumpToCompass ? (
-            <button
-              type="button"
-              data-testid="soul-ribbon-quadrant"
-              onClick={onJumpToCompass}
-              className={`soul-quad-pill q-${compassQuadrant} shrink-0`}
-              title={t("soul.nav.jumpToCompassAria", { name: personName })}
+          <div
+            className="flex shrink-0 items-center gap-2"
+            data-testid="soul-mark-partner-row"
+          >
+            {!hideQuadrant && compassQuadrant && onJumpToCompass ? (
+              <button
+                type="button"
+                data-testid="soul-ribbon-quadrant"
+                onClick={onJumpToCompass}
+                className={`soul-quad-pill q-${compassQuadrant} shrink-0`}
+                title={t("soul.nav.jumpToCompassAria", { name: personName })}
+              >
+                <span>{t(quadrantLabelKey(compassQuadrant))}</span>
+                <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
+              </button>
+            ) : null}
+            <div data-testid="person-role-control">
+              <button
+                type="button"
+                disabled={busy}
+                aria-pressed={isPartnerSelected}
+                onClick={() => {
+                  if (isPartnerSelected) onRemoveAsPartner();
+                  else onMarkAsPartner();
+                }}
+                className={`soul-partner-toggle${isPartnerSelected ? " is-on" : ""}`}
+                data-testid="person-role-partner"
+              >
+                <Heart
+                  aria-hidden
+                  className="h-3.5 w-3.5 shrink-0"
+                  fill={isPartnerSelected ? "currentColor" : "none"}
+                />
+                <span>
+                  {isPartnerSelected && removingPartner
+                    ? t("soul.chrome.removing")
+                    : !isPartnerSelected && markingPartner
+                      ? t("soul.chrome.marking")
+                      : isPartnerSelected
+                        ? t("chart.people.partnerRole")
+                        : t("soul.nav.markPartner")}
+                </span>
+              </button>
+            </div>
+            <Link
+              href={selectedFriend ? `/profile?person=${selectedFriend.id}` : "/profile"}
+              className="soul-pair-open inline-flex items-center gap-0.5 whitespace-nowrap"
+              data-testid="soul-open-chart"
             >
-              <span>{t(quadrantLabelKey(compassQuadrant))}</span>
+              <span className="sm:hidden">{t("chart.p1.layerChart")}</span>
+              <span className="hidden sm:inline">{t("soul.pair.openChartNamed", { name: personName })}</span>
               <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
-            </button>
-          ) : null}
+            </Link>
+          </div>
         </div>
         {personMeta ? (
-          <p className="mt-1 text-xs text-fg-secondary" data-testid="soul-ribbon-meta">
+          <p className="mt-0.5 pl-9 text-xs text-fg-muted sm:hidden">
             {personMeta}
           </p>
         ) : null}
-
-        {/* Row 2: Single clean Partner toggle + Open Chart link */}
-        <div
-          className="soul-ribbon-row2"
-          data-testid="soul-mark-partner-row"
-        >
-          <div data-testid="person-role-control">
-            <button
-              type="button"
-              disabled={busy}
-              aria-pressed={isPartnerSelected}
-              onClick={() => {
-                if (isPartnerSelected) onRemoveAsPartner();
-                else onMarkAsPartner();
-              }}
-              className={`soul-partner-toggle${isPartnerSelected ? " is-on" : ""}`}
-              data-testid="person-role-partner"
-            >
-              <Heart
-                aria-hidden
-                className="h-3.5 w-3.5 shrink-0"
-                fill={isPartnerSelected ? "currentColor" : "none"}
-              />
-              <span>
-                {isPartnerSelected && removingPartner
-                  ? t("soul.chrome.removing")
-                  : !isPartnerSelected && markingPartner
-                    ? t("soul.chrome.marking")
-                    : isPartnerSelected
-                      ? t("chart.people.partnerRole")
-                      : t("soul.nav.markPartner")}
-              </span>
-            </button>
-          </div>
-
-          <Link
-            href={selectedFriend ? `/profile?person=${selectedFriend.id}` : "/profile"}
-            className="soul-pair-open inline-flex items-center gap-1"
-            data-testid="soul-open-chart"
-          >
-            <span>{t("soul.pair.openChartNamed", { name: personName })}</span>
-            <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
-          </Link>
-        </div>
       </div>
 
       {markPartnerError ? (
