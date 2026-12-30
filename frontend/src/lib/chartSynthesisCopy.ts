@@ -164,13 +164,13 @@ const COMPASS_SELF: Record<BundleLocale, Record<HdTypeId, CompassEntry>> = {
         "Succes voelt als echt gezien en gewaardeerd worden zonder uitputting. Bitterheid waarschuwt dat je ongevraagd energie gaf.",
     },
     manifesting_generator: {
-      inFlowLabel: "Voldoening & Rust",
+      inFlowLabel: "Voldoening & Vrede",
       inFlowDesc: "Creatieve vaart na een echt ja en kort informeren.",
       offTrackLabel: "Frustratie & Boosheid",
       offTrackDesc: "Een signaal dat je een buikcheck of melding oversloeg.",
-      full: "Voldoening & Rust",
+      full: "Voldoening & Vrede",
       summary:
-        "Voldoening en rust komen na creatief werk op een echt ja. Frustratie en boosheid wijzen op haast zonder signaal.",
+        "Voldoening en vrede komen na creatief werk op een echt ja. Frustratie en boosheid wijzen op haast zonder signaal.",
     },
     generator: {
       inFlowLabel: "Voldoening",
@@ -182,13 +182,13 @@ const COMPASS_SELF: Record<BundleLocale, Record<HdTypeId, CompassEntry>> = {
         "Voldoening komt wanneer je energie opgaat aan werk dat je buik echt aanzet. Frustratie wijst op forceren.",
     },
     manifestor: {
-      inFlowLabel: "Rust",
+      inFlowLabel: "Vrede",
       inFlowDesc: "Vrije ruimte om helder te starten vanuit een innerlijke impuls.",
       offTrackLabel: "Boosheid",
       offTrackDesc: "Een signaal van weerstand omdat anderen niet waren meegenomen.",
-      full: "Rust / Boosheid",
+      full: "Vrede / Boosheid",
       summary:
-        "Rust betekent vrije ruimte voor je initiatief. Boosheid waarschuwt voor weerstand wanneer anderen niet meegenomen zijn.",
+        "Vrede betekent vrije ruimte voor je initiatief. Boosheid waarschuwt voor weerstand wanneer anderen niet meegenomen zijn.",
     },
     reflector: {
       inFlowLabel: "Verrassing",
@@ -261,13 +261,13 @@ const COMPASS_OTHER: Record<BundleLocale, Record<HdTypeId, CompassEntry>> = {
         "Succes voelt voor {name} als echt gezien worden zonder uitputting. Bitterheid wijst op ongevraagd energie geven.",
     },
     manifesting_generator: {
-      inFlowLabel: "Voldoening & Rust",
+      inFlowLabel: "Voldoening & Vrede",
       inFlowDesc: "Wanneer {name} een echt ja volgt en vooraf kort informeert.",
       offTrackLabel: "Frustratie & Boosheid",
       offTrackDesc: "Een teken dat {name} te snel ging zonder check of melding.",
-      full: "Voldoening & Rust",
+      full: "Voldoening & Vrede",
       summary:
-        "Voldoening en rust komen wanneer {name} op een echt ja reageert en vooraf informeert bij een koerswijziging.",
+        "Voldoening en vrede komen wanneer {name} op een echt ja reageert en vooraf informeert bij een koerswijziging.",
     },
     generator: {
       inFlowLabel: "Voldoening",
@@ -279,13 +279,13 @@ const COMPASS_OTHER: Record<BundleLocale, Record<HdTypeId, CompassEntry>> = {
         "Voldoening komt wanneer de energie van {name} opgaat aan werk dat echt aanslaat. Frustratie wijst op forceren.",
     },
     manifestor: {
-      inFlowLabel: "Rust",
+      inFlowLabel: "Vrede",
       inFlowDesc: "Wanneer {name} vrije ruimte heeft voor een innerlijke impuls.",
       offTrackLabel: "Boosheid",
       offTrackDesc: "Een teken van weerstand omdat anderen niet waren meegenomen.",
-      full: "Rust / Boosheid",
+      full: "Vrede / Boosheid",
       summary:
-        "Rust betekent vrije ruimte voor het initiatief van {name}. Boosheid wijst op weerstand zonder vooraf informeren.",
+        "Vrede betekent vrije ruimte voor het initiatief van {name}. Boosheid wijst op weerstand zonder vooraf informeren.",
     },
     reflector: {
       inFlowLabel: "Verrassing",
@@ -395,7 +395,7 @@ const HEADLINES: Record<BundleLocale, Record<HdTypeId, Record<AuthorityId, strin
       mental: "Een flexibele bouwer die keuzes aanscherpt met vertrouwde stemmen",
     },
     generator: {
-      emotional: "Een standvastige bouwer wiens beste ja rustig landt over de golf",
+      emotional: "Een standvastige bouwer bij wie het beste ja rustig landt na de golf",
       sacral: "Een vaste, krachtige bouwer gestuurd door een onmiskenbaar buikgevoel",
       splenic: "Een gegronde bouwer geleid door kalme, directe reactie",
       ego: "Een betrouwbare bouwer gevoed door echte inzet en beloften",
@@ -418,7 +418,7 @@ const HEADLINES: Record<BundleLocale, Record<HdTypeId, Record<AuthorityId, strin
       splenic: "Een open spiegel met fijne antenne voor verschuivingen per maancyclus",
       ego: "Een open spiegel geleid door een volle maand eerlijk ervaren",
       self_projected: "Een open spiegel die helderheid al pratend hoort groeien",
-      lunar: "Een open spiegel wiens helderste wijsheid komt na een volle maancyclus",
+      lunar: "Een open spiegel bij wie de helderste wijsheid komt na een volle maancyclus",
       mental: "Een open spiegel die de gezondheid van elke ruimte laat zien",
     },
   },
@@ -501,7 +501,7 @@ const AUTH_BODY_SELF: Record<BundleLocale, Record<AuthorityId, string>> = {
     sacral:
       "Je helderste antwoord komt direct als een fysieke trek of rustige rem in de buik, voordat het hoofd gaat rekenen.",
     splenic:
-      "Je helderste signaal is een stil, direct gevoel voor veiligheid en timing dat maar een keer fluistert.",
+      "Je helderste signaal is een stil, direct gevoel voor veiligheid en timing dat maar één keer fluistert.",
     ego:
       "Een echt ja klopt met wat je hart oprecht wil en duurzaam kan dragen.",
     self_projected:
@@ -536,7 +536,7 @@ const AUTH_BODY_OTHER: Record<BundleLocale, Record<AuthorityId, string>> = {
     sacral:
       "Het helderste antwoord voor {name} komt direct als een fysieke trek of rem in de buik, nog voor het hoofd begint.",
     splenic:
-      "Het helderste signaal voor {name} is een stil, direct gevoel voor veiligheid en timing dat maar een keer klinkt.",
+      "Het helderste signaal voor {name} is een stil, direct gevoel voor veiligheid en timing dat maar één keer klinkt.",
     ego:
       "Een echt ja klopt voor {name} met wat oprecht gewenst is en vol te houden blijft.",
     self_projected:

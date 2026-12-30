@@ -6,35 +6,35 @@ export const TYPE_COPY: Record<string, { summary: string; learnMore: string }> =
 {
   Generator: {
     summary: "Je bouwt het best wanneer iets echts een ja vanuit je buik aansteekt. (Type: Generator)",
-    learnMore: `Je hebt een gestage werkenergie die aangaat wanneer het leven je iets geeft om op te antwoorden: in Human Design heet die motor de Sacral. Hij zoemt wanneer je goed betrokken bent en wordt dof wanneer dat niet zo is. Je bent hier om te bouwen en te antwoorden op wat het leven voor je neerzet, niet om de volgende stap in je hoofd te bedenken en die de wereld in te duwen.
+    learnMore: `Je hebt een gestage werkenergie die aangaat wanneer het leven je iets geeft om op te antwoorden: in Human Design heet die motor het Sacraal. Hij zoemt wanneer je goed betrokken bent en wordt dof wanneer dat niet zo is. Je bent hier om te bouwen en te antwoorden op wat het leven voor je neerzet, niet om de volgende stap in je hoofd te bedenken en die de wereld in te duwen.
 
-Je Strategy is wachten om te antwoorden. Er verschijnt een persoon, een vraag, een geluid of een kans en je lichaam antwoordt met een ja, een nee, of een nog-niet, vaak voordat je kunt uitleggen waarom. Die reactie vanuit je buik is betrouwbaarder dan een slim plan.
+Je Strategie is wachten om te antwoorden. Er verschijnt een persoon, een vraag, een geluid of een kans en je lichaam antwoordt met een ja, een nee, of een nog-niet, vaak voordat je kunt uitleggen waarom. Die reactie vanuit je buik is betrouwbaarder dan een slim plan.
 
-Voldoening is het gevoel dat je op koers bent: het werk of de dag steekt je vanbinnen aan. Frustratie is het waarschuwingslampje: je begon vanuit druk, zei ja om iemand te plezieren, of bleef in iets waar je Sacral nooit mee had ingestemd. Geef je buik iets echts om op te antwoorden en volg wat je écht voelt, niet het verhaal over wat je zou moeten willen.`,
+Voldoening is het gevoel dat je op koers bent: het werk of de dag steekt je vanbinnen aan. Frustratie is het waarschuwingslampje: je begon vanuit druk, zei ja om iemand te plezieren, of bleef in iets waar je Sacraal nooit mee had ingestemd. Geef je buik iets echts om op te antwoorden en volg wat je écht voelt, niet het verhaal over wat je zou moeten willen.`,
   },
   "Manifesting Generator": {
     summary: "Je beweegt snel zodra iets een echt ja is en je vertelt het de mensen voordat je van koers verandert. (Type: Manifesting Generator)",
-    learnMore: `Je hebt een gestage werkenergie die aangaat wanneer het leven je iets geeft om op te reageren (in Human Design heet die motor de Sacral) en een pad naar je Throat, zodat je, zodra iets een echt ja is, snel kunt bewegen, stappen kunt overslaan en meer dan één interesse tegelijk kunt vasthouden. Die snelheid is geen vrijbrief om vanuit je hoofd te lanceren. Je antwoordt nog steeds eerst (hetzelfde ja of nee vanuit je buik als een Generator) en daarna informeer je de mensen die het raakt voordat je van koers verandert. Informeren is geen toestemming vragen; het is wrijving verminderen, zodat je vaart niemand verrast.
+    learnMore: `Je hebt een gestage werkenergie die aangaat wanneer het leven je iets geeft om op te reageren (in Human Design heet die motor het Sacraal) en een pad naar je Keel, zodat je, zodra iets een echt ja is, snel kunt bewegen, stappen kunt overslaan en meer dan één interesse tegelijk kunt vasthouden. Die snelheid is geen vrijbrief om vanuit je hoofd te lanceren. Je antwoordt nog steeds eerst (hetzelfde ja of nee vanuit je buik als een Generator) en daarna informeer je de mensen die het raakt voordat je van koers verandert. Informeren is geen toestemming vragen; het is wrijving verminderen, zodat je vaart niemand verrast.
 
 Voldoening gemengd met een gevoel van succes verschijnt wanneer het Sacraal aanstaat en anderen niet in het duister worden gelaten. Frustratie gemengd met woede verschijnt wanneer je het antwoorden overslaat, te vroeg springt, of je opgesloten voelt in één lineair pad. Meerdere passies zijn niet wispelturig wanneer elke stap een echt ja was; het wordt uitputtend wanneer je elk idee achternazit om de pauze te vermijden die je zou vertellen welke er écht van jou is.`,
   },
   Manifestor: {
     summary: "Jij bent er om te beginnen en om de mensen die het raakt te vertellen voordat je beweegt. (Type: Manifestor)",
-    learnMore: `Jij bent er om te beginnen: om een innerlijke aandrang te voelen en te starten zonder te wachten tot de wereld het eerst vraagt. In Human Design geeft een motor die met je Throat is verbonden je impact: mensen voelen je aankomen. Die impact is waarom informeren ertoe doet. Vertel, voordat je handelt, de mensen die het raakt wat je op het punt staat te doen. Informeren is geen toestemming vragen en geen stemming in een commissie; het is beleefdheid die de weerstand verlaagt, zodat je aandrang kan bewegen.
+    learnMore: `Jij bent er om te beginnen: om een innerlijke aandrang te voelen en te starten zonder te wachten tot de wereld het eerst vraagt. In Human Design geeft een motor die met je Keel is verbonden je impact: mensen voelen je aankomen. Die impact is waarom informeren ertoe doet. Vertel, voordat je handelt, de mensen die het raakt wat je op het punt staat te doen. Informeren is geen toestemming vragen en geen stemming in een commissie; het is beleefdheid die de weerstand verlaagt, zodat je aandrang kan bewegen.
 
 Vrede is het kenmerk van een Manifestor die vrij is om te beginnen en die zich herinnert te informeren. Woede stijgt wanneer anderen je tempo proberen te beheersen, of wanneer je in actie verdwijnt en iedereen anders moet gokken. Je bent niet hier om op een Sacraal antwoord te wachten zoals Generators. Bescherm genoeg stilte om de aandrang te horen, beweeg dan en laat de juiste mensen het weten, zodat je onafhankelijkheid geen onnodige gevechten hoeft te voeren.`,
   },
   Projector: {
     summary: "Je ziet systemen helder: deel die blik waar je wordt uitgenodigd. (Type: Projector)",
-    learnMore: `Je ziet mensen en systemen met een bijzondere helderheid en je bent hier om te begeleiden, niet om je kapot te werken. Je hebt geen gestage Sacral-motor, dus je bent niet gebouwd voor dezelfde hele-dag-doen-energie als Generators. Je energie vult zich door herkenning (gezien worden om wat je écht opmerkt) en door échte rust.
+    learnMore: `Je ziet mensen en systemen met een bijzondere helderheid en je bent hier om te begeleiden, niet om je kapot te werken. Je hebt geen vaste Sacrale motor, dus je bent niet gebouwd voor dezelfde hele-dag-doen-energie als Generators. Je energie vult zich door herkenning (gezien worden om wat je écht opmerkt) en door échte rust.
 
-Je Strategy is wachten op de uitnodiging, vooral voor werk, liefde en elk groot delen van je advies. Een uitnodiging is iemand die jouw kijken heeft herkend en je naar binnen heeft gevraagd. Het is niet blijven kloppen tot de deur opengaat en het is geen diagnose aanbieden die niemand heeft gevraagd. Herkenning van je blik is brandstof; zonder die herkenning put zelfs briljant advies je uit.
+Je Strategie is wachten op de uitnodiging, vooral voor werk, liefde en elk groot delen van je advies. Een uitnodiging is iemand die jouw kijken heeft herkend en je naar binnen heeft gevraagd. Het is niet blijven kloppen tot de deur opengaat en het is geen diagnose aanbieden die niemand heeft gevraagd. Herkenning van je blik is brandstof; zonder die herkenning put zelfs briljant advies je uit.
 
 Succes is het kenmerk: de juiste mensen trekken je de juiste ruimtes in en je begeleiding landt. Bitterheid verschijnt wanneer je achtervolgt, jezelf bewijst, of advies geeft dat nooit is gevraagd. Die bitterheid is nuttige informatie, geen karakterfout: ze betekent meestal dat je energie hebt uitgegeven zonder herkenning. Bescherm je rust, deel waar je bent uitgenodigd en laat "nog niet" een volledig antwoord zijn.`,
   },
   Reflector: {
     summary: "Je proeft mensen en plekken: grote helderheid wil vaak een volle maancyclus. (Type: Reflector)",
-    learnMore: `Je hebt geen gedefinieerde centers, wat betekent dat je de mensen en plekken om je heen proeft en weerspiegelt, in plaats van één vast binnenweer te draaien. Dat is een gave van onderscheidingsvermogen: je voelt de gezondheid van een ruimte, een stad of een relatie eerlijker dan de meeste mensen. Daarom doet omgeving er zoveel toe. De juiste gemeenschap laat je verrassend als jezelf voelen; de verkeerde laat je ieders stemming meedragen.
+    learnMore: `Je hebt geen gedefinieerde centra, wat betekent dat je de mensen en plekken om je heen proeft en weerspiegelt, in plaats van één vast binnenweer te draaien. Dat is een gave van onderscheidingsvermogen: je voelt de gezondheid van een ruimte, een stad of een relatie eerlijker dan de meeste mensen. Daarom doet omgeving er zoveel toe. De juiste gemeenschap laat je verrassend als jezelf voelen; de verkeerde laat je ieders stemming meedragen.
 
 Voor grote beslissingen, wacht ongeveer een maancyclus (ruwweg achtentwintig dagen) zodat je de keuze vanuit veel innerlijk weer kunt proeven, in plaats van vast te zetten op één geladen dag. Je bent niet hier om "besluiteloos" te zijn; je bent hier om grondig te zijn. Helderheid die een volle cyclus overleeft, is van jou.
 
@@ -46,23 +46,23 @@ export const STRATEGY_COPY: Record<string, { summary: string; learnMore: string 
 {
   "To Respond": {
     summary: "Wacht op iets echts om op te antwoorden: een ja vanuit je buik wint het van een slim plan.",
-    learnMore: `Je bent ontworpen om in beweging te komen nadat het leven je iets geeft om op te reageren: een persoon, een vraag, een uitnodiging, een geluid, of een kans die buiten je hoofd verschijnt. Je Sacral is een gestage reactie vanuit je buik: hij licht op bij een ja, wordt dof bij een nee, of blijft onduidelijk wanneer de timing nog niet is. Die reactie is sneller en eerlijker dan een slim plan. Wachten om te antwoorden is geen passiviteit. Het is de wereld het gesprek laten beginnen, zodat je energie iets echts kan ontmoeten.
+    learnMore: `Je bent ontworpen om in beweging te komen nadat het leven je iets geeft om op te reageren: een persoon, een vraag, een uitnodiging, een geluid, of een kans die buiten je hoofd verschijnt. Je Sacraal geeft een vaste reactie vanuit je buik: hij licht op bij een ja, wordt dof bij een nee, of blijft onduidelijk wanneer de timing nog niet is. Die reactie is sneller en eerlijker dan een slim plan. Wachten om te antwoorden is geen passiviteit. Het is de wereld het gesprek laten beginnen, zodat je energie iets echts kan ontmoeten.
 
 In de praktijk ziet dit eruit als pauzeren voordat je jezelf aanbiedt, solliciteert, of de volgende stap verzint. Geef je lichaam iets concreets om op te reageren. Een ja voelt vaak als warmte, uitzetting, of een onmiskenbaar mmm-ja. Een nee voelt vlak, zwaar, of alsof je jezelf erin zou moeten praten. Als het geen duidelijk ja is, behandel het als een nee of een nog-niet, niet als een puzzel die je hoofd moet oplossen.
 
-Wanneer je correct reageert, hebben werk en relaties meestal meer flow en minder geploeter, dat is voldoening. Wanneer je vanuit druk begint, anderen wilt behagen, of een verhaal volgt over wat je zou moeten willen, bouwt frustratie op. Gebruik frustratie als informatie: je zei waarschijnlijk ja zonder een sacral ja, of je duwt een plan dat niemand écht voor je heeft neergelegd.`,
+Wanneer je correct reageert, hebben werk en relaties meestal meer flow en minder geploeter, dat is voldoening. Wanneer je vanuit druk begint, anderen wilt behagen, of een verhaal volgt over wat je zou moeten willen, bouwt frustratie op. Gebruik frustratie als informatie: je zei waarschijnlijk ja zonder een Sacraal ja, of je duwt een plan dat niemand écht voor je heeft neergelegd.`,
   },
   "To Respond (then inform)": {
     summary: "Wacht op een ja vanuit je buik en vertel het daarna de mensen die het raakt voordat je beweegt.",
-    learnMore: `Je wacht nog steeds om te reageren voordat je beweegt. Er verschijnt een persoon, een vraag of een kans en je Sacral antwoordt met een ja, een nee, of een nog-niet. Dat antwoord vanuit je buik moet nog steeds eerst komen: snelheid is geen vrijbrief om vanuit je hoofd te lanceren. Na een echt ja, vertel de mensen die het raakt wat je op het punt staat te doen, of dat je van koers verandert. Informeren is geen toestemming vragen. Het is wrijving verminderen, zodat je snelle, stappen-overslaande energie anderen niet laat rennen.
+    learnMore: `Je wacht nog steeds om te reageren voordat je beweegt. Er verschijnt een persoon, een vraag of een kans en je Sacraal antwoordt met een ja, een nee, of een nog-niet. Dat antwoord vanuit je buik moet nog steeds eerst komen: snelheid is geen vrijbrief om vanuit je hoofd te lanceren. Na een echt ja, vertel de mensen die het raakt wat je op het punt staat te doen, of dat je van koers verandert. Informeren is geen toestemming vragen. Het is wrijving verminderen, zodat je snelle, stappen-overslaande energie anderen niet laat rennen.
 
-Van dag tot dag is de volgorde: wacht op iets echts, voel het lichaam antwoorden en zeg de volgende stap voordat je erin verdwijnt. Een korte "Ik ga dit doen en dat laten vallen" voorkomt vaak de weerstand die voelt alsof de wereld op de rem trapt. Als de Sacral stil is, vul de stilte dan niet met een plan alleen omdat je het snel kunt uitvoeren.
+Van dag tot dag is de volgorde: wacht op iets echts, voel het lichaam antwoorden en zeg de volgende stap voordat je erin verdwijnt. Een korte "Ik ga dit doen en dat laten vallen" voorkomt vaak de weerstand die voelt alsof de wereld op de rem trapt. Als het Sacraal stil is, vul de stilte dan niet met een plan alleen omdat je het snel kunt uitvoeren.
 
 Wanneer deze strategie werkt, kun je in je eigen tempo bewegen zonder voortdurend verrassing te moeten repareren. Wanneer je het antwoorden overslaat of vergeet te informeren, volgen meestal frustratie en een vlaag woede, omdat je je zonder ja hebt vastgelegd, of omdat mensen een verandering proberen te beheersen waar ze nooit van hebben gehoord. Vertraag alleen lang genoeg om te antwoorden en te informeren; laat jezelf daarna snel gaan.`,
   },
   "To Inform": {
     summary: "Vertel, voordat je begint, de mensen die het raakt: beleefdheid, geen toestemming.",
-    learnMore: `Je bent ontworpen om te beginnen vanuit een innerlijke aandrang, niet om te wachten tot de wereld het eerst vraagt. De strategy die die start laat werken, is informeren: vertel de betrokken mensen, voordat je handelt, wat je op het punt staat te doen. Informeren is geen toestemming vragen en je aandrang niet ter stemming brengen. Het is beleefdheid die de weerstand verlaagt, omdat mensen de impact van een Manifestor voelen aankomen en ze zich aanspannen wanneer ze moeten gokken.
+    learnMore: `Je bent ontworpen om te beginnen vanuit een innerlijke aandrang, niet om te wachten tot de wereld het eerst vraagt. De strategie die die start laat werken, is informeren: vertel de betrokken mensen, voordat je handelt, wat je op het punt staat te doen. Informeren is geen toestemming vragen en je aandrang niet ter stemming brengen. Het is beleefdheid die de weerstand verlaagt, omdat mensen de impact van een Manifestor voelen aankomen en ze zich aanspannen wanneer ze moeten gokken.
 
 In de praktijk kies je de mensen die er écht door worden geraakt (een partner, een team, een huishouden) en geef je hen een duidelijke vooraankondiging. Je hebt geen lange rechtvaardiging nodig. "Ik begin hiermee" of "Ik heb de middag ononderbroken nodig" is genoeg. Beweeg dan. Wachten tot iedereen zich prettig voelt, laat de aandrang vaak verhongeren; zonder een woord verdwijnen schept vaak precies de controle en de tegendruk die je probeerde te vermijden.
 
@@ -72,13 +72,13 @@ Vrede is hoe het voelt wanneer je vrij bent om te beginnen en je je herinnerde t
     summary: "Deel je begeleiding waar je wordt herkend en naar binnen wordt gevraagd.",
     learnMore: `Je juiste ingang is wachten tot je wordt herkend en uitgenodigd: vooral voor werk, liefde en elk groot delen van je advies. Een uitnodiging is iemand die heeft gezien wat jij écht opmerkt en je naar binnen heeft gevraagd. Het is niet blijven kloppen tot de deur opengaat en het is geen diagnose aanbieden die niemand heeft gevraagd. Herkenning van je blik is brandstof; zonder die herkenning put zelfs briljante begeleiding je uit.
 
-In het dagelijks leven kan dit trager lijken dan de cultuur om je heen. Je kunt nog steeds leven, leren en zichtbaar zijn; de strategy gaat erover de grote deuren niet open te forceren. Deel je blik waar erom is gevraagd. Laat kleinere herkenningen zich opstapelen. Als je jezelf betrapt op bewijzen hoe nuttig je bent, is dat meestal je hoofd dat een uitnodiging probeert te maken die nog niet is gekomen.
+In het dagelijks leven kan dit trager lijken dan de cultuur om je heen. Je kunt nog steeds leven, leren en zichtbaar zijn; de strategie gaat erover de grote deuren niet open te forceren. Deel je blik waar erom is gevraagd. Laat kleinere herkenningen zich opstapelen. Als je jezelf betrapt op bewijzen hoe nuttig je bent, is dat meestal je hoofd dat een uitnodiging probeert te maken die nog niet is gekomen.
 
 Succes is het gevoel dat de juiste mensen je de juiste ruimtes in trokken en je begeleiding landde. Bitterheid verschijnt wanneer je achtervolgt, te veel geeft, of adviseert zonder dat het is gevraagd. Die bitterheid is nuttige informatie, geen karakterfout: ze betekent meestal dat je energie hebt uitgegeven zonder herkenning. Bescherm je rust, wacht op de vraag en laat "nog niet" een volledig antwoord zijn.`,
   },
   "Wait a Lunar Cycle": {
     summary: "Proef grote keuzes ongeveer een maand, zodat helderheid kan landen.",
-    learnMore: `Voor grote beslissingen is je strategie om een volle maancyclus te proeven (ongeveer achtentwintig dagen) in plaats van vast te zetten op één geladen dag. Je hebt geen gedefinieerde centers, dus je neemt de mensen en plekken om je heen in. Eén gesprek of één stemming kan voelen als zekerheid, terwijl het vooral de ruimte is die praat. Tijd laat je dezelfde keuze vanuit veel innerlijk weer voelen, tot er iets blijvends overblijft.
+    learnMore: `Voor grote beslissingen is je strategie om een volle maancyclus te proeven (ongeveer achtentwintig dagen) in plaats van vast te zetten op één geladen dag. Je hebt geen gedefinieerde centra, dus je neemt de mensen en plekken om je heen in. Eén gesprek of één stemming kan voelen als zekerheid, terwijl het vooral de ruimte is die praat. Tijd laat je dezelfde keuze vanuit veel innerlijk weer voelen, tot er iets blijvends overblijft.
 
 Dit betekent niet dat je geen lunch kunt kiezen of een eenvoudige mail kunt beantwoorden. Het betekent dat de grote toezeggingen (waar je woont, met wie je een band aangaat, een baan, een verhuizing) een langere proef willen. Praat met verschillende mensen, bezoek de plek meer dan eens en let op wie je wordt naast de optie, in plaats van een persoonlijkheid af te dwingen die in elke ruimte hetzelfde blijft. Je bent niet besluiteloos; je bent grondig.
 
@@ -90,7 +90,7 @@ export const AUTHORITY_COPY: Record<string, { summary: string; learnMore: string
 {
   "Emotional (Solar Plexus)": {
     summary: "Heldere antwoorden komen nadat gevoelens zijn bewogen: slaap een nacht over grote keuzes.",
-    learnMore: `Je heldere antwoorden komen nadat gevoelens zijn bewogen, niet op het hoogtepunt of het dieptepunt. In Human Design is dit Emotional authority (Solar Plexus). Slaap een nacht over grote keuzes. Gevoelens bewegen, in plaats van binnen te komen als één blijvend vonnis. Een hoogtepunt kan bijna alles laten lijken op een ja voor altijd. Een dieptepunt kan iets goeds onmogelijk laten lijken. Helderheid komt nadat je meer dan één punt op de golf hebt gevoeld: vaak na een nacht slapen en soms na een paar dagen.
+    learnMore: `Je heldere antwoorden komen nadat gevoelens zijn bewogen, niet op het hoogtepunt of het dieptepunt. In Human Design is dit Emotionele autoriteit (Solar Plexus). Slaap een nacht over grote keuzes. Gevoelens bewegen, in plaats van binnen te komen als één blijvend vonnis. Een hoogtepunt kan bijna alles laten lijken op een ja voor altijd. Een dieptepunt kan iets goeds onmogelijk laten lijken. Helderheid komt nadat je meer dan één punt op de golf hebt gevoeld: vaak na een nacht slapen en soms na een paar dagen.
 
 In de praktijk teken, zeg of verklaar je je definitieve antwoord niet op de top of in het dal. Je kunt het eerste gevoel opmerken en toch wachten. "Ik moet hier even mee zitten" is een volledig antwoord. Praat als dat helpt om de golf te voelen, maar laat een overtuigend gesprek niet de beslissing worden. Je hoofd zal proberen één stemming tot een verhaal te bevriezen; jouw werk is het weer te laten veranderen en te zien wat blijft.
 
@@ -100,29 +100,29 @@ Wanneer je de golf eert, voelen beslissingen meestal gesetteld eerder dan dramat
     summary: "Vertrouw het ja-of-nee vanuit je buik in het nu: is het niet duidelijk, dan is het een nee of nog-niet.",
     learnMore: `Je autoriteit is Sacraal: in het nu antwoordt je lichaam visceraal met ja of nee: vaak een geluid, een trek naar iets toe, of een vlakheid die je makkelijk mist als je druk bezig bent met uitleggen. Dit is geen vijfjarenplan. Het is een antwoord op wat er nú voor je ligt. Als het geen duidelijk ja is, is het een nee, of een nog-niet. Een misschien dat je moet rechtvaardigen, is meestal je hoofd dat de buik probeert te overstemmen.
 
-In de praktijk stel je vragen die het lichaam kan beantwoorden, geen essays. "Wil ik dit?" "Is dit een ja voor dinsdag?" Luister naar uitzetting, levendigheid, of een mmm-ja versus strakheid, dofheid, of het gevoel dat je jezelf erin moet praten. Andere mensen kunnen opties voorleggen; ze kunnen je Sacral niet voor je voelen. Als je tijd nodig hebt, komt dat misschien omdat er nog niets concreets is om op te antwoorden: vraag een duidelijker aanbod, in plaats van een mentale beslissing te forceren.
+In de praktijk stel je vragen die het lichaam kan beantwoorden, geen essays. "Wil ik dit?" "Is dit een ja voor dinsdag?" Luister naar uitzetting, levendigheid, of een mmm-ja versus strakheid, dofheid, of het gevoel dat je jezelf erin moet praten. Andere mensen kunnen opties voorleggen; ze kunnen je Sacraal niet voor je voelen. Als je tijd nodig hebt, komt dat misschien omdat er nog niets concreets is om op te antwoorden: vraag een duidelijker aanbod, in plaats van een mentale beslissing te forceren.
 
-Wanneer je je buik volgt, blijft energie meestal beschikbaar voor waar je ja tegen zei. Wanneer je het overrult om beleefd, indrukwekkend of trouw aan een oud plan te zijn, bouwt frustratie op en sleept het lichaam vaak. Vertrouw de reactie in het moment, ook als je die nog niet kunt uitleggen en laat de uitleg ná het ja of nee komen, niet ervoor.`,
+Wanneer je je buik volgt, blijft energie meestal beschikbaar voor waar je ja tegen zei. Wanneer je dat negeert om beleefd, indrukwekkend of trouw aan een oud plan te zijn, bouwt frustratie op en sleept het lichaam vaak. Vertrouw de reactie in het moment, ook als je die nog niet kunt uitleggen en laat de uitleg ná het ja of nee komen, niet ervoor.`,
   },
   Splenic: {
     summary: "Een stil instinct over veiligheid en timing in het moment: makkelijk voor je hoofd om plat te praten.",
-    learnMore: `Je authority is splenic: een stil, instinctief weten in het moment over gezondheid, veiligheid en timing. De Spleen spreekt één keer, zacht en discussieert niet. Het kan voelen als een plotseling "dit is oké" of "ga nu weg", zonder een toespraak erbij. Je hoofd is veel luider, dus het is makkelijk om jezelf een paar seconden later uit die tik te praten en dat redeneren vervolgens wijsheid te noemen.
+    learnMore: `Je autoriteit is Milt: een stil, instinctief weten in het moment over gezondheid, veiligheid en timing. De Milt spreekt één keer, zacht en discussieert niet. Het kan voelen als een plotseling "dit is oké" of "ga nu weg", zonder een toespraak erbij. Je hoofd is veel luider, dus het is makkelijk om jezelf een paar seconden later uit die tik te praten en dat redeneren vervolgens wijsheid te noemen.
 
-In de praktijk merk je de eerste flikkering op (een gevoel van welzijn, een trekking van voorzichtigheid, het gevoel dat de timing klopt of niet) en geef je die meer gewicht dan het verhaal dat volgt. Splenic tikken gaan over het nu, niet over een dossier bewijzen voor volgende maand. Je krijgt misschien geen tweede waarschuwing in dezelfde woorden. Achteraf opschrijven kan je helpen je eigen smaak van instinct te leren, maar de beslissing zelf gebeurt in het moment, niet in een spreadsheet.
+In de praktijk merk je de eerste flikkering op (een gevoel van welzijn, een trekking van voorzichtigheid, het gevoel dat de timing klopt of niet) en geef je die meer gewicht dan het verhaal dat volgt. Signalen uit de Milt gaan over het nu, niet over een dossier bewijzen voor volgende maand. Je krijgt misschien geen tweede waarschuwing in dezelfde woorden. Achteraf opschrijven kan je helpen je eigen smaak van instinct te leren, maar de beslissing zelf gebeurt in het moment, niet in een spreadsheet.
 
-Wanneer je het vertrouwt, voelt het leven vaak eenvoudiger en veiliger, ook als je niet elke keuze aan anderen kunt uitleggen. Wanneer je het overrult, zeg je later misschien "ik wist het": die zin is meestal de spleen die je negeerde. Verwar angstspiralen of de angst van anderen niet met een echte splenic tik; de echte is kort, stil en specifiek voor dit moment.`,
+Wanneer je het vertrouwt, voelt het leven vaak eenvoudiger en veiliger, ook als je niet elke keuze aan anderen kunt uitleggen. Wanneer je dat negeert, zeg je later misschien "ik wist het": die zin is meestal de Milt die je negeerde. Verwar angstspiralen of de angst van anderen niet met een echt Milt-signaal; de echte is kort, stil en specifiek voor dit moment.`,
   },
   "Ego / Heart": {
     summary: "Besluit vanuit wat je eerlijk wilt en kunt blijven beloven.",
-    learnMore: `Je authority is ego, of heart: je besluit via wilskracht en eerlijke toewijding: wat je duurzaam kunt beloven en écht kunt dragen. Dit gaat er niet over te bewijzen dat je sterk genoeg bent om alles te doen. Het gaat erom of je hart écht in de belofte zit en of je de wil hebt om het vol te houden zonder jezelf in de steek te laten.
+    learnMore: `Je autoriteit is Ego (Hart): je besluit via wilskracht en eerlijke toewijding: wat je duurzaam kunt beloven en écht kunt dragen. Dit gaat er niet over te bewijzen dat je sterk genoeg bent om alles te doen. Het gaat erom of je hart écht in de belofte zit en of je de wil hebt om het vol te houden zonder jezelf in de steek te laten.
 
 In de praktijk vraag je "Kan ik me hieraan verbinden?" en "Respecteer ik mezelf nog als ik deze belofte houd?" in plaats van "Zou dit indruk maken?" Een juist ja heeft de kwaliteit van "ik wil dit": de bereidheid om er je naam onder te zetten. Een nee kan even schoon zijn: je gaat je wil niet weggeven alleen om betrouwbaar te lijken. Minder, terechtere toezeggingen werken meestal beter dan verplichtingen stapelen die je vervolgens door moet bijten.
 
-Wanneer deze authority wordt geëerd, betekent je woord iets voor jou en voor anderen en voelt inspanning als gekozen in plaats van afgedwongen. Wanneer je ja zegt om je waarde te bewijzen, of nee uit angst om egoïstisch gezien te worden, wordt het hart moe en volgt wrok. Besluit vanuit wat je eerlijk wilt en houd die beloften, dat is de authority die werkt, niet de omvang van de werkdruk.`,
+Wanneer deze autoriteit wordt geëerd, betekent je woord iets voor jou en voor anderen en voelt inspanning als gekozen in plaats van afgedwongen. Wanneer je ja zegt om je waarde te bewijzen, of nee uit angst om egoïstisch gezien te worden, wordt het hart moe en volgt wrok. Besluit vanuit wat je eerlijk wilt en houd die beloften, dat is de autoriteit die werkt, niet de omvang van de werkdruk.`,
   },
   "Self-Projected": {
     summary: "Praat het uit: je hoort je richting in je eigen stem.",
-    learnMore: `Je authority is self-projected: je hoort je richting door haar uit te spreken. Helderheid leeft in je stem en je identiteit (in jezelf horen praten over de keuze) niet in stille analyse van elke hoek. De juiste luisteraars en de juiste omgeving doen ertoe. Je zoekt er niet naar dat zij voor je beslissen; je zoekt een ruimte waarin je eigen woorden je kunnen laten zien wie je bent in relatie tot de optie.
+    learnMore: `Je autoriteit is Zelfgeprojecteerd: je hoort je richting door haar uit te spreken. Helderheid leeft in je stem en je identiteit (in jezelf horen praten over de keuze) niet in stille analyse van elke hoek. De juiste luisteraars en de juiste omgeving doen ertoe. Je zoekt er niet naar dat zij voor je beslissen; je zoekt een ruimte waarin je eigen woorden je kunnen laten zien wie je bent in relatie tot de optie.
 
 In de praktijk praat je het uit met mensen die kunnen luisteren zonder meteen te willen oplossen of je te overtuigen. Let op wat je jezelf hoort zeggen en hoe je toon verandert wanneer je het ene pad beschrijft versus het andere. Een echte richting klinkt vaak alsof je jezelf herkent: de woorden hebben leven. Als je stilvalt, overstemd wordt, of het antwoord gaat opvoeren waarvan je denkt dat zij het willen, verander dan van ruimte en spreek opnieuw.
 
@@ -130,7 +130,7 @@ Wanneer dit werkt, verlaat je het gesprek met meer weten dan toen je binnenkwam,
   },
   Lunar: {
     summary: "Geef grote keuzes ongeveer een maand om te proeven voordat je ze vastzet.",
-    learnMore: `Je authority is lunar, wat hoort bij een Reflector zijn: grote keuzes hebben een volle maancyclus van proeven nodig voordat je ze vastzet. Omdat je geen gedefinieerde centers hebt, kan elke dag de keuze anders kleuren. Eén gesprek kan voelen als lotsbestemming; een week later voelt dezelfde optie leeg. Tijd is hier geen uitstel: het is de manier waarop je helderheid wordt opgebouwd.
+    learnMore: `Je autoriteit is Maan, wat hoort bij een Reflector zijn: grote keuzes hebben een volle maancyclus van proeven nodig voordat je ze vastzet. Omdat je geen gedefinieerde centra hebt, kan elke dag de keuze anders kleuren. Eén gesprek kan voelen als lotsbestemming; een week later voelt dezelfde optie leeg. Tijd is hier geen uitstel: het is de manier waarop je helderheid wordt opgebouwd.
 
 In de praktijk neem je grote beslissingen over de maand heen. Bezoek de plek meer dan eens, spreek met verschillende mensen en schrijf op hoe de keuze op meerdere dagen voelt, in plaats van één hoogtepunt of dieptepunt te vertrouwen. Kleinere dagelijkse keuzes hebben niet allemaal achtentwintig dagen nodig; bewaar de lange proef voor dingen die je omgeving, werk of relaties veranderen. Je bent niet besluiteloos; je bent ontworpen om grondig te zijn.
 
@@ -138,7 +138,7 @@ Verrassing en vreugde zijn tekenen dat je lang genoeg hebt gewacht op een plek d
   },
   "Mental / Environmental (Outer Authority)": {
     summary: "Gebruik vertrouwde mensen en gezonde ruimtes: het hoofd weerspiegelt; het is niet alleen de baas.",
-    learnMore: `Je hebt geen innerlijke motor-authority die beslissingen neemt vanuit een gestage emotionele golf, een sacral antwoord, de spleen, of hartswil. Je hoofd is uitstekend in weerspiegelen, vergelijken en dingen uitspreken en het is niet bedoeld om in z’n eentje de baas te zijn. Helderheid komt uit gezonde omgevingen en vertrouwde klankborden: de juiste ruimtes en de juiste mensen helpen je zien, terwijl de verkeerde je mentaal laten tollen.
+    learnMore: `Je hebt geen innerlijke motorautoriteit die beslissingen neemt vanuit een gestage emotionele golf, een Sacraal antwoord, de Milt, of hartswil. Je hoofd is uitstekend in weerspiegelen, vergelijken en dingen uitspreken en het is niet bedoeld om in z’n eentje de baas te zijn. Helderheid komt uit gezonde omgevingen en vertrouwde klankborden: de juiste ruimtes en de juiste mensen helpen je zien, terwijl de verkeerde je mentaal laten tollen.
 
 In de praktijk zet je een grote keuze niet vast in isolatie of in een stressvolle ruimte. Neem de vraag mee een stuk wandelen, zit bij mensen die goed luisteren en let op hoe dezelfde optie in verschillende settings voelt. Je zoekt wat helder wordt wanneer de omgeving steunend is, niet naar een luider argument in je hoofd. Andere mensen zijn spiegels en klankborden; ze moeten geen commissie worden die voor je besluit.
 
@@ -150,31 +150,31 @@ export const DEFINITION_COPY: Record<string, { summary: string; learnMore: strin
 {
   "None (Reflector)": {
     summary: "Niets blijft vanbinnen altijd aan: je proeft en weerspiegelt de ruimte.",
-    learnMore: `Je hebt geen gestage definition, geen centers die altijd op dezelfde manier "aan" staan. Dat betekent dat je de mensen, plekken en stemmingen om je heen proeft en weerspiegelt, in plaats van één vast binnenweer te draaien. Dit is een gave van onderscheidingsvermogen: je voelt de gezondheid van een ruimte eerlijker dan de meeste mensen. Daarom is omgeving voor jou geen bijzaak; het is de hoofdvoorwaarde voor hoe je jezelf voelt.
+    learnMore: `Je hebt geen vaste definitie, geen centra die altijd op dezelfde manier "aan" staan. Dat betekent dat je de mensen, plekken en stemmingen om je heen proeft en weerspiegelt, in plaats van één vast binnenweer te draaien. Dit is een gave van onderscheidingsvermogen: je voelt de gezondheid van een ruimte eerlijker dan de meeste mensen. Daarom is omgeving voor jou geen bijzaak; het is de hoofdvoorwaarde voor hoe je jezelf voelt.
 
 In het dagelijks leven merk je misschien dat je naast verschillende mensen een iets ander mens wordt en dat is niet nep. De juiste gemeenschap laat je verrassend als jezelf voelen. De verkeerde laat je ieders weer meedragen, waarna je je afvraagt waarom je geen stabiele persoonlijkheid kunt vasthouden. Je lichaam naar een betere plek brengen helpt vaak meer dan proberen jezelf naar een vastere identiteit te denken.
 
-Omdat er vanbinnen niets blijvend is vastgehaakt, ben je ontworpen om het leven in cycli te proeven, niet om één gestage output af te dwingen. Behandel die openheid als gevoeligheid met een doel, niet als een ontbrekend stuk. Kies ruimtes die je teruggeven in liefde en geef jezelf tijd om op te merken wie je bent ná het proeven, in plaats van een definition te eisen die je nooit bedoeld was te hebben.`,
+Omdat er vanbinnen niets blijvend is vastgehaakt, ben je ontworpen om het leven in cycli te proeven, niet om één gestage output af te dwingen. Behandel die openheid als gevoeligheid met een doel, niet als een ontbrekend stuk. Kies ruimtes die je teruggeven in liefde en geef jezelf tijd om op te merken wie je bent ná het proeven, in plaats van een definitie te eisen die je nooit bedoeld was te hebben.`,
   },
   Single: {
     summary: "Je altijd-aan thema’s lopen als één stroom: je kunt vaak verwerken zonder op een brug te wachten.",
-    learnMore: `Je altijd-aan thema’s lopen als één stroom, zodat wat je denkt, zegt en doet meer met elkaar is verbonden dan bij een split definition. Dat kan gestaag en op zichzelf staand voelen: je hebt meestal geen ander mens nodig om twee aparte delen van je te "overbruggen" voordat je iets helemaal kunt verwerken.
+    learnMore: `Je altijd-aan thema’s lopen als één stroom, zodat wat je denkt, zegt en doet meer met elkaar is verbonden dan bij een gespleten definitie. Dat kan gestaag en op zichzelf staand voelen: je hebt meestal geen ander mens nodig om twee aparte delen van je te "overbruggen" voordat je iets helemaal kunt verwerken.
 
-In de praktijk merk je misschien dat je dingen op je eigen tijdlijn tot je kunt nemen en dat je chart een soort innerlijke volledigheid heeft. Andere mensen doen er nog steeds toe (voor relatie, samenwerking en perspectief), maar zij maken meestal geen gat dicht tussen twee losse gebieden van je design. De gave is samenhang. De schaduw is zó op jezelf gericht raken dat je vergeet hoeveel je nog binnenkrijgt via open centers.
+In de praktijk merk je misschien dat je dingen op je eigen tijdlijn tot je kunt nemen en dat je chart een soort innerlijke volledigheid heeft. Andere mensen doen er nog steeds toe (voor relatie, samenwerking en perspectief), maar zij maken meestal geen gat dicht tussen twee losse gebieden van je design. De gave is samenhang. De schaduw is zó op jezelf gericht raken dat je vergeet hoeveel je nog binnenkrijgt via open centra.
 
-Wanneer single definition werkt, voel je je vanbinnen als één persoon: het proces begint en kan eindigen zonder op een ontbrekende schakel te wachten. Als je vastzit, gaat het vaker over omgeving, type of authority dan over iemand nodig hebben om je te overbruggen. Vertrouw de eengemaakte stroom en gebruik andere mensen voor verbinding, niet als bedrading die je mist.`,
+Wanneer enkelvoudige definitie werkt, voel je je vanbinnen als één persoon: het proces begint en kan eindigen zonder op een ontbrekende schakel te wachten. Als je vastzit, gaat het vaker over omgeving, type of autoriteit dan over iemand nodig hebben om je te overbruggen. Vertrouw de eengemaakte stroom en gebruik andere mensen voor verbinding, niet als bedrading die je mist.`,
   },
   Split: {
     summary: "Je loopt in twee gestage clusters die vanzelf niet helemaal verbinden. Sommige mensen voelen vreemd compleet: zij overbruggen tijdelijk het gat.",
-    learnMore: `Je loopt in twee gestage clusters van altijd-aan thema’s die niet via je eigen kanalen helemaal verbinden. Energie stroomt niet vanzelf van het ene deel van je naar het andere. De ruimte ertussen is de split. Bridging gates (activaties die jij niet hebt en die andere mensen of transits kunnen brengen) voelen vaak magnetisch, omdat ze de twee delen tijdelijk aan elkaar haken.
+    learnMore: `Je loopt in twee gestage clusters van altijd-aan thema’s die niet via je eigen kanalen helemaal verbinden. Energie stroomt niet vanzelf van het ene deel van je naar het andere. De ruimte ertussen is de split. Brugpoorten (activaties die jij niet hebt en die andere mensen of transits kunnen brengen) voelen vaak magnetisch, omdat ze de twee delen tijdelijk aan elkaar haken.
 
 In het dagelijks leven merk je misschien dat bepaalde mensen je vreemd compleet, verwoord of in staat laten voelen om iets te verwerken dat vastzat. Die chemie is vaak de brug, geen bewijs dat zij je lotsbestemming zijn. Het kan prachtig zijn en het kan ook afhankelijkheid scheppen als je je gevoel van heelheid uitbesteedt aan wie toevallig het gat vult. Let op wie of wat je overbrugt: een persoon, een plek, een gesprek, zelfs een beetje tijd alleen na stimulatie.
 
-De gave van een split is perspectief: je ziet meer dan één manier van zijn in jezelf en relaties kunnen je letterlijk helpen om iets helemaal door te denken of te doen. Het werk is bewust te blijven van de magneet zonder je eigen authority op te geven. Je hoeft niet samen te smelten met iedereen die je overbrugt. Laat mensen verbinding brengen en besluit daarna nog steeds als jezelf.`,
+De gave van een split is perspectief: je ziet meer dan één manier van zijn in jezelf en relaties kunnen je letterlijk helpen om iets helemaal door te denken of te doen. Het werk is bewust te blijven van de magneet zonder je eigen autoriteit op te geven. Je hoeft niet samen te smelten met iedereen die je overbrugt. Laat mensen verbinding brengen en besluit daarna nog steeds als jezelf.`,
   },
   "Triple Split": {
     summary: "Drie aparte clusters: verschillende mensen en plekken helpen je vaak het verwerken af te ronden.",
-    learnMore: `Je hebt drie aparte gebieden van definition: drie clusters die niet allemaal via je eigen kanalen verbinden. Verwerken gebeurt vaak in delen. Je hebt misschien meer afwisseling in mensen en plekken nodig dan bij een single of eenvoudige split definition, niet omdat je onsamenhangend bent, maar omdat verschillende omgevingen verschillende stukken van je circuit aanhaken.
+    learnMore: `Je hebt drie aparte gebieden van definitie: drie clusters die niet allemaal via je eigen kanalen verbinden. Verwerken gebeurt vaak in delen. Je hebt misschien meer afwisseling in mensen en plekken nodig dan bij een enkelvoudige of gewone gespleten definitie, niet omdat je onsamenhangend bent, maar omdat verschillende omgevingen verschillende stukken van je circuit aanhaken.
 
 In de praktijk is één gesprek of één ruimte zelden genoeg om je helemaal verwerkt te voelen. Door je dag bewegen (verschillende mensen, een wandeling tussen afspraken, een andere setting) kan meer doen dan bij één klankbord blijven zitten tot je een conclusie forceert. Je bent niet kapot omdat je circulatie nodig hebt; je chart is modulair. Druk om "gewoon al te beslissen" in één afgesloten omgeving werkt vaak averechts.
 
@@ -182,7 +182,7 @@ Wanneer dit werkt, voegt een voller beeld zich samen nadat je een paar contexten
   },
   "Quadruple Split": {
     summary: "Vier aparte clusters: omgeving en timing doen er veel toe om je heel te voelen.",
-    learnMore: `Je hebt vier aparte gebieden van definition, wat ongewoon is en sterk modulair. Je gestage energie komt in onderscheiden stukken, niet in één of twee stromen. Je heel voelen hangt voor jou vaker af van omgeving en timing dan voor de meeste mensen, niet omdat je iets wezenlijks mist, maar omdat de bruggen tussen die stukken niet in jou zijn ingebouwd.
+    learnMore: `Je hebt vier aparte gebieden van definitie, wat ongewoon is en sterk modulair. Je gestage energie komt in onderscheiden stukken, niet in één of twee stromen. Je heel voelen hangt voor jou vaker af van omgeving en timing dan voor de meeste mensen, niet omdat je iets wezenlijks mist, maar omdat de bruggen tussen die stukken niet in jou zijn ingebouwd.
 
 In het dagelijks leven heb je misschien nóg meer circulatie nodig: verschillende mensen, verschillende plekken en genoeg tijd zodat de delen elkaar kunnen ontmoeten. Eén intensieve relatie of één afgesloten werkdag kan een deel van je offline laten. Afwisseling is hier functioneel. Geduld ook. Je bent niet bedoeld om jezelf de hele tijd als één samengesmolten stroom te voelen.
 
@@ -222,7 +222,7 @@ export function profileLearnMore(profile: string): string {
   const raw = profile.trim();
   const m = /^(\d)\s*\/\s*(\d)$/.exec(raw);
   if (!m) {
-    return "Het Profile is de lijn van de Personality Sun / de lijn van de Design Sun: hoe je de wereld ontmoet en hoe je haar verteert.";
+    return "Het Profiel is de lijn van de Persoonlijkheidszon / de lijn van de Designzon: hoe je de wereld ontmoet en hoe je haar verteert.";
   }
   const key = `${m[1]}/${m[2]}`;
   const combo = PROFILE_COMBO_ESSAYS[key];
@@ -325,14 +325,14 @@ export const AUTHORITY_PLAIN: Record<string, string> =
 
 export const OPEN_CENTER_WATCH: Record<string, string> =
 {
-  Head: "Je kunt de vragen van andere mensen opzuigen, niet elke puzzel is van jou om op te lossen.",
+  Head: "Je kunt de vragen van andere mensen overnemen, niet elke puzzel is van jou om op te lossen.",
   Ajna: "Je kunt elke mening proeven: let op piekeren en verslaving aan zekerheid.",
   Throat: "Je kunt druk voelen om te spreken of op te treden: wacht op de juiste timing.",
   G: "Richting kan meebewegen met de ruimte: verander van plek voordat je een doel forceert.",
   Heart: "Wilskracht kan wisselend voelen: bewijs je waarde niet door te veel toe te zeggen.",
   Solar_Plexus: "Je versterkt de emoties om je heen: voel na wat van jou is voordat je besluit.",
-  Sacral: "Je hebt geen gestage werk-motor: rust is strategy, geen falen.",
-  Spleen: "Je kunt angstvibes oppikken: pauzeer voordat je eindeloze zoektochten over gezondheidskwaaltjes in duikt.",
+  Sacral: "Je hebt geen gestage werk-motor: rust is strategie, geen falen.",
+  Spleen: "Je kunt angstvibes oppikken: pauzeer voordat je eindeloze zoektochten over gezondheidskwaaltjes induikt.",
   Root: "Je versterkt haast: de deadlines van andere mensen zijn niet automatisch de jouwe.",
 };
 
@@ -351,7 +351,7 @@ export function centersToWatch(undefinedCenters: string[], limit = 3): Array<{ c
 
 export function profilePlainLine(profile: string): string {
   const m = /^(\d)\s*\/\s*(\d)$/.exec(profile.trim());
-  if (!m) return "Je Profile is hoe je de wereld ontmoet en hoe je ervaring verteert.";
+  if (!m) return "Je Profiel is hoe je de wereld ontmoet en hoe je ervaring verteert.";
   const a = Number(m[1]);
   const b = Number(m[2]);
   const pa = PROFILE_LINES[a];
@@ -376,5 +376,5 @@ export function channelMeaning(gates: number[], name?: string): string {
     );
     if (hit) return hit[1];
   }
-  return "Een gedefinieerd kanaal is een gestaag thema tussen twee centers: een betrouwbare smaak in hoe je energie beweegt en zich uit.";
+  return "Een gedefinieerd kanaal is een gestaag thema tussen twee centra: een betrouwbare smaak in hoe je energie beweegt en zich uit.";
 }
