@@ -269,15 +269,15 @@ assert.doesNotMatch(enCard.letters[0].text, /2 line|Projector/);
 const nlCard = buildMindStyleCard(sampleView("nl"), "nl");
 assert.equal(
   nlCard.meetLine,
-  "Waar ze samenkomen: vooruitkijken. Je 6e lijn groeit in hoofdstukken, en je kijkt naar wat iets kan worden. Je ziet vaak waar een persoon of een plan naartoe gaat voordat het daar is.",
+  "Waar ze samenkomen: vooruitkijken. Je 6e lijn groeit in hoofdstukken en je kijkt naar wat iets kan worden. Je ziet vaak waar een persoon of een plan naartoe gaat voordat het daar is.",
 );
 assert.equal(
   nlCard.differLine,
-  "Waar ze schuren: mensen en rust. Je laadt meestal op met mensen, terwijl je 2e lijn en je energie als Projector rust en stilte nodig hebben. Tijd met mensen geeft je energie, en tijd alleen is wat die energie laat terugkomen.",
+  "Waar ze schuren: mensen en rust. Je laadt meestal op met mensen, terwijl je 2e lijn en je energie als Projector rust en stilte nodig hebben. Tijd met mensen geeft je energie en tijd alleen laat die energie weer terugkomen.",
 );
 assert.equal(
   nlCard.letters[0].text,
-  "Met Gespleten definitie kunnen andere mensen helpen verbinden wat in jou gescheiden voelt. Iets met iemand doorspreken kan de gescheiden delen verbonden laten voelen.",
+  "Met Gespleten definitie kunnen andere mensen helpen verbinden wat in jou los van elkaar voelt. Iets met iemand doorspreken maakt dat die aparte delen weer samenkomen.",
 );
 assert.match(nlCard.letters[1].text, /Kracht.*open Hoofd/);
 assert.match(nlCard.letters[2].text, /Emotionele autoriteit/);

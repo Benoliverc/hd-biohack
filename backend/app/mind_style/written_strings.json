@@ -376,7 +376,7 @@
     {
       "lang": "nl",
       "source": "mindStyle.sheetLead",
-      "text": "Denkstijl is vier letters die je jezelf geeft. Het beschrijft hoe je meestal informatie opneemt, besluit en plant. Het wordt niet berekend uit je geboortegegevens en zegt niets over je chart.",
+      "text": "Denkstijl bestaat uit vier letters die je zelf kiest. Ze beschrijven hoe je meestal informatie opneemt, beslist en plant. Dit wordt niet berekend uit je geboortegegevens en zegt niets over je chart.",
       "in_proposal": false
     },
     {
@@ -430,7 +430,7 @@
     {
       "lang": "nl",
       "source": "mindStyle.axis.jp",
-      "text": "Hoe je plannen graag hebt",
+      "text": "Hoe je graag plant",
       "in_proposal": true
     },
     {
@@ -580,7 +580,7 @@
     {
       "lang": "nl",
       "source": "settings.mindStyleHelp",
-      "text": "Uit, Verborgen, of de vier letters die je koos.",
+      "text": "Vier letters die je zelf kiest.",
       "in_proposal": false
     },
     {
@@ -1252,13 +1252,13 @@
     {
       "lang": "nl",
       "source": "LABELS.nl.definition",
-      "text": "Definition",
+      "text": "Definitie",
       "in_proposal": true
     },
     {
       "lang": "nl",
       "source": "LABELS.nl.centers",
-      "text": "Open centers",
+      "text": "Open centra",
       "in_proposal": true
     },
     {
@@ -1402,7 +1402,7 @@
     {
       "lang": "nl",
       "source": "ENGAGEMENT.nl.Reflector",
-      "text": "Je weerspiegelt de mensen en plekken om je heen, en grote keuzes worden helderder over een maancyclus.",
+      "text": "Je weerspiegelt de mensen en plekken om je heen, en grote keuzes worden helderder in de loop van een maancyclus.",
       "in_proposal": true
     },
     {
@@ -1540,43 +1540,43 @@
     {
       "lang": "nl",
       "source": "DECIDING.nl.Self-Projected",
-      "text": "en met Self-Projected Authority wordt je richting helder als je jezelf die hardop hoort uitspreken.",
+      "text": "en met Zelf-geprojecteerde autoriteit wordt je richting helder als je jezelf die hardop hoort uitspreken.",
       "in_proposal": true
     },
     {
       "lang": "nl",
       "source": "DECIDING.nl.Emotional",
-      "text": "en met Emotional Authority komt je helderheid nadat je gevoel tot rust is gekomen.",
+      "text": "en met Emotionele autoriteit komt je helderheid nadat je gevoel tot rust is gekomen.",
       "in_proposal": true
     },
     {
       "lang": "nl",
       "source": "DECIDING.nl.Sacral",
-      "text": "en met Sacral Authority geeft je onderbuik een ja of nee in het moment.",
+      "text": "en met Sacrale autoriteit geeft je onderbuik een ja of nee in het moment.",
       "in_proposal": true
     },
     {
       "lang": "nl",
       "source": "DECIDING.nl.Splenic",
-      "text": "en met Splenic Authority is je eerste stille ingeving je gids.",
+      "text": "en met Milt-autoriteit is je eerste stille ingeving je gids.",
       "in_proposal": true
     },
     {
       "lang": "nl",
       "source": "DECIDING.nl.Ego",
-      "text": "en met Ego Authority beslis je op basis van wat je eerlijk kunt beloven.",
+      "text": "en met Ego-autoriteit beslis je op basis van wat je eerlijk kunt beloven.",
       "in_proposal": true
     },
     {
       "lang": "nl",
       "source": "DECIDING.nl.Lunar",
-      "text": "en met Lunar Authority worden grote keuzes helder over een maand.",
+      "text": "en met Maan-autoriteit worden grote keuzes helder in de loop van een maand.",
       "in_proposal": true
     },
     {
       "lang": "nl",
       "source": "DECIDING.nl.Mental",
-      "text": "en met Mental Authority vind je helderheid door keuzes te bespreken met mensen die je vertrouwt.",
+      "text": "en met Mentale autoriteit vind je helderheid door keuzes te bespreken met mensen die je vertrouwt.",
       "in_proposal": true
     },
     {
@@ -1624,43 +1624,43 @@
     {
       "lang": "nl",
       "source": "DECIDING_ALONE.nl.Self-Projected",
-      "text": "Met Self-Projected Authority wordt je richting helder als je jezelf die hardop hoort uitspreken.",
+      "text": "Met Zelf-geprojecteerde autoriteit wordt je richting helder als je jezelf die hardop hoort uitspreken.",
       "in_proposal": false
     },
     {
       "lang": "nl",
       "source": "DECIDING_ALONE.nl.Emotional",
-      "text": "Met Emotional Authority komt je helderheid nadat je gevoel tot rust is gekomen.",
+      "text": "Met Emotionele autoriteit komt je helderheid nadat je gevoel tot rust is gekomen.",
       "in_proposal": false
     },
     {
       "lang": "nl",
       "source": "DECIDING_ALONE.nl.Sacral",
-      "text": "Met Sacral Authority geeft je onderbuik een ja of nee in het moment.",
+      "text": "Met Sacrale autoriteit geeft je onderbuik een ja of nee in het moment.",
       "in_proposal": false
     },
     {
       "lang": "nl",
       "source": "DECIDING_ALONE.nl.Splenic",
-      "text": "Met Splenic Authority is je eerste stille ingeving je gids.",
+      "text": "Met Milt-autoriteit is je eerste stille ingeving je gids.",
       "in_proposal": false
     },
     {
       "lang": "nl",
       "source": "DECIDING_ALONE.nl.Ego",
-      "text": "Met Ego Authority beslis je op basis van wat je eerlijk kunt beloven.",
+      "text": "Met Ego-autoriteit beslis je op basis van wat je eerlijk kunt beloven.",
       "in_proposal": false
     },
     {
       "lang": "nl",
       "source": "DECIDING_ALONE.nl.Lunar",
-      "text": "Met Lunar Authority worden grote keuzes helder over een maand.",
+      "text": "Met Maan-autoriteit worden grote keuzes helder in de loop van een maand.",
       "in_proposal": false
     },
     {
       "lang": "nl",
       "source": "DECIDING_ALONE.nl.Mental",
-      "text": "Met Mental Authority vind je helderheid door keuzes te bespreken met mensen die je vertrouwt.",
+      "text": "Met Mentale autoriteit vind je helderheid door keuzes te bespreken met mensen die je vertrouwt.",
       "in_proposal": false
     },
     {
@@ -1762,97 +1762,97 @@
     {
       "lang": "nl",
       "source": "COMES_ACROSS.nl.INTJ",
-      "text": "Samen kom je over als iemand die ziet waar iets naartoe kan gaan, het in alle rust zorgvuldig uitwerkt, en wacht op het juiste moment en de juiste mensen voordat je het deelt.",
+      "text": "Alles bij elkaar kom je over als iemand die ziet waar iets naartoe kan gaan, het in alle rust zorgvuldig uitwerkt en wacht op het juiste moment en de juiste mensen voordat je het deelt.",
       "in_proposal": true
     },
     {
       "lang": "nl",
       "source": "COMES_ACROSS.nl.INTP",
-      "text": "Samen kom je over als iemand die dingen in alle rust uitdenkt, een idee volgt waar het heen gaat, en ruimte houdt om bij te stellen.",
+      "text": "Alles bij elkaar kom je over als iemand die dingen in alle rust uitdenkt, een idee volgt waar het heen gaat en ruimte houdt om bij te stellen.",
       "in_proposal": false
     },
     {
       "lang": "nl",
       "source": "COMES_ACROSS.nl.ENTJ",
-      "text": "Samen kom je over als iemand die de langere weg ziet, die op logica weegt, en een duidelijk plan wil dat anderen kunnen volgen.",
+      "text": "Alles bij elkaar kom je over als iemand die de langere weg ziet, die op logica weegt en een duidelijk plan wil dat anderen kunnen volgen.",
       "in_proposal": false
     },
     {
       "lang": "nl",
       "source": "COMES_ACROSS.nl.ENTP",
-      "text": "Samen kom je over als iemand die ideeën de ruimte in brengt, toetst wat kan, en opties graag openhoudt.",
+      "text": "Alles bij elkaar kom je over als iemand die ideeën de ruimte in brengt, toetst wat kan en opties graag openhoudt.",
       "in_proposal": false
     },
     {
       "lang": "nl",
       "source": "COMES_ACROSS.nl.INFJ",
-      "text": "Samen kom je over als iemand die vooruitkijkt met zorg voor mensen, het in alle rust uitwerkt, en het deelt als het moment goed is.",
+      "text": "Alles bij elkaar kom je over als iemand die vooruitkijkt met zorg voor mensen, het in alle rust uitwerkt en het deelt als het moment goed is.",
       "in_proposal": false
     },
     {
       "lang": "nl",
       "source": "COMES_ACROSS.nl.INFP",
-      "text": "Samen kom je over als iemand die vasthoudt aan wat belangrijk is, zich voorstelt wat kan, en rust nodig heeft voordat je het deelt.",
+      "text": "Alles bij elkaar kom je over als iemand die vasthoudt aan wat belangrijk is, zich voorstelt wat kan en rust nodig heeft voordat je het deelt.",
       "in_proposal": false
     },
     {
       "lang": "nl",
       "source": "COMES_ACROSS.nl.ENFJ",
-      "text": "Samen kom je over als iemand die mensen rond een richting verzamelt, let op hoe zij zich voelen, en een duidelijke volgende stap wil.",
+      "text": "Alles bij elkaar kom je over als iemand die mensen rond een richting verzamelt, let op hoe zij zich voelen en een duidelijke volgende stap wil.",
       "in_proposal": false
     },
     {
       "lang": "nl",
       "source": "COMES_ACROSS.nl.ENFP",
-      "text": "Samen kom je over als iemand die energie brengt bij mensen, ziet wat er mogelijk is, en het belangrijk vindt hoe de betrokkenen zich erbij voelen.",
+      "text": "Alles bij elkaar kom je over als iemand die energie brengt bij mensen, ziet wat er mogelijk is en het belangrijk vindt hoe de betrokkenen zich erbij voelen.",
       "in_proposal": true
     },
     {
       "lang": "nl",
       "source": "COMES_ACROSS.nl.ISTJ",
-      "text": "Samen kom je over als iemand die begint bij wat echt is, het zorgvuldig nagaat, en een plan wil dat standhoudt.",
+      "text": "Alles bij elkaar kom je over als iemand die begint bij wat echt is, het zorgvuldig nagaat en een plan wil dat standhoudt.",
       "in_proposal": false
     },
     {
       "lang": "nl",
       "source": "COMES_ACROSS.nl.ISFJ",
-      "text": "Samen kom je over als iemand die merkt wat er nu nodig is, zorgt voor de betrokkenen, en dingen met zorg wil vastleggen.",
+      "text": "Alles bij elkaar kom je over als iemand die merkt wat er nu nodig is, zorgt voor de betrokkenen en dingen met zorg wil vastleggen.",
       "in_proposal": false
     },
     {
       "lang": "nl",
       "source": "COMES_ACROSS.nl.ESTJ",
-      "text": "Samen kom je over als iemand die vanuit de feiten werkt, beslist op wat eerlijk is, en een duidelijk plan wil.",
+      "text": "Alles bij elkaar kom je over als iemand die vanuit de feiten werkt, beslist op wat eerlijk is en een duidelijk plan wil.",
       "in_proposal": false
     },
     {
       "lang": "nl",
       "source": "COMES_ACROSS.nl.ESFJ",
-      "text": "Samen kom je over als iemand die dicht bij mensen blijft, merkt wat er nu nodig is, en afspraken wil die voor iedereen zorgen.",
+      "text": "Alles bij elkaar kom je over als iemand die dicht bij mensen blijft, merkt wat er nu nodig is en afspraken wil die voor iedereen zorgen.",
       "in_proposal": false
     },
     {
       "lang": "nl",
       "source": "COMES_ACROSS.nl.ISTP",
-      "text": "Samen kom je over als iemand die kijkt naar wat echt is, het alleen uitwerkt, en opties openhoudt tot het moment erom vraagt.",
+      "text": "Alles bij elkaar kom je over als iemand die kijkt naar wat echt is, het alleen uitwerkt en opties openhoudt tot het moment erom vraagt.",
       "in_proposal": false
     },
     {
       "lang": "nl",
       "source": "COMES_ACROSS.nl.ISFP",
-      "text": "Samen kom je over als iemand die dicht bij wat echt is blijft, het weegt op wat belangrijk is, en ruimte houdt om te kiezen.",
+      "text": "Alles bij elkaar kom je over als iemand die dicht bij wat echt is blijft, het weegt op wat belangrijk is en ruimte houdt om te kiezen.",
       "in_proposal": false
     },
     {
       "lang": "nl",
       "source": "COMES_ACROSS.nl.ESTP",
-      "text": "Samen kom je over als iemand die ingaat op wat er nu gebeurt, met mensen snel schakelt, en opties openhoudt.",
+      "text": "Alles bij elkaar kom je over als iemand die ingaat op wat er nu gebeurt, met mensen snel schakelt en opties openhoudt.",
       "in_proposal": false
     },
     {
       "lang": "nl",
       "source": "COMES_ACROSS.nl.ESFP",
-      "text": "Samen kom je over als iemand die warmte brengt in het moment, merkt wat mensen nodig hebben, en ruimte wil om te reageren.",
+      "text": "Alles bij elkaar kom je over als iemand die warmte brengt in het moment, merkt wat mensen nodig hebben en ruimte wil om te reageren.",
       "in_proposal": false
     },
     {
@@ -1888,7 +1888,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.I.type:Reflector",
-      "text": "Als Reflector laat tijd weg van de ruimte je voelen wat van jou is, en dat past bij opladen in je eentje.",
+      "text": "Als Reflector laat tijd weg uit de drukte je voelen wat van jou is, en dat past bij opladen in je eentje.",
       "in_proposal": false
     },
     {
@@ -1900,7 +1900,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.I.env:Mountains",
-      "text": "Mountains, je omgeving, geeft je hoogte en afstand tot de menigte.",
+      "text": "Bergen, je omgeving, geeft je hoogte en afstand tot de menigte.",
       "in_proposal": true
     },
     {
@@ -1912,7 +1912,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.I.env:Caves",
-      "text": "Caves, je omgeving, geeft een afgesloten, rustige plek weg van de menigte.",
+      "text": "Grotten, je omgeving, geeft een afgesloten, rustige plek weg van de menigte.",
       "in_proposal": false
     },
     {
@@ -1924,7 +1924,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.I.env:Valleys",
-      "text": "Valleys, je omgeving, geeft een beschutte plek met wat afstand tot de drukte.",
+      "text": "Valleien, je omgeving, geeft een beschutte plek met wat afstand tot de drukte.",
       "in_proposal": false
     },
     {
@@ -1936,7 +1936,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.I.env:Shores",
-      "text": "Shores, je omgeving, geeft een plek aan de rand, met ruimte om een stap terug te doen van de menigte.",
+      "text": "Kusten, je omgeving, geeft een plek aan de rand, met ruimte om een stap terug te doen van de menigte.",
       "in_proposal": false
     },
     {
@@ -1948,7 +1948,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.I.env:Workshops",
-      "text": "Workshops, je omgeving, is een plek om gericht te werken, en dat kan naast rustige tijd in je eentje staan.",
+      "text": "Werkplaatsen, je omgeving, is een plek om gericht te werken, en dat kan naast rustige tijd in je eentje staan.",
       "in_proposal": false
     },
     {
@@ -1960,7 +1960,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.I.env:Markets",
-      "text": "Markets, je omgeving, brengt beweging en mensen, dus rustige tijd in je eentje is het waard om daaromheen te beschermen.",
+      "text": "Markten, je omgeving, brengt beweging en mensen, dus rustige tijd in je eentje is het waard om daaromheen te beschermen.",
       "in_proposal": false
     },
     {
@@ -1972,7 +1972,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.I.definition:Single",
-      "text": "Met Single Definition kun je dingen in je eigen gezelschap uitwerken, en dat past bij opladen in je eentje.",
+      "text": "Met Enkelvoudige definitie kun je dingen in je eigen gezelschap uitwerken, en dat past bij opladen in je eentje.",
       "in_proposal": false
     },
     {
@@ -1984,7 +1984,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.I.authority:Self-Projected",
-      "text": "Met Self-Projected Authority komt helderheid als je jezelf hardop hoort praten, dus een kort gesprek met iemand die je vertrouwt kan naast je rustige tijd staan.",
+      "text": "Met Zelf-geprojecteerde autoriteit komt helderheid als je jezelf hardop hoort praten, dus een kort gesprek met iemand die je vertrouwt kan naast je rustige tijd staan.",
       "in_proposal": true
     },
     {
@@ -1996,7 +1996,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.I.authority:Emotional",
-      "text": "Met Emotional Authority komt je gevoel met de tijd tot rust, en rust in je eentje kan die rust ruimte geven.",
+      "text": "Met Emotionele autoriteit komt je gevoel met de tijd tot rust, en rust in je eentje kan die rust ruimte geven.",
       "in_proposal": false
     },
     {
@@ -2008,7 +2008,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.I.authority:Sacral",
-      "text": "Met Sacral Authority antwoordt je onderbuik in het moment, en rust in je eentje kan dat antwoord makkelijker hoorbaar maken.",
+      "text": "Met Sacrale autoriteit reageert je onderbuik in het moment, en rust in je eentje kan die reactie makkelijker hoorbaar maken.",
       "in_proposal": false
     },
     {
@@ -2020,7 +2020,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.I.authority:Splenic",
-      "text": "Met Splenic Authority is je eerste stille ingeving snel, en tijd in je eentje kan helpen om die op te merken.",
+      "text": "Met Milt-autoriteit is je eerste stille ingeving snel, en tijd in je eentje kan helpen om die op te merken.",
       "in_proposal": false
     },
     {
@@ -2032,7 +2032,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.I.authority:Ego",
-      "text": "Met Ego Authority beslis je op wat je eerlijk kunt beloven, en rust in je eentje kan helpen om die belofte te horen.",
+      "text": "Met Ego-autoriteit beslis je op wat je eerlijk kunt beloven, en rust in je eentje kan helpen om die belofte te horen.",
       "in_proposal": false
     },
     {
@@ -2044,7 +2044,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.I.authority:Lunar",
-      "text": "Met Lunar Authority worden grote keuzes helder over een maand, en rust in je eentje geeft dat uitproberen ruimte.",
+      "text": "Met Maan-autoriteit worden grote keuzes helder in de loop van een maand, en rust in je eentje geeft dat uitproberen ruimte.",
       "in_proposal": false
     },
     {
@@ -2056,7 +2056,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.I.authority:Mental",
-      "text": "Met Mental Authority staat keuzes bespreken met mensen die je vertrouwt naast de rust die je in je eentje nodig hebt.",
+      "text": "Met Mentale autoriteit staat keuzes bespreken met mensen die je vertrouwt naast de rust die je in je eentje nodig hebt.",
       "in_proposal": false
     },
     {
@@ -2140,7 +2140,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.E.type:Projector",
-      "text": "Als Projector komt je energie terug door rust, dus merk op hoeveel rust je nodig hebt na een levendige dag met mensen.",
+      "text": "Als Projector komt je energie terug door rust, dus let erop hoeveel rust je nodig hebt na een levendige dag met mensen.",
       "in_proposal": true
     },
     {
@@ -2152,7 +2152,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.E.type:Reflector",
-      "text": "Als Reflector kleurt de ruimte je stemming, dus merk op hoe je je voelt nadat je er even weg bent geweest.",
+      "text": "Als Reflector kleurt de ruimte je stemming, dus let erop hoe je je voelt nadat je er even weg bent geweest.",
       "in_proposal": false
     },
     {
@@ -2164,7 +2164,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.E.definition:Split",
-      "text": "Met Split Definition kunnen andere mensen helpen verbinden wat in jou gescheiden voelt, en dat kan naast opladen met mensen staan.",
+      "text": "Met Gespleten definitie kunnen andere mensen helpen verbinden wat in jou gescheiden voelt, en dat kan naast opladen met mensen staan.",
       "in_proposal": false
     },
     {
@@ -2200,7 +2200,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.S.authority:Sacral",
-      "text": "Met Sacral Authority is je ja of nee uit je onderbuik, in het moment, deel van wat er nu is.",
+      "text": "Met Sacrale autoriteit is je ja of nee uit je onderbuik, in het moment, deel van wat er nu is.",
       "in_proposal": true
     },
     {
@@ -2212,7 +2212,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.S.authority:Splenic",
-      "text": "Met Splenic Authority is je eerste stille ingeving een van de feiten die het opmerken waard zijn.",
+      "text": "Met Milt-autoriteit is je eerste stille ingeving een van de feiten die het opmerken waard zijn.",
       "in_proposal": false
     },
     {
@@ -2224,7 +2224,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.S.authority:Emotional",
-      "text": "Met Emotional Authority hoort bij wat er nu is ook hoe je gevoel in de loop van de dag tot rust komt.",
+      "text": "Met Emotionele autoriteit hoort bij wat er nu is ook hoe je gevoel in de loop van de dag tot rust komt.",
       "in_proposal": false
     },
     {
@@ -2236,7 +2236,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.S.authority:Self-Projected",
-      "text": "Met Self-Projected Authority kan jezelf horen praten laten zien wat nu voor jou echt is.",
+      "text": "Met Zelf-geprojecteerde autoriteit kan jezelf horen praten laten zien wat nu voor jou echt is.",
       "in_proposal": false
     },
     {
@@ -2248,7 +2248,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.S.authority:Ego",
-      "text": "Met Ego Authority is wat je eerlijk kunt beloven deel van wat er nu is.",
+      "text": "Met Ego-autoriteit is wat je eerlijk kunt beloven deel van wat er nu is.",
       "in_proposal": false
     },
     {
@@ -2260,7 +2260,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.S.authority:Lunar",
-      "text": "Met Lunar Authority kan wat er nu is veranderen terwijl je een keuze een maand lang uitprobeert.",
+      "text": "Met Maan-autoriteit kan wat er nu is veranderen terwijl je een keuze een maand lang uitprobeert.",
       "in_proposal": false
     },
     {
@@ -2272,7 +2272,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.S.authority:Mental",
-      "text": "Met Mental Authority kan praten met mensen die je vertrouwt laten zien wat er nu is.",
+      "text": "Met Mentale autoriteit kan praten met mensen die je vertrouwt laten zien wat er nu is.",
       "in_proposal": false
     },
     {
@@ -2308,7 +2308,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.S.open:Head",
-      "text": "Je open Head kan de vragen van andere mensen opzuigen, dus het helpt om te merken welke feiten voor je van jou zijn.",
+      "text": "Je open Hoofd kan de vragen van andere mensen overnemen, dus het helpt om te merken welke feiten voor je van jou zijn.",
       "in_proposal": false
     },
     {
@@ -2320,7 +2320,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.N.motivation:Hope",
-      "text": "Je kijkt naar wat iets kan worden. Hope, je motivatie, beweegt naar wat beter kan worden, dus je oog voor mogelijkheden heeft een natuurlijke plek in je chart.",
+      "text": "Je kijkt naar wat iets kan worden. Hoop, je motivatie, beweegt naar wat beter kan worden, dus je oog voor mogelijkheden heeft een natuurlijke plek in je chart.",
       "in_proposal": true
     },
     {
@@ -2332,7 +2332,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.N.motivation:Fear",
-      "text": "Je kijkt naar wat iets kan worden. Fear, je motivatie, let op wat mis kan gaan, dus het helpt om de mogelijke toekomst naast die waakzaamheid te laten staan.",
+      "text": "Je kijkt naar wat iets kan worden. Angst, je motivatie, let op wat mis kan gaan, dus het helpt om de mogelijke toekomst naast die waakzaamheid te laten staan.",
       "in_proposal": false
     },
     {
@@ -2344,7 +2344,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.N.motivation:Desire",
-      "text": "Je kijkt naar wat iets kan worden. Desire, je motivatie, beweegt naar wat je wilt, dus de toekomst die je voor je ziet is het waard om aan dat verlangen te toetsen.",
+      "text": "Je kijkt naar wat iets kan worden. Verlangen, je motivatie, beweegt naar wat je wilt, dus de toekomst die je voor je ziet is het waard om aan dat verlangen te toetsen.",
       "in_proposal": false
     },
     {
@@ -2356,7 +2356,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.N.motivation:Need",
-      "text": "Je kijkt naar wat iets kan worden. Need, je motivatie, beweegt naar wat nodig is, dus een beeld van de toekomst kan beginnen bij wat nodig is.",
+      "text": "Je kijkt naar wat iets kan worden. Behoefte, je motivatie, beweegt naar wat nodig is, dus een beeld van de toekomst kan beginnen bij wat nodig is.",
       "in_proposal": false
     },
     {
@@ -2368,7 +2368,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.N.motivation:Guilt",
-      "text": "Je kijkt naar wat iets kan worden. Guilt, je motivatie, merkt op wat gemist werd, dus vooruitkijken kan meenemen wat je recht wilt zetten.",
+      "text": "Je kijkt naar wat iets kan worden. Schuldgevoel, je motivatie, merkt op wat gemist werd, dus vooruitkijken kan meenemen wat je recht wilt zetten.",
       "in_proposal": false
     },
     {
@@ -2380,7 +2380,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.N.motivation:Innocence",
-      "text": "Je kijkt naar wat iets kan worden. Innocence, je motivatie, ontmoet dingen fris, dus een beeld van de toekomst mag open blijven in plaats van vast te liggen.",
+      "text": "Je kijkt naar wat iets kan worden. Onschuld, je motivatie, ontmoet dingen fris, dus een beeld van de toekomst mag open blijven in plaats van vast te liggen.",
       "in_proposal": false
     },
     {
@@ -2404,7 +2404,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.N.perspective:Wanting",
-      "text": "Wanting, je perspectief, kijkt naar wat jij en anderen willen, en dat geeft de toekomst die je voor je ziet iets extra om te wegen.",
+      "text": "Verlangen, je perspectief, kijkt naar wat jij en anderen willen, en dat geeft de toekomst die je voor je ziet iets extra's om te wegen.",
       "in_proposal": false
     },
     {
@@ -2416,7 +2416,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.N.perspective:Personal",
-      "text": "Personal, je perspectief, kijkt vanuit je eigen standpunt, dus de toekomst die je voor je ziet is het waard om als de jouwe te toetsen.",
+      "text": "Persoonlijk, je perspectief, kijkt vanuit je eigen standpunt, dus de toekomst die je voor je ziet is het waard om als de jouwe te toetsen.",
       "in_proposal": false
     },
     {
@@ -2428,7 +2428,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.N.perspective:Possibility",
-      "text": "Possibility, je perspectief, kijkt al naar wat open kan gaan, en dat ligt dicht bij kijken naar wat iets kan worden.",
+      "text": "Mogelijkheid, je perspectief, kijkt al naar wat open kan gaan, en dat ligt dicht bij kijken naar wat iets kan worden.",
       "in_proposal": false
     },
     {
@@ -2440,7 +2440,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.N.perspective:Power",
-      "text": "Power, je perspectief, kijkt waar invloed zit, en dat geeft de toekomst die je voor je ziet een praktische kant.",
+      "text": "Kracht, je perspectief, kijkt waar invloed zit, en dat geeft de toekomst die je voor je ziet een praktische kant.",
       "in_proposal": false
     },
     {
@@ -2452,7 +2452,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.N.perspective:Probability",
-      "text": "Probability, je perspectief, kijkt naar wat waarschijnlijk is, en dat kan de toekomst die je voor je ziet steviger maken.",
+      "text": "Waarschijnlijkheid, je perspectief, kijkt naar wat waarschijnlijk is, en dat kan de toekomst die je voor je ziet steviger maken.",
       "in_proposal": false
     },
     {
@@ -2464,7 +2464,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.N.perspective:Communion",
-      "text": "Communion, je perspectief, kijkt via gedeeld gevoel, en dat kleurt de toekomst die je voor je ziet.",
+      "text": "Verbinding, je perspectief, kijkt via gedeeld gevoel, en dat kleurt de toekomst die je voor je ziet.",
       "in_proposal": false
     },
     {
@@ -2488,7 +2488,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.N.open:Head",
-      "text": "Je open Head kan de vragen van andere mensen opzuigen, dus het helpt om te merken welke toekomst je voor je ziet, en of die van jou is.",
+      "text": "Je open Hoofd kan de vragen van andere mensen overnemen, dus het helpt om te merken welke toekomst je voor je ziet, en of die van jou is.",
       "in_proposal": true
     },
     {
@@ -2500,7 +2500,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.T.authority:Self-Projected",
-      "text": "Je weegt keuzes af op logica en eerlijkheid. Met Self-Projected Authority verschijnt je ja als je jezelf hoort praten in het juiste gezelschap, dus je redenering hardop uitleggen kan je laten horen of die klopt.",
+      "text": "Je weegt keuzes af op logica en eerlijkheid. Met Zelf-geprojecteerde autoriteit verschijnt je ja als je jezelf hoort praten in het juiste gezelschap, dus je redenering hardop uitleggen kan je laten horen of die klopt.",
       "in_proposal": true
     },
     {
@@ -2512,7 +2512,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.T.authority:Emotional",
-      "text": "Je weegt keuzes af op logica en eerlijkheid. Met Emotional Authority voegt je gevoel in de loop van de dag informatie toe die logica alleen kan missen.",
+      "text": "Je weegt keuzes af op logica en eerlijkheid. Met Emotionele autoriteit voegt je gevoel in de loop van de dag informatie toe die logica alleen kan missen.",
       "in_proposal": true
     },
     {
@@ -2524,7 +2524,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.T.authority:Sacral",
-      "text": "Je weegt keuzes af op logica en eerlijkheid. Met Sacral Authority is je ja of nee uit je onderbuik in het moment het waard om naast de redenering te horen.",
+      "text": "Je weegt keuzes af op logica en eerlijkheid. Met Sacrale autoriteit is je ja of nee uit je onderbuik in het moment het waard om naast de redenering te horen.",
       "in_proposal": false
     },
     {
@@ -2536,7 +2536,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.T.authority:Splenic",
-      "text": "Je weegt keuzes af op logica en eerlijkheid. Met Splenic Authority kan je eerste stille ingeving naast de logica staan die je vertrouwt.",
+      "text": "Je weegt keuzes af op logica en eerlijkheid. Met Milt-autoriteit kan je eerste stille ingeving naast de logica staan die je vertrouwt.",
       "in_proposal": false
     },
     {
@@ -2548,7 +2548,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.T.authority:Ego",
-      "text": "Je weegt keuzes af op logica en eerlijkheid. Met Ego Authority is wat je eerlijk kunt beloven deel van een eerlijk besluit.",
+      "text": "Je weegt keuzes af op logica en eerlijkheid. Met Ego-autoriteit is wat je eerlijk kunt beloven deel van een eerlijk besluit.",
       "in_proposal": false
     },
     {
@@ -2560,7 +2560,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.T.authority:Lunar",
-      "text": "Je weegt keuzes af op logica en eerlijkheid. Met Lunar Authority wordt een grote keuze helderder over een maand, dus de logica mag open blijven terwijl je uitprobeert.",
+      "text": "Je weegt keuzes af op logica en eerlijkheid. Met Maan-autoriteit wordt een grote keuze helderder in de loop van een maand, dus de logica mag open blijven terwijl je uitprobeert.",
       "in_proposal": false
     },
     {
@@ -2572,7 +2572,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.T.authority:Mental",
-      "text": "Je weegt keuzes af op logica en eerlijkheid. Met Mental Authority kan de redenering bespreken met mensen die je vertrouwt laten zien of die klopt.",
+      "text": "Je weegt keuzes af op logica en eerlijkheid. Met Mentale autoriteit kan de redenering bespreken met mensen die je vertrouwt laten zien of die klopt.",
       "in_proposal": false
     },
     {
@@ -2584,7 +2584,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.T.perspective:Wanting",
-      "text": "Wanting, je perspectief, ziet ook wat jij en anderen willen, en dat is iets extra wat je logica kan meewegen.",
+      "text": "Verlangen, je perspectief, ziet ook wat jij en anderen willen, en dat is iets extra's wat je logica kan meewegen.",
       "in_proposal": true
     },
     {
@@ -2596,7 +2596,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.T.perspective:Personal",
-      "text": "Personal, je perspectief, kijkt vanuit je eigen standpunt, en dat geeft je logica een duidelijk beginpunt.",
+      "text": "Persoonlijk, je perspectief, kijkt vanuit je eigen standpunt, en dat geeft je logica een duidelijk beginpunt.",
       "in_proposal": false
     },
     {
@@ -2608,7 +2608,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.T.perspective:Possibility",
-      "text": "Possibility, je perspectief, kijkt naar wat open kan gaan, en dat geeft je logica meer dan één weg om te wegen.",
+      "text": "Mogelijkheid, je perspectief, kijkt naar wat open kan gaan, en dat geeft je logica meer dan één weg om te wegen.",
       "in_proposal": false
     },
     {
@@ -2620,7 +2620,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.T.perspective:Power",
-      "text": "Power, je perspectief, kijkt waar invloed zit, en dat geeft je logica een praktische toets.",
+      "text": "Kracht, je perspectief, kijkt waar invloed zit, en dat geeft je logica een praktische toets.",
       "in_proposal": false
     },
     {
@@ -2632,7 +2632,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.T.perspective:Probability",
-      "text": "Probability, je perspectief, kijkt naar wat waarschijnlijk is, en dat ligt dicht bij wegen op logica.",
+      "text": "Waarschijnlijkheid, je perspectief, kijkt naar wat waarschijnlijk is, en dat ligt dicht bij wegen op logica.",
       "in_proposal": false
     },
     {
@@ -2644,7 +2644,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.T.perspective:Communion",
-      "text": "Communion, je perspectief, kijkt via gedeeld gevoel, en dat geeft je logica iets menselijks om mee te wegen.",
+      "text": "Verbinding, je perspectief, kijkt via gedeeld gevoel, en dat geeft je logica iets menselijks om mee te wegen.",
       "in_proposal": false
     },
     {
@@ -2656,7 +2656,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.T.definition:Single",
-      "text": "Met Single Definition kun je een redenering in je eigen gezelschap volgen.",
+      "text": "Met Enkelvoudige definitie kun je een redenering in je eigen gezelschap volgen.",
       "in_proposal": false
     },
     {
@@ -2692,7 +2692,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.F.authority:Self-Projected",
-      "text": "Je weegt keuzes af op mensen en waarden. Met Self-Projected Authority kan jezelf horen zeggen wat belangrijk is laten zien of de keuze past.",
+      "text": "Je weegt keuzes af op mensen en waarden. Met Zelf-geprojecteerde autoriteit kan jezelf horen zeggen wat belangrijk is laten zien of de keuze past.",
       "in_proposal": false
     },
     {
@@ -2704,7 +2704,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.F.authority:Emotional",
-      "text": "Je weegt keuzes af op mensen en waarden. Met Emotional Authority komt hoe je je voelt over de betrokkenen met de tijd tot rust.",
+      "text": "Je weegt keuzes af op mensen en waarden. Met Emotionele autoriteit komt hoe je je voelt over de betrokkenen met de tijd tot rust.",
       "in_proposal": false
     },
     {
@@ -2716,7 +2716,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.F.authority:Sacral",
-      "text": "Je weegt keuzes af op mensen en waarden. Met Sacral Authority is je reactie uit je onderbuik deel van of de keuze past bij wat belangrijk is.",
+      "text": "Je weegt keuzes af op mensen en waarden. Met Sacrale autoriteit is je reactie uit je onderbuik mede bepalend voor of de keuze past bij wat belangrijk is.",
       "in_proposal": false
     },
     {
@@ -2728,7 +2728,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.F.authority:Splenic",
-      "text": "Je weegt keuzes af op mensen en waarden. Met Splenic Authority kan je eerste stille ingeving laten zien of een keuze past bij wat je waardeert.",
+      "text": "Je weegt keuzes af op mensen en waarden. Met Milt-autoriteit kan je eerste stille ingeving laten zien of een keuze past bij wat je waardeert.",
       "in_proposal": false
     },
     {
@@ -2740,7 +2740,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.F.authority:Ego",
-      "text": "Je weegt keuzes af op mensen en waarden. Met Ego Authority is wat je de betrokkenen eerlijk kunt beloven deel van de keuze.",
+      "text": "Je weegt keuzes af op mensen en waarden. Met Ego-autoriteit is wat je de betrokkenen eerlijk kunt beloven deel van de keuze.",
       "in_proposal": false
     },
     {
@@ -2752,7 +2752,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.F.authority:Lunar",
-      "text": "Je weegt keuzes af op mensen en waarden. Met Lunar Authority wordt een grote keuze die mensen raakt helderder over een maand.",
+      "text": "Je weegt keuzes af op mensen en waarden. Met Maan-autoriteit wordt een grote keuze die mensen raakt helderder in de loop van een maand.",
       "in_proposal": false
     },
     {
@@ -2764,7 +2764,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.F.authority:Mental",
-      "text": "Je weegt keuzes af op mensen en waarden. Met Mental Authority is het bespreken met mensen die je vertrouwt al deel van hoe je besluit.",
+      "text": "Je weegt keuzes af op mensen en waarden. Met Mentale autoriteit is het bespreken met mensen die je vertrouwt al deel van hoe je besluit.",
       "in_proposal": false
     },
     {
@@ -2776,7 +2776,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.F.line4",
-      "text": "Je 4e lijn vindt deuren via mensen die je kent, dus merk op wie van hen deel is van de keuze.",
+      "text": "Je 4e lijn vindt deuren via mensen die je kent, dus let erop wie van hen deel is van de keuze.",
       "in_proposal": false
     },
     {
@@ -2788,7 +2788,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.F.perspective:Wanting",
-      "text": "Wanting, je perspectief, ziet wat jij en anderen willen, en dat ligt dicht bij wegen op mensen en waarden.",
+      "text": "Verlangen, je perspectief, ziet wat jij en anderen willen, en dat ligt dicht bij wegen op mensen en waarden.",
       "in_proposal": false
     },
     {
@@ -2800,7 +2800,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.F.perspective:Personal",
-      "text": "Personal, je perspectief, begint bij je eigen standpunt, dus het helpt om ook te vragen wat de betrokkenen nodig hebben.",
+      "text": "Persoonlijk, je perspectief, begint bij je eigen standpunt, dus het helpt om ook te vragen wat de betrokkenen nodig hebben.",
       "in_proposal": false
     },
     {
@@ -2812,7 +2812,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.F.perspective:Possibility",
-      "text": "Possibility, je perspectief, kijkt naar wat open kan gaan voor de betrokkenen.",
+      "text": "Mogelijkheid, je perspectief, kijkt naar wat open kan gaan voor de betrokkenen.",
       "in_proposal": false
     },
     {
@@ -2824,7 +2824,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.F.perspective:Power",
-      "text": "Power, je perspectief, kijkt waar invloed zit bij de betrokkenen.",
+      "text": "Kracht, je perspectief, kijkt waar invloed zit bij de betrokkenen.",
       "in_proposal": false
     },
     {
@@ -2836,7 +2836,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.F.perspective:Probability",
-      "text": "Probability, je perspectief, kijkt naar wat waarschijnlijk is voor de betrokkenen.",
+      "text": "Waarschijnlijkheid, je perspectief, kijkt naar wat waarschijnlijk is voor de betrokkenen.",
       "in_proposal": false
     },
     {
@@ -2848,7 +2848,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.F.perspective:Communion",
-      "text": "Communion, je perspectief, kijkt via gedeeld gevoel, en dat ligt dicht bij wegen op mensen en waarden.",
+      "text": "Verbinding, je perspectief, kijkt via gedeeld gevoel, en dat ligt dicht bij wegen op mensen en waarden.",
       "in_proposal": false
     },
     {
@@ -2896,7 +2896,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.J.authority:Self-Projected",
-      "text": "Je houdt van een duidelijk plan. Met Self-Projected Authority wordt je richting helder als je die hardop hoort, dus een plan dat je in je hoofd vastlegt, spreek je beter eerst uit tegen iemand die je vertrouwt, voordat je je eraan verbindt.",
+      "text": "Je houdt van een duidelijk plan. Met Zelf-geprojecteerde autoriteit wordt je richting helder als je die hardop hoort, dus een plan dat je in je hoofd vastlegt, spreek je beter eerst uit tegen iemand die je vertrouwt, voordat je je eraan verbindt.",
       "in_proposal": true
     },
     {
@@ -2908,7 +2908,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.J.authority:Emotional",
-      "text": "Je houdt van een duidelijk plan. Met Emotional Authority is een plan het waard om opnieuw te bekijken zodra je gevoel erover tot rust is gekomen.",
+      "text": "Je houdt van een duidelijk plan. Met Emotionele autoriteit is een plan het waard om opnieuw te bekijken zodra je gevoel erover tot rust is gekomen.",
       "in_proposal": false
     },
     {
@@ -2920,7 +2920,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.J.authority:Sacral",
-      "text": "Je houdt van een duidelijk plan. Met Sacral Authority kan je ja of nee uit je onderbuik in het moment een vastgelegd plan bevestigen of losser maken.",
+      "text": "Je houdt van een duidelijk plan. Met Sacrale autoriteit kan je ja of nee uit je onderbuik in het moment een vastgelegd plan bevestigen of losser maken.",
       "in_proposal": false
     },
     {
@@ -2932,7 +2932,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.J.authority:Splenic",
-      "text": "Je houdt van een duidelijk plan. Met Splenic Authority telt je eerste stille ingeving nog steeds, ook als het plan iets anders zegt.",
+      "text": "Je houdt van een duidelijk plan. Met Milt-autoriteit telt je eerste stille ingeving nog steeds, ook als het plan iets anders zegt.",
       "in_proposal": false
     },
     {
@@ -2944,7 +2944,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.J.authority:Ego",
-      "text": "Je houdt van een duidelijk plan. Met Ego Authority is een plan stevig als het past bij wat je eerlijk kunt beloven.",
+      "text": "Je houdt van een duidelijk plan. Met Ego-autoriteit is een plan stevig als het past bij wat je eerlijk kunt beloven.",
       "in_proposal": false
     },
     {
@@ -2956,7 +2956,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.J.authority:Lunar",
-      "text": "Je houdt van een duidelijk plan. Met Lunar Authority wordt een grote beslissing in een maand helderder, dus een plan mag een concept blijven.",
+      "text": "Je houdt van een duidelijk plan. Met Maan-autoriteit wordt een grote beslissing in een maand helderder, dus een plan mag een concept blijven.",
       "in_proposal": false
     },
     {
@@ -2968,7 +2968,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.J.authority:Mental",
-      "text": "Je houdt van een duidelijk plan. Met Mental Authority kan het plan uitspreken tegen mensen die je vertrouwt laten zien of het klopt.",
+      "text": "Je houdt van een duidelijk plan. Met Mentale autoriteit kan het plan uitspreken tegen mensen die je vertrouwt laten zien of het klopt.",
       "in_proposal": false
     },
     {
@@ -2992,7 +2992,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.J.open:Root",
-      "text": "Je open Root versterkt haast, dus een plan dat je maakt onder de deadline van iemand anders verdient een tweede blik.",
+      "text": "Je open Wortel versterkt haast, dus een plan dat je maakt onder de deadline van iemand anders verdient een tweede blik.",
       "in_proposal": true
     },
     {
@@ -3004,7 +3004,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.J.strategy:Wait for the Invitation",
-      "text": "Je Strategy is wachten op de uitnodiging, dus een duidelijk plan kan wachten tot de juiste uitnodiging komt.",
+      "text": "Je Strategie is wachten op de uitnodiging, dus een duidelijk plan kan wachten tot de juiste uitnodiging komt.",
       "in_proposal": false
     },
     {
@@ -3016,7 +3016,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.J.strategy:To Respond",
-      "text": "Je Strategy is reageren, dus een duidelijk plan kan een echte reactie volgen in plaats van die voor te zijn.",
+      "text": "Je Strategie is reageren, dus een duidelijk plan kan een echte reactie volgen in plaats van die voor te zijn.",
       "in_proposal": false
     },
     {
@@ -3028,7 +3028,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.J.strategy:To Respond (then inform)",
-      "text": "Je Strategy is reageren en daarna informeren, dus een duidelijk plan kan meenemen dat je de betrokkenen informeert.",
+      "text": "Je Strategie is reageren en daarna informeren, dus een duidelijk plan kan meenemen dat je de betrokkenen informeert.",
       "in_proposal": false
     },
     {
@@ -3040,7 +3040,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.J.strategy:To Inform",
-      "text": "Je Strategy is informeren, dus een duidelijk plan houdt in dat je mensen informeert voordat je handelt.",
+      "text": "Je Strategie is informeren, dus een duidelijk plan houdt in dat je mensen informeert voordat je handelt.",
       "in_proposal": false
     },
     {
@@ -3052,7 +3052,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.J.strategy:Wait a Lunar Cycle",
-      "text": "Je Strategy is een maancyclus wachten, dus een duidelijk plan voor een grote keuze mag die maand open blijven.",
+      "text": "Je Strategie is een maancyclus wachten, dus een duidelijk plan voor een grote keuze mag die maand open blijven.",
       "in_proposal": false
     },
     {
@@ -3088,7 +3088,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.P.authority:Self-Projected",
-      "text": "Je houdt graag opties open. Met Self-Projected Authority kan de opties hardop horen laten zien welke als de jouwe voelt.",
+      "text": "Je houdt graag opties open. Met Zelf-geprojecteerde autoriteit kan de opties hardop horen laten zien welke als de jouwe voelt.",
       "in_proposal": false
     },
     {
@@ -3100,7 +3100,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.P.authority:Emotional",
-      "text": "Je houdt graag opties open. Met Emotional Authority geeft opties openhouden je gevoel de tijd om tot rust te komen.",
+      "text": "Je houdt graag opties open. Met Emotionele autoriteit geeft opties openhouden je gevoel de tijd om tot rust te komen.",
       "in_proposal": false
     },
     {
@@ -3112,7 +3112,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.P.authority:Sacral",
-      "text": "Je houdt graag opties open. Met Sacral Authority kan je onderbuik elke optie in het moment beantwoorden.",
+      "text": "Je houdt graag opties open. Met Sacrale autoriteit kan je onderbuik elke optie in het moment beantwoorden.",
       "in_proposal": false
     },
     {
@@ -3124,7 +3124,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.P.authority:Splenic",
-      "text": "Je houdt graag opties open. Met Splenic Authority kan je eerste stille ingeving laten zien welke open optie je neemt.",
+      "text": "Je houdt graag opties open. Met Milt-autoriteit kan je eerste stille ingeving laten zien welke open optie je neemt.",
       "in_proposal": false
     },
     {
@@ -3136,7 +3136,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.P.authority:Ego",
-      "text": "Je houdt graag opties open. Met Ego Authority is een optie klaar als je die eerlijk kunt beloven.",
+      "text": "Je houdt graag opties open. Met Ego-autoriteit is een optie klaar als je die eerlijk kunt beloven.",
       "in_proposal": false
     },
     {
@@ -3148,7 +3148,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.P.authority:Lunar",
-      "text": "Je houdt graag opties open. Met Lunar Authority past opties openhouden bij een grote keuze een maand lang uitproberen.",
+      "text": "Je houdt graag opties open. Met Maan-autoriteit past opties openhouden bij een grote keuze een maand lang uitproberen.",
       "in_proposal": false
     },
     {
@@ -3160,7 +3160,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.P.authority:Mental",
-      "text": "Je houdt graag opties open. Met Mental Authority kan de opties bespreken met mensen die je vertrouwt laten zien welke standhoudt.",
+      "text": "Je houdt graag opties open. Met Mentale autoriteit kan de opties bespreken met mensen die je vertrouwt laten zien welke standhoudt.",
       "in_proposal": false
     },
     {
@@ -3196,7 +3196,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.P.type:Projector",
-      "text": "Als Projector doe je je beste werk waar je wordt erkend en uitgenodigd, dus merk op welke open optie met een echte uitnodiging komt.",
+      "text": "Als Projector doe je je beste werk waar je wordt erkend en uitgenodigd, dus let erop welke open optie met een echte uitnodiging komt.",
       "in_proposal": true
     },
     {
@@ -3244,7 +3244,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.P.type:Reflector",
-      "text": "Als Reflector mag een open optie open blijven terwijl je die over een maancyclus uitprobeert.",
+      "text": "Als Reflector mag een open optie open blijven terwijl je die in de loop van een maancyclus uitprobeert.",
       "in_proposal": false
     },
     {
@@ -3268,7 +3268,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.P.open:Root",
-      "text": "Je open Root versterkt haast, dus een optie die urgent voelt verdient een tweede blik voordat je de andere sluit.",
+      "text": "Je open Wortel versterkt haast, dus een optie die urgent voelt verdient een tweede blik voordat je de andere sluit.",
       "in_proposal": false
     },
     {
@@ -3280,7 +3280,7 @@
     {
       "lang": "nl",
       "source": "LETTER_FRAGMENTS.P.line5",
-      "text": "Je 5e lijn wordt vaak gevraagd om een duidelijke oplossing, dus merk op wanneer een duidelijk antwoord meer helpt dan de optie openhouden.",
+      "text": "Je 5e lijn wordt vaak gevraagd om een duidelijke oplossing, dus let erop wanneer een duidelijk antwoord meer helpt dan de optie openhouden.",
       "in_proposal": false
     },
     {
@@ -3460,13 +3460,13 @@
     {
       "lang": "nl",
       "source": "MECHANIC_CLAUSE.nl.line2",
-      "text": "Je 2e lijn heeft tijd voor jezelf nodig",
+      "text": "je 2e lijn heeft tijd voor jezelf nodig",
       "in_proposal": true
     },
     {
       "lang": "nl",
       "source": "MECHANIC_CLAUSE.nl.line2_unscheduled",
-      "text": "je 2e lijn ongeplande tijd voor jezelf nodig heeft",
+      "text": "je 2e lijn heeft ongeplande tijd voor jezelf nodig",
       "in_proposal": true
     },
     {
@@ -3478,145 +3478,145 @@
     {
       "lang": "nl",
       "source": "MECHANIC_CLAUSE.nl.type:Projector_invite",
-      "text": "je als Projector je beste werk doet waar je wordt erkend en uitgenodigd",
+      "text": "als Projector doe je je beste werk waar je wordt erkend en uitgenodigd",
       "in_proposal": false
     },
     {
       "lang": "nl",
       "source": "MECHANIC_CLAUSE.nl.type:Reflector",
-      "text": "je als Reflector tijd weg van de ruimte nodig hebt",
+      "text": "als Reflector heb je tijd weg uit de drukte nodig",
       "in_proposal": false
     },
     {
       "lang": "nl",
       "source": "MECHANIC_CLAUSE.nl.env:Mountains",
-      "text": "Mountains geeft je afstand tot de menigte",
+      "text": "Bergen geeft je afstand tot de menigte",
       "in_proposal": true
     },
     {
       "lang": "nl",
       "source": "MECHANIC_CLAUSE.nl.definition:Single",
-      "text": "Single Definition laat je dingen in je eigen gezelschap uitwerken",
+      "text": "Enkelvoudige definitie laat je dingen in je eigen gezelschap uitwerken",
       "in_proposal": false
     },
     {
       "lang": "nl",
       "source": "MECHANIC_CLAUSE.nl.line6",
-      "text": "Je 6e lijn groeit in hoofdstukken",
+      "text": "je 6e lijn groeit in hoofdstukken",
       "in_proposal": true
     },
     {
       "lang": "nl",
       "source": "MECHANIC_CLAUSE.nl.motivation:Hope",
-      "text": "Hope beweegt naar wat beter kan worden",
+      "text": "Hoop beweegt naar wat beter kan worden",
       "in_proposal": true
     },
     {
       "lang": "nl",
       "source": "MECHANIC_CLAUSE.nl.line4",
-      "text": "Je 4e lijn vindt deuren via mensen die je kent",
+      "text": "je 4e lijn vindt deuren via mensen die je kent",
       "in_proposal": true
     },
     {
       "lang": "nl",
       "source": "MECHANIC_CLAUSE.nl.line1",
-      "text": "Je 1e lijn houdt van een stevige basis",
+      "text": "je 1e lijn houdt van een stevige basis",
       "in_proposal": true
     },
     {
       "lang": "nl",
       "source": "MECHANIC_CLAUSE.nl.line3",
-      "text": "Je 3e lijn leert door te proberen",
+      "text": "je 3e lijn leert door te proberen",
       "in_proposal": true
     },
     {
       "lang": "nl",
       "source": "MECHANIC_CLAUSE.nl.line5",
-      "text": "Je 5e lijn wordt vaak gevraagd om een praktische oplossing",
+      "text": "je 5e lijn wordt vaak gevraagd om een praktische oplossing",
       "in_proposal": false
     },
     {
       "lang": "nl",
       "source": "MECHANIC_CLAUSE.nl.authority:Sacral",
-      "text": "Sacral Authority antwoordt in het moment",
+      "text": "Sacrale autoriteit antwoordt in het moment",
       "in_proposal": false
     },
     {
       "lang": "nl",
       "source": "MECHANIC_CLAUSE.nl.authority:Splenic",
-      "text": "Splenic Authority volgt je eerste stille ingeving",
+      "text": "Milt-autoriteit volgt je eerste stille ingeving",
       "in_proposal": false
     },
     {
       "lang": "nl",
       "source": "MECHANIC_CLAUSE.nl.authority:Emotional",
-      "text": "Emotional Authority wacht tot je gevoel tot rust komt",
+      "text": "Emotionele autoriteit wacht tot je gevoel tot rust komt",
       "in_proposal": false
     },
     {
       "lang": "nl",
       "source": "MECHANIC_CLAUSE.nl.authority:Self-Projected",
-      "text": "Self-Projected Authority je richting vindt als je jezelf hoort praten",
+      "text": "Zelf-geprojecteerde autoriteit vindt je richting als je jezelf hoort praten",
       "in_proposal": true
     },
     {
       "lang": "nl",
       "source": "MECHANIC_CLAUSE.nl.authority:Lunar",
-      "text": "Lunar Authority grote keuzes een maand geeft",
+      "text": "Maan-autoriteit geeft grote keuzes een maand",
       "in_proposal": false
     },
     {
       "lang": "nl",
       "source": "MECHANIC_CLAUSE.nl.authority:Mental",
-      "text": "Mental Authority vertrouwde mensen als klankbord gebruikt",
+      "text": "Mentale autoriteit gebruikt vertrouwde mensen als klankbord",
       "in_proposal": false
     },
     {
       "lang": "nl",
       "source": "MECHANIC_CLAUSE.nl.authority:Ego",
-      "text": "Ego Authority beslist op wat je eerlijk kunt beloven",
+      "text": "Ego-autoriteit beslist op basis van wat je eerlijk kunt beloven",
       "in_proposal": false
     },
     {
       "lang": "nl",
       "source": "MECHANIC_CLAUSE.nl.open:Root",
-      "text": "Je open Root versterkt haast",
+      "text": "je open Wortel versterkt haast",
       "in_proposal": true
     },
     {
       "lang": "nl",
       "source": "MECHANIC_CLAUSE.nl.open:Head",
-      "text": "Je open Head kan de vragen van andere mensen opzuigen",
+      "text": "je open Hoofd kan de vragen van andere mensen overnemen",
       "in_proposal": true
     },
     {
       "lang": "nl",
       "source": "MECHANIC_CLAUSE.nl.open:Solar_Plexus",
-      "text": "Je open Solar Plexus neemt gevoelens om je heen op",
+      "text": "je open Solar Plexus neemt gevoelens om je heen op",
       "in_proposal": false
     },
     {
       "lang": "nl",
       "source": "MECHANIC_CLAUSE.nl.type:Generator",
-      "text": "je als Generator reageert op wat zich aandient",
+      "text": "als Generator reageer je op wat zich aandient",
       "in_proposal": false
     },
     {
       "lang": "nl",
       "source": "MECHANIC_CLAUSE.nl.type:Manifesting Generator",
-      "text": "je als Manifesting Generator reageert en dan snel schakelt",
+      "text": "als Manifesting Generator reageer je en schakel je dan snel",
       "in_proposal": false
     },
     {
       "lang": "nl",
       "source": "MECHANIC_CLAUSE.nl.type:Manifestor",
-      "text": "je als Manifestor dingen start en mensen eerst informeert",
+      "text": "als Manifestor zet je dingen in gang en informeer je mensen eerst",
       "in_proposal": false
     },
     {
       "lang": "nl",
       "source": "MECHANIC_CLAUSE.nl.strategy:To Inform",
-      "text": "je Strategy vraagt om mensen te informeren voordat je handelt",
+      "text": "je Strategie vraagt je om mensen te informeren voordat je handelt",
       "in_proposal": false
     },
     {

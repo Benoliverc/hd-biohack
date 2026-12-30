@@ -34,14 +34,14 @@ const SAMPLE_COPY: Record<
     },
   },
   nl: {
-    meet: "Waar ze samenkomen: vooruitkijken. Je 6e lijn groeit in hoofdstukken, en je kijkt naar wat iets kan worden. Je ziet vaak waar een persoon of een plan naartoe gaat voordat het daar is.",
+    meet: "Waar ze samenkomen: vooruitkijken. Je 6e lijn groeit in hoofdstukken en je kijkt naar wat iets kan worden. Je ziet vaak waar een persoon of een plan naartoe gaat voordat het daar is.",
     differ:
-      "Waar ze schuren: mensen en rust. Je laadt meestal op met mensen, terwijl je 2e lijn en je energie als Projector rust en stilte nodig hebben. Tijd met mensen geeft je energie, en tijd alleen is wat die energie laat terugkomen.",
+      "Waar ze schuren: mensen en rust. Je laadt meestal op met mensen, terwijl je 2e lijn en je energie als Projector rust en stilte nodig hebben. Tijd met mensen geeft je energie en tijd alleen laat die energie weer terugkomen.",
     letters: {
-      E: "Met Gespleten definitie kunnen andere mensen helpen verbinden wat in jou gescheiden voelt. Iets met iemand doorspreken kan de gescheiden delen verbonden laten voelen.",
-      N: "Kracht, je perspectief, geeft de toekomst die je voor je ziet een praktische kant. Je open Hoofd kan de vragen van andere mensen opzuigen, dus merk op welke toekomst van jou is.",
-      F: "Met Emotionele autoriteit komt hoe je je voelt over de betrokkenen met de tijd tot rust. De mensen die bij je blijven, laten je veel zien over wat je waardeert.",
-      P: "Met Emotionele autoriteit geeft opties openhouden je gevoel de tijd om tot rust te komen. De open optie die als een echte uitnodiging naar je toe komt, is een nadere blik waard.",
+      E: "Met Gespleten definitie kunnen andere mensen helpen verbinden wat in jou los van elkaar voelt. Iets met iemand doorspreken maakt dat die aparte delen weer samenkomen.",
+      N: "Kracht, je perspectief, geeft de toekomst die je voor je ziet een praktische kant. Je open Hoofd kan de vragen van andere mensen overnemen, dus let erop welke toekomst echt van jou is.",
+      F: "Met Emotionele autoriteit wordt met de tijd helder hoe je je voelt over de mensen om je heen. Wie bij je blijft, laat veel zien over wat je echt waardeert.",
+      P: "Met Emotionele autoriteit geeft opties openhouden je gevoel de tijd om tot rust te komen. De open optie die als een echte uitnodiging naar je toekomt, is de moeite waard om verder te bekijken.",
     },
   },
 };

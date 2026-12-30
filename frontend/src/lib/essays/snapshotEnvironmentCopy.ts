@@ -22,7 +22,7 @@ export const SNAPSHOT_ENVIRONMENT_COPY: Record<EnvironmentName, ByLocale> = {
     de: "Du denkst und ruhst am besten in einem kleinen, geschützten Ort: einem stillen Zimmer, einer Ecke, einem Raum mit einer Tür, die du kontrollierst. Zu viel offener Betrieb kann dich zerstreuen. Gönn dir eine Caves, in die du dich zurückziehen kannst, auch an einem vollen Tag.",
     es: "Piensas y descansas mejor en un lugar pequeño y contenido: una habitación quieta, un rincón, un espacio con una puerta que controlas. Demasiado tráfico abierto puede dispersarte. Date una Caves a la que puedas retirarte, incluso en un día ocupado.",
     fr: "Tu penses et tu te reposes mieux dans un petit lieu contenu: une pièce calme, un coin, un espace avec une porte que tu contrôles. Trop de passage ouvert peut te disperser. Offre-toi une Caves où tu peux te retirer, même lors d’une journée chargée.",
-    nl: "Je denkt en rust het best in een kleine, besloten plek: een stille kamer, een hoek, een ruimte met een deur die jij bepaalt. Te veel open verkeer kan je verstrooien. Geef jezelf Caves waar je je in kunt terugtrekken, ook op een drukke dag.",
+    nl: "Je denkt en rust het best in een kleine, besloten plek: een stille kamer, een hoek, een ruimte met een deur die jij bepaalt. Te veel open verkeer kan je verstrooien. Geef jezelf een eigen grot waar je je in kunt terugtrekken, ook op een drukke dag.",
   },
   // Color 2
   Markets: {
@@ -38,7 +38,7 @@ export const SNAPSHOT_ENVIRONMENT_COPY: Record<EnvironmentName, ByLocale> = {
     de: "Du bist am besten in einem warmen, informellen Arbeitsraum: in Workshops, einer Werkstatt, irgendwo, wo Dinge gemacht und geteilt werden. Steife oder rein formelle Räume können sich falsch anfühlen. Such Räume, die bewohnt und in Gebrauch sind.",
     es: "Estás mejor en un espacio de trabajo cálido e informal: Workshops, un taller, un sitio donde se hacen y se comparten cosas. Las salas rígidas o solo formales pueden sentirse mal. Busca espacios habitados y en uso.",
     fr: "Tu es au mieux dans un espace de travail chaud et informel: Workshops, un atelier, quelque part où l’on fabrique et l’on partage. Les pièces raides ou uniquement formelles peuvent sonner faux. Cherche des espaces habités et en usage.",
-    nl: "Je doet het het best in een warme, informele werkruimte: in Workshops (een werkplaats), ergens waar dingen worden gemaakt en gedeeld. Stijve of puur formele kamers kunnen verkeerd voelen. Zoek ruimtes die bewoond zijn en in gebruik.",
+    nl: "Je doet het het best in een warme, informele werkruimte: een werkplaats of atelier, ergens waar dingen worden gemaakt en gedeeld. Stijve of puur formele kamers kunnen verkeerd voelen. Zoek ruimtes die bewoond zijn en in gebruik.",
   },
   // Color 4
   Mountains: {
@@ -62,7 +62,7 @@ export const SNAPSHOT_ENVIRONMENT_COPY: Record<EnvironmentName, ByLocale> = {
     de: "Du blühst an einer Schwelle auf: am Wasser, am Rand eines Raums, wo zwei Orte sich treffen. Weit im Inland festzusitzen, ohne einen Rand in Sicht, kann dich stumpf machen. Gönn dir eine Shores, auch nur ein Fenster dorthin.",
     es: "Prosperas en un umbral: junto al agua, al borde de una sala, donde dos lugares se encuentran. Quedarte tierra adentro, sin un borde a la vista, puede apagarte. Date una Shores, aunque sea una ventana hacia una.",
     fr: "Tu t’épanouis sur un seuil: près de l’eau, au bord d’une pièce, là où deux lieux se rencontrent. Rester coincé loin à l’intérieur, sans aucun bord en vue, peut t’émousser. Offre-toi une Shores, même seulement une fenêtre sur une.",
-    nl: "Je floreert op een drempel: bij water, aan de rand van een kamer, waar twee plekken elkaar ontmoeten. Ver landinwaarts vastzitten, zonder een rand in zicht, kan je dof maken. Geef jezelf Shores, al is het maar een raam ernaartoe.",
+    nl: "Je floreert op een drempel: bij water, aan de rand van een kamer, waar twee plekken elkaar ontmoeten. Ver landinwaarts vastzitten, zonder een rand in zicht, kan je dof maken. Geef jezelf een kustlijn of rand, al is het maar een raam dat erop uitkijkt.",
   },
 };
 
@@ -103,7 +103,7 @@ export const SNAPSHOT_ENVIRONMENT_OTHER_COPY: Record<EnvironmentName, ByLocale> 
     de: "{name} denkt und ruht am besten in einem kleinen, geschützten Ort: einem stillen Zimmer, einer Ecke, einem Raum mit einer Tür, die {name} kontrolliert. Zu viel offener Betrieb kann zerstreuen. Eine Caves, in die {name} sich zurückziehen kann, hilft, auch an einem vollen Tag.",
     es: "{name} piensa y descansa mejor en un lugar pequeño y contenido: una habitación quieta, un rincón, un espacio con una puerta que {name} controla. Demasiado tráfico abierto puede dispersar a {name}. Una Caves a la que {name} pueda retirarse ayuda, incluso en un día ocupado.",
     fr: "{name} pense et se repose mieux dans un petit lieu contenu: une pièce calme, un coin, un espace avec une porte que {name} contrôle. Trop de passage ouvert peut disperser {name}. Une Caves où {name} peut se retirer aide, même lors d’une journée chargée.",
-    nl: "{name} denkt en rust het best in een kleine, besloten plek: een stille kamer, een hoek, een ruimte met een deur die {name} bepaalt. Te veel open verkeer kan {name} verstrooien. Een Caves waar {name} zich in kan terugtrekken helpt, ook op een drukke dag.",
+    nl: "{name} denkt en rust het best in een kleine, besloten plek: een stille kamer, een hoek, een ruimte met een deur die {name} bepaalt. Te veel open verkeer kan {name} verstrooien. Een eigen grot waar {name} zich in kan terugtrekken helpt, ook op een drukke dag.",
   },
   Markets: {
     en: "{name} comes alive where people and goods move: shops, streets, busy rooms, the flow of exchange. A sealed-off quiet can leave them stale. Regular time in that human traffic, then going home, is the useful rhythm.",
@@ -117,7 +117,7 @@ export const SNAPSHOT_ENVIRONMENT_OTHER_COPY: Record<EnvironmentName, ByLocale> 
     de: "{name} ist am besten in einem warmen, informellen Arbeitsraum: in Workshops, einer Werkstatt, irgendwo, wo Dinge gemacht und geteilt werden. Steife oder rein formelle Räume können sich falsch anfühlen. Räume, die bewohnt und in Gebrauch sind, sind die richtigen.",
     es: "{name} está mejor en un espacio de trabajo cálido e informal: Workshops, un taller, un sitio donde se hacen y se comparten cosas. Las salas rígidas o solo formales pueden sentirse mal. Los espacios habitados y en uso son los que conviene buscar.",
     fr: "{name} est au mieux dans un espace de travail chaud et informel: Workshops, un atelier, quelque part où l’on fabrique et l’on partage. Les pièces raides ou uniquement formelles peuvent sonner faux. Les espaces habités et en usage sont ceux qu’il faut chercher.",
-    nl: "{name} doet het het best in een warme, informele werkruimte: in Workshops (een werkplaats), ergens waar dingen worden gemaakt en gedeeld. Stijve of puur formele kamers kunnen verkeerd voelen. Ruimtes die bewoond zijn en in gebruik, zijn de juiste om te zoeken.",
+    nl: "{name} doet het het best in een warme, informele werkruimte: een werkplaats of atelier, ergens waar dingen worden gemaakt en gedeeld. Stijve of puur formele kamers kunnen verkeerd voelen. Ruimtes die bewoond zijn en in gebruik, zijn de juiste om te zoeken.",
   },
   Mountains: {
     en: "{name} thinks best with some height and distance: a view, an upper floor, a place a little above the crowd. Being packed in the middle of everything can blur them. Perspective first, then coming back down, is the useful rhythm.",
@@ -131,14 +131,14 @@ export const SNAPSHOT_ENVIRONMENT_OTHER_COPY: Record<EnvironmentName, ByLocale> 
     de: "{name} kommt am besten auf niedrigem, belebtem Grund zur Ruhe: an einem Schreibtisch im Erdgeschoss, in einem Café, in einem Hof, an einem Platz an einem Flur oder einer Straße. Hohe, isolierte Räume wie ein oberstes Stockwerk oder ein stiller Dachboden können fade machen. Ein brauchbarer Test: diese Woche ein Arbeitsblock an einem niedrigen Ort, wo Menschen vorbeigehen, und dann merken, ob die Energie sich setzt.",
     es: "{name} se asienta mejor en tierra baja y con movimiento: un escritorio en planta baja, un café, un patio, un asiento junto a un pasillo o una calle. Las salas altas y aisladas, como un último piso o un ático silencioso, pueden dejar a {name} sin ritmo. Una prueba útil: un bloque de trabajo esta semana en un lugar bajo por el que pasen personas, y entonces fijarse si la energía de {name} se estabiliza.",
     fr: "{name} s’installe mieux en terrain bas et vivant: un bureau au rez-de-chaussée, un café, une cour, une place près d’un couloir ou d’une rue. Les pièces hautes et isolées, comme un dernier étage ou un grenier calme, peuvent laisser à {name} un sentiment terne. Un test utile : un créneau de travail cette semaine dans un lieu bas où les personnes passent, puis remarquer si l’énergie de {name} se pose.",
-    nl: "{name} komt het best tot rust op laag, druk terrein: een bureau op de begane grond, een café, een binnenplaats, een plek bij een gang of een straat. Hoge, afgezonderde kamers zoals een bovenste verdieping of een stille zolder kunnen hen mat maken. Een nuttige test: één werkblok deze week op een lage plek waar mensen voorbijkomen en dan letten of hun energie tot rust komt.",
+    nl: "{name} komt het best tot rust op laag, druk terrein: een bureau op de begane grond, een café, een binnenplaats, een plek bij een gang of een straat. Hoge, afgezonderde kamers zoals een bovenste verdieping of een stille zolder kunnen {name} mat maken. Een nuttige test: één werkblok deze week op een lage plek waar mensen voorbijkomen en daarna merken of de energie tot rust komt.",
   },
   Shores: {
     en: "{name} thrives on a threshold: by water, at the edge of a room, where two places meet. Being stuck far inland, with no edge in sight, can dull them. A shoreline helps, even a window onto one.",
     de: "{name} blüht an einer Schwelle auf: am Wasser, am Rand eines Raums, wo zwei Orte sich treffen. Weit im Inland festzusitzen, ohne einen Rand in Sicht, kann stumpf machen. Eine Shores hilft, auch nur ein Fenster dorthin.",
     es: "{name} prospera en un umbral: junto al agua, al borde de una sala, donde dos lugares se encuentran. Quedarse tierra adentro, sin un borde a la vista, puede apagar a {name}. Una Shores ayuda, aunque sea una ventana hacia una.",
     fr: "{name} s’épanouit sur un seuil: près de l’eau, au bord d’une pièce, là où deux lieux se rencontrent. Rester coincé loin à l’intérieur, sans aucun bord en vue, peut émousser {name}. Une Shores aide, même seulement une fenêtre sur une.",
-    nl: "{name} floreert op een drempel: bij water, aan de rand van een kamer, waar twee plekken elkaar ontmoeten. Ver landinwaarts vastzitten, zonder een rand in zicht, kan {name} dof maken. Een Shores helpt, al is het maar een raam ernaartoe.",
+    nl: "{name} floreert op een drempel: bij water, aan de rand van een kamer, waar twee plekken elkaar ontmoeten. Ver landinwaarts vastzitten, zonder een rand in zicht, kan {name} dof maken. Een kustlijn of rand helpt, al is het maar een raam dat erop uitkijkt.",
   },
 };
 

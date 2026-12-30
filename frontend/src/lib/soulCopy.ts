@@ -206,7 +206,9 @@ export function personalizeDutchTypes(
     .replace(/\bjij heeft\b/g, "jij hebt")
     .replace(/\bJij wil\b/g, "Jij wilt")
     .replace(/\bjij wil\b/g, "jij wilt")
+    .replace(/\bIs jij\b/g, "Ben jij")
     .replace(/\bis jij\b/g, "ben jij")
+    .replace(/\bHeeft jij\b/g, "Heb jij")
     .replace(/\bheeft jij\b/g, "heb jij")
     .replace(/\b([Jj]ij\b[^.!?\n;]*?)\bzichzelf\b/g, "$1jezelf")
     .replace(/\b([Jj]ij\b[^.!?\n;]*?)\bzich\b/g, "$1je");
