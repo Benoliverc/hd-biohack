@@ -73,13 +73,13 @@ export const SNAPSHOT_OPEN_CENTER_WATCH_OTHER: Record<BundleLocale, Record<strin
   },
   nl: {
     Head: "{name} kan de vragen van andere mensen opzuigen, niet elke puzzel is aan {name} om op te lossen.",
-    Ajna: "{name} kan elke mening proeven: let op overdenken en verslaving aan zekerheid.",
+    Ajna: "{name} kan elke mening proeven: let op piekeren en verslaving aan zekerheid.",
     Throat: "{name} kan druk voelen om te spreken of op te treden: de juiste timing telt voordat er output wordt doorgedrukt.",
     G: "Richting kan meebewegen met de ruimte: een andere plek helpt {name} voordat een doel wordt geforceerd.",
     Heart: "Wilskracht kan wisselend voelen: waarde hoeft niet bewezen te worden door te veel toe te zeggen.",
     Solar_Plexus: "{name} versterkt de emoties eromheen: check wat van {name} is voordat er besloten wordt.",
     Sacral: "{name} heeft geen gestage werk-motor: rust is strategie, geen falen.",
-    Spleen: "{name} kan angstvibes oppikken: een pauze helpt voordat de gezondheidsschrik-konijnenholen beginnen.",
+    Spleen: "{name} kan angstvibes oppikken: een pauze helpt voordat de eindeloze zoektochten over gezondheidskwaaltjes beginnen.",
     Root: "{name} versterkt haast: de deadlines van andere mensen zijn niet automatisch die van {name}.",
   },
 };
@@ -103,12 +103,12 @@ export const SNAPSHOT_PROFILE_LINES_OTHER: Record<BundleLocale, Record<number, s
     6: "Proceso de vida en tres partes (prueba → retirada → encarnación); se vuelve un ejemplo vivo con el tiempo. Más o menos el primer tercio de la vida a menudo se siente como un experimento de línea 3: probar, fallar y reunir cicatrices. Luego llega una fase de tejado / observador en la que {name} da un paso atrás, mira e integra antes de saltar a cada pelea. Más tarde {name} baja como role model: no predicando teoría, sino encarnando lo que ha vivido para que otros puedan ver un camino creíble.",
   },
     nl: {
-    1: "{name} houdt van een stevige basis: onderzoeken, studeren, en zich zeker voelen voordat de grond wordt vertrouwd.",
-    2: "{name} heeft natuurlijke gaven die mensen opmerken, heeft tijd alleen nodig, en het gaat beter als {name} wordt uitgenodigd, niet geduwd.",
-    3: "{name} leert door te proberen, ook als iets niet lukt, en past het plan aan op wat er echt gebeurde.",
+    1: "{name} houdt van een stevige basis: onderzoeken, studeren en zich zeker voelen voordat de grond wordt vertrouwd.",
+    2: "{name} heeft natuurlijke gaven die mensen opmerken, heeft tijd alleen nodig en het gaat beter als {name} wordt uitgenodigd, niet geduwd.",
+    3: "{name} leert door te proberen, ook als iets niet lukt en past het plan aan op wat er echt gebeurde.",
     4: "Voor {name} gaan deuren open via mensen die {name} al kent. Invloed reist via vrienden en collega’s, niet via koud benaderen.",
     5: "Mensen komen vaak naar {name} voor een praktische oplossing. Het helpt om helder te zijn over welke problemen echt van {name} zijn om op te pakken.",
-    6: "{name} groeit in hoofdstukken: proberen, een stap terug, en dan leven wat is geleerd, en wordt met de tijd een voorbeeld.",
+    6: "{name} groeit in hoofdstukken: proberen, een stap terug en dan leven wat is geleerd en wordt met de tijd een voorbeeld.",
   },
 };
 

@@ -1535,7 +1535,7 @@ function WeekSkyCard({
     const evening = isEveningCloseCompletion({ itemId: r.id, kind: r.kind });
     const display = evening ? eveningCloseDisplay(r.label) : null;
     return {
-      title: display ? t(display.titleKey) : r.label,
+      title: display ? t(display.titleKey) : localizeProtocolText(locale, r.label),
       answer: display?.answerKey != null ? t(display.answerKey) : null,
     };
   };
@@ -1639,12 +1639,12 @@ function WeekSkyCard({
                         ) : null}
                         {r.kind === "baseline" && (
                           <span className="rounded-full bg-sunken px-1.5 py-0.5 type-caption text-fg-secondary">
-                            baseline
+                            {t("protocols.week.pillBaseline")}
                           </span>
                         )}
                         {(r.kind === "kit" || r.id.startsWith("today-kit:")) && (
                           <span className="rounded-full bg-sunken px-1.5 py-0.5 type-caption text-fg-secondary">
-                            kit
+                            {t("protocols.week.pillKit")}
                           </span>
                         )}
                         {r.reflection && (
@@ -1677,7 +1677,10 @@ function WeekSkyCard({
           )}
           {(moveRows.length > 0 || baselineRows.length > 0) && (
             <p className="mt-2 type-caption text-fg-secondary">
-              {moveRows.length} move · {baselineRows.length} baseline · synced to your account
+              {t("protocols.week.syncSummary", {
+                moves: moveRows.length,
+                baseline: baselineRows.length,
+              })}
             </p>
           )}
         {open && userId && chartId ? (
@@ -1709,7 +1712,7 @@ function LockedPaywallMock() {
         <div className="mt-2 h-8 rounded-lg bg-elevated" />
       </div>
       <div className="rounded-2xl border border-growth bg-growth-soft p-5">
-        <p className="text-lg font-semibold text-growth-ink">Today&apos;s Move</p>
+        <p className="text-lg font-semibold text-growth-ink">{t("protocols.week.todaysMove")}</p>
         <p className="mt-2 type-body text-fg-secondary">{t("protocols.checklistSlots")}</p>
         <div className="mt-3 space-y-2">
           {[1, 2, 3, 4].map((n) => (

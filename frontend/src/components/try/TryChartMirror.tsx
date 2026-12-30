@@ -85,7 +85,7 @@ export function TryChartMirror({
   const sky = useMemo(() => computeLiveSkyPreview(chart, transit), [chart, transit]);
   const moonLabel = sky.moonGate
     ? locale === "nl"
-      ? `Maan Poort ${sky.moonGate} · ${sky.bridgeCount} ${sky.bridgeCount === 1 ? "brug" : "bruggen"}`
+      ? `Maan · Poort ${sky.moonGate} · ${sky.bridgeCount} ${sky.bridgeCount === 1 ? "brug" : "bruggen"}`
       : `Moon Gate ${sky.moonGate} · ${sky.bridgeCount} ${sky.bridgeCount === 1 ? "bridge" : "bridges"}`
     : locale === "nl"
       ? `Hemel van nu · ${sky.bridgeCount} ${sky.bridgeCount === 1 ? "brug" : "bruggen"}`

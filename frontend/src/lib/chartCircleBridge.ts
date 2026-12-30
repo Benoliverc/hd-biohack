@@ -343,14 +343,14 @@ export function buildRelationalBridgeSummary(args: {
   if (analysis.bridgesSelfSplit && splitBridgeHit) {
     headline = safeNameReplace(
       locale === "nl"
-        ? `{name} overbrugt jouw Split via Gate ${splitBridgeHit.gate}`
+        ? `{name} overbrugt jouw splitsing via Poort ${splitBridgeHit.gate}`
         : `{name} bridges your Split via Gate ${splitBridgeHit.gate}`,
       otherName,
     ) + statTail;
   } else if (splitBridgeHit) {
     headline = safeNameReplace(
       locale === "nl"
-        ? `{name} reikt Gate ${splitBridgeHit.gate} aan voor jouw Split`
+        ? `{name} reikt Poort ${splitBridgeHit.gate} aan voor jouw splitsing`
         : `{name} holds Gate ${splitBridgeHit.gate} toward your Split`,
       otherName,
     ) + statTail;
@@ -415,7 +415,7 @@ export function buildRelationalBridgeSummary(args: {
       isSplitBridge: true,
       label:
         locale === "nl"
-          ? `✦ Poort ${splitBridgeHit.gate} · Gespleten brug`
+          ? `✦ Poort ${splitBridgeHit.gate} · Brugpoort`
           : `✦ Gate ${splitBridgeHit.gate} · Split bridge`,
     });
     highlightGates.add(splitBridgeHit.gate);
@@ -509,7 +509,7 @@ export function buildRelationalBridgeSummary(args: {
         kind: "gate",
         gate: firstGate,
         isSpark: false,
-        label: `Gate ${firstGate}`,
+        label: locale === "nl" ? `Poort ${firstGate}` : `Gate ${firstGate}`,
       });
       highlightGates.add(firstGate);
     }

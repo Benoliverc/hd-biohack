@@ -134,7 +134,7 @@ assert.match(theme, /if \(isLoginPathname\(pathname\)\) return "light"/);
 assert.match(en, /'today\.reflection\.aligned': 'Landed well'/);
 assert.match(en, /'today\.reflection\.stretched': 'Missed a bit'/);
 assert.match(nl, /'today\.reflection\.aligned': 'Voelde goed'/);
-assert.match(nl, /'today\.reflection\.stretched': 'Miste iets'/);
+assert.match(nl, /'today\.reflection\.stretched': 'Voelde stroef'/);
 assert.match(en, /"today\.iDidIt": "I did it"/);
 assert.match(nl, /"today\.iDidIt": "Gedaan"/);
 

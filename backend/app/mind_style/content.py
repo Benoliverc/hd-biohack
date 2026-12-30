@@ -54,7 +54,7 @@ STRATEGY_DISPLAY_NL = {
     "To Respond (then inform)": "Reageren en informeren",
     "To Inform": "Informeren",
     "Inform": "Informeren",
-    "Wachten op een maancyclus": "Wachten op een maancyclus",
+    "Wait a Lunar Cycle": "Wachten op een maancyclus",
 }
 
 AUTHORITY_DISPLAY_NL = {
@@ -311,7 +311,7 @@ ENGAGEMENT = {
         "Generator": "Je energie bouwt op als je reageert op wat het leven je voorlegt.",
         "Manifesting Generator": "Je energie bouwt op als je reageert, en daarna schakel je snel en probeer je meer dan één weg.",
         "Manifestor": "Jij zet dingen in gang, en mensen vooraf informeren houdt de weg vrij.",
-        "Reflector": "Je weerspiegelt de mensen en plekken om je heen, en grote keuzes worden helderder over een maancyclus.",
+        "Reflector": "Je weerspiegelt de mensen en plekken om je heen, en grote keuzes worden helderder in de loop van een maancyclus.",
     },
 }
 
@@ -365,7 +365,7 @@ DECIDING = {
         "Sacral": "en met Sacrale autoriteit geeft je onderbuik een ja of nee in het moment.",
         "Splenic": "en met Milt-autoriteit is je eerste stille ingeving je gids.",
         "Ego": "en met Ego-autoriteit beslis je op basis van wat je eerlijk kunt beloven.",
-        "Lunar": "en met Maan-autoriteit worden grote keuzes helder over een maand.",
+        "Lunar": "en met Maan-autoriteit worden grote keuzes helder in de loop van een maand.",
         "Mental": "en met Mentale autoriteit vind je helderheid door keuzes te bespreken met mensen die je vertrouwt.",
     },
 }
@@ -386,7 +386,7 @@ DECIDING_ALONE = {
         "Sacral": "Met Sacrale autoriteit geeft je onderbuik een ja of nee in het moment.",
         "Splenic": "Met Milt-autoriteit is je eerste stille ingeving je gids.",
         "Ego": "Met Ego-autoriteit beslis je op basis van wat je eerlijk kunt beloven.",
-        "Lunar": "Met Maan-autoriteit worden grote keuzes helder over een maand.",
+        "Lunar": "Met Maan-autoriteit worden grote keuzes helder in de loop van een maand.",
         "Mental": "Met Mentale autoriteit vind je helderheid door keuzes te bespreken met mensen die je vertrouwt.",
     },
 }
@@ -411,22 +411,22 @@ COMES_ACROSS = {
         "ESFP": "Put together, you come across as someone who brings warmth to the moment, notices what people need, and likes room to respond.",
     },
     "nl": {
-        "INTJ": "Samen kom je over als iemand die ziet waar iets naartoe kan gaan, het in alle rust zorgvuldig uitwerkt, en wacht op het juiste moment en de juiste mensen voordat je het deelt.",
-        "INTP": "Samen kom je over als iemand die dingen in alle rust uitdenkt, een idee volgt waar het heen gaat, en ruimte houdt om bij te stellen.",
-        "ENTJ": "Samen kom je over als iemand die de langere weg ziet, die op logica weegt, en een duidelijk plan wil dat anderen kunnen volgen.",
-        "ENTP": "Samen kom je over als iemand die ideeën de ruimte in brengt, toetst wat kan, en opties graag openhoudt.",
-        "INFJ": "Samen kom je over als iemand die vooruitkijkt met zorg voor mensen, het in alle rust uitwerkt, en het deelt als het moment goed is.",
-        "INFP": "Samen kom je over als iemand die vasthoudt aan wat belangrijk is, zich voorstelt wat kan, en rust nodig heeft voordat je het deelt.",
-        "ENFJ": "Samen kom je over als iemand die mensen rond een richting verzamelt, let op hoe zij zich voelen, en een duidelijke volgende stap wil.",
-        "ENFP": "Samen kom je over als iemand die energie brengt bij mensen, ziet wat er mogelijk is, en het belangrijk vindt hoe de betrokkenen zich erbij voelen.",
-        "ISTJ": "Samen kom je over als iemand die begint bij wat echt is, het zorgvuldig nagaat, en een plan wil dat standhoudt.",
-        "ISFJ": "Samen kom je over als iemand die merkt wat er nu nodig is, zorgt voor de betrokkenen, en dingen met zorg wil vastleggen.",
-        "ESTJ": "Samen kom je over als iemand die vanuit de feiten werkt, beslist op wat eerlijk is, en een duidelijk plan wil.",
-        "ESFJ": "Samen kom je over als iemand die dicht bij mensen blijft, merkt wat er nu nodig is, en afspraken wil die voor iedereen zorgen.",
-        "ISTP": "Samen kom je over als iemand die kijkt naar wat echt is, het alleen uitwerkt, en opties openhoudt tot het moment erom vraagt.",
-        "ISFP": "Samen kom je over als iemand die dicht bij wat echt is blijft, het weegt op wat belangrijk is, en ruimte houdt om te kiezen.",
-        "ESTP": "Samen kom je over als iemand die ingaat op wat er nu gebeurt, met mensen snel schakelt, en opties openhoudt.",
-        "ESFP": "Samen kom je over als iemand die warmte brengt in het moment, merkt wat mensen nodig hebben, en ruimte wil om te reageren.",
+        "INTJ": "Alles bij elkaar kom je over als iemand die ziet waar iets naartoe kan gaan, het in alle rust zorgvuldig uitwerkt en wacht op het juiste moment en de juiste mensen voordat je het deelt.",
+        "INTP": "Alles bij elkaar kom je over als iemand die dingen in alle rust uitdenkt, een idee volgt waar het heen gaat en ruimte houdt om bij te stellen.",
+        "ENTJ": "Alles bij elkaar kom je over als iemand die de langere weg ziet, die op logica weegt en een duidelijk plan wil dat anderen kunnen volgen.",
+        "ENTP": "Alles bij elkaar kom je over als iemand die ideeën de ruimte in brengt, toetst wat kan en opties graag openhoudt.",
+        "INFJ": "Alles bij elkaar kom je over als iemand die vooruitkijkt met zorg voor mensen, het in alle rust uitwerkt en het deelt als het moment goed is.",
+        "INFP": "Alles bij elkaar kom je over als iemand die vasthoudt aan wat belangrijk is, zich voorstelt wat kan en rust nodig heeft voordat je het deelt.",
+        "ENFJ": "Alles bij elkaar kom je over als iemand die mensen rond een richting verzamelt, let op hoe zij zich voelen en een duidelijke volgende stap wil.",
+        "ENFP": "Alles bij elkaar kom je over als iemand die energie brengt bij mensen, ziet wat er mogelijk is en het belangrijk vindt hoe de betrokkenen zich erbij voelen.",
+        "ISTJ": "Alles bij elkaar kom je over als iemand die begint bij wat echt is, het zorgvuldig nagaat en een plan wil dat standhoudt.",
+        "ISFJ": "Alles bij elkaar kom je over als iemand die merkt wat er nu nodig is, zorgt voor de betrokkenen en dingen met zorg wil vastleggen.",
+        "ESTJ": "Alles bij elkaar kom je over als iemand die vanuit de feiten werkt, beslist op wat eerlijk is en een duidelijk plan wil.",
+        "ESFJ": "Alles bij elkaar kom je over als iemand die dicht bij mensen blijft, merkt wat er nu nodig is en afspraken wil die voor iedereen zorgen.",
+        "ISTP": "Alles bij elkaar kom je over als iemand die kijkt naar wat echt is, het alleen uitwerkt en opties openhoudt tot het moment erom vraagt.",
+        "ISFP": "Alles bij elkaar kom je over als iemand die dicht bij wat echt is blijft, het weegt op wat belangrijk is en ruimte houdt om te kiezen.",
+        "ESTP": "Alles bij elkaar kom je over als iemand die ingaat op wat er nu gebeurt, met mensen snel schakelt en opties openhoudt.",
+        "ESFP": "Alles bij elkaar kom je over als iemand die warmte brengt in het moment, merkt wat mensen nodig hebben en ruimte wil om te reageren.",
     },
 }
 
@@ -449,7 +449,7 @@ LETTER_FRAGMENTS: dict[str, dict[str, dict]] = {
         ),
         "type:Reflector": _frag(
             "As a Reflector, time away from the room lets you feel what is yours, which sits well with recharging on your own.",
-            "Als Reflector laat tijd weg van de ruimte je voelen wat van jou is, en dat past bij opladen in je eentje.",
+            "Als Reflector laat tijd weg uit de drukte je voelen wat van jou is, en dat past bij opladen in je eentje.",
         ),
         "env:Mountains": _frag(
             "Mountains, your Environment, adds height and distance from the crowd.",
@@ -501,7 +501,7 @@ LETTER_FRAGMENTS: dict[str, dict[str, dict]] = {
         ),
         "authority:Lunar": _frag(
             "With Lunar Authority, big choices get clear over a month, and quiet on your own gives that sampling room.",
-            "Met Maan-autoriteit worden grote keuzes helder over een maand, en rust in je eentje geeft dat uitproberen ruimte.",
+            "Met Maan-autoriteit worden grote keuzes helder in de loop van een maand, en rust in je eentje geeft dat uitproberen ruimte.",
         ),
         "authority:Mental": _frag(
             "With Mental Authority, talking choices through with people you trust sits beside the quiet you need on your own.",
@@ -535,11 +535,11 @@ LETTER_FRAGMENTS: dict[str, dict[str, dict]] = {
         ),
         "type:Projector": _frag(
             "As a Projector, your energy comes back through rest, so notice how much rest you need after a lively day with people.",
-            "Als Projector komt je energie terug door rust, dus merk op hoeveel rust je nodig hebt na een levendige dag met mensen.",
+            "Als Projector komt je energie terug door rust, dus let erop hoeveel rust je nodig hebt na een levendige dag met mensen.",
         ),
         "type:Reflector": _frag(
             "As a Reflector, the room colours your mood, so notice how you feel after time away from it.",
-            "Als Reflector kleurt de ruimte je stemming, dus merk op hoe je je voelt nadat je er even weg bent geweest.",
+            "Als Reflector kleurt de ruimte je stemming, dus let erop hoe je je voelt nadat je er even weg bent geweest.",
         ),
         "definition:Split": _frag(
             "With Split Definition, other people can help link what feels separate in you, which can sit beside recharging with people.",
@@ -593,7 +593,7 @@ LETTER_FRAGMENTS: dict[str, dict[str, dict]] = {
         ),
         "open:Head": _frag(
             "Your open Head can soak up other people's questions, so it helps to notice which facts in front of you are yours.",
-            "Je open Hoofd kan de vragen van andere mensen opzuigen, dus het helpt om te merken welke feiten voor je van jou zijn.",
+            "Je open Hoofd kan de vragen van andere mensen overnemen, dus het helpt om te merken welke feiten voor je van jou zijn.",
         ),
     },
     "N": {
@@ -627,7 +627,7 @@ LETTER_FRAGMENTS: dict[str, dict[str, dict]] = {
         ),
         "perspective:Wanting": _frag(
             "Wanting, your Perspective, looks at what you and others want, which gives the future you picture a second thing to weigh.",
-            "Verlangen, je perspectief, kijkt naar wat jij en anderen willen, en dat geeft de toekomst die je voor je ziet iets extra om te wegen.",
+            "Verlangen, je perspectief, kijkt naar wat jij en anderen willen, en dat geeft de toekomst die je voor je ziet iets extra's om te wegen.",
         ),
         "perspective:Personal": _frag(
             "Personal, your Perspective, looks from your own standpoint, so the future you picture is worth checking as yours.",
@@ -655,7 +655,7 @@ LETTER_FRAGMENTS: dict[str, dict[str, dict]] = {
         ),
         "open:Head": _frag(
             "Your open Head can soak up other people's questions, so it helps to notice which future you are picturing is yours.",
-            "Je open Hoofd kan de vragen van andere mensen opzuigen, dus het helpt om te merken welke toekomst je voor je ziet, en of die van jou is.",
+            "Je open Hoofd kan de vragen van andere mensen overnemen, dus het helpt om te merken welke toekomst je voor je ziet, en of die van jou is.",
         ),
     },
     "T": {
@@ -681,7 +681,7 @@ LETTER_FRAGMENTS: dict[str, dict[str, dict]] = {
         ),
         "authority:Lunar": _frag(
             "You weigh choices by logic and fairness. With Lunar Authority, a big choice gets clearer over a month, so the logic can stay open while you sample.",
-            "Je weegt keuzes af op logica en eerlijkheid. Met Maan-autoriteit wordt een grote keuze helderder over een maand, dus de logica mag open blijven terwijl je uitprobeert.",
+            "Je weegt keuzes af op logica en eerlijkheid. Met Maan-autoriteit wordt een grote keuze helderder in de loop van een maand, dus de logica mag open blijven terwijl je uitprobeert.",
         ),
         "authority:Mental": _frag(
             "You weigh choices by logic and fairness. With Mental Authority, talking the reasoning through with people you trust can show whether it holds.",
@@ -689,7 +689,7 @@ LETTER_FRAGMENTS: dict[str, dict[str, dict]] = {
         ),
         "perspective:Wanting": _frag(
             "Wanting, your Perspective, also sees what you and others want, which gives your logic a second thing to weigh.",
-            "Verlangen, je perspectief, ziet ook wat jij en anderen willen, en dat is iets extra wat je logica kan meewegen.",
+            "Verlangen, je perspectief, ziet ook wat jij en anderen willen, en dat is iets extra's wat je logica kan meewegen.",
         ),
         "perspective:Personal": _frag(
             "Personal, your Perspective, looks from your own standpoint, which gives your logic a clear place to start.",
@@ -735,7 +735,7 @@ LETTER_FRAGMENTS: dict[str, dict[str, dict]] = {
         ),
         "authority:Sacral": _frag(
             "You weigh choices by people and values. With Sacral Authority, your gut response is part of whether the choice fits what matters.",
-            "Je weegt keuzes af op mensen en waarden. Met Sacrale autoriteit is je reactie uit je onderbuik deel van of de keuze past bij wat belangrijk is.",
+            "Je weegt keuzes af op mensen en waarden. Met Sacrale autoriteit is je reactie uit je onderbuik mede bepalend voor of de keuze past bij wat belangrijk is.",
         ),
         "authority:Splenic": _frag(
             "You weigh choices by people and values. With Splenic Authority, your first quiet sense can show whether a choice sits well with what you value.",
@@ -747,7 +747,7 @@ LETTER_FRAGMENTS: dict[str, dict[str, dict]] = {
         ),
         "authority:Lunar": _frag(
             "You weigh choices by people and values. With Lunar Authority, a big choice involving people gets clearer over a month.",
-            "Je weegt keuzes af op mensen en waarden. Met Maan-autoriteit wordt een grote keuze die mensen raakt helderder over een maand.",
+            "Je weegt keuzes af op mensen en waarden. Met Maan-autoriteit wordt een grote keuze die mensen raakt helderder in de loop van een maand.",
         ),
         "authority:Mental": _frag(
             "You weigh choices by people and values. With Mental Authority, talking it through with people you trust is already part of how you decide.",
@@ -755,7 +755,7 @@ LETTER_FRAGMENTS: dict[str, dict[str, dict]] = {
         ),
         "line4": _frag(
             "Your 4 line finds doors through people you know, so notice who among them is part of the choice.",
-            "Je 4e lijn vindt deuren via mensen die je kent, dus merk op wie van hen deel is van de keuze.",
+            "Je 4e lijn vindt deuren via mensen die je kent, dus let erop wie van hen deel is van de keuze.",
         ),
         "perspective:Wanting": _frag(
             "Wanting, your Perspective, sees what you and others want, which sits close to weighing by people and values.",
@@ -833,23 +833,23 @@ LETTER_FRAGMENTS: dict[str, dict[str, dict]] = {
         ),
         "strategy:Wait for the Invitation": _frag(
             "Your Strategy is to wait for the invitation, so a clear plan can wait until the right invitation arrives.",
-            "Je Strategy is wachten op de uitnodiging, dus een duidelijk plan kan wachten tot de juiste uitnodiging komt.",
+            "Je Strategie is wachten op de uitnodiging, dus een duidelijk plan kan wachten tot de juiste uitnodiging komt.",
         ),
         "strategy:To Respond": _frag(
             "Your Strategy is to respond, so a clear plan can follow a real response rather than lead it.",
-            "Je Strategy is reageren, dus een duidelijk plan kan een echte reactie volgen in plaats van die voor te zijn.",
+            "Je Strategie is reageren, dus een duidelijk plan kan een echte reactie volgen in plaats van die voor te zijn.",
         ),
         "strategy:To Respond (then inform)": _frag(
             "Your Strategy is to respond and then inform, so a clear plan can include telling the people it affects.",
-            "Je Strategy is reageren en daarna informeren, dus een duidelijk plan kan meenemen dat je de betrokkenen informeert.",
+            "Je Strategie is reageren en daarna informeren, dus een duidelijk plan kan meenemen dat je de betrokkenen informeert.",
         ),
         "strategy:To Inform": _frag(
             "Your Strategy is to inform, so a clear plan includes telling people before you act.",
-            "Je Strategy is informeren, dus een duidelijk plan houdt in dat je mensen informeert voordat je handelt.",
+            "Je Strategie is informeren, dus een duidelijk plan houdt in dat je mensen informeert voordat je handelt.",
         ),
         "strategy:Wait a Lunar Cycle": _frag(
             "Your Strategy is to wait a lunar cycle, so a clear plan for a big choice can stay open across that month.",
-            "Je Strategy is een maancyclus wachten, dus een duidelijk plan voor een grote keuze mag die maand open blijven.",
+            "Je Strategie is een maancyclus wachten, dus een duidelijk plan voor een grote keuze mag die maand open blijven.",
         ),
         "line3": _frag(
             "Your 3 line learns by trying, so what a try shows you can update the plan.",
@@ -899,7 +899,7 @@ LETTER_FRAGMENTS: dict[str, dict[str, dict]] = {
         ),
         "type:Projector": _frag(
             "As a Projector, you do your best work where you are recognised and invited, so notice which open option comes with a real invitation.",
-            "Als Projector doe je je beste werk waar je wordt erkend en uitgenodigd, dus merk op welke open optie met een echte uitnodiging komt.",
+            "Als Projector doe je je beste werk waar je wordt erkend en uitgenodigd, dus let erop welke open optie met een echte uitnodiging komt.",
         ),
         "type:Generator": _frag(
             "As a Generator, an open option gets clearer when you notice your response to it.",
@@ -915,7 +915,7 @@ LETTER_FRAGMENTS: dict[str, dict[str, dict]] = {
         ),
         "type:Reflector": _frag(
             "As a Reflector, an open option can stay open while you sample it across a lunar cycle.",
-            "Als Reflector mag een open optie open blijven terwijl je die over een maancyclus uitprobeert.",
+            "Als Reflector mag een open optie open blijven terwijl je die in de loop van een maancyclus uitprobeert.",
         ),
         "line1": _frag(
             "Your 1 line likes a solid base, so one checked fact can be enough to take a step while other options stay open.",
@@ -927,7 +927,7 @@ LETTER_FRAGMENTS: dict[str, dict[str, dict]] = {
         ),
         "line5": _frag(
             "Your 5 line is often asked for a clear fix, so notice when a clear answer helps more than keeping the option open.",
-            "Je 5e lijn wordt vaak gevraagd om een duidelijke oplossing, dus merk op wanneer een duidelijk antwoord meer helpt dan de optie openhouden.",
+            "Je 5e lijn wordt vaak gevraagd om een duidelijke oplossing, dus let erop wanneer een duidelijk antwoord meer helpt dan de optie openhouden.",
         ),
         "line6": _frag(
             "Your 6 line grows in chapters, so an option can stay open while you watch how it develops over time.",
@@ -1165,33 +1165,33 @@ MECHANIC_CLAUSE = {
         "strategy:To Inform": "your Strategy asks you to inform people before you act",
     },
     "nl": {
-        "line2": "Je 2e lijn heeft tijd voor jezelf nodig",
-        "line2_unscheduled": "je 2e lijn ongeplande tijd voor jezelf nodig heeft",
+        "line2": "je 2e lijn heeft tijd voor jezelf nodig",
+        "line2_unscheduled": "je 2e lijn heeft ongeplande tijd voor jezelf nodig",
         "type:Projector": "je energie als Projector komt terug door rust",
-        "type:Projector_invite": "je als Projector je beste werk doet waar je wordt erkend en uitgenodigd",
-        "type:Reflector": "je als Reflector tijd weg van de ruimte nodig hebt",
-        "env:Mountains": "Mountains geeft je afstand tot de menigte",
+        "type:Projector_invite": "als Projector doe je je beste werk waar je wordt erkend en uitgenodigd",
+        "type:Reflector": "als Reflector heb je tijd weg uit de drukte nodig",
+        "env:Mountains": "Bergen geeft je afstand tot de menigte",
         "definition:Single": "Enkelvoudige definitie laat je dingen in je eigen gezelschap uitwerken",
-        "line6": "Je 6e lijn groeit in hoofdstukken",
-        "motivation:Hope": "Hope beweegt naar wat beter kan worden",
-        "line4": "Je 4e lijn vindt deuren via mensen die je kent",
-        "line1": "Je 1e lijn houdt van een stevige basis",
-        "line3": "Je 3e lijn leert door te proberen",
-        "line5": "Je 5e lijn wordt vaak gevraagd om een praktische oplossing",
+        "line6": "je 6e lijn groeit in hoofdstukken",
+        "motivation:Hope": "Hoop beweegt naar wat beter kan worden",
+        "line4": "je 4e lijn vindt deuren via mensen die je kent",
+        "line1": "je 1e lijn houdt van een stevige basis",
+        "line3": "je 3e lijn leert door te proberen",
+        "line5": "je 5e lijn wordt vaak gevraagd om een praktische oplossing",
         "authority:Sacral": "Sacrale autoriteit antwoordt in het moment",
         "authority:Splenic": "Milt-autoriteit volgt je eerste stille ingeving",
         "authority:Emotional": "Emotionele autoriteit wacht tot je gevoel tot rust komt",
-        "authority:Self-Projected": "Zelf-geprojecteerde autoriteit je richting vindt als je jezelf hoort praten",
-        "authority:Lunar": "Maan-autoriteit grote keuzes een maand geeft",
-        "authority:Mental": "Mentale autoriteit vertrouwde mensen als klankbord gebruikt",
-        "authority:Ego": "Ego-autoriteit beslist op wat je eerlijk kunt beloven",
-        "open:Root": "Je open Wortel versterkt haast",
-        "open:Head": "Je open Hoofd kan de vragen van andere mensen opzuigen",
-        "open:Solar_Plexus": "Je open Solar Plexus neemt gevoelens om je heen op",
-        "type:Generator": "je als Generator reageert op wat zich aandient",
-        "type:Manifesting Generator": "je als Manifesting Generator reageert en dan snel schakelt",
-        "type:Manifestor": "je als Manifestor dingen start en mensen eerst informeert",
-        "strategy:Informeren": "je Strategy vraagt om mensen te informeren voordat je handelt",
+        "authority:Self-Projected": "Zelf-geprojecteerde autoriteit vindt je richting als je jezelf hoort praten",
+        "authority:Lunar": "Maan-autoriteit geeft grote keuzes een maand",
+        "authority:Mental": "Mentale autoriteit gebruikt vertrouwde mensen als klankbord",
+        "authority:Ego": "Ego-autoriteit beslist op basis van wat je eerlijk kunt beloven",
+        "open:Root": "je open Wortel versterkt haast",
+        "open:Head": "je open Hoofd kan de vragen van andere mensen overnemen",
+        "open:Solar_Plexus": "je open Solar Plexus neemt gevoelens om je heen op",
+        "type:Generator": "als Generator reageer je op wat zich aandient",
+        "type:Manifesting Generator": "als Manifesting Generator reageer je en schakel je dan snel",
+        "type:Manifestor": "als Manifestor zet je dingen in gang en informeer je mensen eerst",
+        "strategy:To Inform": "je Strategie vraagt je om mensen te informeren voordat je handelt",
     },
 }
 
@@ -1224,7 +1224,7 @@ LOCKED_REINFORCE = {
         "Your 2 line needs time alone, your Projector energy comes back through rest, and Mountains gives you distance from the crowd. Recharging on your own fits all three."
     ),
     ("quiet_time", "nl", frozenset({"line2", "type:Projector", "env:Mountains"})): (
-        "Je 2e lijn heeft tijd voor jezelf nodig, je energie als Projector komt terug door rust, en Bergen geeft je afstand tot de menigte. Opladen in je eentje past bij alle drie."
+        "Je 2e lijn heeft tijd voor jezelf nodig, je energie als Projector komt terug door rust en Bergen geeft je afstand tot de menigte. Opladen in je eentje past bij alle drie."
     ),
     ("looking_ahead", "en", frozenset({"motivation:Hope"})): (
         "Hope moves toward what could get better, and looking at what something could become keeps that future in view."
@@ -1278,7 +1278,7 @@ LOCKED_PULL = {
         "You tend to recharge with people, while your 2 line needs unscheduled time alone and your Projector energy comes back through rest. Time with people can lift you, and quiet afterwards lets it settle."
     ),
     ("people_and_rest", "nl"): (
-        "Je laadt meestal op met mensen, terwijl je 2e lijn ongeplande tijd voor jezelf nodig heeft en je energie als Projector terugkomt door rust. Tijd met mensen kan je optillen, en rust daarna laat het bezinken."
+        "Je laadt meestal op met mensen, terwijl je 2e lijn ongeplande tijd voor jezelf nodig heeft en je energie als Projector terugkomt door rust. Tijd met mensen kan je energie geven en rust daarna laat alles bezinken."
     ),
 }
 

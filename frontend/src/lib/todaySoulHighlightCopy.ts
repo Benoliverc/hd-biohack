@@ -28,10 +28,10 @@ export const HIGHLIGHT_UI = {
     sharedToday: "Vandaag gedeeld",
     openSoul: "Open Soul",
     fallbackLabel: "TUSSEN JULLIE · {name}",
-    fallbackLine: "Samen delen jullie {channel}: {theme} landt makkelijker naast hen.",
-    fallbackAction: "zeg vandaag één waar ding tegen {name}, en stop dan.",
+    fallbackLine: "Jullie delen {channel}: {theme} gaat samen makkelijker.",
+    fallbackAction: "zeg vandaag één eerlijk ding tegen {name}, en stop dan.",
     quietLine: "Met {name} werkt nabijheid het best als jij die kiest.",
-    quietAction: "plan één kort check-in met {name}, geen lang gesprek.",
+    quietAction: "plan één kort contactmoment met {name}, geen lang gesprek.",
     personFallback: "Persoon",
   },
 } as const;
@@ -50,11 +50,11 @@ export const CHANNEL_HIGHLIGHT_COPY: Record<string, ChannelHighlightCopy> = {
   "2-14": {
     theme: {
       en: "staying on a path that feels yours",
-      nl: "blijven op een pad dat van jou voelt",
+      nl: "op een pad blijven dat als het jouwe voelt",
     },
     action: {
       en: "tell {name} the one next step that feels yours, then leave it there.",
-      nl: "zeg {name} de ene volgende stap die van jou voelt, en laat het daarbij.",
+      nl: "vertel {name} welke volgende stap als de jouwe voelt, en laat het daarbij.",
     },
   },
   "3-60": {
@@ -64,7 +64,7 @@ export const CHANNEL_HIGHLIGHT_COPY: Record<string, ChannelHighlightCopy> = {
     },
     action: {
       en: "name one old habit to {name}, then wait before you change it.",
-      nl: "noem één oude gewoonte tegen {name}, en wacht dan voordat je die verandert.",
+      nl: "vertel {name} over één oude gewoonte, en wacht nog even voordat je die verandert.",
     },
   },
   "4-63": {
@@ -84,7 +84,7 @@ export const CHANNEL_HIGHLIGHT_COPY: Record<string, ChannelHighlightCopy> = {
     },
     action: {
       en: "tell {name} the pace that works for you today, then keep that pace.",
-      nl: "zeg {name} welk tempo vandaag voor jou werkt, en houd dat tempo aan.",
+      nl: "vertel {name} welk tempo vandaag voor jou werkt, en houd dat tempo aan.",
     },
   },
   "6-59": {
@@ -94,7 +94,7 @@ export const CHANNEL_HIGHLIGHT_COPY: Record<string, ChannelHighlightCopy> = {
     },
     action: {
       en: "ask {name} if a short check in is welcome, then respect the answer.",
-      nl: "vraag {name} of een kort check-in welkom is, en respecteer dan het antwoord.",
+      nl: "vraag {name} of een korte check-in welkom is, en respecteer dan het antwoord.",
     },
   },
   "7-31": {
@@ -104,7 +104,7 @@ export const CHANNEL_HIGHLIGHT_COPY: Record<string, ChannelHighlightCopy> = {
     },
     action: {
       en: "offer {name} one suggestion, then wait to see if they want it.",
-      nl: "bied {name} één suggestie aan, en wacht dan of diegene die wil.",
+      nl: "doe {name} één voorstel, en wacht af of dat welkom is.",
     },
   },
   "9-52": {
@@ -114,13 +114,13 @@ export const CHANNEL_HIGHLIGHT_COPY: Record<string, ChannelHighlightCopy> = {
     },
     action: {
       en: "tell {name} the one task you will finish, then do only that.",
-      nl: "zeg {name} de ene taak die je afmaakt, en doe daarna alleen dat.",
+      nl: "vertel {name} welke ene taak je afmaakt, en doe daarna alleen die.",
     },
   },
   "10-20": {
     theme: {
       en: "being yourself out loud",
-      nl: "jezelf hardop zijn",
+      nl: "openlijk jezelf zijn",
     },
     action: {
       en: "text {name} one thing you meant to say, then put the phone down.",
@@ -134,17 +134,17 @@ export const CHANNEL_HIGHLIGHT_COPY: Record<string, ChannelHighlightCopy> = {
     },
     action: {
       en: "tell {name} how you want to do one thing, then follow that way.",
-      nl: "zeg {name} hoe jij één ding wilt doen, en volg daarna die manier.",
+      nl: "vertel {name} hoe jij één ding wilt aanpakken, en volg daarna die manier.",
     },
   },
   "10-57": {
     theme: {
       en: "trusting a quiet body sense of what keeps you yourself",
-      nl: "een stil lichaamsgevoel vertrouwen voor wat jou jezelf laat blijven",
+      nl: "op een stil lichaamsgevoel vertrouwen over wat jou jezelf laat blijven",
     },
     action: {
       en: "tell {name} one quiet yes or no from your body, then stop explaining.",
-      nl: "zeg {name} één stil ja of nee uit je lichaam, en stop dan met uitleggen.",
+      nl: "deel één stil ja of nee uit je lichaam met {name}, en stop dan met uitleggen.",
     },
   },
   "11-56": {
@@ -164,7 +164,7 @@ export const CHANNEL_HIGHLIGHT_COPY: Record<string, ChannelHighlightCopy> = {
     },
     action: {
       en: "if the feeling is ready, tell {name} one mood, then leave it there.",
-      nl: "als het gevoel er klaar voor is, zeg {name} één stemming, en laat het daarbij.",
+      nl: "deel hoe je je voelt met {name} zodra het moment klopt, en laat het daarbij.",
     },
   },
   "13-33": {
@@ -174,7 +174,7 @@ export const CHANNEL_HIGHLIGHT_COPY: Record<string, ChannelHighlightCopy> = {
     },
     action: {
       en: "tell {name} you need a short pause, then come back with one line.",
-      nl: "zeg {name} dat je een korte pauze nodig hebt, en kom terug met één zin.",
+      nl: "zeg tegen {name} dat je een korte pauze nodig hebt, en kom terug met één zin.",
     },
   },
   "16-48": {
@@ -194,7 +194,7 @@ export const CHANNEL_HIGHLIGHT_COPY: Record<string, ChannelHighlightCopy> = {
     },
     action: {
       en: "tell {name} one clear detail you noticed, then stop.",
-      nl: "zeg {name} één duidelijk detail dat je opviel, en stop dan.",
+      nl: "vertel {name} één duidelijk detail dat je opviel, en stop dan.",
     },
   },
   "18-58": {
@@ -204,17 +204,17 @@ export const CHANNEL_HIGHLIGHT_COPY: Record<string, ChannelHighlightCopy> = {
     },
     action: {
       en: "offer {name} one small improvement, then leave the rest.",
-      nl: "bied {name} één kleine verbetering aan, en laat de rest.",
+      nl: "stel {name} één kleine verbetering voor, en laat de rest liggen.",
     },
   },
   "19-49": {
     theme: {
       en: "noticing needs and whether a deal is fair",
-      nl: "behoeften merken en of een afspraak eerlijk is",
+      nl: "behoeften opmerken en voelen of een afspraak eerlijk is",
     },
     action: {
       en: "ask {name} if one plan still feels fair, then listen.",
-      nl: "vraag {name} of één plan nog eerlijk voelt, en luister dan.",
+      nl: "vraag {name} of een gezamenlijk plan nog eerlijk voelt, en luister dan.",
     },
   },
   "20-34": {
@@ -230,21 +230,21 @@ export const CHANNEL_HIGHLIGHT_COPY: Record<string, ChannelHighlightCopy> = {
   "20-57": {
     theme: {
       en: "saying a quiet knowing in the moment",
-      nl: "een stil weten in het moment zeggen",
+      nl: "op het moment zelf een stil weten uitspreken",
     },
     action: {
       en: "tell {name} one quiet knowing, then stop.",
-      nl: "zeg {name} één stil weten, en stop dan.",
+      nl: "deel één stil intuïtief weten met {name}, en stop dan.",
     },
   },
   "21-45": {
     theme: {
       en: "saying how shared resources should move",
-      nl: "zeggen hoe gedeelde middelen moeten bewegen",
+      nl: "bepalen hoe gedeelde middelen worden ingezet",
     },
     action: {
       en: "ask {name} how one shared cost should be handled, then stop.",
-      nl: "vraag {name} hoe één gedeelde kost moet worden geregeld, en stop dan.",
+      nl: "vraag {name} hoe jullie één gedeelde uitgave regelen, en stop dan.",
     },
   },
   "23-43": {
@@ -254,7 +254,7 @@ export const CHANNEL_HIGHLIGHT_COPY: Record<string, ChannelHighlightCopy> = {
     },
     action: {
       en: "if the moment is right, tell {name} one insight, then stop.",
-      nl: "als het moment goed is, zeg {name} één inzicht, en stop dan.",
+      nl: "deel één inzicht met {name} als het moment klopt, en stop dan.",
     },
   },
   "24-61": {
@@ -264,7 +264,7 @@ export const CHANNEL_HIGHLIGHT_COPY: Record<string, ChannelHighlightCopy> = {
     },
     action: {
       en: "sit with {name} for one quiet minute, then let the question rest.",
-      nl: "zit één stille minuut bij {name}, en laat de vraag daarna rusten.",
+      nl: "blijf één stille minuut bij {name} zitten, en laat de vraag daarna rusten.",
     },
   },
   "25-51": {
@@ -274,7 +274,7 @@ export const CHANNEL_HIGHLIGHT_COPY: Record<string, ChannelHighlightCopy> = {
     },
     action: {
       en: "tell {name} one small first step you will try, then take only that step.",
-      nl: "zeg {name} één kleine eerste stap die je probeert, en zet daarna alleen die stap.",
+      nl: "vertel {name} welke kleine eerste stap je wilt proberen, en zet daarna alleen die stap.",
     },
   },
   "26-44": {
@@ -284,7 +284,7 @@ export const CHANNEL_HIGHLIGHT_COPY: Record<string, ChannelHighlightCopy> = {
     },
     action: {
       en: "offer {name} one useful thing, then let it go if they decline.",
-      nl: "bied {name} één nuttig ding aan, en laat het los als diegene nee zegt.",
+      nl: "bied {name} iets nuttigs aan, en laat het los als het antwoord nee is.",
     },
   },
   "27-50": {
@@ -294,7 +294,7 @@ export const CHANNEL_HIGHLIGHT_COPY: Record<string, ChannelHighlightCopy> = {
     },
     action: {
       en: "do one small caring thing for {name}, then stop.",
-      nl: "doe één klein zorgzaam ding voor {name}, en stop dan.",
+      nl: "doe iets kleins en zorgzaams voor {name}, en stop dan.",
     },
   },
   "28-38": {
@@ -304,13 +304,13 @@ export const CHANNEL_HIGHLIGHT_COPY: Record<string, ChannelHighlightCopy> = {
     },
     action: {
       en: "tell {name} which one issue is worth your time, then leave the rest.",
-      nl: "zeg {name} welk ene punt je tijd waard is, en laat de rest.",
+      nl: "vertel {name} welk ene punt je tijd waard is, en laat de rest liggen.",
     },
   },
   "29-46": {
     theme: {
       en: "saying yes and learning by living it",
-      nl: "ja zeggen en leren door het te leven",
+      nl: "ja zeggen en leren door te ervaren",
     },
     action: {
       en: "say yes to one small plan with {name}, then see how it feels.",
@@ -320,21 +320,21 @@ export const CHANNEL_HIGHLIGHT_COPY: Record<string, ChannelHighlightCopy> = {
   "30-41": {
     theme: {
       en: "letting a feeling move without treating it as a verdict",
-      nl: "een gevoel laten bewegen zonder het als oordeel te zien",
+      nl: "een gevoel laten voorbijtrekken zonder het als oordeel te zien",
     },
     action: {
       en: "tell {name} one feeling, then let it pass without deciding.",
-      nl: "zeg {name} één gevoel, en laat het daarna gaan zonder te beslissen.",
+      nl: "deel één gevoel met {name}, en laat het daarna gaan zonder te beslissen.",
     },
   },
   "32-54": {
     theme: {
       en: "rising without leaving your timing",
-      nl: "stijgen zonder je timing los te laten",
+      nl: "vooruitkomen zonder je eigen timing los te laten",
     },
     action: {
       en: "tell {name} one next step that fits your timing, then wait.",
-      nl: "zeg {name} één volgende stap die bij jouw timing past, en wacht dan.",
+      nl: "vertel {name} welke volgende stap bij jouw timing past, en wacht dan.",
     },
   },
   "34-57": {
@@ -344,7 +344,7 @@ export const CHANNEL_HIGHLIGHT_COPY: Record<string, ChannelHighlightCopy> = {
     },
     action: {
       en: "tell {name} whether you will act or wait on one thing, then keep that choice.",
-      nl: "zeg {name} of je bij één ding handelt of wacht, en houd die keuze aan.",
+      nl: "vertel {name} of je bij één ding nu in actie komt of nog wacht, en houd die keuze aan.",
     },
   },
   "35-36": {
@@ -354,7 +354,7 @@ export const CHANNEL_HIGHLIGHT_COPY: Record<string, ChannelHighlightCopy> = {
     },
     action: {
       en: "tell {name} one thing you learned from today, then close the chapter.",
-      nl: "zeg {name} één ding dat je vandaag leerde, en sluit daarna het hoofdstuk.",
+      nl: "vertel {name} één ding dat je vandaag leerde, en sluit daarna dat hoofdstuk.",
     },
   },
   "37-40": {
@@ -364,37 +364,37 @@ export const CHANNEL_HIGHLIGHT_COPY: Record<string, ChannelHighlightCopy> = {
     },
     action: {
       en: "tell {name} one clear agreement, then stop.",
-      nl: "zeg {name} één duidelijke afspraak, en stop dan.",
+      nl: "spreek één duidelijke afspraak met {name} af, en stop dan.",
     },
   },
   "39-55": {
     theme: {
       en: "letting a mood move",
-      nl: "een stemming laten bewegen",
+      nl: "een stemming laten voorbijtrekken",
     },
     action: {
       en: "tell {name} the mood you are in, then give it room to pass.",
-      nl: "zeg {name} in welke stemming je bent, en geef die daarna ruimte om te gaan.",
+      nl: "vertel {name} in welke stemming je bent, en geef die daarna ruimte om weg te zakken.",
     },
   },
   "42-53": {
     theme: {
       en: "knowing when to start, stay, or finish",
-      nl: "weten wanneer je begint, blijft, of afrondt",
+      nl: "weten wanneer je begint, doorgaat of afrondt",
     },
     action: {
       en: "tell {name} whether one plan is starting, staying, or finishing, then stop.",
-      nl: "zeg {name} of één plan begint, blijft, of afrondt, en stop dan.",
+      nl: "vertel {name} of een plan nu begint, doorloopt of wordt afgerond, en stop dan.",
     },
   },
   "47-64": {
     theme: {
       en: "giving meaning time to arrive",
-      nl: "betekenis de tijd geven om te komen",
+      nl: "betekenis de tijd geven om te ontstaan",
     },
     action: {
       en: "tell {name} one confusing bit, then leave it until it makes sense.",
-      nl: "zeg {name} één verwarrend stuk, en laat het tot het zin krijgt.",
+      nl: "deel één verwarrend punt met {name}, en laat het rusten tot het op zijn plek valt.",
     },
   },
 };

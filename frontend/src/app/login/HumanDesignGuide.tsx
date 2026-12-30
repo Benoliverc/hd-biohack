@@ -206,7 +206,7 @@ export function HumanDesignGuide() {
               <img
                 className="bg-plate"
                 src="/login/hd-intro-bodygraph.png"
-                alt={locale === "nl" ? "Abstracte Human Design bodygraph. Gevulde vormen zijn gedefinieerde centers, omlijnde vormen zijn open centers en kleine gouden stippen markeren gates." : "Abstract Human Design bodygraph. Filled shapes are defined centers, outlined shapes are open centers, and small gold dots mark gates."}
+                alt={locale === "nl" ? "Abstracte Human Design-bodygraph. Gevulde vormen zijn gedefinieerde centra, omlijnde vormen zijn open centra en kleine gouden stippen markeren poorten." : "Abstract Human Design bodygraph. Filled shapes are defined centers, outlined shapes are open centers, and small gold dots mark gates."}
                 width={1200}
                 height={1500}
               />

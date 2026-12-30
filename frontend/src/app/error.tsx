@@ -36,7 +36,7 @@ export default function AppError({
         </h1>
         <p className="mt-2 text-sm text-fg-secondary">
           {locale === "nl"
-            ? "Je gegevens zijn veilig. Probeer het opnieuw of ga terug naar Vandaag."
+            ? "Je gegevens zijn veilig. Probeer het opnieuw of ga terug naar Today."
             : "Your saved data is safe. Try again or return to Today."}
         </p>
         <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
@@ -51,7 +51,7 @@ export default function AppError({
             href="/transits"
             className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-canvas px-5 py-2.5 text-sm font-medium text-fg hover:bg-sunken"
           >
-            {locale === "nl" ? "Naar Vandaag" : "Go to Today"}
+            {locale === "nl" ? "Naar Today" : "Go to Today"}
           </Link>
         </div>
       </div>

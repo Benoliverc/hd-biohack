@@ -61,7 +61,7 @@ export default function GlobalError({
           </h1>
           <p style={{ fontSize: "14px", color: "#525c56", marginTop: "8px", lineHeight: 1.5 }}>
             {isNl
-              ? "Je opgeslagen gegevens zijn veilig. Laad opnieuw om verder te gaan met Baseline."
+              ? "Je opgeslagen gegevens zijn veilig. Vernieuw de pagina om verder te gaan in Baseline."
               : "Your saved data is safe. Reload to continue using Baseline."}
           </p>
           <div style={{ marginTop: "20px", display: "flex", gap: "10px", justifyContent: "center" }}>

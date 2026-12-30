@@ -251,7 +251,7 @@ export function historyWeekHeading(weekKeys: string[], locale?: string): string 
       return day;
     }
   };
-  return `${fmt(start)}-${fmt(end)}`;
+  return locale === "nl" ? `${fmt(start)} - ${fmt(end)}` : `${fmt(start)}-${fmt(end)}`;
 }
 
 export type WeekReflectionSummary = {

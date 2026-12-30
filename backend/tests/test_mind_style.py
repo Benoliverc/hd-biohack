@@ -322,3 +322,39 @@ def test_sample_chart_intj_matches_example_portrait():
     )
     assert view["letters_blocks"][0]["text"].startswith("You tend to recharge on your own, and much of your chart")
     assert [theme["lead"] for theme in view["pull_apart"]] == ["Plans and speaking", "People and quiet"]
+
+
+def test_dutch_mind_style_copy_invariants():
+    reflector_chart = {
+        "type": "Reflector",
+        "strategy": "Wait a Lunar Cycle",
+        "authority": "Lunar",
+        "definition": "None (Reflector)",
+        "profile": "4/6",
+        "undefined_centers": ["Head", "Ajna", "Throat", "G", "Heart", "Solar_Plexus", "Sacral", "Spleen", "Root"],
+    }
+    refl_nl = build_combined_view(reflector_chart, "INFP", "nl")
+    brief_refl = {row["label"]: row["value"] for row in refl_nl["chart_brief"]}
+    assert "Wachten op een maancyclus" in brief_refl["Hoe je besluit"]
+    assert ", en " not in refl_nl["mind_style_brief"]
+    assert ", en " not in refl_nl["portrait"][1]
+
+    manifestor_chart = {
+        "type": "Manifestor",
+        "strategy": "To Inform",
+        "authority": "Splenic",
+        "definition": "Single",
+        "profile": "5/1",
+        "undefined_centers": ["Head", "Solar_Plexus", "Sacral"],
+    }
+    man_nl = build_combined_view(manifestor_chart, "INTJ", "nl")
+    blob = str(man_nl)
+    assert "terwijl ." not in blob
+    assert "maar ." not in blob
+    assert ", maar Je " not in blob
+    assert "Strategy" not in blob
+    assert "opzuigen" not in blob
+    assert ", en " not in man_nl["mind_style_brief"]
+    assert ", en " not in man_nl["portrait"][1]
+    for theme in man_nl["reinforce"]:
+        assert "je 1e lijn houdt van een stevige basis, je 1e lijn houdt van een stevige basis" not in theme["text"].lower()

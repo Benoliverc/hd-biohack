@@ -296,7 +296,8 @@ def mind_style_brief(letters: str, locale: str) -> str:
             stripped = stripped[4:]
         pieces.append(stripped[0].lower() + stripped[1:] if stripped else stripped)
     joiner = "en" if locale == "nl" else "and"
-    body = ", ".join(pieces[:-1]) + f", {joiner} " + pieces[-1]
+    sep = f" {joiner} " if locale == "nl" else f", {joiner} "
+    body = ", ".join(pieces[:-1]) + sep + pieces[-1]
     return LABELS[locale]["mind_brief_line"].format(letters=letters, notes=body)
 
 
@@ -335,7 +336,8 @@ def portrait_paragraph_1(facts: dict, locale: str) -> str:
 def portrait_paragraph_2(letters: str, locale: str) -> str:
     clauses = [PORTRAIT_CLAUSES[locale][letter] for letter in letters]
     joiner = "en" if locale == "nl" else "and"
-    body = ", ".join(clauses[:-1]) + f", {joiner} " + clauses[-1]
+    sep = f" {joiner} " if locale == "nl" else f", {joiner} "
+    body = ", ".join(clauses[:-1]) + sep + clauses[-1]
     text = LABELS[locale]["portrait_mind"].format(letters=letters, clauses=body)
     comes = COMES_ACROSS[locale].get(letters)
     if comes:
@@ -466,7 +468,8 @@ def _join_clauses(clauses: list[str], locale: str) -> str:
     if len(clauses) == 1:
         return clauses[0]
     joiner = "en" if locale == "nl" else "and"
-    return ", ".join(clauses[:-1]) + f", {joiner} " + clauses[-1]
+    sep = f" {joiner} " if locale == "nl" else f", {joiner} "
+    return ", ".join(clauses[:-1]) + sep + clauses[-1]
 
 
 def _reinforce_mechanics(hits: list[tuple]) -> frozenset:
@@ -491,7 +494,11 @@ def reinforce_themes(facts: dict, letters: str, locale: str) -> list[dict]:
             full = locked
         else:
             clauses = []
+            seen = set()
             for mechanic, _hit_letter, _weight in sorted(item["hits"], key=lambda hit: _rank(hit[0])):
+                if mechanic in seen:
+                    continue
+                seen.add(mechanic)
                 clause = MECHANIC_CLAUSE[locale].get(mechanic)
                 if clause:
                     clauses.append(clause)
@@ -506,6 +513,8 @@ def reinforce_themes(facts: dict, letters: str, locale: str) -> list[dict]:
                 },
             }[locale].get(theme["id"], "")
             full = _join_clauses(clauses, locale)
+            if full:
+                full = full[0].upper() + full[1:]
             if full and not full.endswith("."):
                 full += "."
             if close:
@@ -543,12 +552,18 @@ def _pull_short(theme_id: str, locale: str, hits: list[tuple]) -> str:
     letter = hits[0][1]
     lead = NOTES[locale][letter].rstrip(".")
     clauses = []
+    seen = set()
     for mechanic, _letter, _weight in hits:
+        if mechanic in seen:
+            continue
+        seen.add(mechanic)
         clause = MECHANIC_CLAUSE[locale].get(mechanic)
         if clause:
             clauses.append(clause)
+    if not clauses:
+        return f"{_lower_first(lead)}."
     if locale == "nl":
-        return f"{_lower_first(lead)}, terwijl {_join_clauses(clauses, locale)}."
+        return f"{_lower_first(lead)}, maar {_join_clauses(clauses, locale)}."
     return f"{_lower_first(lead)}, while {_join_clauses(clauses, locale)}."
 
 
@@ -567,6 +582,7 @@ def _reinforce_short_fallback(theme_id: str, hits: list[tuple], locale: str) -> 
     joined = _join_clauses(clauses, locale)
     if not joined:
         return close + "."
+    joined = joined[0].upper() + joined[1:]
     return f"{joined}. {close}."
 
 

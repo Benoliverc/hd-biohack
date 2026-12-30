@@ -193,12 +193,12 @@ def test_send_password_reset_email_success_en_and_nl(monkeypatch):
         assert "html" in nl_payload
         assert 'lang="nl"' in nl_payload["html"]
         assert "Stel een nieuw wachtwoord in" in nl_payload["html"]
-        assert "Kies een nieuw wachtwoord voor je Baseline account." in nl_payload["html"]
+        assert "Kies een nieuw wachtwoord voor je Baseline-account." in nl_payload["html"]
         assert 'href="https://hdbaseline.com/reset-password?token=def"' in nl_payload["html"]
         assert 'href="https://hdbaseline.com/reset-password"' not in nl_payload["html"]
         assert "Design preview" not in nl_payload["html"]
         assert "Design preview" not in nl_payload["text"]
-        assert "je Baseline account" in nl_payload["html"]
+        assert "je Baseline-account" in nl_payload["html"]
         assert "—" not in nl_payload["html"]
         assert "–" not in nl_payload["html"]
 
@@ -255,7 +255,7 @@ def test_send_password_reset_email_html_design_and_plaintext_fallback(monkeypatc
         assert en_url in en_payload["text"]
         assert nl_url in nl_payload["text"]
         assert "Choose a new password for Baseline:" in en_payload["text"]
-        assert "Kies een nieuw wachtwoord voor Baseline:" in nl_payload["text"]
+        assert "Kies een nieuw wachtwoord voor je Baseline-account:" in nl_payload["text"]
 
         for payload, url, heading, expiry, ignore in (
             (

@@ -19,7 +19,7 @@ const ENERGY_NL_MAP: Record<string, string> = {
   Low: "Laag",
   Steady: "Stabiel",
   Charged: "Opgeladen",
-  Hyper: "Hoog",
+  Hyper: "Zeer hoog",
   "1": "1",
   "2": "2",
   "3": "3",
@@ -88,7 +88,9 @@ export function formatVsYesterdayValue(
   if (locale === "nl") {
     if (!s || s === "none") return s === "none" ? "geen" : "";
     if (field === "space") return SPACE_NL_MAP[s.toLowerCase()] || s;
-    if (field === "energy") return ENERGY_NL_MAP[s] || s;
+    if (field === "energy") {
+      return ENERGY_NL_MAP[s] || ENERGY_NL_MAP[s.charAt(0).toUpperCase() + s.slice(1).toLowerCase()] || s;
+    }
   }
   return String(raw ?? "");
 }

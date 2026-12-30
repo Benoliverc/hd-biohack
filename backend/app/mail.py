@@ -105,7 +105,7 @@ _PASSWORD_RESET_HTML_NL = """<!DOCTYPE html>
         </tr>
         <tr>
           <td align="center" style="padding:12px 36px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.5;color:#5e645c;">
-            Kies een nieuw wachtwoord voor je Baseline account.
+            Kies een nieuw wachtwoord voor je Baseline-account.
           </td>
         </tr>
         <tr>
@@ -248,9 +248,9 @@ def send_password_reset_email(*, to_email: str, reset_url: str, locale: str = "e
     subject = "Stel een nieuw wachtwoord in voor Baseline" if is_nl else "Reset your Baseline password"
     text = (
         (
-            "Kies een nieuw wachtwoord voor Baseline:\n\n"
+            "Kies een nieuw wachtwoord voor je Baseline-account:\n\n"
             f"{reset_url}\n\n"
-            "Deze link verloopt binnenkort en kan maar één keer worden gebruikt. "
+            "Deze link verloopt over 60 minuten en kan maar één keer worden gebruikt. "
             "Heb je dit niet aangevraagd? Dan kun je deze e-mail negeren."
         )
         if is_nl

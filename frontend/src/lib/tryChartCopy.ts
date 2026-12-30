@@ -244,12 +244,12 @@ export const TRY_TYPE_COPY: Record<TryTypeKey, Record<TryLocale, TryTypeLocaleCo
       protoPills: ["Morning quiet 15m", "Midday daylight walk", "Gentle evening wind-down"],
     },
     nl: {
-      archetype: "De Gerichte Gids",
+      archetype: "De gerichte gids",
       summary:
-        "Je ziet patronen waar anderen langs gaan en brengt verrassend snel helderheid. Het leven stroomt het mooist zodra je je blik deelt met mensen die je echt uitnodigen.",
+        "Je ziet patronen waar anderen aan voorbijgaan en brengt verrassend snel helderheid. Het leven stroomt het mooist zodra je je inzichten deelt met mensen die je echt uitnodigen.",
       signature: "Succes",
       signatureSub: "Gemak en oprechte erkenning",
-      strategySub: "Laat de juiste deuren naar je opengaan",
+      strategySub: "Laat de juiste deuren vanzelf voor je opengaan",
       shine: [
         {
           title: "Scherpe blik op patronen",
@@ -257,19 +257,19 @@ export const TRY_TYPE_COPY: Record<TryTypeKey, Record<TryLocale, TryTypeLocaleCo
         },
         {
           title: "Kwaliteit boven kwantiteit",
-          body: "Korte, gerichte blokken laten jouw sterkste werk stralen met fijne energie over.",
+          body: "Korte, gerichte blokken laten je beste werk naar boven komen, terwijl je genoeg rustige energie overhoudt.",
         },
         {
           title: "Gemaakt voor diepe banden",
-          body: "Als je je echt gezien voelt, landt jouw richting licht en groeit er blijvend vertrouwen.",
+          body: "Als je je echt gezien voelt, komt jouw begeleiding moeiteloos binnen en groeit er blijvend vertrouwen.",
         },
       ],
       moveHeadline: "Laat het grotere plaatje in alle rust samenkomen.",
       moveBody:
         "De hemel van vandaag nodigt uit tot reflectie. Rustige ruimte laat de juiste uitnodiging helder oplichten.",
       whyBlur:
-        "De hemel licht vandaag nieuwe inzichten op in je chart, zodat een kalme pauze je beste idee laat landen.",
-      protoPills: ["Ochtend 15m stilte", "Middagwandeling buiten", "Rustig avondritueel"],
+        "De hemel licht vandaag nieuwe inzichten op in je chart, zodat een rustige pauze je beste idee helder laat opkomen.",
+      protoPills: ["15 min. ochtendstilte", "Middagwandeling buiten", "Rustig avondritueel"],
     },
   },
   generator: {
@@ -302,7 +302,7 @@ export const TRY_TYPE_COPY: Record<TryTypeKey, Record<TryLocale, TryTypeLocaleCo
       protoPills: ["Morning movement", "Single joyful focus", "Early wind-down"],
     },
     nl: {
-      archetype: "De Duurzame Bouwer",
+      archetype: "De duurzame bouwer",
       summary:
         "Je lichaam draagt een duurzame vonk om te reageren op het leven. Zodra je kiest voor wat echt energie geeft, komt flow vanzelf en slaap je heerlijk.",
       signature: "Voldoening",
@@ -322,11 +322,11 @@ export const TRY_TYPE_COPY: Record<TryTypeKey, Record<TryLocale, TryTypeLocaleCo
           body: "Luisteren naar je echte ja maakt van kleine stappen werk waar je trots op bent.",
         },
       ],
-      moveHeadline: "Volg vandaag de ene vonk waar je onderbuik op glimlacht.",
+      moveHeadline: "Volg vandaag het ene idee waar je vanbinnen direct op aangaat.",
       moveBody:
         "De hemel wekt vandaag nieuwe nieuwsgierigheid. Kies één concreet ding waar je blij van wordt en geniet van je flow.",
       whyBlur:
-        "De hemel geeft vandaag warm overzicht bij het kiezen van jouw volgende fijne stap.",
+        "De hemel geeft vandaag een frisse, warme blik bij het kiezen van je volgende stap.",
       protoPills: ["Ochtendbeweging", "Eén fijn focusblok", "Vroeg tot rust komen"],
     },
   },
@@ -360,11 +360,11 @@ export const TRY_TYPE_COPY: Record<TryTypeKey, Record<TryLocale, TryTypeLocaleCo
       protoPills: ["Brisk morning start", "Two-lane focus window", "Unplugged evening pause"],
     },
     nl: {
-      archetype: "De Veelzijdige Maker",
+      archetype: "De veelzijdige maker",
       summary:
         "Je combineert duurzame bouwkracht met vlotte, creatieve vaart. Eerst reageren en kort informeren laat al je interesses soepel samenkomen.",
       signature: "Voldoening",
-      signatureSub: "Blije vooruitgang in wat je raakt",
+      signatureSub: "Fijne vooruitgang in wat je raakt",
       strategySub: "Reageer eerst en deel een korte update",
       shine: [
         {
@@ -376,13 +376,13 @@ export const TRY_TYPE_COPY: Record<TryTypeKey, Record<TryLocale, TryTypeLocaleCo
           body: "Meerdere interesses tegelijk houden je nieuwsgierig en je energie helder.",
         },
         {
-          title: "Aansteeklijk tempo",
-          body: "Een korte update voordat je schakelt houdt mensen graag naast je in beweging.",
+          title: "Aanstekelijk tempo",
+          body: "Een korte update voordat je schakelt maakt het voor anderen makkelijk om soepel met je mee te bewegen.",
         },
       ],
       moveHeadline: "Kies je helderste ja, stuur één korte update en ga.",
       moveBody:
-        "De hemel vonkt vandaag met frisse ideeën. Kies één fijn spoor waar je lichaam direct op aangaat.",
+        "De hemel brengt vandaag volop frisse ideeën. Kies één fijn spoor waar je lichaam direct op aangaat.",
       whyBlur:
         "De hemel licht vandaag nieuwe verbindingen op in je chart voor een soepele volgende stap.",
       protoPills: ["Frisse ochtendstart", "Afwisselend focusblok", "Schermvrije avondpauze"],
@@ -418,9 +418,9 @@ export const TRY_TYPE_COPY: Record<TryTypeKey, Record<TryLocale, TryTypeLocaleCo
       protoPills: ["Creative morning burst", "Quick friendly update", "Restful evening reset"],
     },
     nl: {
-      archetype: "De Initiator",
+      archetype: "De initiator",
       summary:
-        "Je bent gebouwd om nieuwe beweging te starten in scherpe creatieve golven. Een korte update houdt samenwerking warm en je rust stevig.",
+        "Je bent gebouwd om nieuwe beweging in gang te zetten in krachtige creatieve golven. Een korte update houdt samenwerking warm en bewaart je eigen rust.",
       signature: "Vrede",
       signatureSub: "Ruimte om soepel te bewegen",
       strategySub: "Geef een korte update bij je stappen",
@@ -438,7 +438,7 @@ export const TRY_TYPE_COPY: Record<TryTypeKey, Record<TryLocale, TryTypeLocaleCo
           body: "Een korte vriendelijke update wekt vertrouwen en houdt ruimte om op jouw manier te maken.",
         },
       ],
-      moveHeadline: "Vertrouw je eerste stille zetje en deel een korte update.",
+      moveHeadline: "Vertrouw op je eerste stille impuls en geef een korte update.",
       moveBody:
         "De hemel brengt vandaag frisse reflectie. Beweeg in je eigen creatieve ritme en neem betrokkenen kort mee.",
       whyBlur:
@@ -476,9 +476,9 @@ export const TRY_TYPE_COPY: Record<TryTypeKey, Record<TryLocale, TryTypeLocaleCo
       protoPills: ["Morning outdoor light", "Warm sounding-board chat", "Calm favorite corner"],
     },
     nl: {
-      archetype: "De Levende Spiegel",
+      archetype: "De levende spiegel",
       summary:
-        "Alle negen centra zijn open, wat je een bijzonder fijne antenne geeft voor plekken, seizoenen en mensen. Goede ruimtes en rustig tempo brengen jouw helderheid tot bloei.",
+        "Alle negen centra zijn open, wat je een bijzonder fijne antenne geeft voor plekken, seizoenen en mensen. Fijne plekken en een rustig tempo brengen jouw helderheid tot bloei.",
       signature: "Verrassing",
       signatureSub: "Verwondering als het leven zich ontvouwt",
       strategySub: "Laat een volle maand het beeld compleet maken",
@@ -498,10 +498,10 @@ export const TRY_TYPE_COPY: Record<TryTypeKey, Record<TryLocale, TryTypeLocaleCo
       ],
       moveHeadline: "Merk op wat er oplicht zodra je een fijne ruimte binnenstapt.",
       moveBody:
-        "De hemel geeft vandaag mooie inspiratie. Blijf nieuwsgierig, klets met een goede vriend en laat helderheid zacht groeien.",
+        "De hemel geeft vandaag mooie inspiratie. Blijf nieuwsgierig, klets met een goede vriend en laat helderheid rustig ontstaan.",
       whyBlur:
         "De hemel kleurt je open centra vandaag met een frisse kijk op het ritme om je heen.",
-      protoPills: ["Ochtendlicht buiten", "Warm klankbord-gesprek", "Rustige favoriete plek"],
+      protoPills: ["Ochtendlicht buiten", "Warm klankbordgesprek", "Rustige favoriete plek"],
     },
   },
 };
@@ -518,7 +518,7 @@ export const TRY_AUTHORITY_COPY: Record<
         "Your clearest yes arrives gently after riding both high and low moods. Giving big choices a night or two lets calm certainty shine through.",
     },
     nl: {
-      shortLabel: "Emotionele Golf",
+      shortLabel: "Emotionele golf",
       sub: "Helderheid groeit met de tijd",
       explain:
         "Jouw helderste ja komt rustig nadat piek en dal zijn gepasseerd. Grote keuzes een dagje laten rusten brengt stille zekerheid naar boven.",
@@ -532,10 +532,10 @@ export const TRY_AUTHORITY_COPY: Record<
         "Your clearest answers spark as a warm lean forward in your body right in the moment. Following that joyful yes builds lasting momentum.",
     },
     nl: {
-      shortLabel: "Sacrale Onderbuik",
+      shortLabel: "Sacraal buikgevoel",
       sub: "Je lichaam weet het direct",
       explain:
-        "Je helderste antwoorden ontstaan als een warm naar voren leunen in het moment. Dat vreugdevolle ja geeft duurzame vaart.",
+        "Je helderste antwoorden voel je direct als een warm enthousiasme dat je vooruit trekt. Dat oprechte ja geeft blijvende vaart.",
     },
   },
   splenic: {
@@ -549,7 +549,7 @@ export const TRY_AUTHORITY_COPY: Record<
       shortLabel: "Milt-intuïtie",
       sub: "Stille zekerheid in het nu",
       explain:
-        "Je intuïtie spreekt zacht en helder in het moment. Vertrouwen op dat eerste stille zetje houdt je pad licht en soepel.",
+        "Je intuïtie spreekt zacht en helder in het nu. Vertrouwen op dat eerste stille seintje houdt je pad licht en soepel.",
     },
   },
   ego: {
@@ -563,7 +563,7 @@ export const TRY_AUTHORITY_COPY: Record<
       shortLabel: "Hart-autoriteit",
       sub: "Kies wat jij echt wilt dragen",
       explain:
-        "Je beste keuzes voelen als een oprecht dit wil ik. Beloftes waar je hart echt voor gaat geven rust en kracht.",
+        "Je beste keuzes voelen als een oprecht 'dit wil ik'. Beloftes waar je hart echt voor gaat, geven rust en kracht.",
     },
   },
   self_projected: {
@@ -577,7 +577,7 @@ export const TRY_AUTHORITY_COPY: Record<
       shortLabel: "Zelf-geprojecteerd",
       sub: "Waarheid klinkt als je hardop praat",
       explain:
-        "Ideeën hardop delen met een fijn luisterend oor laat jouw eigen richting helder klinken. Voel welke zinnen licht en echt aanvoelen.",
+        "Ideeën hardop delen met een fijn luisterend oor laat jouw eigen richting helder klinken. Merk op welke zinnen licht en echt aanvoelen.",
     },
   },
   mental: {
@@ -588,7 +588,7 @@ export const TRY_AUTHORITY_COPY: Record<
         "Your perspective brightens in calm, inspiring rooms. Bouncing options off trusted friends lets the right answer surface naturally.",
     },
     nl: {
-      shortLabel: "Omgeving & Klankbord",
+      shortLabel: "Omgeving & klankbord",
       sub: "Plekken en gesprekken brengen overzicht",
       explain:
         "Je blik wordt helder in rustige, fijne ruimtes. Opties hardop spiegelen bij vertrouwde mensen laat het juiste antwoord vanzelf verschijnen.",
@@ -625,9 +625,9 @@ export const TRY_SOUL_PARTNERS: Record<
       orbsLabel: "Steady × Emotional",
     },
     nl: {
-      chip: "Generator Partner",
-      badge: "Warme Vonk · 3 Bruggen",
-      headline: "Jij brengt richting, zij brengen rustige warmte.",
+      chip: "Generator-partner",
+      badge: "Warme vonk · 3 bruggen",
+      headline: "Jij brengt richting, de ander brengt rustige warmte.",
       insight:
         "Jullie ritmes vullen elkaar mooi aan. Ontspannen avonden samen geven jullie allebei ruimte om te stralen.",
       orbsLabel: "Stabiel × Emotioneel",
@@ -644,8 +644,8 @@ export const TRY_SOUL_PARTNERS: Record<
       orbsLabel: "Independent × Focus",
     },
     nl: {
-      chip: "Manifestor Partner",
-      badge: "Ruimte om te Verkennen · 2 Bruggen",
+      chip: "Manifestor-partner",
+      badge: "Ruimte om te verkennen · 2 bruggen",
       headline: "Twee eigen tempo's die ruimte vanzelf waarderen.",
       insight:
         "Korte updates bij grote ideeën houden het vertrouwen soepel. Tijd voor jezelf maakt samenkomen extra fijn.",
@@ -663,12 +663,12 @@ export const TRY_SOUL_PARTNERS: Record<
       orbsLabel: "Shared Clarity",
     },
     nl: {
-      chip: "Projector Vriend",
-      badge: "Diepe Spiegel · 1 Brug",
+      chip: "Projector-vriend",
+      badge: "Diepe spiegel · 1 brug",
       headline: "Rustige gesprekken waarin je je echt gezien voelt.",
       insight:
-        "Twee kalme uur samen geven vaak meer helderheid dan een vol weekend.",
-      orbsLabel: "Gedeelde Helderheid",
+        "Twee rustige uren samen geven vaak meer helderheid dan een vol weekend.",
+      orbsLabel: "Gedeelde helderheid",
     },
   },
 };

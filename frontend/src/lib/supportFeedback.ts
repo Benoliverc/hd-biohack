@@ -14,8 +14,8 @@ export type SupportLinkInput = {
 
 export function buildSupportMailtoHref(input: SupportLinkInput = {}): string {
   const isNl = input.locale === "nl";
-  const subject = isNl ? "Baseline feedback" : "Baseline feedback";
-  const platform = (input.platform || "unknown").trim() || "unknown";
+  const subject = isNl ? "Feedback over Baseline" : "Baseline feedback";
+  const platform = (input.platform || (isNl ? "onbekend" : "unknown")).trim() || (isNl ? "onbekend" : "unknown");
   const appVersion = (input.appVersion || "Browser").trim() || "Browser";
   const webBuild = (input.webBuild || "dev").trim() || "dev";
   const lang = isNl ? "nl" : "en";
@@ -28,7 +28,7 @@ export function buildSupportMailtoHref(input: SupportLinkInput = {}): string {
         "---",
         `Platform: ${platform}`,
         `App-versie: ${appVersion}`,
-        `Web build: ${webBuild}`,
+        `Webversie: ${webBuild}`,
         `Taal: ${lang}`,
       ]
     : [

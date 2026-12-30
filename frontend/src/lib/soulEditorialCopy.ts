@@ -247,13 +247,22 @@ export function personalizeDutchTypes(
     );
   }
 
+  const objBeforeJij =
+    /\b(voor|met|van|aan|op|naar|bij|tegen|naast|achter|rond|tussen|over|door|zonder|geeft|vraagt|helpt|laat|houdt|ziet|kent|trekt|duwt|raakt|maakt|brengt|leert|herinnert)\s+jij\b/gi;
   return out
+    .replace(objBeforeJij, "$1 jou")
     .replace(/\bJij is\b/g, "Jij bent")
     .replace(/\bjij is\b/g, "jij bent")
     .replace(/\bJij heeft\b/g, "Jij hebt")
     .replace(/\bjij heeft\b/g, "jij hebt")
-    .replace(/\bJij ziet\b/g, "Jij ziet")
-    .replace(/\bJij wacht\b/g, "Jij wacht");
+    .replace(/\bJij wil\b/g, "Jij wilt")
+    .replace(/\bjij wil\b/g, "jij wilt")
+    .replace(/\bIs jij\b/g, "Ben jij")
+    .replace(/\bis jij\b/g, "ben jij")
+    .replace(/\bHeeft jij\b/g, "Heb jij")
+    .replace(/\bheeft jij\b/g, "heb jij")
+    .replace(/\b([Jj]ij\b[^.!?\n;]*?)\bzichzelf\b/g, "$1jezelf")
+    .replace(/\b([Jj]ij\b[^.!?\n;]*?)\bzich\b/g, "$1je");
 }
 
 function personalizeText(
@@ -284,7 +293,7 @@ export function stripDuplicateLead(title: string, body: string): string {
 
 const PLAYBOOK_CARD_TITLES: Record<string, LocalizedPair> = {
   somatic_playbook: { en: "Daily rhythm", nl: "Dagelijks ritme" },
-  power_dynamics: { en: "Where pace pulls", nl: "Waar tempo trekt" },
+  power_dynamics: { en: "Where pace pulls", nl: "Waar tempo wringt" },
   circuit_bridge: { en: "How you wire together", nl: "Hoe jullie schakelen" },
   spark_glue: { en: "Spark & steady ground", nl: "Vonk en vaste grond" },
 };
@@ -296,7 +305,7 @@ const PLAYBOOK_LEDES: Record<string, LocalizedPair> = {
   },
   "soul.read.lede.integrated_flow.life": {
     en: "You often move as one. Keep a clear sense of what is yours and protect solo time.",
-    nl: "Jullie bewegen vaak als een. Bewaak wat van jou is en plan tijd apart.",
+    nl: "Jullie bewegen vaak als één geheel. Bewaak wat van jou is en plan tijd apart.",
   },
   "soul.read.lede.harmonic_sanctuary.life": {
     en: "An easy, low-friction bond. Enjoy the comfort and speak small needs early.",
@@ -363,7 +372,7 @@ const PLAYBOOK_BLOCKS: Record<string, LocalizedBlock> = {
     },
     action: {
       en: "End deep talks by naming one decision and one open question.",
-      nl: "Sluit diepe gesprekken af met een besluit en een open vraag.",
+      nl: "Sluit diepe gesprekken af met één besluit en één open vraag.",
     },
     actionKind: "habit",
   },
@@ -371,7 +380,7 @@ const PLAYBOOK_BLOCKS: Record<string, LocalizedBlock> = {
     headline: { en: "Clarity bridge", nl: "Helderheidsbrug" },
     summary: {
       en: "They help turn your swirling thoughts into clear language and a next step.",
-      nl: "Zij helpen jouw drukke gedachten omzetten in duidelijke taal en een volgende stap.",
+      nl: "De ander helpt jouw drukke gedachten omzetten in duidelijke taal en een volgende stap.",
     },
     action: {
       en: "After talking, ask them to reflect one decision and one open question.",
@@ -387,7 +396,7 @@ const PLAYBOOK_BLOCKS: Record<string, LocalizedBlock> = {
     },
     action: {
       en: "Write down one decision and one open question before you wrap up.",
-      nl: "Schrijf voor je afrondt een besluit en een open vraag op.",
+      nl: "Schrijf voordat je afrondt één besluit en één open vraag op.",
     },
     actionKind: "habit",
   },
@@ -399,7 +408,7 @@ const PLAYBOOK_BLOCKS: Record<string, LocalizedBlock> = {
     },
     action: {
       en: "When an idea clicks, test one 15-minute step the same day.",
-      nl: "Klikt een idee? Test diezelfde dag een stap van 15 minuten.",
+      nl: "Slaat een idee aan? Probeer diezelfde dag een stap van 15 minuten.",
     },
     actionKind: "habit",
   },
@@ -411,15 +420,15 @@ const PLAYBOOK_BLOCKS: Record<string, LocalizedBlock> = {
     },
     action: {
       en: "Once a week, each name one top priority and check your calendar.",
-      nl: "Noem elke week allebei een prioriteit en check of jullie agenda past.",
+      nl: "Noem elke week allebei één prioriteit en check of jullie agenda daarop aansluit.",
     },
     actionKind: "habit",
   },
   "soul.read.block.splitSingleFlow.body": {
-    headline: { en: "Two parts, one flow", nl: "Twee delen, een stroom" },
+    headline: { en: "Two parts, one flow", nl: "Twee delen, één stroom" },
     summary: {
       en: "Separately you feel split; together things click fast and decisions move smoothly.",
-      nl: "Apart voel je soms een split; samen valt alles snel op zijn plek.",
+      nl: "Apart voel je soms een splitsing; samen valt alles snel op zijn plek.",
     },
     action: {
       en: "Take brief solo breaks after long days so both nervous systems reset.",
@@ -445,7 +454,7 @@ const PLAYBOOK_BLOCKS: Record<string, LocalizedBlock> = {
     headline: { en: "Spark", nl: "Vonk" },
     summary: {
       en: "You complete channels neither holds alone. Chemistry feels bright, fast, and alive.",
-      nl: "Jullie maken kanalen samen af. De chemie voelt helder, snel en levendig.",
+      nl: "Jullie maken samen kanalen compleet. De dynamiek voelt helder, snel en levendig.",
     },
     action: {
       en: "Keep big decisions short during high intensity and schedule solo recovery.",
@@ -469,7 +478,7 @@ const PLAYBOOK_BLOCKS: Record<string, LocalizedBlock> = {
     headline: { en: "Solo gifts", nl: "Eigen sterktes" },
     summary: {
       en: "One of you runs these channels steadily, offering reliable focus the other can lean on.",
-      nl: "Een van jullie draagt deze kanalen vast, als rustige basis voor de ander.",
+      nl: "Eén van jullie draagt deze kanalen vast, als rustige basis voor de ander.",
     },
     action: {
       en: "Appreciate the gift while letting each person keep their own decisions.",
@@ -481,7 +490,7 @@ const PLAYBOOK_BLOCKS: Record<string, LocalizedBlock> = {
     headline: { en: "Calm field", nl: "Kalm veld" },
     summary: {
       en: "Few headline chemistry wires here. Your bond grows steadily through chosen routines.",
-      nl: "Weinig felle chemie op papier. Jullie band groeit rustig door gekozen ritme.",
+      nl: "Op papier is de lading rustig. Jullie band groeit door bewust gekozen ritme.",
     },
     action: {
       en: "Anchor connection with simple habits like shared meals, walks, or check-ins.",
@@ -495,7 +504,7 @@ const PLAYBOOK_BLOCKS: Record<string, LocalizedBlock> = {
     headline: { en: "Focus pace", nl: "Focustempo" },
     summary: {
       en: "You hold steady focus under pressure. They may feel shut out when you dive deep.",
-      nl: "Jij houdt vaste focus onder druk. Zij kunnen zich buitengesloten voelen als je diep duikt.",
+      nl: "Jij houdt vaste focus onder druk. De ander kan zich buitengesloten voelen als je diep duikt.",
     },
     action: {
       en: "State your focus window upfront and name one interruption that is always okay.",
@@ -507,11 +516,11 @@ const PLAYBOOK_BLOCKS: Record<string, LocalizedBlock> = {
     headline: { en: "Focus pace", nl: "Focustempo" },
     summary: {
       en: "They hold steady focus under pressure. You may feel restless or behind when they lock in.",
-      nl: "Zij houden vaste focus onder druk. Jij voelt je soms onrustig als ze diep werken.",
+      nl: "De ander houdt vaste focus onder druk. Jij voelt je soms onrustig bij die diepe concentratie.",
     },
     action: {
       en: "Ask how long they need heads-down and name one check-in you need.",
-      nl: "Vraag hoe lang ze ongestoord werken en spreek een incheckmoment af.",
+      nl: "Vraag hoe lang diegene ongestoord werkt en spreek een rustig moment af om weer bij te praten.",
     },
     actionKind: "try",
   },
@@ -519,7 +528,7 @@ const PLAYBOOK_BLOCKS: Record<string, LocalizedBlock> = {
     headline: { en: "Adventure pace", nl: "Avonturentempo" },
     summary: {
       en: "You follow new paths readily. They may feel pulled along or left watching.",
-      nl: "Jij volgt snel nieuwe paden. Zij kunnen zich meegesleurd of achtergelaten voelen.",
+      nl: "Jij kiest snel nieuwe paden. De ander kan zich meegesleurd of buitengesloten voelen.",
     },
     action: {
       en: "Check for a clear yes before booking plans, and clarify solo versus shared.",
@@ -531,7 +540,7 @@ const PLAYBOOK_BLOCKS: Record<string, LocalizedBlock> = {
     headline: { en: "Adventure pace", nl: "Avonturentempo" },
     summary: {
       en: "They move quickly onto new paths. You may feel rushed or sidelined.",
-      nl: "Zij stappen snel een nieuw pad op. Jij voelt je soms opgejaagd of buitenspel.",
+      nl: "De ander stapt snel een nieuw pad op. Jij voelt je soms opgejaagd of buitenspel.",
     },
     action: {
       en: "Give a clear yes, maybe, or not today before plans lock in.",
@@ -543,7 +552,7 @@ const PLAYBOOK_BLOCKS: Record<string, LocalizedBlock> = {
     headline: { en: "Needs & fairness", nl: "Behoeften en eerlijkheid" },
     summary: {
       en: "You track fairness and belonging steadily. They feel the mood shift without the full signal.",
-      nl: "Jij voelt eerlijkheid en erbij horen scherp aan. Zij vangen vooral de sfeer op.",
+      nl: "Jij voelt eerlijkheid en erbij horen scherp aan. De ander vangt vooral de sfeer op.",
     },
     action: {
       en: "Wait for calm, then name the simple need instead of changing the rules fast.",
@@ -555,11 +564,11 @@ const PLAYBOOK_BLOCKS: Record<string, LocalizedBlock> = {
     headline: { en: "Needs & fairness", nl: "Behoeften en eerlijkheid" },
     summary: {
       en: "They feel fairness and belonging strongly. Changes in rules can catch you off guard.",
-      nl: "Zij voelen eerlijkheid en erbij horen sterk. Regelveranderingen voelen soms plotseling.",
+      nl: "De ander voelt eerlijkheid en erbij horen sterk. Nieuwe afspraken voelen soms ineens plotseling.",
     },
     action: {
       en: "Hear rule talk as a need first, then pause until feelings settle.",
-      nl: "Hoor regelgesprekken eerst als behoefte en pauzeer tot de emotie zakt.",
+      nl: "Hoor een gesprek over afspraken eerst als een behoefte en pauzeer tot de emotie zakt.",
     },
     actionKind: "try",
   },
@@ -567,11 +576,11 @@ const PLAYBOOK_BLOCKS: Record<string, LocalizedBlock> = {
     headline: { en: "Insight timing", nl: "Timing van inzicht" },
     summary: {
       en: "Your insights land sharp once shaped. Rushed phrasing can sound odd to them.",
-      nl: "Jouw inzichten raken raak als ze rijpen. Te snel gedeeld klinkt het soms vreemd.",
+      nl: "Jouw inzichten komen het sterkst binnen als ze eerst mogen rijpen. Te snel gedeeld klinken ze soms vreemd.",
     },
     action: {
       en: "Boil a big idea into one sentence before pitching, then ask if it landed.",
-      nl: "Vat een groot idee in een zin samen en check of het landt.",
+      nl: "Vat een groot idee in één zin samen en check of het landt.",
     },
     actionKind: "try",
   },
@@ -591,7 +600,7 @@ const PLAYBOOK_BLOCKS: Record<string, LocalizedBlock> = {
     headline: { en: "Choosing battles", nl: "Strijd kiezen" },
     summary: {
       en: "You carry stubborn grit for real purpose. They may feel tension without seeing the why.",
-      nl: "Jij hebt doorzettingskracht voor wat telt. Zij voelen druk zonder altijd het waarom.",
+      nl: "Jij hebt doorzettingskracht voor wat telt. De ander voelt soms druk zonder het waarom te kennen.",
     },
     action: {
       en: "Check if a fight serves real purpose, and share the why before pushing.",
@@ -603,11 +612,11 @@ const PLAYBOOK_BLOCKS: Record<string, LocalizedBlock> = {
     headline: { en: "Choosing battles", nl: "Strijd kiezen" },
     summary: {
       en: "They bring strong grit to challenges. You may feel pulled into a fight that is not yours.",
-      nl: "Zij brengen veel vechtlust. Jij voelt soms druk om een strijd over te nemen.",
+      nl: "De ander brengt veel vechtlust mee. Jij voelt soms druk om een strijd over te nemen.",
     },
     action: {
       en: "Ask whether a battle truly matters to them before stepping in.",
-      nl: "Vraag eerst of deze strijd echt belangrijk voor hen is voor je meedoet.",
+      nl: "Vraag eerst of deze strijd echt belangrijk is voordat je meedoet.",
     },
     actionKind: "try",
   },
@@ -615,11 +624,11 @@ const PLAYBOOK_BLOCKS: Record<string, LocalizedBlock> = {
     headline: { en: "Ambition & stability", nl: "Ambitie en rust" },
     summary: {
       en: "You balance drive with instinct for what lasts. They may feel the climb as strain.",
-      nl: "Jij balanceert ambitie met gevoel voor duurzaamheid. Zij voelen soms vooral de haast.",
+      nl: "Jij balanceert ambitie met gevoel voor wat houdbaar is. De ander voelt soms vooral de haast.",
     },
     action: {
       en: "Before a big leap, ask what stability they need while you build.",
-      nl: "Vraag voor een grote stap welke zekerheid zij nodig hebben terwijl jij bouwt.",
+      nl: "Vraag vóór een grote stap welke zekerheid de ander nodig heeft terwijl jij bouwt.",
     },
     actionKind: "try",
   },
@@ -627,11 +636,11 @@ const PLAYBOOK_BLOCKS: Record<string, LocalizedBlock> = {
     headline: { en: "Ambition & stability", nl: "Ambitie en rust" },
     summary: {
       en: "They push toward growth with instinct. You may sense momentum without the inner gauge.",
-      nl: "Zij sturen sterk op groei. Jij voelt de druk zonder hun interne rem.",
+      nl: "De ander stuurt sterk op groei. Jij voelt de druk zonder die innerlijke rem.",
     },
     action: {
       en: "Name the stability you need before backing their next big move.",
-      nl: "Benoem welke basis jij nodig hebt voor je meegaat in hun volgende stap.",
+      nl: "Benoem welke basis jij nodig hebt voordat je meegaat in die volgende stap.",
     },
     actionKind: "try",
   },
@@ -639,7 +648,7 @@ const PLAYBOOK_BLOCKS: Record<string, LocalizedBlock> = {
     headline: { en: "Agreements & loyalty", nl: "Afspraken en loyaliteit" },
     summary: {
       en: "You sense fair exchange strongly. Unspoken expectations can create quiet tension.",
-      nl: "Jij voelt eerlijke ruil scherp aan. Ongeschreven afspraken geven snel stille spanning.",
+      nl: "Jij voelt scherp aan of geven en nemen eerlijk blijft. Ongeschreven afspraken geven snel stille spanning.",
     },
     action: {
       en: "Put time, money, and care deals into plain words before resentment builds.",
@@ -651,11 +660,11 @@ const PLAYBOOK_BLOCKS: Record<string, LocalizedBlock> = {
     headline: { en: "Agreements & loyalty", nl: "Afspraken en loyaliteit" },
     summary: {
       en: "They care deeply about fair give-and-take. Guessing their expectations adds friction.",
-      nl: "Zij hechten sterk aan eerlijk geven en nemen. Raden naar verwachtingen geeft wrijving.",
+      nl: "De ander hecht sterk aan eerlijk geven en nemen. Raden naar verwachtingen geeft wrijving.",
     },
     action: {
       en: "Ask what fair exchange looks like to them and renegotiate out loud.",
-      nl: "Vraag wat voor hen eerlijk voelt en stel afspraken hardop bij.",
+      nl: "Vraag wat voor de ander eerlijk voelt en stel afspraken hardop bij.",
     },
     actionKind: "try",
   },
@@ -663,7 +672,7 @@ const PLAYBOOK_BLOCKS: Record<string, LocalizedBlock> = {
     headline: { en: "Desire & pace", nl: "Verlangen en tempo" },
     summary: {
       en: "You feel big hunger for new experiences. They may feel rushed into your next spark.",
-      nl: "Jij voelt sterk verlangen naar iets nieuws. Zij voelen zich soms meegetrokken.",
+      nl: "Jij voelt sterk verlangen naar iets nieuws. De ander voelt zich soms meegetrokken.",
     },
     action: {
       en: "Share whether a craving is a daydream or a real invitation to plan.",
@@ -687,7 +696,7 @@ const PLAYBOOK_BLOCKS: Record<string, LocalizedBlock> = {
     headline: { en: "{channel} pace", nl: "Tempo van {channel}" },
     summary: {
       en: "You hold all of {channel}; they hold one gate and feel its pull less steadily.",
-      nl: "Jij draagt heel {channel}; zij hebben een poort en voelen dat minder constant.",
+      nl: "Jij draagt heel {channel}; de ander heeft alleen een poort en voelt dat minder constant.",
     },
     action: {
       en: "Slow down to check whether their yes matches yours before committing.",
@@ -699,7 +708,7 @@ const PLAYBOOK_BLOCKS: Record<string, LocalizedBlock> = {
     headline: { en: "{channel} pace", nl: "Tempo van {channel}" },
     summary: {
       en: "They hold all of {channel}; you hold one gate and can feel swept along.",
-      nl: "Zij dragen heel {channel}; jij hebt een poort en voelt je soms meegetrokken.",
+      nl: "De ander draagt heel {channel}; jij hebt alleen een poort en voelt je soms meegetrokken.",
     },
     action: {
       en: "Pause and check your own pace before matching theirs.",
@@ -711,7 +720,7 @@ const PLAYBOOK_BLOCKS: Record<string, LocalizedBlock> = {
     headline: { en: "Even pace", nl: "Gelijkmatig tempo" },
     summary: {
       en: "No compromise channels here, so fewer built-in thermostat clashes over who sets the pace.",
-      nl: "Geen compromis-kanalen hier, dus minder ingebouwde botsingen over wie het tempo bepaalt.",
+      nl: "Geen groeikanalen hier, dus minder ingebouwde botsingen over wie het tempo bepaalt.",
     },
     action: {
       en: "Still check in after busy weeks so quiet fatigue does not stack up.",
@@ -725,7 +734,7 @@ const PLAYBOOK_BLOCKS: Record<string, LocalizedBlock> = {
     headline: { en: "Energy wind-down", nl: "Energie afbouwen" },
     summary: {
       en: "You & {name} share uneven battery energy. Long days together can quietly overcharge the non-Sacral.",
-      nl: "Jij en {name} hebben een ander energietempo. Lange dagen samen laden de niet-Sacraal soms te vol.",
+      nl: "Jij en {name} hebben een ander energietempo. Lange dagen samen kunnen voor de niet-Sacraal te vol worden.",
     },
     action: {
       en: "Take 30 to 60 minutes solo before sleep after big days together.",
@@ -761,7 +770,7 @@ const PLAYBOOK_BLOCKS: Record<string, LocalizedBlock> = {
     headline: { en: "Social bandwidth ({profile_a} + {profile_b})", nl: "Sociale ruimte ({profile_a} + {profile_b})" },
     summary: {
       en: "Your profiles recharge differently. Solo needs are design, not distance.",
-      nl: "Jullie profielen laden anders op. Solotijd is ontwerp, geen afstand.",
+      nl: "Jullie profielen laden anders op. Solotijd hoort bij jullie ontwerp en is geen afstand.",
     },
     action: {
       en: "Share whether you need solo time, quiet company, or social time this week.",
@@ -829,7 +838,7 @@ function extractTagsFromBlock(locale: string, blk: SoulCardBlock, rawBody: strin
             : "You: "
           : holder === "friend"
             ? isDutch(locale)
-              ? "Zij: "
+              ? "De ander: "
               : "Them: "
             : "";
       return label && label !== id ? `${ownerPrefix}${label} (${id})` : `${ownerPrefix}${id}`;
@@ -848,7 +857,7 @@ function extractTagsFromBlock(locale: string, blk: SoulCardBlock, rawBody: strin
 
 function formatExtrasForLocale(locale: string, raw: unknown): string {
   const labels: Record<string, LocalizedPair> = {
-    shared1949: { en: "19-49 comfort", nl: "19-49 comfort" },
+    shared1949: { en: "19-49 comfort", nl: "19-49 zorg" },
     shared596: { en: "59-6 closeness", nl: "59-6 nabijheid" },
     desire3041: { en: "30-41 desire waves", nl: "30-41 verlangensgolven" },
   };
@@ -957,81 +966,81 @@ const LOVE_TEXT_BANK: Record<string, LocalizedPair> = {
   },
   "soul.read.howYouLove.generator.nameless": {
     en: "You show love by showing up for what excites you. They feel safe when your yes and no are honest.",
-    nl: "Je toont liefde door vol te gaan voor wat je blij maakt. Ze vertrouwen je eerlijke ja en nee.",
+    nl: "Je toont liefde door vol te gaan voor wat je blij maakt. De ander vertrouwt op je eerlijke ja en nee.",
   },
   "soul.read.howYouLove.manifesting_generator.named": {
     en: "You love by following lively sparks and pivoting fast. {name} feels close when you narrate the turn.",
-    nl: "Je hebt lief door meerdere vonken te volgen. {name} blijft dichtbij als je een koerswijziging even noemt.",
+    nl: "Je toont liefde door meerdere vonken te volgen. {name} blijft dichtbij als je een koerswijziging even noemt.",
   },
   "soul.read.howYouLove.manifesting_generator.nameless": {
     en: "You love by following lively sparks and pivoting fast. They feel close when you narrate the turn.",
-    nl: "Je hebt lief door meerdere vonken te volgen. Ze blijven dichtbij als je een koerswijziging even noemt.",
+    nl: "Je toont liefde door meerdere vonken te volgen. De ander blijft dichtbij als je een koerswijziging even noemt.",
   },
   "soul.read.howYouLove.manifestor.named": {
     en: "You love by starting things that move life forward. A quick heads-up makes {name} feel included.",
-    nl: "Je hebt lief door dingen in beweging te zetten. Een kort seintje vooraf geeft {name} rust.",
+    nl: "Je toont liefde door dingen in beweging te zetten. Een kort seintje vooraf geeft {name} rust.",
   },
   "soul.read.howYouLove.manifestor.nameless": {
     en: "You love by starting things that move life forward. A quick heads-up makes them feel included.",
-    nl: "Je hebt lief door dingen in beweging te zetten. Een kort seintje vooraf geeft hen rust.",
+    nl: "Je toont liefde door dingen in beweging te zetten. Een kort seintje vooraf geeft de ander rust.",
   },
   "soul.read.howYouLove.projector.named": {
     en: "You love by seeing {name} clearly. Your care lands best when they invite your perspective first.",
-    nl: "Je hebt lief door {name} scherp te zien. Jouw zorg landt het best na een open uitnodiging.",
+    nl: "Je toont liefde door {name} scherp te zien. Jouw zorg landt het best na een open uitnodiging.",
   },
   "soul.read.howYouLove.projector.nameless": {
     en: "You love by seeing them clearly. Your care lands best when they invite your perspective first.",
-    nl: "Je hebt lief door hen scherp te zien. Jouw zorg landt het best na een open uitnodiging.",
+    nl: "Je toont liefde door de ander scherp te zien. Jouw zorg landt het best na een open uitnodiging.",
   },
   "soul.read.howYouLove.reflector.named": {
     en: "You love by reflecting the life you share honestly. You thrive when {name} gives you time and calm space.",
-    nl: "Je hebt lief door jullie leven eerlijk te spiegelen. Je bloeit als {name} je tijd en rust geeft.",
+    nl: "Je toont liefde door jullie leven eerlijk te spiegelen. Je bloeit als {name} je tijd en rust geeft.",
   },
   "soul.read.howYouLove.reflector.nameless": {
     en: "You love by reflecting the life you share honestly. You thrive when they give you time and calm space.",
-    nl: "Je hebt lief door jullie leven eerlijk te spiegelen. Je bloeit als zij je tijd en rust geven.",
+    nl: "Je toont liefde door jullie leven eerlijk te spiegelen. Je bloeit als de ander je tijd en rust geeft.",
   },
 
   // --- howTheyLove (10 keys) ---
   "soul.read.howTheyLove.generator.named": {
     en: "{name} loves by putting steady energy into what lights them up. You feel cared for when their yes is real.",
-    nl: "{name} geeft liefde door volle inzet waar een ja zit. Jij voelt die warmte als hun ja echt is.",
+    nl: "{name} toont liefde door volle inzet waar een ja zit. Jij voelt die warmte zodra het ja van {name} echt is.",
   },
   "soul.read.howTheyLove.generator.nameless": {
     en: "They love by putting steady energy into what lights them up. You feel cared for when their yes is real.",
-    nl: "Ze geven liefde door volle inzet waar een ja zit. Jij voelt die warmte als hun ja echt is.",
+    nl: "De ander toont liefde door volle inzet waar een ja zit. Jij voelt die warmte zodra dat ja echt is.",
   },
   "soul.read.howTheyLove.manifesting_generator.named": {
     en: "{name} loves by chasing real sparks and switching gears quickly. You feel close when they share the pivot.",
-    nl: "{name} heeft lief met vaart en frisse wendingen. Jij voelt nabijheid als ze het stuur even delen.",
+    nl: "{name} toont liefde met vaart en frisse wendingen. Jij voelt nabijheid als {name} je meeneemt in elke draai.",
   },
   "soul.read.howTheyLove.manifesting_generator.nameless": {
     en: "They love by chasing real sparks and switching gears quickly. You feel close when they share the pivot.",
-    nl: "Ze hebben lief met vaart en frisse wendingen. Jij voelt nabijheid als ze het stuur even delen.",
+    nl: "De ander toont liefde met vaart en frisse wendingen. Jij voelt nabijheid als je wordt meegenomen in elke draai.",
   },
   "soul.read.howTheyLove.manifestor.named": {
     en: "{name} loves by initiating new chapters. You feel respected when they tell you before leaping.",
-    nl: "{name} heeft lief door iets nieuws te starten. Jij voelt respect als ze het eerst even zeggen.",
+    nl: "{name} toont liefde door iets nieuws te starten. Jij voelt respect als {name} het je eerst even laat weten.",
   },
   "soul.read.howTheyLove.manifestor.nameless": {
     en: "They love by initiating new chapters. You feel respected when they tell you before leaping.",
-    nl: "Ze hebben lief door iets nieuws te starten. Jij voelt respect als ze het eerst even zeggen.",
+    nl: "De ander toont liefde door iets nieuws te starten. Jij voelt respect als je het eerst even hoort.",
   },
   "soul.read.howTheyLove.projector.named": {
     en: "{name} loves by noticing what matters most for you. Ask for their view and let them rest.",
-    nl: "{name} heeft lief door precies te zien wat klopt voor jou. Vraag hun blik en gun hen rust.",
+    nl: "{name} toont liefde door precies te zien wat klopt voor jou. Vraag om die blik en gun {name} rust.",
   },
   "soul.read.howTheyLove.projector.nameless": {
     en: "They love by noticing what matters most for you. Ask for their view and let them rest.",
-    nl: "Ze hebben lief door precies te zien wat klopt voor jou. Vraag hun blik en gun hen rust.",
+    nl: "De ander toont liefde door precies te zien wat klopt voor jou. Vraag om die blik en gun de ander rust.",
   },
   "soul.read.howTheyLove.reflector.named": {
     en: "{name} loves by mirroring your shared world with honesty. Give them calm space and unhurried time.",
-    nl: "{name} heeft lief door jullie wereld helder te spiegelen. Geef rustige ruimte en tijd zonder haast.",
+    nl: "{name} toont liefde door jullie wereld helder te spiegelen. Geef rustige ruimte en tijd zonder haast.",
   },
   "soul.read.howTheyLove.reflector.nameless": {
     en: "They love by mirroring your shared world with honesty. Give them calm space and unhurried time.",
-    nl: "Ze hebben lief door jullie wereld helder te spiegelen. Geef rustige ruimte en tijd zonder haast.",
+    nl: "De ander toont liefde door jullie wereld helder te spiegelen. Geef rustige ruimte en tijd zonder haast.",
   },
 
   // --- Throat voice notes (4 keys) ---
@@ -1063,7 +1072,7 @@ const LOVE_TEXT_BANK: Record<string, LocalizedPair> = {
   },
   "soul.read.communicate.pair.generator_generator.body": {
     en: "You both process out loud, which can build steam or talk past each other.",
-    nl: "Jullie denken allebei hardop, wat vaart geeft of langs elkaar heen gaat.",
+    nl: "Jullie denken allebei hardop: dat geeft vaart, al praat je soms langs elkaar heen.",
   },
   "soul.read.communicate.pair.generator_generator.try": {
     en: "Pause after sharing and ask: \"Does this still feel like a yes?\"",
@@ -1099,7 +1108,7 @@ const LOVE_TEXT_BANK: Record<string, LocalizedPair> = {
   },
   "soul.read.communicate.pair.manifesting_generator_manifesting_generator.try": {
     en: "Dump open threads for two minutes each, then pick one topic.",
-    nl: "Noem elk twee minuten je losse lijntjes en kies daarna een onderwerp.",
+    nl: "Noem elk twee minuten je losse lijntjes en kies daarna één onderwerp.",
   },
   "soul.read.communicate.pair.manifesting_generator_manifestor.body": {
     en: "Fast updates can blur together into accidental joint plans.",
@@ -1111,15 +1120,15 @@ const LOVE_TEXT_BANK: Record<string, LocalizedPair> = {
   },
   "soul.read.communicate.pair.manifesting_generator_projector.body": {
     en: "Quick pivots can feel scattered unless the Projector knows what to look at.",
-    nl: "Snelle draaien voelen onrustig als de Projector niet weet waarheen te kijken.",
+    nl: "Snelle wendingen voelen onrustig als de Projector niet weet waar te focussen.",
   },
   "soul.read.communicate.pair.manifesting_generator_projector.try": {
     en: "Manifesting Generator: name one thread. Projector: guide only on that thread.",
-    nl: "Manifesting Generator: kies een onderwerp. Projector: reageer alleen daarop.",
+    nl: "Manifesting Generator: kies één onderwerp. Projector: reageer alleen daarop.",
   },
   "soul.read.communicate.pair.manifesting_generator_reflector.body": {
     en: "Fast sparks meet a slower need to sense the room over time.",
-    nl: "Snelle vonken ontmoeten een rustige behoefte om de sfeer over tijd te voelen.",
+    nl: "Snelle vonken ontmoeten de behoefte om een sfeer rustig met de tijd aan te voelen.",
   },
   "soul.read.communicate.pair.manifesting_generator_reflector.try": {
     en: "Share what excites you as news, not a request for an instant vote.",
@@ -1131,7 +1140,7 @@ const LOVE_TEXT_BANK: Record<string, LocalizedPair> = {
   },
   "soul.read.communicate.pair.manifestor_manifestor.try": {
     en: "Give a short heads-up and ask if it overlaps before launching.",
-    nl: "Geef een kort seintje en check of het elkaar niet kruist voor je start.",
+    nl: "Geef een kort seintje en check voordat je start of jullie plannen elkaar niet kruisen.",
   },
   "soul.read.communicate.pair.manifestor_projector.body": {
     en: "A blunt start lands gently when paired with an open invite for feedback.",
@@ -1177,11 +1186,11 @@ const LOVE_TEXT_BANK: Record<string, LocalizedPair> = {
   // --- Clash pairs (15 pairs x body + try; .withTempo appends short tempo sentence) ---
   "soul.read.clash.generator_projector.body": {
     en: "The Generator stays in to move energy; the Projector feels unseen and pulls back.",
-    nl: "De Generator blijft erin tot de energie beweegt; de Projector trekt zich ongezien terug.",
+    nl: "De Generator blijft erin tot de energie beweegt; de Projector voelt zich ongezien en trekt zich terug.",
   },
   "soul.read.clash.generator_projector.try": {
     en: "Take a short break. Return with one clear question and one observation.",
-    nl: "Neem een korte pauze. Kom terug met een vraag en een observatie.",
+    nl: "Neem een korte pauze. Kom terug met één vraag en één observatie.",
   },
   "soul.read.clash.generator_generator.body": {
     en: "Frustration stacks when both push forward instead of taking a breath.",
@@ -1201,7 +1210,7 @@ const LOVE_TEXT_BANK: Record<string, LocalizedPair> = {
   },
   "soul.read.clash.generator_manifestor.body": {
     en: "The Generator feels steamrolled; the Manifestor feels controlled or slowed.",
-    nl: "De Generator voelt zich overreden; de Manifestor voelt zich gecontroleerd.",
+    nl: "De Generator voelt zich overrompeld; de Manifestor voelt zich gecontroleerd.",
   },
   "soul.read.clash.generator_manifestor.try": {
     en: "Reset with a clean heads-up, then give a direct yes or no.",
@@ -1217,15 +1226,15 @@ const LOVE_TEXT_BANK: Record<string, LocalizedPair> = {
   },
   "soul.read.clash.manifesting_generator_manifesting_generator.body": {
     en: "Heat rises fast and jumps topics before either problem lands.",
-    nl: "Spanning schiet omhoog en springt tussen onderwerpen zonder afsluiting.",
+    nl: "De spanning loopt op en springt van onderwerp naar onderwerp zonder iets af te ronden.",
   },
   "soul.read.clash.manifesting_generator_manifesting_generator.try": {
     en: "Cool off briefly, then solve one concrete point at a time.",
-    nl: "Koel even af en los dan een concreet punt tegelijk op.",
+    nl: "Koel even af en los daarna één concreet punt tegelijk op.",
   },
   "soul.read.clash.manifesting_generator_manifestor.body": {
     en: "Two fast wills collide over who moves first and who adjusts.",
-    nl: "Twee snelle krachten botsen over wie eerst beweegt en wie aanpast.",
+    nl: "Twee snelle krachten botsen over wie eerst beweegt en wie zich aanpast.",
   },
   "soul.read.clash.manifesting_generator_manifestor.try": {
     en: "Name who owns the next step so neither feels pushed.",
@@ -1237,7 +1246,7 @@ const LOVE_TEXT_BANK: Record<string, LocalizedPair> = {
   },
   "soul.read.clash.manifesting_generator_projector.try": {
     en: "Pause, slow down, and invite one clear reflection on one topic.",
-    nl: "Pauzeer, vertraag en vraag een korte reflectie op een onderwerp.",
+    nl: "Pauzeer, vertraag en vraag een korte reflectie op één onderwerp.",
   },
   "soul.read.clash.manifesting_generator_reflector.body": {
     en: "Urgency pushes against a need for calm space, creating instant friction.",
@@ -1277,7 +1286,7 @@ const LOVE_TEXT_BANK: Record<string, LocalizedPair> = {
   },
   "soul.read.clash.projector_projector.try": {
     en: "Soften tone, take turns speaking, and stop giving advice mid-fight.",
-    nl: "Verzacht je toon, praat om de beurt en stop advies tijdens ruzie.",
+    nl: "Verzacht je toon, praat om de beurt en geef tijdens een ruzie geen advies.",
   },
   "soul.read.clash.projector_reflector.body": {
     en: "Tiredness and overthinking spiral when neither feels rested.",
@@ -1303,7 +1312,7 @@ const LOVE_TEXT_BANK: Record<string, LocalizedPair> = {
   },
   "soul.read.authority.side.emotional.they": {
     en: "They need feelings to settle before a real yes.",
-    nl: "Bij hen moet een gevoel eerst zakken voor een echt ja.",
+    nl: "Bij de ander moet een gevoel eerst zakken voor een echt ja.",
   },
   "soul.read.authority.side.emotional.named": {
     en: "{name} needs feelings to settle before a real yes.",
@@ -1335,15 +1344,15 @@ const LOVE_TEXT_BANK: Record<string, LocalizedPair> = {
   },
   "soul.read.authority.side.ego.you": {
     en: "You decide by what you truly will stand behind.",
-    nl: "Jij kiest op waar je echt achter wilt staan.",
+    nl: "Jij kiest voor waar je echt achter wilt staan.",
   },
   "soul.read.authority.side.ego.they": {
     en: "They decide by what they truly will stand behind.",
-    nl: "Zij kiezen op waar ze echt achter willen staan.",
+    nl: "De ander kiest voor waar diegene echt achter wil staan.",
   },
   "soul.read.authority.side.ego.named": {
     en: "{name} decides by what they truly will stand behind.",
-    nl: "{name} kiest op waar ze echt achter willen staan.",
+    nl: "{name} kiest voor waar {name} echt achter wil staan.",
   },
   "soul.read.authority.side.self_projected.you": {
     en: "You find truth by hearing yourself speak.",
@@ -1351,7 +1360,7 @@ const LOVE_TEXT_BANK: Record<string, LocalizedPair> = {
   },
   "soul.read.authority.side.self_projected.they": {
     en: "They find truth by hearing themselves speak.",
-    nl: "Zij horen hun waarheid door het hardop te zeggen.",
+    nl: "De ander hoort de eigen waarheid door het hardop te zeggen.",
   },
   "soul.read.authority.side.self_projected.named": {
     en: "{name} finds truth by hearing themselves speak.",
@@ -1363,7 +1372,7 @@ const LOVE_TEXT_BANK: Record<string, LocalizedPair> = {
   },
   "soul.read.authority.side.lunar.they": {
     en: "They need time and a calm space before knowing.",
-    nl: "Zij hebben tijd en een fijne plek nodig om te weten.",
+    nl: "De ander heeft tijd en een fijne plek nodig om te weten.",
   },
   "soul.read.authority.side.lunar.named": {
     en: "{name} needs time and a calm space before knowing.",
@@ -1375,7 +1384,7 @@ const LOVE_TEXT_BANK: Record<string, LocalizedPair> = {
   },
   "soul.read.authority.side.mental.they": {
     en: "They clarify choices by talking aloud with trusted people.",
-    nl: "Zij vinden helderheid door het met vertrouwde mensen te bespreken.",
+    nl: "De ander vindt helderheid door het met vertrouwde mensen te bespreken.",
   },
   "soul.read.authority.side.mental.named": {
     en: "{name} clarifies choices by talking aloud with trusted people.",
@@ -1385,7 +1394,7 @@ const LOVE_TEXT_BANK: Record<string, LocalizedPair> = {
   // --- Harmony extras (2 keys) ---
   "soul.read.harmony.sharedAuthority.body": {
     en: "You share the same decision speed. Just remember to confirm clarity out loud.",
-    nl: "Jullie beslissen in hetzelfde tempo. Check toch hardop of het allebei helder is.",
+    nl: "Jullie beslissen in hetzelfde tempo. Check toch hardop of het voor jullie allebei helder is.",
   },
   "soul.read.harmony.companionship.body": {
     en: "You share {listed} naturally. Keep talking so ease stays honest.",
@@ -1395,11 +1404,11 @@ const LOVE_TEXT_BANK: Record<string, LocalizedPair> = {
   // --- All 36 center dynamics (9 centers x 4 states) ---
   "soul.read.center.solar_plexus.you_open_they_defined.body": {
     en: "Their moods feel louder inside you. Wait before reading a wave as a verdict on you two.",
-    nl: "Hun stemming voelt sterker in jou. Wacht even voor je een golf op jullie plakt.",
+    nl: "De stemming van de ander voelt sterker in jou. Wacht even voor je die op jullie samen betrekt.",
   },
   "soul.read.center.solar_plexus.you_defined_they_open.body": {
     en: "Your emotional wave fills the room. Flag when you are still riding it so they do not absorb it.",
-    nl: "Jouw emotionele golf vult de ruimte. Zeg als je er nog in zit zodat zij het loslaten.",
+    nl: "Jouw emotionele golf vult de ruimte. Zeg het als je er nog in zit zodat de ander die los kan laten.",
   },
   "soul.read.center.solar_plexus.both_defined.body": {
     en: "Both feel deeply on separate waves. \"Not yet\" works cleanly as honest pacing.",
@@ -1415,11 +1424,11 @@ const LOVE_TEXT_BANK: Record<string, LocalizedPair> = {
   },
   "soul.read.center.sacral.you_defined_they_open.body": {
     en: "Your drive sets a fast tempo. Invite them in without assuming their battery matches.",
-    nl: "Jouw drive zet het tempo hoog. Nodig hen uit zonder hun batterij te vergeten.",
+    nl: "Jouw drive zet het tempo hoog. Nodig de ander uit met oog voor diens energie.",
   },
   "soul.read.center.sacral.both_defined.body": {
     en: "Two steady engines share energy well when both answer with an honest yes or no.",
-    nl: "Twee vaste motoren matchen goed als jullie allebei eerlijk ja of nee zeggen.",
+    nl: "Twee vaste motoren passen goed samen als jullie allebei eerlijk ja of nee zeggen.",
   },
   "soul.read.center.sacral.both_open.body": {
     en: "Neither runs on constant battery. Protect rest days together without guilt.",
@@ -1471,7 +1480,7 @@ const LOVE_TEXT_BANK: Record<string, LocalizedPair> = {
   },
   "soul.read.center.heart.both_open.body": {
     en: "Neither needs constant proving. Rest easy and drop unnecessary pressure.",
-    nl: "Geen van beiden hoeft steeds te bewijzen. Laat onnodige druk gewoon los.",
+    nl: "Geen van beiden hoeft zich steeds te bewijzen. Laat onnodige druk gewoon los.",
   },
   "soul.read.center.root.you_open_they_defined.body": {
     en: "Their urgency can feel like your deadline. Check what actually needs doing today.",
@@ -1507,7 +1516,7 @@ const LOVE_TEXT_BANK: Record<string, LocalizedPair> = {
   },
   "soul.read.center.ajna.you_open_they_defined.body": {
     en: "Their certainty can sound absolute. Leave room to stay curious and flexible.",
-    nl: "Hun zekerheid klinkt soms vast. Houd ruimte voor nieuwsgierigheid en eigen vragen.",
+    nl: "De zekerheid van de ander klinkt soms stellig. Houd ruimte voor nieuwsgierigheid en eigen vragen.",
   },
   "soul.read.center.ajna.you_defined_they_open.body": {
     en: "Your thinking holds a steady frame. Share views as ideas, not final verdicts.",
@@ -1519,7 +1528,7 @@ const LOVE_TEXT_BANK: Record<string, LocalizedPair> = {
   },
   "soul.read.center.ajna.both_open.body": {
     en: "You both stay mentally flexible. Capture good ideas simply and skip overthinking.",
-    nl: "Jullie blijven allebei lenig in het hoofd. Noteer ideeën simpel en pieker niet.",
+    nl: "Jullie blijven allebei flexibel in het hoofd. Noteer ideeën simpel en pieker niet.",
   },
   "soul.read.center.head.you_open_they_defined.body": {
     en: "Their big questions can stick in your head. You do not need to solve them.",
@@ -1596,7 +1605,7 @@ export function resolveLoveEditorialText(
       });
     if (names.length === 1) params.listed = names[0];
     else if (names.length === 2) params.listed = `${names[0]} en ${names[1]}`;
-    else if (names.length > 2) params.listed = `${names.slice(0, -1).join(", ")}, en ${names[names.length - 1]}`;
+    else if (names.length > 2) params.listed = `${names.slice(0, -1).join(", ")} en ${names[names.length - 1]}`;
   }
 
   const interpolated = interpolate(pick(locale, entry), params);

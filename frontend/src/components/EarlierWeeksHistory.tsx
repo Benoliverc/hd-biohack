@@ -15,6 +15,7 @@ import {
   isEveningCloseCompletion,
 } from "@/lib/eveningSignatureClose";
 import { useI18n } from "@/lib/i18n";
+import { localizeProtocolText } from "@/lib/protocolNl";
 import { formatProtocolNoteKey } from "@/lib/protocolsBlueprint";
 import {
   filterHistoryRows,
@@ -374,7 +375,7 @@ const EarlierWeeksHistory = forwardRef(function EarlierWeeksHistory(
                       kind: item.kind,
                     });
                     const display = evening ? eveningCloseDisplay(item.label) : null;
-                    const title = display ? t(display.titleKey) : item.label;
+                    const title = display ? t(display.titleKey) : localizeProtocolText(locale, item.label);
                     const answer =
                       display?.answerKey != null ? t(display.answerKey) : null;
                     return (
@@ -397,12 +398,12 @@ const EarlierWeeksHistory = forwardRef(function EarlierWeeksHistory(
                         ) : null}
                         {item.kind === "baseline" ? (
                           <span className="rounded-full bg-sunken px-1.5 py-0.5 type-caption text-fg-secondary">
-                            baseline
+                            {t("protocols.week.pillBaseline")}
                           </span>
                         ) : null}
                         {item.kind === "kit" || isTodayKitItemId(item.id) ? (
                           <span className="rounded-full bg-sunken px-1.5 py-0.5 type-caption text-fg-secondary">
-                            kit
+                            {t("protocols.week.pillKit")}
                           </span>
                         ) : null}
                         {item.reflection ? (
