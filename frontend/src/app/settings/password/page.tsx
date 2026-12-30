@@ -37,8 +37,13 @@ export default function SettingsPasswordPage() {
         currentRef.current?.focus();
         return;
       }
-      if (newPassword.length < 8) {
+      if (!newPassword.trim() || newPassword.length < 8) {
         setError(t("login.passwordTooShort"));
+        newRef.current?.focus();
+        return;
+      }
+      if (new TextEncoder().encode(newPassword).length > 72) {
+        setError(t("login.passwordTooLong"));
         newRef.current?.focus();
         return;
       }

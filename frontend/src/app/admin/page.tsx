@@ -805,8 +805,86 @@ export default function AdminPage() {
                   {pulse?.signals?.quiet_over_7d ?? 0} previously active quiet &gt;7d
                 </span>
               </button>
+              {pulse?.mail_health &&
+              (pulse.mail_health.status !== "ready" || pulse.mail_health.failed_7d > 0) ? (
+                <a
+                  href="#admin-mail-health"
+                  className="admin-signal-chip is-amber"
+                >
+                  <span className="admin-dot is-rust" aria-hidden />
+                  <span>
+                    {pulse.mail_health.failed_7d > 0
+                      ? `${pulse.mail_health.failed_7d} reset mail failure${pulse.mail_health.failed_7d === 1 ? "" : "s"} (7d)`
+                      : "Reset mail needs attention"}
+                  </span>
+                </a>
+              ) : null}
             </div>
           </section>
+
+          {pulse?.mail_health ? (() => {
+            const mh = pulse.mail_health;
+            const isHealthy = mh.status === "ready" && mh.failed_7d === 0;
+            const isUnconfigured = mh.status === "unconfigured";
+            const badgeClass = isHealthy
+              ? "admin-badge is-sage"
+              : isUnconfigured
+                ? "admin-badge is-behind"
+                : "admin-badge is-amber";
+            const badgeLabel = isHealthy
+              ? "Ready"
+              : isUnconfigured
+                ? "Not configured"
+                : "Needs attention";
+            return (
+              <section
+                id="admin-mail-health"
+                className="admin-card space-y-2.5"
+                data-testid="admin-mail-health"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="admin-kicker">Password reset mail</p>
+                  <span className={badgeClass}>{badgeLabel}</span>
+                </div>
+                <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-fg-secondary">
+                  <span>
+                    Sender domain{" "}
+                    <strong className="font-mono text-fg">
+                      {mh.from_domain || "not set"}
+                    </strong>
+                  </span>
+                  <span>
+                    Reset link host{" "}
+                    <strong className="font-mono text-fg">
+                      {mh.frontend_base_url || "not set"}
+                    </strong>
+                  </span>
+                  <span>
+                    7d delivery{" "}
+                    <strong className="text-fg tabular-nums">
+                      {mh.sent_7d} sent · {mh.failed_7d} failed
+                    </strong>
+                  </span>
+                </div>
+                {mh.warnings.length > 0 ? (
+                  <ul className="space-y-1 text-xs text-fg-secondary">
+                    {mh.warnings.map((w) => (
+                      <li key={w} className="flex items-start gap-2">
+                        <span className="mt-1 admin-dot is-amber" aria-hidden />
+                        <span>{w}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                {mh.last_failure_at ? (
+                  <p className="admin-alert-danger text-xs">
+                    Last failure: HTTP {mh.last_failure_status ?? 0} (
+                    {mh.last_failure_reason || "error"}) · {formatWhen(mh.last_failure_at)}
+                  </p>
+                ) : null}
+              </section>
+            );
+          })() : null}
 
           <section className="admin-card space-y-3">
             <div className="flex flex-wrap items-end justify-between gap-2">

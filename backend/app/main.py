@@ -81,6 +81,17 @@ async def lifespan(_: FastAPI):
     settings = get_settings()
     if settings.is_production and settings.seed_dev_users:
         raise RuntimeError("SEED_DEV_USERS must not be enabled in production.")
+    if settings.is_production:
+        from .mail import mail_config_status
+
+        mail_status = mail_config_status()
+        for warning in mail_status["warnings"]:
+            logger.warning("Production mail config warning: %s", warning)
+        ua_lower = (settings.nominatim_user_agent or "").lower()
+        if "example.com" in ua_lower or "local-dev" in ua_lower:
+            logger.warning(
+                "Production config warning: NOMINATIM_USER_AGENT still uses placeholder value."
+            )
     init_ephemeris()
     init_db()
     cleanup_probe_user()

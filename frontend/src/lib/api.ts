@@ -780,6 +780,19 @@ export type AdminFeatureAdoption = {
   avg_kit_items: number;
 };
 
+export type AdminMailHealth = {
+  status: "ready" | "warning" | "unconfigured";
+  configured: boolean;
+  from_domain: string;
+  frontend_base_url: string;
+  warnings: string[];
+  sent_7d: number;
+  failed_7d: number;
+  last_failure_at?: string | null;
+  last_failure_status?: number | null;
+  last_failure_reason?: string | null;
+};
+
 export type AdminOverviewPulse = {
   new_today_count: number;
   new_today: AdminNewUserBrief[];
@@ -801,6 +814,7 @@ export type AdminOverviewPulse = {
   today_moves_landed_pct?: number | null;
   signals?: AdminFounderSignals;
   platform_mix?: AdminPlatformSplit[];
+  mail_health?: AdminMailHealth | null;
 };
 
 export type AdminInsights = {

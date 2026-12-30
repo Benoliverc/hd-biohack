@@ -844,6 +844,19 @@ class AdminFeatureAdoptionOut(BaseModel):
     avg_kit_items: float = 0.0
 
 
+class AdminMailHealthOut(BaseModel):
+    status: Literal["ready", "warning", "unconfigured"] = "unconfigured"
+    configured: bool = False
+    from_domain: str = ""
+    frontend_base_url: str = ""
+    warnings: list[str] = Field(default_factory=list)
+    sent_7d: int = 0
+    failed_7d: int = 0
+    last_failure_at: UtcDatetime | None = None
+    last_failure_status: int | None = None
+    last_failure_reason: str | None = None
+
+
 class AdminOverviewPulseOut(BaseModel):
     new_today_count: int
     new_today: list[AdminNewUserBrief]
@@ -865,6 +878,7 @@ class AdminOverviewPulseOut(BaseModel):
     today_moves_landed_pct: float | None = None
     signals: AdminFounderSignalsOut = Field(default_factory=AdminFounderSignalsOut)
     platform_mix: list[AdminPlatformSplitOut] = Field(default_factory=list)
+    mail_health: AdminMailHealthOut | None = None
 
 
 class AdminInsightsOut(BaseModel):

@@ -19,6 +19,9 @@ export function accountApiMessage(
   ) {
     return t("login.passwordTooShort");
   }
+  if (/72\s*bytes/i.test(message)) {
+    return t("login.passwordTooLong");
+  }
   if (message.includes("Email or password") || /didn['’]t work/i.test(message)) {
     return t("login.genericAuthError");
   }
