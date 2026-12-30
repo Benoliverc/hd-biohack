@@ -418,7 +418,8 @@ html.dark .chart-v9::before,
 /* Essentials synthesis portrait card matching Soul editorial voice */
 .chart-synth-card {
   border-radius: 18px;
-  padding: 1rem;
+  padding: 0;
+  overflow: hidden;
   background: linear-gradient(155deg, var(--growth-soft) 0%, var(--elevated) 60%);
   border: 1px solid color-mix(in srgb, var(--growth) 52%, var(--border));
 }
@@ -427,6 +428,41 @@ html.dark .chart-synth-card,
 .dark .chart-synth-card {
   background: linear-gradient(155deg, var(--growth-soft) 0%, var(--elevated) 62%);
   border-color: color-mix(in srgb, var(--growth) 64%, var(--border));
+}
+
+.chart-synth-body {
+  padding: 1rem;
+}
+
+.chart-synth-antenna-footer {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border: 0;
+  border-top: 1px solid var(--energy);
+  background: var(--energy-soft);
+  padding: 0.65rem 1rem;
+  text-align: left;
+  cursor: pointer;
+  transition: opacity 150ms ease;
+}
+
+.chart-synth-antenna-footer:hover {
+  opacity: 0.92;
+}
+
+.chart-synth-antenna-footer:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.chart-synth-antenna-drawer {
+  border-top: 1px solid var(--border);
+  background: var(--sunken);
+  padding: 0.75rem 1rem;
 }
 
 .chart-synth-title,

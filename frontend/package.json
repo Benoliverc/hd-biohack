@@ -91,6 +91,7 @@
     "assert:email-auth-hardening": "node scripts/assert-email-auth-hardening.mjs",
     "assert:chart-generation-animation": "node scripts/assert-chart-generation-animation.mjs",
     "assert:prelaunch-polish": "node scripts/assert-prelaunch-polish.mjs",
+    "assert:calm-default-option1": "node scripts/assert-calm-default-option1.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/run-tests.mjs"
   },

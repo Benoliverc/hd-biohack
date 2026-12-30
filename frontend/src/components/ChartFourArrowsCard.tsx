@@ -64,7 +64,7 @@ function MiniArrowsDiagram({
   selectedKey,
 }: {
   directions: Record<VariableKey, ArrowDirection | null>;
-  selectedKey: VariableKey;
+  selectedKey: VariableKey | null;
 }) {
   const drawArrow = (
     key: VariableKey,
@@ -73,9 +73,9 @@ function MiniArrowsDiagram({
     dir: ArrowDirection | null,
   ) => {
     const color = arrowColor(dir);
-    const active = selectedKey === key;
+    const active = selectedKey === null || selectedKey === key;
     const opacity = active ? 1 : 0.42;
-    const sw = active ? 2.2 : 1.7;
+    const sw = selectedKey === key ? 2.2 : selectedKey === null ? 1.8 : 1.7;
     if (dir === "left") {
       return (
         <g key={key} opacity={opacity}>
@@ -123,7 +123,7 @@ export function ChartFourArrowsCard({
   personName = "",
 }: ChartFourArrowsCardProps) {
   const { t, locale } = useI18n();
-  const [selectedKey, setSelectedKey] = useState<VariableKey>("environment");
+  const [selectedKey, setSelectedKey] = useState<VariableKey | null>(null);
   const otherName = personName.trim();
   const nameArg = otherName || undefined;
 
@@ -197,7 +197,7 @@ export function ChartFourArrowsCard({
 
   if (tiles.length === 0) return null;
 
-  const selected = tiles.find((tile) => tile.key === selectedKey) ?? tiles[0];
+  const selected = selectedKey ? tiles.find((tile) => tile.key === selectedKey) ?? null : null;
   const directions: Record<VariableKey, ArrowDirection | null> = {
     digestion: variableArrows?.digestion ?? null,
     environment: variableArrows?.environment ?? null,
@@ -221,7 +221,7 @@ export function ChartFourArrowsCard({
               {subtitle}
             </p>
           </div>
-          <MiniArrowsDiagram directions={directions} selectedKey={selected.key} />
+          <MiniArrowsDiagram directions={directions} selectedKey={selected?.key ?? null} />
         </div>
 
         <div className="chart-arrows-legend">
@@ -241,7 +241,7 @@ export function ChartFourArrowsCard({
           aria-label={kicker}
         >
           {tiles.map((tile) => {
-            const isSel = tile.key === selected.key;
+            const isSel = selected?.key === tile.key;
             const dirCls = tile.dir === "left" ? "is-left" : tile.dir === "right" ? "is-right" : "";
             return (
               <button
@@ -249,7 +249,7 @@ export function ChartFourArrowsCard({
                 type="button"
                 data-arrow-key={tile.key}
                 aria-pressed={isSel}
-                onClick={() => setSelectedKey(tile.key)}
+                onClick={() => setSelectedKey((prev) => (prev === tile.key ? null : tile.key))}
                 className={`chart-arrow-tile ${dirCls}${isSel ? " is-selected" : ""}`}
               >
                 <span className="text-xs text-fg-muted">{tile.question}</span>
@@ -264,46 +264,51 @@ export function ChartFourArrowsCard({
                   ) : null}
                   <span>{tile.valueName}</span>
                 </span>
-                <span className="mt-1 text-xs leading-snug text-fg-secondary">
-                  {tile.cue}
-                </span>
               </button>
             );
           })}
         </div>
-      </div>
 
-      <div
-        className="chart-arrows-footer"
-        data-arrows-footer={selected.key}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm font-semibold text-fg">
-            {selected.featureLabel} · {selected.valueName}
-          </p>
-          {selected.dir ? (
-            <span
-              className={`chart-arrow-dir-pill ${selected.dir === "left" ? "is-left" : "is-right"}`}
-            >
-              {selected.dir === "left"
-                ? `← ${t("chart.p1.arrowsActiveBadge")}`
-                : `→ ${t("chart.p1.arrowsReceptiveBadge")}`}
-            </span>
-          ) : null}
-        </div>
-        <p className="mt-1.5 text-sm leading-relaxed text-fg-secondary">
-          {selected.body}
-        </p>
-        <p className="mt-2 text-xs leading-relaxed text-fg">
-          <strong className="font-semibold">{actionLabel}</strong>{" "}
-          {selected.actionLine}
-        </p>
-        {selected.caveat ? (
-          <p className="mt-2 text-xs leading-snug text-fg-muted">
-            {selected.caveat}
+        {!selected ? (
+          <p className="mt-2.5 text-center text-xs text-fg-muted" data-testid="chart-arrows-tap-hint">
+            {t("chart.p1.arrowsTapHint")}
           </p>
         ) : null}
       </div>
+
+      {selected ? (
+        <div
+          className="chart-arrows-footer"
+          data-arrows-footer={selected.key}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm font-semibold text-fg">
+              {selected.featureLabel} · {selected.valueName}
+            </p>
+            {selected.dir ? (
+              <span
+                className={`chart-arrow-dir-pill ${selected.dir === "left" ? "is-left" : "is-right"}`}
+              >
+                {selected.dir === "left"
+                  ? `← ${t("chart.p1.arrowsActiveBadge")}`
+                  : `→ ${t("chart.p1.arrowsReceptiveBadge")}`}
+              </span>
+            ) : null}
+          </div>
+          <p className="mt-1.5 text-sm leading-relaxed text-fg-secondary">
+            {selected.body}
+          </p>
+          <p className="mt-2 text-xs leading-relaxed text-fg">
+            <strong className="font-semibold">{actionLabel}</strong>{" "}
+            {selected.actionLine}
+          </p>
+          {selected.caveat ? (
+            <p className="mt-2 text-xs leading-snug text-fg-muted">
+              {selected.caveat}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }

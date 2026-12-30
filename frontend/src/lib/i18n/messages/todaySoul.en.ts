@@ -674,6 +674,7 @@ export const todaySoulMessages = {
   "soul.upgrade.spectrum.jumpPlaybookAria": "Show {label} in Playbook",
   "soul.upgrade.spectrum.jumpLoveAria": "Show {label} in Love",
   "soul.upgrade.spectrum.closeAria": "Hide spectrum details",
+  "soul.upgrade.spectrum.tapBarHint": "Tap any bar to see what drives it",
   "soul.upgrade.channels.summaryCountOne": "1 active channel between you and {name}.",
   "soul.upgrade.channels.summaryCount": "{count} active channels between you and {name}.",
   "soul.upgrade.channels.summaryFallbackName": "this person",

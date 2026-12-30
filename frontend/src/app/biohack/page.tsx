@@ -1554,6 +1554,13 @@ function WeekSkyCard({
     .filter((day) => (rowsByDay.get(day)?.length ?? 0) > 0)
     .map((day) => ({ day, rows: rowsByDay.get(day) || [] }));
   const weekQualifier = localizeProtocolText(locale, theme.trim() || weekLabel);
+  const dayLetters =
+    locale === "nl"
+      ? ["M", "D", "W", "D", "V", "Z", "Z"]
+      : ["M", "T", "W", "T", "F", "S", "S"];
+  const activeDaysCount = weekKeys.filter(
+    (day) => (rowsByDay.get(day)?.length ?? 0) > 0,
+  ).length;
 
   return (
     <details
@@ -1562,23 +1569,47 @@ function WeekSkyCard({
       className="disclosure group rounded-2xl border border-border bg-elevated px-4 py-3 shadow-soft"
       data-testid="week-plan"
     >
-      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 marker:content-none [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-12 cursor-pointer list-none items-start gap-2 marker:content-none [&::-webkit-details-marker]:hidden">
         <ChevronRight
           data-disclosure-chevron
-          className="h-4 w-4 shrink-0 text-fg-secondary transition-transform"
+          className="mt-1 h-4 w-4 shrink-0 text-fg-secondary transition-transform"
           aria-hidden
         />
-        <span className="min-w-0 flex-1 truncate text-sm">
-          <span className="font-semibold text-fg">{t("page.protocols.thisWeek")}</span>
-          {weekQualifier ? (
-            <span className="font-normal text-fg-secondary"> · {weekQualifier}</span>
-          ) : null}
-        </span>
-        {shownRows.length > 0 ? (
-          <span className="shrink-0 text-xs font-normal text-fg-secondary" data-testid="week-line-count">
-            {t("page.protocols.checkedShort", { n: shownRows.length })}
+        <span className="min-w-0 flex-1 space-y-1.5">
+          <span className="flex items-center justify-between gap-2">
+            <span className="min-w-0 flex-1 truncate text-sm">
+              <span className="font-semibold text-fg">{t("page.protocols.thisWeek")}</span>
+              {weekQualifier ? (
+                <span className="font-normal text-fg-secondary"> · {weekQualifier}</span>
+              ) : null}
+            </span>
+            <span className="flex shrink-0 items-center gap-1.5">
+              {!open ? (
+                <span className="proto-role-pill">
+                  {t("protocols.v2.weekDaysPill", { done: activeDaysCount })}
+                </span>
+              ) : null}
+              {shownRows.length > 0 ? (
+                <span className="shrink-0 text-xs font-normal text-fg-secondary" data-testid="week-line-count">
+                  {t("page.protocols.checkedShort", { n: shownRows.length })}
+                </span>
+              ) : null}
+            </span>
           </span>
-        ) : null}
+          <span className="proto-week-dots" data-testid="week-day-dots" aria-hidden="true">
+            {weekKeys.map((day, idx) => {
+              const hasActivity = (rowsByDay.get(day)?.length ?? 0) > 0;
+              return (
+                <span
+                  key={day}
+                  className={`proto-week-dot${hasActivity ? " is-done" : ""}`}
+                >
+                  {dayLetters[idx] ?? ""}
+                </span>
+              );
+            })}
+          </span>
+        </span>
       </summary>
       <div className="mt-3 space-y-3">
       {theme && (
