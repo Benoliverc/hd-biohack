@@ -74,7 +74,7 @@ export const CHANNEL_CARD_GUIDANCE: Record<string, LocalizedChannelGuidance> = {
     },
     nl: {
       inBalance: "Het eigen dagritme eren zodat anderen vanzelf meebewegen in die rust.",
-      watchFor: "Een strak extern schema volgen dat botst met het natuurlijke tempo.",
+      watchFor: "Een strak extern schema volgen dat botst met het eigen tempo.",
       inPractice: "Houd vandaag één vast dagmoment soepel genoeg om mee te ademen.",
     },
   },
@@ -459,7 +459,7 @@ const FALLBACK_GUIDANCE: LocalizedChannelGuidance = {
     inPractice: "Notice one moment today where this strength works without extra push.",
   },
   nl: {
-    inBalance: "Deze vaste bedrading rustig gebruiken met Strategy en Authority.",
+    inBalance: "Deze vaste bedrading rustig gebruiken met Strategie en Autoriteit.",
     watchFor: "Dit thema continu forceren of juist wegdrukken.",
     inPractice: "Merk vandaag één moment op waarop deze kracht vanzelf werkt.",
   },

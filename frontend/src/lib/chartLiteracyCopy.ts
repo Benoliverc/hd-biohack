@@ -55,49 +55,49 @@ export type IncarnationCrossCornerGates = {
 
 const DEEP_INTRO_YOU: Voice = {
   en: "This is your Incarnation Cross, the {crossName}. It is the through-line of your life, written in four gates: Gate {ps} ({psName}), Gate {pe} ({peName}), Gate {ds} ({dsName}), and Gate {de} ({deName}).",
-  nl: "Dit is je Incarnation Cross, de {crossName}. Het is de rode draad van je leven, geschreven in vier gates: Gate {ps} ({psName}), Gate {pe} ({peName}), Gate {ds} ({dsName}) en Gate {de} ({deName}).",
+  nl: "Dit is je Incarnation Cross: {crossName}. Het is de rode draad van je leven, geschreven in vier poorten: Poort {ps} ({psName}), Poort {pe} ({peName}), Poort {ds} ({dsName}) en Poort {de} ({deName}).",
 };
 
 const DEEP_INTRO_OTHER: Voice = {
   en: "This is {name}'s Incarnation Cross, the {crossName}. It is the through-line of {name}'s life, written in four gates: Gate {ps} ({psName}), Gate {pe} ({peName}), Gate {ds} ({dsName}), and Gate {de} ({deName}).",
-  nl: "Dit is het Incarnation Cross van {name}, de {crossName}. Het is de rode draad van het leven van {name}, geschreven in vier gates: Gate {ps} ({psName}), Gate {pe} ({peName}), Gate {ds} ({dsName}) en Gate {de} ({deName}).",
+  nl: "Dit is het Incarnation Cross van {name}: {crossName}. Het is de rode draad van het leven van {name}, geschreven in vier poorten: Poort {ps} ({psName}), Poort {pe} ({peName}), Poort {ds} ({dsName}) en Poort {de} ({deName}).",
 };
 
 const DEEP_CORNER_YOU: Record<"ps" | "pe" | "ds" | "de", Voice> = {
   ps: {
     en: "Personality Sun, Gate {ps}, is the part of that story you can usually name and talk about. {psMeaning}",
-    nl: "Personality Sun, Gate {ps}, is het deel van dat verhaal dat je meestal kunt benoemen en bespreken. {psMeaning}",
+    nl: "Personality Sun, Poort {ps}, is het deel van dat verhaal dat je meestal kunt benoemen en bespreken. {psMeaning}",
   },
   pe: {
     en: "Personality Earth, Gate {pe}, is what keeps you steady when that story gets loud. {peMeaning}",
-    nl: "Personality Earth, Gate {pe}, is wat je stabiel houdt wanneer dat verhaal hard wordt. {peMeaning}",
+    nl: "Personality Earth, Poort {pe}, is wat je stabiel houdt wanneer dat verhaal intens wordt. {peMeaning}",
   },
   ds: {
     en: "Design Sun, Gate {ds}, is the same story in your body, often before you have words for it. {dsMeaning}",
-    nl: "Design Sun, Gate {ds}, is hetzelfde verhaal in je lichaam, vaak voordat je er woorden voor hebt. {dsMeaning}",
+    nl: "Design Sun, Poort {ds}, is hetzelfde verhaal in je lichaam, vaak voordat je er woorden voor hebt. {dsMeaning}",
   },
   de: {
     en: "Design Earth, Gate {de}, is the quiet support underneath. {deMeaning}",
-    nl: "Design Earth, Gate {de}, is de stille steun eronder. {deMeaning}",
+    nl: "Design Earth, Poort {de}, is de stille steun eronder. {deMeaning}",
   },
 };
 
 const DEEP_CORNER_OTHER: Record<"ps" | "pe" | "ds" | "de", Voice> = {
   ps: {
     en: "Personality Sun, Gate {ps}, is the part of that story {name} can usually name and talk about. {psMeaning}",
-    nl: "Personality Sun, Gate {ps}, is het deel van dat verhaal dat {name} meestal kan benoemen en bespreken. {psMeaning}",
+    nl: "Personality Sun, Poort {ps}, is het deel van dat verhaal dat {name} meestal kan benoemen en bespreken. {psMeaning}",
   },
   pe: {
     en: "Personality Earth, Gate {pe}, is what keeps {name} steady when that story gets loud. {peMeaning}",
-    nl: "Personality Earth, Gate {pe}, is wat {name} stabiel houdt wanneer dat verhaal hard wordt. {peMeaning}",
+    nl: "Personality Earth, Poort {pe}, is wat {name} stabiel houdt wanneer dat verhaal intens wordt. {peMeaning}",
   },
   ds: {
     en: "Design Sun, Gate {ds}, is the same story in {name}'s body, often before {name} has words for it. {dsMeaning}",
-    nl: "Design Sun, Gate {ds}, is hetzelfde verhaal in het lichaam van {name}, vaak voordat {name} er woorden voor heeft. {dsMeaning}",
+    nl: "Design Sun, Poort {ds}, is hetzelfde verhaal in het lichaam van {name}, vaak voordat {name} er woorden voor heeft. {dsMeaning}",
   },
   de: {
     en: "Design Earth, Gate {de}, is the quiet support underneath for {name}. {deMeaning}",
-    nl: "Design Earth, Gate {de}, is de stille steun eronder voor {name}. {deMeaning}",
+    nl: "Design Earth, Poort {de}, is de stille steun eronder voor {name}. {deMeaning}",
   },
 };
 
@@ -108,11 +108,11 @@ const DEEP_ANGLE_YOU: Record<CrossAngle, Voice> = {
   },
   Juxtaposition: {
     en: "Because this is a Juxtaposition Cross, the theme stays steady. You tend to hold it in the same way, and that consistency is part of the point.",
-    nl: "Omdat dit een Juxtaposition Cross is, blijft het thema stabiel. Je houdt het meestal op dezelfde manier vast, en die consistentie is deel van het punt.",
+    nl: "Omdat dit een Juxtaposition Cross is, blijft het thema stabiel. Je houdt het meestal op dezelfde manier vast en die vastheid hoort erbij.",
   },
   "Left Angle": {
     en: "Because this is a Left Angle Cross, this theme comes alive with other people. You meet it in relationship, not only on your own.",
-    nl: "Omdat dit een Left Angle Cross is, komt dit thema tot leven met andere mensen. Je ontmoet het in relatie, niet alleen op jezelf.",
+    nl: "Omdat dit een Left Angle Cross is, komt dit thema tot leven met andere mensen. Je ontmoet het in contact, niet alleen op jezelf.",
   },
 };
 
@@ -123,11 +123,11 @@ const DEEP_ANGLE_OTHER: Record<CrossAngle, Voice> = {
   },
   Juxtaposition: {
     en: "Because this is a Juxtaposition Cross, the theme stays steady. {name} tends to hold it in the same way, and that consistency is part of the point.",
-    nl: "Omdat dit een Juxtaposition Cross is, blijft het thema stabiel. {name} houdt het meestal op dezelfde manier vast, en die consistentie is deel van het punt.",
+    nl: "Omdat dit een Juxtaposition Cross is, blijft het thema stabiel. {name} houdt het meestal op dezelfde manier vast en die vastheid hoort erbij.",
   },
   "Left Angle": {
     en: "Because this is a Left Angle Cross, this theme comes alive with other people. {name} meets it in relationship, not only alone.",
-    nl: "Omdat dit een Left Angle Cross is, komt dit thema tot leven met andere mensen. {name} ontmoet het in relatie, niet alleen op zichzelf.",
+    nl: "Omdat dit een Left Angle Cross is, komt dit thema tot leven met andere mensen. {name} ontmoet het in contact, niet alleen op zichzelf.",
   },
 };
 
@@ -195,7 +195,7 @@ const DIGESTION_YOU: Record<DigestionName, Voice> = {
   },
   Sound: {
     en: "Sound: you take the day in through sound and rhythm. A harsh noise, or a dead silence, can throw off how you process the day.",
-    nl: "Sound: je neemt de dag op via geluid en ritme. Hard lawaai, of een doodse stilte, kan verstoren hoe je de dag verwerkt.",
+    nl: "Sound: je neemt de dag op via geluid en ritme. Hard lawaai of juist een doodse stilte kan verstoren hoe je de dag verwerkt.",
   },
   Light: {
     en: "Light: you take the day in through light. A bright, direct setting helps the day register.",
@@ -222,7 +222,7 @@ const DIGESTION_OTHER: Record<DigestionName, Voice> = {
   },
   Sound: {
     en: "Sound: {name} takes the day in through sound and rhythm. A harsh noise, or a dead silence, can throw off how {name} processes the day.",
-    nl: "Sound: {name} neemt de dag op via geluid en ritme. Hard lawaai, of een doodse stilte, kan verstoren hoe {name} de dag verwerkt.",
+    nl: "Sound: {name} neemt de dag op via geluid en ritme. Hard lawaai of juist een doodse stilte kan verstoren hoe {name} de dag verwerkt.",
   },
   Light: {
     en: "Light: {name} takes the day in through light. A bright, direct setting helps the day register for {name}.",
@@ -307,7 +307,7 @@ const MOTIVATION_YOU: Record<MotivationName, Voice> = {
   },
   Innocence: {
     en: "Innocence: you move from a clean, uncomplicated motive. A layered justification can muddy the drive.",
-    nl: "Innocence: je beweegt vanuit een schoon, ongecompliceerd motief. Een gelaagde rechtvaardiging kan de drive vertroebelen.",
+    nl: "Innocence: je beweegt vanuit een zuiver, ongecompliceerd motief. Een gelaagde rechtvaardiging kan de drijfveer vertroebelen.",
   },
 };
 
@@ -318,11 +318,11 @@ const MOTIVATION_OTHER: Record<MotivationName, Voice> = {
   },
   Hope: {
     en: "Hope: {name} moves toward what could get better. A story with no future in it drains the drive.",
-    nl: "Hope: {name} beweegt naar wat beter kan worden. Een verhaal zonder toekomst erin put de drive uit.",
+    nl: "Hope: {name} beweegt naar wat beter kan worden. Een verhaal zonder toekomst erin put de drijfveer uit.",
   },
   Desire: {
     en: "Desire: {name} moves toward what is wanted. A purely dutiful reason, with no want in it, goes flat.",
-    nl: "Desire: {name} beweegt naar wat gewild is. Een puur plichtmatige reden, zonder verlangen erin, wordt vlak.",
+    nl: "Desire: {name} beweegt naar wat echt wordt verlangd. Een puur plichtmatige reden, zonder verlangen erin, wordt vlak.",
   },
   Need: {
     en: "Need: {name} moves because something is required. Optional extras matter less than the thing that is actually needed.",
@@ -334,13 +334,13 @@ const MOTIVATION_OTHER: Record<MotivationName, Voice> = {
   },
   Innocence: {
     en: "Innocence: {name} moves from a clean, uncomplicated motive. A layered justification can muddy the drive.",
-    nl: "Innocence: {name} beweegt vanuit een schoon, ongecompliceerd motief. Een gelaagde rechtvaardiging kan de drive vertroebelen.",
+    nl: "Innocence: {name} beweegt vanuit een zuiver, ongecompliceerd motief. Een gelaagde rechtvaardiging kan de drijfveer vertroebelen.",
   },
 };
 
 export const VARIABLE_APPROX_MARKER: Record<Locale, string> = {
   en: "approximate",
-  nl: "ongeveer",
+  nl: "bij benadering",
 };
 
 export function snapshotVariableValue(name: string, locale: Locale, timeUnknown: boolean): string {
@@ -352,9 +352,13 @@ export function snapshotVariableCaveat(
   locale: Locale,
 ): string {
   if (locale === "nl") {
-    const word =
-      feature === "Digestion" ? "spijsvertering" : feature === "Perspective" ? "perspectief" : "motivatie";
-    return `De geboortetijd is onbekend, dus deze ${word} is ongeveer. Als de echte tijd ver van 12:00 ligt, kan het de naastgelegen waarde zijn.`;
+    const phrase =
+      feature === "Digestion"
+        ? "deze spijsvertering"
+        : feature === "Perspective"
+          ? "dit perspectief"
+          : "deze motivatie";
+    return `De geboortetijd is onbekend, dus ${phrase} is bij benadering. Als de echte tijd ver van 12:00 ligt, kan het de naastgelegen waarde zijn.`;
   }
   return `Birth time is unknown, so this ${feature} is approximate. If the true time is far from noon, it may be the adjacent value.`;
 }

@@ -7,6 +7,7 @@
  * Dutch voice tables load lazily via useChartVoiceDeepLazy() so EN never downloads them.
  */
 import { useEffect, useState } from "react";
+import { PROFILE_LINE_NAMES_NL } from "@/lib/hdCore";
 import type { Locale } from "@/lib/i18n/types";
 import {
   DEEP_DIVE_DEFINED_CENTER_COPY as DEEP_DIVE_DEFINED_CENTER_COPY_EN,
@@ -94,11 +95,12 @@ export function deepDiveProfileLearnMore(profile: string, locale: Locale, person
   const stitch = nl ? nl.PROFILE_STITCH_VOICE_NL : PROFILE_STITCH_VOICE_EN;
   const a = Number(match[1]);
   const b = Number(match[2]);
+  const lineLabel = (n: number) => (nl ? PROFILE_LINE_NAMES_NL[n] || LINE_NAME[n] || "" : LINE_NAME[n] || "");
   return stitch
     .replaceAll("{a}", () => String(a))
     .replaceAll("{b}", () => String(b))
-    .replaceAll("{lineA}", () => LINE_NAME[a] || "")
-    .replaceAll("{lineB}", () => LINE_NAME[b] || "")
+    .replaceAll("{lineA}", () => lineLabel(a))
+    .replaceAll("{lineB}", () => lineLabel(b))
     .replaceAll("{briefA}", () => fillChartVoiceName(lines[String(a)] || "", name))
     .replaceAll("{briefB}", () => fillChartVoiceName(lines[String(b)] || "", name))
     .replaceAll("{name}", () => name);

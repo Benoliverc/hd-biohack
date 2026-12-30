@@ -557,38 +557,38 @@ function definitionSentence(
   if (locale === "nl") {
     if (!name) {
       if (defId === "single") {
-        return "Je vaste centra lopen als een vloeiend geheel, waardoor je tempo ook alleen stabiel aanvoelt.";
+        return "Je vaste centra lopen als één vloeiend geheel, waardoor je tempo ook alleen stabiel aanvoelt.";
       }
       if (defId === "none") {
-        return "Geen vast kanaal zet je op een vast spoor: juiste mensen en plekken vormen het kompas.";
+        return "Geen vast kanaal zet je op één spoor: de juiste mensen en plekken vormen het kompas.";
       }
       if (defId === "triple_split" || defId === "quadruple_split") {
         return "Je vaste energie loopt in meerdere eilandjes, waardoor wandelen of tijd tussen verschillende mensen alles laat doorstromen.";
       }
       if (joiningCount === 1) {
-        return "Je split verbindt twee aparte delen van je bedrading; een enkele bruggate verklaart waarom de juiste ander alles laat klikken.";
+        return "Je gespleten definitie houdt twee delen van je energie apart; één brugpoort verklaart waarom de juiste ander alles laat samenvallen.";
       }
       if (joiningCount > 1) {
-        return `Je split verbindt twee aparte delen van je bedrading; ${joiningCount} bruggates verklaren waarom de juiste mensen alles laten klikken.`;
+        return `Je gespleten definitie houdt twee delen van je energie apart; ${joiningCount} brugpoorten verklaren waarom de juiste mensen alles laten samenvallen.`;
       }
-      return "Je split verbindt twee aparte delen van je bedrading, waardoor het juiste gezelschap alles soepel laat samenvallen.";
+      return "Je gespleten definitie houdt twee delen van je energie apart, waardoor het juiste gezelschap alles soepel laat samenvallen.";
     }
     if (defId === "single") {
-      return `De vaste centra van ${name} lopen als een vloeiend geheel, waardoor het eigen ritme ook alleen stabiel voelt.`;
+      return `De vaste centra van ${name} lopen als één vloeiend geheel, waardoor het eigen ritme ook alleen stabiel voelt.`;
     }
     if (defId === "none") {
-      return `Geen vast kanaal zet ${name} op een enkel spoor: de juiste mensen en plekken vormen het kompas.`;
+      return `Geen vast kanaal zet ${name} op één spoor: de juiste mensen en plekken vormen het kompas.`;
     }
     if (defId === "triple_split" || defId === "quadruple_split") {
       return `De vaste energie van ${name} loopt in meerdere eilandjes, waardoor afwisseling en ruimte tussen mensen helpen alles te laten stromen.`;
     }
     if (joiningCount === 1) {
-      return `De split van ${name} houdt twee delen apart; een enkele bruggate verklaart waarom de juiste ander alles laat klikken.`;
+      return `De gespleten definitie van ${name} houdt twee delen apart; één brugpoort verklaart waarom de juiste ander alles laat samenvallen.`;
     }
     if (joiningCount > 1) {
-      return `De split van ${name} houdt twee delen apart; ${joiningCount} bruggates verklaren waarom de juiste mensen alles laten klikken.`;
+      return `De gespleten definitie van ${name} houdt twee delen apart; ${joiningCount} brugpoorten verklaren waarom de juiste mensen alles laten samenvallen.`;
     }
-    return `De split van ${name} houdt twee delen apart, waardoor passend gezelschap alles soepel laat samenvallen.`;
+    return `De gespleten definitie van ${name} houdt twee delen apart, waardoor passend gezelschap alles soepel laat samenvallen.`;
   }
 
   if (!name) {

@@ -141,19 +141,19 @@ const NL: TodaySkyCopy = {
   toggle: "Hemel van vandaag",
   showAria: "Toon de hemel van vandaag op deze chart",
   hideAria: "Verberg de hemel van vandaag op deze chart",
-  skyGate: "Sky gate",
+  skyGate: "Hemelpoort",
   skyGateHint:
-    "In de hemel vandaag. Geen gate in deze chart, tenzij er al een Personality- of Design-chip staat.",
-  skyBridge: "Sky bridge",
+    "In de hemel vandaag. Geen poort in deze chart, tenzij er al een Personality- of Design-chip staat.",
+  skyBridge: "Hemelbrug",
   skyBridgeHint:
     "De hemel maakt dit kanaal nu compleet. Het is geen kanaal dat altijd aanstaat in je chart.",
   skyGateTitle: (gate) =>
-    `Sky gate ${gate}. In de hemel vandaag, niet altijd aan in deze chart.`,
+    `Hemelpoort ${gate}. In de hemel vandaag, niet altijd aan in deze chart.`,
   skyBridgeTitle: (bridge) => {
     const named = bridge.name ? ` ${bridge.name}` : "";
-    return `Sky bridge ${bridge.a}-${bridge.b}${named}. De hemel maakt dit nu compleet. Geen kanaal dat altijd aanstaat in deze chart.`;
+    return `Hemelbrug ${bridge.a}-${bridge.b}${named}. De hemel maakt dit nu compleet. Geen kanaal dat altijd aanstaat in deze chart.`;
   },
-  empty: "Nu geen sky gates of sky bridges op deze chart.",
+  empty: "Nu geen hemelpoorten of hemelbruggen op deze chart.",
   needsSaved: "De hemel van vandaag heeft een opgeslagen chart nodig.",
   loading: "De hemel van vandaag wordt geladen.",
   error: "De hemel van vandaag kon niet geladen worden. Deze chart blijft de geboortechart.",
