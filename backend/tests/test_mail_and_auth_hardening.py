@@ -175,11 +175,32 @@ def test_send_password_reset_email_success_en_and_nl(monkeypatch):
         assert en_payload["to"] == ["alex@hdbaseline.com"]
         assert en_payload["subject"] == "Reset your Baseline password"
         assert "https://hdbaseline.com/reset-password?token=abc" in en_payload["text"]
+        assert "html" in en_payload
+        assert 'lang="en"' in en_payload["html"]
+        assert "Reset your password" in en_payload["html"]
+        assert "Choose a new password for your Baseline account." in en_payload["html"]
+        assert 'href="https://hdbaseline.com/reset-password?token=abc"' in en_payload["html"]
+        assert 'href="https://hdbaseline.com/reset-password"' not in en_payload["html"]
+        assert "Design preview" not in en_payload["html"]
+        assert "Design preview" not in en_payload["text"]
+        assert "—" not in en_payload["html"]
+        assert "–" not in en_payload["html"]
 
         nl_payload = mock_post.call_args_list[1].kwargs["json"]
         assert nl_payload["to"] == ["maya@hdbaseline.com"]
         assert nl_payload["subject"] == "Stel een nieuw wachtwoord in voor Baseline"
         assert "https://hdbaseline.com/reset-password?token=def" in nl_payload["text"]
+        assert "html" in nl_payload
+        assert 'lang="nl"' in nl_payload["html"]
+        assert "Stel een nieuw wachtwoord in" in nl_payload["html"]
+        assert "Kies een nieuw wachtwoord voor je Baseline account." in nl_payload["html"]
+        assert 'href="https://hdbaseline.com/reset-password?token=def"' in nl_payload["html"]
+        assert 'href="https://hdbaseline.com/reset-password"' not in nl_payload["html"]
+        assert "Design preview" not in nl_payload["html"]
+        assert "Design preview" not in nl_payload["text"]
+        assert "je Baseline account" in nl_payload["html"]
+        assert "—" not in nl_payload["html"]
+        assert "–" not in nl_payload["html"]
 
         db = SessionLocal()
         try:
@@ -192,6 +213,82 @@ def test_send_password_reset_email_success_en_and_nl(monkeypatch):
             assert all(r.user_id is None and r.email == "" for r in rows)
         finally:
             db.close()
+    finally:
+        _clear_mail_events()
+        get_settings.cache_clear()
+
+
+def test_send_password_reset_email_html_design_and_plaintext_fallback(monkeypatch):
+    init_db()
+    _clear_mail_events()
+    try:
+        _set_mail_env(
+            monkeypatch,
+            key="re_test_key",
+            from_email="Baseline <noreply@hdbaseline.com>",
+            base_url="https://hdbaseline.com",
+        )
+        fake_res = MagicMock()
+        fake_res.status_code = 200
+        en_url = "https://hdbaseline.com/reset-password?token=real-en-token"
+        nl_url = "https://hdbaseline.com/reset-password?token=real-nl-token"
+        with patch("app.mail.httpx.post", return_value=fake_res) as mock_post:
+            send_password_reset_email(
+                to_email="alex@hdbaseline.com",
+                reset_url=en_url,
+                locale="en",
+            )
+            send_password_reset_email(
+                to_email="maya@hdbaseline.com",
+                reset_url=nl_url,
+                locale="nl",
+            )
+
+        en_payload = mock_post.call_args_list[0].kwargs["json"]
+        nl_payload = mock_post.call_args_list[1].kwargs["json"]
+
+        assert en_payload["subject"] == "Reset your Baseline password"
+        assert nl_payload["subject"] == "Stel een nieuw wachtwoord in voor Baseline"
+
+        assert en_payload["text"]
+        assert nl_payload["text"]
+        assert en_url in en_payload["text"]
+        assert nl_url in nl_payload["text"]
+        assert "Choose a new password for Baseline:" in en_payload["text"]
+        assert "Kies een nieuw wachtwoord voor Baseline:" in nl_payload["text"]
+
+        for payload, url, heading, expiry, ignore in (
+            (
+                en_payload,
+                en_url,
+                "Reset your password",
+                "This link expires in 60 minutes and can only be used once.",
+                "If you did not ask for a reset, you can ignore this email.",
+            ),
+            (
+                nl_payload,
+                nl_url,
+                "Stel een nieuw wachtwoord in",
+                "Deze link verloopt over 60 minuten en kan maar één keer worden gebruikt.",
+                "Heb je dit niet aangevraagd? Dan kun je deze e-mail negeren.",
+            ),
+        ):
+            html_body = payload["html"]
+            assert html_body
+            assert "background:#f7f6f2" in html_body
+            assert 'src="https://hdbaseline.com/apple-icon.png"' in html_body
+            assert 'width="64"' in html_body
+            assert 'height="64"' in html_body
+            assert heading in html_body
+            assert "background:#3a5642" in html_body
+            assert f'href="{url}"' in html_body
+            assert 'href="https://hdbaseline.com/reset-password"' not in html_body
+            assert expiry in html_body
+            assert ignore in html_body
+            assert "Design preview" not in html_body
+            assert "Design preview" not in payload["text"]
+            assert "—" not in html_body
+            assert "–" not in html_body
     finally:
         _clear_mail_events()
         get_settings.cache_clear()
