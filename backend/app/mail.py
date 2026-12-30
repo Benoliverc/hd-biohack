@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 import logging
 import re
 from email.utils import parseaddr
@@ -16,6 +17,137 @@ logger = logging.getLogger("hd_biohack.mail")
 
 _EMAIL_TOKEN_RE = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]+")
 _LOCALHOST_HOSTS = frozenset({"localhost", "127.0.0.1", "0.0.0.0", "::1"})
+_RESET_URL_PLACEHOLDER = "__RESET_URL__"
+
+_PASSWORD_RESET_HTML_EN = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reset your Baseline password</title>
+</head>
+<body style="margin:0;padding:0;background:#f7f6f2;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7f6f2;">
+  <tr>
+    <td align="center" style="padding:40px 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #ddd8ce;border-radius:16px;">
+        <tr>
+          <td align="center" style="padding:36px 32px 8px;">
+            <img src="https://hdbaseline.com/apple-icon.png" width="64" height="64" alt="Baseline" style="display:block;border-radius:14px;">
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:12px 32px 0;font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.25;color:#1c201d;">
+            Reset your password
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:12px 36px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.5;color:#5e645c;">
+            Choose a new password for your Baseline account.
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:28px 32px 8px;">
+            <a href="__RESET_URL__" style="display:inline-block;background:#3a5642;color:#f7f6f2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;font-weight:600;text-decoration:none;padding:14px 28px;border-radius:999px;">Choose a new password</a>
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:16px 36px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#82877e;">
+            This link expires in 60 minutes and can only be used once.
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:28px 32px 0;">
+            <div style="border-top:1px solid #efece4;font-size:0;line-height:0;">&nbsp;</div>
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:16px 36px 32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#82877e;">
+            If you did not ask for a reset, you can ignore this email. Your password will stay the same.
+          </td>
+        </tr>
+      </table>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;">
+        <tr>
+          <td align="center" style="padding:18px 16px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:1.5;color:#82877e;">
+            Baseline · <a href="https://hdbaseline.com" style="color:#4a6b53;text-decoration:none;">hdbaseline.com</a>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>
+"""
+
+_PASSWORD_RESET_HTML_NL = """<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stel een nieuw wachtwoord in voor Baseline</title>
+</head>
+<body style="margin:0;padding:0;background:#f7f6f2;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7f6f2;">
+  <tr>
+    <td align="center" style="padding:40px 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #ddd8ce;border-radius:16px;">
+        <tr>
+          <td align="center" style="padding:36px 32px 8px;">
+            <img src="https://hdbaseline.com/apple-icon.png" width="64" height="64" alt="Baseline" style="display:block;border-radius:14px;">
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:12px 32px 0;font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.25;color:#1c201d;">
+            Stel een nieuw wachtwoord in
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:12px 36px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.5;color:#5e645c;">
+            Kies een nieuw wachtwoord voor je Baseline account.
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:28px 32px 8px;">
+            <a href="__RESET_URL__" style="display:inline-block;background:#3a5642;color:#f7f6f2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;font-weight:600;text-decoration:none;padding:14px 28px;border-radius:999px;">Kies een nieuw wachtwoord</a>
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:16px 36px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#82877e;">
+            Deze link verloopt over 60 minuten en kan maar één keer worden gebruikt.
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:28px 32px 0;">
+            <div style="border-top:1px solid #efece4;font-size:0;line-height:0;">&nbsp;</div>
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:16px 36px 32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#82877e;">
+            Heb je dit niet aangevraagd? Dan kun je deze e-mail negeren. Je wachtwoord blijft hetzelfde.
+          </td>
+        </tr>
+      </table>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;">
+        <tr>
+          <td align="center" style="padding:18px 16px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:1.5;color:#82877e;">
+            Baseline · <a href="https://hdbaseline.com" style="color:#4a6b53;text-decoration:none;">hdbaseline.com</a>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>
+"""
+
+
+def _password_reset_html(*, reset_url: str, is_nl: bool) -> str:
+    """Render the approved password reset HTML with the real reset URL."""
+    template = _PASSWORD_RESET_HTML_NL if is_nl else _PASSWORD_RESET_HTML_EN
+    return template.replace(_RESET_URL_PLACEHOLDER, html.escape(reset_url, quote=True))
 
 
 def _extract_email_domain(from_addr: str) -> str:
@@ -134,6 +266,7 @@ def send_password_reset_email(*, to_email: str, reset_url: str, locale: str = "e
         "to": [to_email],
         "subject": subject,
         "text": text,
+        "html": _password_reset_html(reset_url=reset_url, is_nl=is_nl),
     }
     try:
         res = httpx.post(
