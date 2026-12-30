@@ -306,7 +306,7 @@ export function MobileBridge() {
           <WifiOff className="h-4 w-4 shrink-0 text-energy-ink" aria-hidden />
           <p className="min-w-0 leading-snug text-fg">
             {locale === "nl"
-              ? "Je bent offline. Opgeslagen ticks blijven op dit apparaat. Maak opnieuw verbinding om te synchroniseren."
+              ? "Je bent offline. Opgeslagen vinkjes blijven op dit apparaat. Maak opnieuw verbinding om te synchroniseren."
               : "You're offline. Saved protocol ticks stay on this device. Reconnect to sync."}
           </p>
         </div>
