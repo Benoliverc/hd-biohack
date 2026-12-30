@@ -143,7 +143,7 @@ const SIGNATURE_COPY: Record<
     },
     undertone: {
       en: "Also underneath: closeness builds fast here, so say when you need space before big promises.",
-      nl: "Ook onderliggend: nabijheid groeit hier snel, dus zeg wanneer je ruimte wilt voor grote beloftes.",
+      nl: "Ook op de achtergrond: nabijheid groeit hier snel, dus zeg wanneer je ruimte wilt vóór grote beloftes.",
     },
   },
   integrated_flow: {
@@ -153,7 +153,7 @@ const SIGNATURE_COPY: Record<
     },
     undertone: {
       en: "Also underneath: spending time together helps unfinished ideas turn into clear next steps.",
-      nl: "Ook onderliggend: tijd samen helpt losse ideeën omzetten in heldere vervolgstappen.",
+      nl: "Ook op de achtergrond: tijd samen helpt losse ideeën omzetten in heldere vervolgstappen.",
     },
   },
   harmonic_sanctuary: {
@@ -163,17 +163,17 @@ const SIGNATURE_COPY: Record<
     },
     undertone: {
       en: "Also underneath: you already get each other's timing before talking it through.",
-      nl: "Ook onderliggend: jullie voelen elkaars timing vaak al aan voordat er iets gezegd is.",
+      nl: "Ook op de achtergrond: jullie voelen elkaars timing vaak al aan voordat er iets gezegd is.",
     },
   },
   catalytic_growth: {
     main: {
       en: "A lot wakes up when you and {name} meet, including places where one sets the pace and the other adjusts.",
-      nl: "Er wordt veel wakker zodra jij en {name} elkaar zien, ook op plekken waar de een het tempo zet en de ander meebeweegt.",
+      nl: "Er wordt veel wakker zodra jij en {name} elkaar zien, ook op plekken waar de één het tempo zet en de ander meebeweegt.",
     },
     undertone: {
       en: "Also underneath: small differences in who leads can stretch you both into clearer boundaries.",
-      nl: "Ook onderliggend: kleine verschillen in wie leidt brengen jullie samen naar heldere grenzen.",
+      nl: "Ook op de achtergrond: kleine verschillen in wie leidt brengen jullie samen naar heldere grenzen.",
     },
   },
   spacious_explorers: {
@@ -183,8 +183,19 @@ const SIGNATURE_COPY: Record<
     },
     undertone: {
       en: "Also underneath: shared freedom keeps things light, and simple rituals add steady closeness.",
-      nl: "Ook onderliggend: gedeelde vrijheid houdt het licht, en kleine rituelen brengen vaste nabijheid.",
+      nl: "Ook op de achtergrond: gedeelde vrijheid houdt het licht en kleine rituelen brengen vaste nabijheid.",
     },
+  },
+};
+
+const MAGNETIC_ALCHEMY_PERSON_COPY: { main: LocalizedPair; undertone: LocalizedPair } = {
+  main: {
+    en: "You and {name} bring pieces the other does not carry alone, so the energy between you wakes up fast.",
+    nl: "Jij en {name} brengen stukken mee die de ander alleen niet heeft, waardoor de energie tussen jullie snel aangaat.",
+  },
+  undertone: {
+    en: "Also underneath: intensity builds fast here, so pause and take solo space before big calls.",
+    nl: "Ook op de achtergrond: de vaart loopt hier snel op, dus neem even ruimte voor jezelf vóór grote keuzes.",
   },
 };
 
@@ -234,7 +245,8 @@ function joinList(items: string[], locale: string): string {
     return `${items[0]} ${isDutch(locale) ? "en" : "and"} ${items[1]}`;
   }
   const conj = isDutch(locale) ? "en" : "and";
-  return `${items.slice(0, -1).join(", ")}, ${conj} ${items[items.length - 1]}`;
+  const sep = isDutch(locale) ? " " : ", ";
+  return `${items.slice(0, -1).join(", ")}${sep}${conj} ${items[items.length - 1]}`;
 }
 
 function readRoleRows(
@@ -378,7 +390,7 @@ function buildCenterCaption(
       },
       you: {
         en: "You bring a steady sense of direction that {name} naturally feels.",
-        nl: "Jij brengt vaste richting mee waarop {name} rustig kan meeleunen.",
+        nl: "Jij brengt vaste richting mee waar {name} rustig op kan meevaren.",
       },
       them: {
         en: "{name} brings a steady sense of direction when you are side by side.",
@@ -388,7 +400,7 @@ function buildCenterCaption(
     Heart: {
       switchedOn: {
         en: "Open for both of you alone, yet commitment feels stronger together.",
-        nl: "Alleen bij allebei open, maar samen voelt daadkracht ineens sterker.",
+        nl: "Alleen is het bij jullie allebei open, maar samen voelt daadkracht ineens sterker.",
       },
       open: {
         en: "Open for both of you. Keep promises gentle so neither feels pressured.",
@@ -410,7 +422,7 @@ function buildCenterCaption(
     Solar_Plexus: {
       switchedOn: {
         en: "Open for both of you alone, yet feelings feel richer when you meet.",
-        nl: "Alleen bij allebei open, maar samen voelen emoties warmer en sterker.",
+        nl: "Alleen is het bij jullie allebei open, maar samen voelen emoties warmer en sterker.",
       },
       open: {
         en: "Open for both of you. Calm emotional space to reset without drama.",
@@ -432,7 +444,7 @@ function buildCenterCaption(
     Sacral: {
       switchedOn: {
         en: "Open for both of you alone, yet extra physical energy wakes up together.",
-        nl: "Alleen bij allebei open, maar samen komt er extra energie vrij.",
+        nl: "Alleen is het bij jullie allebei open, maar samen komt er extra energie vrij.",
       },
       open: {
         en: "Open for both of you. Short rests help you both keep energy steady.",
@@ -454,7 +466,7 @@ function buildCenterCaption(
     Spleen: {
       switchedOn: {
         en: "Open for both of you alone, yet gut instincts sharpen when you meet.",
-        nl: "Alleen bij allebei open, maar samen voel je dingen scherper aan.",
+        nl: "Alleen is het bij jullie allebei open, maar samen voel je dingen scherper aan.",
       },
       open: {
         en: "Open for both of you. Slow down before locking in sudden plans.",
@@ -470,13 +482,13 @@ function buildCenterCaption(
       },
       them: {
         en: "{name} brings quick gut instincts here, helping you notice what feels right.",
-        nl: "{name} brengt hier scherp aanvoelen mee over wat goed klopt.",
+        nl: "{name} brengt hier scherp aanvoelen mee voor wat echt klopt.",
       },
     },
     Root: {
       switchedOn: {
         en: "Open for both of you alone, yet urgency and drive pick up together.",
-        nl: "Alleen bij allebei open, maar samen neemt de vaart duidelijk toe.",
+        nl: "Alleen is het bij jullie allebei open, maar samen neemt de vaart duidelijk toe.",
       },
       open: {
         en: "Open for both of you. A calm spot to move without rushing.",
@@ -504,7 +516,7 @@ function buildCenterCaption(
       detailLine: entry
         ? fillName(pick(locale, entry.switchedOn), friendName)
         : nl
-          ? "Alleen bij allebei open, samen duidelijk actief."
+          ? "Alleen is het bij jullie allebei open, samen duidelijk actief."
           : "Open for both alone, active when you meet.",
     };
   }
@@ -687,7 +699,7 @@ function buildSignalCard(args: {
           : `In open areas, you and ${friendName} share the same themes. It feels immediately familiar, though worries can echo back and forth too.`,
         footnote: nl ? "Gedeelde open poorten" : "Shared open gates",
         takeaway: nl
-          ? "Vraag bij spanning rustig: 'Van wie begon dit gevoel eigenlijk?'"
+          ? "Vraag bij spanning rustig: 'Bij wie begon dit gevoel eigenlijk?'"
           : "When a worry spikes, pause and ask whose feeling started it.",
         ctaLabel: openShort
           ? nl
@@ -1010,7 +1022,7 @@ export function buildSoulWhyModel(args: {
       id: "summary-open",
       title: nl ? "Alle 9 gebieden actief" : "All 9 areas active",
       body: nl
-        ? "Geen open plekken samen, dus korte solo-pauzes geven lucht."
+        ? "Geen open plekken samen, dus korte solopauzes geven lucht."
         : "No open spaces left together, so short solo breaks bring fresh air.",
       tone: "warm",
       target: { kind: "center", center: null },
@@ -1020,8 +1032,14 @@ export function buildSoulWhyModel(args: {
   // Beat 2: Main pattern prose + quiet undertone
   const sigId = result.signature?.id || "";
   const secId = result.secondary_signature?.id || "";
-  const sigEntry = SIGNATURE_COPY[sigId];
-  const secEntry = SIGNATURE_COPY[secId];
+  const sigEntry =
+    !isPartner && sigId === "magnetic_alchemy"
+      ? MAGNETIC_ALCHEMY_PERSON_COPY
+      : SIGNATURE_COPY[sigId];
+  const secEntry =
+    !isPartner && secId === "magnetic_alchemy"
+      ? MAGNETIC_ALCHEMY_PERSON_COPY
+      : SIGNATURE_COPY[secId];
   const mainPattern = sigEntry
     ? {
         explanation: fillName(pick(locale, sigEntry.main), friendName),
@@ -1069,7 +1087,7 @@ export function buildSoulWhyModel(args: {
         },
         {
           id: "bridge-centers",
-          label: "Centers",
+          label: nl ? "Centra" : "Centers",
           meta: compositeDefined != null ? `${compositeDefined}/9` : "",
           warm: false,
           target: { kind: "center", center: defaultCenterKey },
@@ -1097,7 +1115,7 @@ export function buildSoulWhyModel(args: {
         },
         {
           id: "bridge-centers",
-          label: "Centers",
+          label: nl ? "Centra" : "Centers",
           meta: compositeDefined != null ? `${compositeDefined}/9` : "",
           warm: false,
           target: { kind: "center", center: defaultCenterKey },

@@ -172,12 +172,12 @@ function attractionCopyForChannel(
   }
   if (id === "19-49") {
     return {
-      title: isNl(locale) ? `Gevoeligheid (${g}) leest subtiele signalen` : `Sensitivity (${g}) reads subtle needs`,
+      title: isNl(locale) ? `Synthese (${g}) leest subtiele signalen` : `Sensitivity (${g}) reads subtle needs`,
       body: isNl(locale)
         ? `Nabijheid zit bij jullie in aanraking, loyaliteit en op tijd voelen wat de ander nodig heeft. Kleine gebaren tellen hier zwaarder dan grote woorden.`
         : `Closeness lives in touch, loyalty, and noticing what each other needs early. Small honest check-ins with ${them} land deeper than grand gestures.`,
       tryLine: isNl(locale)
-        ? `Check een keer per week wat nu veilig en fijn voelt in aanraking en tijd samen.`
+        ? `Check één keer per week wat nu veilig en fijn voelt in aanraking en tijd samen.`
         : `Check in once a week on what feels nourishing right now in touch and time together.`,
     };
   }
@@ -194,12 +194,12 @@ function attractionCopyForChannel(
   }
   if (id === "30-41") {
     return {
-      title: isNl(locale) ? `Erkenning (${g}) voedt verlangen en verbeelding` : `Recognition (${g}) sparks shared desire`,
+      title: isNl(locale) ? `Herkenning (${g}) voedt verlangen en verbeelding` : `Recognition (${g}) sparks shared desire`,
       body: isNl(locale)
-        ? `Samen schieten dromen en verlangen voor nieuwe ervaringen makkelijk omhoog. Houd plannen speels, zodat een wissel in verwachting luchtig blijft.`
+        ? `Samen schieten dromen en het verlangen naar nieuwe ervaringen makkelijk omhoog. Houd plannen speels zodat een wissel in verwachting luchtig blijft.`
         : `Together imagination and hunger for new experiences rise quickly. Keeping plans light lets you enjoy the spark with ${them} without heavy expectations.`,
       tryLine: isNl(locale)
-        ? `Kies een klein nieuw plan om samen te proeven zonder meteen alles vast te leggen.`
+        ? `Kies één klein nieuw plan om samen te proberen zonder meteen alles vast te leggen.`
         : `Pick one playful experience to try together before turning a daydream into a fixed plan.`,
     };
   }
@@ -210,7 +210,7 @@ function attractionCopyForChannel(
         ? `De chemie wordt het diepst wanneer jullie samen iets nieuws instappen en in het moment blijven. Hoe jullie een ervaring beleven telt meer dan het perfecte resultaat.`
         : `Chemistry deepens when you and ${them} step into fresh experiences with your whole attention. Being present beats forcing a neat outcome.`,
       tryLine: isNl(locale)
-        ? `Zeg alleen vol ja tegen gedeelde avonturen die voor allebei echt goed voelen.`
+        ? `Zeg alleen vol ja tegen gedeelde avonturen die voor jullie allebei echt goed voelen.`
         : `Commit fully only to the adventures that feel like an honest yes for both of you.`,
     };
   }
@@ -218,10 +218,10 @@ function attractionCopyForChannel(
     return {
       title: isNl(locale) ? `Ontwaken (${g}) brengt rauwe eerlijkheid` : `Awakening (${g}) invites candid presence`,
       body: isNl(locale)
-        ? `Bij ${them} kom je makkelijker echt tevoorschijn in het hier en nu. Een korte ademhaling voor een scherp punt houdt die openheid liefdevol.`
+        ? `Bij ${them} kom je makkelijker echt tevoorschijn in het hier en nu. Een korte ademhaling vóór een scherp punt houdt die openheid liefdevol.`
         : `Around ${them} it feels easier to show up fully as yourself in the moment. One breath before blunt honesty keeps that openness tender.`,
       tryLine: isNl(locale)
-        ? `Deel hoe het nu voor je voelt in een rustige zin in plaats van te overdenken.`
+        ? `Deel hoe het nu voor je voelt in één rustige zin in plaats van te piekeren.`
         : `Share what feels true right now in one plain sentence before overthinking it.`,
     };
   }
@@ -232,7 +232,7 @@ function attractionCopyForChannel(
         ? `Samen vinden jullie een levend dagritme dat zowel rust als afwisseling geeft. Een vast anker voorkomt dat een volle agenda persoonlijk voelt.`
         : `Together you create a shared tempo that feels grounded yet alive with ${them}. One flexible anchor keeps schedule shifts from feeling personal.`,
       tryLine: isNl(locale)
-        ? `Bescherm een vast wekelijks moment waarop jullie allebei echt mogen vertragen.`
+        ? `Bescherm één vast wekelijks moment waarop jullie allebei echt mogen vertragen.`
         : `Protect one simple weekly ritual where you both slow down together.`,
     };
   }
@@ -240,7 +240,7 @@ function attractionCopyForChannel(
     return {
       title: isNl(locale) ? `${chName} (${g}) sluit de vonk samen` : `${chName} (${g}) completes your spark`,
       body: isNl(locale)
-        ? `Jij en ${them} brengen elk een helft mee van ${chName}. Dat geeft een directe aantrekkingskracht die pas echt ontspant als jullie elkaars tempo gunnen.`
+        ? `Jij en ${them} brengen elk een helft mee van ${chName}. Dat geeft een directe aantrekkingskracht die pas echt ontspant als jullie elkaar het eigen tempo gunnen.`
         : `You and ${them} each hold one side of ${chName}. That split creates unmistakable pull that feels warmest when neither rushes the other.`,
       tryLine: isNl(locale)
         ? `Merk eens op hoe ${chName} voelt zodra jullie samen een rustige pauze nemen.`
@@ -353,10 +353,10 @@ function buildRitualInsight(
       center: sacral.center,
       title: isNl(locale) ? "Apart afbouwen beschermt jullie nabijheid" : "Unwinding separately protects your closeness",
       body: isNl(locale)
-        ? `Jij pikt ${possessive(them, locale)} constante Sacraal-energie op. Een rustige overgang voor het slapen laat jullie allebei ontspannen zonder prikkelbaarheid.`
+        ? `Jij pikt de constante Sacrale energie van ${them} op. Een rustige overgang voor het slapengaan laat jullie allebei ontspannen zonder prikkelbaarheid.`
         : `Your open Sacral absorbs ${possessive(them, locale)} steady energy all day. Quiet evening wind-down keeps affection warm instead of overtired.`,
       tryLine: isNl(locale)
-        ? `Bouw 30 minuten rustig voor je eigen ritme af voordat je grote avonden plant.`
+        ? `Bouw 30 minuten rustig in je eigen ritme af voordat je grote avonden plant.`
         : `Take 30 quiet solo minutes before bed so rest lands cleanly after time together.`,
     };
   }
@@ -399,19 +399,19 @@ function buildRitualInsight(
   if (gRow && bothOpenDefinedTogether(gRow.direction, gRow.center, definedCenters)) {
     return {
       center: gRow.center,
-      title: isNl(locale) ? "Plekken kleuren hoe jullie samenzijn" : "Shared spaces shape your bond",
+      title: isNl(locale) ? "Plekken kleuren hoe jullie samen zijn" : "Shared spaces shape your bond",
       body: isNl(locale)
-        ? `Samen gaat G-centrum aan en geven jullie elkaar een thuisgevoel. Kies plekken waar jullie allebei zichtbaar ontspannen.`
+        ? `Samen gaat het G-centrum aan en geven jullie elkaar een thuisgevoel. Kies plekken waar jullie allebei zichtbaar ontspannen.`
         : `Together G / Identity switches on, bringing a clearer sense of belonging. Choose calm places where both you and ${them} exhale easily.`,
       tryLine: isNl(locale)
-        ? `Plan een keer per maand bewust een fijne plek die jullie nog nooit samen bezochten.`
+        ? `Plan één keer per maand bewust een fijne plek die jullie nog nooit samen bezochten.`
         : `Revisit or explore one calm place together each month where you both feel at ease.`,
     };
   }
   return {
     title: isNl(locale) ? "Kleine pauzes houden warmte fris" : "Small resets keep closeness fresh",
     body: isNl(locale)
-      ? `Geen enkele relatie loopt continu op topsnelheid. Bewuste rustmomenten naast samenzijn houden de klik met ${them} natuurlijk.`
+      ? `Geen enkele relatie loopt continu op topsnelheid. Bewuste rustmomenten naast samenzijn houden het met ${them} vanzelfsprekend.`
       : `Real closeness breathes best with both shared time and gentle solo resets. Planned calm moments keep things effortless with ${them}.`,
     tryLine: isNl(locale)
       ? `Houd een vast moment per week vrij zonder verplichtingen voor jullie twee.`
@@ -696,7 +696,7 @@ const CENTER_COPY: Record<string, CenterCopyEntry> = {
     },
     openCue: {
       en: "You both stay mentally flexible and open to fresh viewpoints.",
-      nl: "Jullie blijven allebei lenig in het hoofd en open voor nieuwe invalshoeken.",
+      nl: "Jullie blijven allebei flexibel in het hoofd en open voor nieuwe invalshoeken.",
     },
     openTip: {
       en: "Jot down bright ideas simply instead of over-analyzing them.",
@@ -798,7 +798,7 @@ const CENTER_COPY: Record<string, CenterCopyEntry> = {
   Heart: {
     togetherCue: {
       en: "Together willpower and follow-through switch on noticeably around shared goals.",
-      nl: "Samen gaat wilskracht en daadkracht voelbaar aan rond gezamenlijke doelen.",
+      nl: "Samen gaan wilskracht en daadkracht voelbaar aan rond gezamenlijke doelen.",
     },
     togetherTip: {
       en: "Keep promises realistic so shared momentum never feels forced.",
@@ -856,7 +856,7 @@ const CENTER_COPY: Record<string, CenterCopyEntry> = {
     },
     flowFromThemCue: {
       en: "{poss} mood wave feels louder inside you than it looks from outside.",
-      nl: "De stemming van {name} voelt vanbinnen luider dan vanbuiten te zien is.",
+      nl: "De stemming van {name} voelt vanbinnen sterker aan dan je aan de buitenkant ziet.",
     },
     flowFromThemTip: {
       en: "Wait before reading a wave as a verdict on you two.",
@@ -902,7 +902,7 @@ const CENTER_COPY: Record<string, CenterCopyEntry> = {
     },
     flowFromThemCue: {
       en: "You pick up {poss} steady buzz and can easily push past your own battery.",
-      nl: "Je pikt {poss} constante energie op en gaat makkelijk voorbij je eigen grens.",
+      nl: "Je pikt de constante energie van {name} op en gaat makkelijk voorbij je eigen grens.",
     },
     flowFromThemTip: {
       en: "Ask: do I still have energy, or am I riding {poss}?",
@@ -922,7 +922,7 @@ const CENTER_COPY: Record<string, CenterCopyEntry> = {
     },
     sharedCue: {
       en: "Two steady engines share energy well when both answer with an honest yes or no.",
-      nl: "Twee vaste motoren matchen sterk als jullie allebei eerlijk ja of nee zeggen.",
+      nl: "Twee vaste motoren passen goed samen als jullie allebei eerlijk ja of nee zeggen.",
     },
     openCue: {
       en: "Neither carries constant motor energy here. Rest days together matter.",
@@ -936,7 +936,7 @@ const CENTER_COPY: Record<string, CenterCopyEntry> = {
   Spleen: {
     togetherCue: {
       en: "Together instant intuition sharpens, helping you sense what feels safe quickly.",
-      nl: "Samen wordt intuïtie scherper, waardoor jullie snel voelen wat veilig klopt.",
+      nl: "Samen wordt intuïtie scherper, waardoor jullie snel voelen wat goed en veilig voelt.",
     },
     togetherTip: {
       en: "Honor quiet instincts together, even before you can explain them.",
@@ -982,11 +982,11 @@ const CENTER_COPY: Record<string, CenterCopyEntry> = {
   Root: {
     togetherCue: {
       en: "Together momentum switches on to get plans moving and off the list.",
-      nl: "Samen gaat drive aan om plannen vlot van de lijst te krijgen.",
+      nl: "Samen komt er vaart los om plannen vlot van de lijst te krijgen.",
     },
     togetherTip: {
       en: "Finish one realistic step, then exhale together.",
-      nl: "Rond een haalbare stap af en adem daarna samen uit.",
+      nl: "Rond één haalbare stap af en adem daarna samen uit.",
     },
     flowFromThemRole: {
       en: "{name} sets the urgency",
@@ -1198,7 +1198,8 @@ export function buildSoulCenterGroups(input: {
     if (names.length <= 1) return names[0] || "";
     const conj = isNl(locale) ? "en" : "and";
     if (names.length === 2) return `${names[0]} ${conj} ${names[1]}`;
-    return `${names.slice(0, -1).join(", ")}, ${conj} ${names[names.length - 1]}`;
+    const sep = isNl(locale) ? " " : ", ";
+    return `${names.slice(0, -1).join(", ")}${sep}${conj} ${names[names.length - 1]}`;
   };
 
   let lead = "";
@@ -1208,10 +1209,10 @@ export function buildSoulCenterGroups(input: {
       const verb = emNames.length === 1 ? "gaat" : "gaan";
       const openBit =
         openCount === 0
-          ? "Geen centrum blijft open voor beiden."
+          ? "Geen centrum blijft open voor jullie allebei."
           : openCount === 1
-            ? "1 centrum blijft open voor beiden."
-            : `${openCount} centra blijven open voor beiden.`;
+            ? "1 centrum blijft open voor jullie allebei."
+            : `${openCount} centra blijven open voor jullie allebei.`;
       lead = `${joined} ${verb} aan zodra jij en ${them} samen zijn. ${openBit}`;
     } else {
       const verb = emNames.length === 1 ? "turns" : "turn";
@@ -1228,8 +1229,8 @@ export function buildSoulCenterGroups(input: {
       openCount === 0
         ? `Samen met ${them} zijn alle 9 centra actief.`
         : openCount === 1
-          ? `Geen nieuw centrum gaat samen aan. 1 centrum blijft open voor jullie beiden.`
-          : `Geen nieuw centrum gaat samen aan. ${openCount} centra blijven open voor jullie beiden.`;
+          ? `Geen nieuw centrum gaat samen aan. 1 centrum blijft open voor jullie allebei.`
+          : `Geen nieuw centrum gaat samen aan. ${openCount} centra blijven open voor jullie allebei.`;
   } else {
     lead =
       openCount === 0

@@ -126,7 +126,8 @@ export function joinCenterNames(names: readonly string[], locale: "en" | "nl"): 
   if (names.length <= 1) return names[0] ?? "";
   const conj = locale === "nl" ? "en" : "and";
   if (names.length === 2) return `${names[0]} ${conj} ${names[1]}`;
-  return `${names.slice(0, -1).join(", ")}, ${conj} ${names[names.length - 1]}`;
+  const sep = locale === "nl" ? " " : ", ";
+  return `${names.slice(0, -1).join(", ")}${sep}${conj} ${names[names.length - 1]}`;
 }
 
 export function togetherCountMessage(
@@ -151,7 +152,7 @@ export function togetherCountMessage(
 
   const oneEm = counts.emCenters.length === 1;
   const emVerb = oneEm ? "defines" : "define";
-  const emVerbNl = oneEm ? "definieert" : "definiëren";
+  const emVerbNl = oneEm ? "wordt" : "worden";
   const openVerb = counts.compositeOpen === 1 ? "stays" : "stay";
   const openVerbNl = counts.compositeOpen === 1 ? "blijft" : "blijven";
 

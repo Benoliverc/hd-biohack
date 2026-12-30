@@ -60,11 +60,12 @@ function listJoin(locale: string, items: string[]): string {
   if (clean.length === 1) return clean[0];
   const conj = locale === "nl" ? "en" : "y";
   if (clean.length === 2) return `${clean[0]} ${conj} ${clean[1]}`;
-  return `${clean.slice(0, -1).join(", ")}, ${conj} ${clean[clean.length - 1]}`;
+  const sep = locale === "nl" ? " " : ", ";
+  return `${clean.slice(0, -1).join(", ")}${sep}${conj} ${clean[clean.length - 1]}`;
 }
 
 function holderFallback(locale: string, holder: "self" | "friend"): string {
-  if (locale === "nl") return holder === "self" ? "Je" : "Hun";
+  if (locale === "nl") return holder === "self" ? "Jouw" : "Van de ander";
   return holder === "self" ? "Tu" : "Su";
 }
 
@@ -77,7 +78,7 @@ function channelIdsFrom(params?: Params): string[] {
 }
 
 
-const CHANNEL_ARTICLES = /^(the|el|la|les|los|las|der|die|das|het)\s+/i;
+const CHANNEL_ARTICLES = /^(the|el|la|les|los|las|der|die|das|de|het)\s+/i;
 
 /** "Your" + "The Money Line" → "Your Money Line". */
 export function possessChannel(poss: string, name: string): string {
@@ -164,12 +165,15 @@ const DUTCH_TYPE_FORMS = [
   "Generator",
 ];
 
+const NL_OBJECT_BEFORE_JIJ =
+  /\b(voor|met|van|aan|op|naar|bij|tegen|naast|achter|rond|tussen|over|door|zonder|geeft|vraagt|helpt|laat|houdt|ziet|kent|trekt|duwt|raakt|maakt|brengt|leert|herinnert)\s+jij\b/gi;
+
 /**
  * English overview prose replaces "The Manifestor" with the partner's name at
  * apply time. Dutch catalogs keep the type words, so do the same replacement
  * here when a first name and the two types are on the CopyPart.
  */
-function personalizeDutchTypes(
+export function personalizeDutchTypes(
   text: string,
   name: string,
   youType: string,
@@ -195,10 +199,17 @@ function personalizeDutchTypes(
     );
   }
   return out
+    .replace(NL_OBJECT_BEFORE_JIJ, "$1 jou")
     .replace(/\bJij is\b/g, "Jij bent")
     .replace(/\bjij is\b/g, "jij bent")
     .replace(/\bJij heeft\b/g, "Jij hebt")
-    .replace(/\bjij heeft\b/g, "jij hebt");
+    .replace(/\bjij heeft\b/g, "jij hebt")
+    .replace(/\bJij wil\b/g, "Jij wilt")
+    .replace(/\bjij wil\b/g, "jij wilt")
+    .replace(/\bis jij\b/g, "ben jij")
+    .replace(/\bheeft jij\b/g, "heb jij")
+    .replace(/\b([Jj]ij\b[^.!?\n;]*?)\bzichzelf\b/g, "$1jezelf")
+    .replace(/\b([Jj]ij\b[^.!?\n;]*?)\bzich\b/g, "$1je");
 }
 
 /** Nickname for a completed channel when locale is nl; otherwise the English fallback. */
