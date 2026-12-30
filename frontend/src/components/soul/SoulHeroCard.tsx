@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
+import { ArrowUpRight } from "lucide-react";
 import type { SoulSyncResult } from "@/lib/api";
 import { triggerHaptic } from "@/lib/haptics";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, type MessageKey } from "@/lib/i18n";
 import type { CompassQuadrant } from "@/lib/soulEnergyCompass";
 import type { SoulChannelJump } from "@/lib/soulMechanicsUpgrade";
 import {
@@ -16,12 +17,19 @@ import SoulQuadrantGraphic from "@/components/soul/SoulQuadrantGraphic";
 import SoulWhyMiniChart from "@/components/soul/SoulWhyMiniChart";
 import "./soul-pair.css";
 
+function quadrantLabelKey(q: CompassQuadrant): MessageKey {
+  return `soul.compass.quadrant.${q}` as MessageKey;
+}
+
 type SoulHeroCardProps = {
   result: SoulSyncResult;
   isPartner: boolean;
   friendLabel: string | null | undefined;
   disclaimer: string;
   compassQuadrant?: CompassQuadrant | null;
+  hideDisclaimer?: boolean;
+  expandAllSignal?: { expanded: boolean; seq: number } | null;
+  onJumpToCompass?: () => void;
   onJumpToChannel?: (jump: SoulChannelJump) => void;
   onJumpToCenter?: (center: string) => void;
   onJumpToPlaybookCard?: (cardId: string) => void;
@@ -35,6 +43,9 @@ export default function SoulHeroCard({
   friendLabel,
   disclaimer,
   compassQuadrant = null,
+  hideDisclaimer = false,
+  expandAllSignal = null,
+  onJumpToCompass,
   onJumpToChannel,
   onJumpToCenter,
   onJumpToPlaybookCard,
@@ -42,6 +53,17 @@ export default function SoulHeroCard({
   onJumpSection,
 }: SoulHeroCardProps) {
   const { t, locale } = useI18n();
+  const [whyOpen, setWhyOpen] = useState(false);
+
+  useEffect(() => {
+    setWhyOpen(false);
+  }, [result.friend?.id]);
+
+  useEffect(() => {
+    if (!expandAllSignal) return;
+    setWhyOpen(expandAllSignal.expanded);
+  }, [expandAllSignal]);
+
   const mode = isPartner ? "partner" : "person";
   const closed = composeSoulClosedCard({
     locale,
@@ -125,91 +147,114 @@ export default function SoulHeroCard({
 
   return (
     <div
-      className="rounded-2xl border border-border bg-elevated p-4 sm:p-5"
+      className={`soul-hero-calm rounded-2xl border border-border bg-elevated overflow-hidden${
+        isPartner ? " is-partner" : ""
+      }`}
       data-testid="soul-hero"
     >
-      <p className="soul-hero-kicker type-caption uppercase tracking-wide text-fg-secondary">
-        {kicker}
-      </p>
+      <div className="p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="soul-hero-kicker type-caption uppercase tracking-wide text-fg-secondary">
+            {kicker}
+          </p>
+          {compassQuadrant && onJumpToCompass ? (
+            <button
+              type="button"
+              data-testid="soul-ribbon-quadrant"
+              onClick={onJumpToCompass}
+              className={`soul-quad-pill q-${compassQuadrant} shrink-0`}
+              title={t("soul.nav.jumpToCompassAria", { name: friendLabel || "" })}
+            >
+              <span>{t(quadrantLabelKey(compassQuadrant))}</span>
+              <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            </button>
+          ) : null}
+        </div>
 
-      {closed.artworkSrc ? (
-        <div
-          className="soul-hero-art"
-          data-testid="soul-hero-art"
-          data-signature-id={result.signature?.id ?? ""}
-        >
-          <Image
-            src={closed.artworkSrc}
-            alt=""
-            width={610}
-            height={94}
-            className={
-              closed.darkArtworkSrc
-                ? "soul-hero-art-img soul-hero-art-img-light"
-                : "soul-hero-art-img"
-            }
-            unoptimized
-          />
-          {closed.darkArtworkSrc ? (
+        {closed.artworkSrc ? (
+          <div
+            className="soul-hero-art"
+            data-testid="soul-hero-art"
+            data-signature-id={result.signature?.id ?? ""}
+          >
             <Image
-              src={closed.darkArtworkSrc}
+              src={closed.artworkSrc}
               alt=""
               width={610}
               height={94}
-              className="soul-hero-art-img soul-hero-art-img-dark"
+              className={
+                closed.darkArtworkSrc
+                  ? "soul-hero-art-img soul-hero-art-img-light"
+                  : "soul-hero-art-img"
+              }
               unoptimized
             />
+            {closed.darkArtworkSrc ? (
+              <Image
+                src={closed.darkArtworkSrc}
+                alt=""
+                width={610}
+                height={94}
+                className="soul-hero-art-img soul-hero-art-img-dark"
+                unoptimized
+              />
+            ) : null}
+          </div>
+        ) : compassQuadrant ? (
+          <div
+            className="soul-hero-art soul-hero-art-quadrant"
+            data-testid="soul-hero-art"
+          >
+            <SoulQuadrantGraphic
+              quadrant={compassQuadrant}
+              unframed
+              svgClassName="block h-[64px] w-full"
+            />
+          </div>
+        ) : null}
+
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <h2 className="soul-hero-title display-serif" data-testid="soul-signature">
+            {closed.heading}
+          </h2>
+          {showChip ? (
+            <span
+              data-testid="soul-signature-tier"
+              className={
+                isPartner
+                  ? "type-chip rounded-full border border-energy bg-energy-soft px-2.5 py-0.5 uppercase tracking-wide text-energy-ink"
+                  : "type-chip rounded-full border border-growth bg-growth-soft px-2.5 py-0.5 uppercase tracking-wide text-growth-ink"
+              }
+            >
+              {isPartner
+                ? t("soul.sig.magnetic_alchemy.chip")
+                : t("soul.sig.person.magnetic_alchemy.chip")}
+            </span>
           ) : null}
         </div>
-      ) : compassQuadrant ? (
-        <div
-          className="soul-hero-art soul-hero-art-quadrant"
-          data-testid="soul-hero-art"
-        >
-          <SoulQuadrantGraphic
-            quadrant={compassQuadrant}
-            unframed
-            svgClassName="block h-[64px] w-full"
-          />
-        </div>
-      ) : null}
 
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <h2 className="soul-hero-title display-serif" data-testid="soul-signature">
-          {closed.heading}
-        </h2>
-        {showChip ? (
-          <span
-            data-testid="soul-signature-tier"
-            className={
-              isPartner
-                ? "type-chip rounded-full border border-energy bg-energy-soft px-2.5 py-0.5 uppercase tracking-wide text-energy-ink"
-                : "type-chip rounded-full border border-growth bg-growth-soft px-2.5 py-0.5 uppercase tracking-wide text-growth-ink"
-            }
+        {closed.paragraph1 ? (
+          <p
+            className="soul-hero-copy mt-2.5 max-w-2xl"
+            data-testid={isPartner ? "soul-partner-signature-hook" : "soul-person-signature-body"}
           >
-            {isPartner
-              ? t("soul.sig.magnetic_alchemy.chip")
-              : t("soul.sig.person.magnetic_alchemy.chip")}
-          </span>
+            {closed.paragraph1}
+          </p>
+        ) : null}
+        {!showWhy && closed.paragraph2 ? (
+          <p className="soul-hero-copy mt-2.5 max-w-2xl" data-testid="soul-hero-paragraph-2">
+            {closed.paragraph2}
+          </p>
         ) : null}
       </div>
 
-      {closed.paragraph1 ? (
-        <p
-          className="soul-hero-copy mt-3 max-w-2xl"
-          data-testid={isPartner ? "soul-partner-signature-hook" : "soul-person-signature-body"}
-        >
-          {closed.paragraph1}
-        </p>
-      ) : null}
-      {!showWhy && closed.paragraph2 ? (
-        <p className="soul-hero-copy mt-3 max-w-2xl" data-testid="soul-hero-paragraph-2">
-          {closed.paragraph2}
-        </p>
-      ) : null}
-
       {showWhy ? (
-        <details className="disclosure group soul-hero-why" data-testid="soul-hero-why">
+        <details
+          open={whyOpen}
+          onToggle={(e) => setWhyOpen((e.currentTarget as HTMLDetailsElement).open)}
+          className="disclosure group soul-hero-why is-flush"
+          data-testid="soul-hero-why"
+        >
           <summary className="soul-hero-why-summary list-none outline-none marker:content-none focus-visible:ring-2 focus-visible:ring-focus [&::-webkit-details-marker]:hidden">
             <span aria-hidden data-disclosure-chevron className="soul-hero-why-chevron">
               ▸
@@ -229,7 +274,7 @@ export default function SoulHeroCard({
           </summary>
 
           <div
-            className="soul-hero-why-body space-y-4 pt-1"
+            className="soul-hero-why-body space-y-4 px-4 pb-4 pt-2 sm:px-5"
             data-testid={result.badges.length > 0 ? "soul-badges" : undefined}
           >
             {closed.paragraph2 ? (
@@ -388,9 +433,11 @@ export default function SoulHeroCard({
         </details>
       ) : null}
 
-      <p className="soul-hero-disclaimer type-caption" data-testid="soul-disclaimer">
-        {disclaimer}
-      </p>
+      {!hideDisclaimer && disclaimer ? (
+        <p className="soul-hero-disclaimer type-caption px-4 pb-4 sm:px-5" data-testid="soul-disclaimer">
+          {disclaimer}
+        </p>
+      ) : null}
     </div>
   );
 }

@@ -1528,6 +1528,7 @@ function WeekSkyCard({
 }) {
   const { t, locale } = useI18n();
   const [open, setOpen] = useState(false);
+  const [openDays, setOpenDays] = useState<Record<string, boolean>>({});
   const shownRows = weekRows.filter(
     (r) => !isEveningCloseCompletion({ itemId: r.id, kind: r.kind }),
   );
@@ -1553,7 +1554,10 @@ function WeekSkyCard({
   const groupedDays = weekKeys
     .filter((day) => (rowsByDay.get(day)?.length ?? 0) > 0)
     .map((day) => ({ day, rows: rowsByDay.get(day) || [] }));
-  const weekQualifier = localizeProtocolText(locale, theme.trim() || weekLabel);
+  const recentGroupedDays = [...groupedDays].reverse();
+  const cleanWeekLabel = weekLabel
+    .replace(/\s*·\s*[A-Za-z_]+\/[A-Za-z0-9_+-]+(?:\/[A-Za-z0-9_+-]+)?\s*$/, "")
+    .trim();
   const dayLetters =
     locale === "nl"
       ? ["M", "D", "W", "D", "V", "Z", "Z"]
@@ -1566,7 +1570,7 @@ function WeekSkyCard({
     <details
       open={open}
       onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}
-      className="disclosure group rounded-2xl border border-border bg-elevated px-4 py-3 shadow-soft"
+      className="disclosure group proto-card px-4 py-3"
       data-testid="week-plan"
     >
       <summary className="flex min-h-12 cursor-pointer list-none items-start gap-2 marker:content-none [&::-webkit-details-marker]:hidden">
@@ -1577,11 +1581,8 @@ function WeekSkyCard({
         />
         <span className="min-w-0 flex-1 space-y-1.5">
           <span className="flex items-center justify-between gap-2">
-            <span className="min-w-0 flex-1 truncate text-sm">
-              <span className="font-semibold text-fg">{t("page.protocols.thisWeek")}</span>
-              {weekQualifier ? (
-                <span className="font-normal text-fg-secondary"> · {weekQualifier}</span>
-              ) : null}
+            <span className="min-w-0 flex-1 truncate text-sm font-semibold text-fg">
+              {t("page.protocols.thisWeek")}
             </span>
             <span className="flex shrink-0 items-center gap-1.5">
               {!open ? (
@@ -1590,7 +1591,7 @@ function WeekSkyCard({
                 </span>
               ) : null}
               {shownRows.length > 0 ? (
-                <span className="shrink-0 text-xs font-normal text-fg-secondary" data-testid="week-line-count">
+                <span className="shrink-0 text-xs font-normal text-fg-muted" data-testid="week-line-count">
                   {t("page.protocols.checkedShort", { n: shownRows.length })}
                 </span>
               ) : null}
@@ -1611,111 +1612,153 @@ function WeekSkyCard({
           </span>
         </span>
       </summary>
-      <div className="mt-3 space-y-3">
-      {theme && (
-        <p className="type-body text-fg" data-testid="week-theme">
-          {localizeProtocolText(locale, theme)}
-        </p>
-      )}
-      {skyNote && (
-        <details className="disclosure group rounded-xl border border-border bg-sunken px-4 py-3" data-testid="week-sky-note">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center type-chip uppercase tracking-wide text-fg-secondary marker:content-none [&::-webkit-details-marker]:hidden">
-            <span className="inline-flex items-center gap-1.5">
-              <span aria-hidden data-disclosure-chevron className="inline-block text-fg-muted">▸</span>
-              {t("page.protocols.skyNoteThisWeek")}
-            </span>
-          </summary>
-          <p className="mt-1.5 type-body text-fg-secondary">{localizeProtocolText(locale, skyNote)}</p>
-        </details>
-      )}
+      <div className="mt-3 space-y-3 border-t border-border pt-3">
+        {(theme || skyNote) ? (
+          <div className="space-y-1.5">
+            {theme ? (
+              <p className="text-xs leading-relaxed text-fg-secondary" data-testid="week-theme">
+                {localizeProtocolText(locale, theme)}
+              </p>
+            ) : null}
+            {skyNote ? (
+              <details className="disclosure group" data-testid="week-sky-note">
+                <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-1.5 text-xs font-medium text-fg-muted hover:text-fg marker:content-none [&::-webkit-details-marker]:hidden">
+                  <span aria-hidden data-disclosure-chevron className="inline-block">▸</span>
+                  <span>{t("page.protocols.skyNoteThisWeek")}</span>
+                </summary>
+                <p className="mt-1.5 text-[13px] leading-relaxed text-fg-secondary">
+                  {localizeProtocolText(locale, skyNote)}
+                </p>
+              </details>
+            ) : null}
+          </div>
+        ) : null}
 
-      <div
-        className="rounded-xl border border-border bg-elevated px-4 py-3"
-        data-testid="week-completed"
-      >
-          <div className="flex min-h-12 flex-wrap items-center justify-between gap-2">
-            <span className="type-chip uppercase tracking-wide text-growth-ink">
+        <div
+          className={(theme || skyNote) ? "border-t border-border pt-3" : ""}
+          data-testid="week-completed"
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2">
+            <span className="proto-kicker is-growth">
               {t("page.protocols.completedThisWeek")}
             </span>
-            <span className="type-caption text-fg-secondary" data-testid="week-completed-count">
+            <span className="text-xs text-fg-muted" data-testid="week-completed-count">
               {shownRows.length > 0
-                ? t("page.protocols.completedCount", { n: shownRows.length, weekLabel })
-                : t("page.protocols.completedNoneClosed", { weekLabel })}
+                ? t("page.protocols.completedCount", { n: shownRows.length, weekLabel: cleanWeekLabel })
+                : t("page.protocols.completedNoneClosed", { weekLabel: cleanWeekLabel })}
             </span>
           </div>
           {shownRows.length === 0 ? (
-            <p className="mt-2 type-body text-fg-secondary" data-testid="week-completed-empty">
+            <p className="text-sm text-fg-secondary" data-testid="week-completed-empty">
               {t("page.protocols.completedEmpty")}
             </p>
           ) : (
-            <ul className="mt-2 space-y-3" data-testid="week-completed-list">
-              {groupedDays.map(({ day, rows }) => (
-                <li key={day}>
-                  <p className="type-caption font-medium text-fg-secondary">
-                    {formatWeekDayLabel(day, locale)}
-                  </p>
-                  <ul className="mt-1.5 space-y-1.5">
-                    {rows.map((r) => {
-                      const { title, answer } = rowDisplay(r);
-                      return (
-                      <li
-                        key={`${r.day}:${r.id}`}
-                        className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm text-fg-secondary"
-                      >
-                        <span className={r.kind === "baseline" ? "text-fg-muted" : "text-fg"}>
-                          {title}
-                        </span>
-                        {answer ? (
-                          <span className="text-fg">{answer}</span>
-                        ) : null}
-                        {r.kind === "baseline" && (
-                          <span className="rounded-full bg-sunken px-1.5 py-0.5 type-caption text-fg-secondary">
-                            {t("protocols.week.pillBaseline")}
-                          </span>
-                        )}
-                        {(r.kind === "kit" || r.id.startsWith("today-kit:")) && (
-                          <span className="rounded-full bg-sunken px-1.5 py-0.5 type-caption text-fg-secondary">
-                            {t("protocols.week.pillKit")}
-                          </span>
-                        )}
-                        {r.reflection && (
-                          <span
-                            data-testid="week-completed-reflection"
-                            className={`rounded-full border px-2 py-0.5 type-caption ${
-                              r.reflection === "aligned"
-                                ? "border-growth bg-growth-soft text-growth-ink"
-                                : "border-energy bg-energy-soft text-energy-ink"
-                            }`}
-                          >
-                            {t(reflectionLabelKey(r.reflection))}
-                          </span>
-                        )}
-                        {r.note && (
-                          <span className="w-full type-caption italic text-fg-secondary sm:w-auto">
-                            : {(() => {
-                              const noteKey = formatProtocolNoteKey(r.note);
-                              return noteKey ? t(noteKey) : r.note;
-                            })()}
-                          </span>
-                        )}
-                      </li>
-                      );
-                    })}
-                  </ul>
-                </li>
-              ))}
+            <ul className="divide-y divide-border" data-testid="week-completed-list">
+              {recentGroupedDays.map(({ day, rows }, idx) => {
+                const isDayOpen = day in openDays ? Boolean(openDays[day]) : idx === 0;
+                return (
+                  <li key={day} className="proto-week-day-row">
+                    <button
+                      type="button"
+                      aria-expanded={isDayOpen}
+                      className="proto-week-day-trigger"
+                      onClick={() => {
+                        void triggerHaptic("light");
+                        setOpenDays((prev) => ({ ...prev, [day]: !isDayOpen }));
+                      }}
+                    >
+                      <span className="text-xs font-semibold text-fg">
+                        {formatWeekDayLabel(day, locale)}
+                      </span>
+                      <span className="flex items-center gap-2 text-xs text-fg-muted">
+                        <span>{t("page.protocols.checkedShort", { n: rows.length })}</span>
+                        <ChevronRight
+                          className={`h-3.5 w-3.5 transition-transform duration-150 ${
+                            isDayOpen ? "rotate-90" : ""
+                          }`}
+                          aria-hidden
+                        />
+                      </span>
+                    </button>
+                    {isDayOpen ? (
+                      <ul className="space-y-2 pb-3 pt-1">
+                        {rows.map((r) => {
+                          const { title, answer } = rowDisplay(r);
+                          const noteKey = r.note ? formatProtocolNoteKey(r.note) : null;
+                          const notePillClass =
+                            r.note === "good"
+                              ? "border-growth bg-growth-soft text-growth-ink"
+                              : r.note === "too_much"
+                                ? "border-energy bg-energy-soft text-energy-ink"
+                                : "border-border bg-sunken text-fg-secondary";
+                          return (
+                            <li
+                              key={`${r.day}:${r.id}`}
+                              className="flex items-start gap-2.5 text-[13px] leading-snug"
+                            >
+                              <span
+                                className={`proto-dot mt-1.5${r.kind === "baseline" ? " is-empty" : ""}`}
+                                aria-hidden
+                              />
+                              <div className="min-w-0 flex-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                                <span className={r.kind === "baseline" ? "text-fg-secondary" : "text-fg"}>
+                                  {title}
+                                </span>
+                                {answer ? (
+                                  <span className="text-fg-secondary">{answer}</span>
+                                ) : null}
+                                {r.kind === "baseline" ? (
+                                  <span className="rounded-full bg-sunken px-2 py-0.5 text-xs text-fg-muted">
+                                    {t("protocols.week.pillBaseline")}
+                                  </span>
+                                ) : null}
+                                {(r.kind === "kit" || r.id.startsWith("today-kit:")) ? (
+                                  <span className="rounded-full bg-sunken px-2 py-0.5 text-xs text-fg-muted">
+                                    {t("protocols.week.pillKit")}
+                                  </span>
+                                ) : null}
+                                {r.reflection ? (
+                                  <span
+                                    data-testid="week-completed-reflection"
+                                    className={`rounded-full border px-2 py-0.5 text-xs ${
+                                      r.reflection === "aligned"
+                                        ? "border-growth bg-growth-soft text-growth-ink"
+                                        : "border-energy bg-energy-soft text-energy-ink"
+                                    }`}
+                                  >
+                                    {t(reflectionLabelKey(r.reflection))}
+                                  </span>
+                                ) : null}
+                                {r.note ? (
+                                  <span
+                                    className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${notePillClass}`}
+                                  >
+                                    {noteKey ? t(noteKey) : r.note}
+                                  </span>
+                                ) : null}
+                              </div>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    ) : null}
+                  </li>
+                );
+              })}
             </ul>
           )}
-          {(moveRows.length > 0 || baselineRows.length > 0) && (
-            <p className="mt-2 type-caption text-fg-secondary">
+          {(moveRows.length > 0 || baselineRows.length > 0) ? (
+            <p className="mt-2.5 text-xs text-fg-muted">
               {t("protocols.week.syncSummary", {
                 moves: moveRows.length,
                 baseline: baselineRows.length,
               })}
             </p>
-          )}
+          ) : null}
+        </div>
+
         {open && userId && chartId ? (
-          <div className="mt-3">
+          <div className="border-t border-border pt-3">
             <EarlierWeeksHistory
               testId="week-history"
               userId={userId}
@@ -1726,7 +1769,6 @@ function WeekSkyCard({
             />
           </div>
         ) : null}
-      </div>
       </div>
     </details>
   );

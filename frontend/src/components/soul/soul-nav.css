@@ -2114,7 +2114,9 @@ html.dark .soul-aligned-badge.tone-compromise,
   .soul-love-segment-btn,
   .soul-why-center-node,
   .soul-why-bridge-pill,
-  .soul-section-tab {
+  .soul-section-tab,
+  .soul-calm-row-btn,
+  .soul-comp-node {
     transition: none !important;
   }
 }
@@ -2140,4 +2142,195 @@ html.dark .soul-aligned-badge.tone-compromise,
   .soul-pair-sticky-col::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* ============================================================
+   Soul Calm Default (slim ribbon, flush Hero Why footer,
+   unified expandable rows, expand-all bar, composite mini SVG)
+   ============================================================ */
+.soul-ribbon.is-slim {
+  padding: 0.5rem 0.75rem;
+}
+
+.soul-hero-calm {
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+}
+
+.soul-hero-calm.is-partner {
+  border-color: color-mix(in srgb, var(--energy) 38%, var(--border));
+  background: linear-gradient(
+    170deg,
+    color-mix(in srgb, var(--energy-soft) 56%, var(--elevated)) 0%,
+    var(--elevated) 72%
+  );
+}
+
+html.dark .soul-hero-calm.is-partner,
+.dark .soul-hero-calm.is-partner {
+  border-color: color-mix(in srgb, var(--energy) 34%, var(--border));
+  background: linear-gradient(
+    170deg,
+    color-mix(in srgb, var(--energy-soft) 72%, var(--elevated)) 0%,
+    var(--elevated) 74%
+  );
+}
+
+.soul-hero-why.is-flush {
+  margin-top: 0;
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--growth-soft) 36%, var(--elevated));
+}
+
+.soul-hero-calm.is-partner .soul-hero-why.is-flush {
+  border-top-color: color-mix(in srgb, var(--energy) 26%, var(--border));
+  background: color-mix(in srgb, var(--energy-soft) 44%, var(--elevated));
+}
+
+html.dark .soul-hero-why.is-flush,
+.dark .soul-hero-why.is-flush {
+  background: color-mix(in srgb, var(--growth-soft) 48%, var(--elevated));
+}
+
+html.dark .soul-hero-calm.is-partner .soul-hero-why.is-flush,
+.dark .soul-hero-calm.is-partner .soul-hero-why.is-flush {
+  background: color-mix(in srgb, var(--energy-soft) 42%, var(--elevated));
+}
+
+.soul-hero-why.is-flush > .soul-hero-why-summary {
+  padding: 0.75rem 1rem;
+}
+
+@media (min-width: 640px) {
+  .soul-hero-why.is-flush > .soul-hero-why-summary {
+    padding: 0.75rem 1.25rem;
+  }
+}
+
+/* Unified calm expandable row trigger & body */
+.soul-calm-row-btn {
+  display: flex;
+  width: 100%;
+  min-height: 52px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border: 0;
+  background: transparent;
+  padding: 0.8rem 1rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+@media (min-width: 640px) {
+  .soul-calm-row-btn {
+    padding: 0.85rem 1.25rem;
+  }
+}
+
+.soul-calm-row-btn:hover {
+  background: color-mix(in srgb, var(--sunken) 48%, transparent);
+}
+
+.soul-calm-row-btn:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--focus);
+}
+
+.soul-calm-row-body {
+  min-width: 0;
+}
+
+.soul-calm-expand-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  border-radius: 16px;
+  border: 1px dashed var(--border);
+  background: color-mix(in srgb, var(--sunken) 42%, var(--canvas));
+  padding: 0.65rem 0.9rem;
+}
+
+/* Two-tone dot for mixed / flow centers (you bring vs they bring) */
+.soul-person-dot.is-flows {
+  background: linear-gradient(135deg, var(--growth) 0%, var(--growth) 48%, var(--energy) 52%, var(--energy) 100%);
+}
+
+html.dark .soul-person-dot.is-flows,
+.dark .soul-person-dot.is-flows {
+  background: linear-gradient(135deg, var(--growth-text) 0%, var(--growth-text) 48%, var(--energy) 52%, var(--energy) 100%);
+}
+
+/* Interactive 9-center composite SVG on Centers tab */
+.soul-comp-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  flex-shrink: 0;
+}
+
+.soul-comp-svg {
+  display: block;
+  width: 96px;
+  height: auto;
+}
+
+.soul-comp-node {
+  cursor: pointer;
+  outline: none;
+  stroke-width: 1.5;
+  transition: stroke-width 140ms ease, opacity 140ms ease;
+}
+
+.soul-comp-node.is-together {
+  fill: var(--energy-soft);
+  stroke: var(--energy);
+  stroke-width: 2;
+}
+
+.soul-comp-node.is-flows {
+  fill: url(#soul-comp-flow-grad);
+  stroke: var(--growth);
+}
+
+.soul-comp-node.is-shared {
+  fill: var(--growth-soft);
+  stroke: var(--growth);
+}
+
+.soul-comp-node.is-open {
+  fill: var(--canvas);
+  stroke: var(--fg-muted);
+  stroke-dasharray: 3 2;
+}
+
+.soul-comp-node.is-selected {
+  stroke-width: 2.6;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--focus) 38%, transparent));
+}
+
+.soul-comp-node:focus-visible {
+  stroke: var(--focus);
+  stroke-width: 2.8;
+}
+
+.soul-comp-legend {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 0.25rem 0.65rem;
+}
+
+.soul-comp-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 12px;
+  line-height: 1.25;
+  color: var(--fg-secondary);
+  white-space: nowrap;
 }

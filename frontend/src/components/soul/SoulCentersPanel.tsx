@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { X } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 import type { CopyPart } from "@/lib/api";
 import { triggerHaptic } from "@/lib/haptics";
 import { useI18n } from "@/lib/i18n";
@@ -11,6 +11,7 @@ import {
   type SoulCenterViewRow,
 } from "@/lib/soulBottomTabs";
 import { soulUpgradeText } from "@/lib/soulMechanicsUpgrade";
+import SoulCompositeMiniSvg, { type CompositeSvgCenter } from "./SoulCompositeMiniSvg";
 
 type StripRow = {
   center: string;
@@ -30,6 +31,7 @@ type Props = {
   } | null;
   friendName?: string | null;
   highlightedCenter?: string | null;
+  expandAllSignal?: { expanded: boolean; seq: number } | null;
   onClearHighlight?: () => void;
 };
 
@@ -55,14 +57,19 @@ export default function SoulCentersPanel({
   composite = null,
   friendName = null,
   highlightedCenter = null,
+  expandAllSignal = null,
   onClearHighlight,
 }: Props) {
   const { t, locale } = useI18n();
   const [filter, setFilter] = useState<CenterFilterId>("all");
+  const [openCenters, setOpenCenters] = useState<Record<string, boolean>>({});
+  const [selectedSvgCenter, setSelectedSvgCenter] = useState<string | null>(highlightedCenter);
 
   useEffect(() => {
     if (highlightedCenter) {
       setFilter("all");
+      setSelectedSvgCenter(highlightedCenter);
+      setOpenCenters((prev) => ({ ...prev, [highlightedCenter]: true }));
     }
   }, [highlightedCenter]);
 
@@ -82,18 +89,200 @@ export default function SoulCentersPanel({
     [strip, composite?.defined_centers, locale, cleanName],
   );
 
+  const svgCenters = useMemo<CompositeSvgCenter[]>(() => {
+    const out: CompositeSvgCenter[] = [];
+    for (const item of groups.together) {
+      out.push({ center: item.center, key: item.key, displayName: item.displayName, group: "together" });
+    }
+    for (const item of groups.flows) {
+      out.push({ center: item.center, key: item.key, displayName: item.displayName, group: "flows" });
+    }
+    for (const item of groups.shared) {
+      out.push({ center: item.center, key: item.key, displayName: item.displayName, group: "shared" });
+    }
+    for (const item of groups.open) {
+      out.push({ center: item.center, key: item.key, displayName: item.displayName, group: "open" });
+    }
+    return out;
+  }, [groups]);
+
+  useEffect(() => {
+    if (!expandAllSignal) return;
+    if (expandAllSignal.expanded) {
+      const next: Record<string, boolean> = {};
+      for (const item of svgCenters) next[item.center] = true;
+      setOpenCenters(next);
+    } else {
+      setOpenCenters({});
+    }
+  }, [expandAllSignal, svgCenters]);
+
+  function handleSelectSvgCenter(center: string) {
+    setFilter("all");
+    setSelectedSvgCenter(center);
+    setOpenCenters((prev) => ({ ...prev, [center]: true }));
+    if (typeof window !== "undefined") {
+      window.setTimeout(() => {
+        document
+          .getElementById(`soul-center-${center}`)
+          ?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 40);
+    }
+  }
+
   function renderHighlightPill(item: SoulCenterViewRow) {
     if (highlightedCenter !== item.center) return null;
     return (
       <button
         type="button"
-        onClick={() => onClearHighlight?.()}
+        onClick={(e) => {
+          e.stopPropagation();
+          onClearHighlight?.();
+        }}
         aria-label={soulUpgradeText(locale, "soul.upgrade.channels.clearHighlight")}
         className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full border border-growth bg-growth-soft px-2 py-1 text-xs font-semibold text-growth-ink hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
       >
         <span>{soulUpgradeText(locale, "soul.upgrade.centers.highlighted")}</span>
         <X className="h-3 w-3 shrink-0" aria-hidden />
       </button>
+    );
+  }
+
+  function renderCenterRow(item: SoulCenterViewRow, grp: "together" | "flows" | "shared" | "open") {
+    const isOpen = Boolean(openCenters[item.center]);
+    const isHighlighted = highlightedCenter === item.center || selectedSvgCenter === item.center;
+    const dotClass =
+      grp === "together"
+        ? "soul-person-dot is-together"
+        : grp === "flows"
+          ? "soul-person-dot is-flows"
+          : grp === "shared"
+            ? "soul-person-dot is-shared"
+            : "soul-person-dot is-open";
+    const flowPill =
+      grp === "together"
+        ? t("soul.calm.centersFlowTurnsOn")
+        : grp === "flows"
+          ? `${item.fromName} → ${item.toName}`
+          : grp === "shared"
+            ? t("soul.calm.centersFlowBothSteady")
+            : t("soul.calm.centersFlowBothOpen");
+    const badgeTone =
+      grp === "together"
+        ? "tone-together"
+        : grp === "flows" || grp === "shared"
+          ? "tone-shared"
+          : "tone-open";
+
+    return (
+      <section
+        key={item.center}
+        id={`soul-center-${item.center}`}
+        data-testid={`soul-center-${item.center}`}
+        data-highlighted={isHighlighted ? "true" : undefined}
+        className={isHighlighted ? "bg-sunken" : ""}
+      >
+        <button
+          type="button"
+          aria-expanded={isOpen}
+          className="soul-calm-row-btn"
+          onClick={() => {
+            void triggerHaptic("light");
+            setOpenCenters((prev) => {
+              const nextOpen = !prev[item.center];
+              setSelectedSvgCenter(nextOpen ? item.center : null);
+              return { ...prev, [item.center]: nextOpen };
+            });
+          }}
+        >
+          <div className="flex min-w-0 flex-1 items-start gap-2.5">
+            <span className={`${dotClass} mt-1.5`} aria-hidden />
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[14px] font-semibold text-fg">{item.displayName}</span>
+                <span className={`soul-aligned-badge ${badgeTone}`}>{flowPill}</span>
+                {renderHighlightPill(item)}
+              </div>
+              {!isOpen ? (
+                <p className="mt-0.5 truncate text-xs text-fg-secondary">{item.cue}</p>
+              ) : null}
+            </div>
+          </div>
+          <ChevronDown
+            aria-hidden
+            className={`mt-1 h-4 w-4 shrink-0 text-fg-muted transition-transform ${
+              isOpen ? "rotate-180" : ""
+            }`}
+          />
+        </button>
+
+        {isOpen ? (
+          <div className="soul-calm-row-body soul-p1-enter">
+            <div className="space-y-2.5 px-4 py-3 sm:px-5">
+              {grp === "together" ? (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="soul-person-chip is-open">
+                    <span className="soul-person-dot is-open" aria-hidden />
+                    {item.youState}
+                  </span>
+                  <span className="text-xs font-semibold text-fg-muted" aria-hidden>+</span>
+                  <span className="soul-person-chip is-open">
+                    <span className="soul-person-dot is-open" aria-hidden />
+                    {item.friendState}
+                  </span>
+                  <span className="text-xs font-semibold text-fg-muted" aria-hidden>→</span>
+                  <span className="soul-aligned-badge tone-together">
+                    {t("soul.aligned.centers.activeShort")}
+                  </span>
+                </div>
+              ) : null}
+
+              {grp === "flows" ? (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className={`soul-person-chip ${item.fromIsYou ? "is-you" : "is-them"}`}>
+                    <span
+                      className={`soul-person-dot ${item.fromIsYou ? "is-you" : "is-them"}`}
+                      aria-hidden
+                    />
+                    <span className="font-semibold">{item.fromName}</span>
+                  </span>
+                  <span className="text-xs font-semibold text-fg-muted" aria-hidden>→</span>
+                  <span className="soul-person-chip is-open">
+                    <span className="soul-person-dot is-open" aria-hidden />
+                    <span className="font-semibold">{item.toName}</span>
+                  </span>
+                  {item.roleLine ? (
+                    <span className="soul-aligned-badge tone-shared">{item.roleLine}</span>
+                  ) : null}
+                </div>
+              ) : null}
+
+              <p className="max-w-prose text-[13.5px] leading-relaxed text-fg">{item.cue}</p>
+            </div>
+
+            {item.tip ? (
+              <div
+                className={`soul-aligned-footer${
+                  grp === "together" ? " is-warm" : grp === "open" ? " is-quiet" : ""
+                }`}
+              >
+                <div className="soul-aligned-footer-row is-inline">
+                  <span
+                    className={`soul-cue-pill${
+                      grp === "together" ? " is-warm" : grp === "open" ? " is-neutral" : ""
+                    }`}
+                  >
+                    {grp === "flows"
+                      ? t("soul.aligned.centers.checkinLabel")
+                      : t("soul.aligned.centers.noticeLabel")}
+                  </span>
+                  <span>{item.tip}</span>
+                </div>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+      </section>
     );
   }
 
@@ -105,54 +294,75 @@ export default function SoulCentersPanel({
 
   return (
     <div id="soul-conditioning" className="space-y-3" data-testid="soul-conditioning">
+      {/* Composite 9-Center Glance Card */}
       <article className="soul-aligned-card">
-        <div className="p-4 sm:p-5">
-          <p className="soul-aligned-kicker">{kicker}</p>
-          <h2 className="display-serif mt-1 text-[22px] leading-snug text-fg">
-            {t("soul.aligned.centers.title", { defined: groups.definedCount })}
-          </h2>
-          <p
-            className="mt-1.5 max-w-prose text-sm leading-relaxed text-fg-secondary"
-            data-testid="soul-centers-together-count"
-          >
-            {groups.lead}
-          </p>
-          <div
-            className="mt-3 flex flex-wrap gap-1.5"
-            role="group"
-            aria-label={t("soul.aligned.centers.filterAria")}
-            data-testid="soul-centers-filter"
-          >
-            {FILTERS.map((item) => {
-              const pressed = filter === item.id;
-              const count = groups.counts[item.id];
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-pressed={pressed}
-                  data-testid={`soul-centers-filter-${item.id}`}
-                  onClick={() => {
-                    void triggerHaptic("light");
-                    setFilter(item.id);
-                  }}
-                  className={[
-                    "soul-aligned-filter",
-                    `tone-${item.tone}`,
-                    pressed ? "is-active" : "",
-                    count === 0 && !pressed ? "is-zero" : "",
-                  ]
-                    .filter(Boolean)
-                    .join(" ")}
-                >
-                  {item.tone === "all" ? null : (
-                    <span className={`soul-person-dot is-${item.tone}`} aria-hidden />
-                  )}
-                  <span>{t(item.labelKey)}</span>
-                  <span className="tabular-nums opacity-80">{count}</span>
-                </button>
-              );
-            })}
+        <div className="flex flex-col items-center gap-4 p-4 sm:flex-row sm:items-start sm:p-5">
+          <SoulCompositeMiniSvg
+            centers={svgCenters}
+            selectedCenter={selectedSvgCenter}
+            ariaLabel={t("soul.calm.centersMapAria")}
+            legendLabels={{
+              together: t("soul.aligned.centers.filterTogether"),
+              flows: t("soul.aligned.centers.filterFlows"),
+              shared: t("soul.aligned.centers.filterShared"),
+              open: t("soul.aligned.centers.filterOpen"),
+            }}
+            onSelectCenter={handleSelectSvgCenter}
+          />
+          <div className="min-w-0 flex-1 space-y-2.5 text-center sm:text-left">
+            <div>
+              <p className="soul-aligned-kicker">{kicker}</p>
+              <h2 className="display-serif mt-0.5 text-[22px] leading-snug text-fg">
+                {t("soul.aligned.centers.title", { defined: groups.definedCount })}
+              </h2>
+              <p
+                className="mt-1 max-w-prose text-sm leading-relaxed text-fg-secondary"
+                data-testid="soul-centers-together-count"
+              >
+                {groups.lead}
+              </p>
+              <p className="mt-1 text-xs text-fg-muted">{t("soul.calm.centersMapHint")}</p>
+            </div>
+            <div
+              className="flex flex-wrap justify-center gap-1.5 sm:justify-start"
+              role="group"
+              aria-label={t("soul.aligned.centers.filterAria")}
+              data-testid="soul-centers-filter"
+            >
+              {FILTERS.map((item) => {
+                const pressed = filter === item.id;
+                const count = groups.counts[item.id];
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={pressed}
+                    data-testid={`soul-centers-filter-${item.id}`}
+                    onClick={() => {
+                      void triggerHaptic("light");
+                      setFilter(item.id);
+                    }}
+                    className={[
+                      "soul-aligned-filter",
+                      `tone-${item.tone}`,
+                      pressed ? "is-active" : "",
+                      count === 0 && !pressed ? "is-zero" : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
+                  >
+                    {item.tone === "all" ? null : (
+                      <span
+                        className={`soul-person-dot is-${item.id === "flows" ? "flows" : item.tone}`}
+                        aria-hidden
+                      />
+                    )}
+                    <span>{t(item.labelKey)}</span>
+                    <span className="tabular-nums opacity-80">{count}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       </article>
@@ -164,7 +374,7 @@ export default function SoulCentersPanel({
       ) : null}
 
       {showTogether ? (
-        <section className="space-y-2.5" data-testid="soul-centers-group-together">
+        <section className="space-y-1.5" data-testid="soul-centers-group-together">
           <div className="px-0.5 pt-1">
             <h3 className="text-xs font-semibold uppercase tracking-wide text-fg-secondary">
               {t("soul.aligned.centers.groupTogether")}
@@ -173,63 +383,14 @@ export default function SoulCentersPanel({
               {t("soul.aligned.centers.groupTogetherDesc")}
             </p>
           </div>
-          {groups.together.map((item) => {
-            const isHighlighted = highlightedCenter === item.center;
-            return (
-              <article
-                key={item.center}
-                id={`soul-center-${item.center}`}
-                data-testid={`soul-center-${item.center}`}
-                data-highlighted={isHighlighted ? "true" : undefined}
-                className={`soul-aligned-card${isHighlighted ? " is-highlighted" : ""}`}
-              >
-                <div className="p-4 sm:p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[16px] font-semibold text-fg">{item.displayName}</span>
-                    <div className="flex items-center gap-1.5">
-                      {renderHighlightPill(item)}
-                      <span className="soul-aligned-badge tone-together">
-                        {t("soul.aligned.centers.badgeTogether")}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                    <span className="soul-person-chip is-open">
-                      <span className="soul-person-dot is-open" aria-hidden />
-                      {item.youState}
-                    </span>
-                    <span className="text-xs font-semibold text-fg-muted" aria-hidden>
-                      +
-                    </span>
-                    <span className="soul-person-chip is-open">
-                      <span className="soul-person-dot is-open" aria-hidden />
-                      {item.friendState}
-                    </span>
-                    <span className="text-xs font-semibold text-fg-muted" aria-hidden>
-                      →
-                    </span>
-                    <span className="soul-aligned-badge tone-together">
-                      {t("soul.aligned.centers.activeShort")}
-                    </span>
-                  </div>
-                  <p className="mt-2.5 max-w-prose text-sm leading-relaxed text-fg">{item.cue}</p>
-                </div>
-                <div className="soul-aligned-footer is-warm">
-                  <div className="soul-aligned-footer-row is-inline">
-                    <span className="soul-cue-pill is-warm">
-                      {t("soul.aligned.centers.noticeLabel")}
-                    </span>
-                    <span>{item.tip}</span>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
+          <div className="soul-aligned-card divide-y divide-border">
+            {groups.together.map((item) => renderCenterRow(item, "together"))}
+          </div>
         </section>
       ) : null}
 
       {showFlows ? (
-        <section className="space-y-2.5" data-testid="soul-centers-group-flows">
+        <section className="space-y-1.5" data-testid="soul-centers-group-flows">
           <div className="px-0.5 pt-1">
             <h3 className="text-xs font-semibold uppercase tracking-wide text-fg-secondary">
               {t("soul.aligned.centers.groupFlows")}
@@ -238,58 +399,14 @@ export default function SoulCentersPanel({
               {t("soul.aligned.centers.groupFlowsDesc")}
             </p>
           </div>
-          {groups.flows.map((item) => {
-            const isHighlighted = highlightedCenter === item.center;
-            return (
-              <article
-                key={item.center}
-                id={`soul-center-${item.center}`}
-                data-testid={`soul-center-${item.center}`}
-                data-highlighted={isHighlighted ? "true" : undefined}
-                className={`soul-aligned-card${isHighlighted ? " is-highlighted" : ""}`}
-              >
-                <div className="p-4 sm:p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[16px] font-semibold text-fg">{item.displayName}</span>
-                    <div className="flex items-center gap-1.5">
-                      {renderHighlightPill(item)}
-                      <span className="soul-aligned-badge tone-shared">{item.roleLine}</span>
-                    </div>
-                  </div>
-                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                    <span className={`soul-person-chip ${item.fromIsYou ? "is-you" : "is-them"}`}>
-                      <span
-                        className={`soul-person-dot ${item.fromIsYou ? "is-you" : "is-them"}`}
-                        aria-hidden
-                      />
-                      <span className="font-semibold">{item.fromName}</span>
-                    </span>
-                    <span className="text-xs font-semibold text-fg-muted" aria-hidden>
-                      →
-                    </span>
-                    <span className="soul-person-chip is-open">
-                      <span className="soul-person-dot is-open" aria-hidden />
-                      <span className="font-semibold">{item.toName}</span>
-                    </span>
-                  </div>
-                  <p className="mt-2.5 max-w-prose text-sm leading-relaxed text-fg">{item.cue}</p>
-                </div>
-                <div className="soul-aligned-footer">
-                  <div className="soul-aligned-footer-row is-inline">
-                    <span className="soul-cue-pill">
-                      {t("soul.aligned.centers.checkinLabel")}
-                    </span>
-                    <span>{item.tip}</span>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
+          <div className="soul-aligned-card divide-y divide-border">
+            {groups.flows.map((item) => renderCenterRow(item, "flows"))}
+          </div>
         </section>
       ) : null}
 
       {showShared ? (
-        <section className="space-y-2.5" data-testid="soul-centers-group-shared">
+        <section className="space-y-1.5" data-testid="soul-centers-group-shared">
           <div className="px-0.5 pt-1">
             <h3 className="text-xs font-semibold uppercase tracking-wide text-fg-secondary">
               {t("soul.aligned.centers.groupShared")}
@@ -298,43 +415,14 @@ export default function SoulCentersPanel({
               {t("soul.aligned.centers.groupSharedDesc")}
             </p>
           </div>
-          <article className="soul-aligned-card">
-            <ul className="divide-y divide-border">
-              {groups.shared.map((item) => {
-                const isHighlighted = highlightedCenter === item.center;
-                return (
-                  <li
-                    key={item.center}
-                    id={`soul-center-${item.center}`}
-                    data-testid={`soul-center-${item.center}`}
-                    data-highlighted={isHighlighted ? "true" : undefined}
-                    className={`px-4 py-3.5 sm:px-5${isHighlighted ? " bg-growth-soft" : ""}`}
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-2 text-sm font-semibold text-fg">
-                        <span className="soul-person-dot is-shared" aria-hidden />
-                        <span>{item.displayName}</span>
-                      </span>
-                      <div className="flex items-center gap-1.5">
-                        {renderHighlightPill(item)}
-                        <span className="soul-aligned-badge tone-shared">
-                          {t("soul.aligned.centers.badgeShared")}
-                        </span>
-                      </div>
-                    </div>
-                    <p className="mt-1 max-w-prose pl-4 text-[13.5px] leading-relaxed text-fg-secondary">
-                      {item.cue}
-                    </p>
-                  </li>
-                );
-              })}
-            </ul>
-          </article>
+          <div className="soul-aligned-card divide-y divide-border">
+            {groups.shared.map((item) => renderCenterRow(item, "shared"))}
+          </div>
         </section>
       ) : null}
 
       {showOpen ? (
-        <section className="space-y-2.5" data-testid="soul-centers-group-open">
+        <section className="space-y-1.5" data-testid="soul-centers-group-open">
           <div className="px-0.5 pt-1">
             <h3 className="text-xs font-semibold uppercase tracking-wide text-fg-secondary">
               {t("soul.aligned.centers.groupOpen")}
@@ -343,39 +431,9 @@ export default function SoulCentersPanel({
               {t("soul.aligned.centers.groupOpenDesc")}
             </p>
           </div>
-          {groups.open.map((item) => {
-            const isHighlighted = highlightedCenter === item.center;
-            return (
-              <article
-                key={item.center}
-                id={`soul-center-${item.center}`}
-                data-testid={`soul-center-${item.center}`}
-                data-highlighted={isHighlighted ? "true" : undefined}
-                className={`soul-aligned-card${isHighlighted ? " is-highlighted" : ""}`}
-              >
-                <div className="p-4 sm:p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[16px] font-semibold text-fg">{item.displayName}</span>
-                    <div className="flex items-center gap-1.5">
-                      {renderHighlightPill(item)}
-                      <span className="soul-aligned-badge tone-open">
-                        {t("soul.aligned.centers.badgeOpen")}
-                      </span>
-                    </div>
-                  </div>
-                  <p className="mt-2 max-w-prose text-sm leading-relaxed text-fg">{item.cue}</p>
-                </div>
-                <div className="soul-aligned-footer is-quiet">
-                  <div className="soul-aligned-footer-row is-inline">
-                    <span className="soul-cue-pill is-neutral">
-                      {t("soul.aligned.centers.noticeLabel")}
-                    </span>
-                    <span>{item.tip}</span>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
+          <div className="soul-aligned-card divide-y divide-border">
+            {groups.open.map((item) => renderCenterRow(item, "open"))}
+          </div>
         </section>
       ) : null}
     </div>

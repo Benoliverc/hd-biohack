@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import type { CopyPart, SoulCard } from "@/lib/api";
 import { triggerHaptic } from "@/lib/haptics";
@@ -26,8 +27,9 @@ type Props = {
   channelRoles?: ChannelRolesInput;
   friendName?: string | null;
   isPartner?: boolean;
-  /** undefined = auto-open lead card; null = all collapsed; string = specific open card. */
+  /** null = all collapsed by default; string = jumped/focused card to open. */
   openCardId: string | null | undefined;
+  expandAllSignal?: { expanded: boolean; seq: number } | null;
   onToggleCard: (cardId: string) => void;
   onJumpToChannel?: (jump: SoulChannelJump) => void;
 };
@@ -42,11 +44,30 @@ export default function SoulPlaybookPanel({
   friendName = null,
   isPartner = false,
   openCardId,
+  expandAllSignal = null,
   onToggleCard,
   onJumpToChannel,
 }: Props) {
   const { t, locale } = useI18n();
   const sc = useSoulCopy();
+  const [openMap, setOpenMap] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    if (openCardId) {
+      setOpenMap((prev) => (prev[openCardId] ? prev : { ...prev, [openCardId]: true }));
+    }
+  }, [openCardId]);
+
+  useEffect(() => {
+    if (!expandAllSignal) return;
+    if (expandAllSignal.expanded) {
+      const next: Record<string, boolean> = {};
+      for (const card of cards) next[card.id] = true;
+      setOpenMap(next);
+    } else {
+      setOpenMap({});
+    }
+  }, [expandAllSignal, cards]);
 
   const cleanName = (friendName || "").trim();
   const kicker = cleanName
@@ -58,7 +79,6 @@ export default function SoulPlaybookPanel({
   const resolvedLede = lede
     ? resolvePlaybookLede(locale, ledePart, sc(ledePart, lede), isPartner)
     : "";
-  const effectiveOpenId = openCardId === undefined ? (cards[0]?.id ?? null) : openCardId;
 
   return (
     <div
@@ -67,26 +87,31 @@ export default function SoulPlaybookPanel({
       className="space-y-3"
     >
       {resolvedLede || resolvedHint ? (
-        <article className="soul-aligned-card" data-testid="soul-playbook-lede">
-          <div className="p-4 sm:p-5">
-            <p className="soul-aligned-kicker">{kicker}</p>
-            {resolvedHint ? (
-              <span className="mt-2 inline-flex items-center rounded-full border border-growth bg-growth-soft px-2.5 py-0.5 text-xs font-semibold text-growth-ink">
-                {resolvedHint}
-              </span>
-            ) : null}
-            {resolvedLede ? (
-              <h2 className="display-serif mt-2 text-[22px] leading-snug text-fg">
-                {resolvedLede}
-              </h2>
-            ) : null}
-          </div>
+        <article
+          className="soul-aligned-card flex flex-wrap items-center gap-x-2.5 gap-y-1.5 px-4 py-3"
+          data-testid="soul-playbook-lede"
+        >
+          <span className="sr-only">{kicker}</span>
+          {resolvedHint ? (
+            <span className="inline-flex shrink-0 items-center rounded-full border border-growth bg-growth-soft px-2.5 py-0.5 text-xs font-semibold text-growth-ink">
+              {resolvedHint}
+            </span>
+          ) : null}
+          {resolvedLede ? (
+            <p className="min-w-0 flex-1 text-sm leading-snug text-fg-secondary">
+              {resolvedLede}
+            </p>
+          ) : null}
         </article>
       ) : null}
 
-      <div id="soul-cards" className="space-y-3" data-testid="soul-cards">
+      <div
+        id="soul-cards"
+        className="soul-aligned-card divide-y divide-border"
+        data-testid="soul-cards"
+      >
         {cards.map((card) => {
-          const isOpen = effectiveOpenId === card.id;
+          const isOpen = Boolean(openMap[card.id]);
           const cardTitle = resolvePlaybookCardTitle(
             locale,
             card.id,
@@ -107,41 +132,52 @@ export default function SoulPlaybookPanel({
               ? t("soul.playbook.notesOne")
               : t("soul.playbook.notesMany", { n: blocks.length });
           const isTuningCard = card.id === "power_dynamics";
+          const dotClass = isTuningCard
+            ? "soul-person-dot is-them"
+            : card.id === "spark_glue"
+              ? "soul-person-dot is-spark"
+              : "soul-person-dot is-shared";
 
           return (
             <section
               key={card.id}
               id={`soul-card-${card.id}`}
-              className="soul-aligned-card"
               data-testid={`soul-card-${card.id}`}
             >
               <button
                 type="button"
                 aria-expanded={isOpen}
-                onClick={() => onToggleCard(card.id)}
-                className="soul-aligned-acc-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                onClick={() => {
+                  void triggerHaptic("light");
+                  setOpenMap((prev) => ({ ...prev, [card.id]: !isOpen }));
+                  onToggleCard(card.id);
+                }}
+                className="soul-calm-row-btn"
               >
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="soul-aligned-kicker">{cardTitle}</h2>
-                    <span className="soul-playbook-count">{countLabel}</span>
+                <div className="flex min-w-0 flex-1 items-start gap-2.5">
+                  <span className={`${dotClass} mt-1.5`} aria-hidden />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="text-[13px] font-semibold text-fg">{cardTitle}</h2>
+                      <span className="soul-playbook-count">{countLabel}</span>
+                    </div>
+                    {!isOpen && collapsedSummary ? (
+                      <p className="mt-0.5 truncate text-xs text-fg-secondary">
+                        {collapsedSummary}
+                      </p>
+                    ) : null}
                   </div>
-                  {!isOpen && collapsedSummary ? (
-                    <p className="mt-1.5 line-clamp-2 max-w-prose text-[13.5px] leading-snug text-fg-secondary">
-                      {collapsedSummary}
-                    </p>
-                  ) : null}
                 </div>
                 <ChevronDown
                   aria-hidden
-                  className={`mt-0.5 h-4 w-4 shrink-0 text-fg-muted transition-transform ${
+                  className={`mt-1 h-4 w-4 shrink-0 text-fg-muted transition-transform ${
                     isOpen ? "rotate-180" : ""
                   }`}
                 />
               </button>
 
               {isOpen ? (
-                <div className="border-t border-border soul-p1-enter">
+                <div className="soul-calm-row-body soul-p1-enter">
                   <ul className="divide-y divide-border">
                     {blocks.map((item, idx) => (
                       <li key={`${card.id}-${idx}`} className="space-y-2 px-4 py-3.5 sm:px-5">

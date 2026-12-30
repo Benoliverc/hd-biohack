@@ -418,14 +418,22 @@ const EarlierWeeksHistory = forwardRef(function EarlierWeeksHistory(
                             {t(reflectionLabelKey(item.reflection))}
                           </span>
                         ) : null}
-                        {item.note ? (
-                          <span className="w-full type-caption italic text-fg-secondary sm:w-auto">
-                            : {(() => {
-                              const noteKey = formatProtocolNoteKey(item.note);
-                              return noteKey ? t(noteKey) : item.note;
-                            })()}
-                          </span>
-                        ) : null}
+                        {item.note ? (() => {
+                          const noteKey = formatProtocolNoteKey(item.note);
+                          const pillClass =
+                            item.note === "good"
+                              ? "border-growth bg-growth-soft text-growth-ink"
+                              : item.note === "too_much"
+                                ? "border-energy bg-energy-soft text-energy-ink"
+                                : "border-border bg-sunken text-fg-secondary";
+                          return (
+                            <span
+                              className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${pillClass}`}
+                            >
+                              {noteKey ? t(noteKey) : item.note}
+                            </span>
+                          );
+                        })() : null}
                       </li>
                     );
                   })
@@ -447,7 +455,7 @@ const EarlierWeeksHistory = forwardRef(function EarlierWeeksHistory(
         id={regionId}
         aria-label={t("history.earlierWeeks")}
         hidden={!open}
-        className="rounded-xl border border-border bg-sunken/40 px-3 py-2.5"
+        className="rounded-xl border border-border bg-canvas px-3 py-2.5"
         data-testid={testId}
       >
         {body}
@@ -458,7 +466,7 @@ const EarlierWeeksHistory = forwardRef(function EarlierWeeksHistory(
   return (
     <details
       ref={ref as Ref<HTMLDetailsElement>}
-      className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] rounded-xl border border-border bg-sunken/40 px-3 py-2.5"
+      className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] rounded-xl border border-border bg-canvas px-3 py-2.5"
       data-testid={testId}
       onToggle={(e) => setDetailsOpen(e.currentTarget.open)}
     >
