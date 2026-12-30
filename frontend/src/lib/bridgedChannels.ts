@@ -126,13 +126,14 @@ type TFn = (key: MessageKey, vars?: Record<string, string | number>) => string;
 
 export function bridgeMeaningText(
   channel: Pick<BridgedChannel, "gates" | "name">,
-  t: TFn
+  t: TFn,
+  locale: Locale = "en",
 ): string {
   const key = bridgeMeaningKey(channel.gates);
   if (key) return t(key);
   const name = (channel.name || "").trim();
   const fallback = t(BRIDGE_MEANING_FALLBACK_KEY);
-  return name ? `${name}. ${fallback}` : fallback;
+  return name ? `${displayChannelName(channel.gates, name, locale)}. ${fallback}` : fallback;
 }
 
 export function formatTransitPlanets(

@@ -528,7 +528,7 @@ const NL: Record<number, MoonMoveTypeLines> = {
     manifesting_generator: "Zeg het kort en ga verder, in plaats van terug te komen op dezelfde spanning.",
     projector: "Breng de spanning alleen ter sprake als de ander ervoor open lijkt te staan.",
     manifestor: "Benoem het zelf als eerste, en geef de ander daarna ruimte om te reageren.",
-    reflector: "Let op hoe de sfeer tussen jullie verandert nadat je het één keer zegt.",
+    reflector: "Let op hoe de sfeer tussen jullie verandert nadat je het één keer hebt gezegd.",
   },
   7: {
     generator: "Neem de rol als die je echt aanspreekt, en zeg nee tegen wat niet past.",
@@ -569,8 +569,8 @@ const NL: Record<number, MoonMoveTypeLines> = {
     generator: "Wacht tot er een helder antwoord in je opkomt, en vul de stilte niet.",
     manifesting_generator: "Zeg één keer waar het om gaat, en houd de extra uitleg voor je.",
     projector: "Bewaar je woorden voor iemand die echt bereid is ze te horen.",
-    manifestor: "Deel je korte punt helder, en laat anderen het daarna op zich inwerken.",
-    reflector: "Luister eerst naar de sfeer en merk wat verandert als je niet meteen reageert.",
+    manifestor: "Deel je korte punt helder, en laat het daarna bij anderen even bezinken.",
+    reflector: "Luister eerst naar de sfeer en merk op wat er verandert als je niet meteen reageert.",
   },
   13: {
     generator: "Luister echt als je het wilt horen, niet alleen uit beleefdheid.",
@@ -629,7 +629,7 @@ const NL: Record<number, MoonMoveTypeLines> = {
     reflector: "Voel hoe de dag is als je volgt wat er op dit moment voor je ligt.",
   },
   21: {
-    generator: "Neem het punt op je dat van jou voelt, en laat de andere punten liggen.",
+    generator: "Neem het punt op je dat echt bij jou hoort, en laat de andere punten liggen.",
     manifesting_generator: "Regel het ene open punt snel, en pak er geen tweede bij.",
     projector: "Begeleid de ene beslissing waar je mening gewenst is, en laat de rest gaan.",
     manifestor: "Pak het deel op dat jij regelt, en laat anderen weten dat jij het doet.",
@@ -643,7 +643,7 @@ const NL: Record<number, MoonMoveTypeLines> = {
     reflector: "Voel eerst je stemming. Die zegt of vandaag goed is voor een gesprek.",
   },
   23: {
-    generator: "Zeg het kort als de kern waar voelt, en stop daar.",
+    generator: "Zeg het kort als die korte versie klopt, en stop daar.",
     manifesting_generator: "Wil je het zeggen? Kom snel tot de kern, en laat de achtergrond weg.",
     projector: "Bewaar je woorden voor het punt zelf, en leg niet meer uit dan gevraagd.",
     manifestor: "Begin met het punt. Laat anderen vragen als ze meer willen.",
@@ -686,7 +686,7 @@ const NL: Record<number, MoonMoveTypeLines> = {
   },
   29: {
     generator: "Verbind je alleen aan iets waar je graag bij blijft, niet aan de rest.",
-    manifesting_generator: "Kies snel je ene ja, en zeg vandaag nee tegen al het extra.",
+    manifesting_generator: "Kies snel je ene ja, en zeg vandaag nee tegen al het extra's.",
     projector: "Geef je ja waar je het kunt volhouden, en bescherm jezelf tegen een tweede.",
     manifestor: "Kies zelf waar je je aan verbindt, en bewaar een tweede ja voor later.",
     reflector: "Kijk welke toezegging nog goed voelt naarmate de dag vordert.",
@@ -707,17 +707,17 @@ const NL: Record<number, MoonMoveTypeLines> = {
   },
   32: {
     generator: "Blijf bij wat al werkt als het je nog voldoening geeft, en laat de rest los.",
-    manifesting_generator: "Houd het blijvende stuk. Begin niets nieuws alleen om bezig te zijn.",
-    projector: "Bescherm wat werkt, en steek vandaag geen energie in een nieuwe inspanning.",
+    manifesting_generator: "Bewaar wat standhoudt. Begin niets nieuws alleen om bezig te zijn.",
+    projector: "Bescherm wat werkt, en steek vandaag geen energie in iets nieuws.",
     manifestor: "Kies zelf wat blijft, en laat de rest los zonder opnieuw te beginnen.",
-    reflector: "Merk op wat al blijft, en oordeel vandaag niet over de rest.",
+    reflector: "Merk op wat al standhoudt, en oordeel vandaag niet over de rest.",
   },
   33: {
-    generator: "Kijk terug als dat nuttig voelt, en noteer een ding dat je leerde.",
-    manifesting_generator: "Noteer snel een les, en laat het volgende hoofdstuk voor een andere dag.",
+    generator: "Kijk terug als dat nuttig voelt, en noteer één ding dat je leerde.",
+    manifesting_generator: "Noteer snel één les, en laat het volgende hoofdstuk voor een andere dag.",
     projector: "Houd de les die er het meest toe doet, zonder alles nog eens door te nemen.",
     manifestor: "Benoem in je eigen woorden wat je leerde. Houd de rest voor jezelf.",
-    reflector: "Kijk wat je is bijgebleven van het laatste stuk, en laat dat de les zijn.",
+    reflector: "Kijk wat je is bijgebleven van de afgelopen periode, en laat dat de les zijn.",
   },
   34: {
     generator: "Zet je in voor de taak die goed voelt, en rust zodra die af is.",
@@ -785,7 +785,7 @@ const NL: Record<number, MoonMoveTypeLines> = {
   43: {
     generator: "Noteer het inzicht ruw als het de moeite waard voelt, zonder te schaven.",
     manifesting_generator: "Plots een ingeving? Schrijf die snel op, ook als die nog ruw is.",
-    projector: "Vang het idee in een ruwe zin, en bewaar helderdere woorden voor later.",
+    projector: "Vang het idee in één ruwe zin, en bewaar helderdere woorden voor later.",
     manifestor: "Schrijf het op jouw manier op, en zoek later pas betere woorden.",
     reflector: "Laat het inzicht zoals het is tot er helderdere woorden komen.",
   },
@@ -813,7 +813,7 @@ const NL: Record<number, MoonMoveTypeLines> = {
   47: {
     generator: "Laat het antwoord vanzelf komen, en doe intussen iets eenvoudigs.",
     manifesting_generator: "Merk de druk op en laat los. Kom terug zodra het vanzelf helder wordt.",
-    projector: "Geef het inzicht tijd, en laat druk je geen antwoord afdwingen.",
+    projector: "Geef het inzicht tijd, en laat de druk geen antwoord afdwingen.",
     manifestor: "Wacht op jouw voorwaarden, en forceer het inzicht niet te vroeg.",
     reflector: "Voel de druk zonder te forceren, en kijk of de helderheid later komt.",
   },
@@ -828,11 +828,11 @@ const NL: Record<number, MoonMoveTypeLines> = {
     generator: "Noem het principe dat voor jou klopt, en laat het daarbij.",
     manifesting_generator: "Zeg je voorwaarde één keer als die helder is, zonder nieuw overleg.",
     projector: "Houd vast aan het principe dat het meest telt, en lever het niet in.",
-    manifestor: "Zeg je principe in een zin. Laat anderen bepalen waar zij staan.",
+    manifestor: "Zeg je principe in één zin. Laat anderen bepalen waar zij staan.",
     reflector: "Merk op wie zich prettig voelt bij het principe, en wie niet.",
   },
   50: {
-    generator: "Doe de zorgtaak op je lijst als die van jou voelt, en maak die af.",
+    generator: "Doe de zorgtaak op je lijst als die echt bij jou hoort, en maak die af.",
     manifesting_generator: "Doe nu jouw taak van de lijst, en laat een tweede voor later.",
     projector: "Richt je zorg op wat echt van jou is, en geef terug wat dat niet is.",
     manifestor: "Neem alleen op je wat je zelf koos. De rest is vandaag niet van jou.",
@@ -861,9 +861,9 @@ const NL: Record<number, MoonMoveTypeLines> = {
   },
   54: {
     generator: "Zet de volgende stap als dat goed voelt, en stop na die ene.",
-    manifesting_generator: "Ga een stap omhoog, en pauzeer dan. De top kan wachten.",
-    projector: "Zet de stap die dingen vooruit helpt, en sla de grotere sprong over.",
-    manifestor: "Klim in je eigen tempo. Een stap is vandaag genoeg.",
+    manifesting_generator: "Ga één stap omhoog, en pauzeer dan. De top kan wachten.",
+    projector: "Zet de stap die dingen vooruithelpt, en sla de grotere sprong over.",
+    manifestor: "Klim in je eigen tempo. Eén stap is vandaag genoeg.",
     reflector: "Merk op hoe elke stap voelt, en haast je niet naar boven.",
   },
   55: {
@@ -878,7 +878,7 @@ const NL: Record<number, MoonMoveTypeLines> = {
     manifesting_generator: "Zeg het één keer, duidelijk, en laat weten dat dit het hele punt is.",
     projector: "Vertel het één keer, en herhaal het niet ongevraagd.",
     manifestor: "Zeg je punt één keer, in je eigen woorden. Laat het daarna staan.",
-    reflector: "Luister hoe het punt aankomt nadat je het zegt, en laat het daarbij.",
+    reflector: "Luister hoe het punt aankomt nadat je het hebt gezegd, en laat het daarbij.",
   },
   57: {
     generator: "Pauzeer als iets niet goed voelt, en stop als dat zo blijft.",
@@ -891,7 +891,7 @@ const NL: Record<number, MoonMoveTypeLines> = {
     generator: "Voeg één klein lichtpuntje toe als het levend voelt, en stop daar.",
     manifesting_generator: "Kies snel één klein lichtpuntje voor je dag, en laat het daarbij.",
     projector: "Kies het ene ding dat het meest levend voelt, en sla de rest over.",
-    manifestor: "Voeg toe wat jij wilt aan de dag, op jouw manier. Een ding is genoeg.",
+    manifestor: "Voeg toe wat jij wilt aan de dag, op jouw manier. Eén ding is genoeg.",
     reflector: "Kijk wat vandaag levend voelt, en laat dat genoeg zijn.",
   },
   59: {

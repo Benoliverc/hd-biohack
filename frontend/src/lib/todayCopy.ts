@@ -1,6 +1,6 @@
 import type { BridgedChannel, CopyPart, DailySignal, TodayIndicationPayload } from "@/lib/api";
 import { sortedGatePair } from "@/lib/bridgedChannels";
-import { displayCenter, displayChannelName, displayStrategy } from "@/lib/hdCore";
+import { displayCenter, displayChannelName, displayPlanet, displayStrategy } from "@/lib/hdCore";
 import { catalogs, type MessageKey } from "@/lib/i18n/messages";
 import type { Locale } from "@/lib/i18n/types";
 
@@ -112,6 +112,16 @@ function localizePartParams(
     }
     if (part.key === "today.driver.sun" && base.label != null) {
       base.label = String(base.label).replace(/\bGate\b/g, "Poort").replace(/\bline\b/g, "lijn");
+    }
+    if (typeof base.centers === "string" && base.centers.trim()) {
+      base.centers = base.centers
+        .split(",")
+        .map((c) => displayCenter(c.trim(), "nl"))
+        .filter(Boolean)
+        .join(", ");
+    }
+    if (typeof base.center === "string" && base.center.trim()) {
+      base.center = displayCenter(base.center.trim(), "nl");
     }
   }
   return base;
@@ -419,9 +429,25 @@ export function termSecondCaption(
   return "";
 }
 
-export function localizeCueBody(daily: DailySignal | null | undefined, t: TFn): string {
+export function localizeCueBody(
+  daily: DailySignal | null | undefined,
+  t: TFn,
+  locale: Locale = "en",
+): string {
   if (!daily) return "";
-  if (daily.body_part) return resolveCopy(t, daily.body_part, daily.body);
+  if (daily.body_part) {
+    if (locale === "nl" && daily.body_part.params) {
+      const nextParams = { ...daily.body_part.params };
+      if (typeof nextParams.planet === "string" && nextParams.planet.trim()) {
+        nextParams.planet = displayPlanet(nextParams.planet.trim(), "nl");
+      }
+      if (typeof nextParams.center === "string" && nextParams.center.trim()) {
+        nextParams.center = displayCenter(nextParams.center.trim(), "nl");
+      }
+      return resolveCopy(t, { ...daily.body_part, params: nextParams }, daily.body);
+    }
+    return resolveCopy(t, daily.body_part, daily.body);
+  }
   if (daily.cue_gate != null && isMessageKey(`today.gateCue.${daily.cue_gate}`)) {
     return t(`today.gateCue.${daily.cue_gate}` as MessageKey);
   }
@@ -503,7 +529,12 @@ function tempCenterPart(part: CopyPart, t: TFn, locale: Locale = "en"): CopyPart
   }
   return {
     key: "today.skyStory.tempCenters",
-    params: { centers: names.join(` ${t("chart.v9.and")} `) },
+    params: {
+      centers:
+        names.length <= 2
+          ? names.join(` ${t("chart.v9.and")} `)
+          : `${names.slice(0, -1).join(", ")} ${t("chart.v9.and")} ${names[names.length - 1]}`,
+    },
   };
 }
 
@@ -548,6 +579,21 @@ function selectAlsoTodayParts(
     if (part.key === "today.skyStory.tempCenters") {
       const next = tempCenterPart(part, t, locale);
       if (next) out.push(next);
+      continue;
+    }
+    if (
+      part.key === "today.skyStory.hangingPeek" &&
+      locale === "nl" &&
+      typeof part.params?.center === "string" &&
+      part.params.center.trim()
+    ) {
+      out.push({
+        ...part,
+        params: {
+          ...part.params,
+          center: displayCenter(part.params.center.trim(), "nl"),
+        },
+      });
       continue;
     }
     out.push(part);

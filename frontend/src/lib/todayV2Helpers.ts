@@ -47,6 +47,7 @@ export function shortBridgeSummary(
   const cleaned = firstSentence
     .replace(/^(?:while this is on|zolang deze brug aanstaat),\s*/i, "")
     .replace(/^(?:you may find it easier to|you may|kun je|kan het makkelijker zijn om|kan het)\s+/i, "")
+    .replace(/\bte\s+blijven\b/i, "blijven")
     .replace(/,\s*and want to\b/i, " and a pull to")
     .trim();
   return capitalize(cleaned || firstSentence);

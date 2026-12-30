@@ -157,7 +157,7 @@ export default function TodaySkyAhead({
   const moveText = localizeMove(indication, t);
   const changeLine = changeLineLead(indication, t);
   const changeTerms = changeLine?.namesGateAndLine ? "" : termSecondCaption(daily, t);
-  const cueBody = localizeCueBody(daily, t);
+  const cueBody = localizeCueBody(daily, t, locale);
   const tomorrowText = localizeTomorrow(indication, t);
   const noveltyYear =
     noveltyDay && /^\d{4}-/.test(noveltyDay)
