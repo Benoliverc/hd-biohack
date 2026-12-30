@@ -141,13 +141,23 @@ export default function LoginPage() {
       setError(t("login.missingForgotEmail"));
       return;
     }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) {
+      setError(t("login.invalidEmail"));
+      return;
+    }
     setLoading(true);
     try {
       await api.forgotPassword(em);
       setInfo(t("login.resetSent"));
-    } catch {
-      // Still generic success — no existence leak
-      setInfo(t("login.resetSent"));
+    } catch (err) {
+      const status = isApiError(err) ? err.status : 0;
+      if (status === 429) {
+        setError(t("settings.rateLimited"));
+      } else if (status === 400 || status === 422) {
+        setError(t("login.invalidEmail"));
+      } else {
+        setError(t("settings.networkError"));
+      }
     } finally {
       setLoading(false);
     }

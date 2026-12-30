@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 import logging
+import re
+from email.utils import parseaddr
+from typing import Any
+from urllib.parse import urlsplit
 
 import httpx
 
@@ -10,19 +14,104 @@ from .config import get_settings
 
 logger = logging.getLogger("hd_biohack.mail")
 
+_EMAIL_TOKEN_RE = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]+")
+_LOCALHOST_HOSTS = frozenset({"localhost", "127.0.0.1", "0.0.0.0", "::1"})
+
+
+def _extract_email_domain(from_addr: str) -> str:
+    _, addr = parseaddr(from_addr or "")
+    if "@" not in addr:
+        return ""
+    domain = addr.rsplit("@", 1)[-1].strip().lower()
+    return domain if "." in domain or domain == "localhost" else ""
+
+
+def _safe_resend_error(res: httpx.Response) -> tuple[str, str]:
+    err_name = ""
+    err_msg = ""
+    try:
+        data = res.json()
+    except Exception:  # noqa: BLE001
+        data = None
+    if isinstance(data, dict):
+        raw_name = data.get("name") or data.get("type") or ""
+        raw_msg = data.get("message") or data.get("error") or ""
+        err_name = " ".join(str(raw_name).split())[:64]
+        err_msg = " ".join(str(raw_msg).split())
+    elif getattr(res, "text", None):
+        err_msg = " ".join(str(res.text).split())
+    if err_msg:
+        err_msg = _EMAIL_TOKEN_RE.sub("[redacted-email]", err_msg)[:160]
+    return err_name, err_msg
+
+
+def mail_config_status() -> dict[str, Any]:
+    """Return non-secret diagnostics for password-reset mail configuration."""
+    settings = get_settings()
+    configured = bool((settings.resend_api_key or "").strip())
+    from_addr = (settings.resend_from_email or "").strip() or "Baseline <onboarding@resend.dev>"
+    from_domain = _extract_email_domain(from_addr)
+    frontend_base_url = (settings.frontend_base_url or "").strip().rstrip("/") or "http://localhost:3000"
+    host = (urlsplit(frontend_base_url).hostname or "").strip().lower()
+    frontend_is_localhost = host in _LOCALHOST_HOSTS or host.endswith(".local")
+
+    warnings: list[str] = []
+    if not configured:
+        warnings.append("RESEND_API_KEY is not set; password reset emails are skipped.")
+    if from_domain == "resend.dev":
+        warnings.append("RESEND_FROM_EMAIL uses onboarding@resend.dev (sandbox only).")
+    elif from_domain == "baseline.app":
+        warnings.append("RESEND_FROM_EMAIL uses baseline.app (unverified domain; switch to hdbaseline.com).")
+    elif not from_domain:
+        warnings.append("RESEND_FROM_EMAIL is not a valid sender address.")
+    if frontend_is_localhost:
+        warnings.append("FRONTEND_BASE_URL points to localhost; reset links will not work for remote users.")
+
+    if not configured:
+        status = "unconfigured"
+    elif warnings:
+        status = "warning"
+    else:
+        status = "ready"
+
+    return {
+        "status": status,
+        "configured": configured,
+        "from_domain": from_domain,
+        "frontend_base_url": frontend_base_url,
+        "warnings": warnings,
+    }
+
+
+def _record_mail_event(event_type: str, metadata: dict[str, Any]) -> None:
+    try:
+        from .usage import record_usage_event
+
+        record_usage_event(user_id=None, email="", event_type=event_type, metadata=metadata)
+    except Exception:  # noqa: BLE001
+        logger.warning("password_reset_mail_telemetry_failed type=%s", event_type, exc_info=False)
+
 
 def send_password_reset_email(*, to_email: str, reset_url: str, locale: str = "en") -> bool:
     """Send reset mail. Returns True if accepted by Resend.
 
-    Missing API key → no-op success path (caller still returns generic message).
-    Never logs the recipient address or reset URL.
+    Missing API key -> no-op success path (caller still returns generic message).
+    Never logs the recipient address, API key, or reset URL.
     """
     settings = get_settings()
     key = (settings.resend_api_key or "").strip()
-    if not key:
-        logger.info("password_reset_mail_skipped reason=missing_resend_api_key")
-        return False
     from_addr = (settings.resend_from_email or "").strip() or "Baseline <onboarding@resend.dev>"
+    from_domain = _extract_email_domain(from_addr)
+    if not key:
+        logger.warning(
+            "password_reset_mail_skipped reason=missing_resend_api_key from_domain=%s",
+            from_domain or "unknown",
+        )
+        _record_mail_event(
+            "password_reset_failed",
+            {"status": 0, "from_domain": from_domain, "error_name": "missing_resend_api_key"},
+        )
+        return False
     is_nl = (locale or "").strip().lower().startswith("nl")
     subject = "Stel een nieuw wachtwoord in voor Baseline" if is_nl else "Reset your Baseline password"
     text = (
@@ -54,9 +143,38 @@ def send_password_reset_email(*, to_email: str, reset_url: str, locale: str = "e
             timeout=15.0,
         )
         if res.status_code >= 400:
-            logger.warning("password_reset_mail_failed status=%s", res.status_code)
+            err_name, err_msg = _safe_resend_error(res)
+            logger.warning(
+                "password_reset_mail_failed status=%s from_domain=%s error_name=%s error=%s",
+                res.status_code,
+                from_domain or "unknown",
+                err_name or "http_error",
+                err_msg or "none",
+            )
+            _record_mail_event(
+                "password_reset_failed",
+                {
+                    "status": res.status_code,
+                    "from_domain": from_domain,
+                    "error_name": err_name or "http_error",
+                    "error": err_msg,
+                },
+            )
             return False
+        _record_mail_event(
+            "password_reset_sent",
+            {"status": res.status_code, "from_domain": from_domain},
+        )
         return True
-    except Exception:
-        logger.warning("password_reset_mail_failed reason=transport", exc_info=False)
+    except Exception as exc:
+        logger.warning(
+            "password_reset_mail_failed reason=transport exc=%s from_domain=%s",
+            type(exc).__name__,
+            from_domain or "unknown",
+            exc_info=False,
+        )
+        _record_mail_event(
+            "password_reset_failed",
+            {"status": 0, "from_domain": from_domain, "error_name": type(exc).__name__},
+        )
         return False

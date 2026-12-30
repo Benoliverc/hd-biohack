@@ -98,17 +98,18 @@ Local `npm run dev` + `uvicorn` is unchanged. Production sets `NEXT_PUBLIC_API_U
 
 | Name | Required | Purpose |
 |---|---|---|
-| `CORS_ORIGINS` / `ALLOWED_ORIGINS` | **Yes** | Browser origins allowed (credentials on → no `*`) |
+| `ENV` | **Yes** | Set `production` on Railway production |
+| `CORS_ORIGINS` / `ALLOWED_ORIGINS` | **Yes** | Browser origins allowed (include `https://hdbaseline.com`; no `*`) |
 | `SQLITE_PATH` | Yes for durable SQLite | e.g. `/data/hd_biohack.db` + volume `/data` |
 | `DATABASE_URL` | No | Postgres when ready |
 | `SEED_DEV_USERS` | No (default **false**) | Empty-DB seed of Dev Free / Dev Pro — leave off in production |
-| `BETA_FULL_ACCESS` | No (default **true** during beta) | Grant Pro entitlements to all signed-in users without rewriting `subscription_tier` |
+| `BETA_FULL_ACCESS` | No (default **false**) | Production Railway must set `BETA_FULL_ACCESS=false` |
 | `SESSION_SECRET` | Recommended | Reserved for future signed-cookie mode; opaque bearer sessions use DB hashes today |
 | `RESEND_API_KEY` | Yes for real reset mail | Resend API key — password-reset mail only |
-| `RESEND_FROM_EMAIL` | Recommended | e.g. `Baseline <noreply@yourdomain.com>` — never `baselineapp@proton.me` |
-| `FRONTEND_BASE_URL` | Yes for reset links | Public FE origin, no trailing slash (e.g. `https://hd-biohack.vercel.app`) |
+| `RESEND_FROM_EMAIL` | **Yes** | `Baseline <noreply@hdbaseline.com>` (verified in Resend; never `baseline.app` or `baselineapp@proton.me`) |
+| `FRONTEND_BASE_URL` | **Yes** | Public FE origin, no trailing slash (`https://hdbaseline.com`) |
 | `ENFORCE_PAYWALL` | No | Backend paywall flag |
-| `NOMINATIM_USER_AGENT` | Recommended | Nominatim ToS |
+| `NOMINATIM_USER_AGENT` | Recommended | Nominatim ToS (e.g. `Baseline/1.0 (baselineapp@proton.me)`) |
 | `LLM_*` / `SUPABASE_*` | No | Optional |
 | `ADMIN_EMAILS` | Recommended | Comma-separated admin emails for `/admin` (include `benjaminlammens@gmail.com`; local also `benjamin@test.hd-biohack.local`) |
 
@@ -195,11 +196,12 @@ Public create-account + password reset on `/login`. Session model: **opaque bear
 
 Required / recommended Railway variables for this beta:
 
-- `BETA_FULL_ACCESS=true`
+- `ENV=production`
+- `BETA_FULL_ACCESS=false`
 - `SEED_DEV_USERS=false`
 - `RESEND_API_KEY` (optional locally — missing key still returns the generic reset success)
-- `RESEND_FROM_EMAIL` (transactional from-address; not the Proton support inbox)
-- `FRONTEND_BASE_URL=https://hd-biohack.vercel.app`
-- `CORS_ORIGINS` must include the Vercel origin(s); credentials remain enabled for future cookie mode
+- `RESEND_FROM_EMAIL=Baseline <noreply@hdbaseline.com>` (transactional from-address; not `baseline.app` or the Proton support inbox)
+- `FRONTEND_BASE_URL=https://hdbaseline.com`
+- `CORS_ORIGINS` must include `https://hdbaseline.com` (Capacitor origins are auto-allowed)
 
 Do not commit real API keys. Soft email verify and Google OAuth stay out of this pass.

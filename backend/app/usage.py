@@ -26,6 +26,8 @@ EventType = Literal[
     "protocol_generated",
     "page_view",
     "literacy_event",
+    "password_reset_sent",
+    "password_reset_failed",
 ]
 EVENT_TYPES = (
     "login",
@@ -34,6 +36,8 @@ EVENT_TYPES = (
     "protocol_generated",
     "page_view",
     "literacy_event",
+    "password_reset_sent",
+    "password_reset_failed",
 )
 ACTION_EVENT_TYPES = ("login", "signup", "chart_generated", "protocol_generated")
 LITERACY_ACTIONS = ("open", "got_it", "jump")
@@ -124,8 +128,12 @@ def record_usage_event(
         return
     uid = user_id if user_id is not None else (user.id if user else None)
     snap_email = (email if email is not None else (user.email if user else "")) or ""
-    # Anonymous allowed only for page_view (logged-out Home visits).
-    if uid is None and not snap_email and event_type != "page_view":
+    # Anonymous allowed only for page_view (logged-out Home visits) and mail delivery telemetry.
+    if uid is None and not snap_email and event_type not in (
+        "page_view",
+        "password_reset_sent",
+        "password_reset_failed",
+    ):
         return
     db = SessionLocal()
     try:
@@ -921,6 +929,53 @@ def _compute_dau_wau(db: Session, real_users: list[User]) -> tuple[int, int, flo
     return dau, wau, stickiness
 
 
+def compute_mail_health(db: Session) -> dict[str, Any]:
+    """Combine non-secret Resend config diagnostics with anonymous 7-day delivery events."""
+    from .mail import mail_config_status
+
+    cfg = mail_config_status()
+    since_7d = _utcnow() - timedelta(days=7)
+    rows = (
+        db.query(UsageEvent)
+        .filter(
+            UsageEvent.event_type.in_(("password_reset_sent", "password_reset_failed")),
+            UsageEvent.created_at >= since_7d,
+        )
+        .order_by(UsageEvent.created_at.desc(), UsageEvent.id.desc())
+        .all()
+    )
+    sent_7d = 0
+    failed_7d = 0
+    last_failure_at: datetime | None = None
+    last_failure_status: int | None = None
+    last_failure_reason: str | None = None
+    for row in rows:
+        if row.event_type == "password_reset_sent":
+            sent_7d += 1
+        elif row.event_type == "password_reset_failed":
+            failed_7d += 1
+            if last_failure_at is None:
+                last_failure_at = row.created_at
+                meta = row.metadata_json if isinstance(row.metadata_json, dict) else {}
+                raw_status = meta.get("status")
+                if isinstance(raw_status, int):
+                    last_failure_status = raw_status
+                err_name = str(meta.get("error_name") or "").strip()
+                err_msg = str(meta.get("error") or "").strip()
+                if err_name and err_msg:
+                    last_failure_reason = f"{err_name}: {err_msg}"[:180]
+                elif err_msg or err_name:
+                    last_failure_reason = (err_msg or err_name)[:180]
+    return {
+        **cfg,
+        "sent_7d": sent_7d,
+        "failed_7d": failed_7d,
+        "last_failure_at": last_failure_at,
+        "last_failure_status": last_failure_status,
+        "last_failure_reason": last_failure_reason,
+    }
+
+
 def overview_new_user_pulse(
     db: Session,
     *,
@@ -1101,6 +1156,7 @@ def overview_new_user_pulse(
             "quiet_over_7d": quiet_over_7d,
         },
         "platform_mix": snap["splits"],
+        "mail_health": compute_mail_health(db),
     }
 
 

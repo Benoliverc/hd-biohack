@@ -14,21 +14,28 @@ function ResetForm() {
   const params = useSearchParams();
   const token = (params.get("token") || "").trim();
   const { setSessionUser } = useApp();
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showForgotLink, setShowForgotLink] = useState(false);
   const [loading, setLoading] = useState(false);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    setShowForgotLink(false);
     if (!token) {
       setError(t("reset.expired"));
+      setShowForgotLink(true);
       return;
     }
-    if (password.length < 8) {
+    if (!password.trim() || password.length < 8) {
       setError(t("login.passwordTooShort"));
+      return;
+    }
+    if (new TextEncoder().encode(password).length > 72) {
+      setError(t("login.passwordTooLong"));
       return;
     }
     setLoading(true);
@@ -39,14 +46,23 @@ function ResetForm() {
       router.replace("/");
     } catch (err) {
       const status = isApiError(err) ? err.status : 0;
-      if (status === 400 || status === 401 || status === 404) {
+      const msg = (err instanceof Error ? err.message : "").toLowerCase();
+      if (status === 429) {
+        setError(t("settings.rateLimited"));
+      } else if (status === 400) {
+        if (msg.includes("72")) {
+          setError(t("login.passwordTooLong"));
+        } else if (msg.includes("at least 8")) {
+          setError(t("login.passwordTooShort"));
+        } else {
+          setError(t("reset.expired"));
+          setShowForgotLink(true);
+        }
+      } else if (status === 401 || status === 404) {
         setError(t("reset.expired"));
+        setShowForgotLink(true);
       } else {
-        setError(
-          locale === "nl"
-            ? "We konden je wachtwoord nu niet opslaan. Controleer je verbinding en probeer het opnieuw."
-            : "We couldn't reach Baseline right now. Check your connection and try again."
-        );
+        setError(t("settings.networkError"));
       }
     } finally {
       setLoading(false);
@@ -92,10 +108,15 @@ function ResetForm() {
           </label>
           {error && (
             <p role="alert" className="rounded-lg border border-danger bg-danger-soft px-3 py-2 type-body text-danger">
-              {error}{" "}
-              <Link href="/login" className="font-medium underline-offset-2 hover:underline">
-                {t("login.forgotPassword")}
-              </Link>
+              {error}
+              {showForgotLink ? (
+                <>
+                  {" "}
+                  <Link href="/login" className="font-medium underline-offset-2 hover:underline">
+                    {t("login.forgotPassword")}
+                  </Link>
+                </>
+              ) : null}
             </p>
           )}
           <button
