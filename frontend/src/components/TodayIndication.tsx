@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Check } from "lucide-react";
+import { Bell, Check } from "lucide-react";
+import { Capacitor } from "@capacitor/core";
 import {
   api,
   type BridgedChannel,
@@ -15,6 +16,18 @@ import {
   readKitSetupDismissed,
   writeKitSetupDismissed,
 } from "@/lib/kitSetupDismiss";
+import {
+  enableMorningReminder,
+  morningReminderShowsDenied,
+  morningReminderToggleOn,
+  readMorningReminderUi,
+  type MorningReminderPermission,
+} from "@/lib/morningReminder";
+import {
+  readMorningReminderNudgeDismissed,
+  shouldShowMorningReminderNudge,
+  writeMorningReminderNudgeDismissed,
+} from "@/lib/morningReminderNudge";
 import { triggerHaptic } from "@/lib/haptics";
 import {
   clearPendingCompletion,
@@ -211,6 +224,15 @@ function TodayIndicationImpl({
   const [moveCheckPulse, setMoveCheckPulse] = useState(false);
   const [moveHistoryLoaded, setMoveHistoryLoaded] = useState(false);
   const [hasPriorMoveLogged, setHasPriorMoveLogged] = useState(false);
+  const [reminderNudgeNative, setReminderNudgeNative] = useState(false);
+  const [reminderNudgeOn, setReminderNudgeOn] = useState(false);
+  const [reminderNudgePermission, setReminderNudgePermission] =
+    useState<MorningReminderPermission>("prompt");
+  const [reminderNudgeDismissed, setReminderNudgeDismissed] = useState(false);
+  const [reminderNudgeBusy, setReminderNudgeBusy] = useState(false);
+  const [reminderNudgeStatus, setReminderNudgeStatus] = useState<"enabled" | "denied" | null>(
+    null,
+  );
   const movePulseTimerRef = useRef<number | null>(null);
   const lastWhySignalRef = useRef(openWhySignal);
 
@@ -220,6 +242,25 @@ function TodayIndicationImpl({
       return;
     }
     setKitSetupDismissed(readKitSetupDismissed(userId));
+  }, [userId]);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !Capacitor.isNativePlatform()) {
+      setReminderNudgeNative(false);
+      return;
+    }
+    let active = true;
+    setReminderNudgeNative(true);
+    setReminderNudgeStatus(null);
+    setReminderNudgeDismissed(readMorningReminderNudgeDismissed(userId));
+    void readMorningReminderUi().then((next) => {
+      if (!active) return;
+      setReminderNudgeOn(morningReminderToggleOn(next.preferenceOn, next.permission));
+      setReminderNudgePermission(next.permission);
+    });
+    return () => {
+      active = false;
+    };
   }, [userId]);
 
   useEffect(() => {
@@ -618,6 +659,13 @@ function TodayIndicationImpl({
   );
   const showFirstMoveCue =
     !moveDone && moveHistoryLoaded && !hasPriorMoveLogged && !recallCopy;
+  const showReminderNudge = shouldShowMorningReminderNudge({
+    native: reminderNudgeNative,
+    moveDone,
+    reminderOn: reminderNudgeOn,
+    permission: reminderNudgePermission,
+    dismissed: reminderNudgeDismissed,
+  });
 
   const moveCard = (
     <div
@@ -1021,6 +1069,82 @@ function TodayIndicationImpl({
         >
           {t("today.reflection.syncOffline")}
         </p>
+      ) : null}
+
+      {showReminderNudge || reminderNudgeStatus !== null ? (
+        <div
+          className="mt-2.5 rounded-2xl border border-border bg-elevated px-4 py-3.5"
+          data-testid="today-morning-reminder-nudge"
+        >
+          {reminderNudgeStatus !== null ? (
+            <p className="text-xs font-medium text-fg-secondary" role="status">
+              {reminderNudgeStatus === "enabled"
+                ? t("today.reminderNudge.enabled")
+                : t("today.reminderNudge.denied")}
+            </p>
+          ) : (
+            <div className="space-y-2.5">
+              <div className="flex items-start gap-2.5">
+                <Bell className="mt-0.5 h-4 w-4 shrink-0 text-growth" aria-hidden />
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-fg">
+                    {t("today.reminderNudge.title")}
+                  </p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-fg-secondary">
+                    {t("today.reminderNudge.body")}
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={reminderNudgeBusy}
+                  data-testid="today-morning-reminder-enable"
+                  onClick={() => {
+                    if (reminderNudgeBusy) return;
+                    setReminderNudgeBusy(true);
+                    void (async () => {
+                      try {
+                        await enableMorningReminder(locale);
+                        const next = await readMorningReminderUi();
+                        const on = morningReminderToggleOn(next.preferenceOn, next.permission);
+                        setReminderNudgeOn(on);
+                        setReminderNudgePermission(next.permission);
+                        writeMorningReminderNudgeDismissed(userId);
+                        setReminderNudgeDismissed(true);
+                        setReminderNudgeStatus(
+                          on
+                            ? "enabled"
+                            : morningReminderShowsDenied(next.permission)
+                              ? "denied"
+                              : null,
+                        );
+                        void triggerHaptic("light");
+                      } finally {
+                        setReminderNudgeBusy(false);
+                      }
+                    })();
+                  }}
+                  className="inline-flex min-h-10 items-center justify-center rounded-xl bg-growth px-4 text-xs font-semibold text-fg-inverse hover:bg-growth-deep disabled:opacity-60"
+                >
+                  {t("today.reminderNudge.enable")}
+                </button>
+                <button
+                  type="button"
+                  disabled={reminderNudgeBusy}
+                  data-testid="today-morning-reminder-dismiss"
+                  onClick={() => {
+                    writeMorningReminderNudgeDismissed(userId);
+                    setReminderNudgeDismissed(true);
+                  }}
+                  className="inline-flex min-h-10 items-center justify-center rounded-xl border border-border bg-canvas px-4 text-xs font-medium text-fg-secondary hover:bg-sunken hover:text-fg disabled:opacity-60"
+                >
+                  {t("today.reminderNudge.notNow")}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       ) : null}
 
       {indication.has_previous_indication === false ? (

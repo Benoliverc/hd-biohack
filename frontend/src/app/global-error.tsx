@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { reportClientError } from "@/lib/clientErrorReporter";
 
 export default function GlobalError({
   error,
@@ -13,6 +14,11 @@ export default function GlobalError({
 
   useEffect(() => {
     console.error("Baseline global error boundary:", error);
+    reportClientError({
+      source: "global_boundary",
+      message: error?.message || "Global error",
+      digest: error?.digest,
+    });
     try {
       const docLang = document.documentElement.lang || "";
       const stored = localStorage.getItem("hd-biohack:preferred-locale") || "";

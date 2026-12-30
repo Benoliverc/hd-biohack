@@ -819,6 +819,18 @@ export default function AdminPage() {
                   </span>
                 </a>
               ) : null}
+              {(pulse?.client_errors?.total_24h ?? 0) > 0 ? (
+                <a
+                  href="#admin-client-errors"
+                  className="admin-signal-chip is-amber"
+                >
+                  <span className="admin-dot is-rust" aria-hidden />
+                  <span>
+                    {pulse?.client_errors?.total_24h} app error
+                    {pulse?.client_errors?.total_24h === 1 ? "" : "s"} (24h)
+                  </span>
+                </a>
+              ) : null}
             </div>
           </section>
 
@@ -882,6 +894,84 @@ export default function AdminPage() {
                     {mh.last_failure_reason || "error"}) · {formatWhen(mh.last_failure_at)}
                   </p>
                 ) : null}
+              </section>
+            );
+          })() : null}
+
+          {pulse?.client_errors ? (() => {
+            const ce = pulse.client_errors;
+            const isClean = ce.total_7d === 0;
+            const badgeClass = isClean ? "admin-badge is-sage" : "admin-badge is-amber";
+            const badgeLabel = isClean ? "Clean" : "Watch";
+            const platformLabel = (key: string) => {
+              if (key === "android_app") return "Android";
+              if (key === "ios_app") return "iOS";
+              if (key === "web_mobile") return "Web mobile";
+              if (key === "web_desktop") return "Web desktop";
+              return key;
+            };
+            const platformEntries = Object.entries(ce.by_platform || {}).sort((a, b) => b[1] - a[1]);
+            return (
+              <section
+                id="admin-client-errors"
+                className="admin-card space-y-2.5"
+                data-testid="admin-client-errors"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="admin-kicker">App errors (7d)</p>
+                  <span className={badgeClass}>{badgeLabel}</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-fg-secondary">
+                  <span>
+                    24h{" "}
+                    <strong className="text-fg tabular-nums">{ce.total_24h}</strong>
+                  </span>
+                  <span>
+                    7d{" "}
+                    <strong className="text-fg tabular-nums">{ce.total_7d}</strong>
+                  </span>
+                  {platformEntries.map(([plat, count]) => (
+                    <span
+                      key={plat}
+                      className="rounded-full border border-border bg-canvas px-2 py-0.5 text-xs text-fg"
+                    >
+                      {platformLabel(plat)}: <strong className="tabular-nums">{count}</strong>
+                    </span>
+                  ))}
+                </div>
+                {ce.top_errors.length > 0 ? (
+                  <ul className="space-y-1.5 text-xs">
+                    {ce.top_errors.map((err) => (
+                      <li
+                        key={`${err.platform}|${err.route}|${err.message}`}
+                        className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 rounded-xl border border-border bg-canvas px-3 py-2"
+                      >
+                        <div className="min-w-0 flex-1 space-y-0.5">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="font-semibold text-fg tabular-nums">
+                              {err.count}x
+                            </span>
+                            <span className="font-mono text-fg-secondary">{err.route}</span>
+                            <span className="text-fg-muted">
+                              {platformLabel(err.platform)}
+                              {err.app_version ? ` · ${err.app_version}` : ""}
+                            </span>
+                          </div>
+                          <p className="break-words text-fg-secondary">{err.message}</p>
+                        </div>
+                        {err.last_seen_at ? (
+                          <span className="shrink-0 text-fg-muted">
+                            {formatWhen(err.last_seen_at)}
+                          </span>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-xs text-fg-muted">
+                    No anonymous client errors recorded in the last 7 days.
+                  </p>
+                )}
               </section>
             );
           })() : null}

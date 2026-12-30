@@ -79,6 +79,7 @@ from ..usage import (
     list_admin_users,
     list_usage_events,
     overview_new_user_pulse,
+    record_client_error,
     record_literacy_event,
     record_page_view,
     record_usage_event,
@@ -117,6 +118,7 @@ from ..schemas import (
     UpcomingSkyResponse,
     PageViewIn,
     LiteracyEventIn,
+    UsageClientErrorIn,
     UsageEventsPage,
     UsageStatsDay,
     UsageStatsMonth,
@@ -2028,6 +2030,51 @@ def usage_literacy(
         )
     except Exception:  # noqa: BLE001
         logger.warning("Failed to enqueue literacy_event task", exc_info=True)
+    return Response(status_code=204)
+
+
+def _run_client_error_bg(
+    *,
+    source: str,
+    message: str,
+    route: str | None,
+    digest: str | None,
+    client_info: dict[str, str],
+) -> None:
+    try:
+        record_client_error(
+            source=source,
+            message=message,
+            route=route,
+            digest=digest,
+            platform=client_info.get("platform"),
+            app_version=client_info.get("app_version"),
+            web_version=client_info.get("web_version"),
+        )
+    except Exception:  # noqa: BLE001
+        logger.warning("Background client_error recording failed", exc_info=True)
+
+
+@router.post("/usage/client-error", status_code=204)
+def usage_client_error(
+    body: UsageClientErrorIn,
+    request: Request,
+    background_tasks: BackgroundTasks,
+):
+    """Best-effort anonymous client error telemetry for /admin. Always 204."""
+    rate_limit("usage-client-error", limit=30, window_sec=60, request=request)
+    try:
+        client_info = extract_client_info(request)
+        background_tasks.add_task(
+            _run_client_error_bg,
+            source=body.source,
+            message=body.message,
+            route=body.route,
+            digest=body.digest,
+            client_info=client_info,
+        )
+    except Exception:  # noqa: BLE001
+        logger.warning("Failed to enqueue client_error task", exc_info=True)
     return Response(status_code=204)
 
 

@@ -793,6 +793,24 @@ export type AdminMailHealth = {
   last_failure_reason?: string | null;
 };
 
+export type AdminClientErrorGroup = {
+  route: string;
+  message: string;
+  source: string;
+  platform: string;
+  app_version?: string | null;
+  count: number;
+  last_seen_at?: string | null;
+};
+
+export type AdminClientErrorHealth = {
+  total_7d: number;
+  total_24h: number;
+  by_platform: Record<string, number>;
+  last_error_at?: string | null;
+  top_errors: AdminClientErrorGroup[];
+};
+
 export type AdminOverviewPulse = {
   new_today_count: number;
   new_today: AdminNewUserBrief[];
@@ -815,6 +833,7 @@ export type AdminOverviewPulse = {
   signals?: AdminFounderSignals;
   platform_mix?: AdminPlatformSplit[];
   mail_health?: AdminMailHealth | null;
+  client_errors?: AdminClientErrorHealth | null;
 };
 
 export type AdminInsights = {

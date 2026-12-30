@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import threading
 import time
 from datetime import date, datetime, timedelta, timezone
@@ -28,6 +29,7 @@ EventType = Literal[
     "literacy_event",
     "password_reset_sent",
     "password_reset_failed",
+    "client_error",
 ]
 EVENT_TYPES = (
     "login",
@@ -38,6 +40,13 @@ EVENT_TYPES = (
     "literacy_event",
     "password_reset_sent",
     "password_reset_failed",
+    "client_error",
+)
+CLIENT_ERROR_SOURCES = (
+    "route_boundary",
+    "global_boundary",
+    "window_error",
+    "unhandled_rejection",
 )
 ACTION_EVENT_TYPES = ("login", "signup", "chart_generated", "protocol_generated")
 LITERACY_ACTIONS = ("open", "got_it", "jump")
@@ -128,11 +137,12 @@ def record_usage_event(
         return
     uid = user_id if user_id is not None else (user.id if user else None)
     snap_email = (email if email is not None else (user.email if user else "")) or ""
-    # Anonymous allowed only for page_view (logged-out Home visits) and mail delivery telemetry.
+    # Anonymous allowed only for page_view, mail delivery, and sanitized client error telemetry.
     if uid is None and not snap_email and event_type not in (
         "page_view",
         "password_reset_sent",
         "password_reset_failed",
+        "client_error",
     ):
         return
     db = SessionLocal()
@@ -976,6 +986,165 @@ def compute_mail_health(db: Session) -> dict[str, Any]:
     }
 
 
+_EMAIL_REDACT_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+_BEARER_REDACT_RE = re.compile(r"(?i)bearer\s+[A-Za-z0-9._\-+/=]+")
+_QUERY_URL_REDACT_RE = re.compile(r"(?i)(https?://[^\s?#]+)\?[^\s#]*")
+_CLIENT_ERROR_DEBOUNCE_SEC = 60.0
+_client_error_lock = threading.Lock()
+_client_error_recent: dict[tuple[str, str, str], float] = {}
+
+
+def sanitize_client_error_message(raw: str | None) -> str:
+    """Redact emails, bearer tokens, and URL query strings; cap length at 160 chars."""
+    text = str(raw or "")
+    text = _EMAIL_REDACT_RE.sub("[redacted-email]", text)
+    text = _BEARER_REDACT_RE.sub("Bearer [redacted]", text)
+    text = _QUERY_URL_REDACT_RE.sub(r"\1", text)
+    text = " ".join(text.split())
+    return text[:160]
+
+
+def sanitize_client_error_route(raw: str | None) -> str:
+    """Keep pathname only (no origin, query, or fragment), capped at 80 chars."""
+    value = str(raw or "").strip()
+    if not value:
+        return "/"
+    try:
+        path = urlsplit(value).path or "/"
+    except Exception:  # noqa: BLE001
+        path = value.split("?", 1)[0].split("#", 1)[0] or "/"
+    if not path.startswith("/"):
+        path = f"/{path}"
+    return path[:80] or "/"
+
+
+def _client_error_debounced(platform: str, route: str, message: str) -> bool:
+    key = (platform, route, message[:60])
+    now = time.monotonic()
+    with _client_error_lock:
+        last = _client_error_recent.get(key)
+        if last is not None and now - last < _CLIENT_ERROR_DEBOUNCE_SEC:
+            return True
+        if len(_client_error_recent) > 256:
+            stale = [
+                k
+                for k, t in _client_error_recent.items()
+                if now - t > _CLIENT_ERROR_DEBOUNCE_SEC * 5
+            ]
+            for k in stale:
+                _client_error_recent.pop(k, None)
+        _client_error_recent[key] = now
+    return False
+
+
+def record_client_error(
+    *,
+    source: str,
+    message: str,
+    route: str | None = None,
+    digest: str | None = None,
+    platform: str | None = None,
+    app_version: str | None = None,
+    web_version: str | None = None,
+) -> bool:
+    """Persist an anonymous, sanitized client error event for /admin diagnostics."""
+    clean_msg = sanitize_client_error_message(message)
+    if not clean_msg:
+        return False
+    clean_route = sanitize_client_error_route(route)
+    clean_source = source if source in CLIENT_ERROR_SOURCES else "window_error"
+    clean_platform = str(platform or "unknown").strip()[:32] or "unknown"
+    if _client_error_debounced(clean_platform, clean_route, clean_msg):
+        return False
+
+    meta: dict[str, Any] = {
+        "source": clean_source,
+        "route": clean_route,
+        "message": clean_msg,
+        "platform": clean_platform,
+    }
+    clean_digest = str(digest or "").strip()[:64]
+    if clean_digest:
+        meta["digest"] = clean_digest
+    clean_app = str(app_version or "").strip()[:48]
+    if clean_app:
+        meta["app_version"] = clean_app
+    clean_web = str(web_version or "").strip()[:48]
+    if clean_web:
+        meta["web_version"] = clean_web
+
+    record_usage_event(
+        user_id=None,
+        email="",
+        event_type="client_error",
+        metadata=meta,
+    )
+    return True
+
+
+def compute_client_error_health(db: Session) -> dict[str, Any]:
+    """Summarize anonymous client_error telemetry over the past 7 days."""
+    now = _utcnow()
+    since_7d = now - timedelta(days=7)
+    since_24h = now - timedelta(hours=24)
+    rows = (
+        db.query(UsageEvent)
+        .filter(
+            UsageEvent.event_type == "client_error",
+            UsageEvent.created_at >= since_7d,
+        )
+        .order_by(UsageEvent.created_at.desc(), UsageEvent.id.desc())
+        .limit(500)
+        .all()
+    )
+    total_7d = len(rows)
+    total_24h = 0
+    by_platform: dict[str, int] = {}
+    last_error_at: datetime | None = None
+    grouped: dict[tuple[str, str, str], dict[str, Any]] = {}
+
+    for row in rows:
+        if last_error_at is None:
+            last_error_at = row.created_at
+        if row.created_at >= since_24h:
+            total_24h += 1
+        meta = row.metadata_json if isinstance(row.metadata_json, dict) else {}
+        platform = str(meta.get("platform") or "unknown")[:32]
+        route = sanitize_client_error_route(str(meta.get("route") or "/"))
+        message = sanitize_client_error_message(str(meta.get("message") or "Unknown error"))
+        source = str(meta.get("source") or "window_error")[:32]
+        app_version = str(meta.get("app_version") or "").strip()[:48] or None
+        by_platform[platform] = by_platform.get(platform, 0) + 1
+
+        gkey = (route, message, platform)
+        entry = grouped.get(gkey)
+        if entry is None:
+            grouped[gkey] = {
+                "route": route,
+                "message": message,
+                "source": source,
+                "platform": platform,
+                "app_version": app_version,
+                "count": 1,
+                "last_seen_at": row.created_at,
+            }
+        else:
+            entry["count"] += 1
+
+    top_errors = sorted(
+        grouped.values(),
+        key=lambda e: (-int(e["count"]), -(e["last_seen_at"].timestamp() if e["last_seen_at"] else 0.0)),
+    )[:5]
+
+    return {
+        "total_7d": total_7d,
+        "total_24h": total_24h,
+        "by_platform": by_platform,
+        "last_error_at": last_error_at,
+        "top_errors": top_errors,
+    }
+
+
 def overview_new_user_pulse(
     db: Session,
     *,
@@ -1157,6 +1326,7 @@ def overview_new_user_pulse(
         },
         "platform_mix": snap["splits"],
         "mail_health": compute_mail_health(db),
+        "client_errors": compute_client_error_health(db),
     }
 
 
