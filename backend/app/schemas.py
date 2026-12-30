@@ -857,6 +857,31 @@ class AdminMailHealthOut(BaseModel):
     last_failure_reason: str | None = None
 
 
+class UsageClientErrorIn(BaseModel):
+    source: str = Field(default="window_error", max_length=32)
+    message: str = Field(..., min_length=1, max_length=300)
+    route: str | None = Field(default=None, max_length=200)
+    digest: str | None = Field(default=None, max_length=64)
+
+
+class AdminClientErrorGroupOut(BaseModel):
+    route: str = "/"
+    message: str
+    source: str = "window_error"
+    platform: str = "unknown"
+    app_version: str | None = None
+    count: int = 1
+    last_seen_at: UtcDatetime | None = None
+
+
+class AdminClientErrorHealthOut(BaseModel):
+    total_7d: int = 0
+    total_24h: int = 0
+    by_platform: dict[str, int] = Field(default_factory=dict)
+    last_error_at: UtcDatetime | None = None
+    top_errors: list[AdminClientErrorGroupOut] = Field(default_factory=list)
+
+
 class AdminOverviewPulseOut(BaseModel):
     new_today_count: int
     new_today: list[AdminNewUserBrief]
@@ -879,6 +904,7 @@ class AdminOverviewPulseOut(BaseModel):
     signals: AdminFounderSignalsOut = Field(default_factory=AdminFounderSignalsOut)
     platform_mix: list[AdminPlatformSplitOut] = Field(default_factory=list)
     mail_health: AdminMailHealthOut | None = None
+    client_errors: AdminClientErrorHealthOut | None = None
 
 
 class AdminInsightsOut(BaseModel):

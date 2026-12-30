@@ -16,6 +16,7 @@ import { readSessionToken } from "@/lib/session";
 import { listenForMorningReminderTap, syncMorningReminder } from "@/lib/morningReminder";
 import { api } from "@/lib/api";
 import { flushPendingCompletions } from "@/lib/protocolCompletions";
+import { reportClientError } from "@/lib/clientErrorReporter";
 
 const CANVAS_LIGHT = "#f7f6f2";
 const CANVAS_DARK = "#121513";
@@ -80,6 +81,35 @@ export function MobileBridge() {
     window.addEventListener("online", flushNow);
     return () => window.removeEventListener("online", flushNow);
   }, [user?.id]);
+
+  // Anonymous global crash/error listener (web + native).
+  useEffect(() => {
+    const onError = (event: ErrorEvent) => {
+      reportClientError({
+        source: "window_error",
+        message: event.error?.message || event.message || "Window error",
+      });
+    };
+    const onRejection = (event: PromiseRejectionEvent) => {
+      const reason = event.reason;
+      const msg =
+        reason instanceof Error
+          ? reason.message
+          : typeof reason === "string"
+            ? reason
+            : "Unhandled promise rejection";
+      reportClientError({
+        source: "unhandled_rejection",
+        message: msg,
+      });
+    };
+    window.addEventListener("error", onError);
+    window.addEventListener("unhandledrejection", onRejection);
+    return () => {
+      window.removeEventListener("error", onError);
+      window.removeEventListener("unhandledrejection", onRejection);
+    };
+  }, []);
 
   // 1. Status bar theme sync + splash screen dismiss
   useEffect(() => {

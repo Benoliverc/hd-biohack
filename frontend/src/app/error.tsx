@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
+import { reportClientError } from "@/lib/clientErrorReporter";
 
 export default function AppError({
   error,
@@ -15,6 +16,11 @@ export default function AppError({
 
   useEffect(() => {
     console.error("Baseline route error boundary:", error);
+    reportClientError({
+      source: "route_boundary",
+      message: error?.message || "Route error",
+      digest: error?.digest,
+    });
   }, [error]);
 
   return (

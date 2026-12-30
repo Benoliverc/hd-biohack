@@ -23,16 +23,21 @@ import {
   syncMorningReminder,
 } from "@/lib/morningReminder";
 import { triggerHaptic } from "@/lib/haptics";
+import { SUPPORT_EMAIL, buildSupportMailtoHref } from "@/lib/supportFeedback";
+import { getClientHeaders, primeClientInfo } from "@/lib/clientInfo";
 import { useTheme } from "@/components/ThemeProvider";
 import { THEME_PREFERENCES, type ThemePreference } from "@/lib/theme";
 import {
   AlertCircle,
   Bell,
+  Check,
   CheckCircle2,
   ChevronRight,
   Clock,
+  Copy,
   KeyRound,
   Languages,
+  MessageSquare,
   Monitor,
   Moon,
   Sun,
@@ -76,6 +81,13 @@ function SettingsList() {
   const [mindStyle, setMindStyle] = useState<MindStyleState | null>(null);
   const [mindStyleSheet, setMindStyleSheet] = useState<"add" | "find" | "change" | null>(null);
   const [mindStyleBusy, setMindStyleBusy] = useState(false);
+  const [supportMeta, setSupportMeta] = useState<{
+    platform: string | null;
+    appVersion: string | null;
+    webBuild: string | null;
+  }>({ platform: null, appVersion: null, webBuild: null });
+  const [supportCopied, setSupportCopied] = useState(false);
+  const supportCopyTimerRef = useRef<number | null>(null);
 
   const passwordUpdated = searchParams.get("password") === "updated";
   const displayFeedback = feedback ?? (passwordUpdated ? t("settings.passwordUpdated") : null);
@@ -95,6 +107,25 @@ function SettingsList() {
     return () => {
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("focus", read);
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void primeClientInfo().then(() => {
+      if (!active) return;
+      const h = getClientHeaders();
+      setSupportMeta({
+        platform: h["X-Client-Platform"] ?? null,
+        appVersion: h["X-Client-App-Version"] ?? null,
+        webBuild: h["X-Client-Web-Version"] ?? null,
+      });
+    });
+    return () => {
+      active = false;
+      if (supportCopyTimerRef.current != null) {
+        window.clearTimeout(supportCopyTimerRef.current);
+      }
     };
   }, []);
 
@@ -798,6 +829,62 @@ function SettingsList() {
               <span>{t("settings.changePasswordTitle")}</span>
               <ChevronRight className="h-4 w-4 shrink-0 text-fg" aria-hidden />
             </Link>
+          </div>
+
+          <div className="space-y-2 py-1.5" data-testid="settings-support-row">
+            <a
+              href={buildSupportMailtoHref({
+                platform: supportMeta.platform,
+                appVersion: supportMeta.appVersion,
+                webBuild: supportMeta.webBuild,
+                locale: locale === "nl" ? "nl" : "en",
+              })}
+              data-testid="settings-support-link"
+              className="-mx-2 flex min-h-11 w-[calc(100%+1rem)] items-center justify-between gap-3 rounded-xl px-2 py-1 text-left hover:bg-sunken motion-safe:transition-colors"
+            >
+              <span className="flex min-w-0 items-start gap-2.5">
+                <MessageSquare className="mt-0.5 h-4 w-4 shrink-0 text-growth" aria-hidden />
+                <span className="min-w-0">
+                  <span className="block text-sm font-medium text-fg">
+                    {t("settings.supportTitle")}
+                  </span>
+                  <span className="block text-xs text-fg-secondary">
+                    {t("settings.supportSub")} ({SUPPORT_EMAIL})
+                  </span>
+                </span>
+              </span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-fg" aria-hidden />
+            </a>
+            <button
+              type="button"
+              data-testid="settings-support-copy"
+              onClick={() => {
+                const done = () => {
+                  setSupportCopied(true);
+                  void triggerHaptic("light");
+                  if (supportCopyTimerRef.current != null) {
+                    window.clearTimeout(supportCopyTimerRef.current);
+                  }
+                  supportCopyTimerRef.current = window.setTimeout(() => {
+                    setSupportCopied(false);
+                    supportCopyTimerRef.current = null;
+                  }, 2000);
+                };
+                if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+                  void navigator.clipboard.writeText(SUPPORT_EMAIL).then(done).catch(() => undefined);
+                } else {
+                  done();
+                }
+              }}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-canvas px-3 text-xs font-medium text-fg-secondary hover:bg-sunken hover:text-fg motion-safe:transition-colors"
+            >
+              {supportCopied ? (
+                <Check className="h-3.5 w-3.5 shrink-0 text-growth" aria-hidden />
+              ) : (
+                <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden />
+              )}
+              <span>{supportCopied ? t("settings.supportCopied") : t("settings.supportCopy")}</span>
+            </button>
           </div>
 
           <div className="py-0.5">
