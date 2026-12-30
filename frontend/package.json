@@ -88,6 +88,7 @@
     "assert:signup-and-add-person": "node scripts/assert-signup-and-add-person.mjs",
     "assert:try-chart-first": "node scripts/assert-try-chart-first.mjs",
     "assert:email-auth-hardening": "node scripts/assert-email-auth-hardening.mjs",
+    "assert:chart-generation-animation": "node scripts/assert-chart-generation-animation.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/run-tests.mjs"
   },
