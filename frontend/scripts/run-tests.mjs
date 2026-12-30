@@ -9,6 +9,7 @@ const CURATED_SCRIPTS = [
   "assert-admin-next-level.mjs",
   "assert-auth-gate-signed-out-form.mjs",
   "assert-chart-channels-arrows.mjs",
+  "assert-chart-generation-animation.mjs",
   "assert-chart-person-switch.mjs",
   "assert-compact-top-protocols-chart.mjs",
   "assert-dark-theme-contrast.mjs",

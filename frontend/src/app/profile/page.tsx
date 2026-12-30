@@ -68,6 +68,7 @@ import {
   recordChartRecentPersonId,
   writeChartRecentPersonIds,
 } from "@/lib/chartRecentPeople";
+import { formatBirthStamp } from "@/lib/chartDrawingTimeline";
 
 const FirstChartDrawing = dynamic(
   () => import("@/components/FirstChartDrawing").then((m) => m.FirstChartDrawing),
@@ -1366,7 +1367,7 @@ function ProfilePage() {
         }
       }
       // Valid first-run You save: ink the chart, then reveal. Session state only.
-      // The four second hold stays inside FirstChartDrawing. This only starts its chunk.
+      // The 3.4s Two Skies ritual stays inside FirstChartDrawing. This only starts its chunk.
       void import("@/components/FirstChartDrawing");
       setFirstChartDrawing(true);
       const activeUser = user ?? (await ensureUser());
@@ -2501,8 +2502,17 @@ function ProfilePage() {
   if (firstChartDrawing) {
     return (
       <FirstChartDrawing
+        mode="firstRun"
+        chart={firstRunYouReveal ? (chart as Record<string, unknown> | null) : null}
         definedCenters={firstRunYouReveal ? defined : null}
         natalReady={firstRunYouReveal}
+        birthStamp={formatBirthStamp({
+          birthCity,
+          birthDate,
+          birthTime,
+          timeUnknown,
+          locale,
+        })}
         onComplete={finishFirstChartDrawing}
       />
     );

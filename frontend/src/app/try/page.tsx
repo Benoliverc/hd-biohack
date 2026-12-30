@@ -6,12 +6,12 @@ import { ArrowRight } from "lucide-react";
 import { BirthDateInput } from "@/components/BirthDateInput";
 import { CityPicker } from "@/components/CityPicker";
 import type { FirstRunBirth } from "@/components/FirstRunChartForm";
-import { TryBodygraphFigure } from "@/components/try/TryBodygraphFigure";
+import { FirstChartDrawing } from "@/components/FirstChartDrawing";
 import { TryChartMirror } from "@/components/try/TryChartMirror";
 import { TrySaveSheet } from "@/components/try/TrySaveSheet";
 import { api } from "@/lib/api";
+import { TRY_REVEAL_DURATION_MS, formatBirthStamp } from "@/lib/chartDrawingTimeline";
 import { useI18n } from "@/lib/i18n";
-import { profileFromChart, typeFromChart } from "@/lib/share/graphFromChart";
 import { useApp } from "@/lib/store";
 import "@/app/profile/chart-field-notes.css";
 import "./try-chart.css";
@@ -34,7 +34,7 @@ const INITIAL_BIRTH: FirstRunBirth = {
   timeUnknown: false,
 };
 
-const REVEAL_HOLD_MS = 1650;
+const REVEAL_HOLD_MS = TRY_REVEAL_DURATION_MS;
 
 export default function TryChartPage() {
   const { user } = useApp();
@@ -51,26 +51,15 @@ export default function TryChartPage() {
 
   const dateRef = useRef<HTMLInputElement>(null);
   const genRef = useRef(0);
-  const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const chartReadyRef = useRef(false);
-  const holdDoneRef = useRef(false);
 
   useEffect(() => {
     return () => {
-      if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
       genRef.current += 1;
     };
   }, []);
 
   const patchBirth = (patch: Partial<FirstRunBirth>) => {
     setBirth((prev) => ({ ...prev, ...patch }));
-  };
-
-  const maybeFinishReveal = (gen: number) => {
-    if (gen !== genRef.current) return;
-    if (chartReadyRef.current && holdDoneRef.current) {
-      setStage("mirror");
-    }
   };
 
   async function onDrawSubmit(e: FormEvent) {
@@ -113,26 +102,14 @@ export default function TryChartPage() {
       }
 
       const gen = ++genRef.current;
-      chartReadyRef.current = false;
-      holdDoneRef.current = false;
       setChart(null);
       setTransit(null);
-      if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
 
       const reduceMotion =
         typeof window !== "undefined" &&
         window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const holdMs = reduceMotion ? 0 : REVEAL_HOLD_MS;
 
       setStage("drawing");
-      if (holdMs === 0) {
-        holdDoneRef.current = true;
-      } else {
-        holdTimerRef.current = setTimeout(() => {
-          holdDoneRef.current = true;
-          maybeFinishReveal(gen);
-        }, holdMs);
-      }
 
       const [chartRes, transitRes] = await Promise.all([
         api.calculateChart({
@@ -150,11 +127,11 @@ export default function TryChartPage() {
       if (gen !== genRef.current) return;
       setChart(chartRes.chart);
       setTransit(transitRes?.transit ?? null);
-      chartReadyRef.current = true;
       setBusy(false);
-      maybeFinishReveal(gen);
+      if (reduceMotion) {
+        setStage("mirror");
+      }
     } catch (err) {
-      if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
       setStage("entry");
       setBusy(false);
       setError(
@@ -162,9 +139,6 @@ export default function TryChartPage() {
       );
     }
   }
-
-  const revealType = typeFromChart(chart);
-  const revealProfile = profileFromChart(chart);
 
   return (
     <div className="try-stage min-h-[100dvh] bg-canvas text-fg">
@@ -383,39 +357,27 @@ export default function TryChartPage() {
       ) : null}
 
       {stage === "drawing" ? (
-        <div
-          className="try-stage-fade flex min-h-[82dvh] flex-col items-center justify-center space-y-5 px-6 py-10 text-center"
-          data-testid="try-drawing-stage"
-        >
-          <p className="text-xs font-semibold uppercase tracking-widest text-growth-text">
-            {t("try.revealKicker")}
-          </p>
-          <div className="chart-v9 w-full max-w-[260px]">
-            <TryBodygraphFigure chart={chart} locale={locale} animated />
-          </div>
-          <div className="max-w-sm space-y-1.5">
-            {revealType ? (
-              <h1 className="text-2xl text-fg [font-family:var(--font-display,inherit)] sm:text-3xl">
-                {revealType}
-                {revealProfile ? ` · ${revealProfile}` : ""}
-              </h1>
-            ) : null}
-            <p className="text-xs leading-relaxed text-fg-secondary">{t("try.revealBody")}</p>
-          </div>
-          {chart ? (
-            <button
-              type="button"
-              data-testid="try-skip-reveal"
-              onClick={() => {
-                if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
-                setStage("mirror");
-              }}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-growth px-5 text-xs font-semibold text-fg-inverse transition hover:bg-growth-deep"
-            >
-              <span>{t("try.revealSkip")}</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          ) : null}
+        <div className="try-stage-fade" data-testid="try-drawing-stage">
+          <FirstChartDrawing
+            mode="try"
+            durationMs={REVEAL_HOLD_MS}
+            chart={chart}
+            definedCenters={
+              Array.isArray(chart?.defined_centers)
+                ? (chart.defined_centers as string[])
+                : null
+            }
+            natalReady={Boolean(chart)}
+            birthStamp={formatBirthStamp({
+              birthCity: birth.birthCity,
+              birthDate: birth.birthDate,
+              birthTime: birth.birthTime,
+              timeUnknown: birth.timeUnknown,
+              locale,
+            })}
+            skipButtonTestId="try-skip-reveal"
+            onComplete={() => setStage("mirror")}
+          />
         </div>
       ) : null}
 
