@@ -930,5 +930,8 @@ export const messages = {
   'chart.v9.splitNoJoin': 'Ninguna puerta sola las une, así que otras personas o el cielo las enlazan.',
   'chart.v9.splitWouldJoin': 'La puerta {gates} las uniría.',
   'chart.v9.aria': 'Carta de Human Design',
+  'login.tryChartCta': 'Prueba tu chart primero',
+  'login.tryChartCreateLead': '¿Prefieres verlo antes?',
+  'login.tryChartCreateLink': 'Prueba tu chart primero',
   ...todaySoulMessages,
 } as const;

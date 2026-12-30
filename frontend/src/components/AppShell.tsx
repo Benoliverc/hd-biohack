@@ -9,10 +9,10 @@ import {
 } from "@/lib/primaryTabScroll";
 import { normalizePathname } from "@/lib/pathname";
 
-/** Full-bleed on /login; gated content elsewhere. */
+/** Full-bleed on /login and /try; gated content elsewhere. */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = normalizePathname(usePathname());
-  const isLogin = pathname === "/login";
+  const isFullBleed = pathname === "/login" || pathname === "/try";
   const previousPathnameRef = useRef<string | null>(null);
 
   useLayoutEffect(() => {
@@ -40,7 +40,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     resetWindowScrollToTop();
   }, [pathname]);
 
-  if (isLogin) {
+  if (isFullBleed) {
     return (
       <main className="safe-area-top safe-area-bottom min-h-screen">
         <AuthGate>{children}</AuthGate>
