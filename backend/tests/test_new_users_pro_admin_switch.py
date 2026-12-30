@@ -1,4 +1,4 @@
-"""Register default Pro, set-tier any person, overlay-off entitlements, free-to-pro migration."""
+"""Register default free (unlocked under BETA_FULL_ACCESS=true), set-tier any person, overlay-off entitlements, free-to-pro migration."""
 
 from __future__ import annotations
 
@@ -131,42 +131,82 @@ def _auth_headers(username: str, password: str) -> dict[str, str]:
     return headers
 
 
-def test_register_defaults_to_pro_and_caller_cannot_pick_tier():
+def test_register_defaults_to_free_and_caller_cannot_pick_tier():
     init_db()
-    email = f"new.pro.{int(datetime.utcnow().timestamp())}@example.com"
+    email = f"new.free.{int(datetime.utcnow().timestamp())}@example.com"
     r = client.post(
         "/auth/register",
         json={
             "email": email,
             "password": "password1",
             "first_name": "Ada",
-            "subscription_tier": "free",
-            "biohacking_enabled": False,
+            "subscription_tier": "biohacker_pro",
+            "biohacking_enabled": True,
         },
     )
     assert r.status_code == 200, r.text
     user = r.json()["user"]
-    assert user["subscription_tier"] == "biohacker_pro"
-    assert user["biohacking_enabled"] is True
-    assert user["biohacking_unlocked"] is True
+    assert user["subscription_tier"] == "free"
+    assert user["biohacking_enabled"] is False
+    assert user["biohacking_unlocked"] is False
     assert get_settings().beta_full_access is False
 
     db = _db()
     try:
         row = db.get(User, user["id"])
         assert row is not None
-        assert row.subscription_tier == "biohacker_pro"
-        assert row.biohacking_enabled is True
-        assert user_has_biohacking(row) is True
+        assert row.subscription_tier == "free"
+        assert row.biohacking_enabled is False
+        assert user_has_biohacking(row) is False
     finally:
         db.close()
 
     locked = client.post(
         "/users",
-        json={"email": "hacker@example.com", "subscription_tier": "free", "display_name": "Nope"},
+        json={"email": "hacker@example.com", "subscription_tier": "biohacker_pro", "display_name": "Nope"},
     )
     assert locked.status_code == 403
-    print("PASS: register default is Pro; caller cannot pick a tier")
+    print("PASS: register default is free; caller cannot pick a tier; overlay off enforces free")
+
+
+def test_register_free_user_unlocked_under_default_beta_full_access():
+    init_db()
+    prev = os.environ.pop("BETA_FULL_ACCESS", None)
+    get_settings.cache_clear()
+    try:
+        assert get_settings().beta_full_access is True
+        email = f"new.early.{int(datetime.utcnow().timestamp() * 1000)}@example.com"
+        r = client.post(
+            "/auth/register",
+            json={
+                "email": email,
+                "password": "password1",
+                "first_name": "Early",
+            },
+        )
+        assert r.status_code == 200, r.text
+        user = r.json()["user"]
+        assert user["subscription_tier"] == "free"
+        assert user["biohacking_enabled"] is False
+        assert user["biohacking_unlocked"] is True
+        assert user["beta_full_access"] is True
+
+        db = _db()
+        try:
+            row = db.get(User, user["id"])
+            assert row is not None
+            assert row.subscription_tier == "free"
+            assert row.biohacking_enabled is False
+            assert user_has_biohacking(row) is True
+        finally:
+            db.close()
+        print("PASS: register stores free while default BETA_FULL_ACCESS=true grants Pro access")
+    finally:
+        if prev is None:
+            os.environ.pop("BETA_FULL_ACCESS", None)
+        else:
+            os.environ["BETA_FULL_ACCESS"] = prev
+        get_settings.cache_clear()
 
 
 def test_set_tier_admin_may_change_any_person_non_admin_cannot():

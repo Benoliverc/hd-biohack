@@ -103,7 +103,7 @@ Local `npm run dev` + `uvicorn` is unchanged. Production sets `NEXT_PUBLIC_API_U
 | `SQLITE_PATH` | Yes for durable SQLite | e.g. `/data/hd_biohack.db` + volume `/data` |
 | `DATABASE_URL` | No | Postgres when ready |
 | `SEED_DEV_USERS` | No (default **false**) | Empty-DB seed of Dev Free / Dev Pro — leave off in production |
-| `BETA_FULL_ACCESS` | No (default **false**) | Production Railway must set `BETA_FULL_ACCESS=false` |
+| `BETA_FULL_ACCESS` | No (default **true**) | Early-access overlay: new signups store `free` while receiving full Pro access; set `false` when paid plans launch |
 | `SESSION_SECRET` | Recommended | Reserved for future signed-cookie mode; opaque bearer sessions use DB hashes today |
 | `RESEND_API_KEY` | Yes for real reset mail | Resend API key — password-reset mail only |
 | `RESEND_FROM_EMAIL` | **Yes** | `Baseline <noreply@hdbaseline.com>` (verified in Resend; never `baseline.app` or `baselineapp@proton.me`) |
@@ -197,7 +197,7 @@ Public create-account + password reset on `/login`. Session model: **opaque bear
 Required / recommended Railway variables for this beta:
 
 - `ENV=production`
-- `BETA_FULL_ACCESS=false`
+- `BETA_FULL_ACCESS=true` (early access: new signups store `free` while receiving Pro access; switch to `false` when paid plans launch)
 - `SEED_DEV_USERS=false`
 - `RESEND_API_KEY` (optional locally — missing key still returns the generic reset success)
 - `RESEND_FROM_EMAIL=Baseline <noreply@hdbaseline.com>` (transactional from-address; not `baseline.app` or the Proton support inbox)

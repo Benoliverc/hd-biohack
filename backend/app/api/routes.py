@@ -271,7 +271,7 @@ def _is_disallowed_email_domain(email: str) -> bool:
 
 @router.post("/auth/register", response_model=AuthSessionOut)
 def register(body: RegisterIn, request: Request, db: Session = Depends(get_db)):
-    """Create a password account. Tier is always Pro; caller cannot pick a tier."""
+    """Create a password account. Stored tier is always free; caller cannot pick a tier."""
     rate_limit("register", limit=10, window_sec=600, request=request)
     email = body.email.strip().lower()
     if _is_disallowed_email_domain(email):
@@ -298,8 +298,8 @@ def register(body: RegisterIn, request: Request, db: Session = Depends(get_db)):
         first_name=first,
         preferred_locale=pref_locale,
         auth_provider="password",
-        subscription_tier="biohacker_pro",
-        biohacking_enabled=True,
+        subscription_tier="free",
+        biohacking_enabled=False,
         is_admin=False,
         password_hash=hash_password(body.password),
         username=None,

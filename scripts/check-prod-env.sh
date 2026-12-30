@@ -107,12 +107,12 @@ fi
 if [[ -n "${BETA_FULL_ACCESS:-}" ]]; then
   beta_lower="$(printf '%s' "$BETA_FULL_ACCESS" | tr '[:upper:]' '[:lower:]')"
   if [[ "$beta_lower" == "true" ]]; then
-    warn "BETA_FULL_ACCESS=true grants Pro to every user — set false in production"
+    echo "OK       BETA_FULL_ACCESS=true (early-access Pro unlocked; new signups stored as free)"
   else
-    echo "OK       BETA_FULL_ACCESS=$BETA_FULL_ACCESS"
+    echo "OK       BETA_FULL_ACCESS=$BETA_FULL_ACCESS (stored Free/Pro tiers enforced)"
   fi
 else
-  soft BETA_FULL_ACCESS "explicitly set false in production"
+  echo "OK       BETA_FULL_ACCESS=(unset, defaults to true for early-access Pro)"
 fi
 
 soft DATABASE_URL "empty = SQLite; set for Postgres"
