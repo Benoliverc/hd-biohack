@@ -110,4 +110,31 @@ for (const [name, src] of [
 }
 assert.doesNotMatch(thisScript, /\u2013|\u2014/, "em/en dash forbidden in assert-today-option1-checked.mjs");
 
+// 5. Balanced Front stage, tightened Back face, and one-time first-move cue
+const enFirstCue = extractKey(enSrc, "today.move.firstCue");
+const nlFirstCue = extractKey(nlSrc, "today.move.firstCue");
+assert.equal(enFirstCue, "Tap the circle once you try this today.");
+assert.equal(nlFirstCue, "Tik op het rondje zodra je dit vandaag probeert.");
+for (const [label, val] of [["EN", enFirstCue], ["NL", nlFirstCue]]) {
+  assert.doesNotMatch(val, /\u2013|\u2014/, `${label} firstCue em/en dash forbidden`);
+  assert.doesNotMatch(val, /\b(free|gratis|kosteloos)\b/i, `${label} firstCue must not promise free`);
+}
+assert.doesNotMatch(nlFirstCue, /\b(u|uw|uzelf)\b/i, "NL firstCue uses informal je");
+
+assert.match(todayInd, /className="today-move-stage"/);
+assert.match(
+  todayInd,
+  /const showFirstMoveCue =\s*!moveDone && moveHistoryLoaded && !hasPriorMoveLogged && !recallCopy;/,
+);
+assert.match(todayInd, /data-testid="today-first-move-cue"/);
+assert.match(todayInd, /t\("today\.move\.firstCue"\)/);
+assert.match(todayInd, /className="today-why-lead text-\[13px\] leading-\[1\.45\] text-fg-secondary"/);
+assert.match(todayInd, /className="today-bridge-summary text-\[12px\] leading-\[1\.4\] text-fg-secondary"/);
+
+assert.match(todayCss, /\.today-move-stage\s*\{[\s\S]*justify-content:\s*center;/);
+assert.match(todayCss, /\.today-flip-face\.is-back \.today-move-body\s*\{/);
+assert.match(todayCss, /\.today-why-lead\s*\{[\s\S]*-webkit-line-clamp:\s*3;/);
+assert.match(todayCss, /\.today-bridge-summary\s*\{[\s\S]*-webkit-line-clamp:\s*2;/);
+assert.match(todayCss, /\.today-first-move-cue\s*\{/);
+
 console.log("PASS assert-today-option1-checked");

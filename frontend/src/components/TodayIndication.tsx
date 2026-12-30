@@ -134,6 +134,26 @@ function whenLabel(slot: string | null | undefined, t: TFn): string {
 const KIT_CARD = "today-aligned-card bg-elevated";
 const KIT_CTA = "today-aligned-footer-link min-h-11";
 
+const FIRST_MOVE_LOGGED_KEY_PREFIX = "baseline.firstMoveLogged.";
+
+function readFirstMoveLogged(userId: number | null): boolean {
+  if (userId == null || typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(`${FIRST_MOVE_LOGGED_KEY_PREFIX}${userId}`) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function writeFirstMoveLogged(userId: number | null): void {
+  if (userId == null || typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(`${FIRST_MOVE_LOGGED_KEY_PREFIX}${userId}`, "1");
+  } catch {
+    /* ignore storage failures */
+  }
+}
+
 
 function TodayIndicationImpl({
   indication,
@@ -189,6 +209,8 @@ function TodayIndicationImpl({
   const [factFlipped, setFactFlipped] = useState(false);
   const [backChartTerms, setBackChartTerms] = useState(false);
   const [moveCheckPulse, setMoveCheckPulse] = useState(false);
+  const [moveHistoryLoaded, setMoveHistoryLoaded] = useState(false);
+  const [hasPriorMoveLogged, setHasPriorMoveLogged] = useState(false);
   const movePulseTimerRef = useRef<number | null>(null);
   const lastWhySignalRef = useRef(openWhySignal);
 
@@ -265,14 +287,23 @@ function TodayIndicationImpl({
       setCompletions({});
       completionsRef.current = {};
       dirtyItemsRef.current.clear();
+      setMoveHistoryLoaded(false);
+      setHasPriorMoveLogged(false);
       return;
     }
     let cancelled = false;
     dirtyItemsRef.current.clear();
     setReflectionSyncOffline(false);
+    setMoveHistoryLoaded(false);
+    const persistedFirst = readFirstMoveLogged(userId);
+    setHasPriorMoveLogged(persistedFirst);
     const local = loadDayCompletions(userId, chartId, dayKey);
     completionsRef.current = local;
     setCompletions(local);
+    if (!persistedFirst && Object.values(local).some((row) => row.done && row.kind === "move")) {
+      writeFirstMoveLogged(userId);
+      setHasPriorMoveLogged(true);
+    }
     const keys = weekKeysSig.split("|");
     const from = keys[0];
     const to = keys[6];
@@ -280,6 +311,13 @@ function TodayIndicationImpl({
       try {
         const weekRes = await api.listProtocolCompletions(userId, chartId, { from, to });
         if (cancelled) return;
+        const anyDoneMove = (weekRes.items || []).some(
+          (row) => Boolean(row.done) && row.kind === "move"
+        );
+        if (anyDoneMove) {
+          writeFirstMoveLogged(userId);
+          setHasPriorMoveLogged(true);
+        }
         const byDay = new Map<string, typeof weekRes.items>();
         for (const row of weekRes.items || []) {
           const list = byDay.get(row.day) || [];
@@ -305,6 +343,8 @@ function TodayIndicationImpl({
         }
       } catch {
         /* local cache still valid */
+      } finally {
+        if (!cancelled) setMoveHistoryLoaded(true);
       }
     })();
     return () => {
@@ -355,6 +395,8 @@ function TodayIndicationImpl({
         setMoveCheckPulse(false);
       }
       if (kind === "move" && next[itemId]?.done) {
+        writeFirstMoveLogged(userId);
+        setHasPriorMoveLogged(true);
         setMoveCheckPulse(true);
         if (movePulseTimerRef.current != null) window.clearTimeout(movePulseTimerRef.current);
         movePulseTimerRef.current = window.setTimeout(() => {
@@ -574,6 +616,8 @@ function TodayIndicationImpl({
   const showBackTrigger = Boolean(
     whyLead || driverLines.length || whyLayers.chartLines.length || leadBridge || recallCopy
   );
+  const showFirstMoveCue =
+    !moveDone && moveHistoryLoaded && !hasPriorMoveLogged && !recallCopy;
 
   const moveCard = (
     <div
@@ -635,27 +679,36 @@ function TodayIndicationImpl({
                 </button>
               </div>
 
-              <p
-                className="display-serif text-[26px] sm:text-[28px] leading-[1.16] text-fg"
-                data-testid="main-action-text"
-                data-move-personalized={typeLine ? "true" : "false"}
-              >
-                {moveText}
-              </p>
-
-              {hideSkySetup ? null : (
-                <aside
-                  id="main-action-status"
-                  data-testid="main-action-status"
-                  aria-label={skySetupText}
-                  className="today-sky-setup-row"
+              <div className="today-move-stage">
+                <p
+                  className="display-serif text-[26px] sm:text-[28px] leading-[1.16] text-fg"
+                  data-testid="main-action-text"
+                  data-move-personalized={typeLine ? "true" : "false"}
                 >
-                  <span className="today-sky-setup-dot is-warm" aria-hidden />
-                  <p className="today-sky-setup-text" data-testid="main-action-weather-meaning">
-                    {skySetupText}
-                  </p>
-                </aside>
-              )}
+                  {moveText}
+                </p>
+
+                {hideSkySetup ? null : (
+                  <aside
+                    id="main-action-status"
+                    data-testid="main-action-status"
+                    aria-label={skySetupText}
+                    className="today-sky-setup-row"
+                  >
+                    <span className="today-sky-setup-dot is-warm" aria-hidden />
+                    <p className="today-sky-setup-text" data-testid="main-action-weather-meaning">
+                      {skySetupText}
+                    </p>
+                  </aside>
+                )}
+              </div>
+
+              {showFirstMoveCue ? (
+                <p className="today-first-move-cue" data-testid="today-first-move-cue">
+                  <span className="today-first-move-cue-ring" aria-hidden />
+                  <span>{t("today.move.firstCue")}</span>
+                </p>
+              ) : null}
             </div>
 
             <div className="today-card-footer">
@@ -806,8 +859,8 @@ function TodayIndicationImpl({
               </div>
 
               {backChartTerms ? (
-                <div className="space-y-2.5" data-testid="main-action-why-chart-terms">
-                  <h3 className="display-serif text-[21px] leading-tight text-fg">
+                <div className="space-y-2" data-testid="main-action-why-chart-terms">
+                  <h3 className="display-serif text-[19px] leading-tight text-fg">
                     {t("today.v2.mechTitle")}
                   </h3>
                   <div className="today-mech-list">
@@ -835,15 +888,18 @@ function TodayIndicationImpl({
                       </div>
                     ) : null}
                   </div>
-                  <p className="text-[13px] leading-relaxed text-fg-secondary">
+                  <p className="text-[12px] leading-[1.4] text-fg-secondary">
                     {t("today.v2.mechFoot")}
                   </p>
                 </div>
               ) : (
-                <div className="space-y-2.5">
-                  <h3 className="display-serif text-[21px] leading-tight text-fg">{backTitle}</h3>
+                <div className="space-y-2">
+                  <h3 className="display-serif text-[19px] leading-[1.2] text-fg">{backTitle}</h3>
                   {whyLead ? (
-                    <p className="text-[13.5px] leading-relaxed text-fg-secondary" data-testid="main-action-why">
+                    <p
+                      className="today-why-lead text-[13px] leading-[1.45] text-fg-secondary"
+                      data-testid="main-action-why"
+                    >
                       {whyLead}
                     </p>
                   ) : null}
@@ -862,7 +918,7 @@ function TodayIndicationImpl({
                           {shortBridgeDuration(leadBridge, noveltyDay, locale, t)}
                         </span>
                       </div>
-                      <p className="text-[12.5px] leading-relaxed text-fg-secondary">
+                      <p className="today-bridge-summary text-[12px] leading-[1.4] text-fg-secondary">
                         {shortBridgeSummary(leadBridge, t)}
                       </p>
                     </div>

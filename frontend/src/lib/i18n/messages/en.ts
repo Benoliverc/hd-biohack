@@ -1654,6 +1654,7 @@ export const messages = {
   "today.move.markDone": "Mark done",
   "today.move.done": "Done",
   "today.move.logged": "Move logged",
+  "today.move.firstCue": "Tap the circle once you try this today.",
   "today.sky.openOnChart": "View live sky on your Chart",
   "today.sky.tempBadge": "Temporarily lit",
   "today.sky.spotlightLabel": "Showing linked bridge",
