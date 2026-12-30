@@ -334,7 +334,7 @@ const CENTER_COPY: Record<Locale, Record<BlueprintCenterKey, CenterCopyRecord>> 
       open: {
         body: "Je hoofd werkt als een open antenne voor vragen en frisse ideeën. Omdat je zelf geen vaste mentale druk opwekt, kunnen vragen van anderen ineens heel dringend voelen terwijl ze niet van jou zijn.",
         question: "Probeer ik dingen op te lossen die eigenlijk niet van mij zijn?",
-        habit: "Parkeer losse vragen in een notitieboekje in plaats van in je hoofd.",
+        habit: "Parkeer losse vragen in een notitieboekje in plaats van ze in je hoofd te houden.",
         env: "Houd de eerste 15 minuten na het opstaan rustig en schermvrij.",
         supplement: "L-Theanine",
         supplementWhy: "Zachte rust als mentale ruis oploopt.",
@@ -352,18 +352,18 @@ const CENTER_COPY: Record<Locale, Record<BlueprintCenterKey, CenterCopyRecord>> 
       name: "Denken (Ajna)",
       short: "Denken",
       open: {
-        body: "Je bent gebouwd om meerdere kanten te zien in plaats van vast te zitten aan één mening. Spanning in je hoofd ontstaat vaak als je zeker probeert te klinken om van twijfel af te zijn.",
+        body: "Je bent gebouwd om meerdere kanten te zien in plaats van vast te zitten aan één mening. Spanning in je hoofd ontstaat vaak als je zeker wilt klinken om van twijfel af te zijn.",
         question: "Probeer ik mezelf of anderen te overtuigen om zeker te lijken?",
         habit: "Sluit sparren af met één zin: wat vaststaat en wat mag wachten.",
         env: "Beperk open browsertabs tot drie voordat je even pauzeert.",
         supplement: "Omega-3",
-        supplementWhy: "Voeding voor dagen met veel mentaal schakelen.",
+        supplementWhy: "Voeding voor dagen waarop je hoofd veel schakelt.",
       },
       steady: {
         body: "Je hoofd ordent patronen en gedachten op een vaste, betrouwbare manier. Gebruik het voor overzicht, terwijl je lichaam de echte knoop doorhakt.",
-        question: "Heb ik naast mijn logica ook mijn lichaam geraadpleegd?",
+        question: "Heb ik naast mijn logica ook naar mijn lichaam geluisterd?",
         habit: "Gebruik korte notities voor helderheid en laat je Autoriteit kiezen.",
-        env: "Neem een korte middag-braindump weg van je scherm.",
+        env: "Neem midden op de dag een korte pauze weg van je scherm om je hoofd leeg te maken.",
         supplement: "L-Theanine",
         supplementWhy: "Verzacht spanning tijdens intensief denkwerk.",
       },
@@ -372,20 +372,20 @@ const CENTER_COPY: Record<Locale, Record<BlueprintCenterKey, CenterCopyRecord>> 
       name: "Stem (Keel)",
       short: "Stem",
       open: {
-        body: "Je manier van uiten beweegt mee met de mensen om je heen. Als je ontspant komen woorden vanzelf helder; bij angst om overgeslagen te worden praat je vaak sneller.",
+        body: "Je manier van uiten beweegt mee met de mensen om je heen. Als je ontspant komen woorden vanzelf helder; bij angst om overgeslagen te worden ga je vaak sneller praten.",
         question: "Probeer ik op dit moment aandacht te trekken?",
-        habit: "Neem één rustige ademhaling voor je reageert in snelle gesprekken.",
-        env: "Drink genoeg water voor overleg en plan ademruimte tussen calls.",
+        habit: "Haal één keer rustig adem voordat je reageert in snelle gesprekken.",
+        env: "Drink genoeg water vóór overleg en plan ademruimte tussen calls.",
         supplement: "Electrolytes",
         supplementWhy: "Fijne hydratatie bij lange spreekdagen.",
       },
       steady: {
-        body: "Je hebt een vaste stem en timing om inzichten helder uit te spreken. Voelen of de ander er klaar voor is houdt het contact licht en ontspannen.",
+        body: "Je hebt een vaste stem en timing om inzichten helder uit te spreken. Aanvoelen of de ander er klaar voor is houdt het contact licht en ontspannen.",
         question: "Moet dit nu gezegd worden, of werkt stilte beter?",
         habit: "Bundel calls en spraakberichten in één middagblok.",
-        env: "Zet warm water of elektrolyten klaar voor belangrijke gesprekken.",
+        env: "Zet warm water of elektrolyten klaar vóór belangrijke gesprekken.",
         supplement: "Electrolytes",
-        supplementWhy: "Houdt stem en energie gelijk tijdens volle dagen.",
+        supplementWhy: "Houdt stem en energie gelijkmatig tijdens volle dagen.",
       },
     },
     G: {
@@ -397,12 +397,12 @@ const CENTER_COPY: Record<Locale, Record<BlueprintCenterKey, CenterCopyRecord>> 
         habit: "Voelt een dag vlak? Wissel eerst van kamer of loop vijf minuten naar buiten.",
         env: "Kies plekken en mensen waar je schouders vanzelf zakken.",
         supplement: "Electrolytes",
-        supplementWhy: "Past vanzelf bij een korte reset-wandeling buiten.",
+        supplementWhy: "Past mooi bij een korte resetwandeling buiten.",
       },
       steady: {
         body: "Je draagt een stabiel innerlijk kompas voor wie je bent en waar je thuishoort. Je eigen tempo vertrouwen werkt beter dan andermans route natekenen.",
         question: "Past deze keuze bij waar mijn lichaam zich thuis voelt?",
-        habit: "Start je dag met daglicht op een vertrouwde fijne plek.",
+        habit: "Start je dag met daglicht op een vertrouwde, fijne plek.",
         env: "Bewaar één rustige hoek in huis die helemaal van jou voelt.",
         supplement: "Omega-3",
         supplementWhy: "Stabiele basis tijdens drukke seizoenswissels.",
@@ -414,15 +414,15 @@ const CENTER_COPY: Record<Locale, Record<BlueprintCenterKey, CenterCopyRecord>> 
       open: {
         body: "Je wilskracht is niet bedoeld om continu door te draaien. Let op de neiging om je te bewijzen met te grote beloftes; dat merk je later als spanning in borst of schouders.",
         question: "Heb ik op dit moment iets te bewijzen?",
-        habit: "Zeg eerst: ik kijk even naar mijn agenda en kom erop terug.",
+        habit: "Zeg eerst: ik kijk even in mijn agenda en kom erop terug.",
         env: "Houd elke week één avond helemaal vrij van verplichtingen.",
         supplement: "Magnesium Glycinate",
         supplementWhy: "Helpt ontladen na dagen vol geven.",
       },
       steady: {
-        body: "Je wilskracht werkt in sterke, korte pieken gevolgd door echte rust. Doorheen forceren met extra koffie verandert gezonde inzet in overbelasting.",
+        body: "Je wilskracht werkt in sterke, korte pieken gevolgd door echte rust. Doordrukken met extra koffie verandert gezonde inzet in overbelasting.",
         question: "Staat mijn hart echt achter deze belofte?",
-        habit: "Werk één duidelijk belofteblok af en sluit daarna echt af.",
+        habit: "Werk één duidelijk blok met een concrete belofte af en sluit daarna echt af.",
         env: "Plan echte rust direct na grote opleveringen.",
         supplement: "Creatine",
         supplementWhy: "Steunt korte, krachtige fysieke en mentale blokken.",
@@ -435,14 +435,14 @@ const CENTER_COPY: Record<Locale, Record<BlueprintCenterKey, CenterCopyRecord>> 
         body: "Je voelt direct aan of iets gezond of net scheef zit in een ruimte, en vangt echo's daarvan op. Voel je onrust, check dan of je iets vasthoudt dat eigenlijk al klaar is.",
         question: "Houd ik vast aan iets dat eigenlijk niet meer goed voor me is?",
         habit: "Schrap aan het eind van de week één kleine verplichting die zwaar voelt.",
-        env: "Houd routines simpel in plaats van steeds wisselen.",
+        env: "Houd routines simpel in plaats van steeds te wisselen.",
         supplement: "Magnesium Glycinate",
         supplementWhy: "Rustig avondanker bij verhoogde gevoeligheid.",
       },
       steady: {
         body: "Je lichaam geeft een stil, direct signaal over veiligheid, timing en wat nu klopt. Het fluistert maar één keer, dus haast of extra cafeïne kan het overstemmen.",
-        question: "Wat was mijn allereerste stille signaal voor mijn hoofd begon?",
-        habit: "Wacht twee tellen voor je reageert en vertrouw je eerste puls.",
+        question: "Wat was mijn allereerste stille signaal voordat mijn hoofd begon?",
+        habit: "Wacht twee tellen voor je reageert en vertrouw je eerste ingeving.",
         env: "Bescherm vaste slaap zodat subtiele signalen helder blijven.",
         supplement: "Omega-3",
         supplementWhy: "Rustige basissteun voor dagelijkse veerkracht.",
@@ -452,38 +452,38 @@ const CENTER_COPY: Record<Locale, Record<BlueprintCenterKey, CenterCopyRecord>> 
       name: "Energie (Sacraal)",
       short: "Energie",
       open: {
-        body: "Je werkt scherp in korte blokken, maar je lichaam maakt geen eindeloze voorraad aan. Geleend tempo of extra koffie maskeert vermoeidheid tot de tank opeens leeg is.",
+        body: "Je werkt scherp in korte blokken, maar je lichaam maakt geen eindeloze voorraad aan. Geleend tempo of extra koffie maskeert vermoeidheid tot je batterij opeens leeg is.",
         question: "Weet ik vandaag wanneer genoeg echt genoeg is?",
         habit: "Ga 's middags 20 min plat liggen zonder scherm of audio.",
-        env: "Ga naar bed 30 min voor je late tweede wind opspeelt.",
+        env: "Ga naar bed 30 min voordat je late tweede adem opspeelt.",
         supplement: "Magnesium Glycinate",
-        supplementWhy: "Helpt geleende energie loslaten voor het slapen.",
+        supplementWhy: "Helpt geleende energie loslaten voor het slapengaan.",
       },
       steady: {
-        body: "Je hebt diepe, hernieuwbare levensenergie die aan gaat bij een echte ja. Te veel verplichtingen zonder plezier trekken je batterij scheef leeg en maken je 's avonds onrustig moe.",
-        question: "Gaf mijn lichaam een heldere ja, of draai ik op plicht?",
-        habit: "Begin met eiwitrijk ontbijt en fijne beweging voor diepe slaap.",
-        env: "Stop eerder met koffie op frustrerende dagen in plaats van doordrukken.",
+        body: "Je hebt diepe, duurzame levensenergie die aangaat bij een echt ja. Te veel verplichtingen zonder plezier trekken je batterij scheef leeg en maken je 's avonds onrustig moe.",
+        question: "Gaf mijn lichaam een helder ja, of draai ik op plicht?",
+        habit: "Begin met een eiwitrijk ontbijt en fijne beweging voor diepe slaap.",
+        env: "Stop eerder met koffie op frustrerende dagen in plaats van door te drukken.",
         supplement: "Creatine",
-        supplementWhy: "Optionele steun op dagen met een duidelijke ja voor training.",
+        supplementWhy: "Optionele steun op dagen met een duidelijk ja voor training.",
       },
     },
     Solar_Plexus: {
       name: "Gevoel (Solar Plexus)",
       short: "Gevoel",
       open: {
-        body: "Je werkt als een gevoelige emotionele spiegel en voelt andermans stemming sterk in je eigen lichaam. Zonder rustige solotijd verwar je sfeer uit een kamer al snel met iets van jezelf.",
+        body: "Je werkt als een gevoelige emotionele spiegel en voelt andermans stemming sterk in je eigen lichaam. Zonder rustige tijd alleen verwar je de sfeer uit een kamer al snel met iets van jezelf.",
         question: "Vermijd ik een eerlijk gesprek alleen voor tijdelijke rust?",
-        habit: "Neem 10 solominuten na intens contact om te voelen wat van jou is.",
-        env: "Kies rustige check-ins overdag boven late gesprekken.",
+        habit: "Neem 10 minuten alleen na intens contact om te voelen wat van jou is.",
+        env: "Kies rustige check-ins overdag boven late, gespannen gesprekken.",
         supplement: "L-Theanine",
         supplementWhy: "Verzacht overgenomen emotionele druk.",
       },
       steady: {
-        body: "Je emoties bewegen in rijke, natuurlijke golven die over tijd wijsheid geven. Helderheid komt zelden op een piek of in een dal; een nacht slapen brengt vanzelf rust in je antwoord.",
+        body: "Je emoties bewegen in rijke, natuurlijke golven die met de tijd wijsheid geven. Helderheid komt zelden op een piek of in een dal; een nacht slapen brengt vanzelf rust in je antwoord.",
         question: "Heb ik hier minstens één golf overheen geslapen?",
-        habit: "Zeg ik slaap erop en voel hoe helder het morgen klinkt.",
-        env: "Geen extra cafeïne stapelen op heftige gevoelsdagen.",
+        habit: "Zeg: ik slaap erop, en voel hoe helder het morgen klinkt.",
+        env: "Stapel geen extra cafeïne op dagen met grote gevoelens.",
         supplement: "Magnesium Glycinate",
         supplementWhy: "Kalmeert je zenuwstelsel na dagen met grote golven.",
       },
@@ -500,12 +500,12 @@ const CENTER_COPY: Record<Locale, Record<BlueprintCenterKey, CenterCopyRecord>> 
         supplementWhy: "Optioneel zacht inzetten in drukke weken.",
       },
       steady: {
-        body: "Je drijfveer werkt in gegronde pulsen: sprint, herstel, herhaal. Het gaspedaal de hele week ingedrukt houden zonder duidelijke avondstop vlakt die kracht af.",
+        body: "Je drijfveer werkt in geaarde pulsen: sprint, herstel, herhaal. Het gaspedaal de hele week ingedrukt houden zonder duidelijke avondstop vlakt die kracht af.",
         question: "Is deze versnelling vandaag echt van mij?",
         habit: "Combineer middagwerk met water en elektrolyten.",
-        env: "Sluit je werkdag met een vast ritueel af.",
+        env: "Sluit je werkdag af met een vast ritueel.",
         supplement: "Electrolytes",
-        supplementWhy: "Houdt natuurlijke energiepulsen mooi gelijk.",
+        supplementWhy: "Houdt natuurlijke energiepulsen mooi gelijkmatig.",
       },
     },
   },
@@ -552,7 +552,7 @@ function focusReason(
     return nl ? "Flexibel blijven zonder haast" : "Staying open without forced certainty";
   }
   if (key === "Root" && isDefined) {
-    return nl ? "Gegronde pulsen met herstel" : "Grounded drive with clean recovery";
+    return nl ? "Geaarde pulsen met herstel" : "Grounded drive with clean recovery";
   }
   if (key === "G") {
     return isDefined
@@ -677,19 +677,20 @@ export function buildBlueprintSummary(args: {
   const authLow = String(args.authority || "").toLowerCase();
 
   if (nl) {
+    const openShortNl = openName.toLowerCase();
     if (nonSacral && authLow.includes("splen")) {
-      return "Je leest ruimtes scherp via je stille intuïtie, terwijl je open energiegebieden bewuste pauzes vragen voor vermoeidheid opkomt.";
+      return "Je leest ruimtes scherp via je stille intuïtie, terwijl je open energiegebieden bewuste pauzes vragen voordat vermoeidheid opkomt.";
     }
     if (nonSacral && firstOpen) {
-      return `Je energie werkt het best in korte, gerichte blokken; let vooral op je open ${openName} om geleend tempo vroeg op te merken.`;
+      return `Je energie werkt het best in korte, gerichte blokken; let vooral op je open ${openShortNl} om geleend tempo vroeg op te merken.`;
     }
     if (authLow.includes("emotion") && firstOpen) {
-      return `Je draait op een vaste Sacrale motor met emotionele golven voor keuzes, terwijl je open ${openName} als eerste druk van buiten oppikt.`;
+      return `Je draait op een vaste Sacrale motor met emotionele golven voor keuzes, terwijl je open ${openShortNl} als eerste druk van buiten oppikt.`;
     }
     if (firstOpen) {
-      return `Je bouwt het best op je vaste energiecentra terwijl je open ${openName} een fijn signaal blijft voor je dagelijkse tempo.`;
+      return `Je bouwt het best op je vaste energiecentra terwijl je open ${openShortNl} een fijn signaal blijft voor je dagelijkse tempo.`;
     }
-    return "Al je energiecentra hebben een eigen vast ritme; korte pauzes en een rustige avondstop houden dat gelijk.";
+    return "Al je energiecentra hebben een eigen vast ritme; korte pauzes en een rustige avondstop houden dat mooi in balans.";
   }
 
   if (nonSacral && authLow.includes("splen")) {
@@ -741,7 +742,7 @@ export const CUPBOARD_STARTERS: CupboardStarter[] = [
     defaultSlot: "morning",
     fact: {
       en: "Omega-3 fats are a steady baseline builder for clarity and calm focus over weeks.",
-      nl: "Omega-3 vetzuren vormen over weken heen een rustige basis voor helderheid en focus.",
+      nl: "Omega-3-vetzuren vormen over weken heen een rustige basis voor helderheid en focus.",
     },
   },
   {
@@ -750,7 +751,7 @@ export const CUPBOARD_STARTERS: CupboardStarter[] = [
     defaultSlot: "midday",
     fact: {
       en: "Steady minerals keep energy level without borrowing tomorrow's alertness from extra caffeine.",
-      nl: "Vaste mineralen houden je energie gelijk zonder extra cafeïne van morgen te lenen.",
+      nl: "Essentiële mineralen houden je energie op peil zonder extra cafeïne van morgen te lenen.",
     },
   },
   {
@@ -759,7 +760,24 @@ export const CUPBOARD_STARTERS: CupboardStarter[] = [
     defaultSlot: "midday",
     fact: {
       en: "Creatine tops up short-burst cellular energy on days your body gives a clear yes to effort.",
-      nl: "Creatine vult korte piekenergie aan op dagen dat je lichaam een duidelijke ja geeft voor inspanning.",
+      nl: "Creatine vult korte piekenergie aan op dagen dat je lichaam een duidelijk ja geeft voor inspanning.",
+    },
+  },
+];
+
+const EXTRA_STARTER_FACTS: Array<{ match: string; fact: Record<Locale, string> }> = [
+  {
+    match: "vitamin d3",
+    fact: {
+      en: "Vitamin D3 absorbs best alongside a meal containing fats, especially through darker months.",
+      nl: "Vitamine D3 neem je het best bij een maaltijd met vetten voor een goede opname, vooral in donkere maanden.",
+    },
+  },
+  {
+    match: "vitamin d",
+    fact: {
+      en: "Vitamin D3 absorbs best alongside a meal containing fats, especially through darker months.",
+      nl: "Vitamine D3 neem je het best bij een maaltijd met vetten voor een goede opname, vooral in donkere maanden.",
     },
   },
 ];
@@ -779,7 +797,11 @@ function findStarterMatch(name: string): CupboardStarter | null {
 
 export function starterFactForName(name: string, locale: Locale): string | null {
   const hit = findStarterMatch(name);
-  return hit ? hit.fact[locale] : null;
+  if (hit) return hit.fact[locale];
+  const low = name.trim().toLowerCase();
+  if (!low) return null;
+  const extra = EXTRA_STARTER_FACTS.find((e) => low.includes(e.match));
+  return extra ? extra.fact[locale] : null;
 }
 
 export function starterDefaultSlotForName(name: string): ProtocolSlot | null {
@@ -902,7 +924,7 @@ export function resolveDialGuidance(args: {
       spotlightSlot: "morning",
       slotOrder: ["morning", "midday", "evening"],
       message: nl
-        ? "In balans: voed goed en vertrouw op één fijn focusblok."
+        ? "In balans: eet voedzaam en vertrouw op één fijn focusblok."
         : "Balanced pace: fuel well and trust one focused block.",
     };
   }
@@ -924,7 +946,7 @@ export function resolveDialGuidance(args: {
       spotlightSlot: "evening",
       slotOrder: ["evening", "midday", "morning"],
       message: nl
-        ? "Overprikkeld veld: laat vreemde sfeer los en bouw vroeg af."
+        ? "Overprikkeld veld: laat overgenomen sfeer los en bouw vroeg af."
         : "Overstimulated field: shed borrowed moods and step down early.",
     };
   }
@@ -1024,35 +1046,38 @@ export function inferMomentFlipDetails(args: {
 
   const isDefined = def.has(center);
   const meta = CENTER_COPY[args.locale][center];
-  const shortLink = `${isDefined ? (nl ? "Stabiel" : "Steady") : "Open"} ${meta.short}`;
+  const shortLink = nl
+    ? `${meta.short} · ${isDefined ? "Stabiel" : "Open"}`
+    : `${isDefined ? "Steady" : "Open"} ${meta.short}`;
+  const shortNl = meta.short.toLowerCase();
 
   const fallbackBySlot: Record<ProtocolSlot, { headline: string; explain: string; notice: string }> = nl
     ? {
         morning: {
           headline: isDefined
-            ? `Je vaste ${meta.short} houdt van een rustige eerste stap`
-            : `Bescherm je open ${meta.short} voor de dag luid wordt`,
+            ? `Je vaste ${shortNl} houdt van een rustige eerste stap`
+            : `Bescherm je open ${shortNl} voordat de dag luid wordt`,
           explain: isDefined
             ? "Echte voeding en daglicht zetten je natuurlijke ritme rustig aan zonder te leunen op adrenaline."
-            : "Een stille start helpt je voelen wat vandaag echt van jou is voor berichten en haast binnenkomen.",
+            : "Een stille start helpt je voelen wat vandaag echt van jou is voordat berichten en haast binnenkomen.",
           notice: "Meteen apps openen of op alleen koffie starten.",
         },
         midday: {
           headline: isDefined
-            ? `Houd je ${meta.short} gelijk tijdens het middagblok`
-            : `Laat geleend tempo los uit je open ${meta.short}`,
+            ? `Houd je ${shortNl} op peil tijdens het middagblok`
+            : `Laat geleend tempo los uit je open ${shortNl}`,
           explain: isDefined
-            ? "Een korte adempauze met water of beweging houdt je energie gelijkmatig tot de avond."
+            ? "Een korte adempauze met water of beweging houdt je energie op peil tot de avond."
             : "Rond de middag sluipt andermans haast snel binnen. Een korte reset geeft je eigen ritme terug.",
           notice: "Sneller typen, gespannen kaak of nog snel doordrukken.",
         },
         evening: {
           headline: isDefined
-            ? `Verzacht je ${meta.short} zodat diepe rust kan landen`
-            : `Spoel overgenomen prikkels weg uit je open ${meta.short}`,
+            ? `Verzacht je ${shortNl} zodat diepe rust kan landen`
+            : `Spoel overgenomen prikkels weg uit je open ${shortNl}`,
           explain: isDefined
             ? "Gedimd licht en een vaste avondstop helpen je motor en zenuwstelsel rustig uitschakelen."
-            : "Tijd alleen helpt je loslaten wat niet van jou was, zodat je slaap echt herstelt.",
+            : "Tijd alleen helpt je loslaten wat niet van jou was, zodat je in je slaap echt herstelt.",
           notice: "Lichamelijk moe zijn maar in je hoofd nog doordraaien.",
         },
       }
@@ -1111,7 +1136,7 @@ export function fallbackGuardrails(
     return nl
       ? {
           doList: ["Rust voor je helemaal leeg bent.", "Wacht op een echte uitnodiging."],
-          dontList: ["Generator-uren bijbenen met koffie.", "Andermans stemming meedragen."],
+          dontList: ["Generatoruren bijbenen met koffie.", "Andermans stemming meedragen."],
         }
       : {
           doList: ["Rest before you feel empty.", "Wait for clear invitations before advising."],
@@ -1120,7 +1145,7 @@ export function fallbackGuardrails(
   }
   return nl
     ? {
-        doList: ["Wacht op een heldere ja in je lijf.", "Gebruik je ochtend voor één fijne taak."],
+        doList: ["Wacht op een helder ja in je lijf.", "Gebruik je ochtend voor één fijne taak."],
         dontList: ["Beginnen uit mentale druk.", "Koffie stapelen na 14:00 bij haast."],
       }
     : {
