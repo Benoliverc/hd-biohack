@@ -1152,7 +1152,7 @@ export const messages = {
   'chart.deepDive.collapse': 'Inklappen',
   'chart.deepDive.tapToExpand': 'Open een rij om meer te lezen.',
   'chart.deepDive.noFullChannels': "Geen kanalen die altijd aanstaan (Reflector, of alleen hangende poorten).",
-  'chart.deepDive.activeChannels': 'Actieve kanalen: tik er één open.',
+  'chart.deepDive.activeChannels': 'Altijd aan in je chart · {n} gedefinieerd. Tik er een open.',
   'chart.deepDive.activeChannels.other': 'Altijd aan in de chart van {name} · {n} gedefinieerd. Tik er een open.',
   'chart.deepDive.activatedGatesHelp': 'Personality- (zwart) en Design-activaties (rood) samen. Zie het tabblad Planeten voor details per planeet en lijn.',
   'chart.deepDive.hangingHelp': "Je hebt één uiteinde van een kanaal. Dat is geen vol kanaal in je chart. De hemel of iemand anders kan het een tijdje compleet maken. Als de hemel er nu een compleet maakt, zeggen Today en Hemelverdieping dat, inclusief hoe lang het al aanstaat.",

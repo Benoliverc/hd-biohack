@@ -358,7 +358,7 @@ export function CityPicker({
       )}
 
       {manual && (
-        <div className="flex flex-wrap items-end gap-2 rounded-xl border border-border bg-sunken/80 p-3">
+        <div className="flex flex-wrap items-end gap-2 rounded-xl border border-border bg-sunken p-3">
           <label className="text-xs">
             <span className="mb-1 block text-fg-muted">{t("chart.city.latitude")}</span>
             <input

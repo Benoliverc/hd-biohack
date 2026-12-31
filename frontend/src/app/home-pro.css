@@ -223,3 +223,17 @@ html.dark .home-modal-card,
 .dark .home-modal-card {
   box-shadow: 0 22px 60px rgba(0, 0, 0, 0.56);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .home-card,
+  .home-arrow-shift,
+  .home-ms-badge {
+    transition: none;
+  }
+
+  .home-card-link:hover,
+  .home-card-link:hover .home-arrow-shift,
+  .home-ms-badge:hover {
+    transform: none;
+  }
+}

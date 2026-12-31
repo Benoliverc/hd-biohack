@@ -80,7 +80,7 @@ export function BaselineKitCard({
             aria-label={t("protocols.baselineProgress")}
           >
             <div
-              className="h-full rounded-full bg-growth/70 transition-[width] duration-300 ease-out"
+              className="h-full rounded-full bg-growth transition-[width] duration-300 ease-out"
               style={{ width: `${pct}%` }}
             />
           </div>
@@ -89,7 +89,7 @@ export function BaselineKitCard({
               if (it.covered) {
                 return (
                   <li key={it.id} data-testid={`baseline-row-${it.id}`}>
-                    <div className="rounded-lg border border-border/60 bg-elevated/80 px-2.5 py-2">
+                    <div className="rounded-lg border border-border bg-elevated px-2.5 py-2">
                       <span className="type-body font-medium text-fg">{it.label}</span>
                       <span
                         className="mt-0.5 block type-caption text-fg-secondary"
@@ -105,7 +105,7 @@ export function BaselineKitCard({
               const note = completions[it.id]?.note || "";
               return (
                 <li key={it.id} data-testid={`baseline-row-${it.id}`}>
-                  <div className="rounded-lg border border-border/60 bg-elevated/80 px-2.5 py-2">
+                  <div className="rounded-lg border border-border bg-elevated px-2.5 py-2">
                     <label className="flex min-h-11 cursor-pointer gap-2.5">
                       <input
                         type="checkbox"

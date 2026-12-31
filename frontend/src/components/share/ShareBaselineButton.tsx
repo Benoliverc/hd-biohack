@@ -150,7 +150,7 @@ export function ShareBaselineButton(props: ShareBaselineButtonProps) {
               ? "chart-v9-share-primary"
               : compact
                 ? "inline-flex min-h-8 items-center gap-1 px-1.5 text-xs font-medium text-fg transition hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-growth disabled:cursor-wait disabled:opacity-60 sm:min-h-9 sm:px-2.5"
-                : "inline-flex min-h-10 items-center gap-2 px-3.5 text-sm font-semibold text-fg transition hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-growth/40 disabled:cursor-wait disabled:opacity-60"
+                : "inline-flex min-h-10 items-center gap-2 px-3.5 text-sm font-semibold text-fg transition hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-wait disabled:opacity-60"
           }
           title={t("share.stories")}
         >
@@ -172,8 +172,8 @@ export function ShareBaselineButton(props: ShareBaselineButtonProps) {
             eyebrow
               ? "chart-v9-share-menu"
               : compact
-                ? "inline-flex min-h-8 items-center border-l border-border px-1 text-fg-muted transition hover:bg-sunken hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-growth disabled:opacity-60 sm:min-h-9 sm:px-1.5"
-                : "inline-flex min-h-10 items-center border-l border-border px-2.5 text-fg-muted transition hover:bg-sunken hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-growth/40 disabled:opacity-60"
+                ? "inline-flex min-h-8 items-center border-l border-border px-1 text-fg-muted transition hover:bg-sunken hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-60 sm:min-h-9 sm:px-1.5"
+                : "inline-flex min-h-10 items-center border-l border-border px-2.5 text-fg-muted transition hover:bg-sunken hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-60"
           }
         >
           <span aria-hidden className={eyebrow ? undefined : "text-xs"}>

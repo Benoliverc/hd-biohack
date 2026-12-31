@@ -283,7 +283,7 @@ export function TodaysMoveCard({
                         it.momentChip &&
                         !(rotatedSlot && it.id === rotatedSlot) && (
                           <span
-                            className="inline-flex items-center rounded-full border border-border/70 bg-elevated/80 px-2 py-0.5 type-chip font-medium text-fg-secondary"
+                            className="inline-flex items-center rounded-full border border-border bg-elevated px-2 py-0.5 type-chip font-medium text-fg-secondary"
                             data-testid={`moment-chip-${it.id}`}
                           >
                             {it.momentChip}
@@ -298,7 +298,7 @@ export function TodaysMoveCard({
                     )}
                     {rotatedSlot && it.id === rotatedSlot && (
                       <span
-                        className="mt-1 inline-flex items-center rounded-full bg-energy/15 px-2 py-0.5 text-[12px] font-medium text-energy-ink ring-1 ring-energy/30"
+                        className="mt-1 inline-flex items-center rounded-full border border-[color-mix(in_srgb,var(--energy)_30%,transparent)] bg-energy-soft px-2 py-0.5 text-[12px] font-medium text-energy-ink"
                         data-testid={`new-vs-yesterday-badge-${it.id}`}
                       >
                         {t("protocols.newVsYesterday")}
@@ -317,7 +317,7 @@ export function TodaysMoveCard({
                       maxLength={120}
                       defaultValue={note}
                       placeholder={t("protocols.reflectionPlaceholder")}
-                      className="mt-0.5 w-full rounded-lg border border-border bg-sunken px-2.5 py-1.5 text-xs text-fg placeholder:text-fg-muted"
+                      className="mt-0.5 w-full rounded-lg border border-border bg-sunken px-2.5 py-1.5 text-xs text-fg placeholder:text-fg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                       data-testid={`protocol-note-${it.id}`}
                       onBlur={(e) => {
                         if (e.target.value.trim() !== (note || "").trim()) {

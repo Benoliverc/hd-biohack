@@ -40,7 +40,7 @@ export function BiohackingEntitlementGate({
   return (
     <div className="space-y-4">
       {/* Clear value teaser above the lock — readable, not blurred */}
-      <div className="rounded-2xl border border-growth/30 bg-growth-soft p-5">
+      <div className="rounded-2xl border border-[color-mix(in_srgb,var(--growth)_30%,transparent)] bg-growth-soft p-5">
         <h2 className="mb-2 text-sm font-semibold text-growth">{title}</h2>
         <ul className="mb-4 list-disc space-y-1.5 pl-5 type-body text-fg-secondary">
           {lines.map((line, i) => (
@@ -53,7 +53,7 @@ export function BiohackingEntitlementGate({
           <p
             role="status"
             data-testid="unlock-waitlist-joined"
-            className="rounded-xl border border-growth/30 bg-canvas/60 px-4 py-3 type-body text-fg-secondary"
+            className="rounded-xl border border-[color-mix(in_srgb,var(--growth)_30%,transparent)] bg-[color-mix(in_srgb,var(--canvas)_60%,transparent)] px-4 py-3 type-body text-fg-secondary"
           >
             {t("gate.waitlistJoined")}
           </p>
@@ -62,7 +62,7 @@ export function BiohackingEntitlementGate({
             <button
               type="button"
               data-testid="unlock-protocols"
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-growth px-4 py-2.5 text-sm font-medium text-fg-inverse hover:bg-growth-deep"
+              className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-growth px-4 py-2.5 text-sm font-medium text-fg-inverse hover:bg-growth-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
               onClick={() => setWaitlistJoined(true)}
             >
               <Sparkles className="h-4 w-4" />
@@ -86,7 +86,7 @@ export function BiohackingEntitlementGate({
           />
         </div>
         <div className="pointer-events-none absolute inset-x-0 top-4 z-10 flex justify-center px-4">
-          <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-growth/40 bg-canvas/90 px-3 py-1.5 text-xs text-growth shadow-soft backdrop-blur">
+          <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--growth)_40%,transparent)] bg-[color-mix(in_srgb,var(--canvas)_90%,transparent)] px-3 py-1.5 text-xs text-growth shadow-soft backdrop-blur">
             <Lock className="h-3.5 w-3.5" />
             {lockLabel}
           </div>

@@ -158,7 +158,7 @@ function Accordion({
         <div className="min-w-0 flex-1">
           <div className="font-medium text-fg">{title}</div>
           {subtitle && (
-            <div className="mt-0.5 text-sm text-growth/90 break-words">{subtitle}</div>
+            <div className="mt-0.5 text-sm text-growth break-words">{subtitle}</div>
           )}
         </div>
         <span className="mt-0.5 shrink-0 text-xs text-fg-muted group-open:hidden">{t("chart.deepDive.learnMore")}</span>
@@ -409,8 +409,8 @@ function CentersMatrix({
                   onClick={() => setExpanded(isOpen ? null : key)}
                   className={`min-h-11 w-full rounded-xl border px-3 py-2.5 text-left text-sm font-semibold transition ${
                     isOpen
-                      ? "border-growth bg-growth-soft text-fg ring-2 ring-growth/30"
-                      : "border-growth/40 bg-elevated text-fg hover:border-growth/70"
+                      ? "border-growth bg-growth-soft text-fg ring-2 ring-focus"
+                      : "border-[color-mix(in_srgb,var(--growth)_40%,transparent)] bg-elevated text-fg hover:border-growth"
                   }`}
                 >
                   {displayCenter(key, locale)}
@@ -603,7 +603,7 @@ export function ChartDeepDive({
               className={`relative flex min-h-11 flex-1 basis-0 items-center justify-center rounded-lg px-2 py-2 text-center text-xs transition sm:px-3 sm:text-sm outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-sunken ${
                 selected
                   ? "bg-elevated font-semibold text-fg shadow-soft ring-1 ring-border"
-                  : "text-fg-secondary hover:bg-elevated/80 hover:text-fg"
+                  : "text-fg-secondary hover:bg-elevated hover:text-fg"
               }`}
             >
               {t(tab.labelKey)}
@@ -628,7 +628,7 @@ export function ChartDeepDive({
             <p className="text-xs text-fg-muted">
               {t("chart.deepDive.tapToExpand")}
             </p>
-            <Accordion title="Type" subtitle={hdType} testId="deep-dive-type" id="deep-dive-type"
+            <Accordion title={t("today.natalType")} subtitle={hdType} testId="deep-dive-type" id="deep-dive-type"
               open={coreOpen === "deep-dive-type"}
               onOpenChange={(next) => setCoreOpen(next ? "deep-dive-type" : null)}
             >
@@ -841,7 +841,7 @@ export function ChartDeepDive({
                       return (
                         <li
                           key={`${h.held}-${h.missing}-${String(h.channel)}`}
-                          className="rounded-lg bg-sunken/80 px-3 py-2 text-sm"
+                          className="rounded-lg bg-sunken px-3 py-2 text-sm"
                         >
                           {personName
                             ? t("chart.deepDive.hangingRow.other", {

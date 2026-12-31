@@ -813,7 +813,7 @@ function SettingsList() {
               className={`rounded-full px-2 py-1 ${
                 tierIsPro
                   ? "bg-growth-soft text-growth-ink"
-                  : "bg-energy/15 text-energy-ink"
+                  : "bg-energy-soft text-energy-ink"
               }`}
             >
               {tierBadge}

@@ -96,6 +96,7 @@
     "assert:nav-icons-option1": "node scripts/assert-nav-icons-option1.mjs",
     "assert:daily-hd-note-curriculum": "node scripts/assert-daily-hd-note-curriculum.mjs",
     "assert:audit-batch-b": "node scripts/assert-audit-batch-b.mjs",
+    "assert:audit-batch-c": "node scripts/assert-audit-batch-c.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/run-tests.mjs"
   },

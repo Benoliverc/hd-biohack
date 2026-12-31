@@ -987,14 +987,13 @@ function ChartBodygraphImpl({
           <div className="chart-r2-layer-row" data-testid="chart-map-layers">
             <div
               className="chart-r2-layer-seg is-two"
-              role="tablist"
+              role="group"
               aria-label={t("chart.people.chartSections")}
             >
               <button
                 type="button"
-                role="tab"
                 data-testid="chart-layer-chart"
-                aria-selected={activeMapLayer === "chart"}
+                aria-pressed={activeMapLayer === "chart"}
                 className={`chart-r2-layer-btn ${activeMapLayer === "chart" ? "is-active" : ""}`}
                 onClick={() => setActiveMapLayer("chart")}
               >

@@ -40,7 +40,7 @@ export default function PrivacyPage() {
         {t("privacy.hdNote")}
       </p>
 
-      <div className="space-y-1.5 border-t border-border/60 pt-4">
+      <div className="space-y-1.5 border-t border-border pt-4">
         <p className="type-caption text-fg-muted" data-testid="privacy-copyright">
           {t("privacy.copyright")}
         </p>
