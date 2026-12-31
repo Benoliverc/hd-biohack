@@ -265,6 +265,21 @@ html.dark .app-header::before,
   background-color: var(--topbar-active-underline);
 }
 
+.nav-icon-duo {
+  fill: currentColor;
+  fill-opacity: 0;
+  transition: fill-opacity 180ms ease-out;
+}
+
+.app-header-tab-active .nav-icon-duo {
+  fill-opacity: 0.22;
+}
+
+html.dark .app-header-tab-active .nav-icon-duo,
+.dark .app-header-tab-active .nav-icon-duo {
+  fill-opacity: 0.3;
+}
+
 .app-header a,
 .app-header button,
 .app-header summary {
@@ -337,6 +352,7 @@ html:has(.app-header[data-scrolled="true"]) .chart-section-nav {
   .app-header::before,
   .app-header-capsule,
   .app-header-tab,
+  .nav-icon-duo,
   .app-header a,
   .app-header button,
   .app-header summary,
