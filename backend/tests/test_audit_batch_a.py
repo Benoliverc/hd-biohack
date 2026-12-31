@@ -340,14 +340,14 @@ def test_p2_admin_daily_stats_rejects_open_ended_and_reversed_ranges():
             db.close()
 
         open_ended = client.get(
-            f"/admin/usage/stats/daily?actor_user_id={admin_id}&from_day=2020-01-01",
+            f"/admin/usage/stats/daily?actor_user_id={admin_id}&from=2020-01-01",
             headers=headers,
         )
         assert open_ended.status_code == 400, open_ended.text
 
         today = date.today()
         reversed_res = client.get(
-            f"/admin/usage/stats/daily?actor_user_id={admin_id}&from_day={today.isoformat()}&to_day={(today - timedelta(days=5)).isoformat()}",
+            f"/admin/usage/stats/daily?actor_user_id={admin_id}&from={today.isoformat()}&to={(today - timedelta(days=5)).isoformat()}",
             headers=headers,
         )
         assert reversed_res.status_code == 400, reversed_res.text

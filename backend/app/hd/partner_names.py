@@ -300,17 +300,23 @@ def _personalize_pair_closers(text: str, type_a: str, type_b: str, name_b: str) 
             pairs.append((fa, fb))
             if fa != fb:
                 pairs.append((fb, fa))
+    def _for_pair(_m: re.Match[str]) -> str:
+        return f"for you and {name_b}"
+
+    def _pair(_m: re.Match[str]) -> str:
+        return f"you and {name_b}"
+
     for fa, fb in pairs:
         left = re.escape(fa)
         right = re.escape(fb)
         text = re.sub(
             rf"\bin an? {left} with an? {right}\b",
-            lambda _m, _nb=name_b: f"for you and {_nb}",
+            _for_pair,
             text,
         )
         text = re.sub(
             rf"\ban? {left} with an? {right}\b",
-            lambda _m, _nb=name_b: f"you and {_nb}",
+            _pair,
             text,
         )
     return text
@@ -436,6 +442,9 @@ def personalize_type_prose(
     # Same-Type: never globally rewrite "the Generator". Only the unambiguous
     # "the other {Type}" points at the partner.
     if a == b:
+        def _other_name(_m: re.Match[str]) -> str:
+            return name_b
+
         for official, forms in _TYPE_FORMS_LONGEST_FIRST:
             if official != a:
                 continue
@@ -443,7 +452,7 @@ def personalize_type_prose(
                 esc = re.escape(form)
                 text = re.sub(
                     rf"\b[Tt]he other {esc}\b",
-                    lambda _m, _nb=name_b: _nb,
+                    _other_name,
                     text,
                 )
         return text
