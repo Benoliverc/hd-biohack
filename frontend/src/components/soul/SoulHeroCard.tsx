@@ -16,6 +16,7 @@ import { buildSoulWhyModel, type WhyJumpTarget } from "@/lib/soulWhyExplainer";
 import SoulQuadrantGraphic from "@/components/soul/SoulQuadrantGraphic";
 import SoulWhyMiniChart from "@/components/soul/SoulWhyMiniChart";
 import "./soul-pair.css";
+import "./soul-nav.css";
 
 function quadrantLabelKey(q: CompassQuadrant): MessageKey {
   return `soul.compass.quadrant.${q}` as MessageKey;
@@ -274,7 +275,7 @@ export default function SoulHeroCard({
           </summary>
 
           <div
-            className="soul-hero-why-body space-y-4 px-4 pb-4 pt-2 sm:px-5"
+            className="soul-hero-why-body space-y-4"
             data-testid={result.badges.length > 0 ? "soul-badges" : undefined}
           >
             {closed.paragraph2 ? (
@@ -434,7 +435,7 @@ export default function SoulHeroCard({
       ) : null}
 
       {!hideDisclaimer && disclaimer ? (
-        <p className="soul-hero-disclaimer type-caption px-4 pb-4 sm:px-5" data-testid="soul-disclaimer">
+        <p className="soul-hero-disclaimer type-caption" data-testid="soul-disclaimer">
           {disclaimer}
         </p>
       ) : null}

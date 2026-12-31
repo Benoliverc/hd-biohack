@@ -2202,9 +2202,26 @@ html.dark .soul-hero-calm.is-partner .soul-hero-why.is-flush,
   padding: 0.75rem 1rem;
 }
 
+.soul-hero-why.is-flush > .soul-hero-why-body {
+  padding: 0.25rem 1rem 1.125rem;
+}
+
+.soul-hero-calm > .soul-hero-disclaimer {
+  margin-top: 0;
+  padding: 0.75rem 1rem 1rem;
+}
+
 @media (min-width: 640px) {
   .soul-hero-why.is-flush > .soul-hero-why-summary {
     padding: 0.75rem 1.25rem;
+  }
+
+  .soul-hero-why.is-flush > .soul-hero-why-body {
+    padding: 0.25rem 1.25rem 1.25rem;
+  }
+
+  .soul-hero-calm > .soul-hero-disclaimer {
+    padding: 0.75rem 1.25rem 1.25rem;
   }
 }
 

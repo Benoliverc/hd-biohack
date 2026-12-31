@@ -56,9 +56,25 @@ assert.ok(pairCard.includes("soul-ribbon-switch"), "SoulPairCard must keep perso
 const heroCard = read("src/components/soul/SoulHeroCard.tsx");
 assert.ok(heroCard.includes("soul-hero-calm"), "SoulHeroCard must use soul-hero-calm");
 assert.ok(heroCard.includes("soul-hero-why is-flush"), "SoulHeroCard must use flush Why footer");
+assert.ok(heroCard.includes('import "./soul-nav.css";'), "SoulHeroCard must import soul-nav.css after soul-pair.css");
+assert.ok(!heroCard.includes('className="soul-hero-why-body space-y-4 px-'), "SoulHeroCard must not rely on overridden Tailwind px- on soul-hero-why-body");
 assert.ok(heroCard.includes("hideDisclaimer"), "SoulHeroCard must support hideDisclaimer");
 assert.ok(heroCard.includes('data-testid="soul-ribbon-quadrant"'), "SoulHeroCard must render quadrant pill in kicker row");
 assert.ok(heroCard.includes("{!showWhy && closed.paragraph2 ?"), "SoulHeroCard must hide paragraph2 on closed face when Why exists");
+
+const soulNavCss = read("src/components/soul/soul-nav.css");
+assert.ok(
+  /\.soul-hero-why\.is-flush > \.soul-hero-why-body\s*\{\s*padding:\s*0\.25rem 1rem 1\.125rem;/.test(soulNavCss),
+  "soul-nav.css must set explicit mobile horizontal padding on .soul-hero-why.is-flush > .soul-hero-why-body",
+);
+assert.ok(
+  /\.soul-hero-why\.is-flush > \.soul-hero-why-body\s*\{\s*padding:\s*0\.25rem 1\.25rem 1\.25rem;/.test(soulNavCss),
+  "soul-nav.css must set explicit sm+ horizontal padding on .soul-hero-why.is-flush > .soul-hero-why-body",
+);
+assert.ok(
+  soulNavCss.includes(".soul-hero-calm > .soul-hero-disclaimer"),
+  "soul-nav.css must set explicit padding on .soul-hero-calm > .soul-hero-disclaimer",
+);
 
 const soulPage = read("src/app/soul/page.tsx");
 assert.ok(!soulPage.includes("soul-explore-bond"), "soul/page.tsx must remove soul-explore-bond filler");
