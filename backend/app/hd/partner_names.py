@@ -5,6 +5,7 @@ person chart has no usable first name. Me stays "you" in running prose.
 """
 from __future__ import annotations
 
+import copy
 import re
 from typing import Any
 
@@ -304,12 +305,12 @@ def _personalize_pair_closers(text: str, type_a: str, type_b: str, name_b: str) 
         right = re.escape(fb)
         text = re.sub(
             rf"\bin an? {left} with an? {right}\b",
-            f"for you and {name_b}",
+            lambda _m, _nb=name_b: f"for you and {_nb}",
             text,
         )
         text = re.sub(
             rf"\ban? {left} with an? {right}\b",
-            f"you and {name_b}",
+            lambda _m, _nb=name_b: f"you and {_nb}",
             text,
         )
     return text
@@ -442,7 +443,7 @@ def personalize_type_prose(
                 esc = re.escape(form)
                 text = re.sub(
                     rf"\b[Tt]he other {esc}\b",
-                    name_b,
+                    lambda _m, _nb=name_b: _nb,
                     text,
                 )
         return text
@@ -489,7 +490,7 @@ def personalize_structure(
         ]
     if isinstance(obj, dict):
         return {
-            key: val
+            key: copy.deepcopy(val)
             if str(key).endswith("_part")
             else personalize_structure(val, type_a=type_a, type_b=type_b, name_b=name_b)
             for key, val in obj.items()

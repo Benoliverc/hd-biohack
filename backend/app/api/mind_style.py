@@ -6,6 +6,7 @@ from ..time_utils import format_utc_z, utcnow_naive
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..database import get_db
@@ -14,7 +15,7 @@ from ..mind_style.engine import build_combined_view
 from ..mind_style.spectrum import spectrum_payload
 from ..models import NatalChart, User, UserMindStyle
 from ..schemas import MindStyleDeleteOut, MindStyleStateOut
-from ..session_auth import get_current_user
+from ..session_auth import get_current_user, rate_limit
 
 router = APIRouter()
 
@@ -153,9 +154,11 @@ def get_mind_style(
 @router.put("/mind-style", response_model=MindStyleStateOut, response_model_exclude_none=True)
 def put_mind_style(
     body: MindStylePut,
+    request: Request,
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
+    rate_limit("mind-style-write", limit=60, window_sec=60, request=request)
     if body.source not in SOURCES:
         raise HTTPException(422, "Source must be self_entered or spectrum.")
     axes = _validate_axes(body.axes)
@@ -181,12 +184,32 @@ def put_mind_style(
     row.spectrum_sn = spectrum["sn"]
     row.spectrum_tf = spectrum["tf"]
     row.spectrum_jp = spectrum["jp"]
-    if row.status != "hidden":
-        row.status = "active"
-    else:
-        row.status = "active"
+    row.status = "active"
     row.updated_at = now
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        row = db.get(UserMindStyle, user.id)
+        if row is None:
+            raise
+        if row.letters != letters:
+            row.letters_changed_at = now
+            if row.activated_at is None:
+                row.activated_at = now
+        row.axis_ei = axes["ei"]
+        row.axis_sn = axes["sn"]
+        row.axis_tf = axes["tf"]
+        row.axis_jp = axes["jp"]
+        row.letters = letters
+        row.source = body.source
+        row.spectrum_ei = spectrum["ei"]
+        row.spectrum_sn = spectrum["sn"]
+        row.spectrum_tf = spectrum["tf"]
+        row.spectrum_jp = spectrum["jp"]
+        row.status = "active"
+        row.updated_at = now
+        db.commit()
     db.refresh(row)
     return _row_out(row)
 
@@ -194,9 +217,11 @@ def put_mind_style(
 @router.patch("/mind-style", response_model=MindStyleStateOut, response_model_exclude_none=True)
 def patch_mind_style(
     body: MindStylePatch,
+    request: Request,
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
+    rate_limit("mind-style-write", limit=60, window_sec=60, request=request)
     if body.status is None:
         raise HTTPException(422, "Status is required.")
     if body.status not in STATUSES:
@@ -221,16 +246,31 @@ def patch_mind_style(
             row.activated_at = now
         row.status = body.status
         row.updated_at = now
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        row = db.get(UserMindStyle, user.id)
+        if row is None:
+            raise
+        if body.status in {"active", "paused"} and not row.letters:
+            raise HTTPException(422, "Save four letters before turning Mind style on or off.")
+        if body.status == "active" and row.status != "active":
+            row.activated_at = now
+        row.status = body.status
+        row.updated_at = now
+        db.commit()
     db.refresh(row)
     return _row_out(row)
 
 
 @router.delete("/mind-style", response_model=MindStyleDeleteOut)
 def delete_mind_style(
+    request: Request,
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
+    rate_limit("mind-style-write", limit=60, window_sec=60, request=request)
     row = db.get(UserMindStyle, user.id)
     if row is not None:
         db.delete(row)

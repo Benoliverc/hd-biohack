@@ -1033,6 +1033,11 @@ def _client_error_debounced(platform: str, route: str, message: str) -> bool:
             ]
             for k in stale:
                 _client_error_recent.pop(k, None)
+            if len(_client_error_recent) >= 512:
+                ordered = sorted(_client_error_recent.items(), key=lambda item: item[1])
+                drop_count = max(1, len(ordered) // 4)
+                for k, _ in ordered[:drop_count]:
+                    _client_error_recent.pop(k, None)
         _client_error_recent[key] = now
     return False
 

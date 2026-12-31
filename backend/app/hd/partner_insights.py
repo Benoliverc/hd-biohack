@@ -55,9 +55,11 @@ def _stamp_name_params(obj: object, name: str, you_type: str, they_type: str) ->
     if isinstance(obj, dict):
         params = obj.get("params")
         if obj.get("key") and isinstance(params, dict):
+            params = dict(params)
             params["name"] = name
             params["you_type"] = you_type
             params["they_type"] = they_type
+            obj["params"] = params
         for value in obj.values():
             _stamp_name_params(value, name, you_type, they_type)
     elif isinstance(obj, list):

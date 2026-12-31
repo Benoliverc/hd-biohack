@@ -67,7 +67,8 @@ def _safe_add_column(conn, sql: str) -> None:
     from sqlalchemy import text
 
     try:
-        conn.execute(text(sql))
+        with conn.begin_nested():
+            conn.execute(text(sql))
     except Exception as exc:  # noqa: BLE001
         msg = str(exc).lower()
         if "duplicate column" not in msg and "already exists" not in msg:

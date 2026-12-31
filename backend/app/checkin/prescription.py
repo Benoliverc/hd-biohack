@@ -8,6 +8,7 @@ Commercial rules (not UI copy):
 from __future__ import annotations
 
 from datetime import date, timedelta
+import re
 from typing import Any, Literal
 
 from .rules import MAIN_ACTION_MAX_WORDS, TYPE_SLUG, _word_count
@@ -736,19 +737,33 @@ def pick_kit_for_moment(
     pool = scored if scored else candidates
     _score, _rank, _slot, hit = max(pool, key=lambda c: (c[0], c[1]))
     matched = str(hit.get("matched_as") or hit.get("item") or "")
-    notes_map = {k.lower(): v for k, v in (inventory_notes or {}).items()}
+    item_name = str(hit.get("item") or "")
+    notes_map = {
+        k.strip().lower(): str(v).strip()
+        for k, v in (inventory_notes or {}).items()
+        if k and k.strip() and v and str(v).strip()
+    }
+    targets = [t for t in (matched.strip().lower(), item_name.strip().lower()) if t]
     dose = ""
-    for key, val in notes_map.items():
-        if not val or not str(val).strip():
-            continue
-        if key == matched.lower() or matched.lower() in key or key in matched.lower():
-            dose = str(val).strip()
+    # Pass 1: exact normalized match
+    for target in targets:
+        if target in notes_map:
+            dose = notes_map[target]
             break
-        # Also match by display item name
-        item = str(hit.get("item") or "").lower()
-        if key in item or item in key:
-            dose = str(val).strip()
-            break
+    # Pass 2: whole-word boundary match, longest key first, minimum 3 chars
+    if not dose:
+        for key, val in sorted(notes_map.items(), key=lambda kv: len(kv[0]), reverse=True):
+            if len(key) < 3:
+                continue
+            key_pat = re.compile(rf"\b{re.escape(key)}\b")
+            for target in targets:
+                if key_pat.search(target) or (
+                    len(target) >= 3 and re.search(rf"\b{re.escape(target)}\b", key)
+                ):
+                    dose = val
+                    break
+            if dose:
+                break
     slot = _slot_from_kit_when(str(hit.get("when") or ""), when)
     return {
         "name": str(hit.get("item") or matched),

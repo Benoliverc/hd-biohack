@@ -329,6 +329,8 @@ def _match_seed(query: str) -> tuple[str, dict[str, Any]] | None:
 
 
 def _store(db: Session, key: str, display: str, lat: float, lon: float, raw: dict) -> dict:
+    key = (key or "")[:512]
+    display = (display or "").strip()[:512]
     existing = db.query(GeocodeCache).filter(GeocodeCache.query_key == key).first()
     if existing:
         existing.display_name = display
@@ -447,7 +449,7 @@ def _geocode_nominatim(query: str) -> dict | None:
                 return None
             r.raise_for_status()
             return _extract_nominatim_hit(query, r.json())
-    except httpx.HTTPError:
+    except (httpx.HTTPError, ValueError, KeyError, TypeError):
         return None
 
 
@@ -476,7 +478,7 @@ async def _geocode_nominatim_async(query: str) -> dict | None:
                 return None
             r.raise_for_status()
             return _extract_nominatim_hit(query, r.json())
-    except httpx.HTTPError:
+    except (httpx.HTTPError, ValueError, KeyError, TypeError):
         return None
 
 
@@ -488,7 +490,7 @@ def _geocode_open_meteo(query: str) -> dict | None:
             r = client.get("https://geocoding-api.open-meteo.com/v1/search", params=params)
             r.raise_for_status()
             return _extract_open_meteo_hit(query, r.json())
-    except httpx.HTTPError:
+    except (httpx.HTTPError, ValueError, KeyError, TypeError):
         return None
 
 
@@ -499,7 +501,7 @@ async def _geocode_open_meteo_async(query: str) -> dict | None:
             r = await client.get("https://geocoding-api.open-meteo.com/v1/search", params=params)
             r.raise_for_status()
             return _extract_open_meteo_hit(query, r.json())
-    except httpx.HTTPError:
+    except (httpx.HTTPError, ValueError, KeyError, TypeError):
         return None
 
 
@@ -510,7 +512,7 @@ def _suggest_open_meteo(query: str, limit: int = 6) -> list[dict]:
             r = client.get("https://geocoding-api.open-meteo.com/v1/search", params=params)
             r.raise_for_status()
             return _extract_open_meteo_suggestions(r.json())
-    except httpx.HTTPError:
+    except (httpx.HTTPError, ValueError, KeyError, TypeError):
         return []
 
 
@@ -521,7 +523,7 @@ async def _suggest_open_meteo_async(query: str, limit: int = 6) -> list[dict]:
             r = await client.get("https://geocoding-api.open-meteo.com/v1/search", params=params)
             r.raise_for_status()
             return _extract_open_meteo_suggestions(r.json())
-    except httpx.HTTPError:
+    except (httpx.HTTPError, ValueError, KeyError, TypeError):
         return []
 
 

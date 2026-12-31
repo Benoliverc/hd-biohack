@@ -10,6 +10,7 @@ stores only a SHA-256 hash so logout can revoke the row.
 from __future__ import annotations
 
 import hashlib
+import ipaddress
 import os
 import secrets
 import threading
@@ -191,20 +192,30 @@ def require_self(user: User, user_id: int) -> None:
         raise HTTPException(403, "Forbidden")
 
 
-def create_password_reset_token(db: Session, user: User) -> str:
-    settings = get_settings()
-    # Invalidate prior unused tokens for this user
-    prior = (
-        db.query(PasswordResetToken)
-        .filter(
-            PasswordResetToken.user_id == user.id,
+def invalidate_password_reset_tokens_for_user(
+    db: Session, user_id: int, *, commit: bool = True
+) -> None:
+    """Mark all unused password-reset tokens for a user as used."""
+    now = utcnow_naive()
+    db.execute(
+        update(PasswordResetToken)
+        .where(
+            PasswordResetToken.user_id == user_id,
             PasswordResetToken.used_at.is_(None),
         )
-        .all()
+        .values(used_at=now)
     )
+    if commit:
+        db.commit()
+    else:
+        db.flush()
+
+
+def create_password_reset_token(db: Session, user: User) -> str:
+    settings = get_settings()
     now = utcnow_naive()
-    for row in prior:
-        row.used_at = now
+    # Invalidate prior unused tokens for this user
+    invalidate_password_reset_tokens_for_user(db, user.id, commit=False)
     raw = secrets.token_urlsafe(32)
     db.add(
         PasswordResetToken(
@@ -267,6 +278,10 @@ def _running_on_railway() -> bool:
 def _single_ip(value: str) -> str:
     token = (value or "").strip()
     if not token or "," in token:
+        return ""
+    try:
+        ipaddress.ip_address(token)
+    except ValueError:
         return ""
     return token
 

@@ -365,7 +365,7 @@ def _chart_relevance_score(key: str, natal: dict[str, Any] | None) -> int:
     if key == "today.fact.18":
         return 3 if "splenic" in authority or "spleen" in authority else 0
     if key == "today.fact.19":
-        non_motor = ("ego", "heart", "self", "mental", "lunar", "outer", "none", "env")
+        non_motor = ("self", "mental", "lunar", "outer", "none", "env")
         return 3 if any(tok in authority for tok in non_motor) else 0
     if key == "today.fact.20":
         return 3 if "single" in definition else 0

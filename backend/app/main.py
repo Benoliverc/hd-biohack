@@ -7,6 +7,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import IntegrityError
 
 from .api.mind_style import router as mind_style_router
 from .api.routes import router
@@ -67,7 +68,8 @@ def cleanup_probe_user() -> None:
             "user_mind_style",
         ):
             try:
-                db.execute(sql_text(f"DELETE FROM {table} WHERE user_id = :uid"), {"uid": uid})
+                with db.begin_nested():
+                    db.execute(sql_text(f"DELETE FROM {table} WHERE user_id = :uid"), {"uid": uid})
             except Exception:
                 logger.warning("Probe cleanup failed for table %s", table, exc_info=True)
         db.delete(row)
@@ -120,6 +122,9 @@ async def lifespan(_: FastAPI):
                 cleanup_fuzzy_geocode_cache(db)
                 db.add(DataMigration(name=FUZZY_GEO_MIGRATION))
                 db.commit()
+        except IntegrityError:
+            db.rollback()
+            logger.info("Startup fuzzy geocode cleanup migration already recorded by another worker")
         except Exception:
             logger.warning("Startup fuzzy geocode cleanup migration failed", exc_info=True)
             try:
@@ -134,6 +139,9 @@ async def lifespan(_: FastAPI):
                 backfill_usage_from_history(db)
                 db.add(DataMigration(name=BACKFILL_MIGRATION))
                 db.commit()
+        except IntegrityError:
+            db.rollback()
+            logger.info("Startup usage backfill migration already recorded by another worker")
         except Exception:
             logger.warning("Startup usage backfill migration failed", exc_info=True)
             try:
@@ -163,12 +171,28 @@ async def _unhandled_exception_handler(request: Request, _exc: Exception) -> JSO
     return JSONResponse(status_code=500, content={"detail": "Internal server error."})
 
 
+_NO_STORE_PREFIXES = (
+    "/auth/",
+    "/users/",
+    "/charts/",
+    "/admin/",
+    "/inventory",
+    "/mind-style",
+    "/soul/",
+    "/biohack/",
+    "/v2/telemetry",
+    "/api/v2/telemetry",
+)
+
+
 @app.middleware("http")
 async def _security_headers_middleware(request: Request, call_next):
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    if any(request.url.path.startswith(prefix) for prefix in _NO_STORE_PREFIXES):
+        response.headers.setdefault("Cache-Control", "no-store")
     if settings.is_production:
         response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     return response

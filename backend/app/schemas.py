@@ -16,7 +16,7 @@ UtcDatetime = Annotated[
 class BirthDataIn(BaseModel):
     birth_date: str = Field(..., description="YYYY-MM-DD")
     birth_time: str | None = Field(None, description="HH:MM or HH:MM:SS")
-    birth_city: str = Field(..., min_length=1, max_length=120)
+    birth_city: str = Field(..., min_length=1, max_length=255)
     user_id: int | None = None
     save: bool = False
     lat: float | None = None
@@ -418,7 +418,7 @@ class InventoryItemPatch(BaseModel):
     """Self-only Shelf update for Your usual cadence. Omit a field to leave it."""
 
     is_usual: bool | None = None
-    # morning | midday | evening; empty string clears. Null = leave unchanged.
+    # morning | midday | evening; empty string or null clears. Omit to leave unchanged.
     usual_when: str | None = Field(default=None, max_length=16)
     # mon..sun. Null or empty means every day. Omit to leave unchanged.
     usual_days: list[str] | None = None
