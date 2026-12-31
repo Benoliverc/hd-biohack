@@ -217,7 +217,19 @@ function TodayIndicationImpl({
   const [kitFeedback, setKitFeedback] = useState<string | null>(null);
   const [kitAddError, setKitAddError] = useState(false);
   const [noteFieldOpen, setNoteFieldOpen] = useState(false);
+  const [noteDraft, setNoteDraft] = useState("");
   const noteFieldRef = useRef<HTMLInputElement>(null);
+  const putQueueRef = useRef<Map<string, Promise<void>>>(new Map());
+  const enqueueItemPut = useCallback((itemId: string, run: () => Promise<void>) => {
+    const prev = putQueueRef.current.get(itemId) ?? Promise.resolve();
+    const next = prev.then(run, run);
+    putQueueRef.current.set(itemId, next);
+    void next.finally(() => {
+      if (putQueueRef.current.get(itemId) === next) {
+        putQueueRef.current.delete(itemId);
+      }
+    });
+  }, []);
   const [whyFlipped, setWhyFlipped] = useState(false);
   const [factFlipped, setFactFlipped] = useState(false);
   const [backChartTerms, setBackChartTerms] = useState(false);
@@ -265,6 +277,7 @@ function TodayIndicationImpl({
 
   useEffect(() => {
     setNoteFieldOpen(false);
+    setNoteDraft("");
     setWhyFlipped(false);
     setFactFlipped(false);
     setBackChartTerms(false);
@@ -446,27 +459,42 @@ function TodayIndicationImpl({
         }, 520);
       }
       const row = next[itemId];
-      const payload = {
+      const payload: {
+        chart_id: number;
+        day: string;
+        item_id: string;
+        kind: "move" | "baseline" | "evening" | "kit";
+        label: string;
+        done: boolean;
+        note?: string | null;
+        reflection?: MoveReflection | null;
+        context_json: MoveContextSnapshot | null;
+      } = {
         chart_id: chartId,
         day: dayKey,
         item_id: itemId,
         kind,
         label: row?.label || label,
         done: Boolean(row?.done),
-        note: row?.note ?? null,
-        reflection: row?.done ? (row?.reflection ?? null) : null,
         context_json: row?.context ?? moveContextSnapshot ?? null,
       };
-      void api
-        .putProtocolCompletion(userId, payload)
-        .then(() => {
+      if (!row?.done) {
+        payload.note = null;
+        payload.reflection = null;
+      } else {
+        if (row.note != null) payload.note = row.note;
+        if (row.reflection != null) payload.reflection = row.reflection;
+      }
+      enqueueItemPut(itemId, async () => {
+        try {
+          await api.putProtocolCompletion(userId, payload);
           clearPendingCompletion(userId, chartId, dayKey, itemId);
-        })
-        .catch(() => {
+        } catch {
           enqueuePendingCompletion({ userId, chartId, day: dayKey, itemId, payload });
-        });
+        }
+      });
     },
-    [userId, chartId, dayKey, moveContextSnapshot]
+    [userId, chartId, dayKey, moveContextSnapshot, enqueueItemPut]
   );
 
   const persistReflection = useCallback(
@@ -496,17 +524,17 @@ function TodayIndicationImpl({
         reflection: row.reflection ?? null,
         context_json: row.context ?? moveContextSnapshot ?? null,
       };
-      void api
-        .putProtocolCompletion(userId, payload)
-        .then(() => {
+      enqueueItemPut(itemId, async () => {
+        try {
+          await api.putProtocolCompletion(userId, payload);
           clearPendingCompletion(userId, chartId, dayKey, itemId);
-        })
-        .catch(() => {
+        } catch {
           enqueuePendingCompletion({ userId, chartId, day: dayKey, itemId, payload });
           setReflectionSyncOffline(true);
-        });
+        }
+      });
     },
-    [userId, chartId, dayKey, moveContextSnapshot]
+    [userId, chartId, dayKey, moveContextSnapshot, enqueueItemPut]
   );
 
   const persistNote = useCallback(
@@ -530,16 +558,16 @@ function TodayIndicationImpl({
         reflection: row.reflection ?? null,
         context_json: row.context ?? moveContextSnapshot ?? null,
       };
-      void api
-        .putProtocolCompletion(userId, payload)
-        .then(() => {
+      enqueueItemPut(itemId, async () => {
+        try {
+          await api.putProtocolCompletion(userId, payload);
           clearPendingCompletion(userId, chartId, dayKey, itemId);
-        })
-        .catch(() => {
+        } catch {
           enqueuePendingCompletion({ userId, chartId, day: dayKey, itemId, payload });
-        });
+        }
+      });
     },
-    [userId, chartId, dayKey, moveContextSnapshot]
+    [userId, chartId, dayKey, moveContextSnapshot, enqueueItemPut]
   );
 
   if (bindingLoading || loading) {
@@ -802,7 +830,13 @@ function TodayIndicationImpl({
                             type="button"
                             data-testid="today-move-note-add"
                             className="today-note-mini-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-                            onClick={() => setNoteFieldOpen((open) => !open)}
+                            onClick={() => {
+                              setNoteFieldOpen((open) => {
+                                const nextOpen = !open;
+                                if (nextOpen) setNoteDraft(moveNote);
+                                return nextOpen;
+                              });
+                            }}
                           >
                             {savedMoveNote ? t("today.v2.noteEdit") : t("today.moveNoteAdd")}
                           </button>
@@ -1032,8 +1066,7 @@ function TodayIndicationImpl({
           className="mt-2.5 flex items-center gap-2 rounded-2xl border border-border bg-elevated px-3 py-2"
           onSubmit={(e) => {
             e.preventDefault();
-            const val = noteFieldRef.current?.value ?? "";
-            persistNote(moveId, val);
+            persistNote(moveId, noteDraft);
             setNoteFieldOpen(false);
           }}
         >
@@ -1042,11 +1075,11 @@ function TodayIndicationImpl({
           </label>
           <input
             ref={noteFieldRef}
-            key={`${moveId}:${moveNote}`}
             id={`today-move-note-${moveId}`}
             type="text"
             maxLength={120}
-            defaultValue={moveNote}
+            value={noteDraft}
+            onChange={(e) => setNoteDraft(e.target.value)}
             placeholder={t("today.moveNotePlaceholder")}
             disabled={!canTap}
             data-testid="today-move-note"

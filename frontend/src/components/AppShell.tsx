@@ -9,10 +9,11 @@ import {
 } from "@/lib/primaryTabScroll";
 import { normalizePathname } from "@/lib/pathname";
 
-/** Full-bleed on /login and /try; gated content elsewhere. */
+/** Full-bleed on /login, /try, and /reset-password; gated content elsewhere. */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = normalizePathname(usePathname());
-  const isFullBleed = pathname === "/login" || pathname === "/try";
+  const isFullBleed =
+    pathname === "/login" || pathname === "/try" || pathname === "/reset-password";
   const previousPathnameRef = useRef<string | null>(null);
 
   useLayoutEffect(() => {

@@ -371,23 +371,31 @@ export function pendingItemIdsForDay(userId: number, chartId: number, day: strin
 
 let _flushInFlight: Promise<number> | null = null;
 
+function removeFlushedPendingEntry(entry: PendingCompletionEntry) {
+  const targetKey = pendingOutboxKey(entry.userId, entry.chartId, entry.day, entry.itemId);
+  const next = loadPendingCompletions().filter(
+    (row) =>
+      !(
+        pendingOutboxKey(row.userId, row.chartId, row.day, row.itemId) === targetKey &&
+        row.queuedAt === entry.queuedAt
+      )
+  );
+  savePendingCompletions(next);
+}
+
 export async function flushPendingCompletions(
   userId: number,
   upsertFn: (userId: number, payload: PendingCompletionEntry["payload"]) => Promise<unknown>
 ): Promise<number> {
   if (_flushInFlight) return _flushInFlight;
   _flushInFlight = (async () => {
-    const entries = loadPendingCompletions();
+    const entries = loadPendingCompletions().filter((entry) => entry.userId === userId);
     let flushed = 0;
-    const keep: PendingCompletionEntry[] = [];
     for (const entry of entries) {
-      if (entry.userId !== userId) {
-        keep.push(entry);
-        continue;
-      }
       try {
         await upsertFn(userId, entry.payload);
         flushed += 1;
+        removeFlushedPendingEntry(entry);
       } catch (err) {
         const status =
           err && typeof err === "object" && "status" in err
@@ -395,12 +403,11 @@ export async function flushPendingCompletions(
             : 0;
         // Drop permanent 4xx errors (except auth/timeout/rate-limit); retry transient/network/5xx.
         const permanent = status >= 400 && status < 500 && status !== 401 && status !== 408 && status !== 429;
-        if (!permanent) {
-          keep.push(entry);
+        if (permanent) {
+          removeFlushedPendingEntry(entry);
         }
       }
     }
-    savePendingCompletions(keep);
     return flushed;
   })().finally(() => {
     _flushInFlight = null;

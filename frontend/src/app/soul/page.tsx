@@ -139,6 +139,7 @@ function SoulUnlockedContent() {
   const [charts, setCharts] = useState<SavedChartRow[]>([]);
   const [chartsLoading, setChartsLoading] = useState(true);
   const [chartsError, setChartsError] = useState<string | null>(null);
+  const chartsReqRef = useRef(0);
   const [addPersonOpen, setAddPersonOpen] = useState(false);
   const appliedAddQueryRef = useRef(false);
 
@@ -218,6 +219,7 @@ function SoulUnlockedContent() {
   );
 
   const loadCharts = useCallback(async () => {
+    const reqId = ++chartsReqRef.current;
     if (!user?.id) {
       // Stay in loading if a session is still hydrating so we never flash empty Soul.
       if (!sessionReady || readSessionToken()) return;
@@ -229,12 +231,16 @@ function SoulUnlockedContent() {
     setChartsError(null);
     try {
       const rows = await api.charts(user.id);
+      if (reqId !== chartsReqRef.current) return;
       setCharts(rows);
     } catch (e) {
+      if (reqId !== chartsReqRef.current) return;
       setChartsError(e instanceof Error ? e.message : String(e));
       setCharts([]);
     } finally {
-      setChartsLoading(false);
+      if (reqId === chartsReqRef.current) {
+        setChartsLoading(false);
+      }
     }
   }, [user?.id, sessionReady]);
 
@@ -325,22 +331,31 @@ function SoulUnlockedContent() {
 
   const handleMarkAsPartner = useCallback(async () => {
     if (!selectedFriend || markingPartner) return;
+    const targetId = selectedFriend.id;
+    const targetUserId = user?.id ?? null;
+    const reqId = ++chartsReqRef.current;
     const safeLabel = (selectedFriend.label || "").trim() || "Friend";
     setMarkingPartner(true);
     setMarkPartnerError(null);
     try {
-      await api.renameChart(selectedFriend.id, safeLabel, "partner");
+      await api.renameChart(targetId, safeLabel, "partner");
+      if (lastUserIdRef.current !== targetUserId || reqId !== chartsReqRef.current) return;
       // Quiet charts refresh (avoid soul-loading flash) so switcher & ribbon gain Partner.
-      if (user?.id) {
-        const rows = await api.charts(user.id);
+      if (targetUserId != null) {
+        const rows = await api.charts(targetUserId);
+        if (lastUserIdRef.current !== targetUserId || reqId !== chartsReqRef.current) return;
         setCharts(rows);
       }
-      // Re-sync so Love can mount under existing partner gates.
+      // Clear stale pre-partner reading before re-sync so Love never snaps back.
       syncCacheRef.current.clear();
+      setReading(null);
+      setSyncLoading(true);
       setSyncEpoch((n) => n + 1);
       setActiveSection("love");
     } catch (e) {
-      setMarkPartnerError(e instanceof Error ? e.message : String(e));
+      if (lastUserIdRef.current === targetUserId) {
+        setMarkPartnerError(e instanceof Error ? e.message : String(e));
+      }
     } finally {
       setMarkingPartner(false);
     }
@@ -348,21 +363,30 @@ function SoulUnlockedContent() {
 
   const handleRemoveAsPartner = useCallback(async () => {
     if (!selectedFriend || removingPartner) return;
+    const targetId = selectedFriend.id;
+    const targetUserId = user?.id ?? null;
+    const reqId = ++chartsReqRef.current;
     const safeLabel = (selectedFriend.label || "").trim() || "Friend";
     setRemovingPartner(true);
     setRemovePartnerError(null);
     try {
       // Clear the Partner tag only: same label, existing rename API, person stays selected.
-      await api.renameChart(selectedFriend.id, safeLabel, "person");
-      if (user?.id) {
-        const rows = await api.charts(user.id);
+      await api.renameChart(targetId, safeLabel, "person");
+      if (lastUserIdRef.current !== targetUserId || reqId !== chartsReqRef.current) return;
+      if (targetUserId != null) {
+        const rows = await api.charts(targetUserId);
+        if (lastUserIdRef.current !== targetUserId || reqId !== chartsReqRef.current) return;
         setCharts(rows);
       }
       syncCacheRef.current.clear();
+      setReading(null);
+      setSyncLoading(true);
       setSyncEpoch((n) => n + 1);
       setActiveSection((prev) => (prev === "love" ? "playbook" : prev));
     } catch (e) {
-      setRemovePartnerError(e instanceof Error ? e.message : String(e));
+      if (lastUserIdRef.current === targetUserId) {
+        setRemovePartnerError(e instanceof Error ? e.message : String(e));
+      }
     } finally {
       setRemovingPartner(false);
     }
@@ -510,13 +534,13 @@ function SoulUnlockedContent() {
 
   // Keep activeSection valid when Partner Love overview is absent.
   useEffect(() => {
-    if (!result) return;
+    if (!result || syncLoading) return;
     const loveAvailable =
       result.friend?.role === "partner" && Boolean(result.partner_overview);
     if (!loveAvailable && activeSection === "love") {
       setActiveSection("playbook");
     }
-  }, [result, activeSection]);
+  }, [result, syncLoading, activeSection]);
 
   // Deep-link: activate matching tab/card then scroll once result is ready.
   useEffect(() => {
@@ -970,7 +994,7 @@ function SoulUnlockedContent() {
         onClose={() => setAddPersonOpen(false)}
         context="soul"
         savedCount={charts.length}
-        maxPeople={20}
+        maxPeople={10}
         onCreated={(created) => {
           setCharts((prev) =>
             prev.some((r) => r.id === created.id) ? prev : [...prev, created],
@@ -979,7 +1003,15 @@ function SoulUnlockedContent() {
           setViewMode("connections");
           setAddPersonOpen(false);
           if (user?.id) {
-            void api.charts(user.id).then(setCharts).catch(() => undefined);
+            const targetUserId = user.id;
+            const reqId = ++chartsReqRef.current;
+            void api
+              .charts(targetUserId)
+              .then((rows) => {
+                if (lastUserIdRef.current !== targetUserId || reqId !== chartsReqRef.current) return;
+                setCharts(rows);
+              })
+              .catch(() => undefined);
           }
         }}
       />

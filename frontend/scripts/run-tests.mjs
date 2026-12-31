@@ -7,6 +7,7 @@ const scriptsDir = dirname(fileURLToPath(import.meta.url));
 const CURATED_SCRIPTS = [
   "assert-admin-console-upgrade.mjs",
   "assert-admin-next-level.mjs",
+  "assert-audit-batch-b.mjs",
   "assert-auth-gate-signed-out-form.mjs",
   "assert-calm-default-option1.mjs",
   "assert-chart-channels-arrows.mjs",

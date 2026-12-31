@@ -14,13 +14,21 @@ export const SESSION_PRESENCE_COOKIE = "baseline_signed_in";
 const SESSION_PRESENCE_MAX_AGE_SEC = 400 * 24 * 60 * 60;
 
 let nativeHydrationPromise: Promise<void> | null = null;
+let sessionMutationEpoch = 0;
+let prefQueue: Promise<void> = Promise.resolve();
+
+function enqueuePreferenceOp(op: () => Promise<void>): Promise<void> {
+  const next = prefQueue.then(op, op).catch(() => undefined);
+  prefQueue = next;
+  return next;
+}
 
 function mirrorPreference(key: string, value: string | null) {
   if (!Capacitor.isNativePlatform()) return;
   if (value == null || value === "") {
-    void Preferences.remove({ key }).catch(() => undefined);
+    void enqueuePreferenceOp(() => Preferences.remove({ key }));
   } else {
-    void Preferences.set({ key, value }).catch(() => undefined);
+    void enqueuePreferenceOp(() => Preferences.set({ key, value }));
   }
 }
 
@@ -33,6 +41,7 @@ export function hydrateNativeSession(): Promise<void> {
     return Promise.resolve();
   }
   if (!nativeHydrationPromise) {
+    const epoch = sessionMutationEpoch;
     nativeHydrationPromise = (async () => {
       try {
         const [{ value: prefToken }, { value: prefUserId }] = await Promise.all([
@@ -40,12 +49,23 @@ export function hydrateNativeSession(): Promise<void> {
           Preferences.get({ key: SESSION_USER_KEY }),
         ]);
 
+        if (epoch !== sessionMutationEpoch) {
+          return;
+        }
+
         const localToken = readSessionToken();
         if (!localToken && prefToken) {
           localStorage.setItem(SESSION_TOKEN_KEY, prefToken);
           writePresenceCookie(true);
         } else if (localToken && !prefToken) {
-          await Preferences.set({ key: SESSION_TOKEN_KEY, value: localToken });
+          await enqueuePreferenceOp(async () => {
+            if (epoch !== sessionMutationEpoch) return;
+            await Preferences.set({ key: SESSION_TOKEN_KEY, value: localToken });
+          });
+        }
+
+        if (epoch !== sessionMutationEpoch) {
+          return;
         }
 
         const localUserId = readSessionUserId();
@@ -55,9 +75,12 @@ export function hydrateNativeSession(): Promise<void> {
             localStorage.setItem(SESSION_USER_KEY, String(parsed));
           }
         } else if (localUserId != null && !prefUserId) {
-          await Preferences.set({
-            key: SESSION_USER_KEY,
-            value: String(localUserId),
+          await enqueuePreferenceOp(async () => {
+            if (epoch !== sessionMutationEpoch) return;
+            await Preferences.set({
+              key: SESSION_USER_KEY,
+              value: String(localUserId),
+            });
           });
         }
       } catch {
@@ -105,6 +128,7 @@ export function readSessionUserId(): number | null {
 
 export function writeSessionUserId(id: number | null) {
   if (typeof window === "undefined") return;
+  sessionMutationEpoch += 1;
   try {
     if (id == null) localStorage.removeItem(SESSION_USER_KEY);
     else localStorage.setItem(SESSION_USER_KEY, String(id));
@@ -125,6 +149,7 @@ export function readSessionToken(): string | null {
 
 export function writeSessionToken(token: string | null) {
   if (typeof window === "undefined") return;
+  sessionMutationEpoch += 1;
   try {
     if (token == null || token === "") {
       localStorage.removeItem(SESSION_TOKEN_KEY);
@@ -140,6 +165,7 @@ export function writeSessionToken(token: string | null) {
 }
 
 export function clearSession() {
+  sessionMutationEpoch += 1;
   writeSessionUserId(null);
   writeSessionToken(null);
   writePresenceCookie(false);

@@ -85,7 +85,7 @@ export default function GlobalError({
             <button
               type="button"
               onClick={() => {
-                if (typeof window !== "undefined") window.location.assign("/transits");
+                if (typeof window !== "undefined") window.location.assign("/transits/");
               }}
               style={{
                 minHeight: "44px",

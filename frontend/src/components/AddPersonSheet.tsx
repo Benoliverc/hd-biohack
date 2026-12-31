@@ -34,7 +34,7 @@ export function AddPersonSheet({
   onCreated,
   context,
   savedCount,
-  maxPeople = 20,
+  maxPeople = 10,
   defaultRole = "person",
 }: AddPersonSheetProps) {
   const { user, ensureUser } = useApp();
@@ -62,8 +62,35 @@ export function AddPersonSheet({
 
   useDialogFocusReturn(open);
 
+  const resetForm = () => {
+    setName("");
+    setRole(defaultRole);
+    setBirthDate("");
+    setBirthTime("");
+    setTimeUnknown(false);
+    setBirthCity("");
+    setLat(null);
+    setLon(null);
+    setTimezone(null);
+    setFieldErrors({});
+    setSaveError(null);
+  };
+
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setName("");
+      setRole(defaultRole);
+      setBirthDate("");
+      setBirthTime("");
+      setTimeUnknown(false);
+      setBirthCity("");
+      setLat(null);
+      setLon(null);
+      setTimezone(null);
+      setFieldErrors({});
+      setSaveError(null);
+      return;
+    }
     setRole(defaultRole);
     setFieldErrors({});
     setSaveError(null);
@@ -90,22 +117,9 @@ export function AddPersonSheet({
 
   const atLimit = savedCount != null && savedCount >= maxPeople;
 
-  const resetForm = () => {
-    setName("");
-    setRole(defaultRole);
-    setBirthDate("");
-    setBirthTime("");
-    setTimeUnknown(false);
-    setBirthCity("");
-    setLat(null);
-    setLon(null);
-    setTimezone(null);
-    setFieldErrors({});
-    setSaveError(null);
-  };
-
   const handleClose = () => {
     if (saving) return;
+    resetForm();
     onClose();
   };
 
