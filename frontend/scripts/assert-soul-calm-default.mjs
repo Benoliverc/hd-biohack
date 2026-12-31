@@ -124,6 +124,8 @@ assert.ok(biohack.includes("cleanWeekLabel"), "biohack/page.tsx must strip raw I
 assert.ok(biohack.includes("formatProtocolNoteKey(r.note)"), "biohack/page.tsx must keep formatProtocolNoteKey(r.note)");
 assert.ok(biohack.includes("proto-week-day-row"), "biohack/page.tsx must use hairline week-day rows");
 assert.ok(!/: \{t\(formatProtocolNoteKey\(r\.note\)\)\}/.test(biohack), "biohack/page.tsx must not render italic ': Note' break");
+assert.ok(!biohack.includes("EarlierWeeksHistory"), "biohack/page.tsx must not import or render EarlierWeeksHistory");
+assert.ok(!biohack.includes('testId="week-history"'), "biohack/page.tsx must not render week-history");
 
 const history = read("src/components/EarlierWeeksHistory.tsx");
 assert.ok(history.includes("formatProtocolNoteKey(item.note)"), "EarlierWeeksHistory must keep formatProtocolNoteKey(item.note)");
