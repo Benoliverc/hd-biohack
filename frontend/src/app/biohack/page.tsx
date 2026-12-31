@@ -53,6 +53,14 @@ import {
   weekRangeLabelPart,
 } from "@/lib/protocolCompletions";
 import {
+  dropProtocolStack,
+  isCurrentProtocolStackEpoch,
+  nextProtocolStackEpoch,
+  patchProtocolStackIndication,
+  readProtocolStack,
+  writeProtocolStack,
+} from "@/lib/protocolStackCache";
+import {
   ProtocolsCupboardTab,
   ProtocolsDesignTab,
   ProtocolsRhythmTab,
@@ -134,136 +142,7 @@ function saveLeadFingerprint(key: string, fingerprint: string, whatsNew?: WhatsN
   }
 }
 
-type ProtocolStackSnap = {
-  protocol: Record<string, unknown>;
-  indication: TodayIndicationPayload | null;
-  day: string;
-  tz: string | null;
-};
 
-// Last good stack for one user, one chart, and one novelty day.
-// Same day key family as protocol leads (user, chart, day).
-// A snapshot is ignored when its day or timezone does not match.
-// Shelf rebuilds and timezone changes drop the entry.
-const protocolStackMemory = new Map<string, ProtocolStackSnap>();
-let protocolStackEpoch = 0;
-
-function nextProtocolStackEpoch(): number {
-  protocolStackEpoch += 1;
-  return protocolStackEpoch;
-}
-
-function isCurrentProtocolStackEpoch(epoch: number): boolean {
-  return epoch === protocolStackEpoch;
-}
-
-function protocolStackKey(userId: number, chartId: number, day: string): string {
-  return `hd-biohack:protocol-stack:v1:${userId}:${chartId}:${day}`;
-}
-
-function parseProtocolStackSnap(raw: string): ProtocolStackSnap | null {
-  try {
-    const parsed = JSON.parse(raw) as Partial<ProtocolStackSnap> | null;
-    if (!parsed || typeof parsed !== "object") return null;
-    if (!parsed.protocol || typeof parsed.protocol !== "object") return null;
-    if (typeof parsed.day !== "string") return null;
-    const tz = parsed.tz ?? null;
-    if (tz != null && typeof tz !== "string") return null;
-    const indication = parsed.indication ?? null;
-    return {
-      protocol: parsed.protocol as Record<string, unknown>,
-      indication:
-        indication && typeof indication === "object" ? (indication as TodayIndicationPayload) : null,
-      day: parsed.day,
-      tz,
-    };
-  } catch {
-    return null;
-  }
-}
-
-function readProtocolStack(
-  userId: number,
-  chartId: number,
-  day: string,
-  tz: string | null,
-): ProtocolStackSnap | null {
-  const key = protocolStackKey(userId, chartId, day);
-  const mem = protocolStackMemory.get(key) ?? null;
-  let snap = mem;
-  if (!snap && typeof window !== "undefined") {
-    try {
-      const raw = sessionStorage.getItem(key);
-      if (raw) snap = parseProtocolStackSnap(raw);
-    } catch {
-      snap = null;
-    }
-  }
-  if (!snap) return null;
-  // Day rollover is a different key. A mismatched day or timezone is ignored.
-  if (snap.day !== day || (snap.tz ?? null) !== (tz ?? null)) {
-    protocolStackMemory.delete(key);
-    if (typeof window !== "undefined") {
-      try {
-        sessionStorage.removeItem(key);
-      } catch {
-        /* ignore */
-      }
-    }
-    return null;
-  }
-  protocolStackMemory.set(key, snap);
-  return snap;
-}
-
-function writeProtocolStack(
-  userId: number,
-  chartId: number,
-  day: string,
-  tz: string | null,
-  protocol: Record<string, unknown>,
-  indication: TodayIndicationPayload | null,
-) {
-  const key = protocolStackKey(userId, chartId, day);
-  const snap: ProtocolStackSnap = { protocol, indication, day, tz };
-  protocolStackMemory.set(key, snap);
-  if (typeof window === "undefined") return;
-  try {
-    sessionStorage.setItem(key, JSON.stringify(snap));
-  } catch {
-    /* ignore quota */
-  }
-}
-
-function patchProtocolStackIndication(
-  userId: number,
-  chartId: number,
-  day: string,
-  tz: string | null,
-  indication: TodayIndicationPayload,
-) {
-  const snap = readProtocolStack(userId, chartId, day, tz);
-  if (!snap) return;
-  writeProtocolStack(userId, chartId, day, tz, snap.protocol, indication);
-}
-
-function dropProtocolStack(userId: number, chartId: number) {
-  const prefix = `hd-biohack:protocol-stack:v1:${userId}:${chartId}:`;
-  for (const key of Array.from(protocolStackMemory.keys())) {
-    if (key.startsWith(prefix)) protocolStackMemory.delete(key);
-  }
-  if (typeof window === "undefined") return;
-  try {
-    const doomed: string[] = [];
-    for (let i = 0; i < sessionStorage.length; i++) {
-      const key = sessionStorage.key(i);
-      if (key && key.startsWith(prefix)) doomed.push(key);
-    }
-    for (const key of doomed) sessionStorage.removeItem(key);
-  } catch {
-    /* ignore */
-  }
-}
 
 
 
@@ -485,21 +364,27 @@ export default function BiohackPage() {
 
   // Snapshot the cupboard on first ready load. Your usual may ask about
   // items added later in this visit, never about what was already on Shelf.
-  const shelfBaselineRef = useRef<Set<number> | "pending">("pending");
+  const shelfBaselineRef = useRef<{ userId: number; ids: Set<number> } | null>(null);
   useEffect(() => {
     if (!user) {
-      shelfBaselineRef.current = "pending";
+      shelfBaselineRef.current = null;
       return;
     }
+    if (shelfBaselineRef.current && shelfBaselineRef.current.userId !== user.id) {
+      shelfBaselineRef.current = null;
+    }
     if (inventoryLoading) return;
-    if (shelfBaselineRef.current === "pending") {
-      shelfBaselineRef.current = new Set(inventory.map((it) => it.id));
+    if (!shelfBaselineRef.current) {
+      shelfBaselineRef.current = {
+        userId: user.id,
+        ids: new Set(inventory.map((it) => it.id)),
+      };
       return;
     }
     if (inventory.length === 0) return;
     if (inventory.some((it) => it.is_usual)) return;
     if (readUsualConfirmDismissed(user.id)) return;
-    const known = shelfBaselineRef.current;
+    const known = shelfBaselineRef.current.ids;
     const newcomers = inventory.filter((it) => !known.has(it.id));
     if (newcomers.length === 0) return;
     setUsualDraft(Object.fromEntries(newcomers.map((it) => [it.id, false])));
@@ -510,30 +395,6 @@ export default function BiohackPage() {
     if (user) writeUsualConfirmDismissed(user.id);
     setUsualConfirmOpen(false);
   }, [user]);
-
-  const patchUsual = useCallback(
-    async (
-      item: InvItem,
-      next: {
-        is_usual?: boolean;
-        usual_when?: UsualWhenSlot | "";
-        usual_days?: WeekdayToken[] | null;
-      },
-    ) => {
-      if (!user) return;
-      setPatchingUsualId(item.id);
-      setError(null);
-      try {
-        await api.patchInventory(item.id, next);
-        await refreshInventory();
-      } catch (e) {
-        setError(e instanceof Error ? e.message : String(e));
-      } finally {
-        setPatchingUsualId(null);
-      }
-    },
-    [user, refreshInventory],
-  );
 
   const activeUserId = user?.id ?? null;
   const activeChartId = youChart?.id ?? null;
@@ -756,6 +617,14 @@ export default function BiohackPage() {
   );
 
   const protocolReq = useRef(0);
+  const removingRef = useRef(false);
+
+  useEffect(() => {
+    return () => {
+      protocolReq.current += 1;
+    };
+  }, [user?.id, youChart?.id]);
+
   const loadProtocol = useCallback(
     async (opts?: { rebuild?: boolean }) => {
       if (!user || !youChart) return null;
@@ -827,6 +696,32 @@ export default function BiohackPage() {
       }
     },
     [user, youChart, refreshInventory, noveltyDayKeyNow]
+  );
+
+  const patchUsual = useCallback(
+    async (
+      item: InvItem,
+      next: {
+        is_usual?: boolean;
+        usual_when?: UsualWhenSlot | "";
+        usual_days?: WeekdayToken[] | null;
+      },
+    ) => {
+      if (!user) return;
+      setPatchingUsualId(item.id);
+      setError(null);
+      try {
+        await api.patchInventory(item.id, next);
+        await refreshInventory();
+        if (youChart) dropProtocolStack(user.id, youChart.id);
+        if (protocol) await loadProtocol({ rebuild: true });
+      } catch (e) {
+        setError(e instanceof Error ? e.message : String(e));
+      } finally {
+        setPatchingUsualId(null);
+      }
+    },
+    [user, youChart, protocol, refreshInventory, loadProtocol],
   );
 
   // Auto-load today's protocol on enter (no Generate ritual).
@@ -930,7 +825,8 @@ export default function BiohackPage() {
   };
 
   const removeInv = async (item: InvItem) => {
-    if (!user) return;
+    if (!user || removingRef.current) return;
+    removingRef.current = true;
     setRemovingId(item.id);
     setError(null);
     setKitStatus(null);
@@ -964,6 +860,7 @@ export default function BiohackPage() {
       setIndication(prevIndication);
       setError(e instanceof Error ? e.message : String(e));
     } finally {
+      removingRef.current = false;
       setRemovingId(null);
     }
   };
@@ -1088,6 +985,7 @@ export default function BiohackPage() {
     const { next, cleared } = clearStaleTimedLeads(completions, checkItems);
     if (cleared.length === 0) return;
     saveDayCompletions(user.id, youChart.id, dayKey, next);
+    completionsRef.current = next;
     setCompletions(next);
     for (const row of cleared) {
       syncCompletionToServer(row.id, row.item);

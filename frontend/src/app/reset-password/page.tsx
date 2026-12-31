@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, Suspense, useState } from "react";
+import { FormEvent, Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 import { api, isApiError } from "@/lib/api";
@@ -12,7 +12,7 @@ import Link from "next/link";
 function ResetForm() {
   const router = useRouter();
   const params = useSearchParams();
-  const token = (params.get("token") || "").trim();
+  const [token, setToken] = useState(() => (params.get("token") || "").trim());
   const { setSessionUser } = useApp();
   const { t } = useI18n();
   const [password, setPassword] = useState("");
@@ -20,6 +20,16 @@ function ResetForm() {
   const [error, setError] = useState<string | null>(null);
   const [showForgotLink, setShowForgotLink] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const incoming = (params.get("token") || "").trim();
+    if (incoming) {
+      setToken((prev) => prev || incoming);
+    }
+    if (typeof window !== "undefined" && window.location.search.includes("token=")) {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }, [params]);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -135,7 +145,7 @@ function ResetForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <div className="safe-area-top safe-area-bottom safe-area-x flex min-h-[100dvh] flex-col bg-canvas">
+    <div className="safe-area-x flex min-h-[100dvh] flex-col bg-canvas">
       <div className="flex flex-1 items-start justify-center px-4 py-10">
         <Suspense fallback={<div className="type-body text-fg-muted">…</div>}>
           <ResetForm />

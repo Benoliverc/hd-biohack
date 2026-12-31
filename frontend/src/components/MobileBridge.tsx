@@ -14,7 +14,7 @@ import { useApp } from "@/lib/store";
 import { useI18n } from "@/lib/i18n";
 import { readSessionToken } from "@/lib/session";
 import { listenForMorningReminderTap, syncMorningReminder } from "@/lib/morningReminder";
-import { api } from "@/lib/api";
+import { api, clearAllApiCaches } from "@/lib/api";
 import { flushPendingCompletions } from "@/lib/protocolCompletions";
 import { reportClientError } from "@/lib/clientErrorReporter";
 
@@ -26,20 +26,26 @@ const ROOT_EXIT_PATHS = new Set(["/", "/transits", "/login"]);
 
 async function syncStatusBarWithTheme(): Promise<void> {
   if (!Capacitor.isNativePlatform()) return;
+  const isDark =
+    typeof document !== "undefined" &&
+    document.documentElement.classList.contains("dark");
   try {
-    const isDark =
-      typeof document !== "undefined" &&
-      document.documentElement.classList.contains("dark");
-    await StatusBar.setOverlaysWebView({ overlay: true });
-    await StatusBar.setBackgroundColor({
-      color: isDark ? CANVAS_DARK : CANVAS_LIGHT,
-    });
     // Style.Dark renders light icons (for dark backgrounds); Style.Light renders dark icons.
     await StatusBar.setStyle({
       style: isDark ? Style.Dark : Style.Light,
     });
   } catch {
     /* ignore unsupported platforms */
+  }
+  if (Capacitor.getPlatform() === "android") {
+    try {
+      await StatusBar.setOverlaysWebView({ overlay: true });
+      await StatusBar.setBackgroundColor({
+        color: isDark ? CANVAS_DARK : CANVAS_LIGHT,
+      });
+    } catch {
+      /* ignore unsupported platforms */
+    }
   }
 }
 
@@ -55,16 +61,19 @@ async function syncStatusBarWithTheme(): Promise<void> {
  */
 export function MobileBridge() {
   const router = useRouter();
-  const { user, sessionReady, refreshUsers } = useApp();
+  const { user, usersError, sessionReady, refreshUsers } = useApp();
   const { locale } = useI18n();
   const [offline, setOffline] = useState(false);
   const [retrying, setRetrying] = useState(false);
+  const effectivelySignedIn = Boolean(user) || Boolean(usersError && readSessionToken());
   const sessionReadyRef = useRef(sessionReady);
   const signedInRef = useRef(Boolean(user));
+  const effectivelySignedInRef = useRef(effectivelySignedIn);
   const userIdRef = useRef<number | null>(user?.id ?? null);
   const localeRef = useRef(locale);
   sessionReadyRef.current = sessionReady;
   signedInRef.current = Boolean(user);
+  effectivelySignedInRef.current = effectivelySignedIn;
   userIdRef.current = user?.id ?? null;
   localeRef.current = locale;
 
@@ -139,10 +148,11 @@ export function MobileBridge() {
     let handle: PluginListenerHandle | null = null;
 
     void App.addListener("backButton", ({ canGoBack }) => {
-      // Dismiss any open modal/dialog/inspector first via Escape
-      const openDialog = document.querySelector<HTMLElement>(
-        '[role="dialog"][aria-modal="true"], dialog[open]'
-      );
+      // Dismiss any open visible modal/dialog/inspector first via Escape
+      const openDialogs = Array.from(
+        document.querySelectorAll<HTMLElement>('[role="dialog"][aria-modal="true"], dialog[open]')
+      ).filter((el) => el.offsetParent !== null || el.getClientRects().length > 0);
+      const openDialog = openDialogs[openDialogs.length - 1];
       if (openDialog) {
         openDialog.dispatchEvent(
           new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })
@@ -209,12 +219,14 @@ export function MobileBridge() {
   }, []);
 
   // Morning Move reminder: reschedule on open and when the app returns to the foreground.
-  const signedIn = Boolean(user);
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
     if (!sessionReady) return;
-    void syncMorningReminder({ locale, signedIn: signedIn && Boolean(readSessionToken()) });
-  }, [sessionReady, signedIn, locale]);
+    void syncMorningReminder({
+      locale,
+      signedIn: effectivelySignedIn && Boolean(readSessionToken()),
+    });
+  }, [sessionReady, effectivelySignedIn, locale]);
 
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
@@ -227,7 +239,7 @@ export function MobileBridge() {
       if (!sessionReadyRef.current) return;
       void syncMorningReminder({
         locale: localeRef.current,
-        signedIn: signedInRef.current && Boolean(readSessionToken()),
+        signedIn: effectivelySignedInRef.current && Boolean(readSessionToken()),
       });
       const uid = userIdRef.current;
       if (uid != null && readSessionToken()) {
@@ -279,7 +291,9 @@ export function MobileBridge() {
       const status = await Network.getStatus();
       setOffline(!status.connected);
       if (status.connected) {
+        clearAllApiCaches();
         window.dispatchEvent(new Event("online"));
+        window.dispatchEvent(new Event("baseline:reconnect"));
         if (!signedInRef.current && readSessionToken()) {
           await refreshUsers().catch(() => undefined);
         }
@@ -299,7 +313,7 @@ export function MobileBridge() {
       role="status"
       aria-live="polite"
       data-testid="mobile-offline-banner"
-      className="safe-area-top safe-area-x sticky top-0 z-[60] border-b border-border bg-elevated"
+      className="safe-area-top safe-area-x sticky top-0 z-40 border-b border-border bg-elevated"
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 text-xs text-fg sm:text-sm">
         <div className="flex min-w-0 items-center gap-2.5">

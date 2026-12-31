@@ -95,6 +95,7 @@
     "assert:soul-calm-default": "node scripts/assert-soul-calm-default.mjs",
     "assert:nav-icons-option1": "node scripts/assert-nav-icons-option1.mjs",
     "assert:daily-hd-note-curriculum": "node scripts/assert-daily-hd-note-curriculum.mjs",
+    "assert:audit-batch-b": "node scripts/assert-audit-batch-b.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/run-tests.mjs"
   },

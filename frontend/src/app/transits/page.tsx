@@ -310,6 +310,15 @@ export default function TransitsPage() {
     void fetchToday({ quiet: true });
   }, [user?.preferred_timezone, natalBindingLoading, youReady, youChart, fetchToday]);
 
+  useEffect(() => {
+    const onReconnect = () => {
+      if (natalBindingLoading || !youReady || !youChart) return;
+      void fetchToday({ quiet: true });
+    };
+    window.addEventListener("baseline:reconnect", onReconnect);
+    return () => window.removeEventListener("baseline:reconnect", onReconnect);
+  }, [natalBindingLoading, youReady, youChart, fetchToday]);
+
   const addToKit = useCallback(
     async (name: string) => {
       if (!user) {
@@ -827,8 +836,6 @@ export default function TransitsPage() {
             </Link>
           </div>
         )}
-
-        {error && youChart ? <p className="text-sm text-danger">{error}</p> : null}
 
         {youChart ? (
           <TodayIndication

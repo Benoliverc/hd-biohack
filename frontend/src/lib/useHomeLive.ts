@@ -21,8 +21,10 @@ import {
   dayKeyInZone,
   loadDayCompletions,
   mergeServerCompletions,
+  pendingItemIdsForDay,
   resolveProtocolsTz,
 } from "@/lib/protocolCompletions";
+import { useApp } from "@/lib/store";
 import { friendSignatureForId } from "@/components/soul/friendSignatureCopy";
 import { partnerSignatureForId } from "@/components/soul/partnerSignatureCopy";
 
@@ -58,6 +60,7 @@ export function useHomeLive(args: {
   biohackingUnlocked?: boolean;
 }): HomeLiveState {
   const { t, locale } = useI18n();
+  const { previewAsFree } = useApp();
   const [state, setState] = useState<HomeLiveState>(EMPTY);
 
   useEffect(() => {
@@ -100,7 +103,7 @@ export function useHomeLive(args: {
         .listProtocolCompletions(userId, chartId, { day })
         .catch(() => ({ items: [] }));
 
-      const todayResP = api.transitsToday(chartId, { userId }).catch(() => null);
+      const todayResP = api.transitsToday(chartId, { userId, previewAsFree }).catch(() => null);
 
       const mindStyleP = api
         .getMindStyle()
@@ -167,7 +170,11 @@ export function useHomeLive(args: {
       ]);
       if (cancelled) return;
 
-      const completions = mergeServerCompletions(localCompletions, dayRes.items);
+      const completions = mergeServerCompletions(
+        localCompletions,
+        dayRes.items,
+        pendingItemIdsForDay(userId, chartId, day)
+      );
       const today = todaySummaryFromResponse({
         response: todayRes,
         completions,
@@ -201,7 +208,7 @@ export function useHomeLive(args: {
     return () => {
       cancelled = true;
     };
-  }, [args.enabled, args.userId, args.chartId, args.timeZone, args.biohackingUnlocked, locale, t]);
+  }, [args.enabled, args.userId, args.chartId, args.timeZone, args.biohackingUnlocked, previewAsFree, locale, t]);
 
   return state;
 }

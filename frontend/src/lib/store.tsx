@@ -19,6 +19,27 @@ import {
 } from "./deviceTimezone";
 import { useDeviceTimezoneSync } from "./useDeviceTimezoneSync";
 import { cancelMorningReminderForSignOut } from "./morningReminder";
+import { clearProtocolStackCaches } from "./protocolStackCache";
+
+function purgeUserLocalCaches() {
+  clearProtocolStackCaches();
+  if (typeof window === "undefined") return;
+  const prefixes = [
+    "hd-biohack:protocol-completions:",
+    "hd-biohack:pending-completions:",
+    "hd-biohack:protocol-leads:",
+  ];
+  try {
+    const doomed: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && prefixes.some((p) => key.startsWith(p))) doomed.push(key);
+    }
+    for (const key of doomed) localStorage.removeItem(key);
+  } catch {
+    /* ignore */
+  }
+}
 
 export type NatalChartSummary = {
   id: number;
@@ -348,6 +369,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     // Clear synchronously so the next paint never shows the previous user's natal or cached data.
     if (userIdRef.current !== id) {
       clearAllApiCaches();
+      clearProtocolStackCaches();
     }
     setNatalChart(null);
     setNatalBindingLoading(true);
@@ -357,11 +379,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const handleSetSessionUser = useCallback((incoming: User) => {
     const u = hydrateAdminFlag(incoming);
+    refreshGenRef.current += 1;
+    setUsersLoading(false);
+    setUsersError(null);
     // Language and name saves call this for the same account. Clearing
     // the chart here left Today, Chart, and Protocols on the loading
     // line, because the bind effect only reruns when the id changes.
     if (userIdRef.current !== u.id) {
       clearAllApiCaches();
+      clearProtocolStackCaches();
       setNatalChart(null);
       setNatalBindingLoading(true);
     }
@@ -376,6 +402,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const signOut = useCallback(() => {
     void cancelMorningReminderForSignOut();
     clearAllApiCaches();
+    purgeUserLocalCaches();
     const token = readSessionToken();
     if (token) {
       void api.logout().catch(() => undefined);
