@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Activity, FlaskConical, LogOut, Settings, Shield, Sparkles, UserRound } from "lucide-react";
+import { LogOut, Settings, Shield } from "lucide-react";
+import { NavChartIcon, NavProtocolsIcon, NavSoulIcon, NavTodayIcon } from "@/components/NavIcons";
 import { useApp } from "@/lib/store";
 import { readSessionToken } from "@/lib/session";
 import { isAdminUser } from "@/lib/admin";
@@ -13,10 +14,10 @@ import { normalizePathname } from "@/lib/pathname";
 import { triggerHaptic } from "@/lib/haptics";
 
 const nav = [
-  { href: "/transits", labelKey: "nav.today" as const, icon: Activity, testId: "nav-today" },
-  { href: "/biohack", labelKey: "nav.protocols" as const, icon: FlaskConical, testId: "nav-protocols" },
-  { href: "/profile", labelKey: "nav.chart" as const, icon: UserRound, testId: "nav-chart" },
-  { href: "/soul", labelKey: "nav.soul" as const, icon: Sparkles, testId: "nav-soul" },
+  { href: "/transits", labelKey: "nav.today" as const, icon: NavTodayIcon, testId: "nav-today" },
+  { href: "/biohack", labelKey: "nav.protocols" as const, icon: NavProtocolsIcon, testId: "nav-protocols" },
+  { href: "/profile", labelKey: "nav.chart" as const, icon: NavChartIcon, testId: "nav-chart" },
+  { href: "/soul", labelKey: "nav.soul" as const, icon: NavSoulIcon, testId: "nav-soul" },
 ];
 
 const showDevControls =

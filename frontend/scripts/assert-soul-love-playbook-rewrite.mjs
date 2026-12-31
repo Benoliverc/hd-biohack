@@ -393,6 +393,7 @@ for (const locale of ["en", "nl"]) {
     { name: "Maya" },
   );
   assert.ok(sh && sh !== "FALLBACK", `Missing sharedAuthority (${locale})`);
+  assert.ok(words(sh) >= 22 && words(sh) <= 46, `sharedAuthority (${locale}) expected 22..46w, got ${words(sh)}w: ${sh}`);
   const comp = resolveLoveEditorialText(
     locale,
     {
@@ -403,6 +404,7 @@ for (const locale of ["en", "nl"]) {
     { name: "Maya" },
   );
   assert.ok(comp && comp !== "FALLBACK", `Missing companionship (${locale})`);
+  assert.ok(words(comp) >= 22 && words(comp) <= 46, `companionship (${locale}) expected 22..46w, got ${words(comp)}w: ${comp}`);
   assert.ok(!/\{[a-z_]+\}/i.test(comp), `Unresolved param in companionship (${locale}): ${comp}`);
   if (locale === "nl") {
     assert.ok(comp.includes(" en "), `Dutch companionship should join channels with 'en': ${comp}`);
@@ -418,7 +420,7 @@ for (const c of CENTERS) {
     for (const locale of ["en", "nl"]) {
       const res = resolveLoveEditorialText(locale, { key, params: { name: "Maya" } }, "FALLBACK", { name: "Maya" });
       assert.ok(res && res !== "FALLBACK", `Missing ${key} (${locale})`);
-      assert.ok(words(res) <= 26, `${key} (${locale}) too long (${words(res)}w): ${res}`);
+      assert.ok(words(res) >= 22 && words(res) <= 46, `${key} (${locale}) expected 22..46w, got ${words(res)}w: ${res}`);
       assert.ok(!/\{[a-z_]+\}/i.test(res), `Unresolved param in ${key} (${locale})`);
       assert.ok(!/[\u2014\u2013]/.test(res), `Dash in ${key} (${locale})`);
     }
