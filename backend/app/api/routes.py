@@ -5,6 +5,7 @@ import logging
 import re
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+import anyio
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Query, Request, Response
 from sqlalchemy import func, or_
 from sqlalchemy.exc import IntegrityError
@@ -32,9 +33,9 @@ from ..checkin.patterns import build_experiment_patterns
 from ..checkin.recall import RECALL_KIND, build_reflection_recall
 from ..checkin.prescription import RECENT_MOVE_WINDOW_DAYS
 import copy
-from ..database import SessionLocal, get_db
+from ..database import SessionLocal, _is_postgres, get_db
 from ..time_utils import utcnow_naive
-from ..geocode import geocode_city, geocode_city_async, list_seed_cities, suggest_cities_async
+from ..geocode import geocode_city_async, list_seed_cities, suggest_cities_async
 from ..hd.chart import _calculate_transits_ro, calculate_chart, overlay_transits, present_chart
 from ..hd.bridged_windows import annotate_bridged_channel_windows
 from ..hd.soul_sync import CONTEXT_IDS, compute_soul_sync
@@ -59,6 +60,7 @@ from ..session_auth import (
     consume_password_reset_token,
     get_current_user,
     get_optional_user,
+    invalidate_password_reset_tokens_for_user,
     rate_limit,
     require_self,
     revoke_all_sessions_for_user,
@@ -143,6 +145,7 @@ from ..schemas import (
 )
 
 MAX_CHARTS_PER_USER = 10
+MAX_INVENTORY_ITEMS_PER_USER = 100
 
 
 def _user_has_biohacking(user: User) -> bool:
@@ -226,6 +229,8 @@ def login(body: LoginIn, request: Request, db: Session = Depends(get_db)):
     """Email or username + password → opaque bearer session."""
     rate_limit("login", limit=20, window_sec=300, request=request)
     ident = body.username.strip()
+    if ident:
+        rate_limit(f"login-acct:{ident.lower()}", limit=15, window_sec=300)
     user = None
     if "@" in ident:
         user = (
@@ -281,10 +286,6 @@ def register(body: RegisterIn, request: Request, db: Session = Depends(get_db)):
     pw_err = validate_new_password(body.password)
     if pw_err:
         raise HTTPException(400, pw_err)
-    existing = db.query(User).filter(func.lower(User.email) == email).first()
-    if existing:
-        # Generic, do not reveal that the email exists
-        raise HTTPException(401, GENERIC_AUTH_ERROR)
     first = (body.first_name or "").strip() or None
     if first and len(first) > 64:
         raise HTTPException(400, "first_name must be at most 64 characters")
@@ -293,6 +294,12 @@ def register(body: RegisterIn, request: Request, db: Session = Depends(get_db)):
         if body.preferred_locale is not None
         else None
     )
+    existing = db.query(User).filter(func.lower(User.email) == email).first()
+    if existing:
+        # Spend dummy bcrypt work so timing matches new-account creation.
+        verify_password_constant_time(body.password, None)
+        # Generic, do not reveal that the email exists
+        raise HTTPException(401, GENERIC_AUTH_ERROR)
     display = first or email.split("@")[0]
     user = User(
         email=email,
@@ -347,6 +354,8 @@ def forgot_password(
 ):
     rate_limit("forgot", limit=10, window_sec=600, request=request)
     email = body.email.strip().lower()
+    if email:
+        rate_limit(f"forgot-acct:{email}", limit=3, window_sec=3600)
     user = db.query(User).filter(func.lower(User.email) == email).first()
     if user and user.password_hash:
         raw = create_password_reset_token(db, user)
@@ -374,6 +383,7 @@ def reset_password(body: ResetPasswordIn, request: Request, db: Session = Depend
         raise HTTPException(400, "This reset link expired. Request a new one.")
     user.password_hash = hash_password(body.password)
     user.auth_provider = "password"
+    invalidate_password_reset_tokens_for_user(db, user.id, commit=False)
     revoke_all_sessions_for_user(db, user.id, commit=False)
     token = create_session(db, user, commit=False)
     touch_last_login(db, user)
@@ -403,6 +413,7 @@ def change_password(
         raise HTTPException(400, "Choose a different password.")
     user.password_hash = hash_password(body.new_password)
     user.auth_provider = "password"
+    invalidate_password_reset_tokens_for_user(db, user.id, commit=False)
     revoke_all_sessions_for_user(db, user.id, commit=False)
     token = create_session(db, user, commit=False)
     touch_last_login(db, user)
@@ -844,9 +855,11 @@ def get_daily_intention(
 def upsert_daily_intention(
     user_id: int,
     body: DailyIntentionIn,
+    request: Request,
     db: Session = Depends(get_db),
     current: User = Depends(get_current_user),
 ):
+    rate_limit("daily-intention", limit=60, window_sec=60, request=request)
     require_self(current, user_id)
     user = db.get(User, user_id)
     if not user:
@@ -886,6 +899,7 @@ def upsert_daily_intention(
 )
 def list_protocol_completions(
     user_id: int,
+    request: Request,
     chart_id: int = Query(...),
     day_from: date | None = Query(None, alias="from"),
     day_to: date | None = Query(None, alias="to"),
@@ -893,6 +907,7 @@ def list_protocol_completions(
     db: Session = Depends(get_db),
     current: User = Depends(get_current_user),
 ):
+    rate_limit("protocol-completions", limit=120, window_sec=60, request=request)
     require_self(current, user_id)
     user = db.get(User, user_id)
     if not user:
@@ -994,9 +1009,11 @@ def _sanitize_completion_context(raw: dict | None) -> dict | None:
 def upsert_protocol_completion(
     user_id: int,
     body: ProtocolCompletionIn,
+    request: Request,
     db: Session = Depends(get_db),
     current: User = Depends(get_current_user),
 ):
+    rate_limit("protocol-completions", limit=120, window_sec=60, request=request)
     require_self(current, user_id)
     user = db.get(User, user_id)
     if not user:
@@ -1035,11 +1052,14 @@ def upsert_protocol_completion(
         row.kind = kind
         row.label = label
         row.done = bool(body.done)
-        row.note = note if body.done else None
         if not body.done:
+            row.note = None
             row.reflection = None
-        elif "reflection" in fields_set:
-            row.reflection = reflection
+        else:
+            if "note" in fields_set:
+                row.note = note
+            if "reflection" in fields_set:
+                row.reflection = reflection
         if "context_json" in fields_set and context_json is not None:
             row.context_json = context_json
         row.updated_at = utcnow_naive()
@@ -1076,11 +1096,14 @@ def upsert_protocol_completion(
         row.kind = kind
         row.label = label
         row.done = bool(body.done)
-        row.note = note if body.done else None
         if not body.done:
+            row.note = None
             row.reflection = None
-        elif "reflection" in fields_set:
-            row.reflection = reflection
+        else:
+            if "note" in fields_set:
+                row.note = note
+            if "reflection" in fields_set:
+                row.reflection = reflection
         if "context_json" in fields_set and context_json is not None:
             row.context_json = context_json
         row.updated_at = utcnow_naive()
@@ -1120,7 +1143,7 @@ def geocode_seeds():
 
 
 @router.post("/chart/calculate", response_model=ChartResponse)
-def calc_chart(
+async def calc_chart(
     body: BirthDataIn,
     request: Request,
     db: Session = Depends(get_db),
@@ -1138,18 +1161,28 @@ def calc_chart(
             "cached": False,
         }
     else:
+        rate_limit("chart-calculate-geocode", limit=15, window_sec=60, request=request)
         try:
-            geo = geocode_city(body.birth_city, db)
+            geo = await geocode_city_async(body.birth_city, db)
         except ValueError as e:
             raise HTTPException(400, str(e)) from e
 
     birth_time = _resolved_birth_time(body)
     time_unknown = bool(body.time_unknown)
     y, m, d, hour, minute, second = _parse_birth(body.birth_date, birth_time)
+    canonical_birth_date = f"{y:04d}-{m:02d}-{d:02d}"
+    canonical_birth_time = (
+        f"{hour:02d}:{minute:02d}:{second:02d}"
+        if len(birth_time.strip().split(":")) == 3
+        else f"{hour:02d}:{minute:02d}"
+    )
+    canonical_birth_city = body.birth_city.strip()[:255]
     try:
-        chart = calculate_chart(
-            y, m, d, hour, minute, second,
-            lat=float(geo["lat"]), lon=float(geo["lon"]),  # type: ignore[arg-type]
+        chart = await anyio.to_thread.run_sync(
+            lambda: calculate_chart(
+                y, m, d, hour, minute, second,
+                lat=float(geo["lat"]), lon=float(geo["lon"]),  # type: ignore[arg-type]
+            )
         )
     except ValueError as e:
         raise HTTPException(422, str(e)) from e
@@ -1185,10 +1218,10 @@ def calc_chart(
                 row.role = role_in if role_in in ("person", "partner") else "person"
             else:
                 row.role = "self"
-            row.birth_date = body.birth_date
-            row.birth_time = birth_time
+            row.birth_date = canonical_birth_date
+            row.birth_time = canonical_birth_time
             row.time_unknown = time_unknown
-            row.birth_city = body.birth_city
+            row.birth_city = canonical_birth_city
             row.lat = float(str(geo["lat"]))
             row.lon = float(str(geo["lon"]))
             row.timezone = chart.get("timezone")
@@ -1197,6 +1230,8 @@ def calc_chart(
             db.refresh(row)
             natal_id = row.id
         else:
+            if _is_postgres():
+                db.query(User).filter(User.id == owner_id).with_for_update().first()
             # Free: create Me only (one self). Friend creates require Pro.
             if not _user_has_biohacking(user):
                 if slot_kind == "friend":
@@ -1234,10 +1269,10 @@ def calc_chart(
                 label=label[:128],
                 slot_kind=slot_kind,
                 role=chart_role,
-                birth_date=body.birth_date,
-                birth_time=birth_time,
+                birth_date=canonical_birth_date,
+                birth_time=canonical_birth_time,
                 time_unknown=time_unknown,
-                birth_city=body.birth_city,
+                birth_city=canonical_birth_city,
                 lat=geo["lat"],
                 lon=geo["lon"],
                 timezone=chart.get("timezone"),
@@ -1378,13 +1413,13 @@ def transits_today(
     when_yest = hkt_bucket_instant(day - timedelta(days=1), tz_name)
 
     natal = None
-    if natal_chart_id:
+    if natal_chart_id is not None:
         if current is None:
             raise HTTPException(401, "Not authenticated")
         row = db.get(NatalChart, natal_chart_id)
         if not row or row.user_id != current.id:
             raise HTTPException(404, "Natal chart not found")
-        natal = row.chart_json
+        natal = present_chart(row.chart_json)
     memo_t, memo_o = _memoized_sky_calcs(natal)
     transit = copy.deepcopy(memo_t(when_today))
     prev_transit = memo_t(when_yest)
@@ -1586,13 +1621,13 @@ def transits_upcoming(
     tz_name = _account_tz_name(user or current)
     day = hkt_today(tz_name)
     natal = None
-    if natal_chart_id:
+    if natal_chart_id is not None:
         if current is None:
             raise HTTPException(401, "Not authenticated")
         row = db.get(NatalChart, natal_chart_id)
         if not row or row.user_id != current.id:
             raise HTTPException(404, "Natal chart not found")
-        natal = row.chart_json
+        natal = present_chart(row.chart_json)
 
     memo_t, memo_o = _memoized_sky_calcs(natal)
     payload = compute_upcoming_horizon(
@@ -1623,9 +1658,11 @@ def _inventory_cadence(item: SupplementInventory) -> dict:
 @router.post("/inventory", response_model=InventoryCreateOut)
 def add_inventory(
     body: InventoryItemIn,
+    request: Request,
     db: Session = Depends(get_db),
     current: User = Depends(get_current_user),
 ):
+    rate_limit("inventory-add", limit=60, window_sec=60, request=request)
     if not _user_has_biohacking(current):
         raise HTTPException(403, "Protocols require Pro")
     # Ignore client-supplied user_id, act as the session user only.
@@ -1643,6 +1680,9 @@ def add_inventory(
             create_when = raw_when
         elif raw_when != "":
             raise HTTPException(400, "usual_when must be morning, midday, evening, or empty")
+
+    if _is_postgres():
+        db.query(User).filter(User.id == owner_id).with_for_update().first()
 
     # Case-insensitive dedupe among active items, return existing (no duplicate row).
     existing = (
@@ -1662,6 +1702,21 @@ def add_inventory(
             **_inventory_cadence(existing),
             "duplicate": True,
         }
+
+    active_count = (
+        db.query(SupplementInventory)
+        .filter(
+            SupplementInventory.user_id == owner_id,
+            SupplementInventory.active.is_(True),
+        )
+        .count()
+    )
+    if active_count >= MAX_INVENTORY_ITEMS_PER_USER:
+        raise HTTPException(
+            400,
+            f"Shelf limit reached ({MAX_INVENTORY_ITEMS_PER_USER} items). "
+            "Remove an item before adding another.",
+        )
 
     # Re-activate a soft-deleted match instead of inserting another row.
     inactive = (
@@ -1694,7 +1749,7 @@ def add_inventory(
         user_id=owner_id,
         name=name,
         notes=body.notes,
-        active=body.active,
+        active=True,
         is_usual=bool(body.is_usual),
         usual_when=create_when if body.is_usual else None,
         usual_days=parsed_days if body.is_usual else None,
@@ -1747,7 +1802,8 @@ def patch_inventory(
     if "usual_days" in fields:
         parsed_days = _parse_posted_usual_days(body.usual_days)
 
-    will_usual = bool(item.is_usual)
+    was_usual = bool(item.is_usual)
+    will_usual = was_usual
     if "is_usual" in fields and body.is_usual is not None:
         will_usual = bool(body.is_usual)
     if "usual_when" in fields and body.usual_when is not None:
@@ -1764,18 +1820,21 @@ def patch_inventory(
         if not item.is_usual:
             item.usual_when = None
             item.usual_days = None
-    if "usual_when" in fields and body.usual_when is not None:
-        raw = str(body.usual_when).strip().lower()
-        if raw == "":
+    if "usual_when" in fields:
+        if body.usual_when is None:
             item.usual_when = None
-        elif raw in ("morning", "midday", "evening"):
-            item.usual_when = raw
-            # Setting a daypart implies usual.
-            item.is_usual = True
         else:
-            raise HTTPException(400, "usual_when must be morning, midday, evening, or empty")
-    # Bank when may pre-suggest a daypart when marking usual without one.
-    if item.is_usual and not item.usual_when:
+            raw = str(body.usual_when).strip().lower()
+            if raw == "":
+                item.usual_when = None
+            elif raw in ("morning", "midday", "evening"):
+                item.usual_when = raw
+                # Setting a daypart implies usual.
+                item.is_usual = True
+            else:
+                raise HTTPException(400, "usual_when must be morning, midday, evening, or empty")
+    # Bank when may pre-suggest a daypart only when newly marking usual without specifying usual_when.
+    if item.is_usual and not item.usual_when and "usual_when" not in fields and not was_usual:
         from ..biohack.kit_variety import suggest_usual_when
 
         suggested = suggest_usual_when(item.name)
@@ -1832,7 +1891,7 @@ def protocol(
     owner_id = current.id
 
     q = db.query(NatalChart).filter(NatalChart.user_id == owner_id)
-    if body.natal_chart_id:
+    if body.natal_chart_id is not None:
         q = q.filter(NatalChart.id == body.natal_chart_id)
     else:
         q = q.filter(NatalChart.slot_kind != "friend")
@@ -1845,7 +1904,7 @@ def protocol(
     day = hkt_today(tz_name)
     when_today = hkt_bucket_instant(day, tz_name)
     when_yest = hkt_bucket_instant(day - timedelta(days=1), tz_name)
-    natal = natal_row.chart_json
+    natal = present_chart(natal_row.chart_json)
     memo_t, memo_o = _memoized_sky_calcs(natal)
     transit = memo_t(when_today)
     prev_transit = memo_t(when_yest)
@@ -1880,6 +1939,13 @@ def protocol(
         user_id=owner_id,
         natal_chart_id=natal_row.id,
         completion_day=completion_day,
+        novelty_day=day,
+        tz_name=tz_name,
+    )
+    fact_history, login_count = _fact_progression_context(
+        db,
+        user_id=owner_id,
+        natal_chart_id=natal_row.id,
         novelty_day=day,
         tz_name=tz_name,
     )
@@ -1920,6 +1986,8 @@ def protocol(
         avoid_move_texts=avoid_move_texts,
         avoid_move_texts_today=avoid_move_texts_today,
         pinned_kit_item_ids=pinned_kit_item_ids,
+        fact_history=fact_history,
+        login_count=login_count,
     )
     # Prefer FE-persisted yesterday fingerprint; else recompute natural leads for D-1
     y_fp = (body.yesterday_lead_fingerprint or "").strip() or None
@@ -1947,7 +2015,7 @@ def protocol(
         skip_timed_lead_names=timed_lead_excluded_names(inv_rows, day),
         day_key=day.isoformat(),
     )
-    # Snapshot ORM attributes and release the read session before external LLM HTTP (up to 45s).
+    # Snapshot ORM attributes and release the read session before external LLM HTTP (up to 15s).
     natal_chart_id_val = natal_row.id
     user_email_val = user.email
     sub_tier_val = user.subscription_tier
@@ -1955,7 +2023,7 @@ def protocol(
     week_start = completion_day
     db.close()
 
-    proto = maybe_synthesize(proto)
+    proto = maybe_synthesize(proto, user_id=owner_id)
 
     # Upsert weekly snapshot on a short-lived write session.
     write_db = SessionLocal()
@@ -2172,7 +2240,11 @@ def admin_usage_stats_daily(
         td = date.fromisoformat(to_day) if to_day else None
     except ValueError as exc:
         raise HTTPException(400, "Invalid date format (expected YYYY-MM-DD)") from exc
-    if fd and td and (td - fd).days > 366:
+    end_d = td or date.today()
+    start_d = fd or (end_d - timedelta(days=29))
+    if fd and td and td < fd:
+        raise HTTPException(400, "to_day must be on or after from_day")
+    if abs((end_d - start_d).days) > 366:
         raise HTTPException(400, "Date range cannot exceed 366 days")
     return stats_daily(db, from_day=fd, to_day=td)
 
@@ -2300,10 +2372,12 @@ def admin_user_detail(
 @router.post("/v2/telemetry/ingest")
 def telemetry_ingest(
     body: TelemetryIn,
+    request: Request,
     db: Session = Depends(get_db),
     current: User = Depends(get_current_user),
 ):
     """V2 stub: accept wearable daily metrics for future protocol merge."""
+    rate_limit("telemetry-ingest", limit=60, window_sec=60, request=request)
     require_self(current, body.user_id)
     existing = (
         db.query(UserBiometricsDaily)
@@ -2323,8 +2397,28 @@ def telemetry_ingest(
     else:
         row = UserBiometricsDaily(**body.model_dump())
         db.add(row)
-        db.commit()
-        db.refresh(row)
+        try:
+            db.commit()
+        except IntegrityError:
+            db.rollback()
+            existing = (
+                db.query(UserBiometricsDaily)
+                .filter(UserBiometricsDaily.user_id == body.user_id, UserBiometricsDaily.day == body.day)
+                .first()
+            )
+            if not existing:
+                raise
+            for field in (
+                "hrv_ms", "resting_hr", "sleep_score", "deep_sleep_mins",
+                "steps", "active_calories", "source_device",
+            ):
+                val = getattr(body, field)
+                if val is not None:
+                    setattr(existing, field, val)
+            db.commit()
+            row = existing
+        else:
+            db.refresh(row)
     return {"status": "accepted", "id": row.id, "note": "V2 stub, not yet merged into protocols"}
 
 @router.post("/soul/sync", response_model=SoulSyncOut)

@@ -4,6 +4,7 @@ Deterministic banks only. Partner role. Does not import soul_sync.
 """
 from __future__ import annotations
 
+import copy
 from typing import Any
 
 from .partner_insights import type_pair_key
@@ -1431,7 +1432,7 @@ def _select_harmonies(
             return out
 
     if _shared_authority_class(auth_a, auth_b) and len(out) < 4:
-        out.append(dict(SHARED_AUTHORITY_HARMONY))
+        out.append(copy.deepcopy(SHARED_AUTHORITY_HARMONY))
 
     if len(out) < 4:
         comp = _companionship_harmony(channel_roles)

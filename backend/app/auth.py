@@ -62,7 +62,9 @@ def verify_password(plain: str, password_hash: str | None) -> bool:
 
 def verify_password_constant_time(plain: str, password_hash: str | None) -> bool:
     """Verify password while spending bcrypt work even when no password hash exists."""
-    if not password_hash:
+    encoded = plain.encode("utf-8")
+    too_long = len(encoded) > MAX_PASSWORD_BYTES
+    if not password_hash or too_long:
         try:
             bcrypt.checkpw(b"baseline-dummy-timing-mismatch", _DUMMY_PASSWORD_HASH.encode("utf-8"))
         except (ValueError, TypeError):
