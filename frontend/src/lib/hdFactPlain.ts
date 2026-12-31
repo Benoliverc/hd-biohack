@@ -14,7 +14,7 @@ const FALLBACK_META: DailyNoteMeta = {
   href: "/profile",
 };
 
-/** Maps every daily HD fact & sky-literacy key to its plain-words flip explanation and target link. */
+/** Maps every daily HD fact (42) & sky-literacy key (5) to its plain-words flip explanation and target link. */
 export const DAILY_NOTE_META_BY_KEY: Partial<Record<MessageKey, DailyNoteMeta>> = {
   "today.fact.0": {
     plainKey: "today.lower.plain.fact.0",
@@ -82,6 +82,186 @@ export const DAILY_NOTE_META_BY_KEY: Partial<Record<MessageKey, DailyNoteMeta>> 
     captionKey: "today.lower.noteCaption.soul",
     linkKey: "today.lower.openSoul",
     href: "/soul",
+  },
+  "today.fact.12": {
+    plainKey: "today.note.plain.fact.12",
+    captionKey: "today.lower.noteCaption.type",
+    linkKey: "today.lower.seeOnChart",
+    href: "/profile",
+  },
+  "today.fact.13": {
+    plainKey: "today.note.plain.fact.13",
+    captionKey: "today.lower.noteCaption.type",
+    linkKey: "today.lower.seeOnChart",
+    href: "/profile",
+  },
+  "today.fact.14": {
+    plainKey: "today.note.plain.fact.14",
+    captionKey: "today.lower.noteCaption.channels",
+    linkKey: "today.lower.seeOnChart",
+    href: "/profile",
+  },
+  "today.fact.15": {
+    plainKey: "today.note.plain.fact.15",
+    captionKey: "today.note.caption.protocols",
+    linkKey: "today.lower.kitCtaShort",
+    href: "/biohack",
+  },
+  "today.fact.16": {
+    plainKey: "today.note.plain.fact.16",
+    captionKey: "today.lower.noteCaption.authority",
+    linkKey: "today.lower.seeOnChart",
+    href: "/profile",
+  },
+  "today.fact.17": {
+    plainKey: "today.note.plain.fact.17",
+    captionKey: "today.lower.noteCaption.authority",
+    linkKey: "today.lower.seeOnChart",
+    href: "/profile",
+  },
+  "today.fact.18": {
+    plainKey: "today.note.plain.fact.18",
+    captionKey: "today.lower.noteCaption.authority",
+    linkKey: "today.lower.seeOnChart",
+    href: "/profile",
+  },
+  "today.fact.19": {
+    plainKey: "today.note.plain.fact.19",
+    captionKey: "today.lower.noteCaption.authority",
+    linkKey: "today.lower.seeOnChart",
+    href: "/profile",
+  },
+  "today.fact.20": {
+    plainKey: "today.note.plain.fact.20",
+    captionKey: "today.note.caption.definition",
+    linkKey: "today.lower.seeOnChart",
+    href: "/profile",
+  },
+  "today.fact.21": {
+    plainKey: "today.note.plain.fact.21",
+    captionKey: "today.note.caption.definition",
+    linkKey: "today.lower.seeOnChart",
+    href: "/profile",
+  },
+  "today.fact.22": {
+    plainKey: "today.note.plain.fact.22",
+    captionKey: "today.lower.noteCaption.centers",
+    linkKey: "today.lower.seeOnChart",
+    href: "/profile",
+  },
+  "today.fact.23": {
+    plainKey: "today.note.plain.fact.23",
+    captionKey: "today.lower.noteCaption.centers",
+    linkKey: "today.lower.seeOnChart",
+    href: "/profile",
+  },
+  "today.fact.24": {
+    plainKey: "today.note.plain.fact.24",
+    captionKey: "today.lower.noteCaption.centers",
+    linkKey: "today.lower.seeOnChart",
+    href: "/profile",
+  },
+  "today.fact.25": {
+    plainKey: "today.note.plain.fact.25",
+    captionKey: "today.lower.noteCaption.centers",
+    linkKey: "today.lower.seeOnChart",
+    href: "/profile",
+  },
+  "today.fact.26": {
+    plainKey: "today.note.plain.fact.26",
+    captionKey: "today.lower.noteCaption.centers",
+    linkKey: "today.lower.seeOnChart",
+    href: "/profile",
+  },
+  "today.fact.27": {
+    plainKey: "today.note.plain.fact.27",
+    captionKey: "today.lower.noteCaption.centers",
+    linkKey: "today.lower.seeOnChart",
+    href: "/profile",
+  },
+  "today.fact.28": {
+    plainKey: "today.note.plain.fact.28",
+    captionKey: "today.note.caption.arrows",
+    linkKey: "today.lower.seeOnChart",
+    href: "/profile",
+  },
+  "today.fact.29": {
+    plainKey: "today.note.plain.fact.29",
+    captionKey: "today.note.caption.arrows",
+    linkKey: "today.lower.seeOnChart",
+    href: "/profile",
+  },
+  "today.fact.30": {
+    plainKey: "today.note.plain.fact.30",
+    captionKey: "today.note.caption.arrows",
+    linkKey: "today.lower.seeOnChart",
+    href: "/profile",
+  },
+  "today.fact.31": {
+    plainKey: "today.note.plain.fact.31",
+    captionKey: "today.note.caption.arrows",
+    linkKey: "today.lower.seeOnChart",
+    href: "/profile",
+  },
+  "today.fact.32": {
+    plainKey: "today.note.plain.fact.32",
+    captionKey: "today.note.caption.cross",
+    linkKey: "today.lower.seeOnChart",
+    href: "/profile",
+  },
+  "today.fact.33": {
+    plainKey: "today.note.plain.fact.33",
+    captionKey: "today.lower.noteCaption.profile",
+    linkKey: "today.lower.seeOnChart",
+    href: "/profile",
+  },
+  "today.fact.34": {
+    plainKey: "today.note.plain.fact.34",
+    captionKey: "today.lower.noteCaption.profile",
+    linkKey: "today.lower.seeOnChart",
+    href: "/profile",
+  },
+  "today.fact.35": {
+    plainKey: "today.note.plain.fact.35",
+    captionKey: "today.lower.noteCaption.profile",
+    linkKey: "today.lower.seeOnChart",
+    href: "/profile",
+  },
+  "today.fact.36": {
+    plainKey: "today.note.plain.fact.36",
+    captionKey: "today.note.caption.mind",
+    linkKey: "today.lower.seeOnChart",
+    href: "/profile",
+  },
+  "today.fact.37": {
+    plainKey: "today.note.plain.fact.37",
+    captionKey: "today.lower.noteCaption.soul",
+    linkKey: "today.lower.openSoul",
+    href: "/soul",
+  },
+  "today.fact.38": {
+    plainKey: "today.note.plain.fact.38",
+    captionKey: "today.lower.noteCaption.soul",
+    linkKey: "today.lower.openSoul",
+    href: "/soul",
+  },
+  "today.fact.39": {
+    plainKey: "today.note.plain.fact.39",
+    captionKey: "today.lower.noteCaption.soul",
+    linkKey: "today.lower.openSoul",
+    href: "/soul",
+  },
+  "today.fact.40": {
+    plainKey: "today.note.plain.fact.40",
+    captionKey: "today.lower.noteCaption.centers",
+    linkKey: "today.lower.seeOnChart",
+    href: "/profile",
+  },
+  "today.fact.41": {
+    plainKey: "today.note.plain.fact.41",
+    captionKey: "today.note.caption.protocols",
+    linkKey: "today.lower.kitCtaShort",
+    href: "/biohack",
   },
   "today.skyFact.moon": {
     plainKey: "today.lower.plain.sky.moon",

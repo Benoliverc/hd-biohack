@@ -634,6 +634,51 @@ def _move_selection_context(
     return history, avoid, avoid_today
 
 
+def _fact_progression_context(
+    db: Session,
+    *,
+    user_id: int | None,
+    natal_chart_id: int | None,
+    novelty_day: date,
+    tz_name: str,
+) -> tuple[list[dict], int]:
+    """All-time served Daily HD Note rows and login count for curriculum progression."""
+    if user_id is None:
+        return [], 0
+    login_count = int(
+        db.query(func.count(UsageEvent.id))
+        .filter(UsageEvent.user_id == user_id, UsageEvent.event_type == "login")
+        .scalar()
+        or 0
+    )
+    if natal_chart_id is None:
+        return [], login_count
+    rows = (
+        db.query(ProtocolCompletion)
+        .filter(
+            ProtocolCompletion.user_id == user_id,
+            ProtocolCompletion.chart_id == natal_chart_id,
+            ProtocolCompletion.day <= novelty_day,
+            ProtocolCompletion.item_id.like("today-fact:%"),
+        )
+        .order_by(ProtocolCompletion.day.desc(), ProtocolCompletion.id.desc())
+        .limit(400)
+        .all()
+    )
+    fact_history = [
+        {
+            "item_id": r.item_id,
+            "done": bool(r.done),
+            "day": r.day.isoformat(),
+            "label": (r.label or "").strip(),
+            "kind": r.kind,
+        }
+        for r in rows
+        if completion_counts_for_novelty(r.day, r.updated_at, novelty_day, tz_name)
+    ]
+    return fact_history, login_count
+
+
 def _done_kit_pick_ids(
     db: Session,
     *,
@@ -1363,6 +1408,8 @@ def transits_today(
     usual_when_by_name: dict[str, str] = {}
     bio_unlocked = False
     history: list[dict] = []
+    fact_history: list[dict] = []
+    login_count = 0
     avoid_move_texts: list[str] = []
     avoid_move_texts_today: list[str] = []
     pinned_kit_item_ids: set[str] = set()
@@ -1392,6 +1439,13 @@ def transits_today(
             user_id=user_id,
             natal_chart_id=natal_chart_id,
             completion_day=completion_day,
+            novelty_day=day,
+            tz_name=tz_name,
+        )
+        fact_history, login_count = _fact_progression_context(
+            db,
+            user_id=user_id,
+            natal_chart_id=natal_chart_id,
             novelty_day=day,
             tz_name=tz_name,
         )
@@ -1437,6 +1491,8 @@ def transits_today(
         avoid_move_texts=avoid_move_texts,
         avoid_move_texts_today=avoid_move_texts_today,
         pinned_kit_item_ids=pinned_kit_item_ids,
+        fact_history=fact_history,
+        login_count=login_count,
     )
 
     # Seed offered Move, fact, and kit on the novelty day (done=False). Never
