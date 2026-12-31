@@ -142,7 +142,6 @@ function GuidanceBlock({
                 sc(item.body_part, item.body),
                 opts,
               );
-          const preview = firstLinePreview(bodyText);
           return (
             <li
               key={item.id}
@@ -160,11 +159,6 @@ function GuidanceBlock({
                     <span className="block text-sm font-semibold leading-snug text-fg">
                       {titleText}
                     </span>
-                    {!isOpen && preview ? (
-                      <span className="mt-0.5 block truncate text-xs font-normal text-fg-secondary">
-                        {preview}
-                      </span>
-                    ) : null}
                   </span>
                 </span>
                 <ChevronDown
