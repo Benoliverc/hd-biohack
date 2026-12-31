@@ -373,7 +373,7 @@ html.dark .admin-badge.is-pro,
 .admin-seg-ios { background: var(--admin-ios-tint); }
 .admin-seg-android { background: var(--admin-android-tint); }
 .admin-seg-web { background: var(--energy); }
-.admin-seg-none { background: var(--border-strong, var(--border)); }
+.admin-seg-none { background: color-mix(in srgb, var(--fg) 18%, var(--border)); }
 .admin-seg-good { background: var(--growth); }
 .admin-seg-miss { background: var(--energy); }
 

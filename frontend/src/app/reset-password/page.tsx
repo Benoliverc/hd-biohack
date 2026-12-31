@@ -100,7 +100,7 @@ function ResetForm() {
               <input
                 type={showPw ? "text" : "password"}
                 autoComplete="new-password"
-                className="min-h-12 w-full rounded-xl border border-border bg-canvas px-3.5 pr-12 text-base text-fg outline-none ring-growth/40 focus:border-growth focus:ring-2"
+                className="min-h-12 w-full rounded-xl border border-border bg-canvas px-3.5 pr-12 text-base text-fg outline-none placeholder:text-fg-muted focus:border-growth focus:ring-2 focus:ring-focus"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={loading}

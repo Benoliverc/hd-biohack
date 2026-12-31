@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, KeyboardEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Activity, FlaskConical, Orbit, Eye, EyeOff, Sparkles } from "lucide-react";
 import { api, isApiError } from "@/lib/api";
@@ -25,6 +25,8 @@ export default function LoginPage() {
     { icon: Sparkles, title: t("login.pillar.soul.title"), body: t("login.pillar.soul.body") },
   ];
   const [mode, setMode] = useState<Mode>("signin");
+  const signInTabRef = useRef<HTMLButtonElement>(null);
+  const createTabRef = useRef<HTMLButtonElement>(null);
   const [identifier, setIdentifier] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -33,6 +35,36 @@ export default function LoginPage() {
   const [info, setInfo] = useState<string | null>(null);
   const [showSignInHint, setShowSignInHint] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  function selectAuthMode(next: "signin" | "create", focusTab = false) {
+    if (next === "signin" && mode === "create" && email.trim() && !identifier.trim()) {
+      setIdentifier(email.trim());
+    } else if (next === "create" && mode === "signin" && identifier.includes("@") && !email.trim()) {
+      setEmail(identifier.trim());
+    }
+    setMode(next);
+    setError(null);
+    setInfo(null);
+    setShowSignInHint(false);
+    if (focusTab) {
+      requestAnimationFrame(() => {
+        (next === "signin" ? signInTabRef : createTabRef).current?.focus();
+      });
+    }
+  }
+
+  function onAuthTabKeyDown(e: KeyboardEvent<HTMLButtonElement>) {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      selectAuthMode(mode === "signin" ? "create" : "signin", true);
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      selectAuthMode("signin", true);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      selectAuthMode("create", true);
+    }
+  }
 
   async function applySession(
     accessToken: string,
@@ -230,43 +262,33 @@ export default function LoginPage() {
           </div>
           <div className="rounded-2xl border border-border bg-elevated p-6 sm:p-8">
             {mode !== "forgot" && (
-              <div className="login-tabs" role="tablist">
+              <div className="login-tabs" role="tablist" aria-label={t("login.title")}>
                 <button
+                  ref={signInTabRef}
                   type="button"
                   role="tab"
                   aria-selected={mode === "signin"}
+                  tabIndex={mode === "signin" ? 0 : -1}
                   className={`login-tab min-h-11 flex-1 type-body ${
                     mode === "signin" ? "login-tab-selected text-fg font-semibold" : "font-medium text-fg-secondary hover:text-fg"
                   }`}
-                  onClick={() => {
-                    if (mode === "create" && email.trim() && !identifier.trim()) {
-                      setIdentifier(email.trim());
-                    }
-                    setMode("signin");
-                    setError(null);
-                    setInfo(null);
-                    setShowSignInHint(false);
-                  }}
+                  onClick={() => selectAuthMode("signin")}
+                  onKeyDown={onAuthTabKeyDown}
                   data-testid="login-tab-signin"
                 >
                   {t("login.title")}
                 </button>
                 <button
+                  ref={createTabRef}
                   type="button"
                   role="tab"
                   aria-selected={mode === "create"}
+                  tabIndex={mode === "create" ? 0 : -1}
                   className={`login-tab min-h-11 flex-1 type-body ${
                     mode === "create" ? "login-tab-selected text-fg font-semibold" : "font-medium text-fg-secondary hover:text-fg"
                   }`}
-                  onClick={() => {
-                    if (mode === "signin" && identifier.includes("@") && !email.trim()) {
-                      setEmail(identifier.trim());
-                    }
-                    setMode("create");
-                    setError(null);
-                    setInfo(null);
-                    setShowSignInHint(false);
-                  }}
+                  onClick={() => selectAuthMode("create")}
+                  onKeyDown={onAuthTabKeyDown}
                   data-testid="login-tab-create"
                 >
                   {t("login.createAccount")}
@@ -282,7 +304,7 @@ export default function LoginPage() {
                     <span className="type-body font-medium text-fg-secondary">{t("login.email")}</span>
                     <input
                       autoComplete="username"
-                      className="min-h-12 w-full rounded-xl border border-border bg-canvas px-3.5 text-base text-fg outline-none ring-growth/40 placeholder:text-fg-muted focus:border-growth focus:ring-2"
+                      className="min-h-12 w-full rounded-xl border border-border bg-canvas px-3.5 text-base text-fg outline-none placeholder:text-fg-muted focus:border-growth focus:ring-2 focus:ring-focus"
                       placeholder={t("login.emailPlaceholder")}
                       value={identifier}
                       onChange={(e) => setIdentifier(e.target.value)}
@@ -413,7 +435,7 @@ export default function LoginPage() {
                     <input
                       autoComplete="email"
                       type="email"
-                      className="min-h-12 w-full rounded-xl border border-border bg-canvas px-3.5 text-base text-fg outline-none ring-growth/40 placeholder:text-fg-muted focus:border-growth focus:ring-2"
+                      className="min-h-12 w-full rounded-xl border border-border bg-canvas px-3.5 text-base text-fg outline-none placeholder:text-fg-muted focus:border-growth focus:ring-2 focus:ring-focus"
                       placeholder={t("login.emailPlaceholder")}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
@@ -540,7 +562,7 @@ function PasswordField({
         <input
           type={showPw ? "text" : "password"}
           autoComplete={autoComplete}
-          className="min-h-12 w-full rounded-xl border border-border bg-canvas px-3.5 pr-14 text-base text-fg outline-none ring-growth/40 placeholder:text-fg-muted focus:border-growth focus:ring-2"
+          className="min-h-12 w-full rounded-xl border border-border bg-canvas px-3.5 pr-14 text-base text-fg outline-none placeholder:text-fg-muted focus:border-growth focus:ring-2 focus:ring-focus"
           placeholder="••••••••"
           value={password}
           onChange={(e) => setPassword(e.target.value)}

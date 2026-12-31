@@ -677,6 +677,7 @@ export function ChartWelcomeStory({
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const [slide, setSlide] = useState<WelcomeStorySlide>(initialSlide);
   const [seenOpen, setSeenOpen] = useState(open);
 
@@ -794,17 +795,41 @@ export function ChartWelcomeStory({
           </div>
 
           <div className="ws-step-rail" role="tablist" aria-label={t("welcome.story.dialogLabel")}>
-            {stepTabs.map((item) => {
+            {stepTabs.map((item, idx) => {
               const active = slide === item.id;
               const done = slide > item.id;
               return (
                 <button
                   key={item.id}
+                  ref={(el) => {
+                    tabRefs.current[idx] = el;
+                  }}
                   type="button"
                   role="tab"
                   aria-selected={active}
+                  tabIndex={active ? 0 : -1}
                   data-testid={`welcome-story-step-${item.id}`}
                   onClick={() => setSlide(item.id)}
+                  onKeyDown={(e) => {
+                    let nextIdx: number | null = null;
+                    if (e.key === "ArrowRight") {
+                      nextIdx = (idx + 1) % stepTabs.length;
+                    } else if (e.key === "ArrowLeft") {
+                      nextIdx = (idx - 1 + stepTabs.length) % stepTabs.length;
+                    } else if (e.key === "Home") {
+                      nextIdx = 0;
+                    } else if (e.key === "End") {
+                      nextIdx = stepTabs.length - 1;
+                    }
+                    if (nextIdx === null) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const nextItem = stepTabs[nextIdx];
+                    if (nextItem) {
+                      setSlide(nextItem.id);
+                      tabRefs.current[nextIdx]?.focus();
+                    }
+                  }}
                   className={`ws-step-pill${active ? " is-active" : done ? " is-done" : ""}`}
                 >
                   {item.label}

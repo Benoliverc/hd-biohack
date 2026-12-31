@@ -79,7 +79,7 @@ export default function PublicDeleteAccountPage() {
         </Link>
       </p>
 
-      <div className="space-y-1.5 border-t border-border/60 pt-4">
+      <div className="space-y-1.5 border-t border-border pt-4">
         <p className="type-caption text-fg-muted" data-testid="public-delete-account-copyright">
           {t("privacy.copyright")}
         </p>
