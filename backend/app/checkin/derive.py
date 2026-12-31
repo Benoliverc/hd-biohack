@@ -297,6 +297,8 @@ def _with_prescription(
     avoid_move_texts: list[str] | None = None,
     avoid_move_texts_today: list[str] | None = None,
     pinned_kit_item_ids: set[str] | None = None,
+    fact_history: list[dict[str, Any]] | None = None,
+    login_count: int | None = None,
 ) -> dict[str, Any]:
     """Attach Move/kit/When. Free path always shows kit placeholder."""
     from .novelty import hkt_today
@@ -321,6 +323,8 @@ def _with_prescription(
         avoid_move_texts=avoid_move_texts,
         avoid_move_texts_today=avoid_move_texts_today,
         pinned_kit_item_ids=pinned_kit_item_ids,
+        fact_history=fact_history,
+        login_count=login_count,
     )
 
 
@@ -440,6 +444,8 @@ def derive_today_indication(
     avoid_move_texts: list[str] | None = None,
     avoid_move_texts_today: list[str] | None = None,
     pinned_kit_item_ids: set[str] | None = None,
+    fact_history: list[dict[str, Any]] | None = None,
+    login_count: int | None = None,
 ) -> dict[str, Any]:
     """
     Pure function: natal × today transit overlay → energy, space, main action,
@@ -546,4 +552,6 @@ def derive_today_indication(
         avoid_move_texts=avoid_move_texts,
         avoid_move_texts_today=avoid_move_texts_today,
         pinned_kit_item_ids=pinned_kit_item_ids,
+        fact_history=fact_history,
+        login_count=login_count,
     )

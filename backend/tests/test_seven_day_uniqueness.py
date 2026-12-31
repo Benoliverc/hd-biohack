@@ -14,6 +14,11 @@ from app.checkin.hd_fact import (
     HD_FACTS_OF_THE_DAY,
     SKY_FACT_KEYS,
     SKY_LITERACY_FACTS,
+    STAGE_1_FACT_KEYS,
+    STAGE_1_MIN_LOGINS,
+    STAGE_2_FACT_KEYS,
+    STAGE_2_MIN_LOGINS,
+    STAGE_3_FACT_KEYS,
     UNIX_EPOCH_ORDINAL,
     bank_index_for_day,
     select_hd_fact,
@@ -40,10 +45,21 @@ def _const_block(name: str, opener: str, closer: str) -> str:
 def test_catalogs_match_frontend():
     keys = _quoted(_const_block("HD_FACT_KEYS", "[", "]"))
     facts = _quoted(_const_block("HD_FACTS_OF_THE_DAY", "[", "]"))
+    s1 = _quoted(_const_block("STAGE_1_FACT_KEYS", "[", "]"))
+    s2 = _quoted(_const_block("STAGE_2_FACT_KEYS", "[", "]"))
+    s3 = _quoted(_const_block("STAGE_3_FACT_KEYS", "[", "]"))
     sky_keys = _quoted(_const_block("SKY_FACT_KEYS", "{", "}"))
     sky_facts = _quoted(_const_block("SKY_LITERACY_FACTS", "{", "}"))
+    assert len(HD_FACT_KEYS) == 42
     assert keys == list(HD_FACT_KEYS)
     assert facts == list(HD_FACTS_OF_THE_DAY)
+    assert s1 == list(STAGE_1_FACT_KEYS)
+    assert s2 == list(STAGE_2_FACT_KEYS)
+    assert s3 == list(STAGE_3_FACT_KEYS)
+    assert len(set(s1 + s2 + s3)) == 42
+    assert set(s1 + s2 + s3) == set(HD_FACT_KEYS)
+    assert STAGE_1_MIN_LOGINS == 10
+    assert STAGE_2_MIN_LOGINS == 24
     assert sky_keys == list(SKY_FACT_KEYS.values())
     assert sky_facts == list(SKY_LITERACY_FACTS.values())
     assert FACT_WINDOW_DAYS == 7
@@ -54,11 +70,11 @@ def test_catalogs_match_frontend():
     assert date(1970, 1, 1).toordinal() == UNIX_EPOCH_ORDINAL
 
 
-def test_monotonic_bank_does_not_repeat_inside_twelve_days():
+def test_monotonic_bank_does_not_repeat_inside_forty_two_days():
     start = date(2026, 11, 6)
-    indexes = [bank_index_for_day((start + timedelta(days=i)).isoformat()) for i in range(12)]
-    assert len(set(indexes)) == 12
-    assert bank_index_for_day((start + timedelta(days=12)).isoformat()) == indexes[0]
+    indexes = [bank_index_for_day((start + timedelta(days=i)).isoformat()) for i in range(42)]
+    assert len(set(indexes)) == 42
+    assert bank_index_for_day((start + timedelta(days=42)).isoformat()) == indexes[0]
     # Same ordinal the frontend builds from Unix days + 719163.
     unix_days = (start - date(1970, 1, 1)).days
     assert start.toordinal() == unix_days + UNIX_EPOCH_ORDINAL
@@ -82,7 +98,7 @@ _MOON_DELTA = [{"field": "moon", "from": "17.1", "to": "51.4"}]
 _MOON_SIGNAL = {"source": "moon_gate", "key": "moon:51.4"}
 
 
-def test_empty_history_prefers_the_monotonic_bank_fact_over_a_truthful_sky_key():
+def test_empty_history_prefers_stage_1_foundation_over_a_truthful_sky_key():
     day_key = "2026-11-25"
     picked = select_hd_fact(
         day_key=day_key,
@@ -90,14 +106,15 @@ def test_empty_history_prefers_the_monotonic_bank_fact_over_a_truthful_sky_key()
         daily_signal=_MOON_SIGNAL,
         history=[],
         user_key="person",
+        login_count=1,
     )
-    assert picked["key"] == HD_FACT_KEYS[bank_index_for_day(day_key)]
+    assert picked["key"] == STAGE_1_FACT_KEYS[0]
     assert picked["sky_keyed"] is False
     assert picked["key"] != "today.skyFact.moon"
-    assert picked["label"] == HD_FACTS_OF_THE_DAY[bank_index_for_day(day_key)]
+    assert picked["label"] == HD_FACTS_OF_THE_DAY[HD_FACT_KEYS.index(STAGE_1_FACT_KEYS[0])]
 
 
-def test_unused_bank_fact_wins_before_the_next_truthful_sky_field():
+def test_unused_stage_1_fact_wins_before_the_next_truthful_sky_field():
     day_key = "2026-11-25"
     picked = select_hd_fact(
         day_key=day_key,
@@ -107,13 +124,14 @@ def test_unused_bank_fact_wins_before_the_next_truthful_sky_field():
         ],
         history=[_fact_row("2026-11-24", "today.skyFact.moon")],
         user_key="person",
+        login_count=2,
     )
-    assert picked["key"] == HD_FACT_KEYS[bank_index_for_day(day_key)]
+    assert picked["key"] == STAGE_1_FACT_KEYS[0]
     assert picked["sky_keyed"] is False
     assert picked["key"] not in ("today.skyFact.moon", "today.skyFact.sun")
 
 
-def test_served_sky_key_falls_through_to_an_unused_bank_fact():
+def test_served_sky_key_falls_through_to_an_unused_stage_1_fact():
     day_key = "2026-11-25"
     picked = select_hd_fact(
         day_key=day_key,
@@ -121,9 +139,10 @@ def test_served_sky_key_falls_through_to_an_unused_bank_fact():
         daily_signal=_MOON_SIGNAL,
         history=[_fact_row("2026-11-24", "today.skyFact.moon")],
         user_key="person",
+        login_count=1,
     )
     assert picked["sky_keyed"] is False
-    assert picked["key"] == HD_FACT_KEYS[bank_index_for_day(day_key)]
+    assert picked["key"] == STAGE_1_FACT_KEYS[0]
     assert picked["key"] != "today.skyFact.moon"
 
 
@@ -225,15 +244,16 @@ def test_continuity_filler_is_not_a_moon_claim():
     day_key = "2026-11-25"
     filler = [{"field": "moon", "from": "same conditioning", "to": "Day 3 of Sun Gate 50"}]
     signal = {"source": "continuity", "key": "continuity:sun50"}
-    # Empty history still walks the bank, so the filler does not become a Moon sentence.
+    # Empty history stays on Stage 1 foundations, so the filler does not become a Moon sentence.
     picked = select_hd_fact(
         day_key=day_key,
         vs_yesterday=filler,
         daily_signal=signal,
         history=[],
         user_key="person",
+        login_count=1,
     )
-    assert picked["key"] == HD_FACT_KEYS[bank_index_for_day(day_key)]
+    assert picked["key"] == STAGE_1_FACT_KEYS[0]
     assert picked["key"] != "today.skyFact.moon"
     assert picked["sky_keyed"] is False
     # Once the bank has no unused key, continuity maps to the Sun sentence, not the Moon.
@@ -243,6 +263,7 @@ def test_continuity_filler_is_not_a_moon_claim():
         daily_signal=signal,
         history=_history_serving_every_bank_key(day_key),
         user_key="person",
+        login_count=50,
     )
     assert exhausted["key"] == "today.skyFact.sun"
     assert exhausted["key"] != "today.skyFact.moon"
@@ -273,33 +294,24 @@ def test_invented_account_fact_key_differs_across_novelty_days(monkeypatch):
         daily_signal=_MOON_SIGNAL,
         history=[],
         user_key=user_key,
+        login_count=1,
     )
     assert first["sky_keyed"] is False
-    assert first["key"] == HD_FACT_KEYS[bank_index_for_day(day1)]
+    assert first["key"] == STAGE_1_FACT_KEYS[0]
 
     freeze(datetime(2026, 12, 6, 12, 0, tzinfo=hk))
     day2 = novelty.novelty_today("Asia/Hong_Kong").isoformat()
     assert day2 != day1
-    # Empty history on the next novelty day still walks the bank, so the key changes.
-    empty_next = select_hd_fact(
-        day_key=day2,
-        vs_yesterday=_MOON_DELTA,
-        daily_signal=_MOON_SIGNAL,
-        history=[],
-        user_key=user_key,
-    )
-    assert empty_next["key"] != first["key"]
-    assert empty_next["sky_keyed"] is False
-    assert empty_next["key"] == HD_FACT_KEYS[bank_index_for_day(day2)]
-
-    # Yesterday's seeded row is in history. Today still differs, and a same-day reload holds.
+    # Yesterday's seeded row is in history: day 2 advances to the next Stage 1 foundation.
     second = select_hd_fact(
         day_key=day2,
         vs_yesterday=_MOON_DELTA,
         daily_signal=_MOON_SIGNAL,
         history=[_fact_row(day1, first["key"])],
         user_key=user_key,
+        login_count=2,
     )
+    assert second["key"] == STAGE_1_FACT_KEYS[1]
     assert second["key"] != first["key"]
     assert second["sky_keyed"] is False
     reload = select_hd_fact(
@@ -307,6 +319,7 @@ def test_invented_account_fact_key_differs_across_novelty_days(monkeypatch):
         vs_yesterday=[{"field": "sun", "from": "1.1", "to": "2.2"}],
         history=[_fact_row(day1, first["key"])],
         user_key=user_key,
+        login_count=2,
     )
     assert reload["key"] == first["key"]
 
@@ -319,6 +332,138 @@ def test_invented_account_fact_key_differs_across_novelty_days(monkeypatch):
     )
     assert anon["key"] == "today.skyFact.moon"
     assert anon["sky_keyed"] is True
+
+
+def test_stage_1_stays_locked_until_10_logins_or_10_prior_days():
+    start = date(2026, 11, 1)
+    # Only 9 logins and 9 prior distinct days -> still locked in Stage 1.
+    hist_9 = [
+        _fact_row((start + timedelta(days=i)).isoformat(), STAGE_1_FACT_KEYS[i])
+        for i in range(9)
+    ]
+    day10 = (start + timedelta(days=9)).isoformat()
+    still_s1 = select_hd_fact(
+        day_key=day10,
+        vs_yesterday=_MOON_DELTA,
+        daily_signal=_MOON_SIGNAL,
+        history=hist_9,
+        user_key="learner",
+        login_count=9,
+    )
+    assert still_s1["key"] == STAGE_1_FACT_KEYS[9]
+    assert still_s1["key"] in STAGE_1_FACT_KEYS
+
+    # Even with all 14 Stage 1 keys served, login_count=9 and 9 prior days stays in Stage 1.
+    hist_all_s1_in_9 = [
+        _fact_row((start + timedelta(days=i % 9)).isoformat(), key)
+        for i, key in enumerate(STAGE_1_FACT_KEYS)
+    ]
+    wrap_s1 = select_hd_fact(
+        day_key=day10,
+        vs_yesterday=_MOON_DELTA,
+        daily_signal=_MOON_SIGNAL,
+        history=hist_all_s1_in_9,
+        user_key="learner",
+        login_count=9,
+    )
+    assert wrap_s1["key"] in STAGE_1_FACT_KEYS
+
+    # Once login_count >= 10, Stage 2 unlocks immediately.
+    unlock_by_login = select_hd_fact(
+        day_key=day10,
+        vs_yesterday=_MOON_DELTA,
+        daily_signal=_MOON_SIGNAL,
+        history=hist_9,
+        user_key="learner",
+        login_count=10,
+    )
+    assert unlock_by_login["key"] in STAGE_2_FACT_KEYS
+
+    # Once prior_fact_days >= 10 (even if login_count is None/0), Stage 2 unlocks.
+    hist_10 = hist_9 + [_fact_row(day10, STAGE_1_FACT_KEYS[9])]
+    unlock_by_days = select_hd_fact(
+        day_key=(start + timedelta(days=10)).isoformat(),
+        vs_yesterday=_MOON_DELTA,
+        daily_signal=_MOON_SIGNAL,
+        history=hist_10,
+        user_key="learner",
+        login_count=0,
+    )
+    assert unlock_by_days["key"] in STAGE_2_FACT_KEYS
+
+
+def test_stage_2_and_3_order_by_natal_chart_relevance():
+    day_key = "2026-12-01"
+    emo_split = {
+        "type": "Manifesting Generator",
+        "authority": "Emotional",
+        "definition": "Split Definition",
+        "profile": "6/2",
+        "defined_centers": ["Sacral", "Solar_Plexus", "Root"],
+        "undefined_centers": ["Head", "Ajna", "Throat", "G", "Heart", "Spleen"],
+        "hanging_gates": [1, 2],
+        "digestion": "Hot",
+    }
+    sacral_single = {
+        "type": "Generator",
+        "authority": "Sacral",
+        "definition": "Single Definition",
+        "profile": "1/3",
+        "defined_centers": ["Sacral", "Root"],
+        "undefined_centers": ["Head", "Ajna", "Throat", "G", "Heart", "Solar_Plexus", "Spleen"],
+        "hanging_gates": [],
+    }
+    p_emo = select_hd_fact(day_key=day_key, history=[], user_key="u1", login_count=10, natal=emo_split)
+    p_sac = select_hd_fact(day_key=day_key, history=[], user_key="u2", login_count=10, natal=sacral_single)
+    assert p_emo["key"] == "today.fact.16"
+    assert p_sac["key"] == "today.fact.17"
+
+    s3_emo = select_hd_fact(day_key=day_key, history=[], user_key="u1", login_count=24, natal=emo_split)
+    assert s3_emo["key"] == "today.fact.28"
+
+
+def test_curriculum_42_days_zero_repeats_sky_weave_and_wrap():
+    start = date(2026, 11, 1)
+    history: list[dict] = []
+    seen_core: list[str] = []
+    sky_hits: list[str] = []
+    for i in range(47):
+        day = (start + timedelta(days=i)).isoformat()
+        picked = select_hd_fact(
+            day_key=day,
+            vs_yesterday=[
+                {"field": "moon", "from": "17.1", "to": "51.4"},
+                {"field": "sun", "from": "50.4", "to": "50.5"},
+                {"field": "hanging_pressure", "from": "0", "to": "1"},
+                {"field": "bridge", "from": "0", "to": "1"},
+                {"field": "newly_defined", "from": "0", "to": "1"},
+            ],
+            history=history,
+            user_key="full-run",
+            login_count=i + 1,
+        )
+        if picked["sky_keyed"]:
+            assert picked["key"] not in sky_hits
+            sky_hits.append(picked["key"])
+        else:
+            assert picked["key"] not in seen_core
+            seen_core.append(picked["key"])
+        history.append(_fact_row(day, picked["key"]))
+    assert len(set(seen_core)) == 42
+    assert set(seen_core) == set(HD_FACT_KEYS)
+    assert len(set(sky_hits)) == 5
+
+    # Day 48 wraps cleanly without repeating anything from the last 7 days.
+    day48 = (start + timedelta(days=47)).isoformat()
+    recent_7 = {r["item_id"].split(":", 1)[1] for r in history[-7:]}
+    wrapped = select_hd_fact(
+        day_key=day48,
+        vs_yesterday=_MOON_DELTA,
+        history=history,
+        user_key="full-run",
+        login_count=48,
+    )
+    assert wrapped["key"] not in recent_7
 
 
 def _rx(owned, *, day_key="2026-11-25", avoid=None, pinned=None, history=None, notes=None, pro=True):

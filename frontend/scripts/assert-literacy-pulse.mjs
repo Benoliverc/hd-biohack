@@ -201,7 +201,7 @@ const firstSun = contextualHdFact({
 assert.equal(firstSun.skyKeyed, true);
 assert.equal(firstSun.factKey, "today.skyFact.sun");
 
-// Logged-in empty history: the monotonic bank fact wins over a truthful sky key.
+// Logged-in empty history: Stage 1 foundations win over a truthful sky key.
 const loggedInEmpty = contextualHdFact({
   vsYesterday: [{ field: "moon", from: "17.1", to: "51.4" }],
   dailySignal: {
@@ -215,10 +215,10 @@ const loggedInEmpty = contextualHdFact({
   now: fixed,
 });
 assert.equal(loggedInEmpty.skyKeyed, false);
-assert.equal(loggedInEmpty.factKey, hdFactForDay(fixed).factKey);
+assert.equal(loggedInEmpty.factKey, "today.fact.0");
 assert.notEqual(loggedInEmpty.factKey, "today.skyFact.moon");
 
-// A served sky key does not promote the next sky field while a bank key is free.
+// A served sky key does not promote the next sky field while Stage 1 keys remain free.
 const moonServed = contextualHdFact({
   vsYesterday: [
     { field: "moon", from: "17.1", to: "51.4" },
@@ -229,11 +229,11 @@ const moonServed = contextualHdFact({
   now: fixed,
 });
 assert.equal(moonServed.skyKeyed, false);
-assert.equal(moonServed.factKey, hdFactForDay(fixed).factKey);
+assert.equal(moonServed.factKey, "today.fact.0");
 assert.notEqual(moonServed.factKey, "today.skyFact.moon");
 assert.notEqual(moonServed.factKey, "today.skyFact.sun");
 
-// Only the Moon is true, and that key was already served: still the bank, not the Moon.
+// Only the Moon is true, and that key was already served: still Stage 1, not the Moon.
 const moonOnlyServed = contextualHdFact({
   vsYesterday: [{ field: "moon", from: "17.1", to: "51.4" }],
   dailySignal: { key: "moon:51.4", headline: "Moon", body: "Notice", source: "moon_gate" },
@@ -242,7 +242,7 @@ const moonOnlyServed = contextualHdFact({
   now: fixed,
 });
 assert.equal(moonOnlyServed.skyKeyed, false);
-assert.equal(moonOnlyServed.factKey, hdFactForDay(fixed).factKey);
+assert.equal(moonOnlyServed.factKey, "today.fact.0");
 assert.notEqual(moonOnlyServed.factKey, "today.skyFact.moon");
 
 // When every bank key is already served, the next unused truthful sky field wins.
@@ -269,20 +269,20 @@ const seeded = contextualHdFact({
 assert.equal(seeded.factKey, "today.fact.3");
 assert.equal(hdFactByKey("today.fact.3", seeded.dayKey).factKey, "today.fact.3");
 
-// Monotonic bank: twelve consecutive novelty days do not reuse a bank fact.
+// Monotonic bank: 42 consecutive novelty days do not reuse a bank fact.
 const bankKeys = [];
-for (let i = 0; i < 12; i += 1) {
+for (let i = 0; i < 42; i += 1) {
   const now = new Date(Date.UTC(2026, 10, 6 + i, 4, 0, 0));
   bankKeys.push(hdFactForDay(now, "Asia/Hong_Kong").factKey);
 }
-assert.equal(new Set(bankKeys).size, 12, "bank fact does not repeat inside 12 novelty days");
+assert.equal(new Set(bankKeys).size, 42, "bank fact does not repeat inside 42 novelty days");
 assert.equal(
-  hdFactForDay(new Date(Date.UTC(2026, 10, 18, 4, 0, 0)), "Asia/Hong_Kong").factKey,
+  hdFactForDay(new Date(Date.UTC(2026, 10, 6 + 42, 4, 0, 0)), "Asia/Hong_Kong").factKey,
   bankKeys[0],
-  "the bank wraps after 12 novelty days"
+  "the bank wraps after 42 novelty days"
 );
 
-// Seven novelty days of logged-in bank-first history still skip a served bank key.
+// Seven novelty days of logged-in curriculum history still skip every served key.
 let servedBank = [];
 for (let i = 0; i < 7; i += 1) {
   const now = new Date(Date.UTC(2026, 10, 6 + i, 4, 0, 0));
@@ -301,43 +301,38 @@ for (let i = 0; i < 7; i += 1) {
 }
 assert.equal(new Set(servedBank).size, 7);
 
-// Invented logged-in path: two novelty days, empty then seeded. Keys differ. Same day holds.
+// Invented logged-in path: day 1 picks Stage 1 #1; day 2 with day 1 served advances; reload holds.
 const inventedDays = [
   new Date(Date.UTC(2026, 10, 6, 4, 0, 0)),
   new Date(Date.UTC(2026, 10, 7, 4, 0, 0)),
 ];
-const inventedEmpty = inventedDays.map((now) =>
-  contextualHdFact({
-    vsYesterday: [{ field: "moon", from: "17.1", to: "51.4" }],
-    dailySignal: { key: "moon:51.4", headline: "Moon", body: "Notice", source: "moon_gate" },
-    servedFactKeys: [],
-    bankFirst: true,
-    now,
-    timeZone: "Asia/Hong_Kong",
-  })
-);
-assert.equal(inventedEmpty[0].skyKeyed, false);
-assert.equal(inventedEmpty[1].skyKeyed, false);
-assert.notEqual(inventedEmpty[0].factKey, inventedEmpty[1].factKey);
-assert.notEqual(inventedEmpty[0].fact, inventedEmpty[1].fact);
-const inventedNext = contextualHdFact({
+const inventedFirst = contextualHdFact({
   vsYesterday: [{ field: "moon", from: "17.1", to: "51.4" }],
-  servedFactKeys: [inventedEmpty[0].factKey],
-  bankFirst: true,
-  now: inventedDays[1],
-  timeZone: "Asia/Hong_Kong",
-});
-assert.notEqual(inventedNext.factKey, inventedEmpty[0].factKey);
-assert.equal(inventedNext.skyKeyed, false);
-const inventedReload = contextualHdFact({
-  vsYesterday: [{ field: "sun", from: "50.4", to: "50.5" }],
-  seededFactKey: inventedEmpty[0].factKey,
-  servedFactKeys: [inventedEmpty[0].factKey],
+  dailySignal: { key: "moon:51.4", headline: "Moon", body: "Notice", source: "moon_gate" },
+  servedFactKeys: [],
   bankFirst: true,
   now: inventedDays[0],
   timeZone: "Asia/Hong_Kong",
 });
-assert.equal(inventedReload.factKey, inventedEmpty[0].factKey);
+assert.equal(inventedFirst.skyKeyed, false);
+const inventedNext = contextualHdFact({
+  vsYesterday: [{ field: "moon", from: "17.1", to: "51.4" }],
+  servedFactKeys: [inventedFirst.factKey],
+  bankFirst: true,
+  now: inventedDays[1],
+  timeZone: "Asia/Hong_Kong",
+});
+assert.notEqual(inventedNext.factKey, inventedFirst.factKey);
+assert.equal(inventedNext.skyKeyed, false);
+const inventedReload = contextualHdFact({
+  vsYesterday: [{ field: "sun", from: "50.4", to: "50.5" }],
+  seededFactKey: inventedFirst.factKey,
+  servedFactKeys: [inventedFirst.factKey],
+  bankFirst: true,
+  now: inventedDays[0],
+  timeZone: "Asia/Hong_Kong",
+});
+assert.equal(inventedReload.factKey, inventedFirst.factKey);
 
 // Server key renders; unknown key falls back inside hdFactByKey.
 assert.equal(hdFactByKey(SKY_FACT_KEYS.moon, "2026-11-06").skyKeyed, true);

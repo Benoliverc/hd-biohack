@@ -1127,6 +1127,8 @@ def attach_prescription(
     avoid_move_texts_today: list[str] | None = None,
     sky_changed: bool | None = None,
     pinned_kit_item_ids: set[str] | None = None,
+    fact_history: list[dict[str, Any]] | None = None,
+    login_count: int | None = None,
 ) -> dict[str, Any]:
     """Merge prescription into an indication payload. Mutates a shallow copy."""
     out = dict(indication)
@@ -1164,8 +1166,10 @@ def attach_prescription(
         day_key=day_key,
         vs_yesterday=out.get("vs_yesterday"),
         daily_signal=out.get("daily_signal"),
-        history=history,
+        history=fact_history if fact_history is not None else history,
         user_key=user_key,
+        login_count=login_count,
+        natal=natal,
     )
     out["hd_fact_key"] = fact["key"]
     if replace_main_action and rx.get("move_text"):

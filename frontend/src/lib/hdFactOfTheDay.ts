@@ -2,7 +2,11 @@ import { noveltyDayKey } from "@/lib/timezone";
 import type { DailySignal, VsYesterdayDelta } from "@/lib/api";
 import type { MessageKey } from "@/lib/i18n/messages";
 
-/** Short rotating Human Design facts (EN-first). One per novelty day (07:00 in the account timezone). */
+/** Progressive curriculum thresholds (login events or distinct prior novelty days). */
+export const STAGE_1_MIN_LOGINS = 10;
+export const STAGE_2_MIN_LOGINS = 24;
+
+/** 42 rotating Human Design notes (EN-first). One per novelty day (07:00 in the account timezone). */
 export const HD_FACT_KEYS = [
   "today.fact.0",
   "today.fact.1",
@@ -16,6 +20,87 @@ export const HD_FACT_KEYS = [
   "today.fact.9",
   "today.fact.10",
   "today.fact.11",
+  "today.fact.12",
+  "today.fact.13",
+  "today.fact.14",
+  "today.fact.15",
+  "today.fact.16",
+  "today.fact.17",
+  "today.fact.18",
+  "today.fact.19",
+  "today.fact.20",
+  "today.fact.21",
+  "today.fact.22",
+  "today.fact.23",
+  "today.fact.24",
+  "today.fact.25",
+  "today.fact.26",
+  "today.fact.27",
+  "today.fact.28",
+  "today.fact.29",
+  "today.fact.30",
+  "today.fact.31",
+  "today.fact.32",
+  "today.fact.33",
+  "today.fact.34",
+  "today.fact.35",
+  "today.fact.36",
+  "today.fact.37",
+  "today.fact.38",
+  "today.fact.39",
+  "today.fact.40",
+  "today.fact.41",
+] as const satisfies readonly MessageKey[];
+
+export const STAGE_1_FACT_KEYS = [
+  "today.fact.0",
+  "today.fact.1",
+  "today.fact.2",
+  "today.fact.12",
+  "today.fact.10",
+  "today.fact.6",
+  "today.fact.7",
+  "today.fact.13",
+  "today.fact.8",
+  "today.fact.5",
+  "today.fact.14",
+  "today.fact.3",
+  "today.fact.15",
+  "today.fact.11",
+] as const satisfies readonly MessageKey[];
+
+export const STAGE_2_FACT_KEYS = [
+  "today.fact.16",
+  "today.fact.17",
+  "today.fact.18",
+  "today.fact.19",
+  "today.fact.20",
+  "today.fact.21",
+  "today.fact.4",
+  "today.fact.9",
+  "today.fact.22",
+  "today.fact.23",
+  "today.fact.24",
+  "today.fact.25",
+  "today.fact.26",
+  "today.fact.27",
+] as const satisfies readonly MessageKey[];
+
+export const STAGE_3_FACT_KEYS = [
+  "today.fact.28",
+  "today.fact.29",
+  "today.fact.30",
+  "today.fact.31",
+  "today.fact.32",
+  "today.fact.33",
+  "today.fact.34",
+  "today.fact.35",
+  "today.fact.36",
+  "today.fact.37",
+  "today.fact.38",
+  "today.fact.39",
+  "today.fact.40",
+  "today.fact.41",
 ] as const satisfies readonly MessageKey[];
 
 export const SKY_FACT_KEYS = {
@@ -39,6 +124,36 @@ export const HD_FACTS_OF_THE_DAY: readonly string[] = [
   "Conditioning isn't failure; it's open centers sampling life until you choose.",
   "Not-self themes are pressure to act out of open centers: pause and check Authority.",
   "Aura is the field you walk in. Soul maps how two charts wire together.",
+  "Your Signature is the quiet signal that you are moving in tune with your energy.",
+  "Manifesting Generators move in bursts and skip steps once something lights them up.",
+  "Black lines show traits you recognize consciously; red lines show instincts your body runs automatically.",
+  "Human Design is not a belief system; test one small cue in real life and watch what happens.",
+  "Emotional Authority brings clarity after the mood wave settles, not at the high or the low.",
+  "Sacral Authority answers in the body with an instant pull or a flat no, before the mind argues.",
+  "Splenic Authority speaks once, softly, in the moment; overthinking usually drowns it out.",
+  "Non-motor Authorities rely on hearing yourself talk, sensing the room, or giving decisions real time.",
+  "Single Definition wires all your defined centers into one circuit, so you process choices on your own.",
+  "Split Definition means your energy runs in separate islands; certain people or transits bridge the gap.",
+  "An open Solar Plexus feels everyone else's mood loudly; pausing lets you check if the emotion is yours.",
+  "An open Heart has nothing to prove; over-promising is usually borrowed willpower talking.",
+  "An open Root absorbs other people's rush; slow your exhale before treating someone else's deadline as yours.",
+  "An open Head and Ajna take in everyone's questions; you do not have to solve thoughts that are not yours.",
+  "Without a defined Sacral, energy comes in waves from others; step away before you hit empty.",
+  "Sacral, Solar Plexus, Heart, and Root are the four motors; they fuel action, feeling, will, and momentum.",
+  "The four arrows at the top of your chart show how your body digests, notices, and takes in the world.",
+  "Your top-left arrow points to how you best take in food and information, from focused to relaxed.",
+  "Your bottom-left arrow describes the physical setting where your nervous system settles most easily.",
+  "The two right-side arrows show what naturally catches your eye and the clean fuel behind your voice.",
+  "Your Incarnation Cross is formed by your four Sun and Earth gates: a recurring life theme, not a job title.",
+  "Line 1 builds safety through deep study; Line 3 discovers what works by testing life firsthand.",
+  "Line 2 needs uninterrupted solo space for its gift; Line 4 thrives through trusted people and warm ties.",
+  "Line 5 draws practical expectations from strangers; Line 6 shifts from trial to perspective over time.",
+  "Your mind is brilliant at spotting patterns for others, while your Authority handles your own decisions.",
+  "When you hold one end of a channel and someone else holds the other, sparks fly and the pull feels instant.",
+  "When two people share the same complete channel, you recognize each other's rhythm with less explaining.",
+  "When one person holds a full channel and the other has one gate or none, naming the pace prevents quiet friction.",
+  "The Throat turns energy into words and action; when it is open, waiting for the room makes your voice land harder.",
+  "Unlearning borrowed habits happens gradually; one honest pause a day changes more than trying to do it all at once.",
 ] as const;
 
 /** One short educational sentence keyed to today's live sky (shorter than Sky Story lines). */
@@ -211,15 +326,14 @@ function bankFact(dayKey: string, offset: number): ContextualHdFact {
 }
 
 /**
- * Contextual Literacy Pulse: one short educational sentence.
+ * Contextual Daily HD Note fallback mirroring backend/app/checkin/hd_fact.py.
  *
  * Anonymous callers omit history and `bankFirst`. They prefer a truthful sky
  * sentence, then the rotating bank, and may repeat that sky sentence.
  *
  * Logged-in callers pass `bankFirst`. Today's `seededFactKey` wins. Otherwise
- * an unused bank fact is walked in monotonic novelty-day order before any
- * truthful sky key. A sky key is used only when no unused bank key remains.
- * `servedFactKeys` lists keys already shown on earlier novelty days, oldest first.
+ * Stage 1 foundations stay active while max(loginCount, servedFactKeys.length)
+ * < STAGE_1_MIN_LOGINS (10), then Stage 2, then Stage 3, then truthful sky keys.
  */
 export function contextualHdFact(args: {
   vsYesterday?: readonly VsYesterdayDelta[] | null;
@@ -228,6 +342,7 @@ export function contextualHdFact(args: {
   timeZone?: string | null;
   servedFactKeys?: readonly string[] | null;
   seededFactKey?: string | null;
+  loginCount?: number;
   /** Logged-in selection. Anonymous callers leave this unset. */
   bankFirst?: boolean;
 }): ContextualHdFact {
@@ -236,7 +351,8 @@ export function contextualHdFact(args: {
     const seeded = hdFactByKey(args.seededFactKey, dayKey);
     if (seeded) return seeded;
   }
-  const served = new Set(args.servedFactKeys || []);
+  const oldestFirst = args.servedFactKeys || [];
+  const served = new Set(oldestFirst);
   const truthful = truthfulSkyFields({
     vsYesterday: args.vsYesterday,
     dailySignal: args.dailySignal,
@@ -247,6 +363,12 @@ export function contextualHdFact(args: {
     }
     return null;
   };
+  const unusedFrom = (keys: readonly MessageKey[]): ContextualHdFact | null => {
+    for (const key of keys) {
+      if (!served.has(key)) return hdFactByKey(key, dayKey);
+    }
+    return null;
+  };
   const unusedBank = (): ContextualHdFact | null => {
     for (let offset = 0; offset < HD_FACT_KEYS.length; offset += 1) {
       const candidate = bankFact(dayKey, offset);
@@ -254,13 +376,31 @@ export function contextualHdFact(args: {
     }
     return null;
   };
-  const picked = args.bankFirst ? unusedBank() ?? unusedSky() : unusedSky() ?? unusedBank();
-  if (picked) return picked;
+
+  if (!args.bankFirst) {
+    const anonPicked = unusedSky() ?? unusedBank();
+    if (anonPicked) return anonPicked;
+  } else {
+    const engagement = Math.max(args.loginCount ?? 0, served.size);
+    if (engagement < STAGE_1_MIN_LOGINS) {
+      const stage1 = unusedFrom(STAGE_1_FACT_KEYS);
+      if (stage1) return stage1;
+      const stage1Key = STAGE_1_FACT_KEYS[0]!;
+      return hdFactByKey(stage1Key, dayKey)!;
+    }
+    const picked =
+      (engagement < STAGE_2_MIN_LOGINS ? unusedFrom(STAGE_2_FACT_KEYS) : null) ??
+      unusedFrom(STAGE_3_FACT_KEYS) ??
+      unusedFrom(STAGE_2_FACT_KEYS) ??
+      unusedFrom(STAGE_1_FACT_KEYS) ??
+      unusedSky();
+    if (picked) return picked;
+  }
+
   const valid = [
     ...truthful.map((field) => SKY_FACT_KEYS[field]),
     ...HD_FACT_KEYS,
   ];
-  const oldestFirst = args.servedFactKeys || [];
   const rank = new Map<string, number>();
   oldestFirst.forEach((key, index) => {
     if (!rank.has(key)) rank.set(key, index);
