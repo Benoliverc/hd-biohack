@@ -4,7 +4,6 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { BiohackingEntitlementGate } from "@/components/BiohackingEntitlementGate";
-import EarlierWeeksHistory from "@/components/EarlierWeeksHistory";
 import {
   eveningCloseDisplay,
   isEveningCloseCompletion,
@@ -1328,8 +1327,6 @@ export default function BiohackPage() {
                       const weekPart = weekRangeLabelPart(protocolsTz);
                       return t(weekPart.key, weekPart.params);
                     })()}
-                    userId={user?.id ?? null}
-                    chartId={youChart?.id ?? null}
                     timeZone={protocolsTz}
                   />
                 ) : null
@@ -1514,16 +1511,12 @@ function WeekSkyCard({
   skyNote,
   weekRows,
   weekLabel,
-  userId,
-  chartId,
   timeZone,
 }: {
   theme: string;
   skyNote: string;
   weekRows: WeekCompletedRow[];
   weekLabel: string;
-  userId?: number | null;
-  chartId?: number | null;
   timeZone?: string | null;
 }) {
   const { t, locale } = useI18n();
@@ -1756,19 +1749,6 @@ function WeekSkyCard({
             </p>
           ) : null}
         </div>
-
-        {open && userId && chartId ? (
-          <div className="border-t border-border pt-3">
-            <EarlierWeeksHistory
-              testId="week-history"
-              userId={userId}
-              chartId={chartId}
-              timeZone={timeZone}
-              scope="protocols"
-              includeEveningClose={false}
-            />
-          </div>
-        ) : null}
       </div>
     </details>
   );
