@@ -155,6 +155,7 @@ def test_truthful_sky_key_is_used_only_when_the_bank_is_used_up():
         daily_signal=_MOON_SIGNAL,
         history=history,
         user_key="person",
+        login_count=50,
     )
     assert picked["key"] == "today.skyFact.moon"
     assert picked["sky_keyed"] is True
@@ -169,6 +170,7 @@ def test_truthful_sky_key_is_used_only_when_the_bank_is_used_up():
         ],
         history=history,
         user_key="person",
+        login_count=50,
     )
     assert nxt["key"] == "today.skyFact.sun"
     assert nxt["sky_keyed"] is True
