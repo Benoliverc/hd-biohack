@@ -97,6 +97,13 @@ assert.ok(loveCard.includes("expandAllSignal"), "PartnerOverviewCard must wire e
 assert.ok(loveCard.includes("focusElementId"), "PartnerOverviewCard must wire focusElementId");
 assert.ok(loveCard.includes("soul-love-intro-card"), "PartnerOverviewCard must keep warm intro card");
 assert.ok(loveCard.includes('data-testid="soul-love-chemistry"'), "PartnerOverviewCard must keep chemistry testid");
+const guidanceStart = loveCard.indexOf("function GuidanceBlock");
+const guidanceEnd = loveCard.indexOf("export default function PartnerOverviewCard");
+assert.ok(guidanceStart >= 0 && guidanceEnd > guidanceStart, "GuidanceBlock must exist in PartnerOverviewCard");
+assert.ok(
+  !loveCard.slice(guidanceStart, guidanceEnd).includes("firstLinePreview("),
+  "GuidanceBlock must not repeat body sentence 1 via firstLinePreview when collapsed",
+);
 
 const playbook = read("src/components/soul/SoulPlaybookPanel.tsx");
 assert.ok(playbook.includes("soul-calm-row-btn"), "SoulPlaybookPanel must use soul-calm-row-btn");
