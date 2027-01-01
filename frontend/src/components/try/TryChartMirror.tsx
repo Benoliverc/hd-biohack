@@ -617,7 +617,7 @@ export function TryChartMirror({
           <span aria-hidden="true" className="mx-1.5">
             ·
           </span>
-          <span>{t("privacy.copyrightShort")}</span>
+          <span suppressHydrationWarning>{t("privacy.copyrightShort", { year: new Date().getFullYear() })}</span>
         </p>
         <p>{t("home.trust.disclaimer")}</p>
       </footer>

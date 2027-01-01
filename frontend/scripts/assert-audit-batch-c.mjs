@@ -359,6 +359,28 @@ assert.equal(
   `i18n {placeholder} mismatches between EN and NL:\n  ${placeholderMismatches.join("\n  ")}`
 );
 
+// 9. Dynamic copyright {year} guard.
+for (const [label, map] of [
+  ["EN", enMap],
+  ["NL", nlMap],
+]) {
+  assert.ok(
+    map.get("privacy.copyright")?.includes("© {year} Baseline"),
+    `${label} privacy.copyright must use dynamic © {year} Baseline`
+  );
+  assert.equal(
+    map.get("privacy.copyrightShort"),
+    "© {year} Baseline",
+    `${label} privacy.copyrightShort must equal © {year} Baseline`
+  );
+}
+const i18nProvider = readRel("src/lib/i18n/I18nProvider.tsx");
+assert.match(
+  i18nProvider,
+  /privacy\.copyright[\s\S]{0,160}new Date\(\)\.getFullYear\(\)/,
+  "I18nProvider.tsx must default {year} to new Date().getFullYear() for copyright keys"
+);
+
 console.log(
   `OK: audit batch C guards passed (0 slash-opacity bugs, 0 undefined CSS vars, ` +
     `${tablistFiles.length} tablists, ${dialogCount.value} dialogs, ${enMap.size} EN/NL keys with placeholder parity).`

@@ -927,7 +927,9 @@ function SettingsList() {
         <span aria-hidden className="mx-1.5 text-fg-secondary">
           ·
         </span>
-        <span className="text-fg-secondary">{t("privacy.copyrightShort")}</span>
+        <span className="text-fg-secondary" suppressHydrationWarning>
+          {t("privacy.copyrightShort", { year: new Date().getFullYear() })}
+        </span>
       </p>
 
       {mindStyleSheet ? (

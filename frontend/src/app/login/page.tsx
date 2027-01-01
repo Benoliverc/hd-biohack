@@ -491,7 +491,7 @@ export default function LoginPage() {
             <span aria-hidden className="mx-1.5">
               ·
             </span>
-            <span>{t("privacy.copyrightShort")}</span>
+            <span suppressHydrationWarning>{t("privacy.copyrightShort", { year: new Date().getFullYear() })}</span>
           </p>
           <p
             className="mt-1 text-center type-caption text-fg-secondary"

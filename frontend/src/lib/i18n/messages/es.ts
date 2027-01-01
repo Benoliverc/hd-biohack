@@ -507,8 +507,8 @@ export const messages = {
   'privacy.choicesTitle': 'Tus opciones',
   'privacy.choicesBody': 'Puedes cerrar sesión en cualquier momento. Puedes cambiar tu contraseña o eliminar tu cuenta de forma permanente en Ajustes. Para otra ayuda, escribe a baselineapp@proton.me.',
   'privacy.hdNote': 'Human Design® es un sistema registrado de sus propietarios. Baseline es una app informativa independiente y no está afiliada ni respaldada por esos propietarios.',
-  'privacy.copyright': '© 2026 Baseline. Todos los derechos reservados.',
-  'privacy.copyrightShort': '© 2026 Baseline',
+  'privacy.copyright': '© {year} Baseline. Todos los derechos reservados.',
+  'privacy.copyrightShort': '© {year} Baseline',
   // How to read / How to use literacy (across-pages pass)
   "nav.howToUse": "Cómo usarlo",
   "literacy.chrome.gotIt": "Entendido",

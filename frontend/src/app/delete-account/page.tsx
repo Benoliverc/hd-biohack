@@ -80,8 +80,8 @@ export default function PublicDeleteAccountPage() {
       </p>
 
       <div className="space-y-1.5 border-t border-border pt-4">
-        <p className="type-caption text-fg-muted" data-testid="public-delete-account-copyright">
-          {t("privacy.copyright")}
+        <p className="type-caption text-fg-muted" data-testid="public-delete-account-copyright" suppressHydrationWarning>
+          {t("privacy.copyright", { year: new Date().getFullYear() })}
         </p>
         <p className="type-caption text-fg-muted" data-testid="public-delete-account-disclaimer">
           {t("home.trust.disclaimer")}
