@@ -52,6 +52,7 @@ import {
   ChartSkeleton,
 } from "@/components/PageSkeleton";
 import { formatTimezoneLabel, toTimeInputValue } from "@/lib/timezone";
+import { useBaselineDayClock } from "@/lib/useBaselineDayClock";
 import { type CenterKey } from "@/lib/hdCore";
 import { youChipLabel } from "@/lib/youChipLabel";
 import { chartVoiceName } from "@/lib/chartVoice";
@@ -322,6 +323,7 @@ function ProfilePage() {
     natalBindingLoading,
     biohackingUnlocked,
   } = useApp();
+  const { dayKey: baselineDayKey } = useBaselineDayClock(user?.preferred_timezone);
   const [birthDate, setBirthDate] = useState("");
   const [birthTime, setBirthTime] = useState("");
   const [timeUnknown, setTimeUnknown] = useState(false);
@@ -343,6 +345,7 @@ function ProfilePage() {
   const [editingChartId, setEditingChartId] = useState<number | null>(null);
   const [todaySkyOverlay, setTodaySkyOverlay] = useState<TransitOverlay | null>(null);
   const [todaySkyStatus, setTodaySkyStatus] = useState<TodaySkyStatus>("unavailable");
+  const [skyRefreshNonce, setSkyRefreshNonce] = useState(0);
   const todaySkyChartId =
     viewMode === "saved" && editingChartId != null ? editingChartId : null;
   const [seenSkyChartId, setSeenSkyChartId] = useState<number | null>(todaySkyChartId);
@@ -1319,6 +1322,7 @@ function ProfilePage() {
 
         if (saveIntent === "update") {
           setChart(res.chart);
+          setSkyRefreshNonce((n) => n + 1);
           setEditingChartId(newId);
           editingChartIdRef.current = newId;
           viewModeRef.current = "saved";
@@ -2495,7 +2499,7 @@ function ProfilePage() {
     setTodaySkyOverlay(null);
     setTodaySkyStatus("loading");
     api
-      .transitsToday(todaySkyChartId)
+      .transitsToday(todaySkyChartId, { dayKey: baselineDayKey })
       .then((res) => {
         if (cancelled) return;
         setTodaySkyOverlay(res.overlay);
@@ -2509,7 +2513,7 @@ function ProfilePage() {
     return () => {
       cancelled = true;
     };
-  }, [todaySkyChartId]);
+  }, [todaySkyChartId, baselineDayKey, skyRefreshNonce]);
 
   if (showFirstRunWait) {
     return (

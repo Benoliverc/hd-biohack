@@ -2,7 +2,7 @@
  * Protocols completion store, local cache + server sync.
  *
  * Day/week boundaries use the account preferred timezone (fallback Asia/Hong_Kong).
- * Daily Novelty buckets use the same account timezone at 07:00, see timezone.ts.
+ * Unified Baseline day buckets use the same account timezone at 04:00, see timezone.ts.
  *
  * Day key (v2): hd-biohack:protocol-done:v2:{userId}:{chartId}:{YYYY-MM-DD}
  * Migrates boolean maps from v1 keys on first read.
@@ -83,8 +83,12 @@ export function resolveProtocolsTz(tz?: string | null): string {
 }
 
 const _dayKeyFormatters = new Map<string, Intl.DateTimeFormat>();
+const _dayHourFormatters = new Map<string, Intl.DateTimeFormat>();
 const _weekdayFormatters = new Map<string, Intl.DateTimeFormat>();
 const _weekDayLabelFormatters = new Map<string, Intl.DateTimeFormat>();
+
+/** Unified Baseline daily reset hour in the account timezone (matches backend BUCKET_HOUR). */
+export const BASELINE_RESET_HOUR = 4;
 
 function getDayKeyFormatter(zone: string): Intl.DateTimeFormat {
   let fmt = _dayKeyFormatters.get(zone);
@@ -96,6 +100,22 @@ function getDayKeyFormatter(zone: string): Intl.DateTimeFormat {
       day: "2-digit",
     });
     _dayKeyFormatters.set(zone, fmt);
+  }
+  return fmt;
+}
+
+function getDayHourFormatter(zone: string): Intl.DateTimeFormat {
+  let fmt = _dayHourFormatters.get(zone);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat("en-US", {
+      timeZone: zone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      hourCycle: "h23",
+    });
+    _dayHourFormatters.set(zone, fmt);
   }
   return fmt;
 }
@@ -122,7 +142,97 @@ export function dayKeyInZone(timeZone: string, d = new Date()): string {
   }
 }
 
-/** @deprecated Prefer dayKeyInZone (completions, midnight) or noveltyDayKey (07:00 bucket). */
+/**
+ * Unified Baseline day key (YYYY-MM-DD) in an IANA timezone, flipping at 04:00.
+ * Before 04:00 local time, returns the previous calendar date (DST- and leap-year-safe).
+ */
+export function baselineDayKeyInZone(timeZone?: string | null, d = new Date()): string {
+  const zone = resolveProtocolsTz(timeZone);
+  let fmt: Intl.DateTimeFormat;
+  try {
+    fmt = getDayHourFormatter(zone);
+  } catch {
+    fmt = getDayHourFormatter(DEFAULT_PROTOCOLS_TZ);
+  }
+  const map: Record<string, string> = {};
+  for (const part of fmt.formatToParts(d)) {
+    if (part.type !== "literal") map[part.type] = part.value;
+  }
+  const year = Number(map.year);
+  const month = Number(map.month);
+  const day = Number(map.day);
+  const hour = Number(map.hour);
+  const pad2 = (n: number) => String(n).padStart(2, "0");
+  if (hour >= BASELINE_RESET_HOUR) {
+    return `${year}-${pad2(month)}-${pad2(day)}`;
+  }
+  const prev = new Date(Date.UTC(year, month - 1, day, 12) - 86_400_000);
+  return `${prev.getUTCFullYear()}-${pad2(prev.getUTCMonth() + 1)}-${pad2(prev.getUTCDate())}`;
+}
+
+/** Rolling day keys oldest -> newest ending at `endDayKey` (YYYY-MM-DD). */
+export function rollingDayKeysEndingAt(endDayKey: string, count = 7): string[] {
+  const [y, m, d] = endDayKey.split("-").map(Number);
+  if (!y || !m || !d) return [];
+  const total = Math.max(1, Math.floor(count));
+  const pad2 = (n: number) => String(n).padStart(2, "0");
+  const baseNoon = Date.UTC(y, m - 1, d, 12);
+  const out: string[] = [];
+  for (let offset = total - 1; offset >= 0; offset -= 1) {
+    const dt = new Date(baseNoon - offset * 86_400_000);
+    out.push(`${dt.getUTCFullYear()}-${pad2(dt.getUTCMonth() + 1)}-${pad2(dt.getUTCDate())}`);
+  }
+  return out;
+}
+
+/** Rolling last 7 Baseline days (oldest -> newest) in `timeZone` using the 04:00 reset. */
+export function rollingLast7DayKeysInZone(timeZone?: string | null, d = new Date()): string[] {
+  return rollingDayKeysEndingAt(baselineDayKeyInZone(timeZone, d), 7);
+}
+
+/** Single-letter weekday label for a YYYY-MM-DD day key (locale-aware EN/NL). */
+export function weekdayLetterForDayKey(dayKey: string, locale?: string): string {
+  const [y, m, d] = dayKey.split("-").map(Number);
+  if (!y || !m || !d) return "";
+  const wd = new Date(Date.UTC(y, m - 1, d, 12)).getUTCDay();
+  const letters =
+    locale === "nl"
+      ? ["Z", "M", "D", "W", "D", "V", "Z"]
+      : ["S", "M", "T", "W", "T", "F", "S"];
+  return letters[wd] ?? "";
+}
+
+/** Completed practice rows across the rolling last 7 Baseline days (oldest -> newest). */
+export function loadLast7DaysCompleted(
+  userId: number,
+  chartId: number,
+  now = new Date(),
+  timeZone?: string | null,
+  anchorDay?: string
+): WeekCompletedRow[] {
+  const keys = anchorDay
+    ? rollingDayKeysEndingAt(anchorDay, 7)
+    : rollingLast7DayKeysInZone(timeZone, now);
+  const rows: WeekCompletedRow[] = [];
+  for (const day of keys) {
+    const map = loadDayCompletions(userId, chartId, day);
+    for (const [id, item] of Object.entries(map)) {
+      if (!item.done) continue;
+      if (isNonPracticeSeedRow(id, item.kind)) continue;
+      rows.push({
+        id,
+        label: item.label || id,
+        kind: item.kind,
+        note: item.note,
+        reflection: item.reflection,
+        day,
+      });
+    }
+  }
+  return rows;
+}
+
+/** @deprecated Prefer baselineDayKeyInZone (unified 04:00 Baseline day) or dayKeyInZone. */
 export function hkDayKey(d = new Date()): string {
   return dayKeyInZone(DEFAULT_PROTOCOLS_TZ, d);
 }
@@ -496,12 +606,12 @@ export function clearStaleTimedLeads(
 export function toggleCompletion(
   map: DayCompletions,
   id: string,
-  meta: { label: string; kind: CompletionKind }
+  meta: { label: string; kind: CompletionKind; altLabels?: string[] }
 ): DayCompletions {
   const prev = map[id];
   // Timed leads ignore a done flag whose label is not the label now shown.
   const currentlyDone = isTimedLeadSlotId(id)
-    ? timedLeadCountsAsDone(prev, meta.label || "")
+    ? timedLeadCountsAsDone(prev, meta.label || "", meta.altLabels)
     : Boolean(prev?.done);
   const nextDone = !currentlyDone;
   const next: CompletionItem = {
@@ -721,7 +831,7 @@ export function showUpStartDayFromCreatedAt(
   if (createdAt == null || createdAt === "") return undefined;
   const d = typeof createdAt === "string" ? new Date(createdAt) : createdAt;
   if (!(d instanceof Date) || Number.isNaN(d.getTime())) return undefined;
-  return dayKeyInZone(timeZone, d);
+  return baselineDayKeyInZone(timeZone, d);
 }
 
 /**

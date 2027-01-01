@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { Capacitor, type PluginListenerHandle } from "@capacitor/core";
+import { App } from "@capacitor/app";
 import { api, type User } from "./api";
 import {
   DEVICE_TZ_SYNC_DEBOUNCE_MS,
@@ -18,8 +20,8 @@ type Args = {
 
 /**
  * After session ready, keep the signed-in account timezone in sync with the device.
- * Re-checks on visibility (foreground) and window focus, debounced, and PATCHes
- * only when the detected IANA name is valid and different from what is stored.
+ * Re-checks on visibility (foreground), window focus, and Capacitor appStateChange,
+ * debounced, and PATCHes only when the detected IANA name is valid and different.
  */
 export function useDeviceTimezoneSync({ sessionReady, user, mergeUser }: Args) {
   const userRef = useRef(user);
@@ -83,13 +85,29 @@ export function useDeviceTimezoneSync({ sessionReady, user, mergeUser }: Args) {
 
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("focus", onFocus);
+
+    let handle: PluginListenerHandle | null = null;
+    let disposed = false;
+    if (Capacitor.isNativePlatform()) {
+      void App.addListener("appStateChange", ({ isActive }) => {
+        if (isActive) schedule(false);
+      })
+        .then((h) => {
+          if (disposed) void h.remove();
+          else handle = h;
+        })
+        .catch(() => undefined);
+    }
+
     return () => {
+      disposed = true;
       if (timerRef.current) {
         clearTimeout(timerRef.current);
         timerRef.current = null;
       }
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("focus", onFocus);
+      if (handle) void handle.remove();
     };
     // Re-bind when the signed-in user changes, not on every mergeUser patch.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- user.id is the identity; body reads userRef

@@ -25,8 +25,14 @@ import { useI18n, type MessageKey } from "@/lib/i18n";
 import { localizeProtocolText } from "@/lib/protocolNl";
 import { useApp, type NatalChartSummary } from "@/lib/store";
 import { triggerHaptic } from "@/lib/haptics";
-import { pruneDatedStorageKeys } from "@/lib/pruneDatedStorage";
-import { formatResetsIn, noveltyDayKey, prevNoveltyDayKey } from "@/lib/timezone";
+import { formatResetsIn } from "@/lib/timezone";
+import { useBaselineDayClock } from "@/lib/useBaselineDayClock";
+import {
+  leadFpKey,
+  loadLeadFingerprint,
+  prevDayKeyFromYmd,
+  saveLeadFingerprint,
+} from "@/lib/protocolLeadFingerprint";
 import { youChipLabel } from "@/lib/youChipLabel";
 import { authorityShortLabel } from "@/lib/chartBodygraphInteractive";
 import {
@@ -34,23 +40,23 @@ import {
   type DayCompletions,
   type WeekCompletedRow,
   isTodayMoveDone,
-  dayKeyInZone,
+  baselineDayKeyInZone,
   clearStaleTimedLeads,
   doneMapForProtocolRows,
   clearPendingCompletion,
   enqueuePendingCompletion,
   formatWeekDayLabel,
   loadDayCompletions,
-  loadWeekCompleted,
+  loadLast7DaysCompleted,
   mergeServerCompletions,
   pendingItemIdsForDay,
+  rollingDayKeysEndingAt,
   timedLeadCountsAsDone,
   resolveProtocolsTz,
   saveDayCompletions,
   setCompletionNote,
   toggleCompletion,
-  weekDayKeysInZone,
-  weekRangeLabelPart,
+  weekdayLetterForDayKey,
 } from "@/lib/protocolCompletions";
 import {
   dropProtocolStack,
@@ -110,42 +116,6 @@ function isSelfNatal(chart: NatalChartSummary | null | undefined): chart is Nata
 }
 
 const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
-
-function leadFpKey(userId: number, chartId: number, day: string): string {
-  return `hd-biohack:protocol-leads:v1:${userId}:${chartId}:${day}`;
-}
-
-function loadLeadFingerprint(key: string): string | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as { fingerprint?: string };
-    return typeof parsed?.fingerprint === "string" && parsed.fingerprint
-      ? parsed.fingerprint
-      : null;
-  } catch {
-    return null;
-  }
-}
-
-function saveLeadFingerprint(key: string, fingerprint: string, whatsNew?: WhatsNew | null) {
-  if (typeof window === "undefined") return;
-  pruneDatedStorageKeys("hd-biohack:protocol-leads:v1:", 45);
-  try {
-    localStorage.setItem(
-      key,
-      JSON.stringify({ fingerprint, whats_new: whatsNew ?? null, saved_at: Date.now() })
-    );
-  } catch {
-    /* ignore quota */
-  }
-}
-
-
-
-
-
 
 type TimedLeadSnap = { id: string; item: string; inInventory?: boolean };
 
@@ -321,9 +291,11 @@ export default function BiohackPage() {
   const [highlightTodayKitPick, setHighlightTodayKitPick] = useState(false);
   const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const protocolsTz = resolveProtocolsTz(user?.preferred_timezone);
-  const dayKey = dayKeyInZone(protocolsTz);
-  /** Lead-fingerprint / novelty day keys follow the account timezone 07:00 bucket. */
-  const noveltyDayKeyNow = noveltyDayKey(user?.preferred_timezone);
+  const { dayKey: baselineDayKey, now: clockNow } = useBaselineDayClock(user?.preferred_timezone);
+  const dayKey = baselineDayKey;
+  /** Lead-fingerprint / novelty day keys share the unified 04:00 Baseline day. */
+  const noveltyDayKeyNow = baselineDayKey;
+  const last7Keys = useMemo(() => rollingDayKeysEndingAt(dayKey, 7), [dayKey]);
 
   // Show the last good stack for this user, chart, and novelty day, then revalidate.
   useClientLayoutEffect(() => {
@@ -502,8 +474,8 @@ export default function BiohackPage() {
       setWeekRows([]);
       return;
     }
-    setWeekRows(loadWeekCompleted(user.id, youChart.id, new Date(), protocolsTz));
-  }, [user, youChart, protocolsTz]);
+    setWeekRows(loadLast7DaysCompleted(user.id, youChart.id, new Date(), protocolsTz, dayKey));
+  }, [user, youChart, protocolsTz, dayKey]);
 
   const syncCompletionToServer = useCallback(
     (
@@ -538,7 +510,7 @@ export default function BiohackPage() {
     [user, youChart, dayKey]
   );
 
-  // Local cache first, then hydrate from server (account TZ day/week)
+  // Local cache first, then hydrate from server (unified 04:00 Baseline day / rolling last 7 days)
   useEffect(() => {
     if (activeUserId == null || activeChartId == null || !biohackingUnlocked) {
       setCompletions({});
@@ -551,17 +523,16 @@ export default function BiohackPage() {
     const local = loadDayCompletions(activeUserId, activeChartId, dayKey);
     completionsRef.current = local;
     setCompletions(local);
-    setWeekRows(loadWeekCompleted(activeUserId, activeChartId, new Date(), protocolsTz));
+    setWeekRows(loadLast7DaysCompleted(activeUserId, activeChartId, new Date(), protocolsTz, dayKey));
 
     let cancelled = false;
-    const weekKeys = weekDayKeysInZone(protocolsTz);
-    const from = weekKeys[0];
-    const to = weekKeys[6];
+    const from = last7Keys[0];
+    const to = last7Keys[last7Keys.length - 1];
     (async () => {
       try {
         const weekRes = await api.listProtocolCompletions(activeUserId, activeChartId, { from, to });
         if (cancelled) return;
-        // Write each server day into local cache, then rebuild week rows
+        // Write each server day into local cache, then rebuild rolling 7-day rows
         const byDay = new Map<string, typeof weekRes.items>();
         for (const row of weekRes.items || []) {
           const list = byDay.get(row.day) || [];
@@ -585,7 +556,7 @@ export default function BiohackPage() {
           const m = mergeServerCompletions(base, rows, pendingItemIdsForDay(activeUserId, activeChartId, d));
           saveDayCompletions(activeUserId, activeChartId, d, m);
         }
-        setWeekRows(loadWeekCompleted(activeUserId, activeChartId, new Date(), protocolsTz));
+        setWeekRows(loadLast7DaysCompleted(activeUserId, activeChartId, new Date(), protocolsTz, dayKey));
       } catch {
         /* offline / API error — keep local */
       }
@@ -593,7 +564,7 @@ export default function BiohackPage() {
     return () => {
       cancelled = true;
     };
-  }, [activeUserId, activeChartId, biohackingUnlocked, dayKey, protocolsTz]);
+  }, [activeUserId, activeChartId, biohackingUnlocked, dayKey, protocolsTz, last7Keys]);
 
   useEffect(() => {
     return () => {
@@ -638,14 +609,14 @@ export default function BiohackPage() {
         const day = noveltyDayKeyNow;
         const tz = user.preferred_timezone ?? null;
         const yFp = loadLeadFingerprint(
-          leadFpKey(user.id, youChart.id, prevNoveltyDayKey(user?.preferred_timezone))
+          leadFpKey(user.id, youChart.id, prevDayKeyFromYmd(day))
         );
         // Today's kit pick comes from /transits/today; apply it as soon as it lands so a
         // slow protocol rebuild cannot leave the pick on a removed or swapped item.
         // Timed rows paint when the protocol returns. Transits stay in parallel.
         let transitIndication: TodayIndicationPayload | null = null;
         const transitP = api
-          .transitsToday(youChart.id, { userId: user.id })
+          .transitsToday(youChart.id, { userId: user.id, dayKey: day })
           .then((res) => {
             transitIndication = res.indication ?? null;
             if (req === protocolReq.current && isCurrentProtocolStackEpoch(epoch) && transitIndication) {
@@ -657,6 +628,7 @@ export default function BiohackPage() {
         const protoRes = await api.protocol(user.id, youChart.id, {
           yesterdayLeadFingerprint: yFp,
           force: Boolean(opts?.rebuild),
+          dayKey: day,
         });
         if (req !== protocolReq.current || !isCurrentProtocolStackEpoch(epoch)) return null;
         setProtocol(protoRes.protocol);
@@ -869,7 +841,7 @@ export default function BiohackPage() {
   const weekly = (protocol?.weekly_plan as Record<string, unknown>) || null;
   const baseline = (protocol?.natal_baseline as Record<string, unknown>) || null;
 
-  const asOfLabel = formatResetsIn(new Date(), user?.preferred_timezone, t);
+  const asOfLabel = formatResetsIn(clockNow, user?.preferred_timezone, t);
   const resolvingYou = natalBindingLoading || !youReady;
 
   const checkItems = useMemo(() => {
@@ -1002,7 +974,11 @@ export default function BiohackPage() {
       const wasComplete =
         checkItems.length > 0 &&
         checkItems.every((c) => timedLeadCountsAsDone(prev[c.id], c.label, c.altLabels));
-      const next = toggleCompletion(prev, it.id, { label: it.label, kind: it.kind });
+      const next = toggleCompletion(prev, it.id, {
+        label: it.label,
+        kind: it.kind,
+        altLabels: it.altLabels,
+      });
       completionsRef.current = next;
       setCompletions(next);
       saveDayCompletions(user.id, youChart.id, dayKey, next);
@@ -1221,10 +1197,8 @@ export default function BiohackPage() {
                     theme={String(weekly.theme || "")}
                     skyNote={String(weekly.sky_note || protocol.daily_directive || "")}
                     weekRows={weekRows}
-                    weekLabel={(() => {
-                      const weekPart = weekRangeLabelPart(protocolsTz);
-                      return t(weekPart.key, weekPart.params);
-                    })()}
+                    weekLabel={t("page.protocols.thisWeek")}
+                    dayKeys={last7Keys}
                     timeZone={protocolsTz}
                   />
                 ) : null
@@ -1409,12 +1383,14 @@ function WeekSkyCard({
   skyNote,
   weekRows,
   weekLabel,
+  dayKeys,
   timeZone,
 }: {
   theme: string;
   skyNote: string;
   weekRows: WeekCompletedRow[];
   weekLabel: string;
+  dayKeys?: string[];
   timeZone?: string | null;
 }) {
   const { t, locale } = useI18n();
@@ -1435,7 +1411,10 @@ function WeekSkyCard({
     r.kind === "kit" || r.id.startsWith("today-kit:");
   const moveRows = shownRows.filter((r) => r.kind === "move" && !isTodayKitRow(r));
   const baselineRows = shownRows.filter((r) => r.kind === "baseline");
-  const weekKeys = weekDayKeysInZone(resolveProtocolsTz(timeZone));
+  const weekKeys =
+    dayKeys && dayKeys.length > 0
+      ? dayKeys
+      : rollingDayKeysEndingAt(baselineDayKeyInZone(resolveProtocolsTz(timeZone)), 7);
   const rowsByDay = new Map<string, WeekCompletedRow[]>();
   for (const row of shownRows) {
     const list = rowsByDay.get(row.day) || [];
@@ -1449,10 +1428,6 @@ function WeekSkyCard({
   const cleanWeekLabel = weekLabel
     .replace(/\s*·\s*[A-Za-z_]+\/[A-Za-z0-9_+-]+(?:\/[A-Za-z0-9_+-]+)?\s*$/, "")
     .trim();
-  const dayLetters =
-    locale === "nl"
-      ? ["M", "D", "W", "D", "V", "Z", "Z"]
-      : ["M", "T", "W", "T", "F", "S", "S"];
   const activeDaysCount = weekKeys.filter(
     (day) => (rowsByDay.get(day)?.length ?? 0) > 0,
   ).length;
@@ -1489,14 +1464,14 @@ function WeekSkyCard({
             </span>
           </span>
           <span className="proto-week-dots" data-testid="week-day-dots" aria-hidden="true">
-            {weekKeys.map((day, idx) => {
+            {weekKeys.map((day) => {
               const hasActivity = (rowsByDay.get(day)?.length ?? 0) > 0;
               return (
                 <span
                   key={day}
                   className={`proto-week-dot${hasActivity ? " is-done" : ""}`}
                 >
-                  {dayLetters[idx] ?? ""}
+                  {weekdayLetterForDayKey(day, locale)}
                 </span>
               );
             })}

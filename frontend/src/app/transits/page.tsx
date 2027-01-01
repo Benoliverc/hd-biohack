@@ -32,6 +32,7 @@ import LiteracyCoach from "@/components/LiteracyCoach";
 import { useLiteracyHowToReadOptional } from "@/components/LiteracyHowToReadContext";
 import { authorityFromChart, strategyFromChart, typeFromChart } from "@/lib/share/graphFromChart";
 import { formatPlanetLabel } from "@/lib/vsYesterdayDisplay";
+import { useBaselineDayClock } from "@/lib/useBaselineDayClock";
 import "@/components/today-editorial.css";
 
 function isSelfRow(row: { slot_kind?: string }): boolean {
@@ -108,6 +109,9 @@ function isBridgedChannelRowTarget(targetId: string): boolean {
 export default function TransitsPage() {
   const { t, locale } = useI18n();
   const { user, natalChartId, natalBindingLoading, setNatalChart, previewAsFree, biohackingUnlocked } = useApp();
+  const { dayKey: baselineDayKey } = useBaselineDayClock(user?.preferred_timezone);
+  const baselineDayKeyRef = useRef(baselineDayKey);
+  baselineDayKeyRef.current = baselineDayKey;
   const howToRead = useLiteracyHowToReadOptional();
   const [youChart, setYouChart] = useState<NatalChartSummary | null>(null);
   /** Full natal chart_json for share card BodyGraph (no PII on the image). */
@@ -241,6 +245,7 @@ export default function TransitsPage() {
       const todayPromise = api.transitsToday(youChart.id, {
         userId: user?.id,
         previewAsFree,
+        dayKey: baselineDayKeyRef.current,
       });
       const invPromise =
         user?.id != null && biohackingUnlocked && !previewAsFree
@@ -309,6 +314,15 @@ export default function TransitsPage() {
     if (natalBindingLoading || !youReady || !youChart) return;
     void fetchToday({ quiet: true });
   }, [user?.preferred_timezone, natalBindingLoading, youReady, youChart, fetchToday]);
+
+  // Quietly refresh Today when the unified 04:00 Baseline day rolls over.
+  const lastTodayDayRef = useRef<string>(baselineDayKey);
+  useEffect(() => {
+    if (lastTodayDayRef.current === baselineDayKey) return;
+    lastTodayDayRef.current = baselineDayKey;
+    if (natalBindingLoading || !youReady || !youChart) return;
+    void fetchToday({ quiet: true });
+  }, [baselineDayKey, natalBindingLoading, youReady, youChart, fetchToday]);
 
   useEffect(() => {
     const onReconnect = () => {
@@ -780,7 +794,7 @@ export default function TransitsPage() {
           definedCenters={((youChartPayload?.defined_centers as string[]) || [])}
           newlyDefinedCenters={newlyDefinedCenters}
           bridgedChannels={bridgedChannels}
-          noveltyDay={noveltyDay}
+          noveltyDay={noveltyDay || baselineDayKey}
         />
       ) : null}
     </div>
@@ -861,6 +875,7 @@ export default function TransitsPage() {
             }
             bridgedChannels={bridgedChannels}
             noveltyDay={noveltyDay}
+            baselineDayKey={baselineDayKey}
             newlyDefinedCenters={newlyDefinedCenters.length ? newlyDefinedCenters : undefined}
             transitGates={overlay?.transit_gates ?? null}
             sunGate={sunGate}

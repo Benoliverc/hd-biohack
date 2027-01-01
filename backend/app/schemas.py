@@ -501,6 +501,7 @@ class UsageStatsDay(BaseModel):
     day: str
     logins: int
     unique_users_logged_in: int
+    active_users: int = 0
     charts_generated: int
     protocols_generated: int
     moves_completed: int = 0
@@ -512,6 +513,7 @@ class UsageStatsWeek(BaseModel):
     week_start: str
     logins: int
     unique_users_logged_in: int
+    active_users: int = 0
     charts_generated: int
     protocols_generated: int
     moves_completed: int = 0
@@ -522,6 +524,7 @@ class UsageStatsMonth(BaseModel):
     month: str
     logins: int
     unique_users_logged_in: int
+    active_users: int = 0
     charts_generated: int
     protocols_generated: int
     moves_completed: int = 0

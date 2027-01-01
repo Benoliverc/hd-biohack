@@ -25,9 +25,12 @@ function purgeUserLocalCaches() {
   clearProtocolStackCaches();
   if (typeof window === "undefined") return;
   const prefixes = [
+    "hd-biohack:protocol-done:v1:",
+    "hd-biohack:protocol-done:v2:",
     "hd-biohack:protocol-completions:",
     "hd-biohack:pending-completions:",
     "hd-biohack:protocol-leads:",
+    "hd-biohack:protocol-dial:",
   ];
   try {
     const doomed: string[] = [];

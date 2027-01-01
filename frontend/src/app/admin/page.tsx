@@ -516,7 +516,7 @@ export default function AdminPage() {
     if (period === "week") {
       const last = weekly[weekly.length - 1];
       return {
-        label: last?.week ? `Week ${last.week} (HKT)` : "This week (HKT)",
+        label: last?.week ? `Week ${last.week} (Mon-Sun HKT)` : "Current Mon-Sun week (HKT)",
         pageVisits: last?.page_visits ?? EMPTY_PAGE_VISITS,
       };
     }
@@ -706,10 +706,10 @@ export default function AdminPage() {
                 {loadingPulse ? "..." : `${pulse?.new_today_count ?? 0} today`}
               </p>
               <p className="mt-1 text-xs text-fg-secondary">
-                {pulse?.new_this_week ?? 0} this week ·{" "}
+                {pulse?.new_this_week ?? 0} last 7d ·{" "}
                 {pulse
-                  ? `${pulse.week_spark_delta >= 0 ? "+" : ""}${pulse.week_spark_delta} vs last week`
-                  : "HKT window"}
+                  ? `${pulse.week_spark_delta >= 0 ? "+" : ""}${pulse.week_spark_delta} vs prior 7d`
+                  : "7d HKT window"}
               </p>
             </article>
             <article className="admin-card">
@@ -1173,7 +1173,7 @@ export default function AdminPage() {
                         {daily.slice().reverse().map((row) => (
                           <tr key={row.day}>
                             <td className="tabular-nums font-medium text-fg">{row.day}</td>
-                            <td className="tabular-nums">{row.unique_users_logged_in}</td>
+                            <td className="tabular-nums">{row.active_users ?? row.unique_users_logged_in}</td>
                             <td className="tabular-nums">{row.moves_completed ?? 0}</td>
                             <td className="tabular-nums">{row.logins}</td>
                             <td className="tabular-nums">{row.charts_generated}</td>
@@ -1425,7 +1425,7 @@ export default function AdminPage() {
                   ? "..."
                   : `${pct(insights?.return_d1_pct)} / ${pct(insights?.return_d7_pct)}`
               }
-              hint="Cohort retention"
+              hint={insightsPeriod === 7 ? "D1 eligible · D7 needs 30d+" : "Mature cohort retention"}
             />
             <MetricCard
               label="Median since seen"

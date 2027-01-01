@@ -1,4 +1,4 @@
-"""Daily Novelty Contract — 07:00-bucketed daily_signal waterfall (account TZ, HD × transits only)."""
+"""Daily Novelty Contract — 04:00-bucketed daily_signal waterfall (account TZ, HD × transits only)."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from ..hd.channels import GATE_TO_CENTER
 
 DEFAULT_TZ_NAME = "Asia/Hong_Kong"
 HKT = ZoneInfo(DEFAULT_TZ_NAME)
-BUCKET_HOUR = 7  # 07:00 in the account timezone (fallback Asia/Hong_Kong)
+BUCKET_HOUR = 4  # 04:00 in the account timezone (fallback Asia/Hong_Kong)
 
 
 def resolve_zone(tz_name: str | None = None) -> ZoneInfo:
@@ -23,7 +23,7 @@ def resolve_zone(tz_name: str | None = None) -> ZoneInfo:
 
 
 def novelty_today(tz_name: str | None = None) -> date:
-    """Current novelty calendar day, flipping at 07:00 in the account timezone."""
+    """Current unified Baseline day, flipping at 04:00 in the account timezone."""
     zone = resolve_zone(tz_name)
     now = datetime.now(zone)
     if now.hour < BUCKET_HOUR:
@@ -32,7 +32,7 @@ def novelty_today(tz_name: str | None = None) -> date:
 
 
 def novelty_bucket_instant(day: date | None = None, tz_name: str | None = None) -> datetime:
-    """Ephemeris bucket at 07:00 in the account timezone for novelty day D."""
+    """Ephemeris bucket at 04:00 in the account timezone for novelty day D."""
     zone = resolve_zone(tz_name)
     if day is None:
         day = novelty_today(tz_name)
@@ -121,12 +121,12 @@ GATE_CUE: dict[int, str] = {
 
 
 def hkt_bucket_instant(day: date | None = None, tz_name: str | None = None) -> datetime:
-    """Ephemeris bucket at 07:00 in tz_name (fallback Asia/Hong_Kong) for novelty day D."""
+    """Ephemeris bucket at 04:00 in tz_name (fallback Asia/Hong_Kong) for novelty day D."""
     return novelty_bucket_instant(day, tz_name)
 
 
 def hkt_today(tz_name: str | None = None) -> date:
-    """Current novelty day in tz_name (fallback Asia/Hong_Kong), flipping at 07:00."""
+    """Current unified Baseline day in tz_name (fallback Asia/Hong_Kong), flipping at 04:00."""
     return novelty_today(tz_name)
 
 
@@ -138,13 +138,11 @@ def completion_counts_for_novelty(
 ) -> bool:
     """Whether a completion row feeds Today uniqueness for novelty day ``novelty_day``.
 
-    Protocols stamps user taps on the account-timezone calendar (midnight).
-    Uniqueness uses the 07:00 novelty bucket. A row dated after ``novelty_day``
-    is a calendar-ahead tap from the midnight–07:00 gap and does not count.
-    A row dated on ``novelty_day`` but written before 07:00 in the account
-    timezone was tapped during the previous novelty day and must not lock this
-    novelty day's Move, fact, or kit. Earlier days count: those headlines were
-    actually served, including a gap tap that landed on a past calendar date.
+    Move, Protocols, and completions all share the unified 04:00 Baseline day.
+    A row dated after ``novelty_day`` is a future-dated row and does not count.
+    A legacy row dated on ``novelty_day`` written before 04:00 in the account
+    timezone belongs to the previous Baseline day and must not lock this day's
+    Move, fact, or kit. Earlier days count: those headlines were actually served.
     A missing ``updated_at`` still counts by its stored day (tests and legacy rows).
     """
     if day > novelty_day:
@@ -153,9 +151,11 @@ def completion_counts_for_novelty(
         return True
     if updated_at is None:
         return True
+    zone = resolve_zone(tz_name)
+    midnight = datetime(day.year, day.month, day.day, 0, 0, 0, tzinfo=zone)
     bucket = novelty_bucket_instant(day, tz_name)
     stamp = updated_at if updated_at.tzinfo is not None else updated_at.replace(tzinfo=timezone.utc)
-    return stamp >= bucket
+    return not (midnight <= stamp < bucket)
 
 
 def _act(transit: dict[str, Any] | None, planet: str) -> dict[str, Any] | None:
@@ -771,7 +771,6 @@ def compute_sky_story(
         )
         sun_gate_changed = today["sun_gate"] != yest["sun_gate"]
         sun_line_changed = today["sun_line"] != yest["sun_line"]
-        bridge_flipped = today["bridges"] != yest["bridges"]
         newly_flipped = today["newly"] != yest["newly"]
         hanging_flipped = today["hanging"] != yest["hanging"]
 
@@ -824,8 +823,12 @@ def compute_sky_story(
                     day=sun_day,
                 )
 
-        if today["bridges"]:
-            if bridge_flipped:
+        today_bridges = {b for b in today["bridges"].split("|") if b}
+        yest_bridges = {b for b in yest["bridges"].split("|") if b}
+        added_bridges = today_bridges - yest_bridges
+        cleared_bridges = yest_bridges - today_bridges
+        if today_bridges:
+            if added_bridges:
                 _add_line("A bridge flipped on today.", "today.skyStory.bridgeOn")
             elif bridge_day > 1:
                 _add_line(
@@ -835,7 +838,7 @@ def compute_sky_story(
                 )
             else:
                 _add_line("A bridge is active today.", "today.skyStory.bridgeActive")
-        elif bridge_flipped and yest["bridges"]:
+        elif cleared_bridges:
             _add_line("Yesterday's bridge cleared.", "today.skyStory.bridgeCleared")
 
         if newly_flipped and today["newly"]:

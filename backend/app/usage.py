@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 from typing import Any, Literal
 from urllib.parse import urlsplit
 
+from sqlalchemy import and_, or_
 from sqlalchemy.orm import Session
 
 from .config import get_settings
@@ -320,19 +321,26 @@ def _aggregate_rows(
     rows: list[tuple[Any, ...]],
     *,
     seed_ids: set[int],
+    extra_active_users: set[int] | None = None,
 ) -> dict[str, Any]:
     logins = 0
     login_users: set[int] = set()
+    active_users_set: set[int] = {
+        int(uid) for uid in (extra_active_users or ()) if uid not in seed_ids
+    }
     charts = 0
     protocols = 0
     page_visits = _empty_page_visits()
     page_users: dict[str, set[int]] = {k: set() for k in PAGE_KEYS}
     for et, uid, meta in rows:
-        seed_user = uid is not None and uid in seed_ids
+        if uid is not None and uid in seed_ids:
+            continue
+        if uid is not None:
+            active_users_set.add(int(uid))
         if et == "login":
             logins += 1
-            if uid is not None and not seed_user:
-                login_users.add(uid)
+            if uid is not None:
+                login_users.add(int(uid))
         elif et == "chart_generated":
             charts += 1
         elif et == "protocol_generated":
@@ -342,13 +350,14 @@ def _aggregate_rows(
             if page is None:
                 continue
             page_visits[page]["views"] += 1
-            if uid is not None and not seed_user:
-                page_users[page].add(uid)
+            if uid is not None:
+                page_users[page].add(int(uid))
     for k in PAGE_KEYS:
         page_visits[k]["unique_users"] = len(page_users[k])
     return {
         "logins": logins,
         "unique_users_logged_in": len(login_users),
+        "active_users": len(active_users_set),
         "charts_generated": charts,
         "protocols_generated": protocols,
         "page_visits": page_visits,
@@ -372,29 +381,46 @@ def _aggregate_bucket(
     return _aggregate_rows(rows, seed_ids=seed_ids)
 
 
-def _move_counts_by_day(
+def _move_users_by_hkt_day(
     db: Session,
     start_d: date,
     end_d: date,
     *,
     seed_ids: set[int],
-) -> dict[date, int]:
+) -> dict[date, set[int]]:
+    win_start, _ = hkt_day_bounds_utc(start_d)
+    _, win_end = hkt_day_bounds_utc(end_d)
     rows = (
-        db.query(ProtocolCompletion.day, ProtocolCompletion.user_id)
+        db.query(
+            ProtocolCompletion.day,
+            ProtocolCompletion.updated_at,
+            ProtocolCompletion.user_id,
+        )
         .filter(
             ProtocolCompletion.done.is_(True),
             ProtocolCompletion.kind == "move",
             ProtocolCompletion.item_id.notlike("today-fact:%"),
-            ProtocolCompletion.day >= start_d,
-            ProtocolCompletion.day <= end_d,
+            or_(
+                and_(
+                    ProtocolCompletion.updated_at >= win_start,
+                    ProtocolCompletion.updated_at < win_end,
+                ),
+                and_(
+                    ProtocolCompletion.updated_at.is_(None),
+                    ProtocolCompletion.day >= start_d,
+                    ProtocolCompletion.day <= end_d,
+                ),
+            ),
         )
         .all()
     )
-    out: dict[date, int] = {}
-    for d, uid in rows:
-        if d is None or (uid is not None and uid in seed_ids):
+    out: dict[date, set[int]] = {}
+    for d, upd, uid in rows:
+        if uid is None or uid in seed_ids:
             continue
-        out[d] = out.get(d, 0) + 1
+        hkt_d = hkt_calendar_date(upd) if upd is not None else d
+        if hkt_d is not None and start_d <= hkt_d <= end_d:
+            out.setdefault(hkt_d, set()).add(int(uid))
     return out
 
 
@@ -424,14 +450,21 @@ def stats_daily(
     )
     buckets: dict[date, list[tuple[Any, ...]]] = {}
     for created_at, et, uid, meta in all_rows:
-        b_day = (created_at + timedelta(hours=8)).date()
+        if created_at is None:
+            continue
+        b_day = hkt_calendar_date(created_at)
         buckets.setdefault(b_day, []).append((et, uid, meta))
-    move_by_day = _move_counts_by_day(db, start_d, end_d, seed_ids=seed_ids)
+    move_users_by_day = _move_users_by_hkt_day(db, start_d, end_d, seed_ids=seed_ids)
     out: list[dict[str, Any]] = []
     d = start_d
     while d <= end_d:
-        agg = _aggregate_rows(buckets.get(d, []), seed_ids=seed_ids)
-        out.append({"day": d.isoformat(), "moves_completed": move_by_day.get(d, 0), **agg})
+        day_move_users = move_users_by_day.get(d, set())
+        agg = _aggregate_rows(
+            buckets.get(d, []),
+            seed_ids=seed_ids,
+            extra_active_users=day_move_users,
+        )
+        out.append({"day": d.isoformat(), "moves_completed": len(day_move_users), **agg})
         d += timedelta(days=1)
     return out
 
@@ -442,7 +475,7 @@ def stats_weekly(
     weeks: int = 12,
 ) -> list[dict[str, Any]]:
     today = hkt_today_date()
-    # Monday of the current Asia/Hong_Kong week (same clock as weekDayKeysInZone).
+    # Monday of the current Asia/Hong_Kong ISO calendar week.
     monday = hkt_week_monday(today)
     seed_ids = _seed_user_id_set(db)
     first_day = monday - timedelta(weeks=weeks - 1)
@@ -461,24 +494,32 @@ def stats_weekly(
     )
     buckets: dict[date, list[tuple[Any, ...]]] = {}
     for created_at, et, uid, meta in all_rows:
-        b_monday = hkt_week_monday((created_at + timedelta(hours=8)).date())
+        if created_at is None:
+            continue
+        b_monday = hkt_week_monday(hkt_calendar_date(created_at))
         buckets.setdefault(b_monday, []).append((et, uid, meta))
-    move_by_day = _move_counts_by_day(db, first_day, last_day, seed_ids=seed_ids)
-    move_by_week: dict[date, int] = {}
-    for md, cnt in move_by_day.items():
-        wm = hkt_week_monday(md)
-        move_by_week[wm] = move_by_week.get(wm, 0) + cnt
+    move_users_by_day = _move_users_by_hkt_day(db, first_day, last_day, seed_ids=seed_ids)
     out: list[dict[str, Any]] = []
     for i in range(weeks - 1, -1, -1):
         week_start = monday - timedelta(weeks=i)
         iso = week_start.isocalendar()
         key = f"{iso.year}-W{iso.week:02d}"
-        agg = _aggregate_rows(buckets.get(week_start, []), seed_ids=seed_ids)
+        week_move_count = 0
+        week_move_users: set[int] = set()
+        for offset in range(7):
+            du = move_users_by_day.get(week_start + timedelta(days=offset), set())
+            week_move_count += len(du)
+            week_move_users.update(du)
+        agg = _aggregate_rows(
+            buckets.get(week_start, []),
+            seed_ids=seed_ids,
+            extra_active_users=week_move_users,
+        )
         out.append(
             {
                 "week": key,
                 "week_start": week_start.isoformat(),
-                "moves_completed": move_by_week.get(week_start, 0),
+                "moves_completed": week_move_count,
                 **agg,
             }
         )
@@ -504,16 +545,18 @@ def stats_monthly(
     months_list.reverse()
     seed_ids = _seed_user_id_set(db)
     move_by_month: dict[tuple[int, int], int] = {}
+    move_users_by_month: dict[tuple[int, int], set[int]] = {}
     if months_list:
         m_last = months_list[-1]
         if m_last.month == 12:
             last_bound = date(m_last.year + 1, 1, 1) - timedelta(days=1)
         else:
             last_bound = date(m_last.year, m_last.month + 1, 1) - timedelta(days=1)
-        move_by_day = _move_counts_by_day(db, months_list[0], last_bound, seed_ids=seed_ids)
-        for md, cnt in move_by_day.items():
+        move_users_by_day = _move_users_by_hkt_day(db, months_list[0], last_bound, seed_ids=seed_ids)
+        for md, uids in move_users_by_day.items():
             mk = (md.year, md.month)
-            move_by_month[mk] = move_by_month.get(mk, 0) + cnt
+            move_by_month[mk] = move_by_month.get(mk, 0) + len(uids)
+            move_users_by_month.setdefault(mk, set()).update(uids)
     rows_by_month: dict[tuple[int, int], list[tuple[Any, ...]]] = {}
     if months_list:
         m_first = months_list[0]
@@ -543,7 +586,11 @@ def stats_monthly(
     for m_start in months_list:
         key = f"{m_start.year:04d}-{m_start.month:02d}"
         mk = (m_start.year, m_start.month)
-        agg = _aggregate_rows(rows_by_month.get(mk, []), seed_ids=seed_ids)
+        agg = _aggregate_rows(
+            rows_by_month.get(mk, []),
+            seed_ids=seed_ids,
+            extra_active_users=move_users_by_month.get(mk, set()),
+        )
         out.append(
             {
                 "month": key,
@@ -670,6 +717,9 @@ def hkt_period_bounds(period_days: int) -> tuple[datetime, datetime]:
     return start, end
 
 
+_DEV_SEED_EMAILS = frozenset({"dev.free@example.com", "dev.pro@example.com"})
+
+
 def _is_seed_or_dev_email(email: str | None) -> bool:
     """Same heuristic as is_seed_or_dev_user, for emails without a User row."""
     value = (email or "").strip().lower()
@@ -677,18 +727,30 @@ def _is_seed_or_dev_email(email: str | None) -> bool:
         return True
     if value.endswith("@test.hd-biohack.local"):
         return True
+    if value in _DEV_SEED_EMAILS:
+        return True
     return False
 
 
 def is_seed_or_dev_user(user: User) -> bool:
-    """Heuristic: local/test emails are seed/dev accounts for total-account pulse."""
+    """Heuristic: local/test emails and auth_provider='dev' are seed/dev accounts."""
+    if getattr(user, "auth_provider", None) == "dev":
+        return True
     return _is_seed_or_dev_email(user.email)
 
 
 def _seed_user_id_set(db: Session) -> set[int]:
     return {
         int(row[0])
-        for row in db.query(User.id).filter(User.email.ilike("%.local")).all()
+        for row in db.query(User.id)
+        .filter(
+            or_(
+                User.email.ilike("%.local"),
+                User.email.in_(tuple(_DEV_SEED_EMAILS)),
+                User.auth_provider == "dev",
+            )
+        )
+        .all()
     }
 
 
@@ -747,8 +809,7 @@ def _compute_platform_snapshot(
         cfg_web=settings.latest_web_version,
         live_web_build=live_web_build,
     )
-    now = _utcnow()
-    since_7d = now - timedelta(days=7)
+    since_7d, _ = hkt_day_bounds_utc(hkt_today_date() - timedelta(days=6))
     real_ids = [u.id for u in real_users]
     max_event_by_user: dict[int, datetime] = {}
     if real_ids:
@@ -762,6 +823,23 @@ def _compute_platform_snapshot(
         ):
             if uid is not None and dt is not None:
                 max_event_by_user[int(uid)] = dt
+        for uid, dt in (
+            db.query(ProtocolCompletion.user_id, sqla_func.max(ProtocolCompletion.updated_at))
+            .filter(
+                ProtocolCompletion.user_id.in_(real_ids),
+                ProtocolCompletion.done.is_(True),
+                ProtocolCompletion.kind == "move",
+                ProtocolCompletion.item_id.notlike("today-fact:%"),
+                ProtocolCompletion.updated_at.isnot(None),
+            )
+            .group_by(ProtocolCompletion.user_id)
+            .all()
+        ):
+            if uid is not None and dt is not None:
+                iuid = int(uid)
+                prev = max_event_by_user.get(iuid)
+                if prev is None or dt > prev:
+                    max_event_by_user[iuid] = dt
 
     total_real = len(real_users)
     split_counts: dict[str, int] = {k: 0 for k in PLATFORM_ORDER}
@@ -933,6 +1011,40 @@ def _compute_dau_wau(db: Session, real_users: list[User]) -> tuple[int, int, flo
         wau_ids.add(int(uid))
         if created >= start_today:
             dau_ids.add(int(uid))
+    week_start_d = today - timedelta(days=6)
+    for uid, mday, upd in (
+        db.query(
+            ProtocolCompletion.user_id,
+            ProtocolCompletion.day,
+            ProtocolCompletion.updated_at,
+        )
+        .filter(
+            ProtocolCompletion.done.is_(True),
+            ProtocolCompletion.kind == "move",
+            ProtocolCompletion.item_id.notlike("today-fact:%"),
+            or_(
+                and_(
+                    ProtocolCompletion.updated_at >= start_week,
+                    ProtocolCompletion.updated_at < end_today,
+                ),
+                and_(
+                    ProtocolCompletion.updated_at.is_(None),
+                    ProtocolCompletion.day >= week_start_d,
+                    ProtocolCompletion.day <= today,
+                ),
+            ),
+        )
+        .all()
+    ):
+        if uid not in real_ids:
+            continue
+        iuid = int(uid)
+        wau_ids.add(iuid)
+        if upd is not None:
+            if upd >= start_today:
+                dau_ids.add(iuid)
+        elif mday == today:
+            dau_ids.add(iuid)
     dau = len(dau_ids)
     wau = len(wau_ids)
     stickiness = round(100.0 * dau / wau, 1) if wau else None
@@ -1267,7 +1379,7 @@ def overview_new_user_pulse(
             if uid is not None:
                 me_natal_ids.add(int(uid))
 
-    cutoff_7d = _utcnow() - timedelta(days=7)
+    cutoff_7d = start_week
     outdated_builds = sum(1 for st in status_by_user.values() if st in ("behind", "legacy"))
     no_chart = sum(1 for u in real_users if u.id not in me_natal_ids)
     quiet_over_7d = sum(
@@ -1283,7 +1395,13 @@ def overview_new_user_pulse(
             ProtocolCompletion.done.is_(True),
             ProtocolCompletion.kind == "move",
             ProtocolCompletion.item_id.notlike("today-fact:%"),
-            ProtocolCompletion.day == today,
+            or_(
+                and_(
+                    ProtocolCompletion.updated_at >= start_today,
+                    ProtocolCompletion.updated_at < end_today,
+                ),
+                and_(ProtocolCompletion.updated_at.is_(None), ProtocolCompletion.day == today),
+            ),
         )
         .all()
     )
@@ -1537,43 +1655,56 @@ def compute_activation_funnel(db: Session, *, period_days: int = 7) -> dict[str,
 
 
 def compute_overview_health(db: Session, *, new_today_count: int) -> dict[str, Any]:
-    """Health strip: unique logins today, new today, Today engagement among today's logins."""
+    """Health strip: unique logins today, unified active users today, Today engagement."""
     today = hkt_today_date()
     start, end = hkt_day_bounds_utc(today)
     seed_ids = _seed_user_id_set(db)
     login_ids: set[int] = set()
-    for (uid,) in (
-        db.query(UsageEvent.user_id)
+    today_active_ids: set[int] = set()
+    today_viewers: set[int] = set()
+    for uid, et, meta in (
+        db.query(UsageEvent.user_id, UsageEvent.event_type, UsageEvent.metadata_json)
         .filter(
-            UsageEvent.event_type == "login",
             UsageEvent.created_at >= start,
             UsageEvent.created_at < end,
             UsageEvent.user_id.isnot(None),
+        )
+        .all()
+    ):
+        if uid is None or uid in seed_ids:
+            continue
+        iuid = int(uid)
+        today_active_ids.add(iuid)
+        if et == "login":
+            login_ids.add(iuid)
+        elif et == "page_view" and _page_from_meta(meta if isinstance(meta, dict) else None) == "today":
+            today_viewers.add(iuid)
+    for u in db.query(User).all():
+        if is_seed_or_dev_user(u):
+            continue
+        seen = _max_dt(getattr(u, "last_seen_at", None), u.last_login_at)
+        if seen is not None and start <= seen < end:
+            today_active_ids.add(u.id)
+    for (uid,) in (
+        db.query(ProtocolCompletion.user_id)
+        .filter(
+            ProtocolCompletion.done.is_(True),
+            ProtocolCompletion.kind == "move",
+            ProtocolCompletion.item_id.notlike("today-fact:%"),
+            or_(
+                and_(ProtocolCompletion.updated_at >= start, ProtocolCompletion.updated_at < end),
+                and_(ProtocolCompletion.updated_at.is_(None), ProtocolCompletion.day == today),
+            ),
         )
         .all()
     ):
         if uid is not None and uid not in seed_ids:
-            login_ids.add(uid)
-    today_viewers: set[int] = set()
-    for uid, meta in (
-        db.query(UsageEvent.user_id, UsageEvent.metadata_json)
-        .filter(
-            UsageEvent.event_type == "page_view",
-            UsageEvent.created_at >= start,
-            UsageEvent.created_at < end,
-            UsageEvent.user_id.isnot(None),
-        )
-        .all()
-    ):
-        if uid not in login_ids:
-            continue
-        if _page_from_meta(meta if isinstance(meta, dict) else None) == "today":
-            today_viewers.add(uid)
-    active = len(login_ids)
-    viewed = len(today_viewers)
+            today_active_ids.add(int(uid))
+    active = len(today_active_ids)
+    viewed = len(today_viewers & today_active_ids)
     engagement = round(100.0 * viewed / active, 1) if active else None
     return {
-        "unique_logins_today": active,
+        "unique_logins_today": len(login_ids),
         "new_today": new_today_count,
         "today_active_users": active,
         "today_page_view_users": viewed,
@@ -1583,29 +1714,65 @@ def compute_overview_health(db: Session, *, new_today_count: int) -> dict[str, A
 
 def compute_insights(db: Session, *, period_days: int = 30) -> dict[str, Any]:
     """Cohort averages for Insights tab. period_days in {7,30,90}."""
+    from sqlalchemy import func as sqla_func
+
     if period_days not in (7, 30, 90):
         period_days = 30
     now = _utcnow()
     start, end = hkt_period_bounds(period_days)
+    period_start_d = (start + timedelta(hours=8)).date()
+    period_end_d = hkt_today_date()
     seed_ids = _seed_user_id_set(db)
+    all_users = [u for u in db.query(User).all() if not is_seed_or_dev_user(u)]
+    real_id_set = {u.id for u in all_users}
 
-    # Active = distinct users with ≥1 login in period
-    login_rows = (
-        db.query(UsageEvent.user_id, UsageEvent.created_at)
+    # Unified active users in period: any UsageEvent, last_seen/last_login, or completed Move.
+    login_by_user: dict[int, list[datetime]] = {}
+    active_ids: set[int] = set()
+    for uid, et, created in (
+        db.query(UsageEvent.user_id, UsageEvent.event_type, UsageEvent.created_at)
         .filter(
-            UsageEvent.event_type == "login",
             UsageEvent.created_at >= start,
             UsageEvent.created_at < end,
             UsageEvent.user_id.isnot(None),
         )
         .all()
-    )
-    login_by_user: dict[int, list[datetime]] = {}
-    for uid, created in login_rows:
+    ):
         if uid is None or uid in seed_ids:
             continue
-        login_by_user.setdefault(uid, []).append(created)
-    active_ids = set(login_by_user.keys())
+        iuid = int(uid)
+        active_ids.add(iuid)
+        if et == "login":
+            login_by_user.setdefault(iuid, []).append(created)
+    for u in all_users:
+        seen = _max_dt(getattr(u, "last_seen_at", None), u.last_login_at)
+        if seen is not None and start <= seen < end:
+            active_ids.add(u.id)
+    move_rows = (
+        db.query(
+            ProtocolCompletion.user_id,
+            ProtocolCompletion.day,
+            ProtocolCompletion.updated_at,
+            ProtocolCompletion.reflection,
+        )
+        .filter(
+            ProtocolCompletion.done.is_(True),
+            ProtocolCompletion.kind == "move",
+            ProtocolCompletion.item_id.notlike("today-fact:%"),
+            or_(
+                and_(ProtocolCompletion.updated_at >= start, ProtocolCompletion.updated_at < end),
+                and_(
+                    ProtocolCompletion.updated_at.is_(None),
+                    ProtocolCompletion.day >= period_start_d,
+                    ProtocolCompletion.day <= period_end_d,
+                ),
+            ),
+        )
+        .all()
+    )
+    for uid, _mday, _upd, _refl in move_rows:
+        if uid in real_id_set:
+            active_ids.add(int(uid))
     active_users = len(active_ids)
     total_logins = sum(len(v) for v in login_by_user.values())
     avg_logins = (total_logins / active_users) if active_users else 0.0
@@ -1619,10 +1786,7 @@ def compute_insights(db: Session, *, period_days: int = 30) -> dict[str, Any]:
     new_users = len(new_users_list)
 
     # Median days since last login (all accounts with a last_login_at or login event)
-    from sqlalchemy import func as sqla_func
-
     days_since: list[float] = []
-    all_users = [u for u in db.query(User).all() if not is_seed_or_dev_user(u)]
     missing_login_ids = [u.id for u in all_users if u.last_login_at is None]
     fallback_login_map: dict[int, datetime] = {}
     if missing_login_ids:
@@ -1723,41 +1887,61 @@ def compute_insights(db: Session, *, period_days: int = 30) -> dict[str, Any]:
     avg_charts = (chart_n / active_users) if active_users else 0.0
     avg_protocols = (protocol_n / active_users) if active_users else 0.0
 
-    # Return D1 / D7 among new users in period (batched query)
-    new_login_days: dict[int, set[date]] = {}
+    # Return D1 / D7 among mature new-user cohorts in period (any returning activity, HKT days)
+    new_activity_days: dict[int, set[date]] = {}
     if new_user_ids:
         for uid, created_at in (
             db.query(UsageEvent.user_id, UsageEvent.created_at)
             .filter(
                 UsageEvent.user_id.in_(new_user_ids),
-                UsageEvent.event_type == "login",
+                UsageEvent.event_type != "signup",
             )
             .all()
         ):
             if uid is not None and created_at is not None:
-                new_login_days.setdefault(int(uid), set()).add(hkt_calendar_date(created_at))
+                new_activity_days.setdefault(int(uid), set()).add(hkt_calendar_date(created_at))
+        for uid, upd in (
+            db.query(ProtocolCompletion.user_id, ProtocolCompletion.updated_at)
+            .filter(
+                ProtocolCompletion.user_id.in_(new_user_ids),
+                ProtocolCompletion.done.is_(True),
+                ProtocolCompletion.updated_at.isnot(None),
+            )
+            .all()
+        ):
+            if uid is not None and upd is not None:
+                new_activity_days.setdefault(int(uid), set()).add(hkt_calendar_date(upd))
+    today_hkt = hkt_today_date()
+    d1_eligible = 0
     d1_hit = 0
+    d7_eligible = 0
     d7_hit = 0
     for u in new_users_list:
         if u.created_at is None:
             continue
         signup_day = hkt_calendar_date(u.created_at)
-        login_days = new_login_days.get(u.id, set())
-        if (signup_day + timedelta(days=1)) in login_days:
-            d1_hit += 1
-        if (signup_day + timedelta(days=7)) in login_days:
-            d7_hit += 1
-    return_d1 = (100.0 * d1_hit / new_users) if new_users else None
-    return_d7 = (100.0 * d7_hit / new_users) if new_users else None
+        act_days = set(new_activity_days.get(u.id, set()))
+        last_seen = getattr(u, "last_seen_at", None)
+        if last_seen is not None:
+            act_days.add(hkt_calendar_date(last_seen))
+        if u.last_login_at is not None:
+            act_days.add(hkt_calendar_date(u.last_login_at))
+        if signup_day <= today_hkt - timedelta(days=1):
+            d1_eligible += 1
+            if (signup_day + timedelta(days=1)) in act_days:
+                d1_hit += 1
+        if signup_day <= today_hkt - timedelta(days=7):
+            d7_eligible += 1
+            if (signup_day + timedelta(days=7)) in act_days:
+                d7_hit += 1
+    return_d1 = (100.0 * d1_hit / d1_eligible) if d1_eligible else None
+    return_d7 = (100.0 * d7_hit / d7_eligible) if d7_eligible else None
 
     # DAU / WAU stickiness + median days since last seen
     _dau_today, _wau, stickiness_pct = _compute_dau_wau(db, all_users)
     days_since_seen: list[float] = []
-    real_id_set = {u.id for u in all_users}
     max_ev_map: dict[int, datetime] = {}
     if real_id_set:
-        from sqlalchemy import func as sqla_func
-
         for uid, dt in (
             db.query(UsageEvent.user_id, sqla_func.max(UsageEvent.created_at))
             .filter(UsageEvent.user_id.in_(real_id_set))
@@ -1772,37 +1956,21 @@ def compute_insights(db: Session, *, period_days: int = 30) -> dict[str, Any]:
             days_since_seen.append(max(0.0, (now - seen).total_seconds() / 86400.0))
     median_seen = _median(days_since_seen)
 
-    # Daily Move & reflection quality over period
-    period_start_d = (start + timedelta(hours=8)).date()
-    period_end_d = hkt_today_date()
-    move_rows = (
-        db.query(
-            ProtocolCompletion.user_id,
-            ProtocolCompletion.day,
-            ProtocolCompletion.reflection,
-        )
-        .filter(
-            ProtocolCompletion.done.is_(True),
-            ProtocolCompletion.kind == "move",
-            ProtocolCompletion.item_id.notlike("today-fact:%"),
-            ProtocolCompletion.day >= period_start_d,
-            ProtocolCompletion.day <= period_end_d,
-        )
-        .all()
-    )
+    # Daily Move & reflection quality over period (HKT day of updated_at, fallback stored day)
     move_days_by_user: dict[int, set[date]] = {}
     landed_count = 0
     missed_count = 0
-    for uid, mday, refl in move_rows:
+    for uid, mday, upd, refl in move_rows:
         if uid not in real_id_set:
             continue
-        if mday is not None:
-            move_days_by_user.setdefault(int(uid), set()).add(mday)
+        hkt_day = hkt_calendar_date(upd) if upd is not None else mday
+        if hkt_day is not None and period_start_d <= hkt_day <= period_end_d:
+            move_days_by_user.setdefault(int(uid), set()).add(hkt_day)
         if refl == "aligned":
             landed_count += 1
         elif refl == "stretched":
             missed_count += 1
-    completed_users = len([uid for uid in move_days_by_user if uid in active_ids]) if active_ids else len(move_days_by_user)
+    completed_users = len(move_days_by_user)
     repeat_movers = sum(1 for days_set in move_days_by_user.values() if len(days_set) >= 3)
     completion_rate = round(100.0 * completed_users / active_users, 1) if active_users else None
     refl_total = landed_count + missed_count
@@ -1934,9 +2102,14 @@ def compute_insights(db: Session, *, period_days: int = 30) -> dict[str, Any]:
         ):
             if uid is not None:
                 kit_by_user[int(uid)] = int(cnt)
-    kit_denom = activated_count or len(all_users)
-    users_with_kit = sum(1 for uid, cnt in kit_by_user.items() if cnt > 0)
-    total_kit = sum(kit_by_user.values())
+    if activated_count > 0:
+        kit_denom = activated_count
+        users_with_kit = sum(1 for uid in activated_ids if kit_by_user.get(uid, 0) > 0)
+        total_kit = sum(kit_by_user.get(uid, 0) for uid in activated_ids)
+    else:
+        kit_denom = len(all_users)
+        users_with_kit = sum(1 for _uid, cnt in kit_by_user.items() if cnt > 0)
+        total_kit = sum(kit_by_user.values())
 
     return {
         "period_days": period_days,
@@ -2062,6 +2235,23 @@ def list_admin_users(
         ):
             if uid is not None and max_dt is not None:
                 last_actives[int(uid)] = max_dt
+        for uid, max_dt in (
+            db.query(ProtocolCompletion.user_id, sqla_func.max(ProtocolCompletion.updated_at))
+            .filter(
+                ProtocolCompletion.user_id.in_(user_ids),
+                ProtocolCompletion.done.is_(True),
+                ProtocolCompletion.kind == "move",
+                ProtocolCompletion.item_id.notlike("today-fact:%"),
+                ProtocolCompletion.updated_at.isnot(None),
+            )
+            .group_by(ProtocolCompletion.user_id)
+            .all()
+        ):
+            if uid is not None and max_dt is not None:
+                iuid = int(uid)
+                prev = last_actives.get(iuid)
+                if prev is None or max_dt > prev:
+                    last_actives[iuid] = max_dt
         for uid, slot_kind in (
             db.query(NatalChart.user_id, NatalChart.slot_kind)
             .filter(NatalChart.user_id.in_(user_ids))
@@ -2075,7 +2265,7 @@ def list_admin_users(
             else:
                 me_natal_ids.add(iuid)
 
-    cutoff_7d = _utcnow() - timedelta(days=7)
+    cutoff_7d, _ = hkt_day_bounds_utc(hkt_today_date() - timedelta(days=6))
     seg_filter = (segment or "").strip().lower()
     items: list[dict[str, Any]] = []
     for u in rows:

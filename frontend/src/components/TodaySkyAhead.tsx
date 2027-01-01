@@ -109,6 +109,7 @@ export default function TodaySkyAhead({
     try {
       const res = await api.transitsUpcoming(chartId ?? undefined, {
         userId: userId ?? undefined,
+        dayKey: noveltyDay ?? undefined,
       });
       if (req !== upcomingReq.current) return;
       setUpcomingPayload(res);
@@ -117,13 +118,13 @@ export default function TodaySkyAhead({
       if (req !== upcomingReq.current) return;
       setUpcomingStatus("error");
     }
-  }, [chartId, userId]);
+  }, [chartId, userId, noveltyDay]);
 
   const toggleUpcoming = useCallback(() => {
     setUpcomingOpen((open) => !open);
   }, []);
 
-  const contextKey = `${chartId ?? "none"}:${userId ?? "none"}`;
+  const contextKey = `${chartId ?? "none"}:${userId ?? "none"}:${noveltyDay ?? ""}`;
   const prevContextRef = useRef(contextKey);
 
   useEffect(() => {
@@ -299,7 +300,7 @@ export default function TodaySkyAhead({
   }
 
   if (mode === "ahead") {
-    const tomorrowInfo = tomorrowForecast(indication, upcomingPayload?.days?.[0], t);
+    const tomorrowInfo = tomorrowForecast(indication, upcomingPayload?.days?.[0], t, locale);
     const humanRows = upcomingPayload?.days?.length
       ? buildHumanAheadRows(upcomingPayload.days, locale, t, Boolean(tomorrowInfo))
       : [];
@@ -343,7 +344,7 @@ export default function TodaySkyAhead({
 
         <article className="rounded-[18px] border border-border bg-elevated p-4 sm:p-5">
           <p className="text-xs font-semibold uppercase tracking-wide text-growth">
-            {t("today.ahead.next7Days")}
+            {tomorrowInfo ? t("today.ahead.next7Days") : t("today.upcoming.toggle")}
           </p>
           <p className="mt-1 text-xs leading-relaxed text-fg-secondary">
             {t("today.v2.aheadLead")}

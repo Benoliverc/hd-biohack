@@ -214,7 +214,7 @@ assert.doesNotMatch(read("src/lib/deviceTimezone.ts"), /morningReminder|local-no
 assert.doesNotMatch(read("src/lib/useDeviceTimezoneSync.ts"), /morningReminder|local-notifications/);
 assert.equal(
   valueFor(en, "settings.timezoneHelp"),
-  "Used for Protocols days, Show-up, and when Today\u2019s Move resets: 07:00 in your device timezone.",
+  "Used for Today\u2019s Move, Protocols, and your daily progress: resets at 04:00 in your device timezone.",
 );
 assert.equal(
   valueFor(en, "settings.subtitle"),

@@ -78,6 +78,7 @@ from ..usage import (
     compute_admin_platforms,
     compute_insights,
     get_admin_user_detail,
+    hkt_today_date,
     list_admin_users,
     list_usage_events,
     overview_new_user_pulse,
@@ -560,10 +561,8 @@ def _account_tz_name(user: User | None) -> str:
 
 
 def _account_today(user: User | None) -> date:
-    """Calendar day for Protocols / I-did-it completions, preferred TZ, else HKT (midnight, not 07:00)."""
-    from datetime import datetime as _dt
-
-    return _dt.now(ZoneInfo(_account_tz_name(user))).date()
+    """Unified Baseline day for Move, Protocols, and completions (flips at 04:00 in account TZ)."""
+    return hkt_today(_account_tz_name(user))
 
 
 def _move_selection_context(
@@ -577,8 +576,8 @@ def _move_selection_context(
 ) -> tuple[list[dict], list[str], list[str]]:
     """This person's served Moves, facts, and kit, plus other accounts' recent Move labels.
 
-    Personal rows are read on the 07:00 novelty day so a midnight calendar flip
-    does not look like a new Today. Other accounts' labels cover the same recent
+    Personal rows are read on the unified 04:00 Baseline day so a midnight flip
+    does not split content and checkmarks. Other accounts' labels cover the same recent
     window the reprint check uses, so a person is not handed a generic line
     someone else was served in the last few days. Ignored Moves stay in history
     for Pro down-ranking.
@@ -633,8 +632,8 @@ def _move_selection_context(
         )
         counted = [
             (r_day, r_label)
-            for r_day, r_label, r_updated in others
-            if completion_counts_for_novelty(r_day, r_updated, novelty_day, tz_name)
+            for r_day, r_label, _r_updated in others
+            if r_day is not None and r_day <= novelty_day
         ]
         avoid = [str(lbl or "").strip() for _d, lbl in counted if (lbl or "").strip()]
         avoid_today = [
@@ -701,7 +700,7 @@ def _done_kit_pick_ids(
     """Kit item ids already served on this novelty day (ticked or offered).
 
     A ticked row still pins today. An offered row keeps the same-day reload.
-    A row written before 07:00 belongs to the previous novelty day and is not a pin.
+    A row written before 04:00 belongs to the previous novelty day and is not a pin.
     """
     if user_id is None or natal_chart_id is None:
         return set()
@@ -1399,7 +1398,7 @@ def transits_today(
     current: User | None = Depends(get_optional_user),
 ):
     rate_limit("transits-today", limit=120, window_sec=60, request=request)
-    # Bucket ephemeris at 07:00 in the account timezone for novelty day D and D-1
+    # Bucket ephemeris at 04:00 in the account timezone for novelty day D and D-1
     # so refreshes are stable within the day (Daily Novelty Contract).
     user = None
     if user_id is not None:
@@ -1449,12 +1448,10 @@ def transits_today(
     avoid_move_texts_today: list[str] = []
     pinned_kit_item_ids: set[str] = set()
     avoid_supplement_ids: set[str] = set()
-    # User taps stay on the account-TZ calendar day (midnight). Offered uniqueness
-    # rows use the 07:00 novelty `day` so Today does not flip at midnight.
+    # Move, Protocols, and completions all share the unified 04:00 Baseline day.
     completion_day = day
     if user is not None:
         bio_unlocked = _user_has_biohacking(user) and not preview_as_free
-        completion_day = _account_today(user)
         inv_rows = (
             db.query(SupplementInventory)
             .filter(
@@ -1530,9 +1527,8 @@ def transits_today(
         login_count=login_count,
     )
 
-    # Seed offered Move, fact, and kit on the novelty day (done=False). Never
-    # overwrite an existing row. Show-up and Protocols I-did-it stay on the
-    # midnight calendar; these rows are not tappable practice items except the Move.
+    # Seed offered Move, fact, and kit on the unified 04:00 Baseline day (done=False).
+    # Never overwrite an existing row.
     if user_id is not None and natal_chart_id is not None and isinstance(indication, dict):
         seeded = False
         if indication.get("move_item_id"):
@@ -1899,7 +1895,7 @@ def protocol(
     if not natal_row:
         raise HTTPException(404, "No natal chart for user: calculate & save one first")
 
-    # Same 07:00 novelty buckets as /transits/today, in the account timezone
+    # Same 04:00 novelty buckets as /transits/today, in the account timezone
     tz_name = _account_tz_name(user)
     day = hkt_today(tz_name)
     when_today = hkt_bucket_instant(day, tz_name)
@@ -1933,7 +1929,7 @@ def protocol(
     # Weekday filter uses this account-timezone novelty day, the kit's today.
     usual_names, usual_when_by_name = usual_kit_facts(inv_rows, day)
     bio_unlocked = _user_has_biohacking(user)
-    completion_day = _account_today(user)
+    completion_day = day
     history, avoid_move_texts, avoid_move_texts_today = _move_selection_context(
         db,
         user_id=owner_id,
@@ -1955,12 +1951,19 @@ def protocol(
         if h.get("day") == day.isoformat() and str(h.get("item_id") or "").startswith("today-kit:")
     }
     avoid_supplement_ids = _avoid_supplement_ids(history, day)
+    usual_names_yest, usual_when_yest = usual_kit_facts(inv_rows, day - timedelta(days=1))
     prev_indication = derive_today_indication(
         natal,
         prev_transit,
         prev_overlay,
         day=day - timedelta(days=1),
         tz_name=tz_name,
+        owned_names=inv,
+        inventory_notes=inv_notes,
+        biohacking_unlocked=bio_unlocked,
+        usual_names=usual_names_yest,
+        usual_when_by_name=usual_when_yest,
+        user_key=str(owner_id),
         chart_key=str(natal_row.id),
     )
     indication = derive_today_indication(
@@ -2017,6 +2020,7 @@ def protocol(
     )
     # Snapshot ORM attributes and release the read session before external LLM HTTP (up to 15s).
     natal_chart_id_val = natal_row.id
+    is_friend_chart = natal_row.slot_kind == "friend"
     user_email_val = user.email
     sub_tier_val = user.subscription_tier
     bio_enabled_val = user.biohacking_enabled
@@ -2025,26 +2029,28 @@ def protocol(
 
     proto = maybe_synthesize(proto, user_id=owner_id)
 
-    # Upsert weekly snapshot on a short-lived write session.
-    write_db = SessionLocal()
-    try:
-        snap = (
-            write_db.query(WeeklyProtocol)
-            .filter(WeeklyProtocol.user_id == owner_id, WeeklyProtocol.week_start == week_start)
-            .order_by(WeeklyProtocol.id.desc())
-            .first()
-        )
-        if snap is not None:
-            snap.protocol_json = proto
-            snap.created_at = utcnow_naive()
-        else:
-            snap = WeeklyProtocol(user_id=owner_id, week_start=week_start, protocol_json=proto)
-            write_db.add(snap)
-        write_db.commit()
-        write_db.refresh(snap)
-        snap_id = snap.id
-    finally:
-        write_db.close()
+    # Upsert daily snapshot for self chart only (never overwrite Me with a friend chart).
+    snap_id: int | None = None
+    if not is_friend_chart:
+        write_db = SessionLocal()
+        try:
+            snap = (
+                write_db.query(WeeklyProtocol)
+                .filter(WeeklyProtocol.user_id == owner_id, WeeklyProtocol.week_start == week_start)
+                .order_by(WeeklyProtocol.id.desc())
+                .first()
+            )
+            if snap is not None:
+                snap.protocol_json = proto
+                snap.created_at = utcnow_naive()
+            else:
+                snap = WeeklyProtocol(user_id=owner_id, week_start=week_start, protocol_json=proto)
+                write_db.add(snap)
+            write_db.commit()
+            write_db.refresh(snap)
+            snap_id = snap.id
+        finally:
+            write_db.close()
 
     record_usage_event(
         user_id=owner_id,
@@ -2240,8 +2246,8 @@ def admin_usage_stats_daily(
         td = date.fromisoformat(to_day) if to_day else None
     except ValueError as exc:
         raise HTTPException(400, "Invalid date format (expected YYYY-MM-DD)") from exc
-    end_d = td or date.today()
-    start_d = fd or (end_d - timedelta(days=29))
+    end_d = td or hkt_today_date()
+    start_d = fd or (end_d - timedelta(days=13))
     if fd and td and td < fd:
         raise HTTPException(400, "to_day must be on or after from_day")
     if abs((end_d - start_d).days) > 366:

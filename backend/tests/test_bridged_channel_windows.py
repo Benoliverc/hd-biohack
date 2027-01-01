@@ -1,4 +1,4 @@
-"""Bridged-channel ownership fields and 07:00-bucket window walks."""
+"""Bridged-channel ownership fields and 04:00-bucket window walks."""
 from __future__ import annotations
 
 import sys
@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.checkin.novelty import hkt_bucket_instant
+from app.checkin.novelty import BUCKET_HOUR, hkt_bucket_instant
 from app.hd.bridged_windows import (
     BRIDGE_WINDOW_CAP,
     annotate_bridged_channel_windows,
@@ -109,7 +109,7 @@ def test_overlay_transit_transit_only_when_no_personal_bridges():
 
 def _day_map_calc(day_activations: dict[date, list[dict]]):
     def calc_transit(when: datetime):
-        # when is the 07:00 instant in the account TZ.
+        # when is the 04:00 instant in the account TZ.
         local = when.astimezone(HKT)
         bucket = date(local.year, local.month, local.day)
         acts = day_activations.get(bucket)
@@ -154,15 +154,15 @@ def test_window_walk_matches_0700_buckets_for_known_fixture():
     assert row["transit_gates"] == [20]
     assert row["transit_planets"][0]["gate"] == 20
     assert overlay["novelty_day"] == "2026-05-08"
-    # Walk uses the same 07:00 HKT instant Today already uses.
+    # Walk uses the same 04:00 HKT instant Today already uses.
     inst = hkt_bucket_instant(TODAY, "Asia/Hong_Kong")
-    assert inst.hour == 7 and inst.tzinfo == HKT
+    assert inst.hour == BUCKET_HOUR and inst.tzinfo == HKT
 
 
 def test_retrograde_reentry_stays_one_window_if_channel_never_clears():
     natal = _natal(gates={10, 7, 31})
     # Moon holds 20, briefly "retraces," but another planet (or the Moon again)
-    # is still on 20 at every 07:00 bucket — the channel never disappears.
+    # is still on 20 at every 04:00 bucket — the channel never disappears.
     activations = {}
     for i in range(0, 12):
         d = date(2026, 5, 1) + timedelta(days=i)

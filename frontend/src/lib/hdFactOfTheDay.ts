@@ -6,7 +6,7 @@ import type { MessageKey } from "@/lib/i18n/messages";
 export const STAGE_1_MIN_LOGINS = 10;
 export const STAGE_2_MIN_LOGINS = 24;
 
-/** 42 rotating Human Design notes (EN-first). One per novelty day (07:00 in the account timezone). */
+/** 42 rotating Human Design notes (EN-first). One per unified Baseline day (04:00 in the account timezone). */
 export const HD_FACT_KEYS = [
   "today.fact.0",
   "today.fact.1",

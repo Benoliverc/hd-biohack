@@ -1,4 +1,5 @@
 import { getClientHeaders } from "./clientInfo";
+import { clearProtocolStackCaches } from "./protocolStackCache";
 
 // Relative proxy via Next.js rewrite → FastAPI on :8000 (browser never hits :8000)
 // Mobile / Capacitor builds must set NEXT_PUBLIC_API_URL to an absolute HTTPS FastAPI origin.
@@ -221,6 +222,16 @@ export function clearAllApiCaches() {
   apiCache.clear();
   apiInflight.clear();
   clearChartsCache();
+}
+
+export function invalidateDayRolloverCaches() {
+  invalidateCachePrefix(
+    "transitsToday:",
+    "transitsUpcoming:",
+    "protocol:",
+    "completions:",
+    "patterns:",
+  );
 }
 
 export function clearChartsCache(userId?: number) {
@@ -488,7 +499,7 @@ export type TransitOverlay = {
   composite_defined_centers?: string[];
   weekly_macro_theme?: Record<string, unknown>;
   transit_gates?: number[];
-  /** ISO calendar date of the account's 07:00 novelty bucket (Today). */
+  /** ISO calendar date of the account's 04:00 unified Baseline day bucket (Today). */
   novelty_day?: string;
 };
 
@@ -633,6 +644,7 @@ export type UsageEventsPage = {
 export type UsageStatsBucket = {
   logins: number;
   unique_users_logged_in: number;
+  active_users?: number;
   charts_generated: number;
   protocols_generated: number;
   moves_completed?: number;
@@ -1207,6 +1219,7 @@ export const api = {
     }).then((res) => {
       if (body.save) {
         clearChartsCache(body.user_id);
+        clearProtocolStackCaches();
         invalidateCachePrefix(
           "charts:",
           "transitsToday:",
@@ -1227,6 +1240,7 @@ export const api = {
       body: JSON.stringify(role ? { label, role } : { label }),
     }).then((res) => {
       clearChartsCache();
+      clearProtocolStackCaches();
       invalidateCachePrefix(
         "charts:",
         "transitsToday:",
@@ -1244,6 +1258,7 @@ export const api = {
       method: "DELETE",
     }).then((res) => {
       clearChartsCache(userId);
+      clearProtocolStackCaches();
       invalidateCachePrefix(
         "charts:",
         "transitsToday:",
@@ -1258,7 +1273,7 @@ export const api = {
     }),
   transitsToday: (
     natalChartId?: number,
-    opts?: { userId?: number; previewAsFree?: boolean }
+    opts?: { userId?: number; previewAsFree?: boolean; dayKey?: string }
   ) => {
     const q = new URLSearchParams();
     if (natalChartId) q.set("natal_chart_id", String(natalChartId));
@@ -1266,25 +1281,25 @@ export const api = {
     if (opts?.previewAsFree) q.set("preview_as_free", "true");
     const qs = q.toString();
     const path = `/transits/today${qs ? `?${qs}` : ""}`;
-    return cachedGet(`transitsToday:${qs}`, 120_000, () => req<TransitResponse>(path));
+    return cachedGet(`transitsToday:${opts?.dayKey ?? ""}:${qs}`, 120_000, () => req<TransitResponse>(path));
   },
   transitsUpcoming: (
     natalChartId?: number,
-    opts?: { userId?: number }
+    opts?: { userId?: number; dayKey?: string }
   ) => {
     const q = new URLSearchParams();
     if (natalChartId) q.set("natal_chart_id", String(natalChartId));
     if (opts?.userId != null) q.set("user_id", String(opts.userId));
     const qs = q.toString();
     const path = `/transits/upcoming${qs ? `?${qs}` : ""}`;
-    return cachedGet(`transitsUpcoming:${qs}`, 600_000, () => req<UpcomingSkyPayload>(path));
+    return cachedGet(`transitsUpcoming:${opts?.dayKey ?? ""}:${qs}`, 600_000, () => req<UpcomingSkyPayload>(path));
   },
   protocol: (
     userId: number,
     natalChartId?: number,
-    opts?: { yesterdayLeadFingerprint?: string | null; force?: boolean }
+    opts?: { yesterdayLeadFingerprint?: string | null; force?: boolean; dayKey?: string }
   ) => {
-    const key = `protocol:${userId}:${natalChartId ?? "self"}:${opts?.yesterdayLeadFingerprint ?? ""}`;
+    const key = `protocol:${opts?.dayKey ?? ""}:${userId}:${natalChartId ?? "self"}:${opts?.yesterdayLeadFingerprint ?? ""}`;
     if (opts?.force) {
       invalidateCachePrefix("protocol:");
     }
@@ -1319,6 +1334,7 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ user_id: userId, name }),
     }).then((res) => {
+      clearProtocolStackCaches();
       invalidateCachePrefix("inventory:", "transitsToday:", "protocol:");
       return res;
     }),
@@ -1334,6 +1350,7 @@ export const api = {
       method: "PATCH",
       body: JSON.stringify(body),
     }).then((res) => {
+      clearProtocolStackCaches();
       invalidateCachePrefix("inventory:", "transitsToday:", "protocol:");
       return res;
     }),
@@ -1341,6 +1358,7 @@ export const api = {
     req<{ ok: boolean; id: number }>(`/inventory/${itemId}?user_id=${userId}`, {
       method: "DELETE",
     }).then((res) => {
+      clearProtocolStackCaches();
       invalidateCachePrefix("inventory:", "transitsToday:", "protocol:");
       return res;
     }),
@@ -1468,7 +1486,8 @@ export const api = {
       method: "PATCH",
       body: JSON.stringify(body),
     }).then((res) => {
-      invalidateCachePrefix("transitsToday:", "transitsUpcoming:", "protocol:");
+      invalidateDayRolloverCaches();
+      clearProtocolStackCaches();
       return res;
     }),
   listProtocolCompletions: (

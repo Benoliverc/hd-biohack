@@ -305,6 +305,9 @@ def _client_ip(request: Request | None) -> str:
     return (request.client.host if request.client else "") or ""
 
 
+_rate_windows: dict[str, float] = {}
+
+
 def rate_limit(key: str, *, limit: int, window_sec: float, request: Request | None = None) -> None:
     global _rate_last_prune
 
@@ -313,17 +316,24 @@ def rate_limit(key: str, *, limit: int, window_sec: float, request: Request | No
     now = time.monotonic()
     with _rate_lock:
         if now - _rate_last_prune > _RATE_PRUNE_INTERVAL or len(_rate) > _RATE_MAX_KEYS:
-            stale = [k for k, ts in _rate.items() if not ts or now - ts[-1] > 3600.0]
+            stale = [
+                k
+                for k, ts in _rate.items()
+                if not ts or now - ts[-1] > max(3600.0, _rate_windows.get(k, 3600.0))
+            ]
             for k in stale:
                 _rate.pop(k, None)
+                _rate_windows.pop(k, None)
             if len(_rate) > _RATE_MAX_KEYS:
                 ordered = sorted(_rate.items(), key=lambda item: item[1][-1] if item[1] else 0.0)
                 drop_count = max(1, len(ordered) // 4)
                 for k, _ in ordered[:drop_count]:
                     _rate.pop(k, None)
+                    _rate_windows.pop(k, None)
             _rate_last_prune = now
         hits = [t for t in _rate.get(bucket, []) if now - t < window_sec]
         if len(hits) >= limit:
             raise HTTPException(429, "Too many attempts. Try again later.")
         hits.append(now)
         _rate[bucket] = hits
+        _rate_windows[bucket] = max(_rate_windows.get(bucket, 0.0), float(window_sec))
