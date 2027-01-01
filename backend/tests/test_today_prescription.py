@@ -287,11 +287,15 @@ def test_downrank_after_ignored_history():
     )
     # Quiet sky primary for empty overlay Projector
     overlay = {"newly_defined_centers": [], "bridged_channels": []}
-    # 14+ days ignoring quiet_sky, completing recover
+    # 14+ days ignoring quiet_sky, completing recover (anchored inside window before 2026-11-06)
+    from datetime import date, timedelta
+
+    anchor = date(2026, 11, 6)
     history = []
     for i in range(HISTORY_WINDOW_DAYS + 2):
-        history.append({"item_id": "today-move:quiet_sky", "done": False, "day": f"2026-10-{i+1:02d}"})
-        history.append({"item_id": "today-move:recover", "done": True, "day": f"2026-10-{i+1:02d}"})
+        d = (anchor - timedelta(days=i + 1)).isoformat()
+        history.append({"item_id": "today-move:quiet_sky", "done": False, "day": d})
+        history.append({"item_id": "today-move:recover", "done": True, "day": d})
     free = build_prescription(
         natal=natal,
         transit={},
