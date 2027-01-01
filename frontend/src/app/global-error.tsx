@@ -1,7 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Capacitor } from "@capacitor/core";
 import { reportClientError } from "@/lib/clientErrorReporter";
+import { attemptStaleChunkRecovery, isStaleChunkError } from "@/lib/chunkLoadRecovery";
+
+function isNativePlatformSafe(): boolean {
+  try {
+    return Capacitor.isNativePlatform();
+  } catch {
+    return false;
+  }
+}
 
 export default function GlobalError({
   error,
@@ -13,6 +23,9 @@ export default function GlobalError({
   const [isNl, setIsNl] = useState(false);
 
   useEffect(() => {
+    if (attemptStaleChunkRecovery(error, { isNative: isNativePlatformSafe() })) {
+      return;
+    }
     console.error("Baseline global error boundary:", error);
     reportClientError({
       source: "global_boundary",
@@ -67,7 +80,13 @@ export default function GlobalError({
           <div style={{ marginTop: "20px", display: "flex", gap: "10px", justifyContent: "center" }}>
             <button
               type="button"
-              onClick={() => reset()}
+              onClick={() => {
+                if (isStaleChunkError(error) && !isNativePlatformSafe() && typeof window !== "undefined") {
+                  window.location.reload();
+                  return;
+                }
+                reset();
+              }}
               style={{
                 minHeight: "44px",
                 padding: "10px 20px",

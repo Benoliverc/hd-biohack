@@ -17,6 +17,7 @@ import { listenForMorningReminderTap, syncMorningReminder } from "@/lib/morningR
 import { api, clearAllApiCaches } from "@/lib/api";
 import { flushPendingCompletions } from "@/lib/protocolCompletions";
 import { reportClientError } from "@/lib/clientErrorReporter";
+import { attemptStaleChunkRecovery } from "@/lib/chunkLoadRecovery";
 
 const CANVAS_LIGHT = "#f7f6f2";
 const CANVAS_DARK = "#121513";
@@ -94,6 +95,9 @@ export function MobileBridge() {
   // Anonymous global crash/error listener (web + native).
   useEffect(() => {
     const onError = (event: ErrorEvent) => {
+      if (attemptStaleChunkRecovery(event.error || event.message, { isNative: Capacitor.isNativePlatform() })) {
+        return;
+      }
       reportClientError({
         source: "window_error",
         message: event.error?.message || event.message || "Window error",
@@ -101,6 +105,9 @@ export function MobileBridge() {
     };
     const onRejection = (event: PromiseRejectionEvent) => {
       const reason = event.reason;
+      if (attemptStaleChunkRecovery(reason, { isNative: Capacitor.isNativePlatform() })) {
+        return;
+      }
       const msg =
         reason instanceof Error
           ? reason.message

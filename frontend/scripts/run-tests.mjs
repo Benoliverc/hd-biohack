@@ -14,6 +14,7 @@ const CURATED_SCRIPTS = [
   "assert-chart-channels-arrows.mjs",
   "assert-chart-generation-animation.mjs",
   "assert-chart-person-switch.mjs",
+  "assert-chunk-load-recovery.mjs",
   "assert-compact-top-protocols-chart.mjs",
   "assert-daily-hd-note-curriculum.mjs",
   "assert-dark-theme-contrast.mjs",
