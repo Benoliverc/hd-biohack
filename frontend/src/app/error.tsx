@@ -2,8 +2,18 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import { Capacitor } from "@capacitor/core";
 import { useI18n } from "@/lib/i18n";
 import { reportClientError } from "@/lib/clientErrorReporter";
+import { attemptStaleChunkRecovery, isStaleChunkError } from "@/lib/chunkLoadRecovery";
+
+function isNativePlatformSafe(): boolean {
+  try {
+    return Capacitor.isNativePlatform();
+  } catch {
+    return false;
+  }
+}
 
 export default function AppError({
   error,
@@ -15,6 +25,9 @@ export default function AppError({
   const { locale } = useI18n();
 
   useEffect(() => {
+    if (attemptStaleChunkRecovery(error, { isNative: isNativePlatformSafe() })) {
+      return;
+    }
     console.error("Baseline route error boundary:", error);
     reportClientError({
       source: "route_boundary",
@@ -42,7 +55,13 @@ export default function AppError({
         <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
           <button
             type="button"
-            onClick={() => reset()}
+            onClick={() => {
+              if (isStaleChunkError(error) && !isNativePlatformSafe() && typeof window !== "undefined") {
+                window.location.reload();
+                return;
+              }
+              reset();
+            }}
             className="inline-flex min-h-11 items-center justify-center rounded-xl bg-growth px-5 py-2.5 text-sm font-semibold text-fg-inverse hover:bg-growth-deep"
           >
             {locale === "nl" ? "Opnieuw proberen" : "Try again"}

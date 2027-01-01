@@ -81,7 +81,12 @@ export function translate(
 ): string {
   const table = (locale === "nl" ? tables.nl : undefined) || tables.en;
   const raw = table[key] ?? tables.en[key] ?? String(key);
-  return format(raw, vars);
+  const effectiveVars =
+    (key === "privacy.copyright" || key === "privacy.copyrightShort") &&
+    (!vars || vars.year == null)
+      ? { ...vars, year: new Date().getFullYear() }
+      : vars;
+  return format(raw, effectiveVars);
 }
 
 

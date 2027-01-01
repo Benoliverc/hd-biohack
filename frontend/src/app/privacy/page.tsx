@@ -41,8 +41,8 @@ export default function PrivacyPage() {
       </p>
 
       <div className="space-y-1.5 border-t border-border pt-4">
-        <p className="type-caption text-fg-muted" data-testid="privacy-copyright">
-          {t("privacy.copyright")}
+        <p className="type-caption text-fg-muted" data-testid="privacy-copyright" suppressHydrationWarning>
+          {t("privacy.copyright", { year: new Date().getFullYear() })}
         </p>
         <p className="type-caption text-fg-muted" data-testid="privacy-disclaimer">
           {t("home.trust.disclaimer")}
