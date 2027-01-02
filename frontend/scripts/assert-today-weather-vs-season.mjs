@@ -13,7 +13,7 @@ const read = (rel) => readFileSync(resolve(root, rel), "utf8");
 
 function extractKeys(src) {
   const map = new Map();
-  const re = /"((?:today\.weather\.|today\.driver\.seasonalBackdropOnly)[^"]*)"\s*:\s*("(?:[^"\\]|\\.)*")/g;
+  const re = /"((?:today\.weather\.|today\.driver\.(?:seasonalBackdropOnly|tempSacralHeart|threeMotorBridges))[^"]*)"\s*:\s*("(?:[^"\\]|\\.)*")/g;
   let m;
   while ((m = re.exec(src))) map.set(m[1], JSON.parse(m[2]));
   return map;
@@ -33,7 +33,7 @@ const nlSrc = read("src/lib/i18n/messages/nl.ts");
 const enKeys = extractKeys(enSrc);
 const nlKeys = extractKeys(nlSrc);
 
-assert.ok(enKeys.size >= 22, `expected >= 22 new weather keys, got ${enKeys.size}`);
+assert.ok(enKeys.size >= 27, `expected >= 27 weather/driver keys, got ${enKeys.size}`);
 assert.equal(enKeys.size, nlKeys.size, `EN/NL count mismatch: EN=${enKeys.size} NL=${nlKeys.size}`);
 for (const [k, enVal] of enKeys) {
   assert.ok(nlKeys.has(k), `missing NL key: ${k}`);
@@ -101,21 +101,43 @@ const fastStruggle = {
   window_end: "2027-01-02",
   transit_planets: [{ name: "Moon", gate: 38, line: 4 }],
 };
+const marsRetro56 = {
+  gates: [37, 40],
+  name: "Community",
+  centers: ["Solar_Plexus", "Heart"],
+  pace: "daily",
+  window_start: "2026-12-13",
+  window_end: "2027-02-06",
+  transit_planets: [{ name: "Mars", gate: 40, line: 2 }],
+};
+const mars21 = {
+  gates: [37, 40],
+  name: "Community",
+  centers: ["Solar_Plexus", "Heart"],
+  pace: "daily",
+  window_start: "2026-12-23",
+  window_end: "2027-01-12",
+  transit_planets: [{ name: "Mars", gate: 40, line: 2 }],
+};
 
-// Fallback inference when pace is absent
+// Fallback inference when pace is absent + >21d retrograde guard
+assert.equal(mod.DAILY_BRIDGE_MAX_DAYS, 21);
 assert.equal(mod.isSeasonalBridge({ ...slowAwakening, pace: undefined }), true);
 assert.equal(mod.isSeasonalBridge({ ...fastIntimacy, pace: undefined }), false);
+assert.equal(mod.isSeasonalBridge(marsRetro56), true);
+assert.equal(mod.isSeasonalBridge(mars21), false);
 assert.equal(
   mod.isSeasonalBridge({ gates: [34, 57], name: "Power", centers: ["Sacral", "Spleen"], transit_planets: [] }),
   false,
 );
 
-// Scenario 1: slow-only -> season_only + steady headline
+// Scenario 1: slow-only -> season_only + steady headline (or protect when energy <= 2)
 const s1 = mod.pickFeaturedTodayBridge([slowAwakening, slowBeat], "2027-01-02", 3);
 assert.equal(s1.kind, "season_only");
 assert.equal(s1.channels.length, 2);
 assert.deepEqual(s1.lead.gates, [2, 14]); // soonest window_end first
 assert.equal(mod.todayBackTitleMode(3, s1), "steady");
+assert.equal(mod.todayBackTitleMode(2, s1), "protect");
 
 // Scenario 2: fast motor surge -> picks Intimacy (6-59) over slow Awakening (10-20) and non-motor Curiosity
 const s2 = mod.pickFeaturedTodayBridge([slowAwakening, fastCuriosity, fastIntimacy], "2027-01-02", 4);
@@ -135,9 +157,10 @@ assert.equal(s4.kind, "daily");
 assert.deepEqual(s4.channel.gates, [28, 38]);
 assert.equal(mod.todayBackTitleMode(1, s4), "protect");
 
-// Empty sky -> null + steady
+// Empty sky -> null + protect for Projector Low (2), steady for Generator (3)
 assert.equal(mod.pickFeaturedTodayBridge([], "2027-01-02", 2), null);
-assert.equal(mod.todayBackTitleMode(2, null), "steady");
+assert.equal(mod.todayBackTitleMode(2, null), "protect");
+assert.equal(mod.todayBackTitleMode(3, null), "steady");
 
 // 3. Static checks across TodayIndication, transits page, CSS
 const todayInd = read("src/components/TodayIndication.tsx");
@@ -146,6 +169,10 @@ const css = read("src/components/today-editorial.css");
 
 assert.match(todayInd, /pickFeaturedTodayBridge\(/);
 assert.match(todayInd, /todayBackTitleMode\(/);
+assert.match(todayInd, /data-testid="today-back-energy-place"/);
+assert.match(todayInd, /data-testid="today-back-energy-pill"/);
+assert.match(todayInd, /data-testid="today-back-place-pill"/);
+assert.match(todayInd, /data-testid="today-mech-energy-place-row"/);
 assert.match(todayInd, /data-testid="today-mech-daily-row"/);
 assert.match(todayInd, /data-testid="today-mech-season-row"/);
 assert.match(todayInd, /data-pace="season"/);
@@ -153,10 +180,14 @@ assert.match(todayInd, /data-pace="daily"/);
 assert.match(transits, /dailyNewlyDefinedCenters=\{overlay\?\.daily_newly_defined_centers\}/);
 assert.match(transits, /data-testid="today-sky-season-group"/);
 assert.match(transits, /data-testid="today-sky-daily-quiet"/);
+assert.match(css, /\.today-ep-strip/);
+assert.match(css, /\.today-ep-pill\.is-charged/);
+assert.match(css, /\.today-ep-pill\.is-low/);
+assert.match(css, /\.today-ep-pill\.is-steady/);
 assert.match(css, /\.today-lead-bridge-tile\.is-season/);
 assert.match(css, /\.today-sky-row\.is-season/);
 assert.match(css, /\.today-sky-quiet-box/);
 assert.match(css, /\.today-sage-pill/);
 assert.match(css, /\.today-recover-pill/);
 
-console.log(`PASS assert-today-weather-vs-season (${enKeys.size} EN/NL keys + 4 scenarios + static checks)`);
+console.log(`PASS assert-today-weather-vs-season (${enKeys.size} EN/NL keys + >21d guard + Option A + 4 scenarios)`);

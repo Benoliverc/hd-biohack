@@ -53,6 +53,8 @@ import {
 import { displayCenter, displayChannelName, displayStrategy } from "@/lib/hdCore";
 import { localizeProtocolText } from "@/lib/protocolNl";
 import {
+  localizeEnergyLabel,
+  localizeSpaceLabel,
   useI18n,
   type MessageKey,
 } from "@/lib/i18n";
@@ -701,6 +703,14 @@ function TodayIndicationImpl({
   const dailyTempCenterNames = dailyCenters
     .map((c) => displayCenter(c, locale))
     .join(", ");
+  const energyLabelText = localizeEnergyLabel(t, indication.energy_level, indication.energy_label);
+  const spaceLabelText = localizeSpaceLabel(t, indication.preferred_space, indication.preferred_space_label);
+  const energyTone =
+    indication.energy_level >= 4
+      ? "is-charged"
+      : indication.energy_level <= 2
+        ? "is-low"
+        : "is-steady";
   const backTitleMode = todayBackTitleMode(indication.energy_level, featuredBridge);
   const backTitle =
     backTitleMode === "extra"
@@ -982,6 +992,14 @@ function TodayIndicationImpl({
                         <span className="font-semibold text-fg">{sunMoonVal}</span>
                       </div>
                     ) : null}
+                    <div className="today-mech-row" data-testid="today-mech-energy-place-row">
+                      <span className="text-xs font-semibold text-fg-muted">
+                        {t("today.weather.energyLabel")} / {t("today.weather.placeLabel")}
+                      </span>
+                      <span className="text-right font-semibold text-fg">
+                        {energyLabelText} · {spaceLabelText}
+                      </span>
+                    </div>
                     <div className="today-mech-row" data-testid="today-mech-daily-row">
                       <span className="text-xs font-semibold text-fg-muted">
                         {t("today.weather.mechDailyLabel")}
@@ -1020,6 +1038,20 @@ function TodayIndicationImpl({
               ) : (
                 <div className="space-y-2">
                   <h3 className="display-serif text-[19px] leading-[1.2] text-fg">{backTitle}</h3>
+                  <div className="today-ep-strip" data-testid="today-back-energy-place">
+                    <span
+                      className={`today-ep-pill ${energyTone}`}
+                      data-testid="today-back-energy-pill"
+                    >
+                      <span className="today-ep-dot" aria-hidden />
+                      <span className="today-ep-k">{t("today.weather.energyLabel")}</span>
+                      <span className="today-ep-v">{energyLabelText}</span>
+                    </span>
+                    <span className="today-ep-pill" data-testid="today-back-place-pill">
+                      <span className="today-ep-k">{t("today.weather.placeLabel")}</span>
+                      <span className="today-ep-v">{spaceLabelText}</span>
+                    </span>
+                  </div>
                   {whyLead ? (
                     <p
                       className="today-why-lead text-[13px] leading-[1.45] text-fg-secondary"
@@ -1032,7 +1064,7 @@ function TodayIndicationImpl({
                     <div
                       id="today-sky-completes"
                       className={`today-lead-bridge-tile${
-                        indication.energy_level <= 1
+                        indication.energy_level <= 2
                           ? " is-recover"
                           : indication.energy_level >= 4
                             ? ""
@@ -1053,7 +1085,7 @@ function TodayIndicationImpl({
                         </span>
                         <span
                           className={
-                            indication.energy_level <= 1
+                            indication.energy_level <= 2
                               ? "today-recover-pill"
                               : indication.energy_level >= 4
                                 ? "today-amber-pill"
