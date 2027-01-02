@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { memo, Fragment, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
-import { displayCenter, type CenterKey } from "@/lib/hdCore";
+import { displayCenter, displayType, type CenterKey, type DisplayLocale } from "@/lib/hdCore";
 import { joiningGateLinkLabel } from "@/lib/essays/joiningGateDeepDive";
 import { useI18n } from "@/lib/i18n";
 import { triggerHaptic } from "@/lib/haptics";
+import { ES_SOUL_CHANNEL_NAMES } from "@/lib/i18n/soulChannelNames.es";
 import { NL_SOUL_CHANNEL_NAMES } from "@/lib/i18n/soulChannelNames.nl";
 import { crossGateMeaning } from "@/lib/incarnationCrossGateMeanings";
 import {
@@ -161,6 +162,7 @@ function gateLine(row: Activation): { gate: number; line: string } | null {
 }
 
 function localizedChannelTitle(key: string, fallback: string, locale: string): string {
+  if (locale === "es" && ES_SOUL_CHANNEL_NAMES[key]) return ES_SOUL_CHANNEL_NAMES[key];
   if (locale === "nl" && NL_SOUL_CHANNEL_NAMES[key]) return NL_SOUL_CHANNEL_NAMES[key];
   return fallback || CHANNEL_NAMES[key] || key;
 }
@@ -173,6 +175,12 @@ function variableBadgeLabel(key: VariableKey): string {
 }
 
 function variableTitleShort(key: VariableKey, locale: string): string {
+  if (locale === "es") {
+    if (key === "digestion") return "Digestión";
+    if (key === "environment") return "Entorno";
+    if (key === "perspective") return "Perspectiva";
+    return "Motivación";
+  }
   if (locale !== "nl") {
     if (key === "digestion") return "Digestion";
     if (key === "environment") return "Environment";
@@ -823,7 +831,16 @@ function ChartBodygraphImpl({
       const glyph = PLANET_GLYPH[planet] || "";
       const rowTextColor = isActive ? (isLeft ? "var(--v9-clay)" : "var(--v9-fg)") : "var(--v9-fg)";
       const pm = PLANET_META[planet];
-      const pTitle = `${isLeft ? "Design" : "Personality"} ${pm ? pm.name[locale] : planet}: ${parts.gate}.${parts.line}`;
+      const loc: DisplayLocale = locale;
+      const sideLabel =
+        loc === "es"
+          ? isLeft
+            ? "Diseño"
+            : "Personalidad"
+          : isLeft
+            ? "Design"
+            : "Personality";
+      const pTitle = `${sideLabel} ${pm ? pm.name[locale] : planet}: ${parts.gate}.${parts.line}`;
 
       nodes.push(
         <g
@@ -939,7 +956,7 @@ function ChartBodygraphImpl({
       <div className="chart-p1-id-header">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="chart-v9-title display-serif">
-            <span className="chart-v9-title-type">{typeName}</span>
+            <span className="chart-v9-title-type">{displayType(typeName, locale)}</span>
             {profile ? <span className="chart-v9-title-profile">{profile}</span> : null}
           </h2>
           <div className="flex items-center gap-2 text-xs text-fg-secondary">

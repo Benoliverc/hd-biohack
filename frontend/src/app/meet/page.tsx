@@ -35,6 +35,7 @@ import { composeSoulClosedCard } from "@/lib/soulPairCardCopy";
 import { quietTypeProfile } from "@/lib/soulPairNames";
 import { displayCenter } from "@/lib/hdCore";
 import { NL_SOUL_CHANNEL_NAMES } from "@/lib/i18n/soulChannelNames.nl";
+import { ES_SOUL_CHANNEL_NAMES } from "@/lib/i18n/soulChannelNames.es";
 import { useApp } from "@/lib/store";
 import "./meet.css";
 
@@ -117,7 +118,11 @@ function localizePositiveHighlight(
   const channelLabel =
     locale === "nl" && normalizedChannelId && NL_SOUL_CHANNEL_NAMES[normalizedChannelId]
       ? NL_SOUL_CHANNEL_NAMES[normalizedChannelId]
-      : hl.channel_name || hl.title;
+      : (locale as string) === "es" &&
+          normalizedChannelId &&
+          ES_SOUL_CHANNEL_NAMES[normalizedChannelId]
+        ? ES_SOUL_CHANNEL_NAMES[normalizedChannelId]
+        : hl.channel_name || hl.title;
   if (hl.kind === "spark") {
     return {
       title: t("soulLink.hl.sparkTitle", { channel: channelLabel }),
@@ -133,7 +138,10 @@ function localizePositiveHighlight(
   if (hl.kind === "center" && hl.center) {
     return {
       title: t("soulLink.hl.centerTitle", {
-        center: displayCenter(hl.center, locale === "nl" ? "nl" : "en"),
+        center: displayCenter(
+          hl.center,
+          locale === "nl" ? "nl" : (locale as string) === "es" ? "es" : "en",
+        ),
       }),
       body: t("soulLink.hl.centerBody"),
     };
@@ -395,7 +403,7 @@ function MeetInner() {
         email: em,
         password,
         first_name: cleanName || undefined,
-        preferred_locale: locale === "nl" ? "nl" : "en",
+        preferred_locale: locale === "nl" ? "nl" : (locale as string) === "es" ? "es" : "en",
       });
       writeSessionToken(session.access_token);
 
@@ -468,10 +476,12 @@ function MeetInner() {
   const senderMeta = quietTypeProfile(
     preview?.sender.type ?? invite?.sender_type ?? undefined,
     preview?.sender.profile ?? invite?.sender_profile ?? undefined,
+    locale,
   );
   const guestMeta = quietTypeProfile(
     preview?.guest.type ?? undefined,
     preview?.guest.profile ?? undefined,
+    locale,
   );
 
   const closedCopy = useMemo(() => {

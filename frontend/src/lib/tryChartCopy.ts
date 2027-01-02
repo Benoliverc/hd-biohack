@@ -8,7 +8,7 @@
  * - Canonical Human Design Nederlands (Solar Plexus, informal je/jouw, no em/en dashes).
  */
 
-export type TryLocale = "en" | "nl";
+export type TryLocale = "en" | "nl" | "es";
 
 export type TryTypeKey =
   | "projector"
@@ -85,6 +85,14 @@ const PROFILE_LINES: Record<TryLocale, Record<number, string>> = {
     5: "Ketter",
     6: "Rolmodel",
   },
+  es: {
+    1: "Investigador",
+    2: "Ermitaño",
+    3: "Mártir",
+    4: "Oportunista",
+    5: "Hereje",
+    6: "Modelo de Rol",
+  },
 };
 
 function normChannelKey(a: number, b: number): string {
@@ -96,25 +104,27 @@ export function normalizeTryType(raw: string): TryTypeKey {
   if (lower.includes("manifesting") && lower.includes("generator")) {
     return "manifesting_generator";
   }
-  if (lower.includes("generator")) return "generator";
-  if (lower.includes("manifestor")) return "manifestor";
+  if (lower.includes("manifestante")) return "manifesting_generator";
+  if (lower.includes("generator") || lower.includes("generador")) return "generator";
+  if (lower.includes("manifestor") || lower.includes("manifestador")) return "manifestor";
   if (lower.includes("reflector")) return "reflector";
   return "projector";
 }
 
 export function normalizeTryAuthorityKind(raw: string): TryAuthorityKind {
   const lower = String(raw || "").trim().toLowerCase();
-  if (lower.startsWith("emotional") || lower.includes("solar plexus")) return "emotional";
+  if (lower.startsWith("emotional") || lower.includes("solar plexus") || lower.includes("plexo solar")) return "emotional";
   if (lower.startsWith("sacral")) return "sacral";
-  if (lower.startsWith("splenic") || lower.includes("spleen")) return "splenic";
-  if (lower.startsWith("ego") || lower.includes("heart")) return "ego";
-  if (lower.startsWith("self-projected") || lower.startsWith("self projected")) {
+  if (lower.startsWith("splenic") || lower.includes("spleen") || lower.includes("esplén") || lower.includes("bazo")) return "splenic";
+  if (lower.startsWith("ego") || lower.includes("heart") || lower.includes("coraz")) return "ego";
+  if (lower.startsWith("self-projected") || lower.startsWith("self projected") || lower.includes("autoproyect")) {
     return "self_projected";
   }
   if (
     lower.startsWith("mental") ||
     lower.includes("environment") ||
-    lower.includes("outer")
+    lower.includes("outer") ||
+    lower.includes("entorno")
   ) {
     return "mental";
   }
@@ -201,16 +211,18 @@ export function crossPreviewHint(
     const angle = String(rec.angle || "").trim().toLowerCase();
     const rawName = String(rec.name || "").trim();
     if (angle.includes("right") || rawName.toLowerCase().startsWith("right angle")) {
-      return "Right Angle Cross of …";
+      return locale === "es" ? "Cruz de Ángulo Derecho de …" : "Right Angle Cross of …";
     }
     if (angle.includes("left") || rawName.toLowerCase().startsWith("left angle")) {
-      return "Left Angle Cross of …";
+      return locale === "es" ? "Cruz de Ángulo Izquierdo de …" : "Left Angle Cross of …";
     }
     if (angle.includes("juxtaposition") || rawName.toLowerCase().startsWith("juxtaposition")) {
-      return "Juxtaposition Cross of …";
+      return locale === "es" ? "Cruz de Yuxtaposición de …" : "Juxtaposition Cross of …";
     }
   }
-  return locale === "nl" ? "Incarnation Cross van …" : "Incarnation Cross of …";
+  if (locale === "nl") return "Incarnation Cross van …";
+  if (locale === "es") return "Cruz de Encarnación de …";
+  return "Incarnation Cross of …";
 }
 
 export const TRY_TYPE_COPY: Record<TryTypeKey, Record<TryLocale, TryTypeLocaleCopy>> = {
@@ -271,6 +283,34 @@ export const TRY_TYPE_COPY: Record<TryTypeKey, Record<TryLocale, TryTypeLocaleCo
         "De hemel licht vandaag nieuwe inzichten op in je chart, zodat een rustige pauze je beste idee helder laat opkomen.",
       protoPills: ["15 min. ochtendstilte", "Middagwandeling buiten", "Rustig avondritueel"],
     },
+    es: {
+      archetype: "Guía de enfoque",
+      summary:
+        "Percibes patrones que otras personas pasan por alto y aportas claridad con naturalidad. Tu energía fluye mejor cuando compartes esa mirada con quienes te invitan de verdad.",
+      signature: "Éxito",
+      signatureSub: "Fluidez y reconocimiento genuino",
+      strategySub: "Deja que las puertas correctas se abran hacia ti",
+      shine: [
+        {
+          title: "Visión clara de patrones",
+          body: "Intuyes con facilidad cómo encajan personas e ideas, y aportas calma y perspectiva.",
+        },
+        {
+          title: "Calidad sobre cantidad",
+          body: "Bloques breves y enfocados sacan lo mejor de tu mente mientras conservas energía serena.",
+        },
+        {
+          title: "Vínculos profundos",
+          body: "Cuando valoran de verdad tu mirada, tu guía llega con ligereza y construye confianza duradera.",
+        },
+      ],
+      moveHeadline: "Deja que la imagen completa se arme a su propio ritmo.",
+      moveBody:
+        "El cielo de hoy despierta curiosidad serena. Dar espacio sin prisa deja ver con claridad la invitación adecuada.",
+      whyBlur:
+        "El cielo activa nuevas conexiones en tu carta e invita a una pausa breve para que tu mejor idea tome forma con suavidad.",
+      protoPills: ["15 min de calma matinal", "Paseo con luz natural", "Cierre tranquilo de tarde"],
+    },
   },
   generator: {
     en: {
@@ -328,6 +368,34 @@ export const TRY_TYPE_COPY: Record<TryTypeKey, Record<TryLocale, TryTypeLocaleCo
       whyBlur:
         "De hemel geeft vandaag een frisse, warme blik bij het kiezen van je volgende stap.",
       protoPills: ["Ochtendbeweging", "Eén fijn focusblok", "Vroeg tot rust komen"],
+    },
+    es: {
+      archetype: "Energía constante",
+      summary:
+        "Tu cuerpo alberga una chispa renovable hecha para responder a la vida real. Cuando eliges aquello que de verdad te entusiasma, el enfoque fluye y el descanso llega solo.",
+      signature: "Satisfacción",
+      signatureSub: "Plenitud al cerrar el día",
+      strategySub: "Responde a lo que realmente te entusiasma",
+      shine: [
+        {
+          title: "Motor creativo renovable",
+          body: "Cuando un proyecto despierta tu interés real, tu energía crece mientras lo construyes.",
+        },
+        {
+          title: "Calidez natural",
+          body: "Tu presencia estable atrae personas afines y oportunidades que encajan contigo.",
+        },
+        {
+          title: "Don para el oficio",
+          body: "Seguir tu sí auténtico transforma pasos sencillos en un trabajo que te llena de orgullo.",
+        },
+      ],
+      moveHeadline: "Sigue hoy la idea concreta que despierta tu entusiasmo.",
+      moveBody:
+        "El cielo de hoy abre curiosidad fresca. Elige una tarea real que disfrutes y aprovecha un ritmo constante.",
+      whyBlur:
+        "El cielo suma una mirada cálida sobre tus centros mientras eliges tu próximo paso con gusto.",
+      protoPills: ["Movimiento por la mañana", "Un bloque de enfoque", "Descanso temprano"],
     },
   },
   manifesting_generator: {
@@ -387,6 +455,34 @@ export const TRY_TYPE_COPY: Record<TryTypeKey, Record<TryLocale, TryTypeLocaleCo
         "De hemel licht vandaag nieuwe verbindingen op in je chart voor een soepele volgende stap.",
       protoPills: ["Frisse ochtendstart", "Afwisselend focusblok", "Schermvrije avondpauze"],
     },
+    es: {
+      archetype: "Energía versátil",
+      summary:
+        "Combinas combustible creativo constante con un impulso ágil e inventivo. Responder primero y avisar en pocas palabras permite que tus múltiples intereses encajen con soltura.",
+      signature: "Satisfacción",
+      signatureSub: "Avance vivo en lo que te apasiona",
+      strategySub: "Responde primero y comparte un aviso breve",
+      shine: [
+        {
+          title: "Puente rápido de la idea a la acción",
+          body: "Cuando tu cuerpo dice que sí, encuentras atajos ingeniosos y das vida a las ideas con agilidad.",
+        },
+        {
+          title: "Brillas con la variedad",
+          body: "Mantener varios intereses despiertos alimenta tu energía y aviva tu creatividad.",
+        },
+        {
+          title: "Impulso contagioso",
+          body: "Un aviso breve antes de cambiar de rumbo facilita que quienes te acompañan sigan tu ritmo.",
+        },
+      ],
+      moveHeadline: "Elige tu sí más claro, manda un aviso breve y ponte en marcha.",
+      moveBody:
+        "El cielo de hoy activa ideas llenas de vida. Deja que tu cuerpo elija un hilo que te motive avanzar.",
+      whyBlur:
+        "El cielo ilumina nuevas conexiones en tu carta para que tu próximo giro creativo fluya con naturalidad.",
+      protoPills: ["Inicio ágil de mañana", "Bloque con variedad", "Pausa nocturna sin pantallas"],
+    },
   },
   manifestor: {
     en: {
@@ -444,6 +540,34 @@ export const TRY_TYPE_COPY: Record<TryTypeKey, Record<TryLocale, TryTypeLocaleCo
       whyBlur:
         "De hemel opent vandaag een helder venster in je chart voor het idee dat klaarstaat om te beginnen.",
       protoPills: ["Creatief ochtendblok", "Korte vriendelijke update", "Rustige avondreset"],
+    },
+    es: {
+      archetype: "Iniciativa propia",
+      summary:
+        "Tu diseño enciende nuevos caminos en olas creativas claras. Un aviso breve antes de moverte mantiene la armonía a tu alrededor y protege tu paz.",
+      signature: "Paz",
+      signatureSub: "Espacio para avanzar con soltura",
+      strategySub: "Comparte un aviso breve al empezar",
+      shine: [
+        {
+          title: "Impulso iniciador natural",
+          body: "Cuando llega la inspiración, abres rutas nuevas y pones las ideas en movimiento.",
+        },
+        {
+          title: "Olas creativas definidas",
+          body: "Ráfagas intensas seguidas de descanso real mantienen fresca y firme tu originalidad.",
+        },
+        {
+          title: "Voz clara y directa",
+          body: "Un aviso amable genera confianza y te deja espacio para crear a tu manera.",
+        },
+      ],
+      moveHeadline: "Confía en tu primer impulso sereno y comparte un aviso breve.",
+      moveBody:
+        "El cielo de hoy invita a una reflexión fresca. Avanza a tu propio ritmo creativo y mantén al tanto a quienes participan.",
+      whyBlur:
+        "El cielo abre una ventana de perspectiva en tu carta para aclarar la idea que ya está lista para despegar.",
+      protoPills: ["Ráfaga creativa matinal", "Aviso amable y breve", "Descanso reparador"],
     },
   },
   reflector: {
@@ -503,6 +627,34 @@ export const TRY_TYPE_COPY: Record<TryTypeKey, Record<TryLocale, TryTypeLocaleCo
         "De hemel kleurt je open centra vandaag met een frisse kijk op het ritme om je heen.",
       protoPills: ["Ochtendlicht buiten", "Warm klankbordgesprek", "Rustige favoriete plek"],
     },
+    es: {
+      archetype: "Espejo del entorno",
+      summary:
+        "Los nueve centros están abiertos, lo que te da una sensibilidad especial para los lugares, los ciclos y las personas. Los espacios luminosos y el tiempo sin prisa sacan tu mayor claridad.",
+      signature: "Sorpresa",
+      signatureSub: "Asombro a medida que la vida se despliega",
+      strategySub: "Deja que un mes entero muestre la imagen completa",
+      shine: [
+        {
+          title: "Sabiduría de espejo",
+          body: "Sientes con sutileza el pulso real de cada espacio y ayudas a ver qué está en armonía.",
+        },
+        {
+          title: "Mirada siempre fresca",
+          body: "Con todos los centros abiertos, cada día trae una nueva forma de experimentar la vida.",
+        },
+        {
+          title: "Floreces en buenos espacios",
+          body: "Los rincones agradables, la luz natural y la calma de amistades cercanas potencian tu claridad.",
+        },
+      ],
+      moveHeadline: "Observa qué se ilumina al entrar en un lugar que te hace bien.",
+      moveBody:
+        "El cielo de hoy aporta inspiración serena. Mantén la curiosidad, conversa con alguien de confianza y deja que la claridad madure.",
+      whyBlur:
+        "El cielo aporta hoy un matiz nuevo a tus centros abiertos y refleja el ritmo que te rodea.",
+      protoPills: ["Luz natural al despertar", "Charla tranquila de contraste", "Tu rincón favorito"],
+    },
   },
 };
 
@@ -523,6 +675,12 @@ export const TRY_AUTHORITY_COPY: Record<
       explain:
         "Jouw helderste ja komt rustig nadat piek en dal zijn gepasseerd. Grote keuzes een dagje laten rusten brengt stille zekerheid naar boven.",
     },
+    es: {
+      shortLabel: "Ola emocional",
+      sub: "La claridad madura con el tiempo",
+      explain:
+        "Tu sí más claro llega con calma después de recorrer los altos y bajos del ánimo. Dejar reposar las decisiones grandes revela una certeza tranquila.",
+    },
   },
   sacral: {
     en: {
@@ -536,6 +694,12 @@ export const TRY_AUTHORITY_COPY: Record<
       sub: "Je lichaam weet het direct",
       explain:
         "Je helderste antwoorden voel je direct als een warm enthousiasme dat je vooruit trekt. Dat oprechte ja geeft blijvende vaart.",
+    },
+    es: {
+      shortLabel: "Respuesta sacral",
+      sub: "Tu cuerpo lo sabe al instante",
+      explain:
+        "Tus respuestas más claras aparecen en el momento como un impulso físico hacia adelante. Seguir ese sí genuino sostiene tu impulso.",
     },
   },
   splenic: {
@@ -551,6 +715,12 @@ export const TRY_AUTHORITY_COPY: Record<
       explain:
         "Je intuïtie spreekt zacht en helder in het nu. Vertrouwen op dat eerste stille seintje houdt je pad licht en soepel.",
     },
+    es: {
+      shortLabel: "Intuición esplénica",
+      sub: "Certeza serena en el presente",
+      explain:
+        "Tu intuición habla en voz baja y con claridad en tiempo real. Confiar en esa primera señal ligera hace tu camino más fluido.",
+    },
   },
   ego: {
     en: {
@@ -564,6 +734,12 @@ export const TRY_AUTHORITY_COPY: Record<
       sub: "Kies wat jij echt wilt dragen",
       explain:
         "Je beste keuzes voelen als een oprecht 'dit wil ik'. Beloftes waar je hart echt voor gaat, geven rust en kracht.",
+    },
+    es: {
+      shortLabel: "Autoridad del Corazón",
+      sub: "Sigue lo que de verdad te motiva",
+      explain:
+        "Tus mejores decisiones nacen de un sincero 'quiero hacer esto'. Respaldar compromisos que entusiasman a tu corazón trae calma y fuerza.",
     },
   },
   self_projected: {
@@ -579,6 +755,12 @@ export const TRY_AUTHORITY_COPY: Record<
       explain:
         "Ideeën hardop delen met een fijn luisterend oor laat jouw eigen richting helder klinken. Merk op welke zinnen licht en echt aanvoelen.",
     },
+    es: {
+      shortLabel: "Voz autoproyectada",
+      sub: "Tu verdad se aclara al hablar",
+      explain:
+        "Conversar tus ideas con alguien que sabe escuchar te permite oír tu propia dirección. Observa qué palabras suenan ligeras y verdaderas.",
+    },
   },
   mental: {
     en: {
@@ -592,6 +774,12 @@ export const TRY_AUTHORITY_COPY: Record<
       sub: "Plekken en gesprekken brengen overzicht",
       explain:
         "Je blik wordt helder in rustige, fijne ruimtes. Opties hardop spiegelen bij vertrouwde mensen laat het juiste antwoord vanzelf verschijnen.",
+    },
+    es: {
+      shortLabel: "Entorno y contraste",
+      sub: "Lugares y charlas traen claridad",
+      explain:
+        "Tu perspectiva se ilumina en espacios tranquilos e inspiradores. Contrastar opciones con personas de confianza ayuda a que aparezca la respuesta adecuada.",
     },
   },
   lunar: {
@@ -607,12 +795,23 @@ export const TRY_AUTHORITY_COPY: Record<
       explain:
         "Grote keuzes klaren mooi op terwijl de Maan door alle 64 poorten beweegt. Praten in fijne ruimtes laat het juiste antwoord vanzelf verschijnen.",
     },
+    es: {
+      shortLabel: "Ciclo lunar",
+      sub: "La claridad madura con la Luna",
+      explain:
+        "Las decisiones importantes se aclaran mientras la Luna recorre las 64 puertas. Conversar en buenos lugares permite que la respuesta llegue sin forzarla.",
+    },
   },
 };
 
 export const TRY_SOUL_PARTNERS: Record<
   TrySoulPartnerKey,
-  { bridges: number; en: TrySoulPartnerLocaleCopy; nl: TrySoulPartnerLocaleCopy }
+  {
+    bridges: number;
+    en: TrySoulPartnerLocaleCopy;
+    nl: TrySoulPartnerLocaleCopy;
+    es: TrySoulPartnerLocaleCopy;
+  }
 > = {
   generator: {
     bridges: 3,
@@ -631,6 +830,14 @@ export const TRY_SOUL_PARTNERS: Record<
       insight:
         "Jullie ritmes vullen elkaar mooi aan. Ontspannen avonden samen geven jullie allebei ruimte om te stralen.",
       orbsLabel: "Stabiel × Emotioneel",
+    },
+    es: {
+      chip: "Pareja Generador",
+      badge: "Chispa cálida · 3 puentes",
+      headline: "Tú aportas enfoque claro; la otra persona, calidez constante.",
+      insight:
+        "Sus ritmos se complementan con naturalidad. Las tardes sin prisa dan espacio para que ambos brillen.",
+      orbsLabel: "Constante × Emocional",
     },
   },
   manifestor: {
@@ -651,6 +858,14 @@ export const TRY_SOUL_PARTNERS: Record<
         "Korte updates bij grote ideeën houden het vertrouwen soepel. Tijd voor jezelf maakt samenkomen extra fijn.",
       orbsLabel: "Zelfstandig × Focus",
     },
+    es: {
+      chip: "Pareja Manifestador",
+      badge: "Espacio para explorar · 2 puentes",
+      headline: "Dos ritmos independientes que valoran el espacio propio.",
+      insight:
+        "Avisos breves ante ideas grandes mantienen la confianza fluida. El descanso individual enriquece el reencuentro.",
+      orbsLabel: "Independiente × Enfoque",
+    },
   },
   friend: {
     bridges: 1,
@@ -669,6 +884,14 @@ export const TRY_SOUL_PARTNERS: Record<
       insight:
         "Twee rustige uren samen geven vaak meer helderheid dan een vol weekend.",
       orbsLabel: "Gedeelde helderheid",
+    },
+    es: {
+      chip: "Amistad Proyector",
+      badge: "Espejo profundo · 1 puente",
+      headline: "Conversaciones sin prisa donde sientes que te ven de verdad.",
+      insight:
+        "Dos horas tranquilas en buena compañía suelen traer más claridad que un fin de semana lleno de planes.",
+      orbsLabel: "Claridad compartida",
     },
   },
 };

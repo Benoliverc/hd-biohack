@@ -81,6 +81,36 @@
         "juxtaposition": "Omdat dit een Juxtaposition Cross is, blijft dit thema stabiel. De drang om het leven een bruikbare Form te geven verdwijnt niet.",
         "left": "Omdat dit een Left Angle Cross is, komt dit thema tot leven met andere mensen."
       }
+    },
+    "es_you": {
+      "title": "Una vida que busca tomar forma",
+      "paragraphs": [
+        "Esta es tu Cruz de Encarnación: {crossName}. Esta Cruz se sitúa en el Cuarto de Civilización, donde el propósito se cumple a través de la Forma.",
+        "Tu vida busca algo que pueda verse, usarse o quedarse en la sala cuando te vas: una habilidad, un lugar, una manera de trabajar, un aporte con contornos claros. El propósito aparece cuando una idea o un sentir toman una forma con la que otras personas pueden encontrarse de verdad. No estás aquí solo para pensar en un mundo mejor. Estás aquí para ayudar a que una parte de ese mundo exista.",
+        "Esto suele funcionar cuando te mantienes cerca del hacer. Tal vez organizas, practicas, hablas, construyes o asientas un patrón que se sostiene. La forma no tiene que ser grandiosa. Tiene que ser lo bastante real como para poder tocarla. Un día puede sentirse en su lugar cuando algo tangible pasa de ser una intención suelta a una forma que funciona.",
+        "Esto no es una exigencia de que te conviertas en una institución ni de que solo los resultados prácticos cuenten como vida. La Mente y el Vínculo siguen perteneciéndote, pero este cuarto cumple el propósito dándole a la vida una forma útil. Eso puede resultar profundamente gratificante y también volverse rígido si la estructura empieza a importar más que la razón por la que fue creada.",
+        "Lo difícil puede ser pulir un sistema mientras su sentido se desvanece, o sentirte sin terminar, incluso inútil, cuando todavía no hay nada visible listo. Esos tramos te enseñan para qué sirve la forma, no que carezcas de propósito."
+      ],
+      "angle_closes": {
+        "right": "Como esta es una Cruz de Ángulo Derecho, este tema se despliega principalmente en tu propio camino.",
+        "juxtaposition": "Como esta es una Cruz de Yuxtaposición, el tema se mantiene constante. El impulso de darle a la vida una forma útil no se apaga.",
+        "left": "Como esta es una Cruz de Ángulo Izquierdo, este tema cobra vida junto a otras personas."
+      }
+    },
+    "es_other": {
+      "title": "Una vida que busca tomar forma",
+      "paragraphs": [
+        "Esta es la Cruz de Encarnación de {name}: {crossName}. Esta Cruz se sitúa en el Cuarto de Civilización, donde el propósito se cumple a través de la Forma.",
+        "La vida de {name} busca algo que pueda verse, usarse o quedarse en la sala cuando {name} se va: una habilidad, un lugar, una manera de trabajar, un aporte con contornos claros. El propósito aparece cuando una idea o un sentir toman una forma con la que otras personas pueden encontrarse de verdad. {name} no está aquí solo para pensar en un mundo mejor. Está aquí para ayudar a que una parte de ese mundo exista.",
+        "Esto suele funcionar cuando {name} se mantiene cerca del hacer. Tal vez organiza, practica, habla, construye o asienta un patrón que se sostiene. La forma no tiene que ser grandiosa. Tiene que ser lo bastante real como para poder tocarla. Un día puede sentirse en su lugar cuando algo tangible pasa de ser una intención suelta a una forma que funciona.",
+        "Esto no es una exigencia de que {name} se convierta en una institución ni de que solo los resultados prácticos cuenten como vida. La Mente y el Vínculo siguen formando parte de este camino, pero este cuarto cumple el propósito dándole a la vida una forma útil. Eso puede resultar profundamente gratificante para {name} y también volverse rígido si la estructura empieza a importar más que la razón por la que fue creada.",
+        "Lo difícil puede ser pulir un sistema mientras su sentido se desvanece, o sentirse sin terminar, incluso inútil, cuando todavía no hay nada visible listo. Esos tramos le enseñan a {name} para qué sirve la forma, no que falte un propósito."
+      ],
+      "angle_closes": {
+        "right": "Como esta es una Cruz de Ángulo Derecho, este tema se despliega principalmente en el camino de {name}.",
+        "juxtaposition": "Como esta es una Cruz de Yuxtaposición, el tema se mantiene constante. El impulso de darle a la vida una forma útil no se apaga.",
+        "left": "Como esta es una Cruz de Ángulo Izquierdo, este tema cobra vida junto a otras personas."
+      }
     }
   }
 }

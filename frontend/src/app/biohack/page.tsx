@@ -22,6 +22,7 @@ import {
   readUsualConfirmDismissed,
   writeUsualConfirmDismissed,
 } from "@/lib/usualConfirmDismiss";
+import { displayType } from "@/lib/hdCore";
 import { useI18n, type MessageKey } from "@/lib/i18n";
 import { localizeProtocolText } from "@/lib/protocolNl";
 import { useApp, type NatalChartSummary } from "@/lib/store";
@@ -861,6 +862,7 @@ export default function BiohackPage() {
       const bare = bareItemName(row.item);
       const enSlot = slot === "morning" ? "Morning" : slot === "midday" ? "Midday" : "Evening";
       const nlSlot = slot === "morning" ? "Ochtend" : slot === "midday" ? "Middag" : "Avond";
+      const esSlot = slot === "morning" ? "Mañana" : slot === "midday" ? "Mediodía" : "Noche";
       const inInv = Boolean(row.in_inventory);
       items.push({
         id: slot,
@@ -868,6 +870,7 @@ export default function BiohackPage() {
         altLabels: [
           `${enSlot}: ${localizeProtocolText("en", bare)}`,
           `${nlSlot}: ${localizeProtocolText("nl", bare)}`,
+          `${esSlot}: ${localizeProtocolText("es", bare)}`,
         ],
         sub: row.when ? localizeProtocolText(locale, row.when) : undefined,
         why: sanitizeWhy(localizeProtocolText(locale, row.why), inInv),
@@ -1334,7 +1337,7 @@ function ProtocolsHeader({
   completeFlash?: boolean;
 }) {
   const { t, locale } = useI18n();
-  const chipIdentity = [hdType, authority ? authorityShortLabel(authority, locale) : ""]
+  const chipIdentity = [hdType ? displayType(hdType, locale) : "", authority ? authorityShortLabel(authority, locale) : ""]
     .filter(Boolean)
     .join(" · ");
   return (

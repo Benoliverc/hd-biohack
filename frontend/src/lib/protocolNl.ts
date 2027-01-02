@@ -4,6 +4,7 @@ import {
   displayChannelName,
   displayStrategy,
 } from "@/lib/hdCore";
+import { localizeProtocolTextEs } from "@/lib/protocolEs";
 
 /**
  * Dutch for protocol lines the API still sends in English.
@@ -460,7 +461,9 @@ function translateWeatherToken(raw: string): string {
 
 export function localizeProtocolText(locale: string, raw: string | null | undefined): string {
   const text = String(raw ?? "");
-  if (!text || locale !== "nl") return text;
+  if (!text) return text;
+  if (locale === "es") return localizeProtocolTextEs(text);
+  if (locale !== "nl") return text;
   const exact = EXACT[text];
   if (exact) return exact;
   if (text.endsWith(CONSIDER)) {

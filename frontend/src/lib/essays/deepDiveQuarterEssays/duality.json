@@ -81,6 +81,36 @@
         "juxtaposition": "Omdat dit een Juxtaposition Cross is, blijft dit thema stabiel. De trek naar binding blijft, ook wanneer de mensen in het leven veranderen.",
         "left": "Omdat dit een Left Angle Cross is, komt dit thema tot leven met andere mensen."
       }
+    },
+    "es_you": {
+      "title": "Una vida vivida a través del Vínculo",
+      "paragraphs": [
+        "Esta es tu Cruz de Encarnación: {crossName}. Esta Cruz se sitúa en el Cuarto de Dualidad, donde el propósito se cumple a través del Vínculo.",
+        "Tu vida encuentra su rumbo en cómo te encuentras con otras personas y en los lazos que duran, cambian o se deshacen. Aquí el propósito no es primero una teoría privada ni tampoco un objeto que dejas atrás. Ocurre en el contacto: la pareja, el hogar, el trabajo lento y honesto de permanecer al alcance de otra persona.",
+        "Esto suele funcionar cuando dejas que la otra persona importe sin desaparecer. Las decisiones a menudo se aclaran en compañía. La vida lleva el ritmo del contacto, el compromiso, la fricción y la reparación. Puede que descubras qué eres capaz de sostener, y qué no, únicamente mientras estás de verdad dentro del vínculo.",
+        "Esto no es una regla que te impida estar a solas, ni significa que cada relación sea el sentido de tu vida. El Vínculo es el terreno donde ocurre el propósito. No es la promesa de que cada lazo vaya a ser fácil ni de que dure para siempre.",
+        "Lo difícil puede ser perder el hilo de tu propia vida en la de otra persona, o contenerte ante los vínculos porque exigen demasiado. Esos tramos forman parte de aprender a permanecer en contacto sin entregar toda tu historia, no una señal de que estés en el camino equivocado."
+      ],
+      "angle_closes": {
+        "right": "Como esta es una Cruz de Ángulo Derecho, este tema se despliega principalmente en tu propio camino.",
+        "juxtaposition": "Como esta es una Cruz de Yuxtaposición, el tema se mantiene constante. La atracción hacia el Vínculo permanece, incluso cuando cambian las personas en tu vida.",
+        "left": "Como esta es una Cruz de Ángulo Izquierdo, este tema cobra vida junto a otras personas."
+      }
+    },
+    "es_other": {
+      "title": "Una vida vivida a través del Vínculo",
+      "paragraphs": [
+        "Esta es la Cruz de Encarnación de {name}: {crossName}. Esta Cruz se sitúa en el Cuarto de Dualidad, donde el propósito se cumple a través del Vínculo.",
+        "La vida de {name} encuentra su rumbo en cómo se encuentra con otras personas y en los lazos que duran, cambian o se deshacen. Aquí el propósito no es primero una teoría privada ni tampoco un objeto que se deja atrás. Ocurre en el contacto: la pareja, el hogar, el trabajo lento y honesto de permanecer al alcance de otra persona.",
+        "Esto suele funcionar cuando {name} deja que la otra persona importe sin desaparecer. Las decisiones a menudo se aclaran en compañía. La vida lleva el ritmo del contacto, el compromiso, la fricción y la reparación. {name} puede descubrir qué es capaz de sostener, y qué no, únicamente mientras está de verdad dentro del vínculo.",
+        "Esto no es una regla que le impida a {name} estar a solas, ni significa que cada relación sea el sentido de la vida. El Vínculo es el terreno donde ocurre el propósito. No es la promesa de que cada lazo vaya a ser fácil ni de que dure para siempre.",
+        "Lo difícil puede ser perder el hilo de la propia vida en la de otra persona, o contenerse ante los vínculos porque exigen demasiado. Esos tramos forman parte de aprender a permanecer en contacto sin entregar toda la historia, no una señal de que {name} esté en el camino equivocado."
+      ],
+      "angle_closes": {
+        "right": "Como esta es una Cruz de Ángulo Derecho, este tema se despliega principalmente en el camino de {name}.",
+        "juxtaposition": "Como esta es una Cruz de Yuxtaposición, el tema se mantiene constante. La atracción hacia el Vínculo permanece, incluso cuando cambian las personas en la vida.",
+        "left": "Como esta es una Cruz de Ángulo Izquierdo, este tema cobra vida junto a otras personas."
+      }
     }
   }
 }

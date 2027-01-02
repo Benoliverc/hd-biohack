@@ -190,7 +190,7 @@ export function rollingLast7DayKeysInZone(timeZone?: string | null, d = new Date
   return rollingDayKeysEndingAt(baselineDayKeyInZone(timeZone, d), 7);
 }
 
-/** Single-letter weekday label for a YYYY-MM-DD day key (locale-aware EN/NL). */
+/** Single-letter weekday label for a YYYY-MM-DD day key (locale-aware EN/NL/ES). */
 export function weekdayLetterForDayKey(dayKey: string, locale?: string): string {
   const [y, m, d] = dayKey.split("-").map(Number);
   if (!y || !m || !d) return "";
@@ -198,7 +198,9 @@ export function weekdayLetterForDayKey(dayKey: string, locale?: string): string 
   const letters =
     locale === "nl"
       ? ["Z", "M", "D", "W", "D", "V", "Z"]
-      : ["S", "M", "T", "W", "T", "F", "S"];
+      : locale === "es"
+        ? ["D", "L", "M", "X", "J", "V", "S"]
+        : ["S", "M", "T", "W", "T", "F", "S"];
   return letters[wd] ?? "";
 }
 
@@ -720,7 +722,7 @@ export function formatWeekDayLabel(day: string, locale?: string): string {
   if (!y || !m || !d) return day;
   // Date-only key → format as calendar date in UTC (weekday matches the YYYY-MM-DD).
   const utc = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
-  const tag = locale === "nl" ? "nl-NL" : "en-GB";
+  const tag = locale === "nl" ? "nl-NL" : locale === "es" ? "es-ES" : "en-GB";
   try {
     let fmt = _weekDayLabelFormatters.get(tag);
     if (!fmt) {

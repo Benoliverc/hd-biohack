@@ -7,7 +7,8 @@ import { Capacitor, type PluginListenerHandle } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { Preferences } from "@capacitor/preferences";
 import { messages as en } from "./i18n/messages/en";
-import { resolveLocale, type Locale } from "./i18n/types";
+import { resolveLocale } from "./i18n/types";
+import type { DisplayLocale } from "./hdCore";
 import { readSessionToken } from "./session";
 
 export const MORNING_REMINDER_ID = 800;
@@ -93,23 +94,35 @@ export function shouldOpenTodayFromReminderAction(action: {
   return action.notificationId === MORNING_REMINDER_ID;
 }
 
-function reminderLocale(explicit?: string | null): Locale {
-  if (explicit != null && String(explicit).trim() !== "") return resolveLocale(explicit);
-  if (typeof document !== "undefined" && document.documentElement.lang) {
-    return resolveLocale(document.documentElement.lang);
-  }
-  return "en";
+function reminderLocale(explicit?: string | null): DisplayLocale {
+  const candidate =
+    explicit != null && String(explicit).trim() !== ""
+      ? String(explicit).trim()
+      : typeof document !== "undefined" && document.documentElement.lang
+        ? document.documentElement.lang
+        : "";
+  if (candidate.toLowerCase().startsWith("es")) return "es";
+  return resolveLocale(candidate || "en");
 }
 
-async function notificationCopy(locale: Locale): Promise<{ title: string; body: string }> {
+async function notificationCopy(locale: DisplayLocale): Promise<{ title: string; body: string }> {
   const title = en["settings.morningReminderNotificationTitle"];
   const body = en["settings.morningReminderNotificationBody"];
-  if (locale !== "nl") return { title, body };
-  const nl = (await import("./i18n/messages/nl")).messages;
-  return {
-    title: nl["settings.morningReminderNotificationTitle"] || title,
-    body: nl["settings.morningReminderNotificationBody"] || body,
-  };
+  if (locale === "nl") {
+    const nl = (await import("./i18n/messages/nl")).messages;
+    return {
+      title: nl["settings.morningReminderNotificationTitle"] || title,
+      body: nl["settings.morningReminderNotificationBody"] || body,
+    };
+  }
+  if (locale === "es") {
+    const es = (await import("./i18n/messages/es")).messages;
+    return {
+      title: es["settings.morningReminderNotificationTitle"] || title,
+      body: es["settings.morningReminderNotificationBody"] || body,
+    };
+  }
+  return { title, body };
 }
 
 async function readPreference(): Promise<boolean> {
@@ -141,7 +154,7 @@ async function cancelPending(): Promise<void> {
   }
 }
 
-async function scheduleDaily(locale: Locale): Promise<void> {
+async function scheduleDaily(locale: DisplayLocale): Promise<void> {
   const copy = await notificationCopy(locale);
   await cancelPending();
   await LocalNotifications.schedule({

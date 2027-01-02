@@ -328,7 +328,9 @@ export function MobileBridge() {
           <p className="min-w-0 leading-snug text-fg">
             {locale === "nl"
               ? "Je bent offline. Opgeslagen vinkjes blijven op dit apparaat. Maak opnieuw verbinding om te synchroniseren."
-              : "You're offline. Saved protocol ticks stay on this device. Reconnect to sync."}
+              : (locale as string) === "es"
+                ? "Sin conexión. Tus avances guardados siguen en este dispositivo. Vuelve a conectarte para sincronizar."
+                : "You're offline. Saved protocol ticks stay on this device. Reconnect to sync."}
           </p>
         </div>
         <button
@@ -346,10 +348,14 @@ export function MobileBridge() {
             {retrying
               ? locale === "nl"
                 ? "Controleren…"
-                : "Checking…"
+                : (locale as string) === "es"
+                  ? "Comprobando…"
+                  : "Checking…"
               : locale === "nl"
                 ? "Opnieuw"
-                : "Retry"}
+                : (locale as string) === "es"
+                  ? "Reintentar"
+                  : "Retry"}
           </span>
         </button>
       </div>

@@ -7,7 +7,7 @@ import type { SavedChartRow, TodayIndicationPayload, TransitResponse } from "@/l
 import { CHANNEL_NAMES } from "@/lib/bodygraphGeometryV2";
 import { variableArrowsFromChart, type VariableArrows } from "@/lib/chartVariables";
 import { snapshotStrategyCopy } from "@/lib/essays/snapshotShortCopy";
-import { displayAuthorityShort, displayChannelName } from "@/lib/hdCore";
+import { displayAuthorityShort, displayChannelName, type DisplayLocale } from "@/lib/hdCore";
 import type { Locale } from "@/lib/i18n/types";
 import { profilePresentation } from "@/lib/profilePresentation";
 import { graphFromChart } from "@/lib/share/graphFromChart";
@@ -108,11 +108,11 @@ export function moveHeadline(
   return text || null;
 }
 
-export function authorityShort(authority: string, locale: Locale = "en"): string {
+export function authorityShort(authority: string, locale: DisplayLocale = "en"): string {
   return displayAuthorityShort(authority, locale);
 }
 
-export function profileLine(profile: string, locale: Locale = "en"): string {
+export function profileLine(profile: string, locale: DisplayLocale = "en"): string {
   const raw = String(profile || "").trim();
   if (!raw) return "";
   return profilePresentation(raw, "", locale).value;
@@ -123,7 +123,7 @@ export function channelChipLabel(
     gates?: number[];
     name?: string;
   },
-  locale: Locale = "en",
+  locale: DisplayLocale = "en",
 ): string | null {
   const gates = (channel.gates || [])
     .map(Number)
@@ -174,7 +174,7 @@ export function todaySummaryFromResponse(args: {
   response: TransitResponse | null | undefined;
   completions: DayCompletions;
   natalType: string | null;
-  locale: Locale;
+  locale: DisplayLocale;
   t: TFn;
 }): HomeTodaySummary | null {
   const indication = args.response?.indication;
@@ -224,7 +224,7 @@ export type HomeChartDetails = {
 
 export function chartDetailsFromRow(
   row: SavedChartRow | null | undefined,
-  locale: Locale = "en",
+  locale: DisplayLocale = "en",
 ): HomeChartDetails | null {
   if (!row) return null;
   const chart = row.chart && typeof row.chart === "object" ? row.chart : null;
@@ -293,6 +293,7 @@ export function protocolStackRows(args: {
     const slotLabel = args.slotLabel(slot);
     const enSlot = slot === "morning" ? "Morning" : slot === "midday" ? "Midday" : "Evening";
     const nlSlot = slot === "morning" ? "Ochtend" : slot === "midday" ? "Middag" : "Avond";
+    const esSlot = slot === "morning" ? "Mañana" : slot === "midday" ? "Mediodía" : "Noche";
     rows.push({
       id: slot,
       slotLabel,
@@ -301,6 +302,7 @@ export function protocolStackRows(args: {
       altLabels: [
         `${enSlot}: ${localizeProtocolText("en", bare)}`,
         `${nlSlot}: ${localizeProtocolText("nl", bare)}`,
+        `${esSlot}: ${localizeProtocolText("es", bare)}`,
       ],
     });
   }
@@ -327,17 +329,21 @@ export function joinSlotNames(names: string[], locale: string): string {
     if (names.length === 2) return `${names[0]}- en ${names[1].toLowerCase()}`;
     return `${names[0]}-, ${names[1].toLowerCase()}- en ${names[2].toLowerCase()}`;
   }
+  if (locale === "es") {
+    if (names.length === 2) return `${names[0]} y ${names[1].toLowerCase()}`;
+    return `${names[0]}, ${names[1].toLowerCase()} y ${names[2].toLowerCase()}`;
+  }
   if (names.length === 2) return `${names[0]} & ${names[1]}`;
   return `${names[0]}, ${names[1]} & ${names[2]}`;
 }
 
 export function formatHomeDate(
-  locale: Locale,
+  locale: DisplayLocale,
   timeZone: string,
   now = new Date(),
   baselineDayKey?: string,
 ): string {
-  const tag = locale === "nl" ? "nl-NL" : "en-GB";
+  const tag = locale === "nl" ? "nl-NL" : locale === "es" ? "es-ES" : "en-GB";
   if (baselineDayKey && /^\d{4}-\d{2}-\d{2}$/.test(baselineDayKey)) {
     const [y, m, d] = baselineDayKey.split("-").map(Number);
     if (y && m && d) {

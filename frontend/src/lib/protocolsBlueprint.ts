@@ -1,5 +1,5 @@
 import { channelKey, normCenter } from "./bodygraphGeometryV2";
-import type { Locale } from "./i18n/types";
+import type { DisplayLocale } from "./hdCore";
 
 export const CENTER_ORDER = [
   "Head",
@@ -57,7 +57,7 @@ export type CupboardStarter = {
   name: string;
   goal: "winddown" | "focus" | "energy";
   defaultSlot: ProtocolSlot;
-  fact: Record<Locale, string>;
+  fact: Record<DisplayLocale, string>;
 };
 
 export const CENTER_PROFILE_SLUG: Record<BlueprintCenterKey, string> = {
@@ -144,7 +144,7 @@ type CenterCopyRecord = {
   steady: GuideSlice;
 };
 
-const CENTER_COPY: Record<Locale, Record<BlueprintCenterKey, CenterCopyRecord>> = {
+const CENTER_COPY: Record<DisplayLocale, Record<BlueprintCenterKey, CenterCopyRecord>> = {
   en: {
     Head: {
       name: "Mind (Head)",
@@ -509,90 +509,387 @@ const CENTER_COPY: Record<Locale, Record<BlueprintCenterKey, CenterCopyRecord>> 
       },
     },
   },
+  es: {
+    Head: {
+      name: "Mente (Cabeza)",
+      short: "Mente",
+      open: {
+        body: "Tu mente funciona como una antena amplia para las preguntas y la inspiración nueva. Como no generas una presión mental constante por cuenta propia, los pensamientos a tu alrededor pueden volverse urgentes de repente, aunque no te toque resolverlos.",
+        question: "¿Estoy intentando responder cosas que en realidad no me importan?",
+        habit: "Anota las preguntas abiertas en una libreta en lugar de dejar pestañas abiertas en la cabeza.",
+        env: "Mantén los primeros 15 minutos de la mañana en calma y sin pantallas.",
+        supplement: "L-Theanine",
+        supplementWhy: "Aporta una calma suave cuando se acumula el ruido mental.",
+      },
+      steady: {
+        body: "La inspiración se mueve en ti con un ritmo constante y confiable. Las preguntas llegan cuando están listas para explorarse, aunque compartirlas antes de que surja curiosidad en las demás personas puede dejarte con sensación de prisa o sin escucha.",
+        question: "¿Esta pregunta está lista para compartirse o todavía madura en silencio?",
+        habit: "Da una caminata diaria en silencio, sin audio, para que los pensamientos encuentren su orden.",
+        env: "Protege un solo bloque de la mañana para la curiosidad profunda.",
+        supplement: "Omega-3",
+        supplementWhy: "Apoyo de base a largo plazo para pensar con claridad.",
+      },
+    },
+    Ajna: {
+      name: "Pensamiento (Ajna)",
+      short: "Pensamiento",
+      open: {
+        body: "Tu naturaleza está hecha para ver múltiples perspectivas en lugar de aferrarte a una sola opinión. La señal del cuerpo aparece como rigidez mental cada vez que intentas sonar con certeza solo para aliviar la incomodidad de no saber todavía.",
+        question: "¿Estoy intentando convencerme o convencer a alguien más de tener certeza?",
+        habit: "Cierra una lluvia de ideas escribiendo una línea: lo que ya sé frente a lo que puede esperar.",
+        env: "Limita las pestañas abiertas de consulta a tres antes de tomar una pausa breve.",
+        supplement: "Omega-3",
+        supplementWhy: "Nutrición constante cuando la mente cambia mucho de tema.",
+      },
+      steady: {
+        body: "Tu mente procesa conceptos y patrones de una manera constante y reconocible. Funciona mejor como caja de resonancia para tus ideas mientras tu cuerpo toma la decisión final.",
+        question: "¿Revisé la respuesta de mi cuerpo y no solo mi lógica?",
+        habit: "Usa notas breves para ganar claridad, luego toma distancia y deja que tu Autoridad decida.",
+        env: "Toma una pausa breve al mediodía, lejos del escritorio, para vaciar la mente.",
+        supplement: "L-Theanine",
+        supplementWhy: "Suaviza la tensión mental durante el análisis intenso.",
+      },
+    },
+    Throat: {
+      name: "Voz (Garganta)",
+      short: "Voz",
+      open: {
+        body: "Tu expresión se adapta con naturalidad a quien esté en el lugar. Cuando te relajas y dejas que el momento llegue, las palabras caen con claridad; cuando temes que pasen por alto tu voz, tal vez hables más rápido o interrumpas.",
+        question: "¿Estoy intentando llamar la atención en este momento?",
+        habit: "Respira una vez con calma antes de responder en llamadas grupales rápidas.",
+        env: "Hidrátate antes de los espacios donde hablas y deja respiros entre reuniones.",
+        supplement: "Electrolytes",
+        supplementWhy: "Apoyo sencillo de hidratación para días con mucha conversación.",
+      },
+      steady: {
+        body: "Tienes una voz y una cadencia constantes que transforman lo que percibes por dentro en lenguaje claro. Revisar si hay disposición para escucharte mantiene tu expresión ligera en lugar de agotadora.",
+        question: "¿Hace falta decir esto ahora o el silencio lo diría mejor?",
+        habit: "Agrupa las notas de voz o las llamadas en un solo bloque de la tarde.",
+        env: "Ten agua tibia o electrolitos a mano antes de conversaciones clave.",
+        supplement: "Electrolytes",
+        supplementWhy: "Mantiene firmes la voz y el enfoque durante bloques largos de llamadas.",
+      },
+    },
+    G: {
+      name: "Dirección (Centro G)",
+      short: "Dirección",
+      open: {
+        body: "Los espacios, los lugares y la compañía influyen mucho en cómo se siente tu día. En lugar de buscar una etiqueta permanente, usa tu entorno como el ajuste más rápido cuando el día se siente plano.",
+        question: "¿Estoy buscando dirección en un lugar que no le sienta bien a mi cuerpo?",
+        habit: "Si la energía se estanca, cambia de habitación o sal al aire libre cinco minutos.",
+        env: "Dedica tus horas de concentración a espacios donde tus hombros se sueltan de forma natural.",
+        supplement: "Electrolytes",
+        supplementWhy: "Acompaña muy bien las caminatas al aire libre para despejar la mente.",
+      },
+      steady: {
+        body: "Llevas una brújula interna constante sobre lo que resuena contigo y el lugar al que perteneces. Confiar en tu propio ritmo funciona mejor que intentar trazar la ruta de otra persona.",
+        question: "¿Esta decisión coincide con el lugar donde mi cuerpo ya se siente en casa?",
+        habit: "Empieza el día con luz natural en un rincón conocido que te guste.",
+        env: "Cuida un rincón tranquilo en casa que siempre se sienta tuyo.",
+        supplement: "Omega-3",
+        supplementWhy: "Base estable para el ánimo durante los cambios de estación.",
+      },
+    },
+    Heart: {
+      name: "Voluntad (Corazón)",
+      short: "Voluntad",
+      open: {
+        body: "Tu voluntad no está hecha para funcionar sin parar. Presta atención al impulso silencioso de demostrar tu valía prometiendo de más, porque suele aparecer después como tensión en el pecho o en los hombros.",
+        question: "¿Tengo algo que demostrar en este momento?",
+        habit: "Antes de comprometerte, di: déjame revisar mi agenda y luego te confirmo.",
+        env: "Reserva una noche libre cada semana sin ninguna obligación.",
+        supplement: "Magnesium Glycinate",
+        supplementWhy: "Alivia el cuerpo después de dar de más o tras días con tensión.",
+      },
+      steady: {
+        body: "Tu voluntad funciona en impulsos claros y firmes seguidos de descanso real. Forzar el tiempo de recuperación con estimulantes extra convierte el compromiso natural en desgaste.",
+        question: "¿Mi corazón está realmente en esta promesa?",
+        habit: "Cumple un bloque claro para esa promesa y luego cierra el ciclo de verdad.",
+        env: "Agenda descanso real justo después de las entregas importantes.",
+        supplement: "Creatine",
+        supplementWhy: "Apoya el esfuerzo físico y mental en tramos cortos e intensos.",
+      },
+    },
+    Spleen: {
+      name: "Instinto (Bazo)",
+      short: "Instinto",
+      open: {
+        body: "Percibes al instante lo que se siente sano o algo fuera de lugar en un espacio, y luego recoges su eco. Cuando sientes inquietud, revisa si sigues aferrándote a un hábito, un plan o una preocupación que ya cumplió su ciclo.",
+        question: "¿Estoy sosteniendo algo que ya no me hace bien?",
+        habit: "Suelta un pequeño compromiso o una preocupación persistente al final de cada semana.",
+        env: "Mantén tus rutinas diarias simples en lugar de saltar entre diez protocolos nuevos.",
+        supplement: "Magnesium Glycinate",
+        supplementWhy: "Ancla constante para la noche que calma la sensibilidad amplificada.",
+      },
+      steady: {
+        body: "Tu cuerpo envía una señal silenciosa e instantánea sobre la seguridad, el momento adecuado y lo que encaja ahora mismo. Solo habla una vez, así que el ruido extra, la urgencia o acumular cafeína pueden taparla.",
+        question: "¿Cuál fue mi primera señal silenciosa antes de que mi mente empezara a discutir?",
+        habit: "Haz una pausa de dos segundos antes de responder invitaciones y confía en el primer impulso.",
+        env: "Cuida un sueño constante para que las señales sutiles del cuerpo sigan siendo fáciles de escuchar.",
+        supplement: "Omega-3",
+        supplementWhy: "Apoyo de base constante para la resiliencia diaria.",
+      },
+    },
+    Sacral: {
+      name: "Energía (Sacral)",
+      short: "Energía",
+      open: {
+        body: "Puedes avanzar con brillantez en tramos de enfoque, pero tu cuerpo no produce combustible infinito y constante. El impulso prestado de gente con prisa o del café extra puede ocultar el cansancio hasta que llega el bajón.",
+        question: "¿Sé hoy cuándo ya es suficiente?",
+        habit: "Recuéstate en posición horizontal 20 minutos a media tarde, sin pantallas ni audio.",
+        env: "Ve a la cama 30 minutos antes de que aparezca un segundo impulso nocturno.",
+        supplement: "Magnesium Glycinate",
+        supplementWhy: "Ayuda a soltar la aceleración prestada antes de dormir.",
+      },
+      steady: {
+        body: "Llevas una energía vital profunda y renovable, diseñada para responder a los sí genuinos. Gastarla en obligaciones sin disfrute vacía tu reserva de forma desigual y hace que al caer la noche se mezclen la aceleración y el cansancio.",
+        question: "¿Mi cuerpo dio un sí claro o estoy funcionando por obligación?",
+        habit: "Empieza el desayuno con proteína real y usa el movimiento físico para favorecer un sueño profundo.",
+        env: "Corta la cafeína temprano en los días de frustración en lugar de forzar el rendimiento.",
+        supplement: "Creatine",
+        supplementWhy: "Apoyo opcional de capacidad cuando tu cuerpo dice que sí al entrenamiento.",
+      },
+    },
+    Solar_Plexus: {
+      name: "Emociones (Plexo Solar)",
+      short: "Emociones",
+      open: {
+        body: "Actúas como un espejo emocional sensible que siente con intensidad en el pecho el ánimo de las demás personas. Sin tiempo tranquilo a solas, puedes confundir la tormenta ajena con un problema propio que debes resolver.",
+        question: "¿Estoy evitando la honestidad solo para mantener la calma en el ambiente?",
+        habit: "Toma 10 minutos a solas después de ambientes intensos para separar lo tuyo de lo ajeno.",
+        env: "Elige conversaciones breves y tranquilas durante el día en lugar de charlas tensas por la noche.",
+        supplement: "L-Theanine",
+        supplementWhy: "Suaviza el filo de la intensidad emocional absorbida.",
+      },
+      steady: {
+        body: "Tus emociones se mueven en olas naturales y ricas que traen sabiduría real con el tiempo. La claridad casi nunca llega en un pico alto o bajo; consultar una decisión con la almohada permite que la respuesta verdadera se asiente.",
+        question: "¿Ya dejé pasar al menos una ola completa con una noche de sueño?",
+        habit: "Di que lo consultarás con la almohada y observa qué tan clara se siente la respuesta mañana.",
+        env: "Evita acumular estimulantes en los días de emociones intensas.",
+        supplement: "Magnesium Glycinate",
+        supplementWhy: "Suaviza la vibración nocturna del sistema nervioso tras días de olas intensas.",
+      },
+    },
+    Root: {
+      name: "Impulso (Raíz)",
+      short: "Impulso",
+      open: {
+        body: "Absorbes las fechas límite y la urgencia ajenas como electricidad estática. Cuando se tensa la mandíbula o haces tareas pequeñas a toda velocidad, tu cuerpo suele acelerarse solo para escapar de una presión prestada.",
+        question: "¿Tengo prisa solo para liberarme de la presión?",
+        habit: "Fija un corte temprano para la cafeína y camina 2 minutos al mediodía exhalando lento.",
+        env: "Silencia los contadores de notificaciones urgentes durante tus bloques de enfoque.",
+        supplement: "Ashwagandha",
+        supplementWhy: "Uso opcional y suave por ciclos cuando la presión de los plazos sigue alta.",
+      },
+      steady: {
+        body: "Tu impulso funciona en pulsos naturales y firmes: tramo intenso, recuperación y vuelta a empezar. Mantener el acelerador a fondo toda la semana sin un cierre claro por la noche apaga esa fuerza.",
+        question: "¿Este impulso es genuinamente mío para hoy?",
+        habit: "Combina los tramos intensos de la tarde con agua y electrolitos constantes.",
+        env: "Mantén un ritual claro de cierre para que la noche cambie de ritmo.",
+        supplement: "Electrolytes",
+        supplementWhy: "Una hidratación constante mantiene parejos tus pulsos naturales de impulso.",
+      },
+    },
+  },
+};
+
+const ES_OPEN_SHORT: Record<BlueprintCenterKey, string> = {
+  Head: "tu mente abierta",
+  Ajna: "tu pensamiento abierto",
+  Throat: "tu voz abierta",
+  G: "tu dirección abierta",
+  Heart: "tu voluntad abierta",
+  Spleen: "tu instinto abierto",
+  Sacral: "tu energía abierta",
+  Solar_Plexus: "tus emociones abiertas",
+  Root: "tu impulso abierto",
+};
+
+const ES_STEADY_SHORT: Record<BlueprintCenterKey, string> = {
+  Head: "tu mente estable",
+  Ajna: "tu pensamiento estable",
+  Throat: "tu voz estable",
+  G: "tu dirección estable",
+  Heart: "tu voluntad estable",
+  Spleen: "tu instinto estable",
+  Sacral: "tu energía estable",
+  Solar_Plexus: "tus emociones estables",
+  Root: "tu impulso estable",
+};
+
+const ES_OPEN_ADJ: Record<BlueprintCenterKey, string> = {
+  Head: "Abierta",
+  Ajna: "Abierto",
+  Throat: "Abierta",
+  G: "Abierta",
+  Heart: "Abierta",
+  Spleen: "Abierto",
+  Sacral: "Abierta",
+  Solar_Plexus: "Abiertas",
+  Root: "Abierto",
 };
 
 function focusReason(
   key: BlueprintCenterKey,
   isDefined: boolean,
   role: "open_amp" | "motor" | "authority" | "fallback",
-  locale: Locale,
+  locale: DisplayLocale,
 ): string {
   const nl = locale === "nl";
+  const es = locale === "es";
   if (role === "authority") {
-    return nl ? "Hoe helderheid bij je landt" : "How clarity lands for you";
+    return nl
+      ? "Hoe helderheid bij je landt"
+      : es
+        ? "Cómo llega tu claridad"
+        : "How clarity lands for you";
   }
   if (key === "Root" && !isDefined) {
-    return nl ? "Grootste haast- en koffieversterker" : "Main hurry & caffeine amplifier";
+    return nl
+      ? "Grootste haast- en koffieversterker"
+      : es
+        ? "Principal amplificador de prisa y cafeína"
+        : "Main hurry & caffeine amplifier";
   }
   if (key === "Sacral" && !isDefined) {
-    return nl ? "Voelen wanneer genoeg genoeg is" : "Knowing when enough is enough";
+    return nl
+      ? "Voelen wanneer genoeg genoeg is"
+      : es
+        ? "Saber cuándo es suficiente"
+        : "Knowing when enough is enough";
   }
   if (key === "Sacral" && isDefined) {
-    return nl ? "Je vaste dagelijkse batterij" : "Your core daily battery";
+    return nl
+      ? "Je vaste dagelijkse batterij"
+      : es
+        ? "Tu batería diaria constante"
+        : "Your core daily battery";
   }
   if (key === "Solar_Plexus" && !isDefined) {
-    return nl ? "Sfeer en emoties uit ruimtes oppikken" : "Absorbing moods from the room";
+    return nl
+      ? "Sfeer en emoties uit ruimtes oppikken"
+      : es
+        ? "Absorber el ánimo del ambiente"
+        : "Absorbing moods from the room";
   }
   if (key === "Solar_Plexus" && isDefined) {
-    return nl ? "Je emotionele golf in rust" : "Your emotional wave in daily rhythm";
+    return nl
+      ? "Je emotionele golf in rust"
+      : es
+        ? "Tu ola emocional en el día a día"
+        : "Your emotional wave in daily rhythm";
   }
   if (key === "Spleen" && isDefined) {
-    return nl ? "Je stille beslissingskompas" : "Your quiet decision compass";
+    return nl
+      ? "Je stille beslissingskompas"
+      : es
+        ? "Tu brújula silenciosa para decidir"
+        : "Your quiet decision compass";
   }
   if (key === "Spleen" && !isDefined) {
-    return nl ? "Loslaten wat niet meer past" : "Letting go of stale habits";
+    return nl
+      ? "Loslaten wat niet meer past"
+      : es
+        ? "Soltar hábitos que ya no encajan"
+        : "Letting go of stale habits";
   }
   if (key === "Heart" && !isDefined) {
-    return nl ? "Druk om jezelf te bewijzen" : "Notice urge to prove or over-promise";
+    return nl
+      ? "Druk om jezelf te bewijzen"
+      : es
+        ? "Impulso de demostrar o prometer de más"
+        : "Notice urge to prove or over-promise";
   }
   if (key === "Head" && !isDefined) {
-    return nl ? "Vragen van anderen parkeren" : "Parking outside mental noise";
+    return nl
+      ? "Vragen van anderen parkeren"
+      : es
+        ? "Dejar a un lado el ruido mental externo"
+        : "Parking outside mental noise";
   }
   if (key === "Ajna" && !isDefined) {
-    return nl ? "Flexibel blijven zonder haast" : "Staying open without forced certainty";
+    return nl
+      ? "Flexibel blijven zonder haast"
+      : es
+        ? "Seguir flexible sin forzar certezas"
+        : "Staying open without forced certainty";
   }
   if (key === "Root" && isDefined) {
-    return nl ? "Geaarde pulsen met herstel" : "Grounded drive with clean recovery";
+    return nl
+      ? "Geaarde pulsen met herstel"
+      : es
+        ? "Impulso con pausas claras"
+        : "Grounded drive with clean recovery";
   }
   if (key === "G") {
     return isDefined
-      ? (nl ? "Je vaste innerlijke koers" : "Your steady inner direction")
-      : (nl ? "Omgeving als snelste reset" : "Environment as your quickest reset");
+      ? nl
+        ? "Je vaste innerlijke koers"
+        : es
+          ? "Tu rumbo interno constante"
+          : "Your steady inner direction"
+      : nl
+        ? "Omgeving als snelste reset"
+        : es
+          ? "El entorno como tu ajuste más rápido"
+          : "Environment as your quickest reset";
   }
   if (role === "motor") {
-    return nl ? "Belangrijke energiebron voor vandaag" : "Key daily energy anchor";
+    return nl
+      ? "Belangrijke energiebron voor vandaag"
+      : es
+        ? "Ancla clave de energía diaria"
+        : "Key daily energy anchor";
   }
   if (role === "open_amp") {
-    return nl ? "Pikt snel prikkels van buiten op" : "First spot to absorb outside input";
+    return nl
+      ? "Pikt snel prikkels van buiten op"
+      : es
+        ? "Primer lugar donde absorbes estímulos"
+        : "First spot to absorb outside input";
   }
   return isDefined
-    ? (nl ? "Vaste kracht in je chart" : "Consistent anchor in your chart")
-    : (nl ? "Gevoelige antenne in je chart" : "Sensitive antenna in your chart");
+    ? nl
+      ? "Vaste kracht in je chart"
+      : es
+        ? "Ancla constante en tu carta"
+        : "Consistent anchor in your chart"
+    : nl
+      ? "Gevoelige antenne in je chart"
+      : es
+        ? "Antena sensible en tu carta"
+        : "Sensitive antenna in your chart";
 }
 
 function authorityCenterFromText(authority?: string | null): BlueprintCenterKey | null {
   const a = String(authority || "").toLowerCase();
   if (!a) return null;
-  if (a.includes("emotion") || a.includes("solar")) return "Solar_Plexus";
-  if (a.includes("splen") || a.includes("spleen") || a.includes("milt")) return "Spleen";
+  if (a.includes("emotion") || a.includes("emoci") || a.includes("solar")) return "Solar_Plexus";
+  if (a.includes("splen") || a.includes("esplén") || a.includes("esplen") || a.includes("spleen") || a.includes("milt") || a.includes("bazo")) return "Spleen";
   if (a.includes("sacral") || a.includes("sacraal")) return "Sacral";
-  if (a.includes("ego") || a.includes("heart") || a.includes("hart")) return "Heart";
-  if (a.includes("self")) return "G";
-  if (a.includes("mental") || a.includes("env") || a.includes("outer")) return "Ajna";
+  if (a.includes("ego") || a.includes("heart") || a.includes("hart") || a.includes("coraz")) return "Heart";
+  if (a.includes("self") || a.includes("autopro")) return "G";
+  if (a.includes("mental") || a.includes("env") || a.includes("entorno") || a.includes("outer")) return "Ajna";
   if (a.includes("lunar") || a.includes("moon") || a.includes("maan")) return "Root";
   return null;
 }
 
 function isNonSacralType(hdType?: string | null): boolean {
   const t = String(hdType || "").toLowerCase();
-  return t.includes("projector") || t.includes("manifestor") || t.includes("reflector");
+  return (
+    t.includes("projector") ||
+    t.includes("proyector") ||
+    t.includes("manifestor") ||
+    t.includes("manifestador") ||
+    t.includes("reflector")
+  );
 }
 
 export function pickTop3FocusAreas(args: {
   definedCenters: BlueprintCenterKey[];
   hdType?: string | null;
   authority?: string | null;
-  locale: Locale;
+  locale: DisplayLocale;
 }): { top3: FocusArea[]; additional: BlueprintCenterKey[] } {
   const definedSet = new Set<BlueprintCenterKey>(args.definedCenters);
   const picked: FocusArea[] = [];
@@ -667,9 +964,10 @@ export function buildBlueprintSummary(args: {
   authority?: string | null;
   definedCenters: BlueprintCenterKey[];
   top3: FocusArea[];
-  locale: Locale;
+  locale: DisplayLocale;
 }): string {
   const nl = args.locale === "nl";
+  const es = args.locale === "es";
   const def = new Set(args.definedCenters);
   const firstOpen = args.top3.find((f) => !f.isDefined);
   const openName = firstOpen ? CENTER_COPY[args.locale][firstOpen.key].short : "";
@@ -691,6 +989,23 @@ export function buildBlueprintSummary(args: {
       return `Je bouwt het best op je vaste energiecentra terwijl je open ${openShortNl} een fijn signaal blijft voor je dagelijkse tempo.`;
     }
     return "Al je energiecentra hebben een eigen vast ritme; korte pauzes en een rustige avondstop houden dat mooi in balans.";
+  }
+
+  if (es) {
+    const openPhrase = firstOpen ? ES_OPEN_SHORT[firstOpen.key] : "";
+    if (nonSacral && (authLow.includes("splen") || authLow.includes("esplén") || authLow.includes("esplen"))) {
+      return "Lees los espacios con claridad a través de tu intuición silenciosa, mientras tus centros abiertos piden pausas reales antes de que aparezca el cansancio.";
+    }
+    if (nonSacral && firstOpen) {
+      return `Tu energía rinde mejor en bloques claros y enfocados; observa primero ${openPhrase} para detectar a tiempo la prisa ajena.`;
+    }
+    if ((authLow.includes("emotion") || authLow.includes("emoci")) && firstOpen) {
+      return `Funcionas con un motor Sacral constante y olas emocionales que guían tus decisiones, mientras ${openPhrase} es el primer lugar que nota la presión externa.`;
+    }
+    if (firstOpen) {
+      return `Apoya tu día en tus centros constantes y observa ${openPhrase} como señal temprana de tu ritmo.`;
+    }
+    return "Tus centros mantienen un ritmo interno constante; una buena alimentación y un cierre nocturno claro los sostienen en equilibrio.";
   }
 
   if (nonSacral && authLow.includes("splen")) {
@@ -716,6 +1031,7 @@ export const CUPBOARD_STARTERS: CupboardStarter[] = [
     fact: {
       en: "Glycinate pairs magnesium with glycine: a gentle amino acid often saved for quiet evenings.",
       nl: "Glycinaat koppelt magnesium aan glycine: een zacht aminozuur dat vaak voor rustige avonden wordt bewaard.",
+      es: "El glicinato une el magnesio con la glicina: un aminoácido suave que suele reservarse para las noches tranquilas.",
     },
   },
   {
@@ -725,6 +1041,7 @@ export const CUPBOARD_STARTERS: CupboardStarter[] = [
     fact: {
       en: "An adaptogen often cycled gently during louder weeks rather than stacked every day.",
       nl: "Een adaptogeen dat vaak zacht in fases wordt gebruikt tijdens drukkere weken.",
+      es: "Un adaptógeno que suele usarse en ciclos suaves durante semanas más intensas en lugar de tomarse todos los días.",
     },
   },
   {
@@ -734,6 +1051,7 @@ export const CUPBOARD_STARTERS: CupboardStarter[] = [
     fact: {
       en: "Found naturally in green tea, L-Theanine softens sharp mental buzz without making you drowsy.",
       nl: "L-Theanine komt van nature voor in groene thee en verzacht scherpe onrust zonder je suf te maken.",
+      es: "Presente de forma natural en el té verde, la L-Teanina suaviza el ruido mental intenso sin provocar sueño.",
     },
   },
   {
@@ -743,6 +1061,7 @@ export const CUPBOARD_STARTERS: CupboardStarter[] = [
     fact: {
       en: "Omega-3 fats are a steady baseline builder for clarity and calm focus over weeks.",
       nl: "Omega-3-vetzuren vormen over weken heen een rustige basis voor helderheid en focus.",
+      es: "Los ácidos grasos Omega-3 construyen con el paso de las semanas una base constante de claridad y enfoque sereno.",
     },
   },
   {
@@ -752,6 +1071,7 @@ export const CUPBOARD_STARTERS: CupboardStarter[] = [
     fact: {
       en: "Steady minerals keep energy level without borrowing tomorrow's alertness from extra caffeine.",
       nl: "Essentiële mineralen houden je energie op peil zonder extra cafeïne van morgen te lenen.",
+      es: "Un aporte estable de minerales mantiene la energía pareja sin pedir prestada la lucidez de mañana con cafeína extra.",
     },
   },
   {
@@ -761,16 +1081,18 @@ export const CUPBOARD_STARTERS: CupboardStarter[] = [
     fact: {
       en: "Creatine tops up short-burst cellular energy on days your body gives a clear yes to effort.",
       nl: "Creatine vult korte piekenergie aan op dagen dat je lichaam een duidelijk ja geeft voor inspanning.",
+      es: "La creatina repone la energía celular de picos breves en los días en que tu cuerpo da un sí claro al esfuerzo.",
     },
   },
 ];
 
-const EXTRA_STARTER_FACTS: Array<{ match: string; fact: Record<Locale, string> }> = [
+const EXTRA_STARTER_FACTS: Array<{ match: string; fact: Record<DisplayLocale, string> }> = [
   {
     match: "vitamin d3",
     fact: {
       en: "Vitamin D3 absorbs best alongside a meal containing fats, especially through darker months.",
       nl: "Vitamine D3 neem je het best bij een maaltijd met vetten voor een goede opname, vooral in donkere maanden.",
+      es: "La Vitamina D3 se absorbe mejor junto a una comida con grasas, sobre todo en los meses con menos luz.",
     },
   },
   {
@@ -778,6 +1100,7 @@ const EXTRA_STARTER_FACTS: Array<{ match: string; fact: Record<Locale, string> }
     fact: {
       en: "Vitamin D3 absorbs best alongside a meal containing fats, especially through darker months.",
       nl: "Vitamine D3 neem je het best bij een maaltijd met vetten voor een goede opname, vooral in donkere maanden.",
+      es: "La Vitamina D3 se absorbe mejor junto a una comida con grasas, sobre todo en los meses con menos luz.",
     },
   },
 ];
@@ -795,7 +1118,7 @@ function findStarterMatch(name: string): CupboardStarter | null {
   );
 }
 
-export function starterFactForName(name: string, locale: Locale): string | null {
+export function starterFactForName(name: string, locale: DisplayLocale): string | null {
   const hit = findStarterMatch(name);
   if (hit) return hit.fact[locale];
   const low = name.trim().toLowerCase();
@@ -841,7 +1164,7 @@ function matchBackendSupplement(center: BlueprintCenterKey, baselineByCenter?: u
   return null;
 }
 
-export function getCenterMeta(center: BlueprintCenterKey, locale: Locale): { name: string; short: string } {
+export function getCenterMeta(center: BlueprintCenterKey, locale: DisplayLocale): { name: string; short: string } {
   const entry = CENTER_COPY[locale][center];
   return { name: entry.name, short: entry.short };
 }
@@ -849,7 +1172,7 @@ export function getCenterMeta(center: BlueprintCenterKey, locale: Locale): { nam
 export function getCenterGuide(
   center: BlueprintCenterKey,
   isDefined: boolean,
-  locale: Locale,
+  locale: DisplayLocale,
   baselineByCenter?: unknown,
 ): CenterGuideEntry {
   const rec = CENTER_COPY[locale][center];
@@ -879,9 +1202,10 @@ export function resolveDialGuidance(args: {
   definedCenters: BlueprintCenterKey[];
   hdType?: string | null;
   authority?: string | null;
-  locale: Locale;
+  locale: DisplayLocale;
 }): DialGuidance {
   const nl = args.locale === "nl";
+  const es = args.locale === "es";
   const def = new Set(args.definedCenters);
   const openSacral = !def.has("Sacral") || isNonSacralType(args.hdType);
   const openRoot = !def.has("Root");
@@ -896,7 +1220,9 @@ export function resolveDialGuidance(args: {
         slotOrder: ["midday", "evening", "morning"],
         message: nl
           ? "Lage batterij: nu plat rusten werkt beter dan doorbijten."
-          : "Low battery: horizontal rest now beats pushing through.",
+          : es
+            ? "Batería baja: descansar en horizontal ahora rinde más que forzar."
+            : "Low battery: horizontal rest now beats pushing through.",
       };
     }
     const lowCenter: BlueprintCenterKey = def.has("Solar_Plexus") ? "Solar_Plexus" : "Sacral";
@@ -906,7 +1232,9 @@ export function resolveDialGuidance(args: {
       slotOrder: ["evening", "morning", "midday"],
       message: nl
         ? "Lage batterij: kies zacht herstel voor je weer gas geeft."
-        : "Low battery: favor gentle recovery before demanding output.",
+        : es
+          ? "Batería baja: prioriza una recuperación suave antes de exigirte más."
+          : "Low battery: favor gentle recovery before demanding output.",
     };
   }
 
@@ -925,7 +1253,9 @@ export function resolveDialGuidance(args: {
       slotOrder: ["morning", "midday", "evening"],
       message: nl
         ? "In balans: eet voedzaam en vertrouw op één fijn focusblok."
-        : "Balanced pace: fuel well and trust one focused block.",
+        : es
+          ? "Ritmo equilibrado: aliméntate bien y confía en un bloque de enfoque."
+          : "Balanced pace: fuel well and trust one focused block.",
     };
   }
 
@@ -937,7 +1267,9 @@ export function resolveDialGuidance(args: {
       slotOrder: ["midday", "evening", "morning"],
       message: nl
         ? "Geleende haast bij open Wortel: pauzeer en reset je tempo."
-        : "Borrowed rush on open Root: pause midday and reset your pace.",
+        : es
+          ? "Prisa prestada en la Raíz abierta: haz una pausa al mediodía y ajusta tu ritmo."
+          : "Borrowed rush on open Root: pause midday and reset your pace.",
     };
   }
   if (openSolar) {
@@ -947,7 +1279,9 @@ export function resolveDialGuidance(args: {
       slotOrder: ["evening", "midday", "morning"],
       message: nl
         ? "Overprikkeld veld: laat overgenomen sfeer los en bouw vroeg af."
-        : "Overstimulated field: shed borrowed moods and step down early.",
+        : es
+          ? "Ambiente con mucha carga: suelta emociones ajenas y baja el ritmo temprano."
+          : "Overstimulated field: shed borrowed moods and step down early.",
     };
   }
   return {
@@ -956,7 +1290,9 @@ export function resolveDialGuidance(args: {
     slotOrder: ["evening", "midday", "morning"],
     message: nl
       ? "Hoog tempo: bouw bewust af zodat je zenuwstelsel kan landen."
-      : "High tempo: step down deliberately so your nervous system can settle.",
+      : es
+        ? "Ritmo alto: baja la marcha a propósito para que tu sistema nervioso descanse."
+        : "High tempo: step down deliberately so your nervous system can settle.",
   };
 }
 
@@ -1019,22 +1355,72 @@ export function inferMomentFlipDetails(args: {
   why?: string;
   definedCenters: BlueprintCenterKey[];
   authority?: string | null;
-  locale: Locale;
+  locale: DisplayLocale;
 }): MomentFlipDetails {
   const nl = args.locale === "nl";
+  const es = args.locale === "es";
   const def = new Set(args.definedCenters);
   const text = `${args.title} ${args.why || ""}`.toLowerCase();
 
   let center: BlueprintCenterKey;
-  if (text.includes("root") || text.includes("wortel") || text.includes("rush") || text.includes("haast") || text.includes("caffeine") || text.includes("cafeine") || text.includes("cafeïne") || text.includes("electrolyte") || text.includes("elektrolyt")) {
+  if (
+    text.includes("root") ||
+    text.includes("wortel") ||
+    text.includes("raíz") ||
+    text.includes("raiz") ||
+    text.includes("rush") ||
+    text.includes("haast") ||
+    text.includes("prisa") ||
+    text.includes("caffeine") ||
+    text.includes("cafeine") ||
+    text.includes("cafeïne") ||
+    text.includes("cafeína") ||
+    text.includes("cafeina") ||
+    text.includes("electrolyte") ||
+    text.includes("elektrolyt") ||
+    text.includes("electrolit")
+  ) {
     center = "Root";
-  } else if (text.includes("solar") || text.includes("emotion") || text.includes("gevoel") || text.includes("wave") || text.includes("golf") || text.includes("magnesium")) {
+  } else if (
+    text.includes("solar") ||
+    text.includes("emotion") ||
+    text.includes("emoci") ||
+    text.includes("gevoel") ||
+    text.includes("wave") ||
+    text.includes("golf") ||
+    text.includes("ola") ||
+    text.includes("magnesium") ||
+    text.includes("magnesio")
+  ) {
     center = "Solar_Plexus";
-  } else if (text.includes("spleen") || text.includes("milt") || text.includes("instinct") || text.includes("intu")) {
+  } else if (
+    text.includes("spleen") ||
+    text.includes("milt") ||
+    text.includes("bazo") ||
+    text.includes("instinct") ||
+    text.includes("instinto") ||
+    text.includes("intu")
+  ) {
     center = "Spleen";
-  } else if (text.includes("head") || text.includes("mind") || text.includes("hoofd") || text.includes("ajna") || text.includes("theanine") || text.includes("omega")) {
+  } else if (
+    text.includes("head") ||
+    text.includes("mind") ||
+    text.includes("hoofd") ||
+    text.includes("cabeza") ||
+    text.includes("mente") ||
+    text.includes("ajna") ||
+    text.includes("theanine") ||
+    text.includes("teanina") ||
+    text.includes("omega")
+  ) {
     center = text.includes("ajna") ? "Ajna" : "Head";
-  } else if (text.includes("throat") || text.includes("voice") || text.includes("keel")) {
+  } else if (
+    text.includes("throat") ||
+    text.includes("voice") ||
+    text.includes("keel") ||
+    text.includes("garganta") ||
+    text.includes("voz")
+  ) {
     center = "Throat";
   } else if (args.slot === "morning") {
     center = def.has("Sacral") ? "Sacral" : (authorityCenterFromText(args.authority) ?? "Spleen");
@@ -1048,8 +1434,12 @@ export function inferMomentFlipDetails(args: {
   const meta = CENTER_COPY[args.locale][center];
   const shortLink = nl
     ? `${meta.short} · ${isDefined ? "Stabiel" : "Open"}`
-    : `${isDefined ? "Steady" : "Open"} ${meta.short}`;
+    : es
+      ? `${meta.short} · ${isDefined ? "Estable" : ES_OPEN_ADJ[center]}`
+      : `${isDefined ? "Steady" : "Open"} ${meta.short}`;
   const shortNl = meta.short.toLowerCase();
+  const esOpenPhrase = ES_OPEN_SHORT[center];
+  const esSteadyPhrase = ES_STEADY_SHORT[center];
 
   const fallbackBySlot: Record<ProtocolSlot, { headline: string; explain: string; notice: string }> = nl
     ? {
@@ -1081,35 +1471,65 @@ export function inferMomentFlipDetails(args: {
           notice: "Lichamelijk moe zijn maar in je hoofd nog doordraaien.",
         },
       }
-    : {
-        morning: {
-          headline: isDefined
-            ? `Your steady ${meta.short} thrives on grounded fuel first`
-            : `Protect your open ${meta.short} before the day gets loud`,
-          explain: isDefined
-            ? "Real food and morning daylight let your natural rhythm hum smoothly instead of pulling adrenaline."
-            : "A quiet opening helps you hear your own pace before messages and outside pressure arrive.",
-          notice: "Opening apps immediately or starting on coffee alone.",
-        },
-        midday: {
-          headline: isDefined
-            ? `Keep your steady ${meta.short} even through the afternoon`
-            : `Unload borrowed speed from your open ${meta.short}`,
-          explain: isDefined
-            ? "A short pause with water or light movement keeps your energy level without borrowing tomorrow's alertness."
-            : "By midday outside urgency creeps in easily. A brief reset returns you to your own natural pace.",
-          notice: "Clenched jaw, racing through small tasks, or skipping breaks.",
-        },
-        evening: {
-          headline: isDefined
-            ? `Soften your ${meta.short} so deep rest can land`
-            : `Release absorbed noise from your open ${meta.short}`,
-          explain: isDefined
-            ? "Dim light and a clear shutdown cue help your body switch off cleanly before sleep."
-            : "Quiet solo space lets echoes from other people wash out so sleep actually restores you.",
-          notice: "Feeling physically tired yet still mentally buzzing.",
-        },
-      };
+    : es
+      ? {
+          morning: {
+            headline: isDefined
+              ? `A ${esSteadyPhrase} le sienta bien empezar con calma y buena base`
+              : `Protege ${esOpenPhrase} antes de que el día suba de volumen`,
+            explain: isDefined
+              ? "Comida real y luz natural activan tu ritmo sin depender de la adrenalina."
+              : "Un comienzo en silencio te ayuda a sentir qué es tuyo antes de abrir mensajes y prisas ajenas.",
+            notice: "Abrir aplicaciones al despertar o arrancar solo con café.",
+          },
+          midday: {
+            headline: isDefined
+              ? `Sostén ${esSteadyPhrase} durante el bloque de la tarde`
+              : `Suelta el ritmo prestado de ${esOpenPhrase}`,
+            explain: isDefined
+              ? "Una pausa breve con agua o movimiento mantiene tu energía pareja hasta la noche."
+              : "A mediodía la urgencia ajena se cuela con facilidad. Un descanso corto te devuelve tu propio paso.",
+            notice: "Mandíbula tensa, hacer tareas pequeñas con prisa o saltarte pausas.",
+          },
+          evening: {
+            headline: isDefined
+              ? `Suaviza ${esSteadyPhrase} para dar paso a un descanso profundo`
+              : `Descarga el ruido absorbido en ${esOpenPhrase}`,
+            explain: isDefined
+              ? "Luz tenue y una señal clara de cierre ayudan a tu cuerpo a desconectar antes de dormir."
+              : "Un rato a solas deja salir lo que no era tuyo para que el sueño realmente te recupere.",
+            notice: "Notar el cuerpo sin fuerzas mientras la mente sigue girando.",
+          },
+        }
+      : {
+          morning: {
+            headline: isDefined
+              ? `Your steady ${meta.short} thrives on grounded fuel first`
+              : `Protect your open ${meta.short} before the day gets loud`,
+            explain: isDefined
+              ? "Real food and morning daylight let your natural rhythm hum smoothly instead of pulling adrenaline."
+              : "A quiet opening helps you hear your own pace before messages and outside pressure arrive.",
+            notice: "Opening apps immediately or starting on coffee alone.",
+          },
+          midday: {
+            headline: isDefined
+              ? `Keep your steady ${meta.short} even through the afternoon`
+              : `Unload borrowed speed from your open ${meta.short}`,
+            explain: isDefined
+              ? "A short pause with water or light movement keeps your energy level without borrowing tomorrow's alertness."
+              : "By midday outside urgency creeps in easily. A brief reset returns you to your own natural pace.",
+            notice: "Clenched jaw, racing through small tasks, or skipping breaks.",
+          },
+          evening: {
+            headline: isDefined
+              ? `Soften your ${meta.short} so deep rest can land`
+              : `Release absorbed noise from your open ${meta.short}`,
+            explain: isDefined
+              ? "Dim light and a clear shutdown cue help your body switch off cleanly before sleep."
+              : "Quiet solo space lets echoes from other people wash out so sleep actually restores you.",
+            notice: "Feeling physically tired yet still mentally buzzing.",
+          },
+        };
 
   const f = fallbackBySlot[args.slot];
   const cleanWhy = (args.why || "").trim();
@@ -1128,9 +1548,10 @@ export function inferMomentFlipDetails(args: {
 export function fallbackGuardrails(
   definedCenters: BlueprintCenterKey[],
   hdType: string | null | undefined,
-  locale: Locale,
+  locale: DisplayLocale,
 ): { doList: string[]; dontList: string[] } {
   const nl = locale === "nl";
+  const es = locale === "es";
   const nonSacral = isNonSacralType(hdType) || !definedCenters.includes("Sacral");
   if (nonSacral) {
     return nl
@@ -1138,18 +1559,28 @@ export function fallbackGuardrails(
           doList: ["Rust voor je helemaal leeg bent.", "Wacht op een echte uitnodiging."],
           dontList: ["Generatoruren bijbenen met koffie.", "Andermans stemming meedragen."],
         }
-      : {
-          doList: ["Rest before you feel empty.", "Wait for clear invitations before advising."],
-          dontList: ["Match Generator hours with extra coffee.", "Carry intense moods that are not yours."],
-        };
+      : es
+        ? {
+            doList: ["Descansa antes de llegar al límite.", "Espera una invitación clara antes de dar consejo."],
+            dontList: ["Seguir el ritmo de un Generador a base de café.", "Cargar con ánimos intensos que no son tuyos."],
+          }
+        : {
+            doList: ["Rest before you feel empty.", "Wait for clear invitations before advising."],
+            dontList: ["Match Generator hours with extra coffee.", "Carry intense moods that are not yours."],
+          };
   }
   return nl
     ? {
         doList: ["Wacht op een helder ja in je lijf.", "Gebruik je ochtend voor één fijne taak."],
         dontList: ["Beginnen uit mentale druk.", "Koffie stapelen na 14:00 bij haast."],
       }
-    : {
-        doList: ["Follow a clear body yes over urgency.", "Use morning fuel for one satisfying task."],
-        dontList: ["Start tasks out of mental pressure.", "Stack coffee after 2pm when hurried."],
-      };
+    : es
+      ? {
+          doList: ["Sigue un sí claro del cuerpo antes que la prisa.", "Usa tu mañana para una tarea gratificante."],
+          dontList: ["Empezar tareas por presión mental.", "Acumular café después de las 14:00 cuando hay prisa."],
+        }
+      : {
+          doList: ["Follow a clear body yes over urgency.", "Use morning fuel for one satisfying task."],
+          dontList: ["Start tasks out of mental pressure.", "Stack coffee after 2pm when hurried."],
+        };
 }

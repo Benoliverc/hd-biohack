@@ -54,7 +54,12 @@ class MindStylePatch(BaseModel):
 
 
 def _locale(locale: str | None) -> str:
-    return "nl" if (locale or "").lower().startswith("nl") else "en"
+    low = (locale or "").lower()
+    if low.startswith("nl"):
+        return "nl"
+    if low.startswith("es"):
+        return "es"
+    return "en"
 
 
 def _accept_language_tag(header: str | None) -> str | None:

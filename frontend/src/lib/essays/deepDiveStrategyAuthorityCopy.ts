@@ -4,16 +4,19 @@
  * Name: other-person catalogs, `{name}` inserted with a function replacer.
  * Anything other than Dutch resolves to English, same as Type.
  */
-import type { Locale } from "@/lib/i18n/types";
+import type { DisplayLocale } from "@/lib/hdCore";
 import { resolveHdCopy } from "./resolveHdCopy";
 import { AUTHORITY_OTHER_EN, STRATEGY_OTHER_EN, type DeepDiveEssay } from "./deepDiveStrategyAuthority.en";
+import { AUTHORITY_OTHER_ES, STRATEGY_OTHER_ES } from "./deepDiveStrategyAuthority.es";
 import { AUTHORITY_OTHER_NL, STRATEGY_OTHER_NL } from "./deepDiveStrategyAuthority.nl";
 
-const STRATEGY_OTHER = { en: STRATEGY_OTHER_EN, nl: STRATEGY_OTHER_NL };
-const AUTHORITY_OTHER = { en: AUTHORITY_OTHER_EN, nl: AUTHORITY_OTHER_NL };
+const STRATEGY_OTHER = { en: STRATEGY_OTHER_EN, nl: STRATEGY_OTHER_NL, es: STRATEGY_OTHER_ES };
+const AUTHORITY_OTHER = { en: AUTHORITY_OTHER_EN, nl: AUTHORITY_OTHER_NL, es: AUTHORITY_OTHER_ES };
 
-function essayLocale(locale: Locale): "en" | "nl" {
-  return locale === "nl" ? "nl" : "en";
+function essayLocale(locale: DisplayLocale): "en" | "nl" | "es" {
+  if (locale === "nl") return "nl";
+  if (locale === "es") return "es";
+  return "en";
 }
 
 function withName(essay: DeepDiveEssay, name: string): DeepDiveEssay {
@@ -24,9 +27,9 @@ function withName(essay: DeepDiveEssay, name: string): DeepDiveEssay {
 }
 
 function otherEssay(
-  catalog: Record<"en" | "nl", Record<string, DeepDiveEssay>>,
+  catalog: Record<"en" | "nl" | "es", Record<string, DeepDiveEssay>>,
   key: string,
-  locale: Locale,
+  locale: DisplayLocale,
   personName: string,
 ): DeepDiveEssay | undefined {
   const essay = catalog[essayLocale(locale)][key];
@@ -35,7 +38,7 @@ function otherEssay(
 
 export function deepDiveStrategyCopy(
   strategy: string,
-  locale: Locale,
+  locale: DisplayLocale,
   personName?: string,
 ): DeepDiveEssay | undefined {
   const self = resolveHdCopy(essayLocale(locale)).STRATEGY_COPY[strategy];
@@ -45,7 +48,7 @@ export function deepDiveStrategyCopy(
 
 export function deepDiveAuthorityCopy(
   authority: string,
-  locale: Locale,
+  locale: DisplayLocale,
   personName?: string,
 ): DeepDiveEssay | undefined {
   const self = resolveHdCopy(essayLocale(locale)).AUTHORITY_COPY[authority];

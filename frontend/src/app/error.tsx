@@ -45,12 +45,16 @@ export default function AppError({
         <h1 className="text-lg font-semibold text-fg">
           {locale === "nl"
             ? "Er ging iets mis op deze pagina"
-            : "Something went wrong on this page"}
+            : (locale as string) === "es"
+              ? "Algo salió mal en esta página"
+              : "Something went wrong on this page"}
         </h1>
         <p className="mt-2 text-sm text-fg-secondary">
           {locale === "nl"
             ? "Je gegevens zijn veilig. Probeer het opnieuw of ga terug naar Today."
-            : "Your saved data is safe. Try again or return to Today."}
+            : (locale as string) === "es"
+              ? "Tus datos guardados están seguros. Inténtalo de nuevo o vuelve a Hoy."
+              : "Your saved data is safe. Try again or return to Today."}
         </p>
         <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
           <button
@@ -64,13 +68,21 @@ export default function AppError({
             }}
             className="inline-flex min-h-11 items-center justify-center rounded-xl bg-growth px-5 py-2.5 text-sm font-semibold text-fg-inverse hover:bg-growth-deep"
           >
-            {locale === "nl" ? "Opnieuw proberen" : "Try again"}
+            {locale === "nl"
+              ? "Opnieuw proberen"
+              : (locale as string) === "es"
+                ? "Intentar de nuevo"
+                : "Try again"}
           </button>
           <Link
             href="/transits"
             className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-canvas px-5 py-2.5 text-sm font-medium text-fg hover:bg-sunken"
           >
-            {locale === "nl" ? "Naar Today" : "Go to Today"}
+            {locale === "nl"
+              ? "Naar Today"
+              : (locale as string) === "es"
+                ? "Ir a Hoy"
+                : "Go to Today"}
           </Link>
         </div>
       </div>

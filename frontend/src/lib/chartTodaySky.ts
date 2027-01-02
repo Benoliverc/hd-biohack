@@ -159,7 +159,28 @@ const NL: TodaySkyCopy = {
   error: "De hemel van vandaag kon niet geladen worden. Deze chart blijft de geboortechart.",
 };
 
+const ES: TodaySkyCopy = {
+  toggle: "El cielo de hoy",
+  showAria: "Mostrar el cielo de hoy en esta carta",
+  hideAria: "Ocultar el cielo de hoy en esta carta",
+  skyGate: "Puerta celeste",
+  skyGateHint: "Activa hoy en el cielo. No es una puerta de esta carta, salvo que ya exista una activación de Personalidad o de Diseño allí.",
+  skyBridge: "Puente celeste",
+  skyBridgeHint: "El cielo completa este canal por ahora. No es un canal siempre activo en tu carta.",
+  skyGateTitle: (gate) =>
+    `Puerta celeste ${gate}. Activa hoy en el cielo, no siempre activa en esta carta.`,
+  skyBridgeTitle: (bridge) => {
+    const named = bridge.name ? ` ${bridge.name}` : "";
+    return `Puente celeste ${bridge.a}-${bridge.b}${named}. El cielo lo completa por ahora. No es un canal siempre activo en esta carta.`;
+  },
+  empty: "No hay puertas celestes ni puentes celestes en esta carta ahora mismo.",
+  needsSaved: "El cielo de hoy necesita una carta guardada.",
+  loading: "Cargando el cielo de hoy.",
+  error: "No se pudo cargar el cielo de hoy. Esta carta sigue siendo la carta natal.",
+};
+
 export function todaySkyCopy(locale: string): TodaySkyCopy {
+  if (locale === "es") return ES;
   return locale === "nl" ? NL : EN;
 }
 
@@ -176,6 +197,9 @@ export function todaySkyHint(
 }
 
 function localeGateHint(copy: TodaySkyCopy, name: string): string {
+  if (copy === ES) {
+    return `Activa hoy en el cielo. No es una puerta en la carta de ${name}, salvo que ya exista una activación de Personalidad o de Diseño allí.`;
+  }
   if (copy === NL) {
     return `In de hemel vandaag. Geen gate in de chart van ${name}, tenzij er al een Personality- of Design-chip staat.`;
   }
@@ -183,6 +207,9 @@ function localeGateHint(copy: TodaySkyCopy, name: string): string {
 }
 
 function localeBridgeHint(copy: TodaySkyCopy, name: string): string {
+  if (copy === ES) {
+    return `El cielo completa este canal por ahora. No es un canal siempre activo en la carta de ${name}.`;
+  }
   if (copy === NL) {
     return `De hemel maakt dit kanaal nu compleet. Het is geen kanaal dat altijd aanstaat in de chart van ${name}.`;
   }

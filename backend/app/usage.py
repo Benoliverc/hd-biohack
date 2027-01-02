@@ -925,7 +925,15 @@ def _compute_platform_snapshot(
                 entry["last_seen_at"] = seen_at
 
         loc = (u.preferred_locale or "en").strip().lower()
-        loc_key = "nl" if loc.startswith("nl") else "en" if loc.startswith("en") else loc or "en"
+        loc_key = (
+            "nl"
+            if loc.startswith("nl")
+            else "es"
+            if loc.startswith("es")
+            else "en"
+            if loc.startswith("en")
+            else loc or "en"
+        )
         lang_counts[loc_key] = lang_counts.get(loc_key, 0) + 1
 
         prov = (u.auth_provider or "password").strip().lower()
@@ -957,7 +965,7 @@ def _compute_platform_snapshot(
         key=lambda r: (plat_rank.get(r["platform"], 9), stat_rank.get(r["status"], 9), -r["users"]),
     )
 
-    lang_labels = {"en": "English", "nl": "Nederlands"}
+    lang_labels = {"en": "English", "nl": "Nederlands", "es": "Español"}
     languages = [
         {"key": k, "label": lang_labels.get(k, k.upper()), "count": c, "pct": _pct(c)}
         for k, c in sorted(lang_counts.items(), key=lambda x: -x[1])

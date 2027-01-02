@@ -124,10 +124,15 @@ try {
   const channelNamesPath = join(tmp, "soulChannelNames.nl.mjs");
   writeFileSync(channelNamesPath, channelNamesSrc, "utf8");
 
-  let hdCoreSrc = read("src/lib/hdCore.ts").replace(
-    '"@/lib/i18n/soulChannelNames.nl"',
-    JSON.stringify(pathToFileURL(channelNamesPath).href),
-  );
+  const channelNamesEsSrc = stripTypeScriptTypes(read("src/lib/i18n/soulChannelNames.es.ts"), {
+    mode: "strip",
+  });
+  const channelNamesEsPath = join(tmp, "soulChannelNames.es.mjs");
+  writeFileSync(channelNamesEsPath, channelNamesEsSrc, "utf8");
+
+  let hdCoreSrc = read("src/lib/hdCore.ts")
+    .replace('"@/lib/i18n/soulChannelNames.nl"', JSON.stringify(pathToFileURL(channelNamesPath).href))
+    .replace('"@/lib/i18n/soulChannelNames.es"', JSON.stringify(pathToFileURL(channelNamesEsPath).href));
   hdCoreSrc = stripTypeScriptTypes(hdCoreSrc, { mode: "strip" });
   const hdCorePath = join(tmp, "hdCore.mjs");
   writeFileSync(hdCorePath, hdCoreSrc, "utf8");

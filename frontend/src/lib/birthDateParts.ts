@@ -39,6 +39,21 @@ export const MONTH_OPTIONS_NL: readonly MonthOption[] = [
   { value: "12", label: "december" },
 ];
 
+export const MONTH_OPTIONS_ES: readonly MonthOption[] = [
+  { value: "01", label: "enero" },
+  { value: "02", label: "febrero" },
+  { value: "03", label: "marzo" },
+  { value: "04", label: "abril" },
+  { value: "05", label: "mayo" },
+  { value: "06", label: "junio" },
+  { value: "07", label: "julio" },
+  { value: "08", label: "agosto" },
+  { value: "09", label: "septiembre" },
+  { value: "10", label: "octubre" },
+  { value: "11", label: "noviembre" },
+  { value: "12", label: "diciembre" },
+];
+
 export function daysInMonth(year: number, month: number): number {
   if (!Number.isInteger(year) || !Number.isInteger(month) || month < 1 || month > 12) {
     return 0;

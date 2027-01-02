@@ -56,14 +56,14 @@ export default function SoulPairCard({
   onSharePair,
   hideQuadrant = false,
 }: SoulPairCardProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [sheetOpen, setSheetOpen] = useState(false);
   const switchRef = useRef<HTMLButtonElement>(null);
   const fallback = t("chart.people.personFallback");
   const personName = soulPersonDisplayName(selectedFriend?.label, fallback);
   const meInitial = (t("soul.pair.you").trim()[0] || "Y").toUpperCase();
-  const meMeta = quietTypeProfile(meRow?.type, meRow?.profile);
-  const personMeta = quietTypeProfile(selectedFriend?.type, selectedFriend?.profile);
+  const meMeta = quietTypeProfile(meRow?.type, meRow?.profile, locale);
+  const personMeta = quietTypeProfile(selectedFriend?.type, selectedFriend?.profile, locale);
   const busy = markingPartner || removingPartner || !selectedFriend;
 
   const closeSheet = useCallback(() => {

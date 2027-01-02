@@ -137,59 +137,64 @@ export function ChartFourArrowsCard({
     ? t("chart.p1.arrowsWithThem", { name: otherName })
     : t("chart.p1.arrowsTryThis");
 
+  const loc: string = locale;
   const tiles: ArrowTile[] = [];
   if (digestion) {
     const meta = DIGESTION_ARROW_COPY[digestion][locale];
+    const valueName = displayVariableValue("digestion", digestion, locale);
     tiles.push({
       key: "digestion",
       question: otherName ? t("chart.p1.arrowsQDigestionOther") : t("chart.p1.arrowsQDigestion"),
-      featureLabel: locale === "nl" ? "Spijsvertering" : "Digestion",
-      valueName: displayVariableValue("digestion", digestion, locale),
+      featureLabel: loc === "es" ? "Digestión" : loc === "nl" ? "Spijsvertering" : "Digestion",
+      valueName,
       dir: variableArrows?.digestion ?? null,
       cue: meta.cue,
-      body: stripVariableLeadPrefix(digestionLiteracy(digestion, locale, nameArg), digestion),
+      body: stripVariableLeadPrefix(digestionLiteracy(digestion, locale, nameArg), digestion, valueName),
       actionLine: otherName ? fillArrowPersonName(meta.withThem, otherName) : meta.tryThis,
       caveat: timeUnknown ? snapshotVariableCaveat("Digestion", locale) : "",
     });
   }
   if (environment) {
     const meta = ENVIRONMENT_ARROW_COPY[environment][locale];
+    const valueName = displayVariableValue("environment", environment, locale);
     tiles.push({
       key: "environment",
       question: otherName ? t("chart.p1.arrowsQEnvironmentOther") : t("chart.p1.arrowsQEnvironment"),
-      featureLabel: locale === "nl" ? "Omgeving" : "Environment",
-      valueName: displayVariableValue("environment", environment, locale),
+      featureLabel: loc === "es" ? "Entorno" : loc === "nl" ? "Omgeving" : "Environment",
+      valueName,
       dir: variableArrows?.environment ?? null,
       cue: meta.cue,
-      body: stripVariableLeadPrefix(snapshotEnvironmentCopy(environment, locale, nameArg), environment),
+      body: stripVariableLeadPrefix(snapshotEnvironmentCopy(environment, locale, nameArg), environment, valueName),
       actionLine: otherName ? fillArrowPersonName(meta.withThem, otherName) : meta.tryThis,
       caveat: timeUnknown ? SNAPSHOT_ENVIRONMENT_APPROX_CAVEAT[locale] : "",
     });
   }
   if (perspective) {
     const meta = PERSPECTIVE_ARROW_COPY[perspective][locale];
+    const valueName = displayVariableValue("perspective", perspective, locale);
     tiles.push({
       key: "perspective",
       question: otherName ? t("chart.p1.arrowsQPerspectiveOther") : t("chart.p1.arrowsQPerspective"),
-      featureLabel: locale === "nl" ? "Perspectief" : "Perspective",
-      valueName: displayVariableValue("perspective", perspective, locale),
+      featureLabel: loc === "es" ? "Perspectiva" : loc === "nl" ? "Perspectief" : "Perspective",
+      valueName,
       dir: variableArrows?.perspective ?? null,
       cue: meta.cue,
-      body: stripVariableLeadPrefix(perspectiveLiteracy(perspective, locale, nameArg), perspective),
+      body: stripVariableLeadPrefix(perspectiveLiteracy(perspective, locale, nameArg), perspective, valueName),
       actionLine: otherName ? fillArrowPersonName(meta.withThem, otherName) : meta.tryThis,
       caveat: timeUnknown ? snapshotVariableCaveat("Perspective", locale) : "",
     });
   }
   if (motivation) {
     const meta = MOTIVATION_ARROW_COPY[motivation][locale];
+    const valueName = displayVariableValue("motivation", motivation, locale);
     tiles.push({
       key: "motivation",
       question: otherName ? t("chart.p1.arrowsQMotivationOther") : t("chart.p1.arrowsQMotivation"),
-      featureLabel: locale === "nl" ? "Motivatie" : "Motivation",
-      valueName: displayVariableValue("motivation", motivation, locale),
+      featureLabel: loc === "es" ? "Motivación" : loc === "nl" ? "Motivatie" : "Motivation",
+      valueName,
       dir: variableArrows?.motivation ?? null,
       cue: meta.cue,
-      body: stripVariableLeadPrefix(motivationLiteracy(motivation, locale, nameArg), motivation),
+      body: stripVariableLeadPrefix(motivationLiteracy(motivation, locale, nameArg), motivation, valueName),
       actionLine: otherName ? fillArrowPersonName(meta.withThem, otherName) : meta.tryThis,
       caveat: timeUnknown ? snapshotVariableCaveat("Motivation", locale) : "",
     });

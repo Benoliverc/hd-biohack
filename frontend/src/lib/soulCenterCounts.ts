@@ -1,5 +1,4 @@
-import { displayCenter } from "@/lib/hdCore";
-import type { Locale } from "@/lib/i18n";
+import { displayCenter, type DisplayLocale } from "@/lib/hdCore";
 
 /** One row of the Soul conditioning strip. */
 export type ConditioningRow = {
@@ -48,7 +47,7 @@ function fail(message: string): never {
 export function soulCenterCounts(
   strip: readonly ConditioningRow[] | null | undefined,
   composite: CompositeCenters | null | undefined,
-  locale: Locale = "en",
+  locale: DisplayLocale = "en",
 ): SoulCenterCounts | null {
   if (composite == null) return null;
   const definedList = composite.defined_centers;
@@ -112,7 +111,7 @@ export function soulCenterCounts(
 export function safeSoulCenterCounts(
   strip: readonly ConditioningRow[] | null | undefined,
   composite: CompositeCenters | null | undefined,
-  locale: Locale = "en",
+  locale: DisplayLocale = "en",
 ): SoulCenterCounts | null {
   try {
     return soulCenterCounts(strip, composite, locale);
@@ -122,17 +121,17 @@ export function safeSoulCenterCounts(
   }
 }
 
-export function joinCenterNames(names: readonly string[], locale: "en" | "nl"): string {
+export function joinCenterNames(names: readonly string[], locale: DisplayLocale): string {
   if (names.length <= 1) return names[0] ?? "";
-  const conj = locale === "nl" ? "en" : "and";
+  const conj = locale === "nl" ? "en" : locale === "es" ? "y" : "and";
   if (names.length === 2) return `${names[0]} ${conj} ${names[1]}`;
-  const sep = locale === "nl" ? " " : ", ";
+  const sep = locale === "nl" || locale === "es" ? " " : ", ";
   return `${names.slice(0, -1).join(", ")}${sep}${conj} ${names[names.length - 1]}`;
 }
 
 export function togetherCountMessage(
   counts: SoulCenterCounts,
-  locale: "en" | "nl",
+  locale: DisplayLocale,
 ): { key: TogetherCountKey; params: Record<string, string | number> } {
   if (counts.emCenters.length === 0) {
     if (counts.compositeOpen === 0) {
@@ -151,9 +150,23 @@ export function togetherCountMessage(
   }
 
   const oneEm = counts.emCenters.length === 1;
-  const emVerb = oneEm ? "defines" : "define";
+  const emVerb =
+    locale === "es"
+      ? oneEm
+        ? "se define"
+        : "se definen"
+      : oneEm
+        ? "defines"
+        : "define";
   const emVerbNl = oneEm ? "wordt" : "worden";
-  const openVerb = counts.compositeOpen === 1 ? "stays" : "stay";
+  const openVerb =
+    locale === "es"
+      ? counts.compositeOpen <= 1
+        ? "permanece abierto"
+        : "permanecen abiertos"
+      : counts.compositeOpen === 1
+        ? "stays"
+        : "stay";
   const openVerbNl = counts.compositeOpen === 1 ? "blijft" : "blijven";
 
   if (oneEm && counts.compositeOpen === 1) {
@@ -177,7 +190,8 @@ export function togetherCountMessage(
       emVerb,
       emVerbNl,
       compositeDefined: counts.compositeDefined,
-      compositeOpen: counts.compositeOpen,
+      compositeOpen:
+        locale === "es" && counts.compositeOpen === 0 ? "ninguno" : counts.compositeOpen,
       openVerb,
       openVerbNl,
     },

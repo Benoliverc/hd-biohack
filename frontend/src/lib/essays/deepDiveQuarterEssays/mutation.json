@@ -81,6 +81,36 @@
         "juxtaposition": "Omdat dit een Juxtaposition Cross is, blijft dit thema stabiel. transformatie blijft de manier waarop dit leven zichzelf vernieuwt.",
         "left": "Omdat dit een Left Angle Cross is, komt dit thema tot leven met andere mensen."
       }
+    },
+    "es_you": {
+      "title": "Una vida que no deja de transformarse",
+      "paragraphs": [
+        "Esta es tu Cruz de Encarnación: {crossName}. Esta Cruz se sitúa en el Cuarto de Mutación, donde el propósito se cumple a través de la Transformación.",
+        "Tu vida lleva el ritmo del cambio. Lo que durante un tiempo se sintió como una forma terminada no tiene garantía de ser la última. Aquí el propósito suele llegar como un giro en la historia: una nueva presión, otra forma de ser, una verdad que no estaba disponible cuando empezaste. Puede que se te queden pequeños espacios, trabajos, identidades e incluso creencias que alguna vez sentiste como hogar.",
+        "Esto suele funcionar cuando distingues un cambio real de una huida inquieta. La Transformación puede ser súbita y también puede parecer una larga espera. La vida sigue pidiendo una siguiente versión, pero no siempre anuncia el momento por adelantado. Tu tarea no es forzar un mundo nuevo cada semana. Es sostener tu honestidad cuando el anterior ya no encaja.",
+        "Esto no es una excusa para romper lo que sigue siendo verdad ni la promesa de que todo cambio se sentirá como progreso. La Mente, la Forma y el Vínculo seguirán apareciendo en tus días. Sin embargo, en este cuarto el propósito se cumple cuando algo en la vida se transforma de verdad.",
+        "Lo difícil puede ser la inquietud cuando nada se mueve, o deshacer una vida que aún era honesta solo porque la quietud se siente como un fracaso. Esos tramos también forman parte de la Transformación. Te enseñan paciencia y te enseñan a no confundir la incomodidad con un llamado a empezar de nuevo."
+      ],
+      "angle_closes": {
+        "right": "Como esta es una Cruz de Ángulo Derecho, este tema se despliega principalmente en tu propio camino.",
+        "juxtaposition": "Como esta es una Cruz de Yuxtaposición, el tema se mantiene constante. La Transformación sigue siendo la manera en que esta vida se renueva.",
+        "left": "Como esta es una Cruz de Ángulo Izquierdo, este tema cobra vida junto a otras personas."
+      }
+    },
+    "es_other": {
+      "title": "Una vida que no deja de transformarse",
+      "paragraphs": [
+        "Esta es la Cruz de Encarnación de {name}: {crossName}. Esta Cruz se sitúa en el Cuarto de Mutación, donde el propósito se cumple a través de la Transformación.",
+        "La vida de {name} lleva el ritmo del cambio. Lo que durante un tiempo se sintió como una forma terminada no tiene garantía de ser la última. Aquí el propósito suele llegar como un giro en la historia: una nueva presión, otra forma de ser, una verdad que no estaba disponible cuando {name} empezó. Puede que a {name} se le queden pequeños espacios, trabajos, identidades e incluso creencias que alguna vez se sintieron como hogar.",
+        "Esto suele funcionar cuando {name} distingue un cambio real de una huida inquieta. La Transformación puede ser súbita y también puede parecer una larga espera. La vida sigue pidiendo una siguiente versión, pero no siempre anuncia el momento por adelantado. La tarea de {name} no es forzar un mundo nuevo cada semana. Es sostener la honestidad cuando el anterior ya no encaja.",
+        "Esto no es una excusa para romper lo que sigue siendo verdad ni la promesa de que todo cambio se sentirá como progreso. La Mente, la Forma y el Vínculo seguirán apareciendo en los días de {name}. Sin embargo, en este cuarto el propósito se cumple cuando algo en la vida se transforma de verdad.",
+        "Lo difícil puede ser la inquietud cuando nada se mueve, o deshacer una vida que aún era honesta solo porque la quietud se siente como un fracaso. Esos tramos también forman parte de la Transformación. Le enseñan paciencia a {name} y le enseñan a no confundir la incomodidad con un llamado a empezar de nuevo."
+      ],
+      "angle_closes": {
+        "right": "Como esta es una Cruz de Ángulo Derecho, este tema se despliega principalmente en el camino de {name}.",
+        "juxtaposition": "Como esta es una Cruz de Yuxtaposición, el tema se mantiene constante. La Transformación sigue siendo la manera en que esta vida se renueva.",
+        "left": "Como esta es una Cruz de Ángulo Izquierdo, este tema cobra vida junto a otras personas."
+      }
     }
   }
 }

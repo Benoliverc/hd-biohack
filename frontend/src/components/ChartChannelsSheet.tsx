@@ -5,6 +5,7 @@ import { ArrowUpRight, Check, ChevronDown } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { CHANNEL_NAMES } from "@/lib/bodygraphGeometryV2";
 import { displayCenter } from "@/lib/hdCore";
+import { ES_SOUL_CHANNEL_NAMES } from "@/lib/i18n/soulChannelNames.es";
 import { NL_SOUL_CHANNEL_NAMES } from "@/lib/i18n/soulChannelNames.nl";
 import { channelEssayForPerson, useChartVoiceDeepLazy } from "@/lib/essays/chartVoiceDeep";
 import { channelCardGuidance, extractChannelPreview } from "@/lib/chartChannelCards";
@@ -195,6 +196,7 @@ export function ChartChannelsSheet({
             ch.name,
             CHANNEL_NAMES[ch.key] ?? "",
             NL_SOUL_CHANNEL_NAMES[ch.key] ?? "",
+            ES_SOUL_CHANNEL_NAMES[ch.key] ?? "",
           ].filter(Boolean);
           const preview = extractChannelPreview(essayText, stripNames);
           const guidance = channelCardGuidance(ch.key, locale);

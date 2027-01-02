@@ -1,7 +1,8 @@
 import type { BridgedChannel, TodayIndicationPayload } from "@/lib/api";
 import type { MessageKey } from "@/lib/i18n/messages";
-import type { Locale } from "@/lib/i18n/types";
+import type { DisplayLocale } from "@/lib/hdCore";
 import { NL_SOUL_CHANNEL_NAMES } from "@/lib/i18n/soulChannelNames.nl";
+import { ES_SOUL_CHANNEL_NAMES } from "@/lib/i18n/soulChannelNames.es";
 import { bridgeMeaningText, formatBridgeDate, parseIsoDate } from "@/lib/bridgedChannels";
 import { isMessageKey, localizeTomorrow } from "@/lib/todayCopy";
 import { significantChanges, type UpcomingChange, type UpcomingDay } from "@/lib/upcomingSky";
@@ -45,15 +46,15 @@ export function shortBridgeSummary(
   if (!raw) return "";
   const firstSentence = raw.split(/\.\s+/)[0]?.replace(/\.$/, "").trim() || raw;
   const cleaned = firstSentence
-    .replace(/^(?:while this is on|zolang deze brug aanstaat),\s*/i, "")
-    .replace(/^(?:you may find it easier to|you may|kun je|kan het makkelijker zijn om|kan het)\s+/i, "")
+    .replace(/^(?:while this is on|zolang deze brug aanstaat|mientras este puente está activo),\s*/i, "")
+    .replace(/^(?:you may find it easier to|you may|kun je|kan het makkelijker zijn om|kan het|puedes|te resulta más fácil)\s+/i, "")
     .replace(/\bte\s+blijven\b/i, "blijven")
     .replace(/,\s*and want to\b/i, " and a pull to")
     .trim();
   return capitalize(cleaned || firstSentence);
 }
 
-/** Natural full-clause summary for Ahead bridge_on rows (EN and NL). */
+/** Natural full-clause summary for Ahead bridge_on rows (EN, NL, and ES). */
 export function aheadBridgeSummary(
   channel: Pick<BridgedChannel, "gates" | "name">,
   t: TFn,
@@ -62,7 +63,7 @@ export function aheadBridgeSummary(
   if (!raw) return "";
   const firstSentence = raw.split(/\.\s+/)[0]?.replace(/\.$/, "").trim() || raw;
   const cleaned = firstSentence
-    .replace(/^(?:while this is on|zolang deze brug aanstaat),\s*/i, "")
+    .replace(/^(?:while this is on|zolang deze brug aanstaat|mientras este puente está activo),\s*/i, "")
     .replace(/^kun je\s+/i, "je kunt ")
     .replace(/^kan het\s+/i, "het kan ")
     .replace(/^kunnen (je vaardigheid en je diepte)\s+/i, "$1 kunnen ")
@@ -74,7 +75,7 @@ export function aheadBridgeSummary(
 export function shortBridgeDuration(
   channel: Pick<BridgedChannel, "window_start" | "window_end">,
   noveltyDay: string | null | undefined,
-  locale: Locale,
+  locale: DisplayLocale,
   t: TFn,
 ): string {
   const start = channel.window_start ?? null;
@@ -106,22 +107,22 @@ export function humanGateCue(gate: number | null | undefined, t: TFn): string {
   return t(key);
 }
 
-/** Future-safe gate cue for Tomorrow and Next 7 Days without "today" / "vandaag". */
+/** Future-safe gate cue for Tomorrow and Next 7 Days without "today" / "vandaag" / "hoy". */
 export function futureGateCue(gate: number | null | undefined, t: TFn): string {
   const raw = humanGateCue(gate, t);
   if (!raw) return "";
   return raw
     .replace(/\bThe pace today\b/g, "The pace")
     .replace(/\bHet tempo van vandaag\b/g, "Het tempo")
-    .replace(/,\s*(?:today|vandaag)\b/gi, "")
-    .replace(/\b(?:today|vandaag)\s*(?=[.,;:!?])/gi, "")
-    .replace(/\s+\b(?:today|vandaag)\b(?=\s)/gi, "")
+    .replace(/,\s*(?:today|vandaag|hoy)\b/gi, "")
+    .replace(/\b(?:today|vandaag|hoy)\s*(?=[.,;:!?])/gi, "")
+    .replace(/\s+\b(?:today|vandaag|hoy)\b(?=\s)/gi, "")
     .replace(/\s{2,}/g, " ")
     .replace(/\s+([.,;:!?])/g, "$1")
     .trim();
 }
 
-/** Short capitalized weekday label (e.g. Wed / Wo) for an ISO YYYY-MM-DD date. */
+/** Short capitalized weekday label (e.g. Wed / Wo / Mié) for an ISO YYYY-MM-DD date. */
 export function shortWeekdayOf(isoDay: string, locale: string): string {
   const d = parseIsoDate(isoDay);
   if (!d) return isoDay;
@@ -129,18 +130,20 @@ export function shortWeekdayOf(isoDay: string, locale: string): string {
   return capitalize(raw);
 }
 
-function bridgeDisplayName(change: UpcomingChange, locale: Locale = "en"): string {
+function bridgeDisplayName(change: UpcomingChange, locale: DisplayLocale = "en"): string {
   const gates = (change.gates || []).join("-");
   const rawName = (change.channel || "").trim();
   const name =
     locale === "nl" && gates && NL_SOUL_CHANNEL_NAMES[gates]
       ? NL_SOUL_CHANNEL_NAMES[gates]
-      : rawName;
+      : locale === "es" && gates && ES_SOUL_CHANNEL_NAMES[gates]
+        ? ES_SOUL_CHANNEL_NAMES[gates]
+        : rawName;
   if (name && gates) return `${name} (${gates})`;
-  return name || gates || (locale === "nl" ? "Brug" : "Bridge");
+  return name || gates || (locale === "nl" ? "Brug" : locale === "es" ? "Puente" : "Bridge");
 }
 
-function changeTag(change: UpcomingChange, t: TFn, locale: Locale = "en"): AheadTag | null {
+function changeTag(change: UpcomingChange, t: TFn, locale: DisplayLocale = "en"): AheadTag | null {
   if (change.kind === "moon_leaves") {
     const g = validGate(change.moon_gate);
     return g != null ? { text: t("today.v2.tagMoonGate", { gate: g }) } : null;
@@ -163,7 +166,7 @@ export function tomorrowForecast(
   indication: TodayIndicationPayload,
   firstUpcomingDay: UpcomingDay | null | undefined,
   t: TFn,
-  locale: Locale = "en",
+  locale: DisplayLocale = "en",
 ): TomorrowForecast | null {
   const tm = indication.sky_story?.tomorrow;
   if (!tm?.kind) return null;
@@ -205,7 +208,7 @@ export function tomorrowForecast(
   return { headline, tags, tip };
 }
 
-function primaryHumanChangeLine(changes: UpcomingChange[], t: TFn, locale: Locale = "en"): string {
+function primaryHumanChangeLine(changes: UpcomingChange[], t: TFn, locale: DisplayLocale = "en"): string {
   const top = changes[0];
   if (!top) return "";
   if (top.kind === "sun_theme_turns") {
@@ -234,7 +237,7 @@ function primaryHumanChangeLine(changes: UpcomingChange[], t: TFn, locale: Local
 /** Human-first upcoming timeline rows with consecutive quiet days grouped cleanly. */
 export function buildHumanAheadRows(
   days: UpcomingDay[],
-  locale: Locale,
+  locale: DisplayLocale,
   t: TFn,
   skipFirstDay = false,
 ): HumanAheadRow[] {

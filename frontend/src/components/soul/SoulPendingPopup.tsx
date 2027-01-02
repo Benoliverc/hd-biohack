@@ -41,7 +41,7 @@ type ApprovedBannerState = {
 export function SoulPendingPopup() {
   const pathname = normalizePathname(usePathname());
   const { user, sessionReady, natalChart } = useApp();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   const [pending, setPending] = useState<SoulPendingConnection[]>([]);
   const [snoozedIds, setSnoozedIds] = useState<number[]>([]);
@@ -184,7 +184,7 @@ export function SoulPendingPopup() {
 
   if (showPending && pending.length > 0) {
     const current = pending[0];
-    const meta = quietTypeProfile(current.type ?? undefined, current.profile ?? undefined);
+    const meta = quietTypeProfile(current.type ?? undefined, current.profile ?? undefined, locale);
     const busy = busyId === current.connection_id;
     return (
       <aside

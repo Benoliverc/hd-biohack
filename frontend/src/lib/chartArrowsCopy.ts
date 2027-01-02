@@ -16,6 +16,7 @@ export type ArrowMicroCopy = {
 type LocalizedArrowCopy = {
   en: ArrowMicroCopy;
   nl: ArrowMicroCopy;
+  es: ArrowMicroCopy;
 };
 
 export const DIGESTION_ARROW_COPY: Record<DigestionName, LocalizedArrowCopy> = {
@@ -30,6 +31,11 @@ export const DIGESTION_ARROW_COPY: Record<DigestionName, LocalizedArrowCopy> = {
       tryThis: "Houd vandaag één maaltijd of werkblok ongemengd en let op hoe helder je hoofd daarna voelt.",
       withThem: "Houd plannen met {name} op volgorde: rond één onderwerp af voordat het volgende komt.",
     },
+    es: {
+      cue: "Simple, una cosa a la vez",
+      tryThis: "Hoy deja una comida o tarea sin mezclar estímulos y nota qué tan despejada queda tu mente después.",
+      withThem: "Mantener los planes en orden con {name}: cerrar un tema antes de pasar al siguiente.",
+    },
   },
   Taste: {
     en: {
@@ -41,6 +47,11 @@ export const DIGESTION_ARROW_COPY: Record<DigestionName, LocalizedArrowCopy> = {
       cue: "Lichte variatie, kleine proefjes",
       tryThis: "Proef vandaag een paar kleine opties voordat je kiest voor één vaste keuze.",
       withThem: "Bied {name} een paar kleine opties aan om te testen in plaats van één vast plan.",
+    },
+    es: {
+      cue: "Variedad ligera, pequeñas pruebas",
+      tryThis: "Prueba hoy varias opciones pequeñas antes de comprometerte con un solo plato o plan completo.",
+      withThem: "Ofrecer a {name} un par de opciones pequeñas para probar en lugar de fijar un solo plan cerrado.",
     },
   },
   Thirst: {
@@ -54,6 +65,11 @@ export const DIGESTION_ARROW_COPY: Record<DigestionName, LocalizedArrowCopy> = {
       tryThis: "Drink warm water of thee voor je eet en merk hoe snel je focus landt.",
       withThem: "Spreek met {name} af op een warme, levendige plek met thee of koffie in plaats van een koele ruimte.",
     },
+    es: {
+      cue: "Tibio, líquido y en movimiento",
+      tryThis: "Toma agua tibia o té antes de comer y observa qué tan rápido se asienta tu concentración.",
+      withThem: "Elegir con {name} un lugar cálido y con movimiento suave, tomando café o té, mejor que un sitio frío y apagado.",
+    },
   },
   Touch: {
     en: {
@@ -65,6 +81,11 @@ export const DIGESTION_ARROW_COPY: Record<DigestionName, LocalizedArrowCopy> = {
       cue: "Rustige plek, geen haast",
       tryThis: "Eet of lees één keer zonder meldingen in de buurt en voel hoeveel makkelijker het landt.",
       withThem: "Houd maaltijden en grote gesprekken met {name} rustig, zonder haast en zonder schermen.",
+    },
+    es: {
+      cue: "Espacio tranquilo y sin prisa",
+      tryThis: "Come o lee lejos de alertas ruidosas y nota cuánto más fácil se asimila todo.",
+      withThem: "Cuidar que las comidas y charlas importantes con {name} sean tranquilas, sin prisa y sin teléfono.",
     },
   },
   Sound: {
@@ -78,6 +99,11 @@ export const DIGESTION_ARROW_COPY: Record<DigestionName, LocalizedArrowCopy> = {
       tryThis: "Stem het geluid af op wat je doet: lichte ruis voor focus, of rust als lawaai schuurt.",
       withThem: "Stem de geluidsplek even af met {name} voordat een druk café of stille tafel wordt gekozen.",
     },
+    es: {
+      cue: "El sonido y murmullo justos",
+      tryThis: "Ajusta el sonido de hoy a la tarea: murmullo suave para enfocarte, o silencio si el ruido molesta.",
+      withThem: "Preguntar qué nivel de sonido ayuda a {name} a sentirse a gusto antes de elegir un café ruidoso o un sitio muy callado.",
+    },
   },
   Light: {
     en: {
@@ -89,6 +115,11 @@ export const DIGESTION_ARROW_COPY: Record<DigestionName, LocalizedArrowCopy> = {
       cue: "Helder, direct daglicht",
       tryThis: "Doe je eerste grote maaltijd of denkblok naast een licht raam of even buiten.",
       withThem: "Kies een lichte plek bij het raam of een wandeling buiten voor goede tijd met {name}.",
+    },
+    es: {
+      cue: "Luz natural clara y directa",
+      tryThis: "Haz tu primera comida principal o tu bloque de ideas junto a una ventana luminosa o al aire libre.",
+      withThem: "Elegir mesas con buena luz natural o caminatas al aire libre para compartir tiempo de enfoque con {name}.",
     },
   },
 };
@@ -105,6 +136,11 @@ export const ENVIRONMENT_ARROW_COPY: Record<EnvironmentName, LocalizedArrowCopy>
       tryThis: "Plan één focusblok in een rustige hoek met je rug naar de muur.",
       withThem: "Geef {name} een beschutte hoek of rustige kamer in plaats van een open tafel middenin.",
     },
+    es: {
+      cue: "Acogedor, recogido y propio",
+      tryThis: "Dedica un bloque de enfoque en un rincón cerrado, con la espalda apoyada en la pared.",
+      withThem: "Dar a {name} un rincón recogido o una sala tranquila con puerta en vez de una mesa expuesta en el centro.",
+    },
   },
   Markets: {
     en: {
@@ -116,6 +152,11 @@ export const ENVIRONMENT_ARROW_COPY: Record<EnvironmentName, LocalizedArrowCopy>
       cue: "Levendig verkeer en uitwisseling",
       tryThis: "Breng een uur door op een plek met mensen en beweging, en kom daarna thuis tot rust.",
       withThem: "Spreek met {name} af op een levendige plek vol uitwisseling en geef daarna ruimte om thuis te landen.",
+    },
+    es: {
+      cue: "Ambiente vivo y de intercambio",
+      tryThis: "Pasa una hora donde circulen ideas, personas o cosas, y luego vuelve a casa a descansar.",
+      withThem: "Reunirse con {name} donde hay vida y conversación, y luego dejarle volver a casa para bajar el ritmo.",
     },
   },
   Workshops: {
@@ -129,6 +170,11 @@ export const ENVIRONMENT_ARROW_COPY: Record<EnvironmentName, LocalizedArrowCopy>
       tryThis: "Werk in een ontspannen ruimte waar dingen worden gemaakt in plaats van een stijve kamer.",
       withThem: "Nodig {name} uit op een warme, informele plek in plaats van een stijve, formele ruimte.",
     },
+    es: {
+      cue: "Cálido, práctico y vivido",
+      tryThis: "Trabaja en un espacio informal donde se crean cosas, en lugar de una oficina rígida.",
+      withThem: "Invitar a {name} a espacios relajados y cotidianos en lugar de sitios rígidos o formales.",
+    },
   },
   Mountains: {
     en: {
@@ -140,6 +186,11 @@ export const ENVIRONMENT_ARROW_COPY: Record<EnvironmentName, LocalizedArrowCopy>
       cue: "Hoogte, lucht, vrij zicht",
       tryThis: "Zoek voor één belangrijke keuze een hogere verdieping of plek met ruim uitzicht op.",
       withThem: "Kies een plek met frisse lucht en ruim uitzicht voor grote gesprekken met {name}.",
+    },
+    es: {
+      cue: "Altura, aire y vista amplia",
+      tryThis: "Sube a un piso alto, un mirador o un balcón para una sesión clara de decisiones.",
+      withThem: "Elegir sitios con aire fresco, altura o vista despejada al conversar sobre grandes ideas con {name}.",
     },
   },
   Valleys: {
@@ -153,6 +204,11 @@ export const ENVIRONMENT_ARROW_COPY: Record<EnvironmentName, LocalizedArrowCopy>
       tryThis: "Doe één werkblok beneden waar mensen en geluiden rustig langskomen.",
       withThem: "Spreek met {name} af op de begane grond of bij een levendige straat in plaats van hoog afgelegen.",
     },
+    es: {
+      cue: "Planta baja con vida cerca",
+      tryThis: "Haz un bloque de trabajo en una planta baja donde circulen pasos y movimiento de la calle.",
+      withThem: "Reunirse con {name} a nivel de calle, cerca de movimiento o de un patio, en vez de un lugar alto y aislado.",
+    },
   },
   Shores: {
     en: {
@@ -164,6 +220,11 @@ export const ENVIRONMENT_ARROW_COPY: Record<EnvironmentName, LocalizedArrowCopy>
       cue: "Rand, drempel, bij water",
       tryThis: "Ga bij een raam, rand van een kamer of het water zitten waar twee werelden raken.",
       withThem: "Zoek met {name} water, een terrasrand of een raamplek op waar binnen en buiten raken.",
+    },
+    es: {
+      cue: "Borde, umbral y agua cerca",
+      tryThis: "Siéntate junto a una ventana, una puerta o el agua, donde dos espacios se encuentran.",
+      withThem: "Buscar con {name} agua, el borde de una terraza o un asiento junto a la ventana que combine aire abierto y resguardo.",
     },
   },
 };
@@ -180,6 +241,11 @@ export const PERSPECTIVE_ARROW_COPY: Record<PerspectiveName, LocalizedArrowCopy>
       tryThis: "Schrijf eerst op wat jij echt meemaakte voordat je naar het verhaal van een ander kijkt.",
       withThem: "Laat {name} eerst vanuit eigen ervaring spreken voordat externe meningen erbij komen.",
     },
+    es: {
+      cue: "Parte de la vida directa",
+      tryThis: "Escribe primero lo que realmente viviste antes de compararlo con el enfoque de otra persona.",
+      withThem: "Dejar que {name} parta de la experiencia personal directa antes de sumar opiniones externas.",
+    },
   },
   Possibility: {
     en: {
@@ -191,6 +257,11 @@ export const PERSPECTIVE_ARROW_COPY: Record<PerspectiveName, LocalizedArrowCopy>
       cue: "Ziet wat nog open ligt",
       tryThis: "Noem twee onverwachte opties voordat je vastklikt op het eerste voor de hand liggende plan.",
       withThem: "Verken met {name} wat nog mogelijk is in plaats van het gesprek te snel dicht te timmeren.",
+    },
+    es: {
+      cue: "Ve lo que puede abrirse",
+      tryThis: "Anota dos caminos inesperados antes de quedarte con la primera opción obvia.",
+      withThem: "Explorar con {name} qué posibilidades podrían abrirse en vez de cerrar la conversación demasiado pronto.",
     },
   },
   Power: {
@@ -204,6 +275,11 @@ export const PERSPECTIVE_ARROW_COPY: Record<PerspectiveName, LocalizedArrowCopy>
       tryThis: "Let voor een groepsgesprek eens op wie echt richting geeft aan de beslissing.",
       withThem: "Wees open naar {name} over wie beslist en waar de echte invloed in het plan ligt.",
     },
+    es: {
+      cue: "Lee quién sostiene el rumbo",
+      tryThis: "Antes de una llamada en grupo, fíjate en quién influye de verdad en la decisión.",
+      withThem: "Ser transparente con {name} sobre quién decide y dónde está la influencia real del plan.",
+    },
   },
   Wanting: {
     en: {
@@ -215,6 +291,11 @@ export const PERSPECTIVE_ARROW_COPY: Record<PerspectiveName, LocalizedArrowCopy>
       cue: "Ziet echt verlangen",
       tryThis: "Vraag helder wat iedereen echt wil, zodat er niets onder tafel blijft liggen.",
       withThem: "Benoem eerlijke wensen open naar {name} in plaats van ze achter beleefde hints te verbergen.",
+    },
+    es: {
+      cue: "Sigue el deseo honesto",
+      tryThis: "Pregunta con claridad qué quiere cada parte para que lo que importa quede a la vista.",
+      withThem: "Expresar los deseos honestos con claridad frente a {name} en lugar de esconderlos tras indirectas amables.",
     },
   },
   Probability: {
@@ -228,6 +309,11 @@ export const PERSPECTIVE_ARROW_COPY: Record<PerspectiveName, LocalizedArrowCopy>
       tryThis: "Zet de meest waarschijnlijke uitkomst naast het ideaalbeeld voordat je ja zegt.",
       withThem: "Deel naast grote plannen ook realistische kansen en verwachtingen met {name}.",
     },
+    es: {
+      cue: "Evalúa opciones realistas",
+      tryThis: "Esboza el resultado más probable junto al escenario ideal antes de decir que sí.",
+      withThem: "Compartir probabilidades realistas y expectativas claras junto a las grandes ideas al planificar con {name}.",
+    },
   },
   Communion: {
     en: {
@@ -239,6 +325,11 @@ export const PERSPECTIVE_ARROW_COPY: Record<PerspectiveName, LocalizedArrowCopy>
       cue: "Ziet wat tussen mensen leeft",
       tryThis: "Let op wat er tussen mensen verandert, niet alleen op elk individu apart.",
       withThem: "Neem met {name} mee wat een keuze doet met de onderlinge band, niet alleen met losse logica.",
+    },
+    es: {
+      cue: "Percibe el vínculo compartido",
+      tryThis: "Observa qué cambia entre las personas del lugar, no solo en cada una por separado.",
+      withThem: "Tener en cuenta con {name} cómo una decisión afecta el vínculo del grupo, no solo la lógica individual.",
     },
   },
 };
@@ -255,6 +346,11 @@ export const MOTIVATION_ARROW_COPY: Record<MotivationName, LocalizedArrowCopy> =
       tryThis: "Benoem rustig één realistisch risico en koppel er één simpele voorzorg aan.",
       withThem: "Zie de zorgen van {name} als slimme voorbereiding in plaats van ze weg te wuiven als negatief.",
     },
+    es: {
+      cue: "Detecta riesgos para prevenir",
+      tryThis: "Nombra con calma un obstáculo realista y acompáñalo con una precaución sencilla.",
+      withThem: "Tomar las precauciones de {name} como preparación inteligente en lugar de descartarlas como negatividad.",
+    },
   },
   Hope: {
     en: {
@@ -266,6 +362,11 @@ export const MOTIVATION_ARROW_COPY: Record<MotivationName, LocalizedArrowCopy> =
       cue: "Getrokken door vooruitzicht",
       tryThis: "Houd één concreet beeld van wat beter wordt voor ogen tijdens saaie tussenstappen.",
       withThem: "Koppel gewone stappen met {name} terug aan het positieve toekomstbeeld zodat het blijft stromen.",
+    },
+    es: {
+      cue: "Impulso hacia algo mejor",
+      tryThis: "Ten a la vista una imagen clara de lo que mejorará mientras resuelves los pasos rutinarios.",
+      withThem: "Al trabajar con {name}, conectar las tareas cotidianas con una visión esperanzadora para mantener vivo el impulso.",
     },
   },
   Desire: {
@@ -279,6 +380,11 @@ export const MOTIVATION_ARROW_COPY: Record<MotivationName, LocalizedArrowCopy> =
       tryThis: "Schrap deze week één verplichting waar nul echt verlangen achter zit.",
       withThem: "Respecteer wat {name} echt wil in plaats van aan te sturen op plicht of schuldgevoel.",
     },
+    es: {
+      cue: "Nace de un querer genuino",
+      tryThis: "Suelta esta semana una obligación que no tenga ningún deseo real detrás.",
+      withThem: "Respetar lo que realmente entusiasma a {name} en lugar de usar la obligación o la culpa para persuadir.",
+    },
   },
   Need: {
     en: {
@@ -290,6 +396,11 @@ export const MOTIVATION_ARROW_COPY: Record<MotivationName, LocalizedArrowCopy> =
       cue: "Beweegt voor wat nodig is",
       tryThis: "Omcirkel het ene echte must-do van vandaag en zie de rest als optioneel.",
       withThem: "Begin bij wat echt nodig is zodra een vraag of plan aan {name} wordt voorgelegd.",
+    },
+    es: {
+      cue: "Actúa por lo esencial",
+      tryThis: "Marca hoy el único punto realmente necesario de tu lista y trata el resto como opcional.",
+      withThem: "Empezar por lo que de verdad es esencial al proponer una petición o un plan a {name}.",
     },
   },
   Guilt: {
@@ -303,6 +414,11 @@ export const MOTIVATION_ARROW_COPY: Record<MotivationName, LocalizedArrowCopy> =
       tryThis: "Kies één klein onaf ding om recht te zetten en sluit de gedachte daarna af.",
       withThem: "Vraag {name} om één praktische verbetering in plaats van te blijven hangen in schuld.",
     },
+    es: {
+      cue: "Corrige lo que no cuadra",
+      tryThis: "Elige un pequeño asunto pendiente que quieras enmendar y luego cierra ese ciclo mental.",
+      withThem: "Invitar a {name} a buscar una solución práctica en conjunto en lugar de quedarse en la culpa.",
+    },
   },
   Innocence: {
     en: {
@@ -315,6 +431,11 @@ export const MOTIVATION_ARROW_COPY: Record<MotivationName, LocalizedArrowCopy> =
       tryThis: "Voel even of een plan simpel en helder blijft zonder extra redenen op te stapelen.",
       withThem: "Houd vragen aan {name} simpel en zonder dubbele agenda in plaats van slimme prikkels te stapelen.",
     },
+    es: {
+      cue: "Motivo claro y sin forzar",
+      tryThis: "Comprueba si un plan se siente simple y claro antes de añadirle razones extra.",
+      withThem: "Mantener simples y sin segundas intenciones las peticiones a {name} en vez de acumular incentivos.",
+    },
   },
 };
 
@@ -324,11 +445,22 @@ export function fillArrowPersonName(text: string, personName: string): string {
 }
 
 /** Remove a redundant leading "Thirst: " / "Caves: " prefix so the footer body reads smoothly. */
-export function stripVariableLeadPrefix(text: string, valueName: string): string {
+export function stripVariableLeadPrefix(text: string, valueName: string, localizedName?: string): string {
   const trimmed = text.trim();
-  if (!trimmed || !valueName) return trimmed;
-  const escaped = valueName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const stripped = trimmed.replace(new RegExp(`^${escaped}\\s*:\\s*`, "i"), "");
+  const candidates = [localizedName, valueName]
+    .map((v) => (v || "").trim())
+    .filter(Boolean)
+    .sort((a, b) => b.length - a.length);
+  if (!trimmed || candidates.length === 0) return trimmed;
+  let stripped = trimmed;
+  for (const candidate of candidates) {
+    const escaped = candidate.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const next = trimmed.replace(new RegExp(`^${escaped}\\s*:\\s*`, "i"), "");
+    if (next !== trimmed) {
+      stripped = next;
+      break;
+    }
+  }
   if (!stripped) return trimmed;
   return stripped.charAt(0).toUpperCase() + stripped.slice(1);
 }

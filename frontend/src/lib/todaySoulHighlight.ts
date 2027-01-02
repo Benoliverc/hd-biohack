@@ -2,6 +2,7 @@
 
 import { CHANNEL_NAMES } from "@/lib/bodygraphGeometryV2";
 import { NL_SOUL_CHANNEL_NAMES } from "@/lib/i18n/soulChannelNames.nl";
+import { ES_SOUL_CHANNEL_NAMES } from "@/lib/i18n/soulChannelNames.es";
 import { partnerFirstNameFromLabel } from "@/lib/soulPairNames";
 import {
   CHANNEL_HIGHLIGHT_COPY,
@@ -77,7 +78,7 @@ export function todaySoulHighlightKey(userId: number): string {
 }
 
 export function highlightLocale(locale: string | null | undefined): HighlightLocale {
-  return locale === "nl" ? "nl" : "en";
+  return locale === "nl" ? "nl" : locale === "es" ? "es" : "en";
 }
 
 export function channelKeyFromGates(gates: unknown): string | null {
@@ -205,6 +206,9 @@ export function displayPersonName(
 export function channelDisplayName(key: string, locale: HighlightLocale): string {
   if (locale === "nl") {
     return NL_SOUL_CHANNEL_NAMES[key] || CHANNEL_NAMES[key] || key;
+  }
+  if (locale === "es") {
+    return ES_SOUL_CHANNEL_NAMES[key] || CHANNEL_NAMES[key] || key;
   }
   return CHANNEL_NAMES[key] || key;
 }

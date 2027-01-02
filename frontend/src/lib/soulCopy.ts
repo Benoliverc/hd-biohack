@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { CopyPart } from "@/lib/api";
+import type { DisplayLocale } from "@/lib/hdCore";
 import { useI18n } from "@/lib/i18n";
 
 type Params = Record<string, string | number>;
@@ -9,6 +10,8 @@ type Params = Record<string, string | number>;
 const SOUL_READING_CATALOGS: Record<string, Record<string, string>> = {};
 let nlLoadPromise: Promise<void> | null = null;
 const nlListeners = new Set<() => void>();
+let esLoadPromise: Promise<void> | null = null;
+const esListeners = new Set<() => void>();
 
 function ensureNlSoulReadingsLoaded(): void {
   if (SOUL_READING_CATALOGS.nl || nlLoadPromise) return;
@@ -19,6 +22,18 @@ function ensureNlSoulReadingsLoaded(): void {
     })
     .catch(() => {
       nlLoadPromise = null;
+    });
+}
+
+function ensureEsSoulReadingsLoaded(): void {
+  if (SOUL_READING_CATALOGS.es || esLoadPromise) return;
+  esLoadPromise = import("@/lib/i18n/soulReadings/es")
+    .then((mod) => {
+      SOUL_READING_CATALOGS.es = mod.esSoulReadings;
+      esListeners.forEach((fn) => fn());
+    })
+    .catch(() => {
+      esLoadPromise = null;
     });
 }
 
@@ -60,13 +75,14 @@ function listJoin(locale: string, items: string[]): string {
   if (clean.length === 1) return clean[0];
   const conj = locale === "nl" ? "en" : "y";
   if (clean.length === 2) return `${clean[0]} ${conj} ${clean[1]}`;
-  const sep = locale === "nl" ? " " : ", ";
+  const sep = locale === "nl" || locale === "es" ? " " : ", ";
   return `${clean.slice(0, -1).join(", ")}${sep}${conj} ${clean[clean.length - 1]}`;
 }
 
 function holderFallback(locale: string, holder: "self" | "friend"): string {
+  if (locale === "es") return holder === "self" ? "Tu" : "Su";
   if (locale === "nl") return holder === "self" ? "Jouw" : "Van de ander";
-  return holder === "self" ? "Tu" : "Su";
+  return holder === "self" ? "Your" : "Their";
 }
 
 function channelIdsFrom(params?: Params): string[] {
@@ -153,8 +169,92 @@ function resolveComposed(locale: string, params: Params, fallback: string): stri
   return bits.length ? bits.join(" ") : fallback;
 }
 
-function isTranslatedLocale(locale: string): locale is "nl" {
-  return locale === "nl";
+function isTranslatedLocale(locale: string): locale is "nl" | "es" {
+  return locale === "nl" || locale === "es";
+}
+
+const ES_TYPE_CANON: Record<string, string> = {
+  "manifesting generator": "Generador Manifestante",
+  "generador manifestante": "Generador Manifestante",
+  mg: "Generador Manifestante",
+  manifestor: "Manifestador",
+  manifestador: "Manifestador",
+  projector: "Proyector",
+  proyector: "Proyector",
+  reflector: "Reflector",
+  generator: "Generador",
+  generador: "Generador",
+};
+
+const ES_TYPE_FORMS = [
+  "Generador Manifestante",
+  "Manifestador",
+  "Proyector",
+  "Reflector",
+  "Generador",
+];
+
+function normEsType(raw: string): string {
+  return ES_TYPE_CANON[(raw || "").trim().toLowerCase()] || (raw || "").trim();
+}
+
+/**
+ * Replaces Spanish canonical Type phrases ("el Generador", "al Proyector", etc.)
+ * with the partner's first name and "Tu lado {Type}" (3rd-person singular so verbs,
+ * reflexives, and possessives remain 100% grammatical for both directions).
+ */
+export function personalizeSpanishTypes(
+  text: string,
+  name: string,
+  youType: string,
+  theyType: string,
+): string {
+  const cleanName = (name || "").trim();
+  const you = normEsType(youType);
+  const they = normEsType(theyType);
+  if (!text || !cleanName || !you || !they) return text;
+  let out = text;
+
+  if (you === they) {
+    const esc = you.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    out = out
+      .replace(new RegExp(`\\b(A|a)l otro ${esc}\\b`, "g"), (_m, a: string) => `${a} ${cleanName}`)
+      .replace(new RegExp(`\\b(D|d)el otro ${esc}\\b`, "g"), (_m, d: string) => `${d}e ${cleanName}`)
+      .replace(new RegExp(`\\b[Ee]l otro ${esc}\\b`, "g"), cleanName);
+    return out;
+  }
+
+  for (const type of ES_TYPE_FORMS) {
+    const subject = type === they ? "them" : type === you ? "you" : "";
+    if (!subject) continue;
+    const esc = type.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    out = out.replace(
+      new RegExp(`(^|[\\n.;:!?]\\s*|\\s)${esc}:`, "g"),
+      (_m, prefix: string) => `${prefix}${subject === "you" ? "Tú" : cleanName}:`,
+    );
+    out = out.replace(
+      new RegExp(`\\b(P|p)ara el ${esc}\\b`, "g"),
+      (_m, p: string) => (subject === "you" ? `${p}ara ti` : `${p}ara ${cleanName}`),
+    );
+    out = out.replace(
+      new RegExp(`\\b(C|c)on el ${esc}\\b`, "g"),
+      (_m, c: string) => (subject === "you" ? `${c}ontigo` : `${c}on ${cleanName}`),
+    );
+    out = out.replace(
+      new RegExp(`\\b(A|a)l ${esc}\\b`, "g"),
+      (_m, a: string) => (subject === "you" ? `${a} tu lado ${type}` : `${a} ${cleanName}`),
+    );
+    out = out.replace(
+      new RegExp(`\\b(D|d)el ${esc}\\b`, "g"),
+      (_m, d: string) => (subject === "you" ? `${d}e tu lado ${type}` : `${d}e ${cleanName}`),
+    );
+    out = out.replace(
+      new RegExp(`\\b(E|e)l ${esc}\\b`, "g"),
+      (_m, e: string) =>
+        subject === "you" ? `${e === "E" ? "T" : "t"}u lado ${type}` : cleanName,
+    );
+  }
+  return out;
 }
 
 const DUTCH_TYPE_FORMS = [
@@ -214,7 +314,7 @@ export function personalizeDutchTypes(
     .replace(/\b([Jj]ij\b[^.!?\n;]*?)\bzich\b/g, "$1je");
 }
 
-/** Nickname for a completed channel when locale is nl; otherwise the English fallback. */
+/** Nickname for a completed channel when locale is nl or es; otherwise the English fallback. */
 export function resolveSoulChannelNickname(
   locale: string,
   gates: Array<number | string> | string | null | undefined,
@@ -232,7 +332,7 @@ export function resolveSoulChannelNickname(
   return lookup(locale, `soul.read.channelName.${id}`) || fallback;
 }
 
-/** Resolve a Soul CopyPart for the current UI locale. Non-nl (and missing keys) fall back to the English API body. */
+/** Resolve a Soul CopyPart for the current UI locale. Non-nl/es (and missing keys) fall back to the English API body. */
 export function resolveSoulCopy(
   locale: string,
   part?: CopyPart | null,
@@ -246,36 +346,61 @@ export function resolveSoulCopy(
   if (!tpl) return fallback;
   const params = enrichParams(locale, part);
   const text = interpolate(tpl, params);
-  if (locale !== "nl") return text;
-  return personalizeDutchTypes(
-    text,
-    params.name != null ? String(params.name) : "",
-    params.you_type != null ? String(params.you_type) : "",
-    params.they_type != null ? String(params.they_type) : ""
-  );
+  if (locale === "nl") {
+    return personalizeDutchTypes(
+      text,
+      params.name != null ? String(params.name) : "",
+      params.you_type != null ? String(params.you_type) : "",
+      params.they_type != null ? String(params.they_type) : ""
+    );
+  }
+  if (locale === "es") {
+    return personalizeSpanishTypes(
+      text,
+      params.name != null ? String(params.name) : "",
+      params.you_type != null ? String(params.you_type) : "",
+      params.they_type != null ? String(params.they_type) : ""
+    );
+  }
+  return text;
 }
 
 export function useSoulCopy(): (part: CopyPart | null | undefined, fallback?: string) => string {
   const { locale } = useI18n();
+  const loc: DisplayLocale = locale;
   const [nlReady, setNlReady] = useState(() => Boolean(SOUL_READING_CATALOGS.nl));
+  const [esReady, setEsReady] = useState(() => Boolean(SOUL_READING_CATALOGS.es));
 
   useEffect(() => {
-    if (locale !== "nl") return;
-    if (SOUL_READING_CATALOGS.nl) {
-      if (!nlReady) setNlReady(true);
-      return;
+    if (loc === "nl") {
+      if (SOUL_READING_CATALOGS.nl) {
+        if (!nlReady) setNlReady(true);
+        return;
+      }
+      const onLoaded = () => setNlReady(true);
+      nlListeners.add(onLoaded);
+      ensureNlSoulReadingsLoaded();
+      return () => {
+        nlListeners.delete(onLoaded);
+      };
     }
-    const onLoaded = () => setNlReady(true);
-    nlListeners.add(onLoaded);
-    ensureNlSoulReadingsLoaded();
-    return () => {
-      nlListeners.delete(onLoaded);
-    };
-  }, [locale, nlReady]);
+    if (loc === "es") {
+      if (SOUL_READING_CATALOGS.es) {
+        if (!esReady) setEsReady(true);
+        return;
+      }
+      const onLoaded = () => setEsReady(true);
+      esListeners.add(onLoaded);
+      ensureEsSoulReadingsLoaded();
+      return () => {
+        esListeners.delete(onLoaded);
+      };
+    }
+  }, [loc, nlReady, esReady]);
 
   return useCallback(
-    (part, fallback = "") => resolveSoulCopy(locale, part, fallback),
+    (part, fallback = "") => resolveSoulCopy(loc, part, fallback),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [locale, nlReady]
+    [loc, nlReady, esReady]
   );
 }

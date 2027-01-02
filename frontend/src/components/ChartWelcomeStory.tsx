@@ -10,6 +10,7 @@ import {
   displayCenter,
   displayDefinition,
   displayStrategy,
+  displayType,
   type CenterKey,
 } from "@/lib/hdCore";
 import { openCenterQuestionKey } from "@/lib/openCenterQuestions";
@@ -847,10 +848,10 @@ export function ChartWelcomeStory({
                   <div className="min-w-0 flex-1">
                     <span className="inline-flex items-center gap-1 rounded-full border border-growth bg-canvas px-2.5 py-0.5 text-xs font-semibold text-growth-ink">
                       <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>{displayDefinition(definitionStr, locale) || typeKey}</span>
+                      <span>{displayDefinition(definitionStr, locale) || displayType(typeKey, locale)}</span>
                     </span>
                     <h3 className="display-serif mt-2 break-words text-[24px] font-medium leading-[1.16] text-fg">
-                      {typeKey}
+                      {displayType(typeKey, locale)}
                       {profileStr ? (
                         <span className="ml-1.5 text-[18px] font-normal text-fg-secondary">
                           {profileStr}

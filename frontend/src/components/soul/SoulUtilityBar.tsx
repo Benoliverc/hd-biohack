@@ -39,7 +39,7 @@ export default function SoulUtilityBar({
   onAddPerson,
   onInvite,
 }: Props) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [menuOpen, setMenuOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const menuWrapRef = useRef<HTMLDivElement>(null);
@@ -225,7 +225,7 @@ export default function SoulUtilityBar({
               <div className="max-h-64 overflow-y-auto">
                 {overflow.map((row) => {
                   const name = soulPersonDisplayName(row.label, fallback);
-                  const meta = quietTypeProfile(row.type, row.profile);
+                  const meta = quietTypeProfile(row.type, row.profile, locale);
                   const initial = (name.trim()[0] || fallback[0] || "P").toUpperCase();
                   const isPartner = row.role === "partner";
                   const isActive = row.id === selectedId;

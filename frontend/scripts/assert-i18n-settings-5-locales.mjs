@@ -28,6 +28,7 @@ function keysOf(src) {
 const settings = read("src/app/settings/page.tsx");
 const en = read("src/lib/i18n/messages/en.ts");
 const nl = read("src/lib/i18n/messages/nl.ts");
+const es = read("src/lib/i18n/messages/es.ts");
 const types = read("src/lib/i18n/types.ts");
 const api = read("src/lib/api.ts");
 const header = read("src/components/Header.tsx");
@@ -46,10 +47,11 @@ if (/gloss\.hdTerms/.test(settings)) fail("language card must not repeat gloss.h
 if (!/setLocale\(previous\)/.test(settings)) fail("failed language save must restore the previous locale");
 if (!/setLangSelect\(previous\)/.test(settings)) fail("failed language save must restore the select");
 if (!/preferred_locale/.test(api)) fail("api User missing preferred_locale");
-if (!/LOCALES = \["en", "nl"\] as const/.test(types)) fail('LOCALES must be exactly ["en", "nl"]');
+if (!/LOCALES = \["en", "nl", "es"\] as const/.test(types)) fail('LOCALES must be exactly ["en", "nl", "es"]');
 
 const enKeys = keysOf(en);
 const nlKeys = keysOf(nl);
+const esKeys = keysOf(es);
 
 if (enKeys.length < 150) fail(`EN catalog too thin (${enKeys.length}); expected P0 expansion`);
 
@@ -60,36 +62,27 @@ for (const key of [
 ]) {
   if (!enKeys.includes(key)) fail(`en missing ${key}`);
   if (!nlKeys.includes(key)) fail(`nl missing ${key}`);
+  if (!esKeys.includes(key)) fail(`es missing ${key}`);
 }
 if (valueFor(en, "chart.people.editBirth") !== "Edit") fail("en editBirth");
 if (valueFor(nl, "chart.people.editBirth") !== "Bewerken") fail("nl editBirth");
+if (valueFor(es, "chart.people.editBirth") !== "Editar") fail("es editBirth");
 
-// Scope change 27 Nov 2026 10:06 PM Bangkok (brief 17353706…): these four Read more
-// aria-labels exist in en and nl only. de/es/fr fall back to English at lookup time.
-const EN_NL_ONLY = new Set([
-  "chart.people.readMoreAboutTypeInDeepDive",
-  "chart.people.readMoreAboutProfileInDeepDive",
-  "chart.people.readMoreAboutStrategyInDeepDive",
-  "chart.people.readMoreAboutDefinitionInDeepDive",
-]);
 for (const [name, keys] of [
   ["nl", nlKeys],
+  ["es", esKeys],
 ]) {
   const missing = enKeys.filter((k) => !keys.includes(k));
   const extra = keys.filter((k) => !enKeys.includes(k));
-  const allowedMissing = name === "nl" ? [] : [...EN_NL_ONLY];
-  const unexpected = missing.filter((k) => !EN_NL_ONLY.has(k) || name === "nl");
-  const notOmitted = allowedMissing.filter((k) => !missing.includes(k));
-  if (unexpected.length) fail(`${name} missing keys: ${unexpected.slice(0, 8).join(", ")}`);
-  if (notOmitted.length) fail(`${name} should omit en/nl-only keys: ${notOmitted.join(", ")}`);
+  if (missing.length) fail(`${name} missing keys: ${missing.slice(0, 8).join(", ")}`);
   if (extra.length) fail(`${name} extra keys: ${extra.slice(0, 8).join(", ")}`);
-  const expectedCount = enKeys.length - allowedMissing.length;
-  if (keys.length !== expectedCount) fail(`${name} key count ${keys.length} != ${expectedCount}`);
+  if (keys.length !== enKeys.length) fail(`${name} key count ${keys.length} != ${enKeys.length}`);
 }
 
 for (const [name, src] of [
   ["en", en],
   ["nl", nl],
+  ["es", es],
 ]) {
   if (!/nav\.home/.test(src)) fail(`${name} missing nav.home`);
   if (!/settings\.languageTitle/.test(src)) fail(`${name} missing settings.languageTitle`);
@@ -122,7 +115,7 @@ if (!/translate\(/.test(settings)) fail("Settings must use translate() for langu
 if (!/settings-feedback-banner/.test(settings)) fail("Settings feedback must be in shared banner");
 if (!/export function translate/.test(provider)) fail("I18nProvider must export translate()");
 
-// NL smoke: key strings differ from EN
+// NL & ES smoke: key strings match language conventions
 function valueFor(src, key) {
   const re = new RegExp(`['"]${key.replace(/\./g, "\\.")}['"]\\s*:\\s*(['"])([\\s\\S]*?)\\1`);
   const m = src.match(re);
@@ -144,7 +137,9 @@ const englishFeatureSmoke = new Set([
 for (const key of smoke) {
   const e = valueFor(en, key);
   const n = valueFor(nl, key);
-  if (!e || !n) fail(`smoke missing value for ${key}`);
+  const s = valueFor(es, key);
+  if (!e || !n || !s) fail(`smoke missing value for ${key}`);
+  if (s === e) fail(`es smoke: ${key} still equals EN (${e})`);
   if (englishFeatureSmoke.has(key)) {
     if (e !== n) fail(`nl smoke: ${key} must keep the English feature name (${e})`);
     continue;
@@ -153,5 +148,5 @@ for (const key of smoke) {
 }
 
 console.log(
-  `assert-i18n-settings-5-locales PASS · keys=${enKeys.length} · parity ok · P0 smoke ok`
+  `assert-i18n-settings-5-locales PASS · keys=${enKeys.length} · en/nl/es parity ok · P0 smoke ok`
 );

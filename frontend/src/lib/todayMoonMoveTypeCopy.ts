@@ -1,5 +1,5 @@
 /**
- * Moon gate Type lines for the Today Move. One standalone line per gate and Type, English and Dutch.
+ * Moon gate Type lines for the Today Move. One standalone line per gate and Type, English, Dutch, and Spanish.
  * Every line names its own everyday subject so it reads clearly on its own without a parent headline.
  */
 
@@ -33,6 +33,14 @@ const TYPE_LABEL: Record<MoonMoveTypeKey, string> = {
   manifesting_generator: "MANIFESTING GENERATOR",
   projector: "PROJECTOR",
   manifestor: "MANIFESTOR",
+  reflector: "REFLECTOR",
+};
+
+const TYPE_LABEL_ES: Record<MoonMoveTypeKey, string> = {
+  generator: "GENERADOR",
+  manifesting_generator: "GENERADOR MANIFESTANTE",
+  projector: "PROYECTOR",
+  manifestor: "MANIFESTADOR",
   reflector: "REFLECTOR",
 };
 
@@ -944,9 +952,464 @@ export function moonMoveTypeKey(natalType: string | null | undefined): MoonMoveT
   return TYPE_KEY[normalized] ?? null;
 }
 
-export function moonMoveTypeLabel(natalType: string | null | undefined): string | null {
+const ES: Record<number, MoonMoveTypeLines> = {
+  1: {
+    generator: "Empieza un borrador sencillo de una idea creativa únicamente si de verdad te atrae.",
+    manifesting_generator: "Haz una versión rápida y sencilla de una idea creativa sin detenerte hoy a pulirla.",
+    projector: "Elige una sola idea creativa que merezca tu enfoque y deja las demás para otro momento.",
+    manifestor: "Desarrolla por tu cuenta una idea creativa y avisa a quienes pueda involucrar.",
+    reflector: "Crea una versión inicial de una idea y observa qué sensación te deja antes de juzgarla.",
+  },
+  2: {
+    generator: "Da el siguiente paso hacia una dirección que se sienta como un sí genuino y no como una obligación.",
+    manifesting_generator: "Deja de comparar cada opción y da un paso pequeño hacia lo que te despierta entusiasmo.",
+    projector: "Reserva tu energía para una sola dirección que ya percibas con claridad.",
+    manifestor: "Elige por tu cuenta tu próxima dirección sin pedir permiso antes.",
+    reflector: "Observa si quienes te rodean apoyan tu dirección o tiran en sentido contrario.",
+  },
+  3: {
+    generator: "Cuando una tarea nueva parezca confusa, empieza por la parte que te resulte agradable terminar.",
+    manifesting_generator: "Resuelve primero la parte más fácil de una tarea nueva y ordena el resto sobre la marcha.",
+    projector: "Enfócate en darle orden a una sola parte de una tarea nueva y deja pendiente el resto.",
+    manifestor: "Decide por tu cuenta el orden de una tarea nueva e informa a quienes participen cómo avanzará.",
+    reflector: "Deja que surja un orden claro al avanzar en una tarea nueva en vez de forzarlo desde el inicio.",
+  },
+  4: {
+    generator: "Ofrece una respuesta práctica con lo que sabes hoy en lugar de buscar la perfección.",
+    manifesting_generator: "Escribe de una sola vez el borrador de una respuesta a una pregunta abierta y edítalo después.",
+    projector: "Comparte una respuesta bien pensada únicamente cuando alguien te pida tu punto de vista.",
+    manifestor: "Pon tu mejor respuesta sobre la mesa temprano antes de que la pregunta reciba demasiadas vueltas.",
+    reflector: "Toma cualquier respuesta que des hoy como un primer borrador y observa más adelante cómo se sostiene.",
+  },
+  5: {
+    generator: "Mantén tu rutina diaria si todavía se siente bien y no solo por costumbre o deber.",
+    manifesting_generator: "Conserva tu horario habitual hoy y descarta la planificación extra que te frena.",
+    projector: "Protege tu ritmo diario habitual y evita asumir el horario de otra persona.",
+    manifestor: "Sigue tu propio calendario hoy aunque otras personas te propongan cambiar tus horas.",
+    reflector: "Observa si el horario de hoy se adapta a tu energía sin juzgarte.",
+  },
+  6: {
+    generator: "Menciona una tensión emocional únicamente si de verdad te incomoda y no para llenar el silencio.",
+    manifesting_generator: "Nombra un momento tenso de forma breve y sigue adelante sin darle más vueltas al tema.",
+    projector: "Comparte lo que percibes como tenso únicamente si la otra persona muestra apertura para escuchar.",
+    manifestor: "Nombra un momento tenso de manera directa y luego dale espacio a la otra persona para asimilarlo.",
+    reflector: "Observa cómo cambia el ambiente entre tú y otra persona después de aclarar una tensión.",
+  },
+  7: {
+    generator: "Acepta una tarea de liderazgo únicamente si te atrae y rechaza lo que te quita energía.",
+    manifesting_generator: "Responde rápido sí o no a dirigir una sola tarea y evita sumar responsabilidades extra.",
+    projector: "Asume el rol de guiar únicamente cuando te lo pidan y deja que las demás personas resuelvan el resto.",
+    manifestor: "Deja claro qué responsabilidad te corresponde liderar y cuál no es tuya.",
+    reflector: "Haz una pausa para notar cómo se siente una tarea grupal antes de aceptar carga adicional.",
+  },
+  8: {
+    generator: "Comparte una contribución personal cuando sientas ganas genuinas y no para impresionar a nadie.",
+    manifesting_generator: "Comparte una propuesta original una sola vez y sigue adelante si nadie la retoma.",
+    projector: "Ofrece tu aporte personal donde sea bien recibido y evita insistir sin invitación.",
+    manifestor: "Presenta por tu cuenta una sugerencia fresca sin esperar a que te inviten.",
+    reflector: "Observa cómo reacciona el grupo ante tu sugerencia y deja que eso sea información suficiente.",
+  },
+  9: {
+    generator: "Trabaja en un detalle pequeño que te resulte gratificante cerrar en lugar de abarcar todo el proyecto.",
+    manifesting_generator: "Termina rápido un detalle pequeño y evita dejarte arrastrar hacia un proyecto mayor.",
+    projector: "Concentra tu atención en un detalle útil que haga avanzar el trabajo y luego detente.",
+    manifestor: "Elige un detalle concreto para resolver por tu cuenta y mantén lejos las interrupciones.",
+    reflector: "Observa cuánta más calma se siente al atender un solo detalle en vez de intentarlo todo.",
+  },
+  10: {
+    generator: "Resuelve una tarea a tu manera natural y suelta lo que otras personas esperan que seas.",
+    manifesting_generator: "Saca adelante una tarea con tu propio estilo sin frenarte para encajar.",
+    projector: "Reserva tu esfuerzo para el trabajo real en vez de preocuparte por cómo te ven otras personas.",
+    manifestor: "Muéstrate con tu estilo honesto desde el primer momento sin moldearte por fuera.",
+    reflector: "Observa con qué personas te resulta más fácil ser tal como eres hoy.",
+  },
+  11: {
+    generator: "Anota únicamente las ideas nuevas que te entusiasmen y deja ir las que no te mueven.",
+    manifesting_generator: "Anota ideas nuevas con rapidez conforme lleguen sin detenerte a organizarlas.",
+    projector: "Disfruta reunir ideas nuevas hoy sin obligarte a ejecutarlas todavía.",
+    manifestor: "Registra primero en privado las ideas nuevas antes de anunciar cualquier plan.",
+    reflector: "Deja reposar las ideas nuevas hasta mañana y observa cuáles siguen despertando entusiasmo.",
+  },
+  12: {
+    generator: "Espera a que nazca una respuesta real en ti en vez de llenar un silencio incómodo.",
+    manifesting_generator: "Di tu idea principal una sola vez con palabras simples y ahorra explicaciones extra.",
+    projector: "Guarda tus palabras importantes para alguien que muestre ganas reales de escuchar.",
+    manifestor: "Comparte un punto breve y claro y luego deja un espacio tranquilo para que lo asimilen.",
+    reflector: "Siente el ambiente de una conversación antes de hablar y nota qué cambia si esperas.",
+  },
+  13: {
+    generator: "Escucha la historia de alguien únicamente si de verdad quieres oírla y no por compromiso.",
+    manifesting_generator: "Escucha una historia personal hasta el final y evita compartirla después con nadie.",
+    projector: "Escucha con calidez cuando alguien necesite hablar y evita dar consejos sin que los pidan.",
+    manifestor: "Guarda para ti una historia privada que te confiaron aunque otras personas tengan curiosidad.",
+    reflector: "Observa qué sensación te deja la historia de alguien sin sacar conclusiones apresuradas.",
+  },
+  14: {
+    generator: "Aplica hoy una habilidad que disfrutes en una tarea concreta que encaje bien con ella.",
+    manifesting_generator: "Usa una habilidad que ya dominas para terminar algo útil sin desvíos.",
+    projector: "Aporta tu habilidad más fuerte donde haga más falta y evita hoy aprender técnicas nuevas.",
+    manifestor: "Elige una tarea que aproveche tu habilidad más fuerte y empieza sin pedir permiso.",
+    reflector: "Observa lo bien que se siente usar una habilidad conocida y deja que eso baste hoy.",
+  },
+  15: {
+    generator: "Mantén un ritmo constante que puedas sostener e ignora las prisas artificiales.",
+    manifesting_generator: "Fija un ritmo cómodo y da un aviso breve si tu velocidad cambia en algún momento.",
+    projector: "Protege un ritmo sereno y parejo hoy en vez de dejar que una tarde agitada te apure.",
+    manifestor: "Decide temprano tu propia velocidad de trabajo y no dejes que otras personas te apresuren.",
+    reflector: "Observa cómo siente tu cuerpo el ritmo de hoy sin obligarte a acelerar.",
+  },
+  16: {
+    generator: "Practica una habilidad mientras siga resultando divertida y detente cuando baje el gusto.",
+    manifesting_generator: "Haz una ronda enfocada de práctica y detente aunque quieras mostrar resultados ya.",
+    projector: "Enfócate con calma en practicar una habilidad sin convertirla en una prueba pública.",
+    manifestor: "Practica una habilidad nueva bajo tus propios términos y guarda tu avance en privado.",
+    reflector: "Disfruta practicar algo hoy sin ponerle calificación a tu desempeño.",
+  },
+  17: {
+    generator: "Comparte una opinión clara si vale la pena y conserva apertura para ajustarla.",
+    manifesting_generator: "Expresa tu opinión una vez, pregunta qué podría cambiarla y luego déjala ir.",
+    projector: "Comparte tu perspectiva cuando alguien te invite a hacerlo y escucha con curiosidad la suya.",
+    manifestor: "Plantea tu opinión temprano y avisa que recibes con agrado otros puntos de vista.",
+    reflector: "Pon a prueba una opinión firme en conversación y observa la reacción antes de fijarla.",
+  },
+  18: {
+    generator: "Corrige una molestia real que te incomode y deja en paz las fallas menores.",
+    manifesting_generator: "Cuando veas un error evidente, corrígelo rápido y avanza sin buscar más fallas.",
+    projector: "Invierte tu enfoque en el único error que importa de verdad y no en cada detalle menor.",
+    manifestor: "Elige por tu cuenta un problema para mejorar y decide cuándo se da por terminado.",
+    reflector: "Observa si una mejora pequeña ya resolvió lo suficiente antes de buscar otros ajustes.",
+  },
+  19: {
+    generator: "Pide con claridad lo que necesitas de verdad y acepta cualquier respuesta que llegue.",
+    manifesting_generator: "Haz una petición directa y acepta un no o un ahora no sin seguir insistiendo.",
+    projector: "Pide ayuda a alguien que pueda responder de verdad en vez de agotarte convenciendo.",
+    manifestor: "Expresa tu necesidad de frente y luego dale tiempo a la otra persona para responder.",
+    reflector: "Observa cómo se siente tu cuerpo justo después de pedir apoyo, sin importar la respuesta.",
+  },
+  20: {
+    generator: "Atiende lo que pide atención ahora si se siente bien y pon tu plan en pausa un momento.",
+    manifesting_generator: "Cuando surja una urgencia, resuélvela rápido y vuelve enseguida a tu plan.",
+    projector: "Dale tu enfoque a lo que importa en este momento sin culpa por mover tu agenda.",
+    manifestor: "Deja tu horario a un lado por una prioridad inmediata y retómalo más tarde.",
+    reflector: "Observa cómo cambia tu día cuando respondes a lo que tienes justo enfrente.",
+  },
+  21: {
+    generator: "Hazte cargo de una sola decisión pendiente que sientas tuya y no de todas a la vez.",
+    manifesting_generator: "Resuelve rápido una duda pendiente sobre quién se encarga de algo y deja el resto.",
+    projector: "Orienta una decisión práctica donde pidan tu opinión y después da un paso atrás.",
+    manifestor: "Reclama la parte del trabajo que te toca gestionar y deja claro quién responde por cada área.",
+    reflector: "Observa qué bien fluye todo cuando una decisión pendiente queda fija sin reabrirla.",
+  },
+  22: {
+    generator: "Revisa si tienes apertura emocional y ten una charla profunda únicamente si de verdad te nace.",
+    manifesting_generator: "Si tienes ganas de conversar, ten una charla breve y real, y si no, déjala para después.",
+    projector: "Reserva una conversación importante para un momento con energía y presencia plena.",
+    manifestor: "Deja que tu ánimo guíe si hablas hoy y avisa a las demás personas si prefieres espacio.",
+    reflector: "Revisa tu ánimo antes de abrir una charla seria y espera si notas poca apertura.",
+  },
+  23: {
+    generator: "Comparte una idea clara en una sola frase breve si te suena cierta y luego guarda silencio.",
+    manifesting_generator: "Ve directo a tu punto principal con palabras sencillas y omite el trasfondo largo.",
+    projector: "Mantén tu explicación breve y directa sin agregar detalles que nadie pidió.",
+    manifestor: "Empieza con tu conclusión clara y deja que las demás personas pregunten si quieren contexto.",
+    reflector: "Escucha cómo se recibe una sola frase breve antes de decir algo más.",
+  },
+  24: {
+    generator: "Escribe una frase clara sobre un pensamiento repetitivo y luego retoma tu día.",
+    manifesting_generator: "Anota rápido una línea sobre una idea que da vueltas y cierra tu cuaderno.",
+    projector: "Dedícale una sola idea clara a una pregunta repetitiva y ahorra energía mental.",
+    manifestor: "Pon una pregunta recurrente en tus propias palabras una sola vez y sigue adelante.",
+    reflector: "Vuelve a leer más tarde la nota de un pensamiento repetitivo para ver si aún resuena.",
+  },
+  25: {
+    generator: "Ofrece un gesto amable pequeño si te da gusto hacerlo y déjalo hasta ahí.",
+    manifesting_generator: "Ayuda de forma rápida con un favor sencillo sin sumar promesas más grandes.",
+    projector: "Ofrece ayuda donde marque una diferencia real sin convertirla en una carga.",
+    manifestor: "Haz un gesto amable simplemente porque quieres, sin esperar nada ni sumar condiciones.",
+    reflector: "Observa cómo se siente un gesto sencillo y amable tanto para ti como para la otra persona.",
+  },
+  26: {
+    generator: "Pide condiciones que te parezcan justas en un acuerdo sin suavizarlas de más.",
+    manifesting_generator: "Di tu precio o límite justo una sola vez y deja que la otra parte lo evalúe.",
+    projector: "Plantea lo que necesitas en un trato cuando te escuchen sin rebajar tu valor.",
+    manifestor: "Pon tus condiciones honestas sobre la mesa con claridad para que sepan qué te funciona.",
+    reflector: "Observa cómo responde la otra persona ante un límite claro y mantén firme tu pedido.",
+  },
+  27: {
+    generator: "Cuida a una persona o tarea que lo necesite si te nace hacerlo y luego descansa.",
+    manifesting_generator: "Resuelve una tarea práctica de cuidado que esté pendiente y evita sumar una segunda.",
+    projector: "Dirige tu cuidado donde más importa y guarda suficiente energía para ti.",
+    manifestor: "Elige una tarea de cuidado para resolver por tu cuenta y detente al terminarla.",
+    reflector: "Observa qué necesita tu cuidado de verdad hoy y deja que ese solo gesto baste.",
+  },
+  28: {
+    generator: "Enfrenta un reto difícil únicamente si tu instinto lo quiere y no para demostrar nada.",
+    manifesting_generator: "Anota por qué importa un reto difícil antes de lanzarte y evita el estrés sin sentido.",
+    projector: "Asume un problema difícil únicamente si te importa de verdad y no por demostrar cuánto aguantas.",
+    manifestor: "Elige una meta difícil únicamente cuando decidas que vale el costo y no por orgullo.",
+    reflector: "Dale un día entero a cualquier gran desafío para que se asiente antes de decidir si vale la pena.",
+  },
+  29: {
+    generator: "Di sí únicamente a un compromiso que te mantenga el entusiasmo y rechaza el resto.",
+    manifesting_generator: "Elige un solo sí claro para hoy y responde que ahora no a cualquier extra.",
+    projector: "Comprométete únicamente donde te alcance la energía y evita sumar un segundo sí.",
+    manifestor: "Entrega tu compromiso total a una cosa que elijas y guarda otras ofertas para después.",
+    reflector: "Observa qué promesa sigue sintiéndose bien cumplir conforme avanza el día.",
+  },
+  30: {
+    generator: "Dale tiempo a las emociones intensas para calmarse antes de tomar una decisión importante.",
+    manifesting_generator: "Nombra un deseo intenso, déjalo enfriar y decide cuando sientas mayor calma.",
+    projector: "Protege tu claridad posponiendo decisiones grandes mientras las emociones siguen altas.",
+    manifestor: "Guarda una decisión grande hasta sentir la calma necesaria en vez de anunciarla muy pronto.",
+    reflector: "Observa cómo cambia una emoción fuerte a lo largo del día antes de decidir nada.",
+  },
+  31: {
+    generator: "Comparte orientación cuando alguien te la pida y se sienta bien, o si no guárdala.",
+    manifesting_generator: "Si te piden tomar la delantera, marca tu dirección una vez y da un paso atrás.",
+    projector: "Ofrece consejos o dirección únicamente con invitación genuina y en lo demás guarda silencio.",
+    manifestor: "Ten a mano una idea de liderazgo en privado y compártela únicamente cuando te la pidan.",
+    reflector: "Comprueba si de verdad te están pidiendo dirección antes de ofrecer tu punto de vista.",
+  },
+  32: {
+    generator: "Sigue con un hábito o proyecto que ya funcione bien y deja caer las distracciones.",
+    manifesting_generator: "Mantén en marcha un esfuerzo confiable y evita empezar algo nuevo solo por llenar la agenda.",
+    projector: "Protege lo que ya funciona con constancia en vez de desgastar energía en un arranque nuevo.",
+    manifestor: "Elige qué esfuerzo en curso merece continuar y suelta el resto con claridad.",
+    reflector: "Observa hoy qué cosas ya resisten la prueba del tiempo sin juzgar lo demás.",
+  },
+  33: {
+    generator: "Toma distancia para reflexionar solo si te resulta útil y anota un aprendizaje que te sirva.",
+    manifesting_generator: "Anota rápido un aprendizaje de las últimas semanas y deja los planes nuevos para después.",
+    projector: "Quédate con una enseñanza clara de la experiencia pasada en vez de repasar cada detalle.",
+    manifestor: "Nombra lo que aprendiste con tus propias palabras y reserva tu próximo paso en privado.",
+    reflector: "Observa qué recuerdo perdura de las últimas semanas y guárdalo como tu aprendizaje.",
+  },
+  34: {
+    generator: "Pon tu energía en una tarea que te dé satisfacción y descansa apenas la termines.",
+    manifesting_generator: "Haz un tramo enfocado en una sola tarea y detente en cuanto baje el impulso.",
+    projector: "Reserva tu mejor energía para una tarea valiosa y date una pausa real al terminar.",
+    manifestor: "Elige una tarea para sacar adelante por tu cuenta y descansa cuando tú lo decidas.",
+    reflector: "Nota la primera baja de energía del día y tómala como tu señal para descansar.",
+  },
+  35: {
+    generator: "Prueba una experiencia nueva que te atraiga de verdad, no una por obligación.",
+    manifesting_generator: "Sigue una curiosidad nueva, avisa a las personas implicadas y frena cuando sea suficiente.",
+    projector: "Únete a una actividad que alguien de confianza recomiende y reserva calma después.",
+    manifestor: "Inicia una experiencia nueva por tu cuenta y da un aviso breve a quien pueda afectar.",
+    reflector: "Disfruta probar algo distinto y espera antes de decidir si quieres repetir la experiencia.",
+  },
+  36: {
+    generator: "Deja pasar un ánimo pesado sin luchar contra él y luego haz algo sencillo.",
+    manifesting_generator: "Si sientes freno o desánimo, haz una pausa breve y pasa a una tarea sencilla.",
+    projector: "Dale espacio sereno a una emoción densa en vez de agotarte intentando resolverla.",
+    manifestor: "Permite un mal ánimo en tus propios términos, ya que nada exige una respuesta urgente hoy.",
+    reflector: "Observa cómo cambia una emoción pesada durante el día sin darla por definitiva.",
+  },
+  37: {
+    generator: "Cumple una promesa que realmente importe hoy y deja atrás las viejas obligaciones.",
+    manifesting_generator: "Completa una promesa pendiente con alguien y confirma en cuanto quede cumplida.",
+    projector: "Enfoca tu cuidado en un acuerdo vigente en vez de repartirte entre todos los vínculos.",
+    manifestor: "Cumple un acuerdo claro que hiciste y confirma con la otra parte en qué punto queda.",
+    reflector: "Observa cómo cumplir un acuerdo claro influye en la confianza a tu alrededor hoy.",
+  },
+  38: {
+    generator: "Defiende un valor personal si realmente te importa y aléjate del drama innecesario.",
+    manifesting_generator: "Expresa una sola vez y con claridad lo que defiendes, sin seguir discutiendo después.",
+    projector: "Cuida lo que más valoras cuando hace falta y da un paso atrás si la charla sube de tono.",
+    manifestor: "Marca tu límite personal con claridad y deja que cada persona responda a su manera.",
+    reflector: "Detente a ver si un desacuerdo toca un valor real o es solo ruido innecesario.",
+  },
+  39: {
+    generator: "Haz una pausa si un comentario te altera y responde solo cuando vuelva tu calma interna.",
+    manifesting_generator: "Si un comentario te provoca, respira hondo, anota lo que piensas y espera para responder.",
+    projector: "Reserva tu respuesta a un comentario cortante para cuando sientas calma y descanso.",
+    manifestor: "Elige tú el momento para responder un mensaje difícil, ya que nada te exige rapidez.",
+    reflector: "Observa qué removió un comentario duro y date tiempo antes de responder.",
+  },
+  40: {
+    generator: "Toma tiempo a solas cuando tu cuerpo pida descanso y di con claridad cuánto puedes dar.",
+    manifesting_generator: "Si necesitas un momento a solas, tómalo enseguida y avisa cuándo volverás a estar disponible.",
+    projector: "Protege tu tiempo a solas sin interrupciones y di tus límites una vez sin repetirte.",
+    manifestor: "Reserva tu propio rato de calma y dile con franqueza a la gente qué ayuda puedes dar.",
+    reflector: "Observa cómo se siente recargar a solas hoy y mantén los límites que fijaste.",
+  },
+  41: {
+    generator: "Empieza con un paso pequeño que sientas posible, sin preocuparte por lo que falta.",
+    manifesting_generator: "Aprovecha una mínima oportunidad que surja hoy y pasa por alto los huecos por ahora.",
+    projector: "Enfócate en un comienzo realista que puedas dar, no en todo lo que aún hace falta.",
+    manifestor: "Da un inicio pequeño en tus propios términos y deja esperar los pasos grandes.",
+    reflector: "Nota el primer indicio de algo nuevo que comienza y permite que sea suficiente hoy.",
+  },
+  42: {
+    generator: "Termina la siguiente parte de un proyecto que ya empezaste si aún se siente bien.",
+    manifesting_generator: "Cierra rápido un cabo suelto pendiente y evita empezar algo totalmente nuevo hoy.",
+    projector: "Dirige tu atención a cerrar una tarea abierta antes de iniciar cualquier otra.",
+    manifestor: "Termina un proyecto que empezaste por tu cuenta y deja las ideas nuevas en espera.",
+    reflector: "Observa qué tarea pendiente ya pide cierre y detente en cuanto la concluyas.",
+  },
+  43: {
+    generator: "Anota en borrador una idea repentina si la sientes verdadera, sin pulirla de más.",
+    manifesting_generator: "Si te llega un chispazo de claridad, anota una frase en bruto antes de que se vaya.",
+    projector: "Recoge una idea inesperada en una sola frase en borrador y explícala otro día.",
+    manifestor: "Escribe una revelación repentina con tus palabras y compártela solo cuando sientas el momento.",
+    reflector: "Deja reposar una idea inesperada en calma hasta que lleguen palabras más claras.",
+  },
+  44: {
+    generator: "Confía en un patrón conocido ante una propuesta y comprueba primero un dato real.",
+    manifesting_generator: "Si notas un viejo patrón repetirse, verifica un dato concreto antes de decidir.",
+    projector: "Deja que tu experiencia previa guíe un acuerdo y revisa un detalle antes de avanzar.",
+    manifestor: "Confía en el patrón que reconoces y comprueba un hecho antes de comprometerte.",
+    reflector: "Observa cómo avanza una situación conocida y verifica un detalle antes de actuar.",
+  },
+  45: {
+    generator: "Habla por tu equipo solo si te lo piden y te sienta bien, o guarda silencio.",
+    manifesting_generator: "Si te piden representar al grupo, comparte una idea clave con claridad y cierra ahí.",
+    projector: "Habla por otras personas solo con invitación y sin cargar con cada opinión.",
+    manifestor: "Comparte con claridad el punto que sostienes y cuéntale tu plan al grupo.",
+    reflector: "Observa si el grupo realmente busca una voz que lo represente antes de hablar.",
+  },
+  46: {
+    generator: "Muévete a un ritmo que tu cuerpo disfrute y haz una pausa si sientes presión.",
+    manifesting_generator: "Baja el ritmo en cuanto tu cuerpo pida descanso y retoma cuando vuelva la energía.",
+    projector: "Respeta hoy un ritmo físico agradable en vez de exigirte más allá de tus límites.",
+    manifestor: "Fija tu propio ritmo físico desde temprano y deja que el día avance sin prisas.",
+    reflector: "Presta atención al ritmo que resulta más amable para tu cuerpo durante el día.",
+  },
+  47: {
+    generator: "Deja reposar una duda confusa mientras haces algo sencillo hasta que llegue la claridad.",
+    manifesting_generator: "Deja de forzar una solución ante un tema complejo, apártate y vuelve más tarde.",
+    projector: "Dale tiempo a un problema complejo para resolverse por sí mismo sin forzar respuestas.",
+    manifestor: "Espera una comprensión real a tu propio ritmo en vez de forzar una respuesta.",
+    reflector: "Nota si aumenta la presión mental sin apurarte por resolver todo hoy.",
+  },
+  48: {
+    generator: "Aplica un saber útil que ya tienes en una tarea concreta y quédate ahí.",
+    manifesting_generator: "Usa un conocimiento práctico para avanzar en una tarea sin dar explicaciones de más.",
+    projector: "Comparte solo la idea que más aporta en este momento y guarda el resto.",
+    manifestor: "Elige una parte de tu experiencia para aplicarla hoy y reserva el resto para después.",
+    reflector: "Observa qué parte de lo que sabes encaja hoy y deja a un lado lo sobrante.",
+  },
+  49: {
+    generator: "Expresa un límite o valor personal que te parezca auténtico y deja el tema ahí.",
+    manifesting_generator: "Nombra una condición innegociable una sola vez y evita entrar en regateos.",
+    projector: "Mantén firme el principio esencial que más te importa sin cederlo en acuerdos.",
+    manifestor: "Escribe tu estándar principal en una frase simple y deja que cada persona elija cómo actuar.",
+    reflector: "Observa quién recibe bien tus límites y quién opone resistencia ante ellos.",
+  },
+  50: {
+    generator: "Atiende una responsabilidad práctica que sientas propia y da por cerrada la tarea.",
+    manifesting_generator: "Completa ahora un deber clave de tu lista y deja los favores extra para después.",
+    projector: "Dedica tu energía solo a las responsabilidades que realmente te corresponden hoy.",
+    manifestor: "Sostén únicamente los deberes que elegiste a conciencia y deja en paz los demás.",
+    reflector: "Observa qué deber cotidiano te corresponde de verdad antes de intervenir.",
+  },
+  51: {
+    generator: "Deja que un giro inesperado se asiente antes de cambiar un plan que funciona.",
+    manifesting_generator: "Ante una sorpresa, anota rápido qué te mostró y espera antes de reaccionar.",
+    projector: "Toma una sacudida inesperada como una señal útil y no como motivo de alarma.",
+    manifestor: "Deja pasar una sorpresa repentina antes de decidir si cambias el rumbo.",
+    reflector: "Observa qué despertó en ti un hecho inesperado antes de dar cualquier paso.",
+  },
+  52: {
+    generator: "Disfruta un rato de quietud sin culpa y deja esperar las tareas que no urgen.",
+    manifesting_generator: "Si sientes inquietud al pausar, quédate un momento en calma antes de abrir tareas.",
+    projector: "Protege hoy un momento de pausa y quietud en vez de llenarlo con pendientes.",
+    manifestor: "Toma una pausa serena en tus propios términos; nada necesita empezar ahora.",
+    reflector: "Observa qué surge en una hora de calma sin apurarte a llenar el silencio.",
+  },
+  53: {
+    generator: "Da un primer paso pequeño en una idea nueva si te sienta bien y luego haz una pausa.",
+    manifesting_generator: "Haz el primer paso ágil de un proyecto nuevo, detente y mira qué aprendes.",
+    projector: "Enfócate en un solo primer paso claro y deja planear el resto para otro día.",
+    manifestor: "Inicia el primer paso por tu cuenta y detente cuando esa parte esté resuelta.",
+    reflector: "Observa cómo se siente un primer paso hoy antes de pensar diez pasos adelante.",
+  },
+  54: {
+    generator: "Da un paso realista hacia una meta que te importa y detente al completarlo.",
+    manifesting_generator: "Da un avance firme hacia una meta mayor y haz una pausa sin apresurar el ascenso.",
+    projector: "Enfócate en un paso valioso hacia adelante en vez de buscar un salto enorme hoy.",
+    manifestor: "Avanza hacia una meta personal a tu propio ritmo, pues un paso basta por hoy.",
+    reflector: "Nota cómo se siente cada paso hacia tu meta en vez de apresurar la subida.",
+  },
+  55: {
+    generator: "Mantente en una tarea sencilla que te siente bien pese a los cambios de ánimo.",
+    manifesting_generator: "Nota un cambio rápido de ánimo, nómbralo con claridad y sigue una tarea sencilla.",
+    projector: "Mantén tus planes estables en vez de rehacer el día según el ánimo del momento.",
+    manifestor: "Sostén el plan que elegiste y deja pasar los altibajos momentáneos del ánimo.",
+    reflector: "Observa si tu ánimo sube o baja hoy sin forzar ninguno de los dos extremos.",
+  },
+  56: {
+    generator: "Cuenta una historia o idea principal una vez si te sienta bien y escucha luego.",
+    manifesting_generator: "Comparte una historia breve o enseñanza clara y frena antes de irte por las ramas.",
+    projector: "Comparte tu mirada una vez cuando haya escucha y evita explicar de más.",
+    manifestor: "Di tu idea principal una vez con tus propias palabras y no agregues más.",
+    reflector: "Observa cómo recibe la gente un relato breve y guarda los detalles extra.",
+  },
+  57: {
+    generator: "Haz una pausa enseguida si algo no te convence y detente si persiste la inquietud.",
+    manifesting_generator: "Si percibes una alerta interna suave, detente antes de acelerar al siguiente paso.",
+    projector: "Confía hoy en una señal intuitiva sutil en vez de convencerte de ignorarla.",
+    manifestor: "Respeta tu señal instintiva al instante y frena ahí mismo si un paso no va bien.",
+    reflector: "Nota temprano una señal intuitiva suave y date margen antes de actuar.",
+  },
+  58: {
+    generator: "Suma un detalle pequeño que disfrutes si te despierta alegría y quédate ahí.",
+    manifesting_generator: "Elige una actividad breve que te levante el ánimo y disfrútala de lleno.",
+    projector: "Escoge un gusto sencillo que te dé energía real y salta las listas extra.",
+    manifestor: "Crea un momento agradable en tu día en tus propios términos y saboréalo.",
+    reflector: "Observa qué se siente luminoso y vivo hoy y permite que sea suficiente.",
+  },
+  59: {
+    generator: "Comparte un detalle personal honesto si sientes confianza y detente cuando baste.",
+    manifesting_generator: "Si quieres acercarte, comparte un dato sincero y di con claridad si basta.",
+    projector: "Ábrete con alguien de confianza a un ritmo sereno que proteja tu energía.",
+    manifestor: "Decide tú cuánto detalle personal compartir y marca tu límite con claridad.",
+    reflector: "Observa qué tan segura se siente la cercanía hoy y frena cuando sea suficiente.",
+  },
+  60: {
+    generator: "Trabaja con calma dentro de un límite práctico y da un paso posible hoy.",
+    manifesting_generator: "Usa un límite de tiempo o presupuesto como marco útil y cierra un paso ahí.",
+    projector: "Deja que un límite práctico claro afile tu enfoque en vez de ir más allá.",
+    manifestor: "Define tu propio marco viable dentro de los límites de hoy y mantente en él.",
+    reflector: "Observa cómo un límite claro ordena tu día y trabaja con suavidad junto a él.",
+  },
+  61: {
+    generator: "Mantén abierta una gran pregunta mientras haces tareas simples, sin forzar respuestas.",
+    manifesting_generator: "Anota una gran pregunta que te ronde y déjala sin respuesta por ahora.",
+    projector: "Sostén hoy una pregunta sin respuesta en vez de perseguir certezas rápidas.",
+    manifestor: "Guarda en calma una gran pregunta para ti, pues aún no necesitas responderla.",
+    reflector: "Observa qué remueve una pregunta abierta en tu interior sin forzar conclusiones.",
+  },
+  62: {
+    generator: "Revisa bien los datos prácticos antes de repetir una afirmación importante.",
+    manifesting_generator: "Verifica dos detalles rápidos antes de compartir una conclusión o cifra audaz.",
+    projector: "Comprueba los detalles exactos antes de respaldar una gran afirmación o promesa.",
+    manifestor: "Verifica los datos clave por tu cuenta antes de hacer un anuncio o compromiso.",
+    reflector: "Comprueba si los datos básicos se sostienen antes de aceptar una gran afirmación.",
+  },
+  63: {
+    generator: "Anota una duda insistente si vale la pena revisarla y deja el resto de lado.",
+    manifesting_generator: "Convierte una duda molesta en una pregunta clara, revísala una vez y sigue.",
+    projector: "Usa una duda sana para detectar fallas en un plan y no para criticarte.",
+    manifestor: "Revisa una duda real con seriedad sin volverla un juicio sobre tu persona.",
+    reflector: "Observa hacia dónde apunta una duda insistente antes de juzgar el resultado.",
+  },
+  64: {
+    generator: "Deja en pausa una decisión confusa hasta que se aclare y haz una tarea simple.",
+    manifesting_generator: "Aparta una elección difusa, termina una tarea sencilla y espera a tener claridad.",
+    projector: "Deja por ahora una decisión poco clara y participa solo cuando tenga sentido.",
+    manifestor: "Decide según tus propios tiempos y haz una pausa si una elección sigue confusa.",
+    reflector: "Espera el momento en que un panorama confuso encaje y entonces decide.",
+  },
+};
+
+export function moonMoveTypeLabel(
+  natalType: string | null | undefined,
+  locale = "en",
+): string | null {
   const key = moonMoveTypeKey(natalType);
-  return key ? TYPE_LABEL[key] : null;
+  if (!key) return null;
+  return locale === "es" ? TYPE_LABEL_ES[key] : TYPE_LABEL[key];
 }
 
 export function moonMoveTypeLine(
@@ -957,13 +1420,14 @@ export function moonMoveTypeLine(
   if (gate == null || !Number.isInteger(gate) || gate < 1 || gate > 64) return null;
   const key = moonMoveTypeKey(natalType);
   if (!key) return null;
-  const table = locale === "nl" ? NL : EN;
+  const table = locale === "nl" ? NL : locale === "es" ? ES : EN;
   return table[gate]?.[key] ?? null;
 }
 
 export function moonMoveTypeTables(): {
   en: Record<number, MoonMoveTypeLines>;
   nl: Record<number, MoonMoveTypeLines>;
+  es: Record<number, MoonMoveTypeLines>;
 } {
-  return { en: EN, nl: NL };
+  return { en: EN, nl: NL, es: ES };
 }

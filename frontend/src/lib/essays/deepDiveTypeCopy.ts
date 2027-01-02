@@ -1,8 +1,9 @@
-import type { Locale } from "@/lib/i18n/types";
+import type { DisplayLocale } from "@/lib/hdCore";
 import en from "./deepDiveType.en.json";
 import nl from "./deepDiveType.nl.json";
+import es from "./deepDiveType.es.json";
 
-const TYPE_ESSAYS = { en, nl } satisfies Record<Locale, typeof en>;
+const TYPE_ESSAYS = { en, nl, es } satisfies Record<DisplayLocale, typeof en>;
 export type DeepDiveType = keyof typeof en.self;
 
 function isDeepDiveType(value: string): value is DeepDiveType {
@@ -10,7 +11,7 @@ function isDeepDiveType(value: string): value is DeepDiveType {
 }
 
 /** A missing/unknown Type has no essay; never substitute another Type or language. */
-export function deepDiveTypeSections(type: string, locale: Locale, personName?: string) {
+export function deepDiveTypeSections(type: string, locale: DisplayLocale, personName?: string) {
   if (!isDeepDiveType(type)) return [];
   const sections = TYPE_ESSAYS[locale][personName ? "other" : "self"][type];
   return sections.map(({ heading, body }) => ({

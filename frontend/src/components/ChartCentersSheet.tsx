@@ -5,7 +5,7 @@ import { ArrowUpRight, Check, ChevronDown } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import type { SavedChartRow } from "@/lib/api";
 import { DeepDiveEssayBody } from "@/components/DeepDiveEssayBody";
-import { displayCenter, type CenterKey } from "@/lib/hdCore";
+import { displayCenter, type CenterKey, type DisplayLocale } from "@/lib/hdCore";
 import { openCenterQuestionKey, openCenterQuestionOtherKey } from "@/lib/openCenterQuestions";
 import { pickKeyOpenCenter } from "@/lib/chartSynthesisCopy";
 import { snapshotCenterOtherTip } from "@/lib/essays/snapshotOtherPersonCopy";
@@ -14,6 +14,7 @@ import { deepDiveDefinedCenterCopy, useChartVoiceDeepLazy } from "@/lib/essays/c
 import { findCircleCenterDefiners, openCenterContrast } from "@/lib/chartCircleBridge";
 import { centerCardGuidance } from "@/lib/chartCenterCards";
 import { crossGateMeaning } from "@/lib/incarnationCrossGateMeanings";
+import { ES_SOUL_CHANNEL_NAMES } from "@/lib/i18n/soulChannelNames.es";
 import { NL_SOUL_CHANNEL_NAMES } from "@/lib/i18n/soulChannelNames.nl";
 import {
   CENTER_GATES,
@@ -95,10 +96,13 @@ export function ChartCentersSheet({
     return true;
   });
 
+  const loc: DisplayLocale = locale;
   const localizedChannelName = (key: string, fallback: string) =>
-    locale === "nl" && NL_SOUL_CHANNEL_NAMES[key]
-      ? NL_SOUL_CHANNEL_NAMES[key]
-      : fallback || CHANNEL_NAMES[key] || key;
+    loc === "es" && ES_SOUL_CHANNEL_NAMES[key]
+      ? ES_SOUL_CHANNEL_NAMES[key]
+      : loc === "nl" && NL_SOUL_CHANNEL_NAMES[key]
+        ? NL_SOUL_CHANNEL_NAMES[key]
+        : fallback || CHANNEL_NAMES[key] || key;
 
   const dotClass = (ck: CenterKey, isDef: boolean): string => {
     if (!isDef) return "is-open";

@@ -358,3 +358,77 @@ def test_dutch_mind_style_copy_invariants():
     assert ", en " not in man_nl["portrait"][1]
     for theme in man_nl["reinforce"]:
         assert "je 1e lijn houdt van een stevige basis, je 1e lijn houdt van een stevige basis" not in theme["text"].lower()
+
+
+def test_spanish_mind_style_copy_invariants():
+    reflector_chart = {
+        "type": "Reflector",
+        "strategy": "Wait a Lunar Cycle",
+        "authority": "Lunar",
+        "definition": "None (Reflector)",
+        "profile": "4/6",
+        "undefined_centers": ["Head", "Ajna", "Throat", "G", "Heart", "Solar_Plexus", "Sacral", "Spleen", "Root"],
+    }
+    refl_es = build_combined_view(reflector_chart, "INFP", "es")
+    brief_refl = {row["label"]: row["value"] for row in refl_es["chart_brief"]}
+    assert refl_es["locale"] == "es"
+    assert refl_es["preview_label"] == "Cómo encajan"
+    assert brief_refl["Tipo"] == "Reflector"
+    assert "Esperar un ciclo lunar" in brief_refl["Cómo decides"]
+    assert brief_refl["Definición"] == "Sin definición (Reflector)"
+    assert ", y " not in refl_es["mind_style_brief"]
+    assert ", y " not in refl_es["portrait"][1]
+
+    manifestor_chart = {
+        "type": "Manifestor",
+        "strategy": "To Inform",
+        "authority": "Splenic",
+        "definition": "Single",
+        "profile": "5/1",
+        "undefined_centers": ["Head", "Solar_Plexus", "Sacral"],
+    }
+    man_es = build_combined_view(manifestor_chart, "INTJ", "es")
+    brief_man = {row["label"]: row["value"] for row in man_es["chart_brief"]}
+    assert brief_man["Tipo"] == "Manifestador"
+    assert "Informar antes de actuar" in brief_man["Cómo decides"]
+    assert "Autoridad Esplénica (Bazo)" in brief_man["Cómo decides"]
+    all_parts = [p for block in man_es["letters_blocks"] for p in block["chart_parts"]]
+    assert "Cabeza abierta" in all_parts
+    blob = str(man_es)
+    assert "mientras que ." not in blob
+    assert "Strategy" not in blob
+    assert "—" not in blob and "–" not in blob
+    for banned in (" usted ", " ustedes ", " vosotros ", " vuestro "):
+        assert banned not in f" {blob.lower()} "
+
+    proj_62 = build_combined_view(
+        {
+            "type": "Projector",
+            "strategy": "Wait for the Invitation",
+            "authority": "Emotional Authority",
+            "definition": "Split Definition",
+            "profile": "6/2",
+            "undefined_centers": ["Head"],
+        },
+        "ENFP",
+        "es",
+    )
+    brief_proj = {row["label"]: row["value"] for row in proj_62["chart_brief"]}
+    assert brief_proj["Tipo"] == "Proyector"
+    assert "Modelo de Rol / Ermitaño" in brief_proj["Perfil"]
+    assert "apunta en la misma dirección" in proj_62["portrait"][2] or "apuntan en esa misma dirección" in proj_62["preview"]
+
+    c = _client()
+    user = _register(c, "mind-es@example.com")
+    h = _headers(user["access_token"])
+    _save_sample_chart(user["user"]["id"])
+    assert c.put("/mind-style", json={"axes": AXES, "source": "self_entered"}, headers=h).status_code == 200
+    es_query = c.get("/mind-style/combined-view?locale=es", headers=h)
+    assert es_query.status_code == 200
+    assert es_query.json()["locale"] == "es"
+    assert es_query.json()["heading"].startswith("Cómo encajan")
+    es_hdr = c.get("/mind-style/combined-view", headers={**h, "Accept-Language": "es-ES,es;q=0.9"})
+    assert es_hdr.status_code == 200
+    assert es_hdr.json()["locale"] == "es"
+    assert es_hdr.json()["heading"].startswith("Cómo encajan")
+

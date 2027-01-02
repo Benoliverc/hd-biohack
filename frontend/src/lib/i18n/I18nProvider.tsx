@@ -33,37 +33,57 @@ type I18nValue = {
 
 const Ctx = createContext<I18nValue | null>(null);
 
-const tables: { en: Catalog; nl?: Catalog } = {
+const tables: { en: Catalog; nl?: Catalog; es?: Catalog } = {
   en: en as unknown as Catalog,
 };
 
 let nlCatalogPromise: Promise<void> | null = null;
+let esCatalogPromise: Promise<void> | null = null;
 
 function installAssertCatalogs() {
-  // tsx asserts call translate("nl") as soon as this module loads.
+  // tsx asserts call translate("nl") or translate("es") as soon as this module loads.
   // The require stays inside this branch so Next can drop it. The browser
-  // loads Dutch with import() below.
+  // loads non-English catalogs lazily with import() below.
   if (process.env.NODE_ENV !== "production" && process.env.NODE_ENV !== "development") {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     tables.nl = require("./messages/nl").messages as Catalog;
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    tables.es = require("./messages/es").messages as Catalog;
   }
 }
 
 installAssertCatalogs();
 
-export function ensureLocaleCatalog(locale: Locale): Promise<void> {
-  if (locale !== "nl" || tables.nl) return Promise.resolve();
-  if (!nlCatalogPromise) {
-    nlCatalogPromise = import(/* webpackMode: "lazy" */ "./messages/nl")
-      .then((mod) => {
-        tables.nl = mod.messages as unknown as Catalog;
-      })
-      .catch((err) => {
-        nlCatalogPromise = null;
-        throw err;
-      });
+export function ensureLocaleCatalog(locale: Locale | "es"): Promise<void> {
+  if (locale === "nl") {
+    if (tables.nl) return Promise.resolve();
+    if (!nlCatalogPromise) {
+      nlCatalogPromise = import(/* webpackMode: "lazy" */ "./messages/nl")
+        .then((mod) => {
+          tables.nl = mod.messages as unknown as Catalog;
+        })
+        .catch((err) => {
+          nlCatalogPromise = null;
+          throw err;
+        });
+    }
+    return nlCatalogPromise;
   }
-  return nlCatalogPromise;
+  if (locale === "es") {
+    if (tables.es) return Promise.resolve();
+    if (!esCatalogPromise) {
+      esCatalogPromise = import(/* webpackMode: "lazy" */ "./messages/es")
+        .then((mod) => {
+          tables.es = mod.messages as unknown as Catalog;
+        })
+        .catch((err) => {
+          esCatalogPromise = null;
+          throw err;
+        });
+    }
+    return esCatalogPromise;
+  }
+  return Promise.resolve();
 }
 
 function format(template: string, vars?: Vars): string {
@@ -75,11 +95,13 @@ function format(template: string, vars?: Vars): string {
 
 /** Look up a key in an explicit locale (avoids stale `t` closure after setLocale). */
 export function translate(
-  locale: Locale,
+  locale: Locale | "es",
   key: MessageKey,
   vars?: Vars
 ): string {
-  const table = (locale === "nl" ? tables.nl : undefined) || tables.en;
+  const table =
+    (locale === "nl" ? tables.nl : locale === "es" ? tables.es : undefined) ||
+    tables.en;
   const raw = table[key] ?? tables.en[key] ?? String(key);
   const effectiveVars =
     (key === "privacy.copyright" || key === "privacy.copyrightShort") &&
@@ -117,8 +139,9 @@ function localeFromAccountOrStorage(accountLocale?: string | null): Locale {
 
 if (typeof window !== "undefined") {
   try {
-    if (resolveLocale(localStorage.getItem(STORAGE_KEY)) === "nl") {
-      void ensureLocaleCatalog("nl");
+    const stored = resolveLocale(localStorage.getItem(STORAGE_KEY)) as Locale | "es";
+    if (stored === "nl" || stored === "es") {
+      void ensureLocaleCatalog(stored);
     }
   } catch {
     /* ignore */

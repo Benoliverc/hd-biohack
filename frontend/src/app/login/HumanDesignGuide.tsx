@@ -200,13 +200,28 @@ export function HumanDesignGuide() {
               </p>
               <p className="hd-lede">{copy.lede2}</p>
             </div>
-            <figure className="bg-figure" aria-label={locale === "nl" ? "Abstracte bodygraph" : "Abstract bodygraph"}>
+            <figure
+              className="bg-figure"
+              aria-label={
+                locale === "nl"
+                  ? "Abstracte bodygraph"
+                  : locale === "es"
+                    ? "Gráfico corporal abstracto"
+                    : "Abstract bodygraph"
+              }
+            >
               {/* Editorial plate from the locked PNG. next/image's wrapper would fight the 4:5 crop. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 className="bg-plate"
                 src="/login/hd-intro-bodygraph.png"
-                alt={locale === "nl" ? "Abstracte Human Design-bodygraph. Gevulde vormen zijn gedefinieerde centra, omlijnde vormen zijn open centra en kleine gouden stippen markeren poorten." : "Abstract Human Design bodygraph. Filled shapes are defined centers, outlined shapes are open centers, and small gold dots mark gates."}
+                alt={
+                  locale === "nl"
+                    ? "Abstracte Human Design-bodygraph. Gevulde vormen zijn gedefinieerde centra, omlijnde vormen zijn open centra en kleine gouden stippen markeren poorten."
+                    : locale === "es"
+                      ? "Gráfico corporal abstracto de Diseño Humano. Las formas rellenas son centros definidos, las formas con contorno son centros abiertos y los pequeños puntos dorados marcan puertas."
+                      : "Abstract Human Design bodygraph. Filled shapes are defined centers, outlined shapes are open centers, and small gold dots mark gates."
+                }
                 width={1200}
                 height={1500}
               />
@@ -378,7 +393,13 @@ export function HumanDesignGuide() {
                 <div
                   className="profile-pair"
                   role="img"
-                  aria-label={locale === "nl" ? "Voorbeeldprofiel 1/3: het eerste cijfer, 1, is de Personality-lijn; het tweede cijfer, 3, is de Design-lijn." : "Example profile 1/3: the first number, 1, is the Personality line; the second number, 3, is the Design line."}
+                  aria-label={
+                    locale === "nl"
+                      ? "Voorbeeldprofiel 1/3: het eerste cijfer, 1, is de Personality-lijn; het tweede cijfer, 3, is de Design-lijn."
+                      : locale === "es"
+                        ? "Perfil de ejemplo 1/3: el primer número, 1, es la línea de Personalidad; el segundo número, 3, es la línea de Diseño."
+                        : "Example profile 1/3: the first number, 1, is the Personality line; the second number, 3, is the Design line."
+                  }
                   data-testid="login-hd-profile-pair"
                 >
                   <div className="side p">

@@ -6,6 +6,7 @@ import {
   buildIsoBirthDate,
   isInvalidCompleteBirthDate,
   MONTH_OPTIONS_EN,
+  MONTH_OPTIONS_ES,
   MONTH_OPTIONS_NL,
   parseIsoBirthDate,
   type BirthDateParts,
@@ -59,7 +60,12 @@ export function BirthDateInput({
   const fieldClass = `min-h-11 w-full rounded-lg border bg-sunken px-2.5 py-2 text-base text-fg outline-none focus:border-growth disabled:cursor-wait disabled:opacity-60 sm:text-sm ${
     showErrorBorder ? "border-danger" : "border-border"
   }`;
-  const months = locale === "nl" ? MONTH_OPTIONS_NL : MONTH_OPTIONS_EN;
+  const months =
+    locale === "nl"
+      ? MONTH_OPTIONS_NL
+      : (locale as string) === "es"
+        ? MONTH_OPTIONS_ES
+        : MONTH_OPTIONS_EN;
 
   return (
     <div className="space-y-1">

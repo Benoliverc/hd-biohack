@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n";
+import type { DisplayLocale } from "@/lib/hdCore";
 import type { HdCopyBundle } from "@/lib/essays/resolveHdCopy";
 import {
   AUTHORITY_COPY as AUTHORITY_COPY_EN,
@@ -71,26 +72,77 @@ function loadNlHdCopy(): Promise<HdCopyBundle> {
   return nlPromise;
 }
 
-/** Synchronous EN bundle, lazy-loading the large NL essay bundle only when locale === "nl". */
+let cachedEs: HdCopyBundle | null = null;
+let esPromise: Promise<HdCopyBundle> | null = null;
+
+function loadEsHdCopy(): Promise<HdCopyBundle> {
+  if (cachedEs) return Promise.resolve(cachedEs);
+  if (!esPromise) {
+    esPromise = import("@/lib/essays/hdCopy.es")
+      .then((mod) => {
+        cachedEs = {
+          TYPE_COPY: mod.TYPE_COPY,
+          STRATEGY_COPY: mod.STRATEGY_COPY,
+          AUTHORITY_COPY: mod.AUTHORITY_COPY,
+          DEFINITION_COPY: mod.DEFINITION_COPY,
+          PROFILE_LINES: mod.PROFILE_LINES,
+          CENTER_COPY: mod.CENTER_COPY,
+          DEEP_DIVE_DEFINED_CENTER_COPY: mod.DEEP_DIVE_DEFINED_CENTER_COPY,
+          TYPE_BATTERY: mod.TYPE_BATTERY,
+          AUTHORITY_PLAIN: mod.AUTHORITY_PLAIN,
+          OPEN_CENTER_WATCH: mod.OPEN_CENTER_WATCH,
+          profileLearnMore: mod.profileLearnMore,
+          profilePlainLine: mod.profilePlainLine,
+          centersToWatch: mod.centersToWatch,
+          channelMeaning: mod.channelMeaning,
+        };
+        return cachedEs;
+      })
+      .catch((err) => {
+        esPromise = null;
+        throw err;
+      });
+  }
+  return esPromise;
+}
+
+/** Synchronous EN bundle, lazy-loading the large NL/ES essay bundles only when selected. */
 export function useHdCopyLazy(): HdCopyBundle {
   const { locale } = useI18n();
+  const loc: DisplayLocale = locale;
   const [nlBundle, setNlBundle] = useState<HdCopyBundle | null>(cachedNl);
+  const [esBundle, setEsBundle] = useState<HdCopyBundle | null>(cachedEs);
 
   useEffect(() => {
-    if (locale !== "nl" || nlBundle) return;
-    let cancelled = false;
-    void loadNlHdCopy()
-      .then((bundle) => {
-        if (!cancelled) setNlBundle(bundle);
-      })
-      .catch(() => {
-        /* keep EN fallback; next retry clears nlPromise */
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [locale, nlBundle]);
+    if (loc === "nl" && !nlBundle) {
+      let cancelled = false;
+      void loadNlHdCopy()
+        .then((bundle) => {
+          if (!cancelled) setNlBundle(bundle);
+        })
+        .catch(() => {
+          /* keep EN fallback; next retry clears nlPromise */
+        });
+      return () => {
+        cancelled = true;
+      };
+    }
+    if (loc === "es" && !esBundle) {
+      let cancelled = false;
+      void loadEsHdCopy()
+        .then((bundle) => {
+          if (!cancelled) setEsBundle(bundle);
+        })
+        .catch(() => {
+          /* keep EN fallback; next retry clears esPromise */
+        });
+      return () => {
+        cancelled = true;
+      };
+    }
+  }, [loc, nlBundle, esBundle]);
 
-  if (locale === "nl" && nlBundle) return nlBundle;
+  if (loc === "nl" && nlBundle) return nlBundle;
+  if (loc === "es" && esBundle) return esBundle;
   return EN;
 }

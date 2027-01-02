@@ -218,6 +218,41 @@ def test_send_password_reset_email_success_en_and_nl(monkeypatch):
         get_settings.cache_clear()
 
 
+def test_send_password_reset_email_es(monkeypatch):
+    init_db()
+    _clear_mail_events()
+    try:
+        _set_mail_env(
+            monkeypatch,
+            key="re_test_key",
+            from_email="Baseline <noreply@hdbaseline.com>",
+            base_url="https://hdbaseline.com",
+        )
+        fake_res = MagicMock()
+        fake_res.status_code = 200
+        with patch("app.mail.httpx.post", return_value=fake_res) as mock_post:
+            ok_es = send_password_reset_email(
+                to_email="sofia@hdbaseline.com",
+                reset_url="https://hdbaseline.com/reset-password?token=ghi",
+                locale="es-MX",
+            )
+        assert ok_es is True
+        assert mock_post.call_count == 1
+        es_payload = mock_post.call_args_list[0].kwargs["json"]
+        assert es_payload["subject"] == "Restablece tu contraseña de Baseline"
+        assert "https://hdbaseline.com/reset-password?token=ghi" in es_payload["text"]
+        assert 'lang="es"' in es_payload["html"]
+        assert "Restablece tu contraseña" in es_payload["html"]
+        assert "Elige una nueva contraseña para tu cuenta de Baseline." in es_payload["html"]
+        assert "Elegir nueva contraseña" in es_payload["html"]
+        assert "—" not in es_payload["html"]
+        assert "–" not in es_payload["html"]
+        assert "usted" not in es_payload["html"].lower()
+    finally:
+        _clear_mail_events()
+        get_settings.cache_clear()
+
+
 def test_send_password_reset_email_html_design_and_plaintext_fallback(monkeypatch):
     init_db()
     _clear_mail_events()

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Eye, EyeOff, Heart } from "lucide-react";
 import type { FirstRunBirth } from "@/components/FirstRunChartForm";
 import { api, isApiError } from "@/lib/api";
+import { displayType } from "@/lib/hdCore";
 import { useI18n } from "@/lib/i18n";
 import { writeSessionToken } from "@/lib/session";
 import { profileFromChart, typeFromChart } from "@/lib/share/graphFromChart";
@@ -70,7 +71,7 @@ export function TrySaveSheet({ birth, chart, intent, onBack }: Props) {
       const session = await api.register({
         email: em,
         password,
-        preferred_locale: locale === "nl" ? "nl" : "en",
+        preferred_locale: locale === "nl" ? "nl" : (locale as string) === "es" ? "es" : "en",
       });
       writeSessionToken(session.access_token);
 
@@ -147,7 +148,7 @@ export function TrySaveSheet({ birth, chart, intent, onBack }: Props) {
               </>
             ) : (
               <span>
-                ✓ {[typeName, profile].filter(Boolean).join(" ")}
+                ✓ {[displayType(typeName, locale), profile].filter(Boolean).join(" ")}
                 {cityShort ? ` · ${cityShort}` : ""} · {t("try.readyPill")}
               </span>
             )}
