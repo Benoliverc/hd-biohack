@@ -437,6 +437,15 @@ function TodayIndicationImpl({
     return Object.keys(ctx).length > 0 ? ctx : undefined;
   }, [indication, newlyDefinedCenters, bridgedChannels, sunGate, moonGate]);
 
+  const { daily: dailyBridges, seasonal: seasonalBridges } = useMemo(
+    () => partitionBridgedChannels(bridgedChannels, noveltyDay),
+    [bridgedChannels, noveltyDay],
+  );
+  const featuredBridge = useMemo(
+    () => pickFeaturedTodayBridge(bridgedChannels, noveltyDay, indication?.energy_level),
+    [bridgedChannels, noveltyDay, indication?.energy_level],
+  );
+
   const initialTodayReflectedRef = useRef<boolean | null>(null);
   useEffect(() => {
     initialTodayReflectedRef.current = null;
@@ -659,14 +668,6 @@ function TodayIndicationImpl({
   const showUpStartDay = showUpStartDayFromCreatedAt(createdAt, protocolsTz);
   const firstShowUpWeek = Boolean(
     showUpStartDay && weekKeys[0] && showUpStartDay >= weekKeys[0]
-  );
-  const { daily: dailyBridges, seasonal: seasonalBridges } = useMemo(
-    () => partitionBridgedChannels(bridgedChannels, noveltyDay),
-    [bridgedChannels, noveltyDay],
-  );
-  const featuredBridge = useMemo(
-    () => pickFeaturedTodayBridge(bridgedChannels, noveltyDay, indication.energy_level),
-    [bridgedChannels, noveltyDay, indication.energy_level],
   );
   const hideSkySetup = !skySetupText;
   const savedMoveNote = (moveNote || "").trim();
