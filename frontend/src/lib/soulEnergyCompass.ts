@@ -6,6 +6,7 @@
  */
 import type { SavedChartRow } from "./api";
 import { CHANNELS, CHANNEL_NAMES, GATE_TO_CENTER } from "./bodygraphGeometryV2";
+import type { DisplayLocale } from "./hdCore";
 import { quietTypeProfile, soulPersonDisplayName } from "./soulPairNames";
 
 export type CompassQuadrant =
@@ -765,8 +766,9 @@ export function buildCompassNodes(args: {
   meRow: SavedChartRow;
   personOptions: SavedChartRow[];
   personFallback: string;
+  locale?: DisplayLocale;
 }): CompassNode[] {
-  const { meRow, personOptions, personFallback } = args;
+  const { meRow, personOptions, personFallback, locale = "en" } = args;
   const named = personOptions.map((row) => ({
     row,
     id: row.id,
@@ -783,7 +785,7 @@ export function buildCompassNodes(args: {
       name,
       initials: initialsMap.get(id) || "P",
       avatarUrl: typeof maybeAvatar === "string" && maybeAvatar.trim() ? maybeAvatar.trim() : null,
-      typeProfile: quietTypeProfile(row.type, row.profile),
+      typeProfile: quietTypeProfile(row.type, row.profile, locale),
       isPartner: row.role === "partner",
       x: coords.x,
       y: coords.y,

@@ -1530,6 +1530,7 @@ export const api = {
     }).then((res) => {
       invalidateDayRolloverCaches();
       clearProtocolStackCaches();
+      invalidateCachePrefix("soulInvite:");
       return res;
     }),
   listProtocolCompletions: (
@@ -1679,14 +1680,14 @@ export const api = {
         body: JSON.stringify({ role }),
       },
     ).then((res) => {
-      invalidateCachePrefix("soulConnections:");
+      invalidateCachePrefix("soulConnections:", "soulSync:");
       return res;
     }),
   deleteSoulConnection: (connectionId: number) =>
     req<{ ok: boolean; connection_id: number }>(`/soul/connections/${connectionId}`, {
       method: "DELETE",
     }).then((res) => {
-      invalidateCachePrefix("soulConnections:");
+      invalidateCachePrefix("soulConnections:", "soulSync:");
       return res;
     }),
 };

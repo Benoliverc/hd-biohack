@@ -161,7 +161,7 @@ export default function TryChartPage() {
                 role="group"
                 aria-label={t("settings.languageTitle")}
               >
-                {(["en", "nl"] as const).map((code) => (
+                {(["en", "nl", "es"] as const).map((code) => (
                   <button
                     key={code}
                     type="button"

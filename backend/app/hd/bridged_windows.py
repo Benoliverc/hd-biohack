@@ -102,8 +102,9 @@ def annotate_bridged_channel_windows(
 
         step = 1
         last_on = 0
-        # Fine check days 1..14 so Moon/inner-planet bridges resolve immediately with minimal calls.
-        fine_limit = min(cap_n, 14)
+        # Fine check through DAILY_BRIDGE_MAX_DAYS + 1 (22 days) so short retrograde
+        # or lunar OFF gaps cannot be jumped over to falsely demote daily bridges to season.
+        fine_limit = min(cap_n, DAILY_BRIDGE_MAX_DAYS + 1)
         for off in range(1, fine_limit + 1):
             if is_on(off):
                 last_on = off
@@ -112,9 +113,8 @@ def annotate_bridged_channel_windows(
         if cap_n <= fine_limit:
             return None
 
-        # Bounded 12-day stride beyond 14 days so lunar (~27.3d) and retrograde (>=15d)
-        # OFF gaps are never jumped over, then binary search the transition day.
-        step = 12
+        # Bounded 7-day stride beyond 22 days, then binary search the transition day.
+        step = 7
         lo = fine_limit
         hi: int | None = None
         while lo < cap_n:

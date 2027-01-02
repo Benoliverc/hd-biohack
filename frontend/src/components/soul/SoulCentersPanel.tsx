@@ -184,41 +184,45 @@ export default function SoulCentersPanel({
         data-highlighted={isHighlighted ? "true" : undefined}
         className={isHighlighted ? "bg-sunken" : ""}
       >
-        <button
-          type="button"
-          aria-expanded={isOpen}
-          className="soul-calm-row-btn"
-          onClick={() => {
-            void triggerHaptic("light");
-            setOpenCenters((prev) => {
-              const nextOpen = !prev[item.center];
+        <div className="flex items-start gap-2">
+          <button
+            type="button"
+            aria-expanded={isOpen}
+            className="soul-calm-row-btn min-w-0 flex-1"
+            onClick={() => {
+              void triggerHaptic("light");
+              const nextOpen = !openCenters[item.center];
+              setOpenCenters((prev) => ({ ...prev, [item.center]: nextOpen }));
               setSelectedSvgCenter(nextOpen ? item.center : null);
-              return { ...prev, [item.center]: nextOpen };
-            });
-          }}
-        >
-          <div className="flex min-w-0 flex-1 items-start gap-2.5">
-            <span className={`${dotClass} mt-1.5`} aria-hidden />
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[15px] font-semibold leading-snug text-fg">
-                  {item.humanName}
-                </span>
-                <span className={`soul-aligned-badge ${badgeTone}`}>{flowPill}</span>
-                {renderHighlightPill(item)}
+            }}
+          >
+            <div className="flex min-w-0 flex-1 items-start gap-2.5">
+              <span className={`${dotClass} mt-1.5`} aria-hidden />
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[15px] font-semibold leading-snug text-fg">
+                    {item.humanName}
+                  </span>
+                  <span className={`soul-aligned-badge ${badgeTone}`}>{flowPill}</span>
+                </div>
+                {!isOpen ? (
+                  <p className="mt-0.5 truncate text-xs text-fg-secondary">{item.cue}</p>
+                ) : null}
               </div>
-              {!isOpen ? (
-                <p className="mt-0.5 truncate text-xs text-fg-secondary">{item.cue}</p>
-              ) : null}
             </div>
-          </div>
-          <ChevronDown
-            aria-hidden
-            className={`mt-1 h-4 w-4 shrink-0 text-fg-muted transition-transform ${
-              isOpen ? "rotate-180" : ""
-            }`}
-          />
-        </button>
+            <ChevronDown
+              aria-hidden
+              className={`mt-1 h-4 w-4 shrink-0 text-fg-muted transition-transform ${
+                isOpen ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+          {highlightedCenter === item.center ? (
+            <div className="shrink-0 pr-3 pt-2.5 sm:pr-5">
+              {renderHighlightPill(item)}
+            </div>
+          ) : null}
+        </div>
 
         {isOpen ? (
           <div className="soul-calm-row-body soul-p1-enter">

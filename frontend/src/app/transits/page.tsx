@@ -825,13 +825,13 @@ export default function TransitsPage() {
         </h2>
         {sunEarth ? (
           <p className="text-base font-medium text-fg">
-            Sun{" "}
+            {t("today.planet.Sun")}{" "}
             {formatGateLine(
               (sunEarth.sun.gate as number | undefined) ?? String(sunEarth.sun.label ?? ""),
               sunEarth.sun.line as number | undefined,
               t
             )}{" "}
-            · Earth{" "}
+            · {t("today.planet.Earth")}{" "}
             {formatGateLine(
               (sunEarth.earth.gate as number | undefined) ?? String(sunEarth.earth.label ?? ""),
               sunEarth.earth.line as number | undefined,

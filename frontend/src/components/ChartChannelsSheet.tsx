@@ -120,7 +120,9 @@ export function ChartChannelsSheet({
   const localizedChannelName = (key: string, fallback: string) =>
     locale === "nl" && NL_SOUL_CHANNEL_NAMES[key]
       ? NL_SOUL_CHANNEL_NAMES[key]
-      : fallback || CHANNEL_NAMES[key] || key;
+      : locale === "es" && ES_SOUL_CHANNEL_NAMES[key]
+        ? ES_SOUL_CHANNEL_NAMES[key]
+        : fallback || CHANNEL_NAMES[key] || key;
 
   return (
     <div className="space-y-2.5">

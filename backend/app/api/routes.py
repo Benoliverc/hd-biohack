@@ -8,9 +8,9 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import anyio
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Query, Request, Response
-from sqlalchemy import func, or_
+from sqlalchemy import and_, exists, func, or_
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, aliased
 
 from ..biohack import build_protocol, maybe_synthesize
 from ..biohack.usual_days import (
@@ -34,10 +34,16 @@ from ..checkin.patterns import build_experiment_patterns
 from ..checkin.recall import RECALL_KIND, build_reflection_recall
 from ..checkin.prescription import RECENT_MOVE_WINDOW_DAYS
 import copy
-from ..database import SessionLocal, _is_postgres, get_db
+from ..database import _is_postgres, get_db
 from ..time_utils import utcnow_naive
 from ..geocode import geocode_city_async, list_seed_cities, suggest_cities_async
-from ..hd.chart import _calculate_transits_ro, calculate_chart, overlay_transits, present_chart
+from ..hd.chart import (
+    _calculate_transits_ro,
+    calculate_chart,
+    daily_overlay_weather,
+    overlay_transits,
+    present_chart,
+)
 from ..hd.bridged_windows import annotate_bridged_channel_windows
 from ..hd.soul_sync import CONTEXT_IDS, compute_soul_sync
 from ..models import (
@@ -248,7 +254,7 @@ def login(body: LoginIn, request: Request, db: Session = Depends(get_db)):
     rate_limit("login", limit=20, window_sec=300, request=request)
     ident = body.username.strip()
     if ident:
-        rate_limit(f"login-acct:{ident.lower()}", limit=15, window_sec=300)
+        rate_limit(f"login-acct:{ident.lower()}", limit=15, window_sec=300, request=request)
     user = None
     if "@" in ident:
         user = (
@@ -351,9 +357,11 @@ def register(body: RegisterIn, request: Request, db: Session = Depends(get_db)):
 
 @router.post("/auth/logout", response_model=MessageOut)
 def logout(
+    request: Request,
     authorization: str | None = Header(default=None),
     db: Session = Depends(get_db),
 ):
+    rate_limit("logout", limit=30, window_sec=60, request=request)
     revoke_session(db, bearer_from_header(authorization))
     return MessageOut(message="Signed out")
 
@@ -373,7 +381,7 @@ def forgot_password(
     rate_limit("forgot", limit=10, window_sec=600, request=request)
     email = body.email.strip().lower()
     if email:
-        rate_limit(f"forgot-acct:{email}", limit=3, window_sec=3600)
+        rate_limit(f"forgot-acct:{email}", limit=3, window_sec=3600, request=request)
     user = db.query(User).filter(func.lower(User.email) == email).first()
     if user and user.password_hash:
         raw = create_password_reset_token(db, user)
@@ -1239,6 +1247,16 @@ async def calc_chart(
             row.label = label[:128]
             # Relationship label: people may be person|partner; self stays self.
             if slot_kind == "friend":
+                if not _user_has_biohacking(user) and (
+                    canonical_birth_date != row.birth_date
+                    or canonical_birth_time != row.birth_time
+                    or canonical_birth_city != row.birth_city
+                    or bool(time_unknown) != bool(row.time_unknown)
+                ):
+                    raise HTTPException(
+                        403,
+                        "Editing saved people's birth details requires Pro. Existing Soul readings stay unlocked.",
+                    )
                 role_in = (getattr(body, "role", None) or getattr(row, "role", None) or "person")
                 row.role = role_in if role_in in ("person", "partner") else "person"
             else:
@@ -1360,9 +1378,11 @@ def get_user_charts(
 def rename_chart(
     chart_id: int,
     body: ChartLabelPatch,
+    request: Request,
     db: Session = Depends(get_db),
     current: User = Depends(get_current_user),
 ):
+    rate_limit("chart-rename", limit=30, window_sec=60, request=request)
     row = db.get(NatalChart, chart_id)
     if not row or row.user_id != current.id:
         raise HTTPException(404, "Chart not found")
@@ -1391,10 +1411,12 @@ def rename_chart(
 @router.delete("/charts/{chart_id}", response_model=ChartDeleteOut)
 def delete_chart(
     chart_id: int,
+    request: Request,
     user_id: int = Query(..., description="Owner user id"),
     db: Session = Depends(get_db),
     current: User = Depends(get_current_user),
 ):
+    rate_limit("chart-delete", limit=30, window_sec=60, request=request)
     require_self(current, user_id)
     row = db.get(NatalChart, chart_id)
     if not row or row.user_id != current.id:
@@ -1524,6 +1546,9 @@ def transits_today(
 
     prev_indication = None
     if natal is not None:
+        prior_history = [
+            h for h in history if h.get("day") and str(h.get("day")) < day.isoformat()
+        ]
         # Chip baseline for vs_yesterday energy/space deltas (no novelty recurse)
         prev_indication = derive_today_indication(
             natal,
@@ -1532,6 +1557,8 @@ def transits_today(
             day=day - timedelta(days=1),
             tz_name=tz_name,
             chart_key=str(natal_chart_id) if natal_chart_id is not None else None,
+            biohacking_unlocked=bio_unlocked,
+            history=prior_history,
         )
 
     indication = derive_today_indication(
@@ -1614,8 +1641,8 @@ def transits_today(
             today_day=day,
             today_moment=indication.get("moment"),
             yesterday_moment=(prev_indication or {}).get("moment"),
-            today_centers=(overlay or {}).get("newly_defined_centers") or [],
-            yesterday_centers=(prev_overlay or {}).get("newly_defined_centers") or [],
+            today_centers=sorted(daily_overlay_weather(overlay)[0]),
+            yesterday_centers=sorted(daily_overlay_weather(prev_overlay)[0]),
             today_sun_gate=today_sun_gate,
             yesterday_sun_gate=yesterday_sun_gate,
         )
@@ -1799,10 +1826,12 @@ def add_inventory(
 @router.delete("/inventory/{item_id}", response_model=InventoryDeleteOut)
 def delete_inventory(
     item_id: int,
+    request: Request,
     user_id: int = Query(..., description="Owner user id"),
     db: Session = Depends(get_db),
     current: User = Depends(get_current_user),
 ):
+    rate_limit("inventory-delete", limit=30, window_sec=60, request=request)
     if not _user_has_biohacking(current):
         raise HTTPException(403, "Protocols require Pro")
     require_self(current, user_id)
@@ -1818,10 +1847,12 @@ def delete_inventory(
 def patch_inventory(
     item_id: int,
     body: InventoryItemPatch,
+    request: Request,
     db: Session = Depends(get_db),
     current: User = Depends(get_current_user),
 ):
     """Self-only update for Your usual cadence on a Shelf item."""
+    rate_limit("inventory-patch", limit=30, window_sec=60, request=request)
     if not _user_has_biohacking(current):
         raise HTTPException(403, "Protocols require Pro")
     item = db.get(SupplementInventory, item_id)
@@ -2067,6 +2098,7 @@ def protocol(
     sub_tier_val = user.subscription_tier
     bio_enabled_val = user.biohacking_enabled
     week_start = completion_day
+    bind = db.get_bind()
     db.close()
 
     proto = maybe_synthesize(proto, user_id=owner_id)
@@ -2074,7 +2106,7 @@ def protocol(
     # Upsert daily snapshot for self chart only (never overwrite Me with a friend chart).
     snap_id: int | None = None
     if not is_friend_chart:
-        write_db = SessionLocal()
+        write_db = Session(bind=bind)
         try:
             snap = (
                 write_db.query(WeeklyProtocol)
@@ -2088,7 +2120,24 @@ def protocol(
             else:
                 snap = WeeklyProtocol(user_id=owner_id, week_start=week_start, protocol_json=proto)
                 write_db.add(snap)
-            write_db.commit()
+            try:
+                write_db.commit()
+            except IntegrityError:
+                write_db.rollback()
+                snap = (
+                    write_db.query(WeeklyProtocol)
+                    .filter(
+                        WeeklyProtocol.user_id == owner_id,
+                        WeeklyProtocol.week_start == week_start,
+                    )
+                    .order_by(WeeklyProtocol.id.desc())
+                    .first()
+                )
+                if snap is None:
+                    raise
+                snap.protocol_json = proto
+                snap.created_at = utcnow_naive()
+                write_db.commit()
             write_db.refresh(snap)
             snap_id = snap.id
         finally:
@@ -2557,7 +2606,28 @@ def _connection_role_for_user(conn: SoulConnection, user_id: int) -> str:
     return raw if raw in ("person", "partner") else "person"
 
 
+def _canonical_pair_key(user_a_id: int, user_b_id: int) -> str:
+    low, high = (user_a_id, user_b_id) if user_a_id <= user_b_id else (user_b_id, user_a_id)
+    return f"{low}:{high}"
+
+
 def _count_visible_connections(db: Session, user_id: int) -> int:
+    peer_chart = aliased(NatalChart)
+    peer_has_self_chart = exists().where(
+        and_(
+            peer_chart.slot_kind != "friend",
+            or_(
+                and_(
+                    SoulConnection.requester_user_id == user_id,
+                    peer_chart.user_id == SoulConnection.recipient_user_id,
+                ),
+                and_(
+                    SoulConnection.recipient_user_id == user_id,
+                    peer_chart.user_id == SoulConnection.requester_user_id,
+                ),
+            ),
+        )
+    )
     return (
         db.query(SoulConnection)
         .filter(
@@ -2566,7 +2636,8 @@ def _count_visible_connections(db: Session, user_id: int) -> int:
                 & (SoulConnection.status.in_(("pending", "accepted"))),
                 (SoulConnection.requester_user_id == user_id)
                 & (SoulConnection.status == "accepted"),
-            )
+            ),
+            peer_has_self_chart,
         )
         .count()
     )
@@ -2586,10 +2657,43 @@ def _count_user_soul_slots(db: Session, user_id: int) -> int:
     return natal_count + _count_visible_connections(db, user_id)
 
 
+def _sanitize_gate_only_rows(rows: object) -> list[dict]:
+    if not isinstance(rows, list):
+        return []
+    seen: set[int] = set()
+    out: list[dict] = []
+    for item in rows:
+        if not isinstance(item, dict):
+            continue
+        raw_gate = item.get("gate")
+        if raw_gate is None or isinstance(raw_gate, bool):
+            continue
+        try:
+            gate = int(raw_gate)
+        except (TypeError, ValueError):
+            continue
+        if gate < 1 or gate > 64 or gate in seen:
+            continue
+        seen.add(gate)
+        entry: dict = {"gate": gate}
+        color = item.get("color")
+        if color in ("personality", "design"):
+            entry["color"] = color
+        out.append(entry)
+    out.sort(key=lambda r: int(r["gate"]))
+    return out
+
+
 def _redacted_chart_payload(chart_json: dict | None) -> dict:
     presented = present_chart(copy.deepcopy(chart_json or {}))
     for key in _RAW_BIRTH_KEYS:
         presented.pop(key, None)
+    presented.pop("sun_personality", None)
+    presented.pop("sun_design", None)
+    if "personality" in presented:
+        presented["personality"] = _sanitize_gate_only_rows(presented.get("personality"))
+    if "design" in presented:
+        presented["design"] = _sanitize_gate_only_rows(presented.get("design"))
     return presented
 
 
@@ -2717,10 +2821,12 @@ def get_my_soul_invite(
 @router.patch("/soul/invite", response_model=SoulInviteOut)
 def patch_my_soul_invite(
     body: SoulInvitePatchIn,
+    request: Request,
     db: Session = Depends(get_db),
     current: User = Depends(get_current_user),
 ):
     """Pause/resume, rotate the invite code, or update inline first_name."""
+    rate_limit("soul-invite-patch", limit=30, window_sec=60, request=request)
     invite, _ = _get_or_create_soul_invite(db, current)
     if body.status is not None:
         invite.status = body.status
@@ -2952,72 +3058,67 @@ def accept_soul_invite(
         raise HTTPException(400, "Save your Me chart before connecting.")
 
     if _is_postgres():
-        db.query(User).filter(User.id == current.id).with_for_update().first()
+        db.query(User).filter(User.id.in_(sorted({sender.id, current.id}))).order_by(
+            User.id
+        ).with_for_update().all()
 
     sender_name = _safe_invite_display_name(sender)
-    existing = _find_connection_between(db, sender.id, current.id)
-    if existing is not None:
-        if _is_connection_visible_to(existing, current.id):
+
+    def _handle_existing(existing_row: SoulConnection) -> SoulInviteAcceptOut:
+        if _is_connection_visible_to(existing_row, current.id):
             return SoulInviteAcceptOut(
                 ok=True,
-                connection_id=existing.id,
-                virtual_chart_id=-existing.id,
-                status="accepted" if existing.status == "accepted" else "pending",
+                connection_id=existing_row.id,
+                virtual_chart_id=-existing_row.id,
+                status="accepted" if existing_row.status == "accepted" else "pending",
                 already_connected=True,
                 sender_name=sender_name,
             )
-        if existing.status == "ignored" and existing.recipient_user_id == current.id:
+        if existing_row.status == "ignored" and existing_row.recipient_user_id == current.id:
             raise HTTPException(403, "This connection request is not available.")
         _check_soul_add_allowed(db, current)
-        if existing.requester_user_id == current.id:
-            existing.status = "accepted"
-            existing.accepted_at = utcnow_naive()
+        if existing_row.requester_user_id == current.id:
+            existing_row.status = "accepted"
+            existing_row.accepted_at = utcnow_naive()
             db.commit()
-            db.refresh(existing)
+            db.refresh(existing_row)
             record_usage_event(
                 user=current,
                 event_type="soul_connection_approved",
-                metadata={"connection_id": existing.id, "via_invite": True},
+                metadata={"connection_id": existing_row.id, "via_invite": True},
             )
             return SoulInviteAcceptOut(
                 ok=True,
-                connection_id=existing.id,
-                virtual_chart_id=-existing.id,
+                connection_id=existing_row.id,
+                virtual_chart_id=-existing_row.id,
                 status="accepted",
                 already_connected=False,
                 sender_name=sender_name,
             )
-        existing.status = "pending"
-        existing.requester_role = "person"
-        existing.recipient_role = "person"
-        existing.created_at = utcnow_naive()
-        existing.accepted_at = None
-        db.commit()
-        db.refresh(existing)
-        record_usage_event(
-            user=current,
-            event_type="soul_invite_accepted",
-            metadata={"invite_id": invite.id, "connection_id": existing.id},
-        )
-        return SoulInviteAcceptOut(
-            ok=True,
-            connection_id=existing.id,
-            virtual_chart_id=-existing.id,
-            status="pending",
-            already_connected=False,
-            sender_name=sender_name,
-        )
+        raise HTTPException(403, "This connection request is not available.")
+
+    existing = _find_connection_between(db, sender.id, current.id)
+    if existing is not None:
+        return _handle_existing(existing)
 
     _check_soul_add_allowed(db, current)
     conn = SoulConnection(
         requester_user_id=sender.id,
         recipient_user_id=current.id,
+        pair_key=_canonical_pair_key(sender.id, current.id),
         status="pending",
         requester_role="person",
         recipient_role="person",
     )
     db.add(conn)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raced = _find_connection_between(db, sender.id, current.id)
+        if raced is not None:
+            return _handle_existing(raced)
+        raise HTTPException(409, "Could not connect right now. Please retry.") from None
     db.refresh(conn)
     record_usage_event(
         user=current,
@@ -3036,21 +3137,53 @@ def accept_soul_invite(
 
 @router.get("/soul/connections", response_model=SoulConnectionsListOut)
 def list_soul_connections(
+    request: Request,
     db: Session = Depends(get_db),
     current: User = Depends(get_current_user),
 ):
     """List live connected people (negative virtual IDs, zero raw birth fields) and incoming pending requests."""
+    rate_limit("soul-connections-list", limit=120, window_sec=60, request=request)
     rows = (
         db.query(SoulConnection)
         .filter(
+            SoulConnection.status != "ignored",
             or_(
-                SoulConnection.requester_user_id == current.id,
-                SoulConnection.recipient_user_id == current.id,
-            )
+                and_(
+                    SoulConnection.recipient_user_id == current.id,
+                    SoulConnection.status.in_(("pending", "accepted")),
+                ),
+                and_(
+                    SoulConnection.requester_user_id == current.id,
+                    SoulConnection.status.in_(("pending", "accepted")),
+                ),
+            ),
         )
         .order_by(SoulConnection.id.desc())
         .all()
     )
+    peer_ids = sorted(
+        {
+            conn.recipient_user_id
+            if conn.requester_user_id == current.id
+            else conn.requester_user_id
+            for conn in rows
+        }
+    )
+    users_by_id: dict[int, User] = {}
+    self_charts_by_user: dict[int, NatalChart] = {}
+    if peer_ids:
+        for u in db.query(User).filter(User.id.in_(peer_ids)).all():
+            users_by_id[u.id] = u
+        chart_rows = (
+            db.query(NatalChart)
+            .filter(NatalChart.user_id.in_(peer_ids), NatalChart.slot_kind != "friend")
+            .order_by(NatalChart.id.desc())
+            .all()
+        )
+        for ch in chart_rows:
+            if ch.user_id not in self_charts_by_user:
+                self_charts_by_user[ch.user_id] = ch
+
     connected: list[SoulLinkedPersonOut] = []
     pending: list[SoulPendingConnectionOut] = []
     for conn in rows:
@@ -3059,8 +3192,8 @@ def list_soul_connections(
             if conn.requester_user_id == current.id
             else conn.requester_user_id
         )
-        other_user = db.get(User, other_id)
-        other_chart_row = _find_self_chart(db, other_id) if other_user else None
+        other_user = users_by_id.get(other_id)
+        other_chart_row = self_charts_by_user.get(other_id)
         if other_user is None or other_chart_row is None:
             continue
         other_name = _safe_invite_display_name(other_user)
@@ -3089,7 +3222,11 @@ def list_soul_connections(
                     chart=_redacted_chart_payload(raw_chart),
                 )
             )
-        elif conn.requester_user_id == current.id and conn.status == "pending":
+        elif (
+            conn.requester_user_id == current.id
+            and conn.status == "pending"
+            and len(pending) < 50
+        ):
             pending.append(
                 SoulPendingConnectionOut(
                     connection_id=conn.id,
@@ -3106,10 +3243,12 @@ def list_soul_connections(
 def respond_soul_connection(
     connection_id: int,
     body: SoulConnectionRespondIn,
+    request: Request,
     db: Session = Depends(get_db),
     current: User = Depends(get_current_user),
 ):
     """Approve or ignore an incoming pending Soul connection request."""
+    rate_limit("soul-connection-respond", limit=30, window_sec=60, request=request)
     conn = db.get(SoulConnection, connection_id)
     if (
         conn is None
@@ -3127,6 +3266,11 @@ def respond_soul_connection(
             status="ignored",
             virtual_chart_id=None,
         )
+
+    if _find_self_chart(db, current.id) is None:
+        raise HTTPException(400, "Save your Me chart before connecting.")
+    if _find_self_chart(db, conn.recipient_user_id) is None:
+        raise HTTPException(404, "Connection request not found")
 
     if _is_postgres():
         db.query(User).filter(User.id == current.id).with_for_update().first()
@@ -3152,10 +3296,12 @@ def respond_soul_connection(
 def patch_soul_connection_role(
     connection_id: int,
     body: SoulConnectionRolePatchIn,
+    request: Request,
     db: Session = Depends(get_db),
     current: User = Depends(get_current_user),
 ):
     """Update only the caller's independent role label (person | partner)."""
+    rate_limit("soul-connection-role", limit=30, window_sec=60, request=request)
     conn = db.get(SoulConnection, connection_id)
     if conn is None or not _is_connection_visible_to(conn, current.id):
         raise HTTPException(404, "Connection not found")
@@ -3174,14 +3320,18 @@ def patch_soul_connection_role(
 @router.delete("/soul/connections/{connection_id}", response_model=SoulConnectionDeleteOut)
 def delete_soul_connection(
     connection_id: int,
+    request: Request,
     db: Session = Depends(get_db),
     current: User = Depends(get_current_user),
 ):
     """Disconnect a live Soul connection cleanly from either side."""
+    rate_limit("soul-connection-delete", limit=30, window_sec=60, request=request)
     conn = db.get(SoulConnection, connection_id)
     if conn is None or (
         conn.requester_user_id != current.id and conn.recipient_user_id != current.id
     ):
+        raise HTTPException(404, "Connection not found")
+    if conn.status == "ignored" and conn.recipient_user_id == current.id:
         raise HTTPException(404, "Connection not found")
     db.delete(conn)
     db.commit()

@@ -439,9 +439,6 @@ def overlay_transits(natal: dict[str, Any], transit: dict[str, Any]) -> dict[str
         or (c["gates"][0] in natal_gates) ^ (c["gates"][1] in natal_gates)
     ]
 
-    chosen = personal_bridges or bridged
-    annotated = [_annotate_bridged_channel(c, natal_gates, transit) for c in chosen]
-
     activations = transit.get("activations") or []
     slow_transit_gates = {
         int(a["gate"])
@@ -454,6 +451,26 @@ def overlay_transits(natal: dict[str, Any], transit: dict[str, Any]) -> dict[str
         frozenset(c["gates"])
         for c in active_channels(natal_gates | slow_transit_gates)
     }
+
+    if personal_bridges:
+        has_daily_personal = any(
+            frozenset(c["gates"]) not in slow_channel_keys for c in personal_bridges
+        )
+        if has_daily_personal:
+            chosen = personal_bridges
+        else:
+            seen_keys = {frozenset(c["gates"]) for c in personal_bridges}
+            daily_tt = [
+                c
+                for c in bridged
+                if frozenset(c["gates"]) not in seen_keys
+                and frozenset(c["gates"]) not in slow_channel_keys
+            ]
+            chosen = list(personal_bridges) + daily_tt
+    else:
+        chosen = bridged
+
+    annotated = [_annotate_bridged_channel(c, natal_gates, transit) for c in chosen]
     for row in annotated:
         row["pace"] = (
             "season" if frozenset(row["gates"]) in slow_channel_keys else "daily"

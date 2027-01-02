@@ -194,7 +194,7 @@ const protoTabBlock = biohackPage.slice(
 for (const call of [
   "setDesignFlipped(false)",
   "setDesignSelected(null)",
-  'setCupView("schedule")',
+  'setCupView(inventory.length > 0 ? "schedule" : "manage")',
   "setFocusInvId(null)",
   "setHighlightTodayKitPick(false)",
   "setTabResetSeq",

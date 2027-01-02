@@ -360,14 +360,13 @@ def pick_dominant_moment(
         return "surplus"
     if len(motor_bridges) >= 3:
         return "surplus"
-    if root_borrowed and not sacral_borrowed and (not sacral_natal or projector_like):
-        return "recover"
-
-    # 2. Borrowed motor
+    # 2. Borrowed motor (must precede root_borrowed to match _energy_band)
     if sacral_borrowed or heart_borrowed:
         return "borrowed_fuel"
     if len(motor_bridges) >= 2:
         return "borrowed_fuel"
+    if root_borrowed and not sacral_borrowed and (not sacral_natal or projector_like):
+        return "recover"
     if hd_type in ("Generator", "Manifesting Generator") and sacral_natal:
         for b in bridges:
             if "Sacral" in _as_set(b.get("centers")):
@@ -1047,7 +1046,7 @@ def build_prescription(
     kit_item: dict[str, Any] | None = None
     kit_usual_applies = False
     show_live_kit = bool(biohacking_unlocked) and bool(owned)
-    focus = list(daily_newly) or list(newly) or list(natal_defined)[:2]
+    focus = sorted(daily_newly) or sorted(newly) or sorted(natal_defined)[:2]
     if show_live_kit:
         # Prefer ad-hoc (not usual) when a usual list exists.
         pick_pool = adhoc_owned if has_usual else owned

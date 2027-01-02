@@ -88,6 +88,8 @@ def _init_db_steps() -> None:
     _ensure_inventory_usual_columns()
     _ensure_protocol_completion_columns()
     _ensure_performance_indexes()
+    _ensure_soul_connection_pair_key()
+    _ensure_weekly_protocol_unique()
     backfill_users_is_admin()
     upgrade_existing_free_users_to_pro()
 
@@ -100,15 +102,9 @@ def init_db() -> None:
     if _is_postgres():
         from sqlalchemy import text
 
-        with engine.connect() as lock_conn:
-            lock_conn.execute(text("SELECT pg_advisory_lock(74820193)"))
-            try:
-                _init_db_steps()
-            finally:
-                try:
-                    lock_conn.execute(text("SELECT pg_advisory_unlock(74820193)"))
-                except Exception:  # noqa: BLE001
-                    pass
+        with engine.begin() as lock_conn:
+            lock_conn.execute(text("SELECT pg_advisory_xact_lock(74820193)"))
+            _init_db_steps()
         return
 
     db_file = engine.url.database
@@ -404,4 +400,82 @@ def backfill_users_is_admin() -> int:
         return int(updated or 0)
     finally:
         db.close()
+
+
+def _ensure_soul_connection_pair_key() -> None:
+    """Add canonical unordered pair_key column, deduplicate opposing rows, and enforce uniqueness."""
+    from sqlalchemy import inspect, text
+
+    insp = inspect(engine)
+    if "soul_connections" not in insp.get_table_names():
+        return
+    cols = {c["name"] for c in insp.get_columns("soul_connections")}
+    with engine.begin() as conn:
+        if "pair_key" not in cols:
+            _safe_add_column(conn, "ALTER TABLE soul_connections ADD COLUMN pair_key VARCHAR(64)")
+        rows = conn.execute(
+            text(
+                "SELECT id, requester_user_id, recipient_user_id, status, pair_key "
+                "FROM soul_connections"
+            )
+        ).fetchall()
+        status_rank = {"accepted": 2, "pending": 1, "ignored": 0}
+        grouped: dict[str, list] = {}
+        for row in rows:
+            req_id = int(row[1])
+            rec_id = int(row[2])
+            pk = f"{min(req_id, rec_id)}:{max(req_id, rec_id)}"
+            grouped.setdefault(pk, []).append(row)
+        for pk, group in grouped.items():
+            group.sort(key=lambda r: (status_rank.get(str(r[3] or ""), -1), int(r[0])), reverse=True)
+            winner = group[0]
+            if winner[4] != pk:
+                conn.execute(
+                    text("UPDATE soul_connections SET pair_key = :pk WHERE id = :id"),
+                    {"pk": pk, "id": int(winner[0])},
+                )
+            for loser in group[1:]:
+                conn.execute(
+                    text("DELETE FROM soul_connections WHERE id = :id"),
+                    {"id": int(loser[0])},
+                )
+        conn.execute(
+            text(
+                "CREATE UNIQUE INDEX IF NOT EXISTS uq_soul_connections_pair_key "
+                "ON soul_connections (pair_key)"
+            )
+        )
+
+
+def _ensure_weekly_protocol_unique() -> None:
+    """Deduplicate WeeklyProtocol rows per (user_id, week_start) and enforce uniqueness."""
+    from sqlalchemy import inspect, text
+
+    insp = inspect(engine)
+    if "weekly_protocols" not in insp.get_table_names():
+        return
+    with engine.begin() as conn:
+        rows = conn.execute(
+            text("SELECT id, user_id, week_start FROM weekly_protocols")
+        ).fetchall()
+        grouped: dict[tuple[int, str], list[int]] = {}
+        for row in rows:
+            key = (int(row[1]), str(row[2]))
+            grouped.setdefault(key, []).append(int(row[0]))
+        for ids in grouped.values():
+            if len(ids) <= 1:
+                continue
+            ids.sort(reverse=True)
+            for dup_id in ids[1:]:
+                conn.execute(
+                    text("DELETE FROM weekly_protocols WHERE id = :id"),
+                    {"id": dup_id},
+                )
+        conn.execute(
+            text(
+                "CREATE UNIQUE INDEX IF NOT EXISTS uq_weekly_protocol_user_week "
+                "ON weekly_protocols (user_id, week_start)"
+            )
+        )
+
 

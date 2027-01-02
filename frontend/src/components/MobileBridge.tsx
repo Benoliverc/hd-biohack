@@ -94,20 +94,48 @@ export function MobileBridge() {
 
   // Anonymous global crash/error listener (web + native).
   useEffect(() => {
-    const onError = (event: ErrorEvent) => {
-      if (attemptStaleChunkRecovery(event.error || event.message, { isNative: Capacitor.isNativePlatform() })) {
+    let reloadPending = false;
+    const isNative = () => Capacitor.isNativePlatform();
+    const tryRecover = (err: unknown): boolean => {
+      if (reloadPending) return true;
+      if (attemptStaleChunkRecovery(err, { isNative: isNative() })) {
+        reloadPending = true;
+        return true;
+      }
+      return false;
+    };
+    const onError = (event: Event) => {
+      const target = event.target;
+      if (
+        (typeof HTMLScriptElement !== "undefined" && target instanceof HTMLScriptElement && target.src.includes("/_next/static/")) ||
+        (typeof HTMLLinkElement !== "undefined" && target instanceof HTMLLinkElement && target.href.includes("/_next/static/"))
+      ) {
+        const assetUrl =
+          target instanceof HTMLScriptElement ? target.src : target.href;
+        if (tryRecover(assetUrl)) return;
+        if (reloadPending) return;
+        reportClientError({
+          source: "window_error",
+          message: `Failed to load static asset: ${assetUrl}`,
+        });
         return;
       }
+      const errEvent = event as ErrorEvent;
+      if (tryRecover(errEvent.error) || tryRecover(errEvent.message)) {
+        return;
+      }
+      if (reloadPending) return;
       reportClientError({
         source: "window_error",
-        message: event.error?.message || event.message || "Window error",
+        message: errEvent.error?.message || errEvent.message || "Window error",
       });
     };
     const onRejection = (event: PromiseRejectionEvent) => {
       const reason = event.reason;
-      if (attemptStaleChunkRecovery(reason, { isNative: Capacitor.isNativePlatform() })) {
+      if (tryRecover(reason)) {
         return;
       }
+      if (reloadPending) return;
       const msg =
         reason instanceof Error
           ? reason.message
@@ -119,10 +147,10 @@ export function MobileBridge() {
         message: msg,
       });
     };
-    window.addEventListener("error", onError);
+    window.addEventListener("error", onError, { capture: true });
     window.addEventListener("unhandledrejection", onRejection);
     return () => {
-      window.removeEventListener("error", onError);
+      window.removeEventListener("error", onError, { capture: true });
       window.removeEventListener("unhandledrejection", onRejection);
     };
   }, []);

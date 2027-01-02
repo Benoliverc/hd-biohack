@@ -34,7 +34,7 @@ import {
   writeSoulRecentPersonIds,
 } from "@/lib/soulLastSelected";
 import { composeSoulClosedCard } from "@/lib/soulPairCardCopy";
-import { displayType } from "@/lib/hdCore";
+import { displayChannelName, displayType } from "@/lib/hdCore";
 import { partnerFirstNameFromLabel, quietTypeProfile } from "@/lib/soulPairNames";
 import { computeCompassCoordinates, extractChartMechanics } from "@/lib/soulEnergyCompass";
 import SoulPairCard from "@/components/soul/SoulPairCard";
@@ -914,9 +914,9 @@ function SoulUnlockedContent({ canAddMore = true }: { canAddMore?: boolean }) {
     const firstEm = result.channel_roles?.electromagnetic?.[0];
     const firstComp = result.channel_roles?.companionship?.[0];
     const highlightTitle = firstEm
-      ? String(firstEm.channel || "")
+      ? displayChannelName(firstEm.gates || [], String(firstEm.channel || ""), locale)
       : firstComp
-        ? String(firstComp.channel || "")
+        ? displayChannelName(firstComp.gates || [], String(firstComp.channel || ""), locale)
         : closed.heading;
     const highlightBody = closed.paragraph1 || result.signature?.subtext || "";
     return {

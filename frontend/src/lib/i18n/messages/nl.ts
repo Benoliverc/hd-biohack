@@ -2335,6 +2335,7 @@ export const messages = {
   "soulLink.pendingError": "We konden dat verzoek nu niet bijwerken.",
   "soulLink.pendingLater": "Later bekijken",
   "soulLink.pendingCount": "{current} van {total}",
+  "soulLink.pendingTotal": "{count} in afwachting",
   "soulLink.pendingAdded": "{name} staat nu in je Soul",
   "soulLink.pendingOpenSoul": "Open in Soul",
   "soulLink.pendingBadge": "{count} nieuw in Soul",

@@ -533,6 +533,7 @@ function NatalAtelierCard({
             >
               <ShareBodygraphV2
                 paper={paper}
+                locale={locale}
                 definedCenters={graph.definedCenters}
                 channels={graph.channels}
                 activatedGates={graph.activatedGates}
@@ -875,6 +876,7 @@ function TodayBody({
         <div style={{ position: "relative", zIndex: 1, width: "100%", height: "100%" }}>
           <ShareBodygraphV2
             paper={paper}
+            locale={locale}
             definedCenters={graph.definedCenters}
             channels={graph.channels}
             activatedGates={graph.activatedGates}

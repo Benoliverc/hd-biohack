@@ -5,6 +5,7 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type RefObject,
@@ -441,6 +442,7 @@ function LiteracyReaderOverlay({
   const [activeStepId, setActiveStepId] = useState<string>(
     () => initialStepId || steps[0]?.id || ""
   );
+  const initKeyRef = useRef<string | null>(null);
   const portalTarget = useLiteracyPortal();
   const { t } = useI18n();
 
@@ -455,6 +457,9 @@ function LiteracyReaderOverlay({
   }, []);
 
   useLayoutEffect(() => {
+    const initKey = `${testId}:${initialStepId ?? ""}`;
+    if (initKeyRef.current === initKey) return;
+    initKeyRef.current = initKey;
     closeRef.current?.focus();
     const scroller = articleRef.current;
     if (!scroller) return;
@@ -740,32 +745,34 @@ export default function LiteracyCoach({
   const { t } = useI18n();
   const chartOther = variant === "chart" && Boolean(personName);
   const storageKey = LITERACY_STORAGE_KEYS[variant];
-  const banks: Record<LiteracyCoachVariant, readonly LiteracyStepI18n[]> = {
-    chart: CHART_LITERACY_I18N,
-    soul: SOUL_LITERACY_I18N,
-    today: TODAY_LITERACY_I18N,
-    protocols: PROTOCOLS_LITERACY_I18N,
-  };
-  const visibleBank = banks[variant].filter(
-    (step) => !step.requireMindStyle || (variant === "chart" && includeMindStyle && !chartOther)
-  );
-  const steps: LiteracyStep[] = visibleBank.map((step) => ({
-    id: step.id,
-    railLabel: t(step.railKey),
-    title: t(step.titleKey),
-    how:
-      chartOther && personName && step.otherHowKey
-        ? t(step.otherHowKey, { name: personName })
-        : t(step.howKey),
-    why:
-      chartOther && personName && step.otherWhyKey
-        ? t(step.otherWhyKey, { name: personName })
-        : t(step.whyKey),
-    jumpLabel: t(step.jumpKey),
-    targetId: step.targetId,
-    cueId: step.cueId,
-    deepDiveTab: step.deepDiveTab,
-  }));
+  const steps: LiteracyStep[] = useMemo(() => {
+    const banks: Record<LiteracyCoachVariant, readonly LiteracyStepI18n[]> = {
+      chart: CHART_LITERACY_I18N,
+      soul: SOUL_LITERACY_I18N,
+      today: TODAY_LITERACY_I18N,
+      protocols: PROTOCOLS_LITERACY_I18N,
+    };
+    const visibleBank = banks[variant].filter(
+      (step) => !step.requireMindStyle || (variant === "chart" && includeMindStyle && !chartOther)
+    );
+    return visibleBank.map((step) => ({
+      id: step.id,
+      railLabel: t(step.railKey),
+      title: t(step.titleKey),
+      how:
+        chartOther && personName && step.otherHowKey
+          ? t(step.otherHowKey, { name: personName })
+          : t(step.howKey),
+      why:
+        chartOther && personName && step.otherWhyKey
+          ? t(step.otherWhyKey, { name: personName })
+          : t(step.whyKey),
+      jumpLabel: t(step.jumpKey),
+      targetId: step.targetId,
+      cueId: step.cueId,
+      deepDiveTab: step.deepDiveTab,
+    }));
+  }, [variant, includeMindStyle, chartOther, personName, t]);
   const testId =
     variant === "chart"
       ? "chart-literacy-coach"

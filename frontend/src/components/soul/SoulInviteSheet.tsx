@@ -99,7 +99,6 @@ export function SoulInviteSheet({ open, onClose }: SoulInviteSheetProps) {
   if (!open || typeof document === "undefined") return null;
 
   const isPaused = invite?.status === "paused";
-  const shareText = t("soulLink.shareMessage", { url: inviteUrl });
 
   const copyUrl = async () => {
     if (!inviteUrl) return;
@@ -131,7 +130,7 @@ export function SoulInviteSheet({ open, onClose }: SoulInviteSheetProps) {
       try {
         await Share.share({
           title: t("soulLink.shareTitle"),
-          text: shareText,
+          text: t("soulLink.shareShortText"),
           url: inviteUrl,
           dialogTitle: t("soulLink.shareTitle"),
         });

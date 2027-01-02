@@ -253,13 +253,17 @@ export function chartDetailsFromRow(
     graph,
     variableArrows,
     hasAnyArrow,
-    shortTypeProfile: quietPairLabel(type, profile),
+    shortTypeProfile: quietPairLabel(type, profile, locale),
   };
 }
 
-export function quietPairLabel(type: string | null | undefined, profile: string | null | undefined): string {
+export function quietPairLabel(
+  type: string | null | undefined,
+  profile: string | null | undefined,
+  locale: DisplayLocale = "en",
+): string {
   const shortProfile = String(profile || "").trim().split(":")[0]?.trim() || "";
-  return quietTypeProfile(type, shortProfile) || "";
+  return quietTypeProfile(type, shortProfile, locale) || "";
 }
 
 type PlanItem = {

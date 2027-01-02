@@ -84,7 +84,6 @@ export function resolveProtocolsTz(tz?: string | null): string {
 
 const _dayKeyFormatters = new Map<string, Intl.DateTimeFormat>();
 const _dayHourFormatters = new Map<string, Intl.DateTimeFormat>();
-const _weekdayFormatters = new Map<string, Intl.DateTimeFormat>();
 const _weekDayLabelFormatters = new Map<string, Intl.DateTimeFormat>();
 
 /** Unified Baseline daily reset hour in the account timezone (matches backend BUCKET_HOUR). */
@@ -116,18 +115,6 @@ function getDayHourFormatter(zone: string): Intl.DateTimeFormat {
       hourCycle: "h23",
     });
     _dayHourFormatters.set(zone, fmt);
-  }
-  return fmt;
-}
-
-function getWeekdayFormatter(zone: string): Intl.DateTimeFormat {
-  let fmt = _weekdayFormatters.get(zone);
-  if (!fmt) {
-    fmt = new Intl.DateTimeFormat("en-US", {
-      timeZone: zone,
-      weekday: "short",
-    });
-    _weekdayFormatters.set(zone, fmt);
   }
   return fmt;
 }
@@ -239,34 +226,20 @@ export function hkDayKey(d = new Date()): string {
   return dayKeyInZone(DEFAULT_PROTOCOLS_TZ, d);
 }
 
-function weekdayInZone(timeZone: string, d: Date): number {
-  const zone = resolveProtocolsTz(timeZone);
-  try {
-    const wd = getWeekdayFormatter(zone).format(d);
-    const map: Record<string, number> = {
-      Sun: 0,
-      Mon: 1,
-      Tue: 2,
-      Wed: 3,
-      Thu: 4,
-      Fri: 5,
-      Sat: 6,
-    };
-    return map[wd] ?? 0;
-  } catch {
-    return d.getUTCDay();
-  }
-}
-
-/** Monday-Sunday date keys for the calendar week containing `d` in `timeZone`. */
+/** Monday-Sunday date keys for the unified 04:00 Baseline week containing `d` in `timeZone`. */
 export function weekDayKeysInZone(timeZone: string, d = new Date()): string[] {
   const zone = resolveProtocolsTz(timeZone);
-  const weekday = weekdayInZone(zone, d);
-  const mondayOffset = weekday === 0 ? -6 : 1 - weekday;
+  const anchor = baselineDayKeyInZone(zone, d);
+  const [y, m, day] = anchor.split("-").map(Number);
+  if (!y || !m || !day) return [];
+  const noonUtc = Date.UTC(y, m - 1, day, 12);
+  const wd = new Date(noonUtc).getUTCDay();
+  const mondayOffset = wd === 0 ? -6 : 1 - wd;
+  const pad2 = (n: number) => String(n).padStart(2, "0");
   const keys: string[] = [];
   for (let i = 0; i < 7; i++) {
-    const t = new Date(d.getTime() + (mondayOffset + i) * 86_400_000);
-    keys.push(dayKeyInZone(zone, t));
+    const dt = new Date(noonUtc + (mondayOffset + i) * 86_400_000);
+    keys.push(`${dt.getUTCFullYear()}-${pad2(dt.getUTCMonth() + 1)}-${pad2(dt.getUTCDate())}`);
   }
   return keys;
 }

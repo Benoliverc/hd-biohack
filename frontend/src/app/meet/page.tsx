@@ -159,7 +159,7 @@ function sleep(ms: number): Promise<void> {
 function MeetInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { user, sessionReady, natalChart, natalBindingLoading, setSessionUser } = useApp();
+  const { user, sessionReady, natalChart, natalBindingLoading, setSessionUser, setNatalChart } = useApp();
   const { t, locale, setLocale } = useI18n();
 
   const code = useMemo(() => {
@@ -348,7 +348,7 @@ function MeetInner() {
     try {
       // If signed-in user had no Me chart yet, save it first from the birth form.
       if (!natalChart) {
-        await api.calculateChart({
+        const saved = await api.calculateChart({
           birth_date: birth.birthDate,
           birth_time: birth.timeUnknown ? "12:00" : birth.birthTime,
           birth_city: birth.birthCity,
@@ -360,6 +360,19 @@ function MeetInner() {
           role: "self",
           save: true,
         });
+        if (saved.natal_chart_id) {
+          setNatalChart({
+            id: saved.natal_chart_id,
+            label: "Me",
+            birth_city: birth.birthCity,
+            birth_date: birth.birthDate,
+            birth_time: birth.timeUnknown ? "12:00" : birth.birthTime,
+            time_unknown: birth.timeUnknown,
+            timezone: saved.chart?.timezone ?? birth.timezone ?? null,
+            slot_kind: "self",
+            role: "self",
+          });
+        }
       }
       const acc = await api.acceptSoulInvite(code);
       navigatingOutRef.current = true;
@@ -434,6 +447,8 @@ function MeetInner() {
         } catch {
           dest = "/soul";
         }
+      } else if (isValidSoulInviteCode(code)) {
+        savePendingSoulInvite(code);
       }
 
       navigatingOutRef.current = true;
@@ -540,7 +555,7 @@ function MeetInner() {
               role="group"
               aria-label={t("settings.languageTitle")}
             >
-              {(["en", "nl"] as const).map((lang) => (
+              {(["en", "nl", "es"] as const).map((lang) => (
                 <button
                   key={lang}
                   type="button"

@@ -162,18 +162,16 @@ export function I18nProvider({
   // Hydrate from account → localStorage → en once we know account preference.
   // Dutch strings wait until that catalog has loaded.
   useEffect(() => {
-    let cancelled = false;
+    const request = ++localeRequest.current;
     const next = localeFromAccountOrStorage(accountLocale);
     void ensureLocaleCatalog(next)
       .then(() => {
-        if (!cancelled) setLocaleState(next);
+        if (request !== localeRequest.current) return;
+        setLocaleState(next);
       })
       .catch(() => {
-        /* keep English if the Dutch catalog cannot load */
+        /* keep English if the catalog cannot load */
       });
-    return () => {
-      cancelled = true;
-    };
   }, [accountLocale]);
 
   useEffect(() => {

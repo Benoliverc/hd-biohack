@@ -410,7 +410,7 @@ assert.doesNotMatch(
 );
 assert.match(
   routesPy,
-  /existing\.status == "ignored" and existing\.recipient_user_id == current\.id/,
+  /existing(?:_row)?\.status == "ignored" and existing(?:_row)?\.recipient_user_id == current\.id/,
   "Backend blocks ignored recipient re-spam on accept",
 );
 assert.match(routesPy, /def _redacted_chart_payload/, "Backend redacts raw birth fields on linked connections");

@@ -177,13 +177,15 @@ export function SoulPendingPopup() {
     return null;
   }
 
+  const snoozedSet = new Set(snoozedIds);
+  const unsnoozed = pending.filter((item) => !snoozedSet.has(item.connection_id));
   const showPending = hasUnsnoozedPending(
     pending.map((item) => item.connection_id),
     snoozedIds,
   );
 
-  if (showPending && pending.length > 0) {
-    const current = pending[0];
+  if (showPending && unsnoozed.length > 0) {
+    const current = unsnoozed[0];
     const meta = quietTypeProfile(current.type ?? undefined, current.profile ?? undefined, locale);
     const busy = busyId === current.connection_id;
     return (
@@ -199,9 +201,9 @@ export function SoulPendingPopup() {
               <span className="soul-pending-pulse" aria-hidden="true" />
               <UserPlus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>{t("soulLink.pendingHeading")}</span>
-              {pending.length > 1 ? (
+              {unsnoozed.length > 1 ? (
                 <span className="soul-pending-pill rounded-full px-2 py-0.5 text-[11px] font-semibold tracking-normal">
-                  {t("soulLink.pendingCount", { current: 1, total: pending.length })}
+                  {t("soulLink.pendingCount", { current: 1, total: unsnoozed.length })}
                 </span>
               ) : null}
             </div>
