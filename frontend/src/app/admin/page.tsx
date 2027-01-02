@@ -44,6 +44,10 @@ const EVENT_LABELS: Record<string, string> = {
   protocol_generated: "Protocol",
   page_view: "Page",
   literacy_event: "How to read",
+  soul_invite_created: "Soul link",
+  soul_invite_previewed: "Soul preview",
+  soul_invite_accepted: "Soul connect",
+  soul_connection_approved: "Soul approved",
 };
 
 const LITERACY_VARIANT_LABELS: Record<string, string> = {
@@ -147,6 +151,22 @@ function notesFor(ev: UsageEvent): string {
     if (variantLabel) bits.push(variantLabel);
     if (m.step_id) bits.push(String(m.step_id));
     return bits.join(" · ") || "n/a";
+  }
+  if (ev.event_type === "soul_invite_created") {
+    return m.invite_id != null ? `Invite #${m.invite_id}` : "Link created";
+  }
+  if (ev.event_type === "soul_invite_previewed") {
+    const label = m.authenticated ? "Signed-in preview" : "Guest preview";
+    return m.time_unknown ? `${label} · unknown time` : label;
+  }
+  if (ev.event_type === "soul_invite_accepted") {
+    return m.connection_id != null ? `Connection #${m.connection_id}` : "Connected";
+  }
+  if (ev.event_type === "soul_connection_approved") {
+    if (m.connection_id != null) {
+      return `Connection #${m.connection_id}${m.via_invite ? " · via link" : ""}`;
+    }
+    return "Approved";
   }
   const bits: string[] = [];
   if (m.saved === true) bits.push("saved");
@@ -1254,6 +1274,7 @@ export default function AdminPage() {
                 { id: "protocol_generated", label: "Protocol" },
                 { id: "page_view", label: "Pages" },
                 { id: "literacy_event", label: "How to read" },
+                { id: "soul_link", label: "Soul links" },
               ].map((f) => (
                 <button
                   key={f.id || "all"}
@@ -1304,7 +1325,7 @@ export default function AdminPage() {
                             <td>
                               <div className="flex flex-wrap items-center gap-1.5">
                                 <strong className="text-fg">
-                                  {ev.display_name || ev.username || "n/a"}
+                                  {ev.display_name || ev.username || (ev.user_id == null && !ev.email ? "Guest" : "n/a")}
                                 </strong>
                                 {ev.is_seed_or_dev ? (
                                   <span className="admin-badge is-stone">Seed/dev</span>
@@ -1926,6 +1947,20 @@ export default function AdminPage() {
                         <li>Me natal: {detail.has_me_natal ? "Yes" : "No"}</li>
                         <li>People charts: {detail.people_count}</li>
                         <li>Partner tagged: {detail.partner_tagged ? "Yes" : "No"}</li>
+                        <li data-testid="person-soul-link-status">
+                          Soul link:{" "}
+                          {detail.soul_invite_status === "active"
+                            ? "Active"
+                            : detail.soul_invite_status === "paused"
+                              ? "Paused"
+                              : "None"}
+                        </li>
+                        <li data-testid="person-linked-soul-count">
+                          Linked Soul: {detail.linked_soul_count ?? 0}
+                          {(detail.pending_soul_requests ?? 0) > 0
+                            ? ` (${detail.pending_soul_requests} pending)`
+                            : ""}
+                        </li>
                         <li>Kit items: {detail.kit_items_active}</li>
                         <li className="col-span-2">
                           Moves done: {detail.move_completions}

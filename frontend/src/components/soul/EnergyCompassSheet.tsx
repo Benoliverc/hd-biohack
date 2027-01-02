@@ -274,15 +274,17 @@ function InspectionBody({
           <Sparkles className="h-4 w-4 shrink-0" aria-hidden />
           <span>{t("soul.compass.openReading")}</span>
         </button>
-        <Link
-          href={`/profile?person=${node.id}`}
-          data-testid="compass-open-chart"
-          onClick={onClose}
-          className="inline-flex min-h-11 w-full items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-border bg-elevated px-3.5 py-2.5 text-sm font-medium text-fg hover:border-growth"
-        >
-          <span>{t("soul.pair.openChartNamed", { name: node.name })}</span>
-          <ArrowUpRight className="h-4 w-4 shrink-0 text-fg-secondary" aria-hidden />
-        </Link>
+        {node.row.source !== "linked" ? (
+          <Link
+            href={`/profile?person=${node.id}`}
+            data-testid="compass-open-chart"
+            onClick={onClose}
+            className="inline-flex min-h-11 w-full items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-border bg-elevated px-3.5 py-2.5 text-sm font-medium text-fg hover:border-growth"
+          >
+            <span>{t("soul.pair.openChartNamed", { name: node.name })}</span>
+            <ArrowUpRight className="h-4 w-4 shrink-0 text-fg-secondary" aria-hidden />
+          </Link>
+        ) : null}
       </div>
     </div>
   );

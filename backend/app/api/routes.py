@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date, datetime, timedelta
 import logging
 import re
+import secrets
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import anyio
@@ -44,6 +45,8 @@ from ..models import (
     NatalChart,
     PasswordResetToken,
     ProtocolCompletion,
+    SoulConnection,
+    SoulInvite,
     SupplementInventory,
     UsageEvent,
     User,
@@ -131,6 +134,20 @@ from ..schemas import (
     AdminPlatformsOut,
     AdminUsersPage,
     AdminUserDetailOut,
+    SoulConnectionDeleteOut,
+    SoulConnectionRespondIn,
+    SoulConnectionRespondOut,
+    SoulConnectionRolePatchIn,
+    SoulConnectionRolePatchOut,
+    SoulConnectionsListOut,
+    SoulInviteAcceptOut,
+    SoulInviteOut,
+    SoulInvitePatchIn,
+    SoulInvitePreviewIn,
+    SoulInvitePreviewOut,
+    SoulInvitePublicOut,
+    SoulLinkedPersonOut,
+    SoulPendingConnectionOut,
     SoulSyncIn,
     SoulSyncOut,
     UserCreate,
@@ -463,6 +480,15 @@ def delete_account(
     db.query(PasswordResetToken).filter(PasswordResetToken.user_id == uid).delete(
         synchronize_session=False
     )
+    db.query(SoulInvite).filter(SoulInvite.user_id == uid).delete(
+        synchronize_session=False
+    )
+    db.query(SoulConnection).filter(
+        or_(
+            SoulConnection.requester_user_id == uid,
+            SoulConnection.recipient_user_id == uid,
+        )
+    ).delete(synchronize_session=False)
     db.query(UsageEvent).filter(
         (UsageEvent.user_id == uid) | (func.lower(UsageEvent.email) == email.lower())
     ).delete(synchronize_session=False)
@@ -1251,12 +1277,12 @@ async def calc_chart(
                         403,
                         "Free can keep one Me chart: update your existing chart instead of creating another.",
                     )
-            count = db.query(NatalChart).filter(NatalChart.user_id == owner_id).count()
+            count = _count_user_soul_slots(db, owner_id)
             if count >= MAX_CHARTS_PER_USER:
                 raise HTTPException(
                     400,
                     f"Chart limit reached ({MAX_CHARTS_PER_USER}/user). "
-                    "Delete a saved person before adding another.",
+                    "Delete or disconnect a person before adding another.",
                 )
             if slot_kind == "friend":
                 role_in = getattr(body, "role", None) or "person"
@@ -2443,6 +2469,725 @@ def telemetry_ingest(
             db.refresh(row)
     return {"status": "accepted", "id": row.id, "note": "V2 stub, not yet merged into protocols"}
 
+_RAW_BIRTH_KEYS = (
+    "birth_utc",
+    "design_utc",
+    "birth_date",
+    "birth_time",
+    "birth_city",
+    "lat",
+    "lon",
+    "timezone",
+    "utc_datetime",
+    "julian_day",
+    "personality_jd",
+    "design_jd",
+    "ambiguous_local_time",
+    "design_solar_arc_check",
+)
+
+_CENTER_DISPLAY_NAMES = {
+    "Head": "Head",
+    "Ajna": "Ajna",
+    "Throat": "Throat",
+    "G": "G / Identity",
+    "Heart": "Ego / Heart",
+    "Solar_Plexus": "Solar Plexus",
+    "Sacral": "Sacral",
+    "Spleen": "Spleen",
+    "Root": "Root",
+}
+
+
+def _generate_soul_invite_code() -> str:
+    return secrets.token_urlsafe(12)
+
+
+def _safe_invite_display_name(user: User) -> str:
+    first = (user.first_name or "").strip()
+    if first:
+        return first[:64]
+    email_local = (user.email or "").split("@")[0].strip().lower()
+    raw_display = (user.display_name or "").strip()
+    if raw_display and "@" not in raw_display:
+        token = raw_display.split()[0].strip()
+        if token and token.lower() != email_local:
+            return token[:64]
+    return "Baseline member"
+
+
+def _find_self_chart(db: Session, user_id: int) -> NatalChart | None:
+    return (
+        db.query(NatalChart)
+        .filter(NatalChart.user_id == user_id, NatalChart.slot_kind != "friend")
+        .order_by(NatalChart.id.desc())
+        .first()
+    )
+
+
+def _find_connection_between(
+    db: Session, user_a_id: int, user_b_id: int
+) -> SoulConnection | None:
+    return (
+        db.query(SoulConnection)
+        .filter(
+            or_(
+                (SoulConnection.requester_user_id == user_a_id)
+                & (SoulConnection.recipient_user_id == user_b_id),
+                (SoulConnection.requester_user_id == user_b_id)
+                & (SoulConnection.recipient_user_id == user_a_id),
+            )
+        )
+        .first()
+    )
+
+
+def _is_connection_visible_to(conn: SoulConnection, user_id: int) -> bool:
+    return (
+        conn.recipient_user_id == user_id and conn.status in ("pending", "accepted")
+    ) or (conn.requester_user_id == user_id and conn.status == "accepted")
+
+
+def _connection_role_for_user(conn: SoulConnection, user_id: int) -> str:
+    raw = (
+        conn.requester_role
+        if conn.requester_user_id == user_id
+        else conn.recipient_role
+    )
+    return raw if raw in ("person", "partner") else "person"
+
+
+def _count_visible_connections(db: Session, user_id: int) -> int:
+    return (
+        db.query(SoulConnection)
+        .filter(
+            or_(
+                (SoulConnection.recipient_user_id == user_id)
+                & (SoulConnection.status.in_(("pending", "accepted"))),
+                (SoulConnection.requester_user_id == user_id)
+                & (SoulConnection.status == "accepted"),
+            )
+        )
+        .count()
+    )
+
+
+def _count_user_soul_people(db: Session, user_id: int) -> int:
+    manual_friends = (
+        db.query(NatalChart)
+        .filter(NatalChart.user_id == user_id, NatalChart.slot_kind == "friend")
+        .count()
+    )
+    return manual_friends + _count_visible_connections(db, user_id)
+
+
+def _count_user_soul_slots(db: Session, user_id: int) -> int:
+    natal_count = db.query(NatalChart).filter(NatalChart.user_id == user_id).count()
+    return natal_count + _count_visible_connections(db, user_id)
+
+
+def _redacted_chart_payload(chart_json: dict | None) -> dict:
+    presented = present_chart(copy.deepcopy(chart_json or {}))
+    for key in _RAW_BIRTH_KEYS:
+        presented.pop(key, None)
+    return presented
+
+
+def _get_or_create_soul_invite(db: Session, user: User) -> tuple[SoulInvite, bool]:
+    existing = db.query(SoulInvite).filter(SoulInvite.user_id == user.id).first()
+    if existing is not None:
+        return existing, False
+    for _ in range(5):
+        invite = SoulInvite(
+            user_id=user.id,
+            code=_generate_soul_invite_code(),
+            status="active",
+        )
+        db.add(invite)
+        try:
+            db.commit()
+            db.refresh(invite)
+            return invite, True
+        except IntegrityError:
+            db.rollback()
+            again = db.query(SoulInvite).filter(SoulInvite.user_id == user.id).first()
+            if again is not None:
+                return again, False
+    raise HTTPException(500, "Could not create Soul invite link.")
+
+
+def _pick_positive_highlight(sync_result: dict) -> dict:
+    roles = sync_result.get("channel_roles") or {}
+    em = roles.get("electromagnetic") or []
+    if em:
+        ch = em[0]
+        gates = [int(g) for g in (ch.get("gates") or [])]
+        ch_id = "-".join(str(g) for g in sorted(gates)) if gates else None
+        ch_name = str(ch.get("channel") or "Spark").strip()
+        return {
+            "kind": "spark",
+            "channel_id": ch_id,
+            "channel_name": ch_name,
+            "gates": gates,
+            "center": None,
+            "title": f"Natural spark: {ch_name}",
+            "body": "Each of you brings one half of this channel, so something fresh wakes up when you are together.",
+        }
+    comp = roles.get("companionship") or []
+    if comp:
+        ch = comp[0]
+        gates = [int(g) for g in (ch.get("gates") or [])]
+        ch_id = "-".join(str(g) for g in sorted(gates)) if gates else None
+        ch_name = str(ch.get("channel") or "Bedrock").strip()
+        return {
+            "kind": "bedrock",
+            "channel_id": ch_id,
+            "channel_name": ch_name,
+            "gates": gates,
+            "center": None,
+            "title": f"Shared ground: {ch_name}",
+            "body": "You both carry this channel naturally, making this part of your connection feel familiar and steady.",
+        }
+    composite_defined = set((sync_result.get("composite") or {}).get("defined_centers") or [])
+    for item in sync_result.get("conditioning_strip") or []:
+        center = str(item.get("center") or "")
+        if item.get("direction") == "both_open" and center in composite_defined:
+            label = _CENTER_DISPLAY_NAMES.get(center, center.replace("_", " "))
+            return {
+                "kind": "center",
+                "channel_id": None,
+                "channel_name": None,
+                "gates": [],
+                "center": center,
+                "title": f"{label} lights up together",
+                "body": "Neither of you defines this center alone, yet together it switches on with clear focus.",
+            }
+    sig = sync_result.get("signature") or {}
+    return {
+        "kind": "signature",
+        "channel_id": None,
+        "channel_name": None,
+        "gates": [],
+        "center": None,
+        "title": str(sig.get("label") or "Shared pattern"),
+        "body": str(sig.get("subtext") or "Your two charts bring distinct rhythms that meet cleanly."),
+    }
+
+
+def _check_soul_add_allowed(db: Session, user: User) -> None:
+    if not _user_has_biohacking(user) and _count_user_soul_people(db, user.id) >= 1:
+        raise HTTPException(
+            403,
+            "Adding more Soul connections requires Pro. Existing connections stay unlocked.",
+        )
+    if _count_user_soul_slots(db, user.id) >= MAX_CHARTS_PER_USER:
+        raise HTTPException(
+            400,
+            f"Chart limit reached ({MAX_CHARTS_PER_USER}/user). "
+            "Delete or disconnect a person before adding another.",
+        )
+
+
+@router.get("/soul/invite", response_model=SoulInviteOut)
+def get_my_soul_invite(
+    db: Session = Depends(get_db),
+    current: User = Depends(get_current_user),
+):
+    """Return or create the caller's reusable personal Soul invite link."""
+    invite, created = _get_or_create_soul_invite(db, current)
+    if created:
+        record_usage_event(
+            user=current,
+            event_type="soul_invite_created",
+            metadata={"invite_id": invite.id},
+        )
+    self_chart = _find_self_chart(db, current.id)
+    chart_json = (self_chart.chart_json or {}) if self_chart else {}
+    return SoulInviteOut(
+        code=invite.code,
+        status="paused" if invite.status == "paused" else "active",
+        display_name=_safe_invite_display_name(current),
+        has_first_name=bool((current.first_name or "").strip()),
+        self_chart_ready=self_chart is not None,
+        type=chart_json.get("type"),
+        profile=chart_json.get("profile"),
+    )
+
+
+@router.patch("/soul/invite", response_model=SoulInviteOut)
+def patch_my_soul_invite(
+    body: SoulInvitePatchIn,
+    db: Session = Depends(get_db),
+    current: User = Depends(get_current_user),
+):
+    """Pause/resume, rotate the invite code, or update inline first_name."""
+    invite, _ = _get_or_create_soul_invite(db, current)
+    if body.status is not None:
+        invite.status = body.status
+    if body.first_name is not None:
+        trimmed = body.first_name.strip()
+        current.first_name = trimmed[:64] if trimmed else None
+    if body.reset:
+        rotated = False
+        for _ in range(5):
+            invite.code = _generate_soul_invite_code()
+            try:
+                db.commit()
+                rotated = True
+                break
+            except IntegrityError:
+                db.rollback()
+        if not rotated:
+            raise HTTPException(500, "Could not reset Soul invite link.")
+        db.refresh(invite)
+        db.refresh(current)
+    else:
+        db.commit()
+        db.refresh(invite)
+        db.refresh(current)
+
+    self_chart = _find_self_chart(db, current.id)
+    chart_json = (self_chart.chart_json or {}) if self_chart else {}
+    return SoulInviteOut(
+        code=invite.code,
+        status="paused" if invite.status == "paused" else "active",
+        display_name=_safe_invite_display_name(current),
+        has_first_name=bool((current.first_name or "").strip()),
+        self_chart_ready=self_chart is not None,
+        type=chart_json.get("type"),
+        profile=chart_json.get("profile"),
+    )
+
+
+@router.get("/soul/invites/{code}", response_model=SoulInvitePublicOut)
+def get_public_soul_invite(
+    code: str,
+    request: Request,
+    db: Session = Depends(get_db),
+    current: User | None = Depends(get_optional_user),
+):
+    """Public invite lookup (zero birth details or email exposed)."""
+    rate_limit("soul-invite-lookup", limit=30, window_sec=60, request=request)
+    invite = db.query(SoulInvite).filter(SoulInvite.code == code.strip()).first()
+    if invite is None:
+        raise HTTPException(404, "Invite link not found")
+    sender = db.get(User, invite.user_id)
+    sender_chart = _find_self_chart(db, invite.user_id) if sender else None
+    if sender is None or sender_chart is None:
+        raise HTTPException(404, "Invite link not found")
+
+    is_self = bool(current and current.id == sender.id)
+    already_connected = False
+    existing_conn_id: int | None = None
+    existing_virtual_id: int | None = None
+    if current and not is_self:
+        conn = _find_connection_between(db, sender.id, current.id)
+        if conn is not None and _is_connection_visible_to(conn, current.id):
+            already_connected = True
+            existing_conn_id = conn.id
+            existing_virtual_id = -conn.id
+
+    s_json = sender_chart.chart_json or {}
+    return SoulInvitePublicOut(
+        code=invite.code,
+        status="paused" if invite.status == "paused" else "active",
+        sender_name=_safe_invite_display_name(sender),
+        sender_type=s_json.get("type"),
+        sender_profile=s_json.get("profile"),
+        is_self=is_self,
+        already_connected=already_connected,
+        existing_connection_id=existing_conn_id,
+        existing_virtual_chart_id=existing_virtual_id,
+    )
+
+
+@router.post("/soul/invites/{code}/preview", response_model=SoulInvitePreviewOut)
+async def preview_soul_invite(
+    code: str,
+    body: SoulInvitePreviewIn,
+    request: Request,
+    db: Session = Depends(get_db),
+    current: User | None = Depends(get_optional_user),
+):
+    """Compute a positive First Glimpse preview without exposing raw birth data."""
+    rate_limit("soul-invite-preview", limit=10, window_sec=60, request=request)
+    invite = db.query(SoulInvite).filter(SoulInvite.code == code.strip()).first()
+    if invite is None:
+        raise HTTPException(404, "Invite link not found")
+    if invite.status == "paused":
+        raise HTTPException(409, "This invite link is paused.")
+    sender = db.get(User, invite.user_id)
+    sender_chart_row = _find_self_chart(db, invite.user_id) if sender else None
+    if sender is None or sender_chart_row is None:
+        raise HTTPException(404, "Invite link not found")
+    if current and current.id == sender.id:
+        raise HTTPException(400, "This is your own Soul link.")
+
+    already_connected = False
+    existing_conn_id: int | None = None
+    existing_virtual_id: int | None = None
+    if current:
+        existing_conn = _find_connection_between(db, sender.id, current.id)
+        if existing_conn is not None and _is_connection_visible_to(existing_conn, current.id):
+            already_connected = True
+            existing_conn_id = existing_conn.id
+            existing_virtual_id = -existing_conn.id
+
+    time_unknown = False
+    guest_label = (body.guest_name or "").strip()[:64] or "You"
+    if body.use_my_chart:
+        if current is None:
+            raise HTTPException(401, "Not authenticated")
+        my_row = _find_self_chart(db, current.id)
+        if my_row is None:
+            raise HTTPException(400, "Save your Me chart first.")
+        guest_chart = my_row.chart_json or {}
+        time_unknown = bool(my_row.time_unknown)
+        guest_label = _safe_invite_display_name(current)
+    else:
+        b_date = (body.birth_date or "").strip()
+        b_city = (body.birth_city or "").strip()
+        if not b_date:
+            raise HTTPException(422, "Enter a birth date.")
+        if not b_city and (body.lat is None or body.lon is None):
+            raise HTTPException(422, "Enter a birth city.")
+        time_unknown = bool(body.time_unknown)
+        b_time = UNKNOWN_BIRTH_TIME if time_unknown else (body.birth_time or "").strip()
+        if not b_time:
+            raise HTTPException(422, "Enter a birth time.")
+        if body.lat is not None and body.lon is not None:
+            if not (-90.0 <= body.lat <= 90.0 and -180.0 <= body.lon <= 180.0):
+                raise HTTPException(422, "Coordinates out of range.")
+            lat_val = float(body.lat)
+            lon_val = float(body.lon)
+        else:
+            try:
+                geo = await geocode_city_async(b_city, db)
+            except ValueError as exc:
+                raise HTTPException(400, str(exc)) from exc
+            lat_val = float(str(geo["lat"]))
+            lon_val = float(str(geo["lon"]))
+        y, m, d, hour, minute, second = _parse_birth(b_date, b_time)
+        try:
+            guest_chart = await anyio.to_thread.run_sync(
+                lambda: calculate_chart(
+                    y, m, d, hour, minute, second, lat=lat_val, lon=lon_val
+                )
+            )
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        except Exception as exc:  # noqa: BLE001
+            logger.exception("Soul invite preview calculation failed")
+            raise HTTPException(500, "Chart calculation failed.") from exc
+
+    sender_chart = sender_chart_row.chart_json or {}
+    sender_name = _safe_invite_display_name(sender)
+    sync_result = compute_soul_sync(
+        sender_chart,
+        guest_chart,
+        context="life",
+        self_meta={
+            "id": None,
+            "label": sender_name,
+            "type": sender_chart.get("type"),
+            "profile": sender_chart.get("profile"),
+            "authority": sender_chart.get("authority"),
+            "role": "self",
+        },
+        friend_meta={
+            "id": None,
+            "label": guest_label,
+            "type": guest_chart.get("type"),
+            "profile": guest_chart.get("profile"),
+            "authority": guest_chart.get("authority"),
+            "role": "person",
+        },
+    )
+
+    record_usage_event(
+        user=current,
+        event_type="soul_invite_previewed",
+        metadata={
+            "invite_id": invite.id,
+            "authenticated": bool(current),
+            "time_unknown": time_unknown,
+        },
+    )
+
+    return {
+        "code": invite.code,
+        "sender": sync_result["self"],
+        "guest": sync_result["friend"],
+        "signature": sync_result["signature"],
+        "spectrums": sync_result["spectrums"],
+        "positive_highlight": _pick_positive_highlight(sync_result),
+        "time_unknown": time_unknown,
+        "already_connected": already_connected,
+        "existing_connection_id": existing_conn_id,
+        "existing_virtual_chart_id": existing_virtual_id,
+    }
+
+
+@router.post("/soul/invites/{code}/accept", response_model=SoulInviteAcceptOut)
+def accept_soul_invite(
+    code: str,
+    request: Request,
+    db: Session = Depends(get_db),
+    current: User = Depends(get_current_user),
+):
+    """Connect caller's Me chart to the invite owner as a live SoulConnection."""
+    rate_limit("soul-invite-accept", limit=20, window_sec=60, request=request)
+    invite = db.query(SoulInvite).filter(SoulInvite.code == code.strip()).first()
+    if invite is None:
+        raise HTTPException(404, "Invite link not found")
+    if invite.status == "paused":
+        raise HTTPException(409, "This invite link is paused.")
+    sender = db.get(User, invite.user_id)
+    sender_chart = _find_self_chart(db, invite.user_id) if sender else None
+    if sender is None or sender_chart is None:
+        raise HTTPException(404, "Invite link not found")
+    if current.id == sender.id:
+        raise HTTPException(400, "This is your own Soul link.")
+    if _find_self_chart(db, current.id) is None:
+        raise HTTPException(400, "Save your Me chart before connecting.")
+
+    if _is_postgres():
+        db.query(User).filter(User.id == current.id).with_for_update().first()
+
+    sender_name = _safe_invite_display_name(sender)
+    existing = _find_connection_between(db, sender.id, current.id)
+    if existing is not None:
+        if _is_connection_visible_to(existing, current.id):
+            return SoulInviteAcceptOut(
+                ok=True,
+                connection_id=existing.id,
+                virtual_chart_id=-existing.id,
+                status="accepted" if existing.status == "accepted" else "pending",
+                already_connected=True,
+                sender_name=sender_name,
+            )
+        if existing.status == "ignored" and existing.recipient_user_id == current.id:
+            raise HTTPException(403, "This connection request is not available.")
+        _check_soul_add_allowed(db, current)
+        if existing.requester_user_id == current.id:
+            existing.status = "accepted"
+            existing.accepted_at = utcnow_naive()
+            db.commit()
+            db.refresh(existing)
+            record_usage_event(
+                user=current,
+                event_type="soul_connection_approved",
+                metadata={"connection_id": existing.id, "via_invite": True},
+            )
+            return SoulInviteAcceptOut(
+                ok=True,
+                connection_id=existing.id,
+                virtual_chart_id=-existing.id,
+                status="accepted",
+                already_connected=False,
+                sender_name=sender_name,
+            )
+        existing.status = "pending"
+        existing.requester_role = "person"
+        existing.recipient_role = "person"
+        existing.created_at = utcnow_naive()
+        existing.accepted_at = None
+        db.commit()
+        db.refresh(existing)
+        record_usage_event(
+            user=current,
+            event_type="soul_invite_accepted",
+            metadata={"invite_id": invite.id, "connection_id": existing.id},
+        )
+        return SoulInviteAcceptOut(
+            ok=True,
+            connection_id=existing.id,
+            virtual_chart_id=-existing.id,
+            status="pending",
+            already_connected=False,
+            sender_name=sender_name,
+        )
+
+    _check_soul_add_allowed(db, current)
+    conn = SoulConnection(
+        requester_user_id=sender.id,
+        recipient_user_id=current.id,
+        status="pending",
+        requester_role="person",
+        recipient_role="person",
+    )
+    db.add(conn)
+    db.commit()
+    db.refresh(conn)
+    record_usage_event(
+        user=current,
+        event_type="soul_invite_accepted",
+        metadata={"invite_id": invite.id, "connection_id": conn.id},
+    )
+    return SoulInviteAcceptOut(
+        ok=True,
+        connection_id=conn.id,
+        virtual_chart_id=-conn.id,
+        status="pending",
+        already_connected=False,
+        sender_name=sender_name,
+    )
+
+
+@router.get("/soul/connections", response_model=SoulConnectionsListOut)
+def list_soul_connections(
+    db: Session = Depends(get_db),
+    current: User = Depends(get_current_user),
+):
+    """List live connected people (negative virtual IDs, zero raw birth fields) and incoming pending requests."""
+    rows = (
+        db.query(SoulConnection)
+        .filter(
+            or_(
+                SoulConnection.requester_user_id == current.id,
+                SoulConnection.recipient_user_id == current.id,
+            )
+        )
+        .order_by(SoulConnection.id.desc())
+        .all()
+    )
+    connected: list[SoulLinkedPersonOut] = []
+    pending: list[SoulPendingConnectionOut] = []
+    for conn in rows:
+        other_id = (
+            conn.recipient_user_id
+            if conn.requester_user_id == current.id
+            else conn.requester_user_id
+        )
+        other_user = db.get(User, other_id)
+        other_chart_row = _find_self_chart(db, other_id) if other_user else None
+        if other_user is None or other_chart_row is None:
+            continue
+        other_name = _safe_invite_display_name(other_user)
+        raw_chart = other_chart_row.chart_json or {}
+        if _is_connection_visible_to(conn, current.id):
+            role = _connection_role_for_user(conn, current.id)
+            connected.append(
+                SoulLinkedPersonOut(
+                    id=-conn.id,
+                    connection_id=conn.id,
+                    label=other_name,
+                    slot_kind="friend",
+                    role="partner" if role == "partner" else "person",
+                    source="linked",
+                    birth_date=None,
+                    birth_time=None,
+                    time_unknown=bool(other_chart_row.time_unknown),
+                    birth_city=None,
+                    lat=None,
+                    lon=None,
+                    timezone=None,
+                    type=raw_chart.get("type"),
+                    profile=raw_chart.get("profile"),
+                    authority=raw_chart.get("authority"),
+                    strategy=raw_chart.get("strategy"),
+                    chart=_redacted_chart_payload(raw_chart),
+                )
+            )
+        elif conn.requester_user_id == current.id and conn.status == "pending":
+            pending.append(
+                SoulPendingConnectionOut(
+                    connection_id=conn.id,
+                    name=other_name,
+                    type=raw_chart.get("type"),
+                    profile=raw_chart.get("profile"),
+                    created_at=conn.created_at,
+                )
+            )
+    return SoulConnectionsListOut(connected=connected, pending=pending)
+
+
+@router.post("/soul/connections/{connection_id}/respond", response_model=SoulConnectionRespondOut)
+def respond_soul_connection(
+    connection_id: int,
+    body: SoulConnectionRespondIn,
+    db: Session = Depends(get_db),
+    current: User = Depends(get_current_user),
+):
+    """Approve or ignore an incoming pending Soul connection request."""
+    conn = db.get(SoulConnection, connection_id)
+    if (
+        conn is None
+        or conn.requester_user_id != current.id
+        or conn.status != "pending"
+    ):
+        raise HTTPException(404, "Connection request not found")
+
+    if body.action == "ignore":
+        conn.status = "ignored"
+        db.commit()
+        return SoulConnectionRespondOut(
+            ok=True,
+            connection_id=conn.id,
+            status="ignored",
+            virtual_chart_id=None,
+        )
+
+    if _is_postgres():
+        db.query(User).filter(User.id == current.id).with_for_update().first()
+    _check_soul_add_allowed(db, current)
+    conn.status = "accepted"
+    conn.accepted_at = utcnow_naive()
+    db.commit()
+    db.refresh(conn)
+    record_usage_event(
+        user=current,
+        event_type="soul_connection_approved",
+        metadata={"connection_id": conn.id},
+    )
+    return SoulConnectionRespondOut(
+        ok=True,
+        connection_id=conn.id,
+        status="accepted",
+        virtual_chart_id=-conn.id,
+    )
+
+
+@router.patch("/soul/connections/{connection_id}/role", response_model=SoulConnectionRolePatchOut)
+def patch_soul_connection_role(
+    connection_id: int,
+    body: SoulConnectionRolePatchIn,
+    db: Session = Depends(get_db),
+    current: User = Depends(get_current_user),
+):
+    """Update only the caller's independent role label (person | partner)."""
+    conn = db.get(SoulConnection, connection_id)
+    if conn is None or not _is_connection_visible_to(conn, current.id):
+        raise HTTPException(404, "Connection not found")
+    if conn.requester_user_id == current.id:
+        conn.requester_role = body.role
+    else:
+        conn.recipient_role = body.role
+    db.commit()
+    return SoulConnectionRolePatchOut(
+        ok=True,
+        connection_id=conn.id,
+        role=body.role,
+    )
+
+
+@router.delete("/soul/connections/{connection_id}", response_model=SoulConnectionDeleteOut)
+def delete_soul_connection(
+    connection_id: int,
+    db: Session = Depends(get_db),
+    current: User = Depends(get_current_user),
+):
+    """Disconnect a live Soul connection cleanly from either side."""
+    conn = db.get(SoulConnection, connection_id)
+    if conn is None or (
+        conn.requester_user_id != current.id and conn.recipient_user_id != current.id
+    ):
+        raise HTTPException(404, "Connection not found")
+    db.delete(conn)
+    db.commit()
+    return SoulConnectionDeleteOut(ok=True, connection_id=connection_id)
+
+
 @router.post("/soul/sync", response_model=SoulSyncOut)
 def soul_sync(
     body: SoulSyncIn,
@@ -2450,7 +3195,7 @@ def soul_sync(
     db: Session = Depends(get_db),
     current: User = Depends(get_current_user),
 ):
-    """Aura Alchemy between two natal charts owned by the same user."""
+    """Aura Alchemy between the caller's Me chart and an owned person or live SoulConnection."""
     rate_limit("soul-sync", limit=60, window_sec=60, request=request)
     if body.self_chart_id == body.friend_chart_id:
         raise HTTPException(400, "Pick two different charts")
@@ -2458,25 +3203,56 @@ def soul_sync(
         raise HTTPException(400, "Invalid context")
 
     # Ignore client-supplied user_id, act as the session user only.
-    user = current
+    # Grandfathered policy (Decision #3): any already-owned friend chart or
+    # active SoulConnection stays readable forever regardless of beta flag.
     owner_id = current.id
-    # Soft Pro gate (same truth as Protocols FE): Free cannot run Soul sync.
-    # Preview-as-Free is FE-only; DB-Pro accounts still pass here.
-    if not _user_has_biohacking(user):
-        raise HTTPException(403, "Soul sync requires Pro")
 
     self_row = db.get(NatalChart, body.self_chart_id)
-    friend_row = db.get(NatalChart, body.friend_chart_id)
-    if (
-        not self_row
-        or not friend_row
-        or self_row.user_id != owner_id
-        or friend_row.user_id != owner_id
-    ):
+    if not self_row or self_row.user_id != owner_id:
         raise HTTPException(404, "Chart not found")
 
-    chart_a = self_row.chart_json or {}
-    chart_b = friend_row.chart_json or {}
+    if body.friend_chart_id < 0:
+        conn = db.get(SoulConnection, -body.friend_chart_id)
+        if conn is None or not _is_connection_visible_to(conn, owner_id):
+            raise HTTPException(404, "Chart not found")
+        other_user_id = (
+            conn.recipient_user_id
+            if conn.requester_user_id == owner_id
+            else conn.requester_user_id
+        )
+        other_user = db.get(User, other_user_id)
+        other_chart_row = _find_self_chart(db, other_user_id) if other_user else None
+        if other_user is None or other_chart_row is None:
+            raise HTTPException(404, "Chart not found")
+        chart_a = self_row.chart_json or {}
+        chart_b = other_chart_row.chart_json or {}
+        friend_meta = {
+            "id": -conn.id,
+            "label": _safe_invite_display_name(other_user),
+            "type": chart_b.get("type"),
+            "profile": chart_b.get("profile"),
+            "authority": chart_b.get("authority"),
+            "role": _connection_role_for_user(conn, owner_id),
+        }
+    else:
+        friend_row = db.get(NatalChart, body.friend_chart_id)
+        if not friend_row or friend_row.user_id != owner_id:
+            raise HTTPException(404, "Chart not found")
+        chart_a = self_row.chart_json or {}
+        chart_b = friend_row.chart_json or {}
+        friend_meta = {
+            "id": friend_row.id,
+            "label": getattr(friend_row, "label", None) or "Friend",
+            "type": chart_b.get("type"),
+            "profile": chart_b.get("profile"),
+            "authority": chart_b.get("authority"),
+            "role": (
+                getattr(friend_row, "role", None)
+                if getattr(friend_row, "role", None) in ("partner", "person")
+                else "person"
+            ),
+        }
+
     # protocols ignored (Aura Alchemy dropped Fit-era co-reg toggles)
     result = compute_soul_sync(
         chart_a,
@@ -2490,18 +3266,8 @@ def soul_sync(
             "authority": chart_a.get("authority"),
             "role": getattr(self_row, "role", None) or "self",
         },
-        friend_meta={
-            "id": friend_row.id,
-            "label": getattr(friend_row, "label", None) or "Friend",
-            "type": chart_b.get("type"),
-            "profile": chart_b.get("profile"),
-            "authority": chart_b.get("authority"),
-            "role": (
-                getattr(friend_row, "role", None)
-                if getattr(friend_row, "role", None) in ("partner", "person")
-                else "person"
-            ),
-        },
+        friend_meta=friend_meta,
     )
     return result
+
 

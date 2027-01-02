@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
+import { Link2 } from "lucide-react";
 import type { SavedChartRow } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { quietTypeProfile, soulPersonDisplayName } from "@/lib/soulPairNames";
@@ -14,6 +15,8 @@ type SoulConnectSheetProps = {
   onSelect: (id: number) => void;
   onClose: () => void;
   onAddPerson?: () => void;
+  onInvite?: () => void;
+  onDisconnect?: (connectionId: number, name: string) => void;
 };
 
 export default function SoulConnectSheet({
@@ -23,6 +26,8 @@ export default function SoulConnectSheet({
   onSelect,
   onClose,
   onAddPerson,
+  onInvite,
+  onDisconnect,
 }: SoulConnectSheetProps) {
   const { t } = useI18n();
   const titleId = useId();
@@ -122,41 +127,88 @@ export default function SoulConnectSheet({
             const meta = quietTypeProfile(row.type, row.profile);
             const selected = row.id === selectedId;
             const initial = (name.trim()[0] || fallback[0] || "P").toUpperCase();
+            const isLinked = row.source === "linked" && row.connection_id != null;
             return (
-              <button
-                key={row.id}
-                type="button"
-                role="option"
-                aria-selected={selected}
-                className={`soul-connect-row${selected ? " is-sel" : ""}`}
-                data-testid={`soul-connect-person-${row.id}`}
-                onClick={() => {
-                  if (!selected) onSelect(row.id);
-                  onClose();
-                }}
-              >
-                <span className="soul-connect-av" aria-hidden>
-                  {initial}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="soul-connect-nm">
-                    {name}
-                    {row.role === "partner" ? (
-                      <span className="soul-pair-chip" style={{ marginLeft: 4 }}>
-                        {t("chart.people.partnerRole")}
+              <div key={row.id} className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={selected}
+                  className={`soul-connect-row min-w-0 flex-1${selected ? " is-sel" : ""}`}
+                  data-testid={`soul-connect-person-${row.id}`}
+                  onClick={() => {
+                    if (!selected) onSelect(row.id);
+                    onClose();
+                  }}
+                >
+                  <span className="soul-connect-av" aria-hidden>
+                    {initial}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="soul-connect-nm">
+                      {name}
+                      {row.role === "partner" ? (
+                        <span className="soul-pair-chip" style={{ marginLeft: 4 }}>
+                          {t("chart.people.partnerRole")}
+                        </span>
+                      ) : null}
+                      {isLinked ? (
+                        <span
+                          className="soul-pair-chip"
+                          style={{ marginLeft: 4 }}
+                          data-testid={`soul-linked-badge-${row.id}`}
+                        >
+                          {t("soulLink.linkedBadge")}
+                        </span>
+                      ) : null}
+                    </span>
+                    {meta ? (
+                      <span className="soul-connect-meta" style={{ display: "block" }}>
+                        {meta}
                       </span>
                     ) : null}
                   </span>
-                  {meta ? <span className="soul-connect-meta" style={{ display: "block" }}>{meta}</span> : null}
-                </span>
-                {selected ? (
-                  <span className="soul-connect-check" aria-hidden>
-                    ✓
-                  </span>
+                  {selected ? (
+                    <span className="soul-connect-check" aria-hidden>
+                      ✓
+                    </span>
+                  ) : null}
+                </button>
+                {isLinked && onDisconnect ? (
+                  <button
+                    type="button"
+                    data-testid={`soul-disconnect-${row.connection_id}`}
+                    onClick={() => {
+                      onDisconnect(row.connection_id!, name);
+                      onClose();
+                    }}
+                    className="shrink-0 rounded-lg border border-border bg-canvas px-2.5 py-2 text-[11px] font-medium text-fg-secondary transition hover:bg-danger-soft hover:text-danger"
+                  >
+                    {t("soulLink.disconnect")}
+                  </button>
                 ) : null}
-              </button>
+              </div>
             );
           })}
+          {onInvite ? (
+            <button
+              type="button"
+              className="soul-connect-add"
+              data-testid="soul-connect-invite"
+              onClick={() => {
+                onClose();
+                onInvite();
+              }}
+            >
+              <span className="soul-connect-av" aria-hidden>
+                <Link2 className="h-3.5 w-3.5" />
+              </span>
+              <span>
+                {t("soulLink.inviteAction")}
+                <small>{t("soulLink.inviteOrQr")}</small>
+              </span>
+            </button>
+          ) : null}
           {onAddPerson ? (
             <button
               type="button"

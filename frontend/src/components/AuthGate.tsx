@@ -8,12 +8,14 @@ import { useI18n } from "@/lib/i18n";
 import { RouteSkeleton } from "@/components/PageSkeleton";
 import { displaySerif } from "@/lib/fonts/displaySerif";
 import { normalizePathname } from "@/lib/pathname";
+import { clearPendingSoulInvite, readPendingSoulInvite } from "@/lib/soulInvitePending";
 
 const PUBLIC_PATHS = new Set(["/login", "/reset-password", "/privacy", "/delete-account"]);
 const TRY_CHART_PATH = "/try";
+const MEET_PATH = "/meet";
 
 /**
- * Soft client gate: no session → /login.
+ * Soft client gate: no session -> /login.
  * /login is always allowed. Waits for sessionReady so we don't bounce while hydrating.
  * A signed-in visit to /login goes to /profile until a You natal is confirmed, then Today.
  * After sessionReady with no user (e.g. /auth/me 401), /login shows the public form.
@@ -28,7 +30,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     setHydrated(true);
   }, []);
-  const isPublic = PUBLIC_PATHS.has(pathname) || pathname === TRY_CHART_PATH;
+  const isPublic = PUBLIC_PATHS.has(pathname) || pathname === TRY_CHART_PATH || pathname === MEET_PATH;
   const signedInOnLogin = Boolean(
     sessionReady && user && pathname === "/login" && readSessionUserId() && readSessionToken()
   );
@@ -51,11 +53,17 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
       router.replace("/login");
       return;
     }
-    // Already signed in visiting /login → Chart if no You natal, Today if there is one.
+    // Already signed in visiting /login -> Chart if no You natal, Today if there is one.
     // Wait until the You-chart bind is known so returners do not flash Chart, and
     // first-run accounts never flash Today or Home. Password-reset stays reachable.
     if (sessionId && user && pathname === "/login") {
       if (natalBindingLoading) return;
+      const pendingInvite = readPendingSoulInvite();
+      if (pendingInvite) {
+        clearPendingSoulInvite();
+        router.replace(`/meet?c=${encodeURIComponent(pendingInvite)}`);
+        return;
+      }
       router.replace(natalChart ? "/transits" : "/profile");
     }
   }, [sessionReady, user, pathname, isPublic, router, natalChart, natalBindingLoading]);
@@ -146,6 +154,9 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
     );
   }
 
+  if (pathname === MEET_PATH) {
+    return <div className={`${displaySerif.variable} display-serif-scope contents`}>{children}</div>;
+  }
   if (isPublic && pathname !== TRY_CHART_PATH) return <>{children}</>;
   return <div className={`${displaySerif.variable} display-serif-scope contents`}>{children}</div>;
 }

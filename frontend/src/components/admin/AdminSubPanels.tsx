@@ -849,6 +849,84 @@ export function AdminInsightsExtras({
           </p>
         </div>
       </div>
+
+      {(() => {
+        const sl = insights?.soul_links;
+        return (
+          <article className="admin-card space-y-3" data-testid="admin-soul-links-insights">
+            <div>
+              <h3 className="admin-section-title">Soul invite links</h3>
+              <p className="mt-1 text-sm text-fg-secondary">
+                Invite link funnel for the selected HKT window plus live all-time totals, seed/dev excluded.
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              <div className="admin-card-muted">
+                <p className="admin-kicker">Links created</p>
+                <p className="admin-kpi-num">{sl?.invites_created ?? 0}</p>
+                <p className="mt-1 text-xs text-fg-secondary">New links in window</p>
+              </div>
+              <div className="admin-card-muted">
+                <p className="admin-kicker">Previews</p>
+                <p className="admin-kpi-num">{sl?.previews_total ?? 0}</p>
+                <p className="mt-1 text-xs text-fg-secondary">
+                  {sl?.previews_guest ?? 0} guest · {sl?.previews_signed_in ?? 0} signed in
+                </p>
+              </div>
+              <div className="admin-card-muted">
+                <p className="admin-kicker">Connections</p>
+                <p className="admin-kpi-num">{sl?.accepts ?? 0}</p>
+                <p className="mt-1 text-xs text-fg-secondary">
+                  {sl?.preview_to_accept_pct != null
+                    ? `${sl.preview_to_accept_pct}% of previews`
+                    : "No previews yet"}
+                </p>
+              </div>
+              <div className="admin-card-muted">
+                <p className="admin-kicker">Mutual approvals</p>
+                <p className="admin-kpi-num">{sl?.approvals ?? 0}</p>
+                <p className="mt-1 text-xs text-fg-secondary">Approved on both sides</p>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="admin-card-muted">
+                <p className="admin-kicker">Live links</p>
+                <p className="text-lg font-semibold tabular-nums text-fg">
+                  {sl?.active_invites ?? 0} active
+                </p>
+                <p className="mt-0.5 text-xs text-fg-secondary">
+                  {sl?.paused_invites ?? 0} paused
+                </p>
+              </div>
+              <div className="admin-card-muted">
+                <p className="admin-kicker">Mutual pairs</p>
+                <p className="text-lg font-semibold tabular-nums text-fg">
+                  {sl?.connected_pairs ?? 0}
+                </p>
+                <p className="mt-0.5 text-xs text-fg-secondary">
+                  {sl?.pending_pairs ?? 0} pending
+                </p>
+              </div>
+              <div className="admin-card-muted">
+                <p className="admin-kicker">Ignored</p>
+                <p className="text-lg font-semibold tabular-nums text-fg">
+                  {sl?.ignored_pairs ?? 0}
+                </p>
+                <p className="mt-0.5 text-xs text-fg-secondary">All-time requests</p>
+              </div>
+              <div className="admin-card-muted">
+                <p className="admin-kicker">Members linked</p>
+                <p className="text-lg font-semibold tabular-nums text-fg">
+                  {sl?.unique_connected_users ?? 0}
+                </p>
+                <p className="mt-0.5 text-xs text-fg-secondary">
+                  {sl?.unique_sharers ?? 0} sharers
+                </p>
+              </div>
+            </div>
+          </article>
+        );
+      })()}
     </div>
   );
 }

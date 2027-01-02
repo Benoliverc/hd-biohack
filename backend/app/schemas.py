@@ -910,6 +910,23 @@ class AdminOverviewPulseOut(BaseModel):
     client_errors: AdminClientErrorHealthOut | None = None
 
 
+class AdminSoulLinkStatsOut(BaseModel):
+    invites_created: int = 0
+    previews_total: int = 0
+    previews_guest: int = 0
+    previews_signed_in: int = 0
+    accepts: int = 0
+    approvals: int = 0
+    preview_to_accept_pct: float | None = None
+    active_invites: int = 0
+    paused_invites: int = 0
+    connected_pairs: int = 0
+    pending_pairs: int = 0
+    ignored_pairs: int = 0
+    unique_sharers: int = 0
+    unique_connected_users: int = 0
+
+
 class AdminInsightsOut(BaseModel):
     period_days: int
     active_users: int
@@ -931,6 +948,7 @@ class AdminInsightsOut(BaseModel):
     tab_adoption: list[AdminTabAdoptionOut] = Field(default_factory=list)
     hd_type_mix: AdminHdTypeMixOut = Field(default_factory=AdminHdTypeMixOut)
     feature_adoption: AdminFeatureAdoptionOut = Field(default_factory=AdminFeatureAdoptionOut)
+    soul_links: AdminSoulLinkStatsOut = Field(default_factory=AdminSoulLinkStatsOut)
 
 
 class AdminUserListItem(BaseModel):
@@ -983,6 +1001,9 @@ class AdminUserDetailOut(BaseModel):
     has_me_natal: bool = False
     people_count: int = 0
     partner_tagged: bool = False
+    soul_invite_status: str | None = None
+    linked_soul_count: int = 0
+    pending_soul_requests: int = 0
     charts_generated: int = 0
     protocols_generated: int = 0
     page_views: dict[str, int] = Field(default_factory=dict)
@@ -1094,3 +1115,135 @@ class MindStyleStateOut(BaseModel):
 
 class MindStyleDeleteOut(BaseModel):
     ok: bool = True
+
+
+class SoulInviteOut(BaseModel):
+    code: str
+    status: Literal["active", "paused"] = "active"
+    display_name: str
+    has_first_name: bool = False
+    self_chart_ready: bool = False
+    type: str | None = None
+    profile: str | None = None
+
+
+class SoulInvitePatchIn(BaseModel):
+    status: Literal["active", "paused"] | None = None
+    reset: bool = False
+    first_name: str | None = Field(None, max_length=64)
+
+
+class SoulInvitePublicOut(BaseModel):
+    code: str
+    status: Literal["active", "paused"] = "active"
+    sender_name: str
+    sender_type: str | None = None
+    sender_profile: str | None = None
+    is_self: bool = False
+    already_connected: bool = False
+    existing_connection_id: int | None = None
+    existing_virtual_chart_id: int | None = None
+
+
+class SoulInvitePreviewIn(BaseModel):
+    use_my_chart: bool = False
+    birth_date: str | None = Field(None, max_length=32)
+    birth_time: str | None = Field(None, max_length=32)
+    birth_city: str | None = Field(None, max_length=255)
+    lat: float | None = None
+    lon: float | None = None
+    time_unknown: bool = False
+    guest_name: str | None = Field(None, max_length=64)
+
+
+class SoulInvitePositiveHighlightOut(BaseModel):
+    kind: Literal["spark", "bedrock", "center", "signature"]
+    channel_id: str | None = None
+    channel_name: str | None = None
+    gates: list[int] = Field(default_factory=list)
+    center: str | None = None
+    title: str
+    body: str
+
+
+class SoulInvitePreviewOut(BaseModel):
+    code: str
+    sender: SoulPersonOut
+    guest: SoulPersonOut
+    signature: SoulSignatureOut
+    spectrums: list[SoulSpectrumOut]
+    positive_highlight: SoulInvitePositiveHighlightOut
+    time_unknown: bool = False
+    already_connected: bool = False
+    existing_connection_id: int | None = None
+    existing_virtual_chart_id: int | None = None
+
+
+class SoulInviteAcceptOut(BaseModel):
+    ok: bool = True
+    connection_id: int
+    virtual_chart_id: int
+    status: Literal["pending", "accepted"]
+    already_connected: bool = False
+    sender_name: str
+
+
+class SoulLinkedPersonOut(BaseModel):
+    id: int
+    connection_id: int
+    label: str
+    slot_kind: Literal["friend"] = "friend"
+    role: Literal["person", "partner"] = "person"
+    source: Literal["linked"] = "linked"
+    birth_date: str | None = None
+    birth_time: str | None = None
+    time_unknown: bool = False
+    birth_city: str | None = None
+    lat: float | None = None
+    lon: float | None = None
+    timezone: str | None = None
+    type: str | None = None
+    profile: str | None = None
+    authority: str | None = None
+    strategy: str | None = None
+    chart: dict[str, Any]
+
+
+class SoulPendingConnectionOut(BaseModel):
+    connection_id: int
+    name: str
+    type: str | None = None
+    profile: str | None = None
+    created_at: UtcDatetime | None = None
+
+
+class SoulConnectionsListOut(BaseModel):
+    connected: list[SoulLinkedPersonOut]
+    pending: list[SoulPendingConnectionOut]
+
+
+class SoulConnectionRespondIn(BaseModel):
+    action: Literal["approve", "ignore"]
+
+
+class SoulConnectionRespondOut(BaseModel):
+    ok: bool = True
+    connection_id: int
+    status: Literal["accepted", "ignored"]
+    virtual_chart_id: int | None = None
+
+
+class SoulConnectionRolePatchIn(BaseModel):
+    role: Literal["person", "partner"]
+
+
+class SoulConnectionRolePatchOut(BaseModel):
+    ok: bool = True
+    connection_id: int
+    role: Literal["person", "partner"]
+
+
+class SoulConnectionDeleteOut(BaseModel):
+    ok: bool = True
+    connection_id: int
+

@@ -286,6 +286,9 @@ def _ensure_performance_indexes() -> None:
         "CREATE INDEX IF NOT EXISTS ix_password_reset_tokens_user_used ON password_reset_tokens (user_id, used_at)",
         "CREATE INDEX IF NOT EXISTS ix_protocol_completions_user_chart_kind_day ON protocol_completions (user_id, chart_id, kind, day)",
         "CREATE INDEX IF NOT EXISTS ix_auth_sessions_user_revoked ON auth_sessions (user_id, revoked_at)",
+        "CREATE INDEX IF NOT EXISTS ix_soul_invites_code_status ON soul_invites (code, status)",
+        "CREATE INDEX IF NOT EXISTS ix_soul_connections_requester_status ON soul_connections (requester_user_id, status)",
+        "CREATE INDEX IF NOT EXISTS ix_soul_connections_recipient_status ON soul_connections (recipient_user_id, status)",
     )
     with engine.begin() as conn:
         for stmt in statements:

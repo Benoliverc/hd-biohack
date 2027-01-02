@@ -209,3 +209,8 @@ jobs:
         env:
           NEXT_PUBLIC_API_URL: http://localhost:8000
         run: npm run build
+      - name: Build (Mobile Export)
+        env:
+          BUILD_TARGET: mobile
+          NEXT_PUBLIC_API_URL: https://api-production-7527.up.railway.app
+        run: npm run build:mobile

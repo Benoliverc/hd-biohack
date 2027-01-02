@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Compass, Plus, Users } from "lucide-react";
+import { ChevronDown, Compass, Link2, Plus, Users } from "lucide-react";
 import type { SavedChartRow } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { triggerHaptic } from "@/lib/haptics";
@@ -21,6 +21,7 @@ type Props = {
   onSelectPerson: (id: number) => void;
   onChangeViewMode: (next: "connections" | "compass") => void;
   onAddPerson?: () => void;
+  onInvite?: () => void;
 };
 
 /**
@@ -36,6 +37,7 @@ export default function SoulUtilityBar({
   onSelectPerson,
   onChangeViewMode,
   onAddPerson,
+  onInvite,
 }: Props) {
   const { t } = useI18n();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -193,6 +195,23 @@ export default function SoulUtilityBar({
             </Link>
           )}
 
+          {onInvite ? (
+            <button
+              type="button"
+              data-testid="soul-utility-invite"
+              aria-label={t("soulLink.inviteAction")}
+              title={t("soulLink.inviteAction")}
+              onClick={() => {
+                void triggerHaptic("light");
+                setMenuOpen(false);
+                onInvite();
+              }}
+              className="soul-recent-chip is-icon shrink-0"
+            >
+              <Link2 className="h-3.5 w-3.5" aria-hidden />
+            </button>
+          ) : null}
+
           {menuOpen && overflow.length > 0 ? (
             <div
               className="soul-more-dropdown soul-p1-enter"
@@ -246,6 +265,20 @@ export default function SoulUtilityBar({
                 })}
               </div>
               <div className="my-1 border-t border-border" />
+              {onInvite ? (
+                <button
+                  type="button"
+                  data-testid="soul-utility-menu-invite"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onInvite();
+                  }}
+                  className="flex min-h-10 w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-medium text-fg hover:bg-sunken"
+                >
+                  <Link2 className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                  <span>{t("soulLink.inviteAction")}</span>
+                </button>
+              ) : null}
               {onAddPerson ? (
                 <button
                   type="button"
@@ -264,7 +297,7 @@ export default function SoulUtilityBar({
                   href="/profile?new=person#people-form"
                   data-testid="soul-utility-add-person"
                   onClick={() => setMenuOpen(false)}
-                  className="flex min-h-10 items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-medium text-growth hover:bg-sunken"
+                  className="flex min-h-10 items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-medium text-growth hover:bg-sunken"
                 >
                   <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden />
                   <span>{t("soul.chrome.addPersonOnChart")}</span>

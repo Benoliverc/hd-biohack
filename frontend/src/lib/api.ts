@@ -348,6 +348,9 @@ export type SavedChartRow = {
   slot_kind?: "self" | "friend" | string;
   /** People charts: person | partner. Me: self. */
   role?: "self" | "person" | "partner" | string;
+  /** manual for owned NatalChart rows; linked for live SoulConnection rows. */
+  source?: "manual" | "linked";
+  connection_id?: number;
   birth_date?: string;
   birth_time?: string;
   /** True when the natal was saved with an unknown birth time (noon default). */
@@ -612,7 +615,11 @@ export type UsageEventType =
   | "chart_generated"
   | "protocol_generated"
   | "page_view"
-  | "literacy_event";
+  | "literacy_event"
+  | "soul_invite_created"
+  | "soul_invite_previewed"
+  | "soul_invite_accepted"
+  | "soul_connection_approved";
 
 export type PageVisitStat = {
   views: number;
@@ -851,6 +858,23 @@ export type AdminOverviewPulse = {
   client_errors?: AdminClientErrorHealth | null;
 };
 
+export type AdminSoulLinkStats = {
+  invites_created: number;
+  previews_total: number;
+  previews_guest: number;
+  previews_signed_in: number;
+  accepts: number;
+  approvals: number;
+  preview_to_accept_pct: number | null;
+  active_invites: number;
+  paused_invites: number;
+  connected_pairs: number;
+  pending_pairs: number;
+  ignored_pairs: number;
+  unique_sharers: number;
+  unique_connected_users: number;
+};
+
 export type AdminInsights = {
   period_days: number;
   active_users: number;
@@ -872,6 +896,7 @@ export type AdminInsights = {
   tab_adoption?: AdminTabAdoption[];
   hd_type_mix?: AdminHdTypeMix;
   feature_adoption?: AdminFeatureAdoption;
+  soul_links?: AdminSoulLinkStats;
 };
 
 export type AdminUserListItem = {
@@ -922,6 +947,9 @@ export type AdminUserDetail = {
   has_me_natal: boolean;
   people_count: number;
   partner_tagged: boolean;
+  soul_invite_status?: string | null;
+  linked_soul_count?: number;
+  pending_soul_requests?: number;
   charts_generated: number;
   protocols_generated: number;
   page_views: Record<string, number>;
@@ -1568,6 +1596,193 @@ export const api = {
       req<MindStyleCombinedView | null>(`/mind-style/combined-view?${qs}`),
     );
   },
+  getSoulInvite: () => {
+    const scope = readActiveCacheUserScope();
+    return cachedGet(`soulInvite:${scope}`, 60_000, () =>
+      req<SoulInviteState>("/soul/invite"),
+    );
+  },
+  patchSoulInvite: (body: {
+    status?: "active" | "paused";
+    reset?: boolean;
+    first_name?: string;
+  }) =>
+    req<SoulInviteState>("/soul/invite", {
+      method: "PATCH",
+      body: JSON.stringify(body),
+    }).then((res) => {
+      invalidateCachePrefix("soulInvite:");
+      return res;
+    }),
+  getPublicSoulInvite: (code: string) =>
+    req<SoulInvitePublic>(`/soul/invites/${encodeURIComponent(code.trim())}`),
+  previewSoulInvite: (code: string, body: SoulInvitePreviewRequest) =>
+    req<SoulInvitePreview>(`/soul/invites/${encodeURIComponent(code.trim())}/preview`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  acceptSoulInvite: (code: string) =>
+    req<SoulInviteAcceptResult>(`/soul/invites/${encodeURIComponent(code.trim())}/accept`, {
+      method: "POST",
+    }).then((res) => {
+      invalidateCachePrefix("soulConnections:");
+      return res;
+    }),
+  getSoulConnections: async (): Promise<SoulConnectionsList> => {
+    const scope = readActiveCacheUserScope();
+    return cachedGet(`soulConnections:${scope}`, 30_000, async () => {
+      const raw = await req<SoulConnectionsListRaw>("/soul/connections");
+      return {
+        connected: (raw.connected || []).map((row) => ({
+          id: row.id,
+          connection_id: row.connection_id,
+          label: row.label,
+          slot_kind: "friend",
+          role: row.role === "partner" ? "partner" : "person",
+          source: "linked",
+          time_unknown: Boolean(row.time_unknown),
+          birth_city: "",
+          type: row.type || "",
+          profile: row.profile || "",
+          authority: row.authority || undefined,
+          strategy: row.strategy || undefined,
+          chart: row.chart || {},
+        })),
+        pending: raw.pending || [],
+      };
+    });
+  },
+  respondSoulConnection: (connectionId: number, action: "approve" | "ignore") =>
+    req<SoulConnectionRespondResult>(`/soul/connections/${connectionId}/respond`, {
+      method: "POST",
+      body: JSON.stringify({ action }),
+    }).then((res) => {
+      invalidateCachePrefix("soulConnections:");
+      return res;
+    }),
+  setSoulConnectionRole: (connectionId: number, role: "person" | "partner") =>
+    req<{ ok: boolean; connection_id: number; role: "person" | "partner" }>(
+      `/soul/connections/${connectionId}/role`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ role }),
+      },
+    ).then((res) => {
+      invalidateCachePrefix("soulConnections:");
+      return res;
+    }),
+  deleteSoulConnection: (connectionId: number) =>
+    req<{ ok: boolean; connection_id: number }>(`/soul/connections/${connectionId}`, {
+      method: "DELETE",
+    }).then((res) => {
+      invalidateCachePrefix("soulConnections:");
+      return res;
+    }),
+};
+
+export type SoulInviteState = {
+  code: string;
+  status: "active" | "paused";
+  display_name: string;
+  has_first_name: boolean;
+  self_chart_ready: boolean;
+  type?: string | null;
+  profile?: string | null;
+};
+
+export type SoulInvitePublic = {
+  code: string;
+  status: "active" | "paused";
+  sender_name: string;
+  sender_type?: string | null;
+  sender_profile?: string | null;
+  is_self: boolean;
+  already_connected: boolean;
+  existing_connection_id?: number | null;
+  existing_virtual_chart_id?: number | null;
+};
+
+export type SoulInvitePreviewRequest = {
+  use_my_chart?: boolean;
+  birth_date?: string;
+  birth_time?: string;
+  birth_city?: string;
+  lat?: number | null;
+  lon?: number | null;
+  time_unknown?: boolean;
+  guest_name?: string;
+};
+
+export type SoulInvitePositiveHighlight = {
+  kind: "spark" | "bedrock" | "center" | "signature";
+  channel_id?: string | null;
+  channel_name?: string | null;
+  gates: number[];
+  center?: string | null;
+  title: string;
+  body: string;
+};
+
+export type SoulInvitePreview = {
+  code: string;
+  sender: SoulPerson;
+  guest: SoulPerson;
+  signature: SoulSignature;
+  spectrums: SoulSpectrum[];
+  positive_highlight: SoulInvitePositiveHighlight;
+  time_unknown: boolean;
+  already_connected: boolean;
+  existing_connection_id?: number | null;
+  existing_virtual_chart_id?: number | null;
+};
+
+export type SoulInviteAcceptResult = {
+  ok: boolean;
+  connection_id: number;
+  virtual_chart_id: number;
+  status: "pending" | "accepted";
+  already_connected: boolean;
+  sender_name: string;
+};
+
+export type SoulPendingConnection = {
+  connection_id: number;
+  name: string;
+  type?: string | null;
+  profile?: string | null;
+  created_at?: string | null;
+};
+
+type SoulLinkedPersonRaw = {
+  id: number;
+  connection_id: number;
+  label: string;
+  slot_kind: "friend";
+  role: "person" | "partner";
+  source: "linked";
+  time_unknown?: boolean;
+  type?: string | null;
+  profile?: string | null;
+  authority?: string | null;
+  strategy?: string | null;
+  chart?: Record<string, unknown>;
+};
+
+type SoulConnectionsListRaw = {
+  connected: SoulLinkedPersonRaw[];
+  pending: SoulPendingConnection[];
+};
+
+export type SoulConnectionsList = {
+  connected: SavedChartRow[];
+  pending: SoulPendingConnection[];
+};
+
+export type SoulConnectionRespondResult = {
+  ok: boolean;
+  connection_id: number;
+  status: "accepted" | "ignored";
+  virtual_chart_id?: number | null;
 };
 
 export type MindStyleState = {

@@ -275,3 +275,40 @@ class DataMigration(Base):
 
     name: Mapped[str] = mapped_column(String(128), primary_key=True)
     applied_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow_naive)
+
+
+class SoulInvite(Base):
+    """Reusable personal Soul invite link (one row per user, zero birth data)."""
+
+    __tablename__ = "soul_invites"
+    __table_args__ = (
+        Index("ix_soul_invites_code_status", "code", "status"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), unique=True, index=True)
+    code: Mapped[str] = mapped_column(String(32), unique=True, index=True)
+    status: Mapped[str] = mapped_column(String(16), default="active")  # active | paused
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow_naive)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow_naive, onupdate=utcnow_naive)
+
+
+class SoulConnection(Base):
+    """Live cross-user Soul connection referencing derived Me charts only."""
+
+    __tablename__ = "soul_connections"
+    __table_args__ = (
+        UniqueConstraint("requester_user_id", "recipient_user_id", name="uq_soul_connection_pair"),
+        Index("ix_soul_connections_requester_status", "requester_user_id", "status"),
+        Index("ix_soul_connections_recipient_status", "recipient_user_id", "status"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    requester_user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    recipient_user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    status: Mapped[str] = mapped_column(String(16), default="pending")  # pending | accepted | ignored
+    requester_role: Mapped[str] = mapped_column(String(16), default="person")  # person | partner
+    recipient_role: Mapped[str] = mapped_column(String(16), default="person")  # person | partner
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow_naive)
+    accepted_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+

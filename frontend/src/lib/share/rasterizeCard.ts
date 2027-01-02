@@ -98,6 +98,7 @@ export async function rasterizeOffscreenCard(
     // Nested SVG inside foreignObject taints Chromium canvases. Rasterize
     // BodyGraph (and any other) SVGs to PNG imgs first, then capture the node.
     await replaceSvgsWithPngImages(card);
+    await waitForImages(card);
     await waitFrames(1);
 
     const blob = await elementToPngBlob(card, size.w, size.h);
@@ -111,6 +112,25 @@ export async function rasterizeOffscreenCard(
     root = null;
     host.remove();
   }
+}
+
+async function waitForImages(root: HTMLElement): Promise<void> {
+  const imgs = Array.from(root.querySelectorAll("img"));
+  await Promise.all(
+    imgs.map(async (img) => {
+      if (img.getAttribute("data-share-svg-raster") === "true") return;
+      if (!img.complete) {
+        await new Promise<void>((resolve) => {
+          const done = () => resolve();
+          img.addEventListener("load", done, { once: true });
+          img.addEventListener("error", done, { once: true });
+        });
+      }
+      if (typeof img.decode === "function") {
+        await img.decode().catch(() => undefined);
+      }
+    }),
+  );
 }
 
 /**

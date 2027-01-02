@@ -1,0 +1,78 @@
+.meet-stage {
+  background-image:
+    radial-gradient(circle at 86% 6%, rgba(196, 91, 56, 0.08) 0%, transparent 42%),
+    radial-gradient(circle at 12% 94%, rgba(63, 98, 77, 0.09) 0%, transparent 46%);
+}
+
+@keyframes meetFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.meet-fade {
+  animation: meetFadeUp 280ms ease-out both;
+}
+
+@keyframes meetOrbitA {
+  0% {
+    transform: translateX(-28px) scale(0.95);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translateX(-6px) scale(1.04);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-28px) scale(0.95);
+    opacity: 0.72;
+  }
+}
+
+@keyframes meetOrbitB {
+  0% {
+    transform: translateX(28px) scale(0.95);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translateX(6px) scale(1.04);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(28px) scale(0.95);
+    opacity: 0.72;
+  }
+}
+
+.meet-orbit-a {
+  animation: meetOrbitA 900ms ease-in-out infinite;
+}
+
+.meet-orbit-b {
+  animation: meetOrbitB 900ms ease-in-out infinite;
+}
+
+.meet-art-dark {
+  display: none;
+}
+
+:is(.dark, [data-theme="dark"]) .meet-art-light {
+  display: none;
+}
+
+:is(.dark, [data-theme="dark"]) .meet-art-dark {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meet-fade,
+  .meet-orbit-a,
+  .meet-orbit-b {
+    animation: none;
+  }
+}

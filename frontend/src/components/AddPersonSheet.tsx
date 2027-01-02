@@ -19,6 +19,7 @@ export type AddPersonSheetProps = {
   savedCount?: number;
   maxPeople?: number;
   defaultRole?: "person" | "partner";
+  onInvite?: () => void;
 };
 
 type FieldErrors = {
@@ -36,6 +37,7 @@ export function AddPersonSheet({
   savedCount,
   maxPeople = 10,
   defaultRole = "person",
+  onInvite,
 }: AddPersonSheetProps) {
   const { user, ensureUser } = useApp();
   const { t } = useI18n();
@@ -271,6 +273,30 @@ export function AddPersonSheet({
             <X className="h-4 w-4" aria-hidden />
           </button>
         </div>
+
+        {context === "soul" && onInvite ? (
+          <button
+            type="button"
+            data-testid="add-person-invite-banner"
+            onClick={() => {
+              handleClose();
+              onInvite();
+            }}
+            className="mt-4 flex w-full items-start justify-between gap-3 rounded-xl border border-border bg-canvas px-3.5 py-3 text-left transition hover:bg-sunken"
+          >
+            <span className="min-w-0 space-y-0.5">
+              <span className="block text-xs font-semibold text-fg">
+                {t("soulLink.addBannerTitle")}
+              </span>
+              <span className="block text-xs leading-relaxed text-fg-secondary">
+                {t("soulLink.addBannerBody")}
+              </span>
+            </span>
+            <span className="shrink-0 self-center text-xs font-semibold text-growth-text">
+              {t("soulLink.inviteShort")}
+            </span>
+          </button>
+        ) : null}
 
         {atLimit ? (
           <p
