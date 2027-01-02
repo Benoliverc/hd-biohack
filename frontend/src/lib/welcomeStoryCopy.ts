@@ -3,7 +3,7 @@ import type { Locale } from "@/lib/i18n/types";
 
 export type WelcomeStorySlide = 0 | 1 | 2;
 
-type BundleLocale = "en" | "nl";
+type BundleLocale = "en" | "nl" | "es";
 export type HdTypeId = "projector" | "manifesting_generator" | "generator" | "manifestor" | "reflector";
 export type AuthorityId =
   | "emotional"
@@ -18,7 +18,7 @@ export type WelcomeStoryInput = {
   typeKey: string;
   authorityStr: string;
   definedCenters: readonly string[];
-  locale: Locale;
+  locale: Locale | "es";
 };
 
 export type WelcomeStoryModel = {
@@ -57,42 +57,44 @@ const CANONICAL_CENTERS = new Set<CenterKey>(KEY_OPEN_CENTER_PRIORITY);
 
 function normWelcomeCenter(raw: string): CenterKey | null {
   const cleaned = raw.trim().toLowerCase().replace(/[\s-]+/g, "_");
-  if (cleaned === "head" || cleaned === "crown") return "Head";
+  if (cleaned === "head" || cleaned === "crown" || cleaned === "cabeza") return "Head";
   if (cleaned === "ajna") return "Ajna";
-  if (cleaned === "throat") return "Throat";
-  if (cleaned === "g" || cleaned === "g_center" || cleaned === "self" || cleaned === "identity") return "G";
-  if (cleaned === "heart" || cleaned === "ego" || cleaned === "will") return "Heart";
+  if (cleaned === "throat" || cleaned === "garganta") return "Throat";
+  if (cleaned === "g" || cleaned === "g_center" || cleaned === "centro_g" || cleaned === "self" || cleaned === "identity") return "G";
+  if (cleaned === "heart" || cleaned === "ego" || cleaned === "will" || cleaned === "corazon" || cleaned === "corazón") return "Heart";
   if (cleaned === "sacral") return "Sacral";
-  if (cleaned === "solar_plexus" || cleaned === "solarplexus" || cleaned === "emotional") {
+  if (cleaned === "solar_plexus" || cleaned === "solarplexus" || cleaned === "plexo_solar" || cleaned === "emotional") {
     return "Solar_Plexus";
   }
-  if (cleaned === "spleen" || cleaned === "splenic") return "Spleen";
-  if (cleaned === "root") return "Root";
+  if (cleaned === "spleen" || cleaned === "splenic" || cleaned === "bazo") return "Spleen";
+  if (cleaned === "root" || cleaned === "raiz" || cleaned === "raíz") return "Root";
   return null;
 }
 
-function bundleLocale(locale: Locale): BundleLocale {
-  return locale === "nl" ? "nl" : "en";
+function bundleLocale(locale: Locale | "es"): BundleLocale {
+  if (locale === "nl") return "nl";
+  if (locale === "es") return "es";
+  return "en";
 }
 
 function normalizeType(typeName: string): HdTypeId {
   const lower = typeName.trim().toLowerCase();
-  if (lower.includes("manifesting generator")) return "manifesting_generator";
-  if (lower.includes("generator")) return "generator";
-  if (lower.includes("manifestor")) return "manifestor";
+  if (lower.includes("manifesting generator") || lower.includes("generador manifestante")) return "manifesting_generator";
+  if (lower.includes("generator") || lower.includes("generador")) return "generator";
+  if (lower.includes("manifestor") || lower.includes("manifestador")) return "manifestor";
   if (lower.includes("reflector")) return "reflector";
   return "projector";
 }
 
 function normalizeAuthority(authority: string): AuthorityId {
   const lower = authority.trim().toLowerCase();
-  if (lower.includes("emotional") || lower.includes("solar plexus")) return "emotional";
+  if (lower.includes("emotional") || lower.includes("solar plexus") || lower.includes("plexo solar")) return "emotional";
   if (lower.includes("sacral")) return "sacral";
-  if (lower.includes("splenic") || lower.includes("spleen")) return "splenic";
-  if (lower.includes("ego") || lower.includes("heart")) return "ego";
-  if (lower.includes("self-projected") || lower.includes("self projected")) return "self_projected";
+  if (lower.includes("splenic") || lower.includes("spleen") || lower.includes("esplén") || lower.includes("bazo")) return "splenic";
+  if (lower.includes("ego") || lower.includes("heart") || lower.includes("coraz")) return "ego";
+  if (lower.includes("self-projected") || lower.includes("self projected") || lower.includes("autoproyect")) return "self_projected";
   if (lower.includes("lunar") || lower === "none") return "lunar";
-  if (lower.includes("mental") || lower.includes("environment") || lower.includes("outer")) {
+  if (lower.includes("mental") || lower.includes("environment") || lower.includes("outer") || lower.includes("entorno")) {
     return "mental";
   }
   return "emotional";
@@ -203,6 +205,53 @@ const TYPE_WELCOME_COPY: Record<BundleLocale, Record<HdTypeId, TypeWelcomeEntry>
       offTrackDesc: "Een signaal dat de omgeving of het tempo je leegtrekt.",
     },
   },
+  es: {
+    projector: {
+      auraLine: "Lees con profundidad a las personas y a los sistemas. Tu energía es enfocada y sabia: está pensada para guiar, no para trabajar sin descanso.",
+      strategyAction: "Comparte tu mejor perspectiva donde te reconozcan y te inviten. Protege tu energía cuando nadie pidió tu opinión.",
+      compassTip: "Observa hoy un momento en que esperar la invitación cuida tu energía para el lugar adecuado.",
+      inFlowLabel: "Éxito",
+      inFlowDesc: "Reconocimiento genuino y energía viva sin forzar.",
+      offTrackLabel: "Amargura",
+      offTrackDesc: "Señal de que diste energía sin invitación o demasiado pronto.",
+    },
+    manifesting_generator: {
+      auraLine: "Tienes una energía rápida y versátil. Tu impulso fluye mejor cuando sigues chispas reales y te permites tomar atajos.",
+      strategyAction: "Responde a algo concreto frente a ti, pruébalo rápido y da un aviso breve antes de cambiar de rumbo.",
+      compassTip: "Saltar pasos forma parte de tu ritmo, siempre que tu cuerpo haya dicho primero un sí claro.",
+      inFlowLabel: "Satisfacción y paz",
+      inFlowDesc: "Impulso creativo tras un sí visceral y un aviso claro.",
+      offTrackLabel: "Frustración y rabia",
+      offTrackDesc: "Señal de que aceleraste sin escuchar tu cuerpo o sin avisar antes.",
+    },
+    generator: {
+      auraLine: "Llevas una energía vital constante y magnética. Cuando te dedicas a lo que realmente te enciende, todo a tu alrededor lo nota.",
+      strategyAction: "Deja de forzar ideas en blanco y responde a opciones, propuestas y momentos concretos que despierten un sí en tu cuerpo.",
+      compassTip: "Si insistes en algo que te agota, esa sensación plana es información muy valiosa.",
+      inFlowLabel: "Satisfacción",
+      inFlowDesc: "Energía constante puesta en lo que de verdad te motiva.",
+      offTrackLabel: "Frustración",
+      offTrackDesc: "Señal de que empujaste sin un sí interno auténtico.",
+    },
+    manifestor: {
+      auraLine: "Tu diseño abre nuevos caminos de forma independiente. Tu impacto llega más limpio cuando las personas se sienten consideradas y no sorprendidas.",
+      strategyAction: "Sigue tu impulso real de iniciar y avisa brevemente a quienes se verán afectados antes de moverte.",
+      compassTip: "Informar no es pedir permiso: simplemente despeja fricción de tu camino.",
+      inFlowLabel: "Paz",
+      inFlowDesc: "Espacio abierto para actuar desde un impulso genuino.",
+      offTrackLabel: "Rabia",
+      offTrackDesc: "Señal de fricción porque faltó informar a las demás personas.",
+    },
+    reflector: {
+      auraLine: "Reflejas la salud y el ambiente de cada lugar al que entras. Con los 9 centros abiertos, tu claridad nace del tiempo y del entorno adecuado.",
+      strategyAction: "Dale a las decisiones grandes cerca de un ciclo lunar completo mientras conversas con personas de confianza en lugares sanos.",
+      compassTip: "Si un espacio se siente pesado de pronto, revisa el ambiente antes de culparte.",
+      inFlowLabel: "Sorpresa",
+      inFlowDesc: "Asombro y bienestar cuando el entorno acompaña tu ritmo.",
+      offTrackLabel: "Decepción",
+      offTrackDesc: "Señal de que el lugar o el ritmo te está drenando.",
+    },
+  },
 };
 
 type AuthorityWelcomeEntry = {
@@ -284,6 +333,43 @@ const AUTHORITY_WELCOME_COPY: Record<BundleLocale, Record<AuthorityId, Authority
       decisionTitle: "Je omgeving helpt je helder hardop denken",
       decisionBody: "Je hoofd is sterk in meedenken met anderen, maar voor jezelf helpen een rustig klankbord en een plek die goed voelt.",
       testThisWeek: "Bespreek één eigen vraag met iemand die je vertrouwt, puur om je eigen helderheid te horen.",
+    },
+  },
+  es: {
+    emotional: {
+      decisionTitle: "La claridad llega con el tiempo, nunca en el instante",
+      decisionBody: "Tu ánimo se mueve en una ola natural. Evita cerrar compromisos importantes en un pico de euforia o en un bajón: deja que la ola se asiente.",
+      testThisWeek: "Ante una petición pequeña, responde: 'Lo pienso con calma y te digo mañana' en vez de contestar al instante.",
+    },
+    sacral: {
+      decisionTitle: "Tu cuerpo responde más rápido que tu mente",
+      decisionBody: "Tu sí o tu no más claro aparece al instante en el cuerpo, como un impulso que se abre o un freno neutro, antes de que la cabeza haga listas.",
+      testThisWeek: "Pide a alguien dos preguntas simples de sí o no y observa tu reacción física en el primer medio segundo.",
+    },
+    splenic: {
+      decisionTitle: "Tu intuición habla una sola vez, suave, en el presente",
+      decisionBody: "Confía en esa señal silenciosa justo cuando ocurre algo. No grita ni se repite, y darle demasiadas vueltas suele apagarla.",
+      testThisWeek: "Nota hoy un pequeño instinto silencioso (una ruta, una llamada, una tarea) y síguelo antes de debatirlo.",
+    },
+    ego: {
+      decisionTitle: "Sigue aquello con lo que de verdad quieres comprometerte",
+      decisionBody: "Tu claridad nace del deseo honesto, no de la culpa ni del deber. Pregúntate si realmente deseas sostener esto con tu energía.",
+      testThisWeek: "Antes de aceptar un plan, pregúntate sin rodeos: '¿De verdad quiero esto y también hay algo para mí?'",
+    },
+    self_projected: {
+      decisionTitle: "Escucha tu propia verdad en voz alta",
+      decisionBody: "Conversar con alguien de confianza que solo escucha te permite oír qué opción suena viva y honesta en tu propia voz.",
+      testThisWeek: "Elige una decisión abierta y habla en voz alta sobre ambas opciones dos minutos sin pedir consejo.",
+    },
+    lunar: {
+      decisionTitle: "El tiempo y los buenos espacios revelan tu respuesta",
+      decisionBody: "No tienes que decidir al ritmo de todo el mundo. Observa cómo se siente una opción en distintos días, ánimos y conversaciones.",
+      testThisWeek: "Dale unos días extra a una decisión sin urgencia y nota cómo cambia tu mirada en dos lugares distintos.",
+    },
+    mental: {
+      decisionTitle: "Tu entorno te ayuda a pensar en voz alta",
+      decisionBody: "Tu mente brilla evaluando ideas para otras personas, pero para tus propias decisiones necesitas buen ambiente y alguien que sepa escuchar.",
+      testThisWeek: "Comenta una pregunta personal con alguien de confianza solo para escuchar tu propia claridad, sin pedir su veredicto.",
     },
   },
 };

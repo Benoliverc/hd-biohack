@@ -95,7 +95,9 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
           <h1 className="text-lg font-semibold text-fg">
             {locale === "nl"
               ? "We kunnen Baseline even niet bereiken"
-              : "We couldn't reach Baseline right now"}
+              : (locale as string) === "es"
+                ? "No pudimos conectar con Baseline ahora mismo"
+                : "We couldn't reach Baseline right now"}
           </h1>
           <p className="mt-2 text-sm text-fg-secondary">{usersError}</p>
           <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
@@ -116,10 +118,14 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
               {retryingSession
                 ? locale === "nl"
                   ? "Bezig…"
-                  : "Retrying…"
+                  : (locale as string) === "es"
+                    ? "Reintentando…"
+                    : "Retrying…"
                 : locale === "nl"
                   ? "Opnieuw proberen"
-                  : "Retry"}
+                  : (locale as string) === "es"
+                    ? "Reintentar"
+                    : "Retry"}
             </button>
             <button
               type="button"
@@ -130,7 +136,11 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
               data-testid="auth-signout-button"
               className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-canvas px-5 py-2.5 text-sm font-medium text-fg hover:bg-sunken"
             >
-              {locale === "nl" ? "Uitloggen" : "Sign out"}
+              {locale === "nl"
+                ? "Uitloggen"
+                : (locale as string) === "es"
+                  ? "Cerrar sesión"
+                  : "Sign out"}
             </button>
           </div>
         </div>

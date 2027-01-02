@@ -194,7 +194,12 @@ export function TryBodygraphFigure({
     }
   }
 
-  const label = locale === "nl" ? "Jouw Human Design BodyGraph" : "Your Human Design BodyGraph";
+  const label =
+    locale === "nl"
+      ? "Jouw Human Design BodyGraph"
+      : (locale as string) === "es"
+        ? "Tu gráfico de Diseño Humano"
+        : "Your Human Design BodyGraph";
 
   return (
     <svg

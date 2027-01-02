@@ -55,6 +55,32 @@ CARDS = {
             "right": "Open tot het nodig is",
         },
     ],
+    "es": [
+        {
+            "axis": "ei",
+            "scenario": "Después de un día entero con gente, ¿qué te ayuda a recuperar energía?",
+            "left": "Tiempo con gente",
+            "right": "Tiempo a solas",
+        },
+        {
+            "axis": "sn",
+            "scenario": "Cuando escuchas una idea nueva, ¿en qué te fijas primero?",
+            "left": "Los hechos y detalles",
+            "right": "Las posibilidades",
+        },
+        {
+            "axis": "tf",
+            "scenario": "Al evaluar una decisión, ¿en qué confías primero?",
+            "left": "Lógica y justicia",
+            "right": "Personas y valores",
+        },
+        {
+            "axis": "jp",
+            "scenario": "Cuando tienes un compromiso esta semana, ¿cómo prefieres planificarlo?",
+            "left": "Definido desde antes",
+            "right": "Abierto hasta el momento",
+        },
+    ],
 }
 
 SCALE_LABELS = {
@@ -72,11 +98,18 @@ SCALE_LABELS = {
         "Neigt naar: {pole}",
         "Sterk: {pole}",
     ],
+    "es": [
+        "Muy cerca de: {pole}",
+        "Más cerca de: {pole}",
+        "Punto medio: sin preferencia",
+        "Más cerca de: {pole}",
+        "Muy cerca de: {pole}",
+    ],
 }
 
 
 def spectrum_payload(locale: str) -> dict:
-    lang = "nl" if locale == "nl" else "en"
+    lang = locale if locale in CARDS else "en"
     cards = []
     for card in CARDS[lang]:
         labels = []

@@ -435,7 +435,11 @@ export function SharePairCard({
                   color: tokens.accent,
                 }}
               >
-                {isNl ? "Opvallend pluspunt" : "Key spark"}
+                {isNl
+                  ? "Opvallend pluspunt"
+                  : shareLocale === "es"
+                    ? "Chispa principal"
+                    : "Key spark"}
               </div>
               <div
                 style={{
@@ -495,7 +499,9 @@ export function SharePairCard({
           >
             {isNl
               ? "Zonder geboortegegevens op de kaart"
-              : "Shared without birth details"}
+              : shareLocale === "es"
+                ? "Sin datos de nacimiento en la tarjeta"
+                : "Shared without birth details"}
           </span>
         </div>
       </div>

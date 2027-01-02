@@ -144,9 +144,77 @@ _PASSWORD_RESET_HTML_NL = """<!DOCTYPE html>
 """
 
 
-def _password_reset_html(*, reset_url: str, is_nl: bool) -> str:
+_PASSWORD_RESET_HTML_ES = """<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restablece tu contraseña de Baseline</title>
+</head>
+<body style="margin:0;padding:0;background:#f7f6f2;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7f6f2;">
+  <tr>
+    <td align="center" style="padding:40px 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #ddd8ce;border-radius:16px;">
+        <tr>
+          <td align="center" style="padding:36px 32px 8px;">
+            <img src="https://hdbaseline.com/apple-icon.png" width="64" height="64" alt="Baseline" style="display:block;border-radius:14px;">
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:12px 32px 0;font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.25;color:#1c201d;">
+            Restablece tu contraseña
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:12px 36px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.5;color:#5e645c;">
+            Elige una nueva contraseña para tu cuenta de Baseline.
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:28px 32px 8px;">
+            <a href="__RESET_URL__" style="display:inline-block;background:#3a5642;color:#f7f6f2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;font-weight:600;text-decoration:none;padding:14px 28px;border-radius:999px;">Elegir nueva contraseña</a>
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:16px 36px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#82877e;">
+            Este enlace vence en 60 minutos y solo se puede usar una vez.
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:28px 32px 0;">
+            <div style="border-top:1px solid #efece4;font-size:0;line-height:0;">&nbsp;</div>
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:16px 36px 32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#82877e;">
+            Si no pediste este cambio, puedes ignorar este correo. Tu contraseña seguirá siendo la misma.
+          </td>
+        </tr>
+      </table>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;">
+        <tr>
+          <td align="center" style="padding:18px 16px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:1.5;color:#82877e;">
+            Baseline · <a href="https://hdbaseline.com" style="color:#4a6b53;text-decoration:none;">hdbaseline.com</a>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>
+"""
+
+
+def _password_reset_html(*, reset_url: str, lang: str) -> str:
     """Render the approved password reset HTML with the real reset URL."""
-    template = _PASSWORD_RESET_HTML_NL if is_nl else _PASSWORD_RESET_HTML_EN
+    if lang == "nl":
+        template = _PASSWORD_RESET_HTML_NL
+    elif lang == "es":
+        template = _PASSWORD_RESET_HTML_ES
+    else:
+        template = _PASSWORD_RESET_HTML_EN
     return template.replace(_RESET_URL_PLACEHOLDER, html.escape(reset_url, quote=True))
 
 
@@ -244,29 +312,38 @@ def send_password_reset_email(*, to_email: str, reset_url: str, locale: str = "e
             {"status": 0, "from_domain": from_domain, "error_name": "missing_resend_api_key"},
         )
         return False
-    is_nl = (locale or "").strip().lower().startswith("nl")
-    subject = "Stel een nieuw wachtwoord in voor Baseline" if is_nl else "Reset your Baseline password"
-    text = (
-        (
+    raw_locale = (locale or "").strip().lower()
+    lang = "nl" if raw_locale.startswith("nl") else "es" if raw_locale.startswith("es") else "en"
+    if lang == "nl":
+        subject = "Stel een nieuw wachtwoord in voor Baseline"
+        text = (
             "Kies een nieuw wachtwoord voor je Baseline-account:\n\n"
             f"{reset_url}\n\n"
             "Deze link verloopt over 60 minuten en kan maar één keer worden gebruikt. "
             "Heb je dit niet aangevraagd? Dan kun je deze e-mail negeren."
         )
-        if is_nl
-        else (
+    elif lang == "es":
+        subject = "Restablece tu contraseña de Baseline"
+        text = (
+            "Elige una nueva contraseña para tu cuenta de Baseline:\n\n"
+            f"{reset_url}\n\n"
+            "Este enlace vence en 60 minutos y solo se puede usar una vez. "
+            "Si no pediste este cambio, puedes ignorar este correo."
+        )
+    else:
+        subject = "Reset your Baseline password"
+        text = (
             "Choose a new password for Baseline:\n\n"
             f"{reset_url}\n\n"
             "This link expires soon and can only be used once. "
             "If you did not ask for a reset, you can ignore this email."
         )
-    )
     payload = {
         "from": from_addr,
         "to": [to_email],
         "subject": subject,
         "text": text,
-        "html": _password_reset_html(reset_url=reset_url, is_nl=is_nl),
+        "html": _password_reset_html(reset_url=reset_url, lang=lang),
     }
     try:
         res = httpx.post(

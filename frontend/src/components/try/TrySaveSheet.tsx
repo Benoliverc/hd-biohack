@@ -70,7 +70,7 @@ export function TrySaveSheet({ birth, chart, intent, onBack }: Props) {
       const session = await api.register({
         email: em,
         password,
-        preferred_locale: locale === "nl" ? "nl" : "en",
+        preferred_locale: locale === "nl" ? "nl" : (locale as string) === "es" ? "es" : "en",
       });
       writeSessionToken(session.access_token);
 

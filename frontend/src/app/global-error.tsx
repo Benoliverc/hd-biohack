@@ -20,7 +20,7 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  const [isNl, setIsNl] = useState(false);
+  const [lang, setLang] = useState<"en" | "nl" | "es">("en");
 
   useEffect(() => {
     if (attemptStaleChunkRecovery(error, { isNative: isNativePlatformSafe() })) {
@@ -33,10 +33,12 @@ export default function GlobalError({
       digest: error?.digest,
     });
     try {
-      const docLang = document.documentElement.lang || "";
-      const stored = localStorage.getItem("hd-biohack:preferred-locale") || "";
-      if (docLang.toLowerCase().startsWith("nl") || stored.toLowerCase().startsWith("nl")) {
-        setIsNl(true);
+      const docLang = (document.documentElement.lang || "").toLowerCase();
+      const stored = (localStorage.getItem("hd-biohack:preferred-locale") || "").toLowerCase();
+      if (docLang.startsWith("nl") || stored.startsWith("nl")) {
+        setLang("nl");
+      } else if (docLang.startsWith("es") || stored.startsWith("es")) {
+        setLang("es");
       }
     } catch {
       /* ignore */
@@ -44,7 +46,7 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <html lang={isNl ? "nl" : "en"}>
+    <html lang={lang}>
       <body
         style={{
           margin: 0,
@@ -70,12 +72,18 @@ export default function GlobalError({
           }}
         >
           <h1 style={{ fontSize: "18px", fontWeight: 600, margin: 0 }}>
-            {isNl ? "Er is iets misgegaan" : "Something went wrong"}
+            {lang === "nl"
+              ? "Er is iets misgegaan"
+              : lang === "es"
+                ? "Algo salió mal"
+                : "Something went wrong"}
           </h1>
           <p style={{ fontSize: "14px", color: "#525c56", marginTop: "8px", lineHeight: 1.5 }}>
-            {isNl
+            {lang === "nl"
               ? "Je opgeslagen gegevens zijn veilig. Vernieuw de pagina om verder te gaan in Baseline."
-              : "Your saved data is safe. Reload to continue using Baseline."}
+              : lang === "es"
+                ? "Tus datos guardados están seguros. Recarga la página para seguir usando Baseline."
+                : "Your saved data is safe. Reload to continue using Baseline."}
           </p>
           <div style={{ marginTop: "20px", display: "flex", gap: "10px", justifyContent: "center" }}>
             <button
@@ -99,7 +107,11 @@ export default function GlobalError({
                 cursor: "pointer",
               }}
             >
-              {isNl ? "Opnieuw proberen" : "Try again"}
+              {lang === "nl"
+                ? "Opnieuw proberen"
+                : lang === "es"
+                  ? "Intentar de nuevo"
+                  : "Try again"}
             </button>
             <button
               type="button"
@@ -120,7 +132,7 @@ export default function GlobalError({
                 alignItems: "center",
               }}
             >
-              {isNl ? "Naar Today" : "Go to Today"}
+              {lang === "nl" ? "Naar Today" : lang === "es" ? "Ir a Hoy" : "Go to Today"}
             </button>
           </div>
         </div>

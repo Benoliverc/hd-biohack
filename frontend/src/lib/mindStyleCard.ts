@@ -12,7 +12,7 @@ export type MindStyleCardModel = {
   letters: MindStyleCardLetter[];
 };
 
-type Locale = "en" | "nl";
+type Locale = "en" | "nl" | "es";
 
 const SAMPLE_COPY: Record<
   Locale,
@@ -44,11 +44,23 @@ const SAMPLE_COPY: Record<
       P: "Met Emotionele autoriteit geeft opties openhouden je gevoel de tijd om tot rust te komen. De open optie die als een echte uitnodiging naar je toekomt, is de moeite waard om verder te bekijken.",
     },
   },
+  es: {
+    meet: "Dónde coinciden: mirar hacia adelante. Tu línea 6 crece por etapas y tiendes a ver en qué puede convertirse algo. Sueles notar hacia dónde va una persona o un plan antes de llegar allí.",
+    differ:
+      "Dónde chocan: gente y descanso. Sueles recargar energía con otras personas, mientras que tu línea 2 y tu energía de Proyector necesitan calma y descanso. El tiempo acompañado te activa, y el tiempo a solas te devuelve esa energía.",
+    letters: {
+      E: "Con Definición partida, otras personas pueden ayudar a unir lo que en ti se siente separado. Conversar algo en voz alta ayuda a que esas partes encuentren conexión.",
+      N: "Poder, tu Perspectiva, le da un enfoque práctico al futuro que imaginas. Tu Cabeza abierta puede absorber las preguntas de los demás, así que observa cuál futuro es realmente tuyo.",
+      F: "Con Autoridad Emocional, lo que sientes por las personas cercanas se aclara con el tiempo. Quienes permanecen a tu lado dicen mucho sobre lo que valoras.",
+      P: "Con Autoridad Emocional, mantener las opciones abiertas da tiempo para que tus emociones se asienten. La opción abierta que llega como una invitación real merece tu atención.",
+    },
+  },
 };
 
 const LABELS: Record<Locale, { meet: string; differ: string }> = {
   en: { meet: "Where they meet", differ: "Where they differ" },
   nl: { meet: "Waar ze samenkomen", differ: "Waar ze schuren" },
+  es: { meet: "Dónde coinciden", differ: "Dónde chocan" },
 };
 
 const LETTER_NOTES: Record<Locale, Record<string, string>> = {
@@ -72,10 +84,22 @@ const LETTER_NOTES: Record<Locale, Record<string, string>> = {
     J: "Je houdt van een duidelijk plan.",
     P: "Je houdt graag opties open.",
   },
+  es: {
+    E: "Sueles recargar energía con gente.",
+    I: "Sueles recargar energía a solas.",
+    S: "Empiezas por lo concreto del momento.",
+    N: "Miras en qué puede convertirse algo.",
+    T: "Evalúas decisiones por lógica y justicia.",
+    F: "Evalúas decisiones por personas y valores.",
+    J: "Prefieres un plan claro.",
+    P: "Prefieres mantener opciones abiertas.",
+  },
 };
 
 function langOf(locale: string): Locale {
-  return locale === "nl" ? "nl" : "en";
+  if (locale === "nl") return "nl";
+  if (locale === "es") return "es";
+  return "en";
 }
 
 function lowerLead(lead: string): string {
@@ -91,15 +115,22 @@ function sentences(text: string): string[] {
 }
 
 function mentionsSixLineChapters(text: string): boolean {
-  return /6 line grows in chapters/i.test(text) || /6e lijn groeit in hoofdstukken/i.test(text);
+  return (
+    /6 line grows in chapters/i.test(text) ||
+    /6e lijn groeit in hoofdstukken/i.test(text) ||
+    /línea 6 crece por etapas/i.test(text)
+  );
 }
 
 function mentionsTwoLine(text: string): boolean {
-  return /\b2 line\b/i.test(text) || /\b2e lijn\b/i.test(text);
+  return /\b2 line\b/i.test(text) || /\b2e lijn\b/i.test(text) || /\blínea 2\b/i.test(text);
 }
 
 function mentionsProjectorRest(text: string): boolean {
-  return /Projector/i.test(text) && (/rest/i.test(text) || /rust/i.test(text));
+  return (
+    /Projector|Proyector/i.test(text) &&
+    (/rest/i.test(text) || /rust/i.test(text) || /descanso/i.test(text))
+  );
 }
 
 function isSampleView(view: MindStyleCombinedView): boolean {
@@ -113,11 +144,11 @@ function isSampleView(view: MindStyleCombinedView): boolean {
   const n = byLetter.N;
   const f = byLetter.F;
   const p = byLetter.P;
-  if (!e || !/Split Definition|Gespleten definitie/i.test(e.text)) return false;
-  if (!n || !/Power|Kracht/i.test(n.text)) return false;
-  if (!/open Head|open Hoofd/i.test(`${n.text} ${n.chart_line}`)) return false;
-  if (!f || !/Emotional Authority|Emotionele autoriteit/i.test(f.text)) return false;
-  if (!p || !/Emotional Authority|Emotionele autoriteit/i.test(p.text)) return false;
+  if (!e || !/Split Definition|Gespleten definitie|Definición partida/i.test(e.text)) return false;
+  if (!n || !/Power|Kracht|Poder/i.test(n.text)) return false;
+  if (!/open Head|open Hoofd|Cabeza abierta/i.test(`${n.text} ${n.chart_line}`)) return false;
+  if (!f || !/Emotional Authority|Emotionele autoriteit|Autoridad Emocional/i.test(f.text)) return false;
+  if (!p || !/Emotional Authority|Emotionele autoriteit|Autoridad Emocional/i.test(p.text)) return false;
   return true;
 }
 
@@ -154,6 +185,7 @@ function shortenENote(text: string, differText: string, locale: Locale): string 
   next = next
     .replace(/, which can sit beside recharging with people\.?$/i, ".")
     .replace(/, en dat kan naast opladen met mensen staan\.?$/i, ".")
+    .replace(/, lo cual puede convivir con recargar energía con gente\.?$/i, ".")
     .trim();
   return next || text;
 }

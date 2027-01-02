@@ -73,6 +73,7 @@ export function TryAuthorityGraphic({
   locale: Locale;
 }) {
   const nl = locale === "nl";
+  const es = (locale as string) === "es";
   if (kind === "emotional") {
     return (
       <svg viewBox="0 0 320 100" className="block h-auto w-full" aria-hidden="true">
@@ -86,15 +87,15 @@ export function TryAuthorityGraphic({
         />
         <circle cx={70} cy={22} r={4.5} fill="var(--energy)" />
         <text x={70} y={13} textAnchor="middle" fill="var(--fg-secondary)" fontSize={12} fontWeight={600}>
-          {nl ? "Piek" : "High"}
+          {nl ? "Piek" : es ? "Alto" : "High"}
         </text>
         <circle cx={178} cy={86} r={4.5} fill="var(--energy)" />
         <text x={178} y={99} textAnchor="middle" fill="var(--fg-secondary)" fontSize={12} fontWeight={600}>
-          {nl ? "Dal" : "Low"}
+          {nl ? "Dal" : es ? "Bajo" : "Low"}
         </text>
         <circle cx={232} cy={54} r={6.5} fill="var(--growth)" />
         <text x={272} y={34} textAnchor="middle" fill="var(--growth-text)" fontSize={12} fontWeight={700}>
-          {nl ? "Helder ✓" : "Calm ✓"}
+          {nl ? "Helder ✓" : es ? "Calma ✓" : "Calm ✓"}
         </text>
       </svg>
     );
@@ -114,7 +115,7 @@ export function TryAuthorityGraphic({
           strokeLinejoin="round"
         />
         <text x={234} y={26} textAnchor="middle" fill="var(--growth-text)" fontSize={12} fontWeight={700}>
-          {nl ? "Direct buikgevoel" : "Instant gut pulse"}
+          {nl ? "Direct buikgevoel" : es ? "Respuesta inmediata" : "Instant gut pulse"}
         </text>
       </svg>
     );
@@ -132,7 +133,7 @@ export function TryAuthorityGraphic({
         />
         <circle cx={134} cy={22} r={6} fill="var(--energy)" />
         <text x={218} y={34} textAnchor="middle" fill="var(--fg-secondary)" fontSize={12} fontWeight={600}>
-          {nl ? "Eén stil signaal" : "One quiet nudge"}
+          {nl ? "Eén stil signaal" : es ? "Una señal sutil" : "One quiet nudge"}
         </text>
       </svg>
     );
@@ -150,7 +151,7 @@ export function TryAuthorityGraphic({
         />
         <circle cx={170} cy={36} r={7} fill="var(--growth)" />
         <text x={170} y={20} textAnchor="middle" fill="var(--growth-text)" fontSize={12} fontWeight={700}>
-          {nl ? "Oprecht ja" : "Wholehearted yes"}
+          {nl ? "Oprecht ja" : es ? "Un sí sincero" : "Wholehearted yes"}
         </text>
       </svg>
     );
@@ -163,7 +164,7 @@ export function TryAuthorityGraphic({
         <path d="M142 28 Q170 52 142 76" fill="none" stroke="var(--energy)" strokeWidth={2} strokeLinecap="round" opacity={0.7} />
         <circle cx={216} cy={52} r={16} fill="var(--growth)" fillOpacity={0.18} stroke="var(--growth)" strokeWidth={1.8} />
         <text x={216} y={90} textAnchor="middle" fill="var(--fg-secondary)" fontSize={12} fontWeight={600}>
-          {nl ? "Hardop helderheid" : "Clarity spoken aloud"}
+          {nl ? "Hardop helderheid" : es ? "Claridad en voz alta" : "Clarity spoken aloud"}
         </text>
       </svg>
     );
@@ -177,7 +178,7 @@ export function TryAuthorityGraphic({
         <line x1={92} y1={50} x2={136} y2={50} stroke="var(--border)" strokeWidth={2} strokeDasharray="4 4" />
         <line x1={184} y1={50} x2={228} y2={50} stroke="var(--border)" strokeWidth={2} strokeDasharray="4 4" />
         <text x={160} y={92} textAnchor="middle" fill="var(--fg-secondary)" fontSize={12} fontWeight={600}>
-          {nl ? "Verschillende ruimtes" : "Calm rooms & friends"}
+          {nl ? "Verschillende ruimtes" : es ? "Espacios y contraste" : "Calm rooms & friends"}
         </text>
       </svg>
     );
@@ -191,10 +192,10 @@ export function TryAuthorityGraphic({
       <circle cx={222} cy={42} r={6} fill="var(--energy)" fillOpacity={0.5} />
       <circle cx={284} cy={74} r={7} fill="var(--growth)" />
       <text x={40} y={94} textAnchor="middle" fill="var(--fg-secondary)" fontSize={12}>
-        {nl ? "Dag 1" : "Day 1"}
+        {nl ? "Dag 1" : es ? "Día 1" : "Day 1"}
       </text>
       <text x={274} y={94} textAnchor="middle" fill="var(--growth-text)" fontSize={12} fontWeight={700}>
-        {nl ? "Dag 28 ✓" : "Day 28 ✓"}
+        {nl ? "Dag 28 ✓" : es ? "Día 28 ✓" : "Day 28 ✓"}
       </text>
     </svg>
   );
@@ -291,6 +292,7 @@ export function TrySkyHorizonSvg({ moonLabel }: { moonLabel: string }) {
 
 export function TryProtocolsCurveSvg({ locale }: { locale: Locale }) {
   const nl = locale === "nl";
+  const es = (locale as string) === "es";
   return (
     <svg viewBox="0 0 380 62" className="block h-auto w-full" aria-hidden="true">
       <path d="M18 46 Q95 8 190 28 T362 44" fill="none" stroke="var(--growth)" strokeWidth={3} strokeLinecap="round" />
@@ -298,13 +300,13 @@ export function TryProtocolsCurveSvg({ locale }: { locale: Locale }) {
       <circle cx={190} cy={28} r={5} fill="var(--energy)" />
       <circle cx={326} cy={40} r={5} fill="var(--energy)" fillOpacity={0.65} />
       <text x={56} y={54} textAnchor="middle" fill="var(--fg-secondary)" fontSize={12}>
-        {nl ? "Ochtend" : "Morning"}
+        {nl ? "Ochtend" : es ? "Mañana" : "Morning"}
       </text>
       <text x={190} y={54} textAnchor="middle" fill="var(--fg-secondary)" fontSize={12}>
-        {nl ? "Middag" : "Midday"}
+        {nl ? "Middag" : es ? "Mediodía" : "Midday"}
       </text>
       <text x={326} y={54} textAnchor="middle" fill="var(--fg-secondary)" fontSize={12}>
-        {nl ? "Avond" : "Evening"}
+        {nl ? "Avond" : es ? "Noche" : "Evening"}
       </text>
     </svg>
   );

@@ -2,17 +2,19 @@
  * Pure bilingual copy helper for the Atelier Print A1 natal share card.
  * Zero React imports so Node 22 assertion scripts can unit-test directly.
  */
-import { displayAuthorityShort } from "@/lib/hdCore";
+import { displayAuthorityShort, displayType } from "@/lib/hdCore";
 import {
   normalizeTryType,
   profileLineNames,
   type TryTypeKey,
 } from "@/lib/tryChartCopy";
 
-export type ShareLocale = "en" | "nl";
+export type ShareLocale = "en" | "nl" | "es";
 
 export function resolveShareLocale(raw: string | null | undefined): ShareLocale {
-  return raw === "nl" ? "nl" : "en";
+  if (raw === "nl") return "nl";
+  if (raw === "es") return "es";
+  return "en";
 }
 
 export type NatalShareResolvedCopy = {
@@ -49,6 +51,11 @@ const TYPE_CARD_COPY: Record<TryTypeKey, Record<ShareLocale, TypeCardCopy>> = {
       strategy: "Wachten op uitnodiging",
       signature: "Succes",
     },
+    es: {
+      archetype: "Guía de enfoque",
+      strategy: "Esperar invitación",
+      signature: "Éxito",
+    },
   },
   generator: {
     en: {
@@ -60,6 +67,11 @@ const TYPE_CARD_COPY: Record<TryTypeKey, Record<ShareLocale, TypeCardCopy>> = {
       archetype: "De duurzame bouwer",
       strategy: "Wachten om te reageren",
       signature: "Voldoening",
+    },
+    es: {
+      archetype: "Energía constante",
+      strategy: "Esperar para responder",
+      signature: "Satisfacción",
     },
   },
   manifesting_generator: {
@@ -73,6 +85,11 @@ const TYPE_CARD_COPY: Record<TryTypeKey, Record<ShareLocale, TypeCardCopy>> = {
       strategy: "Reageren + informeren",
       signature: "Voldoening",
     },
+    es: {
+      archetype: "Energía versátil",
+      strategy: "Responder e informar",
+      signature: "Satisfacción",
+    },
   },
   manifestor: {
     en: {
@@ -85,6 +102,11 @@ const TYPE_CARD_COPY: Record<TryTypeKey, Record<ShareLocale, TypeCardCopy>> = {
       strategy: "Eerst informeren",
       signature: "Vrede",
     },
+    es: {
+      archetype: "Iniciativa propia",
+      strategy: "Informar primero",
+      signature: "Paz",
+    },
   },
   reflector: {
     en: {
@@ -96,6 +118,11 @@ const TYPE_CARD_COPY: Record<TryTypeKey, Record<ShareLocale, TypeCardCopy>> = {
       archetype: "De zuivere spiegel",
       strategy: "Wachten op een maancyclus",
       signature: "Verrassing",
+    },
+    es: {
+      archetype: "Espejo del entorno",
+      strategy: "Esperar un ciclo lunar",
+      signature: "Sorpresa",
     },
   },
 };
@@ -127,6 +154,14 @@ const CHROME_COPY: Record<
     tagline: "Chart · Vandaag · Soul",
     domain: "hdbaseline.com",
   },
+  es: {
+    natalPlateLabel: "CARTA NATAL",
+    strategyHeading: "ESTRATEGIA",
+    authorityHeading: "AUTORIDAD",
+    signatureHeading: "FIRMA",
+    tagline: "Carta · Hoy · Soul",
+    domain: "hdbaseline.com",
+  },
 };
 
 export function buildNatalShareCopy(input: {
@@ -141,7 +176,8 @@ export function buildNatalShareCopy(input: {
   const typeCopy = TYPE_CARD_COPY[typeKey][locale];
   const chrome = CHROME_COPY[locale];
 
-  const typeDisplay = (input.typeLabel || "").trim() || "Projector";
+  const rawType = (input.typeLabel || "").trim() || "Projector";
+  const typeDisplay = displayType(rawType, locale);
   const isLongType = typeDisplay.length > 14;
   const profileDisplay = (input.profileLabel || "").trim();
   const lineNames = profileLineNames(profileDisplay, locale);

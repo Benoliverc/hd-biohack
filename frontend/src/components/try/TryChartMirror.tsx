@@ -12,7 +12,7 @@ import {
   TrySoulOrbsSvg,
 } from "@/components/try/TryChartArtwork";
 import { useI18n } from "@/lib/i18n";
-import { displayAuthority, displayStrategy } from "@/lib/hdCore";
+import { displayAuthority, displayStrategy, displayType } from "@/lib/hdCore";
 import { variableArrowsFromChart } from "@/lib/chartVariables";
 import {
   authorityFromChart,
@@ -83,13 +83,18 @@ export function TryChartMirror({
   }, [birthDate]);
 
   const sky = useMemo(() => computeLiveSkyPreview(chart, transit), [chart, transit]);
+  const isEs = (locale as string) === "es";
   const moonLabel = sky.moonGate
     ? locale === "nl"
       ? `Maan · Poort ${sky.moonGate} · ${sky.bridgeCount} ${sky.bridgeCount === 1 ? "brug" : "bruggen"}`
-      : `Moon Gate ${sky.moonGate} · ${sky.bridgeCount} ${sky.bridgeCount === 1 ? "bridge" : "bridges"}`
+      : isEs
+        ? `Luna · Puerta ${sky.moonGate} · ${sky.bridgeCount} ${sky.bridgeCount === 1 ? "puente" : "puentes"}`
+        : `Moon Gate ${sky.moonGate} · ${sky.bridgeCount} ${sky.bridgeCount === 1 ? "bridge" : "bridges"}`
     : locale === "nl"
       ? `Hemel van nu · ${sky.bridgeCount} ${sky.bridgeCount === 1 ? "brug" : "bruggen"}`
-      : `Live sky · ${sky.bridgeCount} ${sky.bridgeCount === 1 ? "bridge" : "bridges"}`;
+      : isEs
+        ? `Cielo de hoy · ${sky.bridgeCount} ${sky.bridgeCount === 1 ? "puente" : "puentes"}`
+        : `Live sky · ${sky.bridgeCount} ${sky.bridgeCount === 1 ? "bridge" : "bridges"}`;
 
   const arrows = useMemo(() => {
     const parsed = variableArrowsFromChart(chart);
@@ -120,7 +125,15 @@ export function TryChartMirror({
   const partnerObj = TRY_SOUL_PARTNERS[soulPartner];
   const partner = partnerObj[locale];
   const partnerOrbLabel =
-    soulPartner === "friend" ? (locale === "nl" ? "Vriend" : "Friend") : "Partner";
+    soulPartner === "friend"
+      ? locale === "nl"
+        ? "Vriend"
+        : isEs
+          ? "Amistad"
+          : "Friend"
+      : isEs
+        ? "Pareja"
+        : "Partner";
 
   return (
     <div
@@ -211,7 +224,7 @@ export function TryChartMirror({
             className="text-4xl leading-[1.08] tracking-tight text-fg [font-family:var(--font-display,inherit)] sm:text-5xl"
             data-testid="try-mirror-type"
           >
-            {rawType || "Projector"}
+            {displayType(rawType || "Projector", locale)}
           </h1>
           <p className="max-w-xl text-sm leading-relaxed text-fg-secondary sm:text-base">
             {typeCopy.summary}
