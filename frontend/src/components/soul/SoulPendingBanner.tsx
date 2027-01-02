@@ -6,6 +6,8 @@ import { api, type SoulPendingConnection } from "@/lib/api";
 import { triggerHaptic } from "@/lib/haptics";
 import { useI18n } from "@/lib/i18n";
 import { quietTypeProfile } from "@/lib/soulPairNames";
+import { dispatchSoulConnectionsChanged } from "@/lib/soulPendingEvents";
+import "./soul-pending.css";
 
 type SoulPendingBannerProps = {
   pending: SoulPendingConnection[];
@@ -31,6 +33,9 @@ export function SoulPendingBanner({
     try {
       const res = await api.respondSoulConnection(item.connection_id, action);
       void triggerHaptic("light");
+      dispatchSoulConnectionsChanged({
+        approvedVirtualId: action === "approve" ? res.virtual_chart_id : null,
+      });
       if (action === "approve" && res.virtual_chart_id != null) {
         onApproved(item.connection_id, res.virtual_chart_id);
       } else {
@@ -47,11 +52,17 @@ export function SoulPendingBanner({
     <section
       data-testid="soul-pending-banner"
       aria-label={t("soulLink.pendingHeading")}
-      className="space-y-2.5 rounded-2xl border border-border bg-elevated p-4"
+      className="soul-pending-surface space-y-2.5 rounded-2xl p-4"
     >
-      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em] text-fg-secondary">
-        <UserPlus className="h-3.5 w-3.5 text-growth-text" aria-hidden="true" />
+      <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em]">
+        <span className="soul-pending-pulse" aria-hidden="true" />
+        <UserPlus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         <span>{t("soulLink.pendingHeading")}</span>
+        {pending.length > 1 ? (
+          <span className="soul-pending-pill rounded-full px-2 py-0.5 text-[11px] font-semibold tracking-normal">
+            {t("soulLink.pendingCount", { current: pending.length, total: pending.length })}
+          </span>
+        ) : null}
       </div>
 
       <div className="space-y-2">
@@ -62,13 +73,13 @@ export function SoulPendingBanner({
             <div
               key={item.connection_id}
               data-testid={`soul-pending-row-${item.connection_id}`}
-              className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-border bg-canvas px-3 py-2.5"
+              className="soul-pending-row flex flex-wrap items-center justify-between gap-2.5 rounded-xl px-3 py-2.5"
             >
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-fg">
+                <p className="truncate text-sm font-semibold">
                   {t("soulLink.pendingLine", { name: item.name })}
                 </p>
-                {meta ? <p className="text-xs text-fg-muted">{meta}</p> : null}
+                {meta ? <p className="soul-pending-meta text-xs">{meta}</p> : null}
               </div>
 
               <div className="flex shrink-0 items-center gap-1.5">
@@ -77,7 +88,7 @@ export function SoulPendingBanner({
                   disabled={busyId != null}
                   data-testid={`soul-pending-approve-${item.connection_id}`}
                   onClick={() => void respond(item, "approve")}
-                  className="inline-flex min-h-9 items-center gap-1 rounded-lg bg-growth px-3 text-xs font-semibold text-fg-inverse transition hover:bg-growth-deep disabled:opacity-60"
+                  className="soul-pending-btn-primary inline-flex min-h-9 items-center gap-1 rounded-lg px-3 text-xs font-semibold disabled:opacity-60"
                 >
                   <Check className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{busy ? t("soulLink.saving") : t("soulLink.pendingApprove")}</span>
@@ -87,7 +98,7 @@ export function SoulPendingBanner({
                   disabled={busyId != null}
                   data-testid={`soul-pending-ignore-${item.connection_id}`}
                   onClick={() => void respond(item, "ignore")}
-                  className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-border bg-elevated px-2.5 text-xs font-medium text-fg-secondary transition hover:bg-sunken hover:text-fg disabled:opacity-60"
+                  className="soul-pending-btn-secondary inline-flex min-h-9 items-center gap-1 rounded-lg px-2.5 text-xs font-medium disabled:opacity-60"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{t("soulLink.pendingIgnore")}</span>
@@ -99,7 +110,7 @@ export function SoulPendingBanner({
       </div>
 
       {error ? (
-        <p role="alert" className="text-xs text-danger">
+        <p role="alert" className="soul-pending-error rounded-lg px-2.5 py-2 text-xs">
           {error}
         </p>
       ) : null}

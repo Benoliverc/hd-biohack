@@ -425,6 +425,59 @@ assert.match(adminPageSrc, /data-testid="person-soul-link-status"/, "Admin Perso
 assert.match(adminPageSrc, /data-testid="person-linked-soul-count"/, "Admin Person Detail shows linked Soul count");
 assert.match(usagePy, /def compute_soul_link_stats\(/, "Backend defines compute_soul_link_stats");
 
+// 4b. Global Soul Pending Popup, upgraded banner, CSS, layout mount, and Header tab dot
+{
+  const store = new Map();
+  const prevSs = globalThis.sessionStorage;
+  globalThis.sessionStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => { store.set(String(k), String(v)); },
+    removeItem: (k) => { store.delete(String(k)); },
+    clear: () => { store.clear(); },
+  };
+  try {
+    const evJs = stripTypeScriptTypes(read("src/lib/soulPendingEvents.ts"), { mode: "strip" });
+    const evMod = await import(
+      `data:text/javascript;base64,${Buffer.from(evJs, "utf8").toString("base64")}`
+    );
+    assert.equal(evMod.hasUnsnoozedPending([], []), false);
+    assert.equal(evMod.hasUnsnoozedPending([10], [10]), false, "Snoozed ID hides popup");
+    assert.equal(
+      evMod.hasUnsnoozedPending([10, 11], [10]),
+      true,
+      "New unsnoozed request resurfaces popup",
+    );
+    evMod.writeSnoozedPendingIds(42, [10, 10, 12]);
+    assert.deepEqual(evMod.readSnoozedPendingIds(42), [10, 12]);
+  } finally {
+    if (prevSs === undefined) delete globalThis.sessionStorage;
+    else globalThis.sessionStorage = prevSs;
+  }
+}
+
+const pendingPopup = read("src/components/soul/SoulPendingPopup.tsx");
+const pendingCss = read("src/components/soul/soul-pending.css");
+const rootLayout = read("src/app/layout.tsx");
+assert.match(rootLayout, /<SoulPendingPopup\s*\/>/, "Root layout mounts SoulPendingPopup globally");
+assert.match(pendingPopup, /data-testid="soul-pending-popup"/, "SoulPendingPopup has popup testid");
+assert.match(pendingPopup, /pathname === "\/soul"/, "SoulPendingPopup hides on /soul to avoid duplicating banner");
+for (const hiddenRoute of ['"/login"', '"/meet"', '"/admin"', '"/try"', '"/reset-password"']) {
+  assert.ok(pendingPopup.includes(hiddenRoute), `SoulPendingPopup hides on ${hiddenRoute}`);
+}
+assert.doesNotMatch(
+  pendingPopup,
+  /add-person-role-partner|setRole\(|role === "partner"/,
+  "SoulPendingPopup must not ask users to pick partner mode",
+);
+assert.doesNotMatch(pendingPopup, /[\u2013\u2014]/, "SoulPendingPopup has no em/en dashes");
+assert.doesNotMatch(pendingCss, /[\u2013\u2014]/, "soul-pending.css has no em/en dashes");
+assert.match(pendingBanner, /soul-pending-surface/, "SoulPendingBanner uses high-visibility terracotta surface");
+assert.match(pendingCss, /#a84e2d/, "soul-pending.css defines light terracotta fill");
+assert.match(pendingCss, /html\.dark \.soul-pending-surface/, "soul-pending.css defines dark terracotta fill");
+assert.match(pendingCss, /prefers-reduced-motion:\s*reduce/, "soul-pending.css respects reduced motion");
+assert.match(header, /data-testid="nav-soul-pending-dot"/, "Header renders Soul pending indicator dot");
+assert.match(soulPage, /SOUL_CONNECTIONS_CHANGED_EVENT/, "Soul page refreshes when pending status changes");
+
 // 5. EN/NL soulLink.* exact parity, placeholders, zero dashes, zero formal u/uw, zero free/gratis, NL diacritics
 function extractSoulLinkMap(src) {
   const map = new Map();
