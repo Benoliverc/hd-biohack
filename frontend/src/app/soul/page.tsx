@@ -8,17 +8,20 @@ import {
   type SavedChartRow,
   type SoulCard,
   type SoulContext,
+  type SoulPendingConnection,
   type SoulSyncResult,
 } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useSoulCopy } from "@/lib/soulCopy";
 import { useApp } from "@/lib/store";
 import { readSessionToken } from "@/lib/session";
-import { Heart } from "lucide-react";
+import { Heart, Link2 } from "lucide-react";
 import { triggerHaptic } from "@/lib/haptics";
 import LiteracyCoach from "@/components/LiteracyCoach";
 import { AddPersonSheet } from "@/components/AddPersonSheet";
 import { BiohackingEntitlementGate } from "@/components/BiohackingEntitlementGate";
+import { SharePairSheet } from "@/components/share/SharePairSheet";
+import type { SharePairBar } from "@/components/share/SharePairCard";
 import { SoulSkeleton } from "@/components/PageSkeleton";
 import PartnerOverviewCard from "@/components/soul/PartnerOverviewCard";
 import SoulPlaybookPanel from "@/components/soul/SoulPlaybookPanel";
@@ -30,12 +33,15 @@ import {
   writeSoulLastPersonId,
   writeSoulRecentPersonIds,
 } from "@/lib/soulLastSelected";
-import { partnerFirstNameFromLabel } from "@/lib/soulPairNames";
+import { composeSoulClosedCard } from "@/lib/soulPairCardCopy";
+import { partnerFirstNameFromLabel, quietTypeProfile } from "@/lib/soulPairNames";
 import { computeCompassCoordinates, extractChartMechanics } from "@/lib/soulEnergyCompass";
 import SoulPairCard from "@/components/soul/SoulPairCard";
 import SoulUtilityBar from "@/components/soul/SoulUtilityBar";
 import EnergyCompass from "@/components/soul/EnergyCompass";
 import SoulHeroCard from "@/components/soul/SoulHeroCard";
+import { SoulInviteSheet } from "@/components/soul/SoulInviteSheet";
+import { SoulPendingBanner } from "@/components/soul/SoulPendingBanner";
 import SoulSpectrumsPanel from "@/components/soul/SoulSpectrumsPanel";
 import SoulChannelsExplorer from "@/components/soul/SoulChannelsExplorer";
 import SoulCentersPanel from "@/components/soul/SoulCentersPanel";
@@ -136,16 +142,22 @@ function planSoulJump(targetId: string): SoulJumpPlan {
   return { section: null, playbookCard: null };
 }
 
-function SoulUnlockedContent() {
-  const { t } = useI18n();
+function SoulUnlockedContent({ canAddMore = true }: { canAddMore?: boolean }) {
+  const { t, locale } = useI18n();
   const sc = useSoulCopy();
   const { user, natalChartId, sessionReady, biohackingUnlocked } = useApp();
   const [charts, setCharts] = useState<SavedChartRow[]>([]);
+  const [linkedPeople, setLinkedPeople] = useState<SavedChartRow[]>([]);
+  const [pendingConnections, setPendingConnections] = useState<SoulPendingConnection[]>([]);
   const [chartsLoading, setChartsLoading] = useState(true);
   const [chartsError, setChartsError] = useState<string | null>(null);
   const chartsReqRef = useRef(0);
   const [addPersonOpen, setAddPersonOpen] = useState(false);
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [pairShareOpen, setPairShareOpen] = useState(false);
+  const [proAddNote, setProAddNote] = useState<string | null>(null);
   const appliedAddQueryRef = useRef(false);
+  const appliedPersonQueryRef = useRef(false);
 
   const [friendId, setFriendId] = useState<number | null>(null);
   const [recentPersonIds, setRecentPersonIds] = useState<number[]>([]);
@@ -225,21 +237,43 @@ function SoulUnlockedContent() {
     [applySoulJumpPlan],
   );
 
+  const refreshConnections = useCallback(async () => {
+    if (!user?.id) {
+      setLinkedPeople([]);
+      setPendingConnections([]);
+      return;
+    }
+    try {
+      const data = await api.getSoulConnections();
+      setLinkedPeople(data.connected || []);
+      setPendingConnections(data.pending || []);
+    } catch {
+      /* keep existing manual charts unaffected if connections endpoint lags */
+    }
+  }, [user?.id]);
+
   const loadCharts = useCallback(async () => {
     const reqId = ++chartsReqRef.current;
     if (!user?.id) {
       // Stay in loading if a session is still hydrating so we never flash empty Soul.
       if (!sessionReady || readSessionToken()) return;
       setCharts([]);
+      setLinkedPeople([]);
+      setPendingConnections([]);
       setChartsLoading(false);
       return;
     }
     setChartsLoading(true);
     setChartsError(null);
     try {
-      const rows = await api.charts(user.id);
+      const [rows, connData] = await Promise.all([
+        api.charts(user.id),
+        api.getSoulConnections().catch(() => ({ connected: [], pending: [] })),
+      ]);
       if (reqId !== chartsReqRef.current) return;
       setCharts(rows);
+      setLinkedPeople(connData.connected || []);
+      setPendingConnections(connData.pending || []);
     } catch (e) {
       if (reqId !== chartsReqRef.current) return;
       setChartsError(e instanceof Error ? e.message : String(e));
@@ -263,11 +297,16 @@ function SoulUnlockedContent() {
   const meId = meRow?.id ?? null;
 
   const personOptions = useMemo(() => {
-    if (meId == null) return charts.filter((r) => r.slot_kind === "friend");
-    const others = charts.filter((r) => r.id !== meId);
-    const friends = others.filter((r) => r.slot_kind === "friend");
-    return friends.length ? friends : others;
-  }, [charts, meId]);
+    const manual =
+      meId == null
+        ? charts.filter((r) => r.slot_kind === "friend")
+        : (() => {
+            const others = charts.filter((r) => r.id !== meId);
+            const friends = others.filter((r) => r.slot_kind === "friend");
+            return friends.length ? friends : others;
+          })();
+    return [...manual, ...linkedPeople];
+  }, [charts, linkedPeople, meId]);
 
   const lastUserIdRef = useRef<number | null>(null);
 
@@ -276,10 +315,31 @@ function SoulUnlockedContent() {
     lastUserIdRef.current = user?.id ?? null;
     if (userChanged) {
       syncCacheRef.current.clear();
+      appliedPersonQueryRef.current = false;
     }
     if (!personOptions.length) {
       setFriendId(null);
       return;
+    }
+    if (!appliedPersonQueryRef.current && typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const rawPerson = params.get("person");
+      if (rawPerson != null) {
+        const parsed = Number(rawPerson);
+        if (Number.isFinite(parsed) && personOptions.some((o) => o.id === parsed)) {
+          appliedPersonQueryRef.current = true;
+          setFriendId(parsed);
+          if (user?.id != null) writeSoulLastPersonId(user.id, parsed);
+          params.delete("person");
+          const qs = params.toString();
+          window.history.replaceState(
+            null,
+            "",
+            `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`,
+          );
+          return;
+        }
+      }
     }
     const rememberedId = user?.id != null ? readSoulLastPersonId(user.id) : null;
     setFriendId((prev) =>
@@ -345,13 +405,23 @@ function SoulUnlockedContent() {
     setMarkingPartner(true);
     setMarkPartnerError(null);
     try {
-      await api.renameChart(targetId, safeLabel, "partner");
-      if (lastUserIdRef.current !== targetUserId || reqId !== chartsReqRef.current) return;
-      // Quiet charts refresh (avoid soul-loading flash) so switcher & ribbon gain Partner.
-      if (targetUserId != null) {
-        const rows = await api.charts(targetUserId);
+      if (selectedFriend.source === "linked" && selectedFriend.connection_id != null) {
+        await api.setSoulConnectionRole(selectedFriend.connection_id, "partner");
+        if (lastUserIdRef.current !== targetUserId) return;
+        setLinkedPeople((prev) =>
+          prev.map((row) =>
+            row.connection_id === selectedFriend.connection_id ? { ...row, role: "partner" } : row,
+          ),
+        );
+      } else {
+        await api.renameChart(targetId, safeLabel, "partner");
         if (lastUserIdRef.current !== targetUserId || reqId !== chartsReqRef.current) return;
-        setCharts(rows);
+        // Quiet charts refresh (avoid soul-loading flash) so switcher & ribbon gain Partner.
+        if (targetUserId != null) {
+          const rows = await api.charts(targetUserId);
+          if (lastUserIdRef.current !== targetUserId || reqId !== chartsReqRef.current) return;
+          setCharts(rows);
+        }
       }
       // Clear stale pre-partner reading before re-sync so Love never snaps back.
       syncCacheRef.current.clear();
@@ -377,13 +447,23 @@ function SoulUnlockedContent() {
     setRemovingPartner(true);
     setRemovePartnerError(null);
     try {
-      // Clear the Partner tag only: same label, existing rename API, person stays selected.
-      await api.renameChart(targetId, safeLabel, "person");
-      if (lastUserIdRef.current !== targetUserId || reqId !== chartsReqRef.current) return;
-      if (targetUserId != null) {
-        const rows = await api.charts(targetUserId);
+      if (selectedFriend.source === "linked" && selectedFriend.connection_id != null) {
+        await api.setSoulConnectionRole(selectedFriend.connection_id, "person");
+        if (lastUserIdRef.current !== targetUserId) return;
+        setLinkedPeople((prev) =>
+          prev.map((row) =>
+            row.connection_id === selectedFriend.connection_id ? { ...row, role: "person" } : row,
+          ),
+        );
+      } else {
+        // Clear the Partner tag only: same label, existing rename API, person stays selected.
+        await api.renameChart(targetId, safeLabel, "person");
         if (lastUserIdRef.current !== targetUserId || reqId !== chartsReqRef.current) return;
-        setCharts(rows);
+        if (targetUserId != null) {
+          const rows = await api.charts(targetUserId);
+          if (lastUserIdRef.current !== targetUserId || reqId !== chartsReqRef.current) return;
+          setCharts(rows);
+        }
       }
       syncCacheRef.current.clear();
       setReading(null);
@@ -398,6 +478,21 @@ function SoulUnlockedContent() {
       setRemovingPartner(false);
     }
   }, [selectedFriend, removingPartner, user?.id]);
+
+  const handleDisconnect = useCallback(
+    async (connectionId: number) => {
+      try {
+        await api.deleteSoulConnection(connectionId);
+        void triggerHaptic("light");
+        syncCacheRef.current.clear();
+        setLinkedPeople((prev) => prev.filter((row) => row.connection_id !== connectionId));
+        setReading((prev) => (prev?.friendId === -connectionId ? null : prev));
+      } catch (e) {
+        setSyncError(e instanceof Error ? e.message : String(e));
+      }
+    },
+    [],
+  );
 
   const result = reading && reading.friendId === friendId ? reading.data : null;
 
@@ -639,7 +734,11 @@ function SoulUnlockedContent() {
     const params = new URLSearchParams(window.location.search);
     if (params.get("add") !== "person") return;
     appliedAddQueryRef.current = true;
-    setAddPersonOpen(true);
+    if (canAddMore || personOptions.length === 0) {
+      setAddPersonOpen(true);
+    } else {
+      setProAddNote(t("soulLink.limitProNote"));
+    }
     params.delete("add");
     const qs = params.toString();
     window.history.replaceState(
@@ -647,7 +746,86 @@ function SoulUnlockedContent() {
       "",
       `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`,
     );
-  }, [hasMe, biohackingUnlocked]);
+  }, [hasMe, biohackingUnlocked, canAddMore, personOptions.length, t]);
+
+  const handleOpenAddPerson = useCallback(() => {
+    if (!canAddMore && personOptions.length >= 1) {
+      setProAddNote(t("soulLink.limitProNote"));
+      return;
+    }
+    setProAddNote(null);
+    setAddPersonOpen(true);
+  }, [canAddMore, personOptions.length, t]);
+
+  const handleOpenInvite = useCallback(() => {
+    if (!canAddMore && personOptions.length >= 1) {
+      setProAddNote(t("soulLink.limitProNote"));
+      return;
+    }
+    setProAddNote(null);
+    setInviteOpen(true);
+  }, [canAddMore, personOptions.length, t]);
+
+  const pairCardModel = useMemo(() => {
+    if (!result || !meRow || !selectedFriend) return null;
+    const closed = composeSoulClosedCard({
+      locale,
+      mode: result.friend?.role === "partner" ? "partner" : "person",
+      signatureId: result.signature?.id,
+      fallbackHeading: result.signature?.label || "",
+      fallbackBody: result.signature?.subtext || "",
+      badges: result.badges || [],
+      friendLabel: selectedFriend.label,
+    });
+    const bars: SharePairBar[] = (result.spectrums || []).slice(0, 3).map((s) => ({
+      id: s.id,
+      label:
+        s.id === "auric_charge"
+          ? t("soulLink.spec.intensity")
+          : s.id === "circuit_continuity"
+            ? t("soulLink.spec.steadiness")
+            : s.id === "somatic_pacing"
+              ? t("soulLink.spec.pace")
+              : s.label,
+      lowLabel:
+        s.id === "auric_charge"
+          ? t("soulLink.spec.intensityLow")
+          : s.id === "circuit_continuity"
+            ? t("soulLink.spec.steadinessLow")
+            : s.id === "somatic_pacing"
+              ? t("soulLink.spec.paceLow")
+              : s.low_label,
+      highLabel:
+        s.id === "auric_charge"
+          ? t("soulLink.spec.intensityHigh")
+          : s.id === "circuit_continuity"
+            ? t("soulLink.spec.steadinessHigh")
+            : s.id === "somatic_pacing"
+              ? t("soulLink.spec.paceHigh")
+              : s.high_label,
+      position: s.position,
+    }));
+    const firstEm = result.channel_roles?.electromagnetic?.[0];
+    const firstComp = result.channel_roles?.companionship?.[0];
+    const highlightTitle = firstEm
+      ? String(firstEm.channel || "")
+      : firstComp
+        ? String(firstComp.channel || "")
+        : closed.heading;
+    const highlightBody = closed.paragraph1 || result.signature?.subtext || "";
+    return {
+      signatureId: result.signature?.id ?? null,
+      signatureTitle: closed.heading,
+      signatureSubtext: closed.paragraph1 || result.signature?.subtext || "",
+      personALabel: user?.first_name?.trim() || t("soul.pair.you"),
+      personAMeta: quietTypeProfile(meRow.type, meRow.profile),
+      personBLabel: selectedFriend.label || t("chart.people.personFallback"),
+      personBMeta: quietTypeProfile(selectedFriend.type, selectedFriend.profile),
+      spectrums: bars,
+      highlightTitle,
+      highlightBody,
+    };
+  }, [result, meRow, selectedFriend, locale, t, user?.first_name]);
 
   return (
     <div className="space-y-3 sm:space-y-4" data-testid="soul-unlocked">
@@ -682,7 +860,32 @@ function SoulUnlockedContent() {
             viewMode={viewMode}
             onSelectPerson={handleSelectPerson}
             onChangeViewMode={setViewMode}
-            onAddPerson={() => setAddPersonOpen(true)}
+            onAddPerson={handleOpenAddPerson}
+            onInvite={handleOpenInvite}
+          />
+
+          {proAddNote ? (
+            <p
+              role="status"
+              data-testid="soul-pro-add-note"
+              className="rounded-xl border border-border bg-elevated px-3.5 py-2.5 text-xs text-fg-secondary"
+            >
+              {proAddNote}
+            </p>
+          ) : null}
+
+          <SoulPendingBanner
+            pending={pendingConnections}
+            onApproved={(_connId, virtualChartId) => {
+              syncCacheRef.current.clear();
+              void refreshConnections().then(() => {
+                handleSelectPerson(virtualChartId);
+                setViewMode("connections");
+              });
+            }}
+            onIgnored={(connId) => {
+              setPendingConnections((prev) => prev.filter((item) => item.connection_id !== connId));
+            }}
           />
 
           {viewMode === "compass" && meRow ? (
@@ -696,7 +899,7 @@ function SoulUnlockedContent() {
                   handleSelectPerson(nextId);
                   setViewMode("connections");
                 }}
-                onAddPerson={() => setAddPersonOpen(true)}
+                onAddPerson={handleOpenAddPerson}
               />
             </div>
           ) : !enoughPeople ? (
@@ -710,15 +913,26 @@ function SoulUnlockedContent() {
               <p className="mb-3 type-caption text-fg-secondary">
                 {t("soul.chrome.emptyAddBody")}
               </p>
-              <button
-                type="button"
-                onClick={() => setAddPersonOpen(true)}
-                data-soul-cta-add-person="soul-cta-add-person"
-                className="inline-flex min-h-11 items-center rounded-xl bg-growth px-4 py-2.5 text-sm font-medium text-fg-inverse hover:bg-growth-deep"
-                data-testid="soul-cta-chart"
-              >
-                {t("soul.chrome.addPerson")}
-              </button>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={handleOpenAddPerson}
+                  data-soul-cta-add-person="soul-cta-add-person"
+                  className="inline-flex min-h-11 items-center rounded-xl bg-growth px-4 py-2.5 text-sm font-medium text-fg-inverse hover:bg-growth-deep"
+                  data-testid="soul-cta-chart"
+                >
+                  {t("soul.chrome.addPerson")}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleOpenInvite}
+                  data-testid="soul-empty-invite"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-canvas px-4 py-2.5 text-sm font-medium text-fg transition hover:bg-sunken"
+                >
+                  <Link2 className="h-4 w-4" aria-hidden />
+                  <span>{t("soulLink.inviteAction")}</span>
+                </button>
+              </div>
             </div>
           ) : (
             <div className="space-y-3 lg:grid lg:grid-cols-[minmax(0,390px)_minmax(0,1fr)] lg:items-start lg:gap-5 lg:space-y-0">
@@ -743,7 +957,12 @@ function SoulUnlockedContent() {
                   onRemoveAsPartner={() => {
                     void handleRemoveAsPartner();
                   }}
-                  onAddPerson={() => setAddPersonOpen(true)}
+                  onAddPerson={handleOpenAddPerson}
+                  onInvite={handleOpenInvite}
+                  onDisconnect={(connectionId) => {
+                    void handleDisconnect(connectionId);
+                  }}
+                  onSharePair={pairCardModel ? () => setPairShareOpen(true) : undefined}
                 />
 
                 <div data-testid="soul-playbook" className="space-y-3">
@@ -1007,8 +1226,9 @@ function SoulUnlockedContent() {
         open={addPersonOpen}
         onClose={() => setAddPersonOpen(false)}
         context="soul"
-        savedCount={charts.length}
+        savedCount={charts.length + linkedPeople.length}
         maxPeople={10}
+        onInvite={handleOpenInvite}
         onCreated={(created) => {
           setCharts((prev) =>
             prev.some((r) => r.id === created.id) ? prev : [...prev, created],
@@ -1029,6 +1249,14 @@ function SoulUnlockedContent() {
           }
         }}
       />
+      <SoulInviteSheet open={inviteOpen} onClose={() => setInviteOpen(false)} />
+      {pairCardModel ? (
+        <SharePairSheet
+          open={pairShareOpen}
+          onClose={() => setPairShareOpen(false)}
+          {...pairCardModel}
+        />
+      ) : null}
     </div>
   );
 }
@@ -1074,22 +1302,70 @@ function LockedSoulMock() {
 
 export default function SoulPage() {
   const { t } = useI18n();
+  const { user, sessionReady, biohackingUnlocked } = useApp();
+  const [grandfatheredState, setGrandfatheredState] = useState<{
+    userId: number;
+    hasExisting: boolean;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!sessionReady || biohackingUnlocked || !user?.id) return;
+    const uid = user.id;
+    let cancelled = false;
+    void Promise.all([
+      api.charts(uid).catch(() => []),
+      api.getSoulConnections().catch(() => ({ connected: [], pending: [] })),
+    ]).then(([rows, conns]) => {
+      if (cancelled) return;
+      const hasManualFriend = rows.some((r) => r.slot_kind === "friend");
+      const hasLinked =
+        (conns.connected?.length ?? 0) > 0 || (conns.pending?.length ?? 0) > 0;
+      setGrandfatheredState({
+        userId: uid,
+        hasExisting: hasManualFriend || hasLinked,
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [sessionReady, biohackingUnlocked, user?.id]);
+
+  const checkingGrandfathered = Boolean(
+    !biohackingUnlocked &&
+      sessionReady &&
+      user?.id &&
+      grandfatheredState?.userId !== user.id,
+  );
+  const hasExistingSoulPeople = Boolean(
+    user?.id &&
+      grandfatheredState?.userId === user.id &&
+      grandfatheredState.hasExisting,
+  );
+
   return (
     <div className="-mt-5 sm:-mt-3" data-testid="soul-page">
       <h1 className="sr-only">{t("page.soul.h1")}</h1>
 
-      <BiohackingEntitlementGate
-        blurredPreview={<LockedSoulMock />}
-        teaserTitle={t("gate.unlockTitle")}
-        teaserLines={[
-          t("gate.soul.signature"),
-          t("gate.soul.spectrums"),
-          t("gate.soul.playbook"),
-        ]}
-        previewLockLabel={t("gate.soul.previewLock")}
-      >
-        <SoulUnlockedContent />
-      </BiohackingEntitlementGate>
+      {biohackingUnlocked ? (
+        <SoulUnlockedContent canAddMore={true} />
+      ) : checkingGrandfathered ? (
+        <SoulSkeleton data-testid="soul-loading" />
+      ) : hasExistingSoulPeople ? (
+        <SoulUnlockedContent canAddMore={false} />
+      ) : (
+        <BiohackingEntitlementGate
+          blurredPreview={<LockedSoulMock />}
+          teaserTitle={t("gate.unlockTitle")}
+          teaserLines={[
+            t("gate.soul.signature"),
+            t("gate.soul.spectrums"),
+            t("gate.soul.playbook"),
+          ]}
+          previewLockLabel={t("gate.soul.previewLock")}
+        >
+          <SoulUnlockedContent canAddMore={false} />
+        </BiohackingEntitlementGate>
+      )}
     </div>
   );
 }

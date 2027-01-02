@@ -6,6 +6,7 @@ import { useI18n, type MessageKey } from "@/lib/i18n";
 const SECTIONS: { title: MessageKey; body: MessageKey }[] = [
   { title: "privacy.storeTitle", body: "privacy.storeBody" },
   { title: "privacy.useTitle", body: "privacy.useBody" },
+  { title: "soulLink.privacyTitle", body: "soulLink.privacyBody" },
   { title: "privacy.emailsTitle", body: "privacy.emailsBody" },
   { title: "privacy.choicesTitle", body: "privacy.choicesBody" },
 ];

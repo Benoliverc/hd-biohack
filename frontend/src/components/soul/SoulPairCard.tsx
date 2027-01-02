@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, ChevronDown, Heart } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Heart, Share2 } from "lucide-react";
 import type { SavedChartRow } from "@/lib/api";
 import { useI18n, type MessageKey } from "@/lib/i18n";
 import type { CompassQuadrant } from "@/lib/soulEnergyCompass";
@@ -26,6 +26,9 @@ type SoulPairCardProps = {
   onMarkAsPartner: () => void;
   onRemoveAsPartner: () => void;
   onAddPerson?: () => void;
+  onInvite?: () => void;
+  onDisconnect?: (connectionId: number, name: string) => void;
+  onSharePair?: () => void;
   hideQuadrant?: boolean;
 };
 
@@ -48,6 +51,9 @@ export default function SoulPairCard({
   onMarkAsPartner,
   onRemoveAsPartner,
   onAddPerson,
+  onInvite,
+  onDisconnect,
+  onSharePair,
   hideQuadrant = false,
 }: SoulPairCardProps) {
   const { t } = useI18n();
@@ -154,15 +160,36 @@ export default function SoulPairCard({
                 </span>
               </button>
             </div>
-            <Link
-              href={selectedFriend ? `/profile?person=${selectedFriend.id}` : "/profile"}
-              className="soul-pair-open inline-flex items-center gap-0.5 whitespace-nowrap"
-              data-testid="soul-open-chart"
-            >
-              <span className="sm:hidden">{t("chart.p1.layerChart")}</span>
-              <span className="hidden sm:inline">{t("soul.pair.openChartNamed", { name: personName })}</span>
-              <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
-            </Link>
+            {onSharePair ? (
+              <button
+                type="button"
+                data-testid="soul-share-pair-btn"
+                aria-label={t("soulLink.sharePairBtn")}
+                title={t("soulLink.sharePairBtn")}
+                onClick={onSharePair}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-canvas text-fg-secondary transition hover:bg-sunken hover:text-fg"
+              >
+                <Share2 className="h-3.5 w-3.5" aria-hidden />
+              </button>
+            ) : null}
+            {selectedFriend?.source === "linked" ? (
+              <span
+                className="soul-pair-chip whitespace-nowrap"
+                data-testid="soul-ribbon-linked"
+              >
+                {t("soulLink.linkedBadge")}
+              </span>
+            ) : (
+              <Link
+                href={selectedFriend ? `/profile?person=${selectedFriend.id}` : "/profile"}
+                className="soul-pair-open inline-flex items-center gap-0.5 whitespace-nowrap"
+                data-testid="soul-open-chart"
+              >
+                <span className="sm:hidden">{t("chart.p1.layerChart")}</span>
+                <span className="hidden sm:inline">{t("soul.pair.openChartNamed", { name: personName })}</span>
+                <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
+              </Link>
+            )}
           </div>
         </div>
         {personMeta ? (
@@ -190,6 +217,8 @@ export default function SoulPairCard({
         onSelect={onSelectPerson}
         onClose={closeSheet}
         onAddPerson={onAddPerson}
+        onInvite={onInvite}
+        onDisconnect={onDisconnect}
       />
     </>
   );

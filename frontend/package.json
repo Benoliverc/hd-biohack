@@ -102,6 +102,7 @@
     "assert:today-weather-vs-season": "node scripts/assert-today-weather-vs-season.mjs",
     "assert:how-to-read-upgrade": "node scripts/assert-how-to-read-upgrade.mjs",
     "assert:share-atelier-a1": "node scripts/assert-share-atelier-a1.mjs",
+    "assert:soul-link-sharing": "node scripts/assert-soul-link-sharing.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/run-tests.mjs"
   },

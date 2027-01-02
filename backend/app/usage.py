@@ -31,6 +31,10 @@ EventType = Literal[
     "password_reset_sent",
     "password_reset_failed",
     "client_error",
+    "soul_invite_created",
+    "soul_invite_previewed",
+    "soul_invite_accepted",
+    "soul_connection_approved",
 ]
 EVENT_TYPES = (
     "login",
@@ -42,6 +46,10 @@ EVENT_TYPES = (
     "password_reset_sent",
     "password_reset_failed",
     "client_error",
+    "soul_invite_created",
+    "soul_invite_previewed",
+    "soul_invite_accepted",
+    "soul_connection_approved",
 )
 CLIENT_ERROR_SOURCES = (
     "route_boundary",
@@ -144,6 +152,7 @@ def record_usage_event(
         "password_reset_sent",
         "password_reset_failed",
         "client_error",
+        "soul_invite_previewed",
     ):
         return
     db = SessionLocal()
