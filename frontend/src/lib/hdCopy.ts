@@ -414,23 +414,16 @@ export function channelMeaning(gates: number[], name?: string): string {
 /* Literacy coach (Opt 1) — Chart /profile + Soul /soul + Today /transits     */
 /* -------------------------------------------------------------------------- */
 
-export type LiteracyDeepDiveTab = "core" | "centers" | "channels" | "planets";
-
-export type LiteracyJumpMeta = {
-  deepDiveTab?: LiteracyDeepDiveTab;
-};
-
-export type LiteracyStep = {
-  id: string;
-  title: string;
-  body: string;
-  /** Jump chip label shown to the user */
-  jumpLabel: string;
-  /** Element id to smooth-scroll to (without #) */
-  targetId: string;
-  /** Optional Chart deep-dive tab switch when jumping */
-  deepDiveTab?: LiteracyDeepDiveTab;
-};
+export {
+  CHART_LITERACY_I18N,
+  SOUL_LITERACY_I18N,
+  PROTOCOLS_LITERACY_I18N,
+  type LiteracyCueId,
+  type LiteracyDeepDiveTab,
+  type LiteracyJumpMeta,
+  type LiteracyStep,
+  type LiteracyStepI18n,
+} from "./hdCore";
 
 /** localStorage: set to "1" when user dismisses (Got it). Absent = first visit expanded. */
 export const LITERACY_STORAGE_KEYS = {
@@ -439,149 +432,3 @@ export const LITERACY_STORAGE_KEYS = {
   today: "baseline.literacy.today.v1",
   protocols: "baseline.literacy.protocols.v1",
 } as const;
-
-export type LiteracyStepI18n = {
-  id: string;
-  titleKey: MessageKey;
-  bodyKey: MessageKey;
-  jumpKey: MessageKey;
-  targetId: string;
-  deepDiveTab?: LiteracyDeepDiveTab;
-};
-
-export const CHART_LITERACY_I18N: LiteracyStepI18n[] = [
-  {
-    id: "defined-open",
-    titleKey: "chart.literacy.definedOpen.title",
-    bodyKey: "chart.literacy.definedOpen.body",
-    jumpKey: "chart.literacy.definedOpen.jump",
-    targetId: "bodygraph",
-  },
-  {
-    id: "channels-hanging",
-    titleKey: "chart.literacy.channelsHanging.title",
-    bodyKey: "chart.literacy.channelsHanging.body",
-    jumpKey: "chart.literacy.channelsHanging.jump",
-    targetId: "bodygraph",
-  },
-  {
-    id: "definition",
-    titleKey: "chart.literacy.definition.title",
-    bodyKey: "chart.literacy.definition.body",
-    jumpKey: "chart.literacy.definition.jump",
-    targetId: "snapshot-definition",
-  },
-  {
-    id: "conscious-somatic",
-    titleKey: "chart.literacy.legend.title",
-    bodyKey: "chart.literacy.legend.body",
-    jumpKey: "chart.literacy.legend.jump",
-    targetId: "bodygraph-legend",
-  },
-  {
-    id: "type-strategy-authority",
-    titleKey: "chart.literacy.typeStrategy.title",
-    bodyKey: "chart.literacy.typeStrategy.body",
-    jumpKey: "chart.literacy.typeStrategy.jump",
-    targetId: "snapshot",
-  },
-  {
-    id: "centers-to-watch",
-    titleKey: "chart.literacy.centersWatch.title",
-    bodyKey: "chart.literacy.centersWatch.body",
-    jumpKey: "chart.literacy.centersWatch.jump",
-    targetId: "snapshot-centers",
-  },
-  {
-    id: "incarnation-cross",
-    titleKey: "chart.literacy.incarnationCross.title",
-    bodyKey: "chart.literacy.incarnationCross.body",
-    jumpKey: "chart.literacy.incarnationCross.jump",
-    targetId: "snapshot-incarnation-cross",
-  },
-  {
-    id: "variables",
-    titleKey: "chart.literacy.variables.title",
-    bodyKey: "chart.literacy.variables.body",
-    jumpKey: "chart.literacy.variables.jump",
-    targetId: "snapshot-digestion",
-  },
-  {
-    id: "deep-dive",
-    titleKey: "chart.literacy.deepDive.title",
-    bodyKey: "chart.literacy.deepDive.body",
-    jumpKey: "chart.literacy.deepDive.jump",
-    targetId: "deep-dive",
-    deepDiveTab: "core",
-  },
-];
-
-/** Order: Signature first, then Partner-gated Love, then Spectrums → Somatic → Power → Spark. */
-export const SOUL_LITERACY_I18N: LiteracyStepI18n[] = [
-  {
-    id: "signature-not-score",
-    titleKey: "soul.literacy.signature.title",
-    bodyKey: "soul.literacy.signature.body",
-    jumpKey: "soul.literacy.signature.jump",
-    targetId: "soul-hero",
-  },
-  {
-    id: "love-is-partner-only",
-    titleKey: "soul.literacy.love.title",
-    bodyKey: "soul.literacy.love.body",
-    jumpKey: "soul.literacy.love.jump",
-    targetId: "soul-pickers",
-  },
-  {
-    id: "spectrums-not-fit",
-    titleKey: "soul.literacy.spectrums.title",
-    bodyKey: "soul.literacy.spectrums.body",
-    jumpKey: "soul.literacy.spectrums.jump",
-    targetId: "soul-spectrums",
-  },
-  {
-    id: "wire-somatic",
-    titleKey: "soul.literacy.playbook.title",
-    bodyKey: "soul.literacy.playbook.body",
-    jumpKey: "soul.literacy.playbook.jump",
-    targetId: "soul-card-somatic_playbook",
-  },
-  {
-    id: "power-dynamics",
-    titleKey: "soul.literacy.power.title",
-    bodyKey: "soul.literacy.power.body",
-    jumpKey: "soul.literacy.power.jump",
-    targetId: "soul-card-power_dynamics",
-  },
-  {
-    id: "spark-bedrock-dominance",
-    titleKey: "soul.literacy.spark.title",
-    bodyKey: "soul.literacy.spark.body",
-    jumpKey: "soul.literacy.spark.jump",
-    targetId: "soul-card-spark_glue",
-  },
-];
-
-export const PROTOCOLS_LITERACY_I18N: LiteracyStepI18n[] = [
-  {
-    id: "protocols-todays-move",
-    titleKey: "protocols.literacy.todaysMove.title",
-    bodyKey: "protocols.literacy.todaysMove.body",
-    jumpKey: "protocols.literacy.todaysMove.jump",
-    targetId: "todays-move",
-  },
-  {
-    id: "protocols-shelf-intention",
-    titleKey: "protocols.literacy.shelfIntention.title",
-    bodyKey: "protocols.literacy.shelfIntention.body",
-    jumpKey: "protocols.literacy.shelfIntention.jump",
-    targetId: "shelf",
-  },
-  {
-    id: "protocols-natal-week",
-    titleKey: "protocols.literacy.natalWeek.title",
-    bodyKey: "protocols.literacy.natalWeek.body",
-    jumpKey: "protocols.literacy.natalWeek.jump",
-    targetId: "natal-baseline-card",
-  },
-];

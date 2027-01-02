@@ -104,30 +104,34 @@ type SoulJumpPlan = {
   section: SoulSectionId | null;
   playbookCard: string | null;
   scrollOnlySpectrums?: boolean;
+  viewMode?: "connections" | "compass";
 };
 
 function planSoulJump(targetId: string): SoulJumpPlan {
+  if (targetId === "soul-compass") {
+    return { section: null, playbookCard: null, viewMode: "compass" };
+  }
   if (targetId === "soul-chapter-love") {
-    return { section: "love", playbookCard: null };
+    return { section: "love", playbookCard: null, viewMode: "connections" };
   }
   if (targetId === "soul-hero") {
-    return { section: null, playbookCard: null };
+    return { section: null, playbookCard: null, viewMode: "connections" };
   }
   if (targetId === "soul-spectrums") {
-    return { section: null, playbookCard: null, scrollOnlySpectrums: true };
+    return { section: null, playbookCard: null, scrollOnlySpectrums: true, viewMode: "connections" };
   }
   if (targetId === "soul-completed-channels") {
-    return { section: "channels", playbookCard: null };
+    return { section: "channels", playbookCard: null, viewMode: "connections" };
   }
   if (targetId === "soul-conditioning") {
-    return { section: "centers", playbookCard: null };
+    return { section: "centers", playbookCard: null, viewMode: "connections" };
   }
   if (targetId === "soul-cards") {
-    return { section: "playbook", playbookCard: null };
+    return { section: "playbook", playbookCard: null, viewMode: "connections" };
   }
   const cardMatch = /^soul-card-(.+)$/.exec(targetId);
   if (cardMatch) {
-    return { section: "playbook", playbookCard: cardMatch[1] };
+    return { section: "playbook", playbookCard: cardMatch[1], viewMode: "connections" };
   }
   return { section: null, playbookCard: null };
 }
@@ -196,6 +200,9 @@ function SoulUnlockedContent() {
 
   const applySoulJumpPlan = useCallback((targetId: string) => {
     const plan = planSoulJump(targetId);
+    if (plan.viewMode) {
+      setViewMode(plan.viewMode);
+    }
     if (plan.section) {
       setViewMode("connections");
       setActiveSection(plan.section);
@@ -679,17 +686,19 @@ function SoulUnlockedContent() {
           />
 
           {viewMode === "compass" && meRow ? (
-            <EnergyCompass
-              meRow={meRow}
-              personOptions={personOptions}
-              initialSelectedId={friendId}
-              onSelectNode={handleSelectPerson}
-              onOpenReading={(nextId) => {
-                handleSelectPerson(nextId);
-                setViewMode("connections");
-              }}
-              onAddPerson={() => setAddPersonOpen(true)}
-            />
+            <div id="soul-compass" className="scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)]">
+              <EnergyCompass
+                meRow={meRow}
+                personOptions={personOptions}
+                initialSelectedId={friendId}
+                onSelectNode={handleSelectPerson}
+                onOpenReading={(nextId) => {
+                  handleSelectPerson(nextId);
+                  setViewMode("connections");
+                }}
+                onAddPerson={() => setAddPersonOpen(true)}
+              />
+            </div>
           ) : !enoughPeople ? (
             <div
               className="rounded-2xl border border-border bg-elevated p-5"
@@ -957,27 +966,10 @@ function SoulUnlockedContent() {
                     </button>
                   </div>
 
-                  {/* Quiet footer: coach & disclaimer below content */}
+                  {/* Quiet disclaimer below content */}
                   <div className="flex flex-col gap-2 pt-1">
-                    <LiteracyCoach
-                      variant="soul"
-                      onJump={(targetId) => {
-                        const loveJump =
-                          targetId === "soul-pickers" || targetId === "soul-chapter-love";
-                        if (loveJump) {
-                          const partnerReady =
-                            result.friend?.role === "partner" &&
-                            Boolean(result.partner_overview);
-                          void handleSoulJump(
-                            partnerReady ? "soul-chapter-love" : "soul-pickers",
-                          );
-                          return;
-                        }
-                        void handleSoulJump(targetId);
-                      }}
-                    />
                     <p
-                      className="type-caption text-center text-fg-muted sm:text-left"
+                      className="type-caption text-center text-fg-muted"
                       data-testid="soul-disclaimer"
                     >
                       {sc(result.disclaimer_part, result.disclaimer)}
@@ -987,6 +979,28 @@ function SoulUnlockedContent() {
               ) : null}
             </div>
           )}
+
+          {meRow ? (
+            <div className="mt-4 border-t border-border pt-4">
+              <LiteracyCoach
+                variant="soul"
+                onJump={(targetId) => {
+                  const loveJump =
+                    targetId === "soul-pickers" || targetId === "soul-chapter-love";
+                  if (loveJump) {
+                    const partnerReady =
+                      result?.friend?.role === "partner" &&
+                      Boolean(result?.partner_overview);
+                    void handleSoulJump(
+                      partnerReady ? "soul-chapter-love" : "soul-pickers",
+                    );
+                    return;
+                  }
+                  void handleSoulJump(targetId);
+                }}
+              />
+            </div>
+          ) : null}
         </>
       )}
       <AddPersonSheet

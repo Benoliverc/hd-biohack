@@ -176,7 +176,8 @@ export function ProtocolsRhythmTab({
       <div className="proto-rhythm-dial">
         {/* Energy Dial Check-In */}
         <section
-          className={`proto-card proto-dial-card ${dialTone}`}
+          id="protocols-energy-dial"
+          className={`proto-card proto-dial-card scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] ${dialTone}`}
           data-testid="protocols-energy-dial"
         >
         <div className="proto-card-body">

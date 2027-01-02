@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { BiohackingEntitlementGate } from "@/components/BiohackingEntitlementGate";
+import LiteracyCoach from "@/components/LiteracyCoach";
 import {
   eveningCloseDisplay,
   isEveningCloseCompletion,
@@ -1068,6 +1069,26 @@ export default function BiohackPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
+  const handleProtocolsCoachJump = useCallback((targetId: string) => {
+    if (targetId === "protocols-blueprint-card") {
+      setActiveTab("design");
+      setDesignFlipped(false);
+    } else if (targetId === "shelf") {
+      setActiveTab("cupboard");
+    } else {
+      setActiveTab("rhythm");
+    }
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const el = document.getElementById(targetId);
+        if (!el) return;
+        const url = `${window.location.pathname}${window.location.search}#${targetId}`;
+        window.history.replaceState(window.history.state, "", url);
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+  }, []);
+
   const handleToggleCupboardByName = (name: string) => {
     const existing = inventory.find(
       (it) => it.name.trim().toLowerCase() === name.trim().toLowerCase(),
@@ -1260,9 +1281,12 @@ export default function BiohackPage() {
             />
           ) : null}
 
-          <p className="text-center text-xs text-fg-muted">
-            {t("page.protocols.disclaimer")}
-          </p>
+          <div className="mt-4 flex flex-col items-center gap-3 border-t border-border pt-4">
+            <LiteracyCoach variant="protocols" onJump={handleProtocolsCoachJump} />
+            <p className="text-center text-xs text-fg-muted">
+              {t("page.protocols.disclaimer")}
+            </p>
+          </div>
         </>
       ) : null}
     </div>
@@ -1434,9 +1458,10 @@ function WeekSkyCard({
 
   return (
     <details
+      id="week-plan"
       open={open}
       onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}
-      className="disclosure group proto-card px-4 py-3"
+      className="disclosure group proto-card scroll-mt-[calc(var(--app-header-h,4.5rem)+0.75rem)] px-4 py-3"
       data-testid="week-plan"
     >
       <summary className="flex min-h-12 cursor-pointer list-none items-start gap-2 marker:content-none [&::-webkit-details-marker]:hidden">
