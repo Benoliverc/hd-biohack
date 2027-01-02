@@ -244,7 +244,7 @@ const domSplit = resolveChannelGateSplit(
 );
 assert.equal(domSplit.selfTone, "open");
 assert.equal(domSplit.friendTone, "full");
-assert.equal(domSplit.summary, "Sam brings full 20-34; you experience it cleanly");
+assert.equal(domSplit.summary, "Sam brings full 20-34 (you are open here)");
 
 // --- 4. Compromise dynamicIntro + tryThis extraction (EN + NL) ---
 const enSample = "You hold the full channel.\n\nWhat to do: agree on a pause window.";

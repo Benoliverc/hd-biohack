@@ -45,6 +45,7 @@ const CURATED_SCRIPTS = [
   "assert-soul-essentials.mjs",
   "assert-soul-last-selected.mjs",
   "assert-soul-link-sharing.mjs",
+  "assert-soul-tabs-centers-first.mjs",
   "assert-today-empty-no-me-chart.mjs",
   "assert-today-lower-cards.mjs",
   "assert-today-moon-move-copy.mjs",

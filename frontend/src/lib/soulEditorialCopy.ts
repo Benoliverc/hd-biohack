@@ -310,36 +310,36 @@ export function stripDuplicateLead(title: string, body: string): string {
 
 const PLAYBOOK_CARD_TITLES: Record<string, LocalizedPair> = {
   somatic_playbook: { en: "Daily rhythm", nl: "Dagelijks ritme" , es: "Ritmo diario"},
-  power_dynamics: { en: "Where pace pulls", nl: "Waar tempo wringt" , es: "Dónde se tensa el ritmo"},
-  circuit_bridge: { en: "How you wire together", nl: "Hoe jullie schakelen" , es: "Cómo se conectan"},
+  power_dynamics: { en: "Where speeds differ", nl: "Waar jullie tempo verschilt" , es: "Dónde cambia el ritmo"},
+  circuit_bridge: { en: "How you connect", nl: "Hoe jullie schakelen" , es: "Cómo se conectan"},
   spark_glue: { en: "Spark & steady ground", nl: "Vonk en vaste grond" , es: "Chispa y base firme"},
 };
 
 const PLAYBOOK_LEDES: Record<string, LocalizedPair> = {
   "soul.read.lede.magnetic_alchemy.life": {
-    en: "Strong chemistry here. Go slow on big calls and take solo space after intense time.",
-    nl: "Sterke chemie hier. Wacht met grote keuzes en neem solotijd na intense momenten.",
-    es: "Aquí hay mucha química. Ve con calma en las decisiones grandes y toma tiempo a solas tras los momentos intensos.",
+    en: "The spark hits fast between you two. When you stop matching each other's speed and give big choices a night to settle, almost every friction point softens.",
+    nl: "De vonk slaat snel over tussen jullie. Zodra je stopt met hetzelfde tempo eisen en grote keuzes een nacht laat rusten, zakt bijna elke wrijving weg.",
+    es: "La chispa se enciende rápido entre los dos. Al dejar de perseguir la misma velocidad y dar una noche a las decisiones grandes, casi toda tensión baja.",
   },
   "soul.read.lede.integrated_flow.life": {
-    en: "You often move as one. Keep a clear sense of what is yours and protect solo time.",
-    nl: "Jullie bewegen vaak als één geheel. Bewaak wat van jou is en plan tijd apart.",
-    es: "Con frecuencia avanzan al mismo ritmo. Cuida lo que es tuyo y protege tu tiempo a solas.",
+    en: "You slip into one shared groove effortlessly. Protecting small pockets of solo quiet keeps closeness warm instead of blurry.",
+    nl: "Jullie zakken moeiteloos in één gedeeld ritme. Kleine momenten alleen houden de nabijheid warm in plaats van benauwd.",
+    es: "Entran con soltura en un ritmo compartido. Cuidar pequeños ratos a solas mantiene la cercanía cálida y clara.",
   },
   "soul.read.lede.harmonic_sanctuary.life": {
-    en: "An easy, low-friction bond. Enjoy the comfort and speak small needs early.",
-    nl: "Een rustige band met weinig wrijving. Geniet ervan en benoem kleine wensen op tijd.",
-    es: "Es un vínculo sereno y con poca fricción. Disfruta esa calma y expresa tus necesidades pequeñas a tiempo.",
+    en: "Comfort comes easily here, with low everyday friction. Say small wants out loud early so ease never hides unspoken expectations.",
+    nl: "Samen zijn voelt hier vanzelf rustig met weinig wrijving. Spreek kleine wensen vroeg uit zodat gemak geen stille aanname wordt.",
+    es: "Estar juntos se siente tranquilo y con poca fricción. Di lo que necesitas a tiempo para que la calma nunca esconda suposiciones.",
   },
   "soul.read.lede.catalytic_growth.life": {
-    en: "You push each other to grow and sometimes clash. Name friction early and leave room to rest.",
-    nl: "Jullie laten elkaar groeien en botsen soms. Benoem wrijving vroeg en gun elkaar rust.",
-    es: "Se impulsan mutuamente a crecer y a veces chocan. Nombra la fricción pronto y deja espacio para descansar.",
+    en: "You wake up real growth in each other, and sometimes bump into different speeds. Naming tension early keeps honesty kind and leaves room to rest.",
+    nl: "Jullie halen echte groei in elkaar naar boven en botsen soms op tempo. Spanning vroeg benoemen houdt eerlijkheid zacht en geeft ruimte voor rust.",
+    es: "Despiertan crecimiento real en el otro y a veces chocan en velocidad. Nombrar la tensión pronto mantiene la honestidad amable y deja espacio para descansar.",
   },
   "soul.read.lede.spacious_explorers.life": {
-    en: "This bond thrives on breathing room. Build closeness around choice, not constant closeness.",
-    nl: "Deze band bloeit met ruimte. Bouw nabijheid rond keuze, niet rond altijd samen zijn.",
-    es: "Este vínculo florece con aire. Construye la cercanía desde la elección, no desde estar en compañía todo el tiempo.",
+    en: "This bond breathes best with elbow room. Choosing time together on purpose beats defaulting to constant togetherness.",
+    nl: "Deze band ademt het best met eigen ruimte. Bewust kiezen om samen te zijn werkt veel beter dan altijd maar door elkaar lopen.",
+    es: "Este vínculo respira mejor con aire propio. Elegir el tiempo juntos con intención funciona mucho mejor que estar pegados todo el día.",
   },
   "soul.read.focusHint.life": {
     en: "Start with pace and closeness",
@@ -360,9 +360,9 @@ export function resolvePlaybookCardTitle(
 
 const PLAYBOOK_PERSON_LEDES: Record<string, LocalizedPair> = {
   "soul.read.lede.magnetic_alchemy.life": {
-    en: "High spark and momentum here. Go slow on big calls and take solo space after intense time.",
-    nl: "Veel vonk en vaart hier. Wacht met grote keuzes en neem solotijd na intense momenten.",
-    es: "Aquí hay mucha chispa e impulso. Ve con calma en las decisiones grandes y toma tiempo a solas tras los momentos intensos.",
+    en: "High spark and real momentum show up fast here. Leave a beat on big plans and take quiet space to recharge after lively time together.",
+    nl: "Er zit veel vonk en vaart in deze band. Laat grote plannen even landen en pak rustig solotijd na levendige momenten samen.",
+    es: "Aquí hay mucha chispa e impulso desde el inicio. Da un respiro a los planes grandes y reserva calma a solas tras los ratos intensos.",
   },
 };
 
@@ -473,16 +473,16 @@ const PLAYBOOK_BLOCKS: Record<string, LocalizedBlock> = {
     actionKind: "habit",
   },
   "soul.read.block.quietWiring.body": {
-    headline: { en: "Quiet wiring", nl: "Rustige bedrading" , es: "Conexión serena"},
+    headline: { en: "Open, unhurried room", nl: "Rustige, open ruimte", es: "Espacio abierto y sereno" },
     summary: {
-      en: "No dramatic bridge lights up here, so connection comes from choice, not friction.",
-      nl: "Hier staat geen felle brug aan; verbinding groeit door keuze, niet door druk.",
-      es: "Aquí no se enciende un puente intenso, así que el vínculo crece por elección y no por presión.",
+      en: "No intense tug switches on automatically here, so closeness grows from honest choice rather than pressure.",
+      nl: "Hier staat geen sterke prikkel automatisch aan; nabijheid groeit door bewuste keuze in plaats van druk.",
+      es: "Aquí no se enciende una tensión automática, así que el vínculo crece por elección genuina y no por presión.",
     },
     action: {
-      en: "Design shared rituals instead of waiting for energy to click automatically.",
-      nl: "Kies bewuste rituelen in plaats van wachten tot het vanzelf vonkt.",
-      es: "Crea rituales compartidos en lugar de esperar a que la energía encaje por sí sola.",
+      en: "Build simple shared rituals instead of waiting for energy to pull you together.",
+      nl: "Kies simpele vaste rituelen in plaats van wachten tot het vanzelf vonkt.",
+      es: "Crea rituales compartidos sencillos en lugar de esperar a que la energía encaje sola.",
     },
     actionKind: "habit",
   },

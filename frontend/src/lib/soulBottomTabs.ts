@@ -170,162 +170,180 @@ function attractionCopyForChannel(
   if (id === "6-59") {
     if (isEs(locale)) {
       return {
-        title: `Intimidad (${g}) abre la cercanía rápido`,
-        body: `En conjunto completan el circuito del vínculo y la vulnerabilidad honesta. Dejar que el tiempo emocional respire convierte la atracción inmediata con ${them} en calidez duradera.`,
-        tryLine: `Nombra en voz alta el ritmo de cercanía que te sienta bien para que ni tú ni ${them} tengan que adivinar.`,
+        title: `Intimidad (${g}): las barreras caen rápido`,
+        body: `Tú y ${them} saltan la charla fría y llegan a una cercanía real casi de golpe. Dejar que los sentimientos alcancen a la química convierte esa atracción viva en calidez duradera.`,
+        tryLine: `Prueba decir: "Me encanta lo cerca que se siente esto. Dame un respiro suave para quedarme aquí contigo."`,
       };
     }
     return {
-      title: isNl(locale) ? `Intimiteit (${g}) opent snel nabijheid` : `Intimacy (${g}) unlocks closeness fast`,
+      title: isNl(locale)
+        ? `Intimiteit (${g}): muren vallen snel`
+        : `Intimacy (${g}): walls drop fast`,
       body: isNl(locale)
-        ? `Samen maken jullie de poort naar aanraking en diepe eerlijkheid open. Rust in het ritme maakt de aantrekkingskracht warmer in plaats van haastig met ${them}.`
-        : `Together you complete the wire for bonding and honest vulnerability. Letting emotional timing breathe turns instant pull with ${them} into lasting warmth.`,
+        ? `Jij en ${them} slaan beleefd geklets moeiteloos over en landen direct in echte nabijheid. Als het gevoel even tijd krijgt om de aantrekking bij te benen, wordt die vonk duurzaam warm.`
+        : `You and ${them} skip polite small talk and land in real honesty almost right away. Giving feelings a beat to catch up with chemistry turns instant pull into lasting warmth.`,
       tryLine: isNl(locale)
-        ? `Zeg hardop wat nu klopt qua nabijheid, zodat jij en ${them} niet hoeven te gissen.`
-        : `Say your closeness pace out loud so neither you nor ${them} has to read minds.`,
+        ? `Probeer te zeggen: "Ik vind het heerlijk hoe dichtbij dit voelt. Geef me even een rustig moment om bij te landen."`
+        : `Try saying: "I love how close this feels. Give me a quiet beat so I can stay right here with you."`,
     };
   }
   if (id === "19-49") {
     if (isEs(locale)) {
       return {
-        title: `Síntesis (${g}) percibe necesidades sutiles`,
-        body: `La cercanía vive en el contacto, la lealtad y notar a tiempo qué necesita cada persona. Los pequeños gestos honestos con ${them} calan más hondo que las grandes palabras.`,
-        tryLine: `Revisa una vez por semana qué resulta nutritivo ahora en el contacto y el tiempo compartido.`,
+        title: `Síntesis (${g}): perciben lo sutil antes de hablar`,
+        body: `Con ${them}, la cercanía vive en el tacto, la lealtad y notar temprano qué hace falta en el cuarto. Pedir directo lo que quieres evita que los pequeños desacuerdos duelan en silencio.`,
+        tryLine: `Prueba decir: "Hoy me vendría muy bien un abrazo y una cena tranquila. ¿Cómo te sientes tú?"`,
       };
     }
     return {
-      title: isNl(locale) ? `Synthese (${g}) leest subtiele signalen` : `Sensitivity (${g}) reads subtle needs`,
+      title: isNl(locale)
+        ? `Synthese (${g}): fijne voelsprieten voor elkaar`
+        : `Sensitivity (${g}): reads subtle needs fast`,
       body: isNl(locale)
-        ? `Nabijheid zit bij jullie in aanraking, loyaliteit en op tijd voelen wat de ander nodig heeft. Kleine gebaren tellen hier zwaarder dan grote woorden.`
-        : `Closeness lives in touch, loyalty, and noticing what each other needs early. Small honest check-ins with ${them} land deeper than grand gestures.`,
+        ? `Bij ${them} zit nabijheid in aanraking, loyaliteit en op tijd voelen wat de ander nodig heeft. Direct vragen haalt al het gissen weg en voorkomt dat kleine missers stil blijven hangen.`
+        : `Closeness with ${them} lives in touch, loyalty, and noticing what each other needs early. Direct, warm asks take the guesswork out of it and land deeper than grand gestures.`,
       tryLine: isNl(locale)
-        ? `Check één keer per week wat nu veilig en fijn voelt in aanraking en tijd samen.`
-        : `Check in once a week on what feels nourishing right now in touch and time together.`,
+        ? `Probeer te zeggen: "Vanavond wil ik graag vroeg eten en een knuffel. Hoe zit jij erin?"`
+        : `Try saying: "Tonight I would love an early dinner and a hug. How are you feeling?"`,
     };
   }
   if (id === "37-40") {
     if (isEs(locale)) {
       return {
-        title: `Comunidad (${g}) construye un hogar cálido`,
-        body: `Este vínculo florece cuando el cuidado, el afecto y el esfuerzo diario son claramente mutuos. Los acuerdos claros mantienen la calidez sencilla entre tú y ${them}.`,
-        tryLine: `Nombra en voz alta las pequeñas expectativas sobre el tiempo y el hogar antes de que se acumule silencio.`,
+        title: `Comunidad (${g}): construyen un hogar cálido`,
+        body: `Este vínculo florece cuando el cuidado, el afecto y las tareas de cada día se sienten claramente mutuos entre tú y ${them}. Nombrar los acuerdos a tiempo protege la ternura.`,
+        tryLine: `Prueba decir: "¿Qué parte de esta semana quieres que resolvamos en equipo y qué prefieres hacer a solas?"`,
       };
     }
     return {
-      title: isNl(locale) ? `Gemeenschap (${g}) bouwt aan een warm thuis` : `Community (${g}) builds a warm home base`,
+      title: isNl(locale)
+        ? `Gemeenschap (${g}): bouwt aan een warm thuis`
+        : `Community (${g}): builds a warm home base`,
       body: isNl(locale)
-        ? `Jullie band voelt het sterkst wanneer geven, ontvangen en samen leven in balans blijven. Duidelijke afspraken houden de warmte vanzelfsprekend.`
-        : `This bond thrives when care, affection, and everyday effort stay visibly mutual. Clear agreements keep warmth easy between you and ${them}.`,
+        ? `Jullie band bloeit wanneer geven, ontvangen en samen het huishouden dragen zichtbaar gelijk voelen. Kleine afspraken licht uitspreken houdt de warmte met ${them} vanzelfsprekend.`
+        : `This bond thrives when care, affection, and everyday effort feel visibly mutual with ${them}. Naming small agreements early keeps warmth effortless instead of quietly strained.`,
       tryLine: isNl(locale)
-        ? `Spreek verwachtingen over tijd en huishouden luchtig uit voor er stilte ontstaat.`
-        : `Name small expectations around time and home out loud before resentment builds.`,
+        ? `Probeer te zeggen: "Welk stuk van deze week pakken we samen op en wat wil je even zelf doen?"`
+        : `Try saying: "What part of this week do you want us to share, and what feels better to handle solo?"`,
     };
   }
   if (id === "30-41") {
     if (isEs(locale)) {
       return {
-        title: `Reconocimiento (${g}) enciende el deseo compartido`,
-        body: `En conjunto la imaginación y las ganas de vivir nuevas experiencias crecen rápido. Mantener los planes ligeros permite disfrutar la chispa con ${them} sin expectativas pesadas.`,
-        tryLine: `Elige una experiencia nueva y ligera para probar en común antes de volver un sueño un plan fijo.`,
+        title: `Reconocimiento (${g}): enciende el deseo compartido`,
+        body: `Cerca de ${them}, la imaginación y las ganas de vivir algo nuevo suben rápido. Mantener los planes ligeros permite disfrutar la emoción sin convertir cada sueño en promesa pesada.`,
+        tryLine: `Prueba decir: "Me encanta esta idea. ¿La probamos en pequeño este fin de semana antes de fijar todo?"`,
       };
     }
     return {
-      title: isNl(locale) ? `Herkenning (${g}) voedt verlangen en verbeelding` : `Recognition (${g}) sparks shared desire`,
+      title: isNl(locale)
+        ? `Herkenning (${g}): voedt verlangen en dromen`
+        : `Recognition (${g}): sparks shared desire`,
       body: isNl(locale)
-        ? `Samen schieten dromen en het verlangen naar nieuwe ervaringen makkelijk omhoog. Houd plannen speels zodat een wissel in verwachting luchtig blijft.`
-        : `Together imagination and hunger for new experiences rise quickly. Keeping plans light lets you enjoy the spark with ${them} without heavy expectations.`,
+        ? `Bij ${them} schieten verbeelding en zin in nieuwe plannen snel omhoog. Als je plannen luchtig houdt, geniet je samen volop van de vonk zonder te zware verwachtingen.`
+        : `Around ${them}, imagination and hunger for fresh experiences rise quickly. Keeping plans light lets you enjoy the spark without turning every daydream into a heavy promise.`,
       tryLine: isNl(locale)
-        ? `Kies één klein nieuw plan om samen te proberen zonder meteen alles vast te leggen.`
-        : `Pick one playful experience to try together before turning a daydream into a fixed plan.`,
+        ? `Probeer te zeggen: "Laten we dit eerst eens klein proberen voor we meteen alles vastleggen."`
+        : `Try saying: "I love this idea. Let us test a small version this weekend before locking it all in."`,
     };
   }
   if (id === "29-46") {
     if (isEs(locale)) {
       return {
-        title: `Descubrimiento (${g}) crece al vivir el momento`,
-        body: `La química se profundiza cuando tú y ${them} entran en experiencias nuevas con atención plena. Estar presente importa más que forzar un resultado perfecto.`,
-        tryLine: `Di un sí pleno solo a las aventuras compartidas que se sientan verdaderas para ambas partes.`,
+        title: `Descubrimiento (${g}): crece al vivir el momento`,
+        body: `La química con ${them} se profundiza cuando se lanzan juntos a algo nuevo con toda su atención. Estar realmente presentes pesa más que buscar el resultado perfecto.`,
+        tryLine: `Prueba decir: "Solo digamos un sí pleno si nos emociona de verdad a los dos."`,
       };
     }
     return {
-      title: isNl(locale) ? `Ontdekking (${g}) leeft in samen beleven` : `Discovery (${g}) grows through shared life`,
+      title: isNl(locale)
+        ? `Ontdekking (${g}): leeft in samen beleven`
+        : `Discovery (${g}): grows through shared life`,
       body: isNl(locale)
-        ? `De chemie wordt het diepst wanneer jullie samen iets nieuws instappen en in het moment blijven. Hoe jullie een ervaring beleven telt meer dan het perfecte resultaat.`
-        : `Chemistry deepens when you and ${them} step into fresh experiences with your whole attention. Being present beats forcing a neat outcome.`,
+        ? `De chemie met ${them} wordt het diepst wanneer jullie samen iets nieuws instappen en helemaal aanwezig blijven. Hoe het voelt om het te beleven telt meer dan het perfecte plaatje.`
+        : `Chemistry with ${them} deepens when you step into fresh experiences with your whole attention. Being fully in the moment beats forcing a neat outcome.`,
       tryLine: isNl(locale)
-        ? `Zeg alleen vol ja tegen gedeelde avonturen die voor jullie allebei echt goed voelen.`
-        : `Commit fully only to the adventures that feel like an honest yes for both of you.`,
+        ? `Probeer te zeggen: "Laten we alleen vol ja zeggen tegen plannen die voor ons allebei echt kloppen."`
+        : `Try saying: "Let us say a full yes only to adventures that genuinely light us both up."`,
     };
   }
   if (id === "10-20") {
     if (isEs(locale)) {
       return {
-        title: `Despertar (${g}) invita a una presencia sincera`,
-        body: `Cerca de ${them} resulta más fácil mostrarse con autenticidad en el momento presente. Respirar una vez antes de decir una verdad directa mantiene esa apertura tierna.`,
-        tryLine: `Comparte lo que sientes verdadero ahora en una frase sencilla antes de sobrepensarlo.`,
+        title: `Despertar (${g}): invita a una presencia sincera`,
+        body: `Junto a ${them} resulta más fácil mostrarse sin filtros en el momento presente. Respirar una vez antes de decir una verdad directa mantiene esa franqueza tierna.`,
+        tryLine: `Prueba decir: "Te lo comparto simple y con cariño: ahora mismo esto es lo que siento verdadero."`,
       };
     }
     return {
-      title: isNl(locale) ? `Ontwaken (${g}) brengt rauwe eerlijkheid` : `Awakening (${g}) invites candid presence`,
+      title: isNl(locale)
+        ? `Ontwaken (${g}): brengt echte openheid in het moment`
+        : `Awakening (${g}): invites candid presence`,
       body: isNl(locale)
-        ? `Bij ${them} kom je makkelijker echt tevoorschijn in het hier en nu. Een korte ademhaling vóór een scherp punt houdt die openheid liefdevol.`
-        : `Around ${them} it feels easier to show up fully as yourself in the moment. One breath before blunt honesty keeps that openness tender.`,
+        ? `Bij ${them} laat je makkelijker meteen zien wie je echt bent. Eén rustige ademhaling vóór een directe opmerking houdt die eerlijkheid zacht en liefdevol.`
+        : `Around ${them} it feels easier to drop masks and show up candidly in the moment. One quiet breath before blunt honesty keeps that openness tender.`,
       tryLine: isNl(locale)
-        ? `Deel hoe het nu voor je voelt in één rustige zin in plaats van te piekeren.`
-        : `Share what feels true right now in one plain sentence before overthinking it.`,
+        ? `Probeer te zeggen: "Ik zeg het gewoon even simpel en met warmte: zo voelt het nu voor mij."`
+        : `Try saying: "Let me share this gently in one plain sentence before I overthink it."`,
     };
   }
   if (id === "5-15") {
     if (isEs(locale)) {
       return {
-        title: `Ritmo (${g}) mezcla rutina y fluidez`,
-        body: `En conjunto crean un ritmo compartido con raíz y vida junto a ${them}. Un pequeño anclaje flexible evita que los cambios de agenda se sientan personales.`,
-        tryLine: `Protege un ritual semanal sencillo donde ambas personas bajen el ritmo al mismo tiempo.`,
+        title: `Ritmo (${g}): mezcla rutina y fluidez`,
+        body: `Con ${them} nace un compás compartido con raíz y vida. Cuidar un pequeño ritual fijo evita que los cambios de agenda se sientan personales.`,
+        tryLine: `Prueba decir: "Protejamos un rato tranquilo cada semana donde ambos bajemos el ritmo juntos."`,
       };
     }
     return {
-      title: isNl(locale) ? `Ritme (${g}) mengt houvast met souplesse` : `Rhythm (${g}) blends ritual and flow`,
+      title: isNl(locale)
+        ? `Ritme (${g}): mengt houvast met souplesse`
+        : `Rhythm (${g}): blends ritual and flow`,
       body: isNl(locale)
-        ? `Samen vinden jullie een levend dagritme dat zowel rust als afwisseling geeft. Een vast anker voorkomt dat een volle agenda persoonlijk voelt.`
-        : `Together you create a shared tempo that feels grounded yet alive with ${them}. One flexible anchor keeps schedule shifts from feeling personal.`,
+        ? `Samen met ${them} ontstaat een levendig dagritme dat rust en afwisseling geeft. Eén simpel weekanker voorkomt dat volle dagen persoonlijk aanvoelen.`
+        : `With ${them} you find a shared tempo that feels grounded yet alive. One flexible weekly anchor keeps schedule shifts from feeling personal.`,
       tryLine: isNl(locale)
-        ? `Bescherm één vast wekelijks moment waarop jullie allebei echt mogen vertragen.`
-        : `Protect one simple weekly ritual where you both slow down together.`,
+        ? `Probeer te zeggen: "Laten we één vast rustig moment per week vrijhouden om samen te vertragen."`
+        : `Try saying: "Let us protect one simple weekly hour where we both slow down together."`,
     };
   }
   if (entry.role === "electromagnetic") {
     if (isEs(locale)) {
       return {
-        title: `${chName} (${g}) completa la chispa`,
-        body: `Tú y ${them} sostienen cada parte de ${chName}. Esa división crea una atracción inconfundible que se siente más cálida cuando nadie apresura el ritmo.`,
-        tryLine: `Observa cómo cambia ${chName} cuando tú y ${them} comparten cinco minutos sin prisa.`,
+        title: `${chName} (${g}): se enciende entre los dos`,
+        body: `Tú y ${them} sostienen cada mitad de ${chName}. Esa química despierta rápido cuando están cerca y se siente más cálida cuando nadie apresura el ritmo.`,
+        tryLine: `Prueba decir: "Me encanta lo vivo que se pone esto juntos. Vayamos paso a paso."`,
       };
     }
     return {
-      title: isNl(locale) ? `${chName} (${g}) sluit de vonk samen` : `${chName} (${g}) completes your spark`,
+      title: isNl(locale)
+        ? `${chName} (${g}): gaat samen direct aan`
+        : `${chName} (${g}): lights up when you meet`,
       body: isNl(locale)
-        ? `Jij en ${them} brengen elk een helft mee van ${chName}. Dat geeft een directe aantrekkingskracht die pas echt ontspant als jullie elkaar het eigen tempo gunnen.`
-        : `You and ${them} each hold one side of ${chName}. That split creates unmistakable pull that feels warmest when neither rushes the other.`,
+        ? `Jij en ${them} brengen ieder één helft van ${chName} mee. Dat geeft directe aantrekking die het allerfijnst blijft als niemand het tempo forceert.`
+        : `You and ${them} each hold half of ${chName}. That split brings real pull right away and stays warmest when neither rushes the other.`,
       tryLine: isNl(locale)
-        ? `Merk eens op hoe ${chName} voelt zodra jullie samen een rustige pauze nemen.`
-        : `Notice how ${chName} shifts when you and ${them} share five unhurried minutes.`,
+        ? `Probeer te zeggen: "Ik vind het heerlijk hoe levend dit voelt samen. Laten we rustig aan doen."`
+        : `Try saying: "I love how alive this feels with you. Let us take five unhurried minutes right here."`,
     };
   }
   if (isEs(locale)) {
     return {
-      title: `${chName} (${g}) se siente familiar al instante`,
-      body: `Tanto tú como ${them} llevan ${chName} por cuenta propia. Esa coincidencia construye comodidad natural, siempre que sigan comprobando en voz alta lo que cada persona supone.`,
-      tryLine: `Mantén la curiosidad y pregunta a ${them} directamente incluso cuando algo parezca obvio.`,
+      title: `${chName} (${g}): territorio conocido desde el inicio`,
+      body: `Tanto tú como ${them} traen ${chName} de forma natural. Esa base da comodidad fácil, siempre que sigan comprobando en voz alta lo que cada uno imagina.`,
+      tryLine: `Prueba decir: "Aunque esto nos salga natural, dime cómo lo estás viviendo tú hoy."`,
     };
   }
   return {
-    title: isNl(locale) ? `${chName} (${g}) voelt direct vertrouwd` : `${chName} (${g}) feels instantly familiar`,
+    title: isNl(locale)
+      ? `${chName} (${g}): voelt direct vertrouwd`
+      : `${chName} (${g}): natural common ground`,
     body: isNl(locale)
-      ? `Jullie dragen ${chName} allebei helemaal zelf. Dat geeft herkenning en gemak, zolang jullie blijven checken of de ander hetzelfde bedoelt.`
-      : `Both you and ${them} carry ${chName} solo. That overlap builds natural comfort, as long as you still check assumptions out loud.`,
+      ? `Jij en ${them} dragen ${chName} allebei vanzelf mee. Dat geeft rust en herkenning, zolang jullie blijven checken of je hetzelfde bedoelt.`
+      : `Both you and ${them} carry ${chName} naturally. That overlap brings easy comfort, as long as you still check assumptions out loud.`,
     tryLine: isNl(locale)
-      ? `Vraag af en toe wat de ander nu echt nodig heeft, ook al voelt dit thema bekend.`
-      : `Stay curious and ask ${them} directly even when a feeling seems obvious to both of you.`,
+      ? `Probeer te zeggen: "Ook al voelt dit bekend voor ons, hoe beleef jij het nu echt?"`
+      : `Try saying: "Even though this feels obvious to both of us, tell me what you need right now."`,
   };
 }
 
@@ -341,8 +359,8 @@ function buildProfileInsight(
   if (pairSet.has("6/2") && pairSet.has("5/1")) {
     if (isEs(locale)) {
       return {
-        title: `${aStr} y ${bStr} ven más allá de las proyecciones`,
-        body: `El perfil 6/2 ve con claridad más allá de las proyecciones externas sobre el 5/1 y mantiene expectativas honestas y realistas. Las invitaciones claras y el tiempo de retiro nombrado sostienen la confianza con ${them}.`,
+        title: `${aStr} y ${bStr} ven más allá de las expectativas`,
+        body: `El perfil 6/2 capta rápido quién eres detrás del ruido y mantiene expectativas realistas con el 5/1. Avisar cuando necesitas calma y ser claros con los planes cuida la confianza con ${them}.`,
       };
     }
     return {
@@ -350,63 +368,63 @@ function buildProfileInsight(
         ? `${aStr} en ${bStr} kijken voorbij het plaatje`
         : `${aStr} and ${bStr} see past projections`,
       body: isNl(locale)
-        ? `De 6/2 kijkt nuchter door verwachtingen rond de 5/1 heen, terwijl ${them} eerlijke rust en heldere uitnodigingen waardeert. Helder zeggen wat je ziet houdt het vertrouwen hoog.`
-        : `The 6/2 sees straight past outer projections around the 5/1, keeping expectations grounded and honest. Clear invitations and named retreat time keep trust high with ${them}.`,
+        ? `De 6/2 prikt nuchter door verwachtingen rond de 5/1 heen, terwijl ${them} eerlijke rust en duidelijke afspraken waardeert. Zeggen wat je echt nodig hebt houdt het vertrouwen sterk.`
+        : `The 6/2 sees straight past outer expectations around the 5/1, keeping promises grounded and honest. Naming solo recharge time early keeps trust warm with ${them}.`,
     };
   }
   if ((pA[0] === 2 || pA[1] === 2) && (pB[0] === 2 || pB[1] === 2)) {
     if (isEs(locale)) {
       return {
-        title: `Ambos perfiles (${aStr} + ${bStr}) piden calma a solas`,
-        body: `Con la línea 2 en los dos lados, retirarse a solas es cuidado y no distancia. Reencontrarse después de ese espacio devuelve la soltura natural con ${them}.`,
+        title: `${aStr} + ${bStr}: el silencio a solas nutre el cariño`,
+        body: `Con la línea 2 en ambos lados, tomarse una tarde tranquila no es distancia sino recarga. Al volver con ${them}, la calidez regresa con naturalidad.`,
       };
     }
     return {
       title: isNl(locale)
-        ? `Beide profielen (${aStr} + ${bStr}) vragen solotijd`
-        : `Both profiles (${aStr} + ${bStr}) need quiet retreat`,
+        ? `${aStr} + ${bStr}: stilte laadt jullie liefde op`
+        : `${aStr} + ${bStr}: quiet recharge feeds the spark`,
       body: isNl(locale)
-        ? `Met lijn 2 aan beide kanten is je alleen terugtrekken geen afstand, maar onderhoud. Na rustige tijd apart komt de warmte met ${them} vanzelf terug.`
-        : `With Line 2 on both sides, solo quiet time is care rather than distance. Coming back after space restores natural ease with ${them}.`,
+        ? `Met lijn 2 aan beide kanten is een rustige ochtend alleen geen afstand maar onderhoud. Daarna voelt terugkomen bij ${them} meteen weer warm.`
+        : `With Line 2 on both sides, honest solo recharge is care rather than distance. Coming back to ${them} after quiet time restores natural ease.`,
     };
   }
   if (pA.includes(5) || pB.includes(5)) {
     if (isEs(locale)) {
       return {
-        title: `${aStr} + ${bStr}: haz explícitas las expectativas`,
-        body: `La línea 5 atrae con facilidad esperanzas no dichas de resolverlo todo. Decir con claridad qué es posible mantiene la cercanía con ${them} realista y justa.`,
+        title: `${aStr} + ${bStr}: acuerdos claros cuidan la cercanía`,
+        body: `La línea 5 atrae fácilmente esperanzas no dichas de resolverlo todo. Decir con sencillez qué sí puedes dar mantiene el vínculo con ${them} ligero y justo.`,
       };
     }
     return {
       title: isNl(locale)
-        ? `${aStr} + ${bStr}: houd verwachtingen helder`
-        : `${aStr} + ${bStr}: keep expectations explicit`,
+        ? `${aStr} + ${bStr}: zeg verwachtingen hardop`
+        : `${aStr} + ${bStr}: keep expectations spoken`,
       body: isNl(locale)
-        ? `Lijn 5 trekt snel grote verwachtingen aan. Gewoon eerlijk zeggen wat wel en niet kan voorkomt teleurstelling en houdt nabijheid met ${them} licht.`
-        : `Line 5 easily draws unspoken hopes to fix things. Saying clearly what is possible keeps closeness with ${them} grounded and fair.`,
+        ? `Lijn 5 trekt snel grote, stille verwachtingen aan. Gewoon eerlijk zeggen wat haalbaar is voorkomt druk en houdt nabijheid met ${them} licht.`
+        : `Line 5 easily draws unspoken hopes to fix things. Naming what is realistic keeps closeness with ${them} relaxed and fair.`,
     };
   }
   if (pA.includes(3) || pB.includes(3)) {
     if (isEs(locale)) {
       return {
-        title: `${aStr} + ${bStr}: el amor aprende probando`,
-        body: `Con la línea 3 en juego, los pequeños tropiezos vuelven más sabia la confianza con ${them}, en lugar de probar que algo falla. Reír y ajustar sobre la marcha mantiene vivo el vínculo.`,
+        title: `${aStr} + ${bStr}: el amor aprende sobre la marcha`,
+        body: `Con la línea 3 en juego, los tropiezos pequeños vuelven más sabia la confianza con ${them}, no demuestran que algo falle. Reír y ajustar juntos mantiene vivo el vínculo.`,
       };
     }
     return {
       title: isNl(locale)
-        ? `${aStr} + ${bStr}: groeien door uitproberen`
-        : `${aStr} + ${bStr}: love learns by testing`,
+        ? `${aStr} + ${bStr}: groeien door samen te proberen`
+        : `${aStr} + ${bStr}: love learns by living it`,
       body: isNl(locale)
-        ? `Met lijn 3 in dit paar horen omwegen en kleine experimenten bij hoe vertrouwen groeit. Licht kunnen bijsturen samen geeft lucht.`
-        : `With Line 3 in the mix, small missteps are how trust gets wiser, not proof something is broken. Laughing and adjusting together keeps the bond lively.`,
+        ? `Met lijn 3 horen omwegen en kleine missers juist bij hoe vertrouwen groeit. Samen lachen en bijsturen geeft lucht met ${them}.`
+        : `With Line 3 in the mix, small missteps are how trust gets wiser, not proof something is broken. Adjusting together with humor keeps things lively with ${them}.`,
     };
   }
   if (pA.includes(4) || pB.includes(4)) {
     if (isEs(locale)) {
       return {
         title: `${aStr} + ${bStr}: la confianza nace de la amistad`,
-        body: `La línea 4 ama con más profundidad a través de la constancia fiable y un círculo cercano cálido. La honestidad sencilla mantiene firme la base con ${them}.`,
+        body: `La línea 4 ama hondo a través de la constancia y un círculo cercano cálido. Las conversaciones honestas y sencillas sostienen la base con ${them}.`,
       };
     }
     return {
@@ -414,39 +432,39 @@ function buildProfileInsight(
         ? `${aStr} + ${bStr}: vriendschap draagt liefde`
         : `${aStr} + ${bStr}: trust grows from friendship`,
       body: isNl(locale)
-        ? `Lijn 4 bouwt het diepst op betrouwbaarheid, openheid en mensen om jullie heen die echt goed voelen. Eerlijke updates houden het fundament met ${them} stevig.`
+        ? `Lijn 4 bouwt diep op betrouwbaarheid, openheid en een warme kring om jullie heen. Eerlijke updates houden het fundament met ${them} stevig.`
         : `Line 4 loves deepest through steady reliability and a warm shared circle. Plain honesty keeps the foundation with ${them} feeling secure.`,
     };
   }
   if (pA.includes(1) || pB.includes(1)) {
     if (isEs(locale)) {
       return {
-        title: `${aStr} + ${bStr}: la claridad crea seguridad`,
-        body: `La línea 1 se relaja cuando el terreno se siente sólido y honesto. Tomarse tiempo para responder preguntas profundiza la confianza con ${them}.`,
+        title: `${aStr} + ${bStr}: la claridad trae calma`,
+        body: `La línea 1 se relaja cuando el suelo se siente firme y honesto. Tomar tiempo para responder preguntas profundiza la confianza con ${them}.`,
       };
     }
     return {
       title: isNl(locale)
-        ? `${aStr} + ${bStr}: eerst een veilige basis`
+        ? `${aStr} + ${bStr}: helderheid geeft rust`
         : `${aStr} + ${bStr}: clarity builds safety`,
       body: isNl(locale)
-        ? `Lijn 1 ontspant zodra de basis helder is. Vragen stellen en samen feiten checken voorkomt ruis bij grotere stappen met ${them}.`
+        ? `Lijn 1 ontspant zodra de basis helder is. Samen rustig doorvragen voorkomt ruis bij grotere stappen met ${them}.`
         : `Line 1 relaxes when the ground feels solid and honest. Taking time to answer questions deepens trust with ${them}.`,
     };
   }
   if (isEs(locale)) {
     return {
-      title: `${aStr} y ${bStr} aportan miradas complementarias`,
-      body: `Estos dos perfiles combinan ritmos distintos para aprender y acercarse. Respetar la forma natural de cada persona mantiene viva la curiosidad con ${them}.`,
+      title: `${aStr} y ${bStr}: dos estilos que se complementan`,
+      body: `Cada perfil aprende y se acerca a su propio ritmo. Dar espacio a la forma natural de ${them} mantiene viva la curiosidad entre ambos.`,
     };
   }
   return {
     title: isNl(locale)
-      ? `${aStr} en ${bStr} vinden een eigen ritme`
-      : `${aStr} and ${bStr} bring complementary lenses`,
+      ? `${aStr} en ${bStr}: twee eigen manieren van liefhebben`
+      : `${aStr} and ${bStr}: two complementary styles`,
     body: isNl(locale)
-      ? `Jullie profielen combineren verschillende manieren van kijken en verbinden. Elkaar die eigen manier gunnen houdt het gesprek met ${them} nieuwsgierig.`
-      : `Your two profiles pair different rhythms for learning and closeness. Letting each other approach life naturally keeps things curious with ${them}.`,
+      ? `Jullie profielen combineren verschillende ritmes voor leren en nabijheid. Elkaar die eigen weg gunnen houdt het contact met ${them} nieuwsgierig.`
+      : `Your two profiles pair different rhythms for learning and closeness. Leaving room for how ${them} naturally approaches life keeps curiosity alive.`,
   };
 }
 
@@ -465,117 +483,129 @@ function buildRitualInsight(
     if (isEs(locale)) {
       return {
         center: sacral.center,
-        title: `Bajar el ritmo por separado protege la cercanía`,
-        body: `Tu Sacral abierto absorbe la energía constante de ${them} durante todo el día. Una pausa tranquila antes de dormir mantiene el afecto cálido en lugar de llegar al agotamiento.`,
-        tryLine: `Toma 30 minutos de calma a solas antes de dormir para que el descanso llegue limpio después de compartir tiempo.`,
+        title: `Retirarte antes protege el cariño`,
+        body: `A las nueve ${them} puede seguir con pila mientras tu Sacral abierto ya pide silencio. Desconectar temprano no es alejarte: es cómo despiertas con ganas reales de acercarte mañana.`,
+        tryLine: `Prueba decir: "Mi pila ya va bajando, voy a leer un rato. Búscame para un abrazo al terminar."`,
       };
     }
     return {
       center: sacral.center,
-      title: isNl(locale) ? "Apart afbouwen beschermt jullie nabijheid" : "Unwinding separately protects your closeness",
+      title: isNl(locale)
+        ? "Eerder afronden houdt de vonk warm"
+        : "Calling it early protects the spark",
       body: isNl(locale)
-        ? `Jij pikt de constante Sacrale energie van ${them} op. Een rustige overgang voor het slapengaan laat jullie allebei ontspannen zonder prikkelbaarheid.`
-        : `Your open Sacral absorbs ${possessive(them, locale)} steady energy all day. Quiet evening wind-down keeps affection warm instead of overtired.`,
+        ? `Om negen uur loopt de vaste Sacrale motor van ${them} nog door terwijl jij al stilte zoekt. Op tijd stoppen is geen afstand; zo word je morgen blij wakker naast ${them}.`
+        : `At 9 pm ${them} can still have fuel while your open Sacral is quietly done. Leaving 20 minutes early is how you wake up genuinely glad to reach for ${them} tomorrow.`,
       tryLine: isNl(locale)
-        ? `Bouw 30 minuten rustig in je eigen ritme af voordat je grote avonden plant.`
-        : `Take 30 quiet solo minutes before bed so rest lands cleanly after time together.`,
+        ? `Probeer te zeggen: "Mijn batterij zakt een beetje, dus ik lees even. Kom me straks een knuffel halen."`
+        : `Try saying: "My battery is dipping, so I am going to read for a bit. Come find me for a hug when you wrap up."`,
     };
   }
   if (sacral?.direction === "self_to_friend") {
     if (isEs(locale)) {
       return {
         center: sacral.center,
-        title: `Dale a ${them} espacio para descansar temprano`,
-        body: `Tu energía Sacral constante puede llevar a ${them} más allá de sus propias reservas. Terminar el día antes mantiene la cercanía ligera en lugar de drenar fuerzas.`,
-        tryLine: `Pregunta al empezar la tarde si ${them} tiene ganas de movimiento o de descanso tranquilo.`,
+        title: `Deja que ${them} cierre la noche a tiempo`,
+        body: `Tu motor Sacral firme puede arrastrar a ${them} más allá de su batería real. Invitar a parar pronto mantiene la cercanía ligera en lugar de agotada.`,
+        tryLine: `Prueba decir: "¿Tienes ganas de seguir otro rato o prefieres que bajemos el ritmo ya?"`,
       };
     }
     return {
       center: sacral.center,
-      title: isNl(locale) ? `Laat ${them} in eigen tempo landen` : `Give ${them} room to wind down early`,
+      title: isNl(locale)
+        ? `Laat ${them} eerder tot rust komen`
+        : `Give ${them} an easy early exit`,
       body: isNl(locale)
-        ? `Jouw vaste motor kan ${them} langer doortrekken dan goed voelt. Samen eerder schakelen naar rust houdt de sfeer speels en licht.`
-        : `Your steady Sacral energy can keep ${them} going past their own battery. Calling it early keeps closeness light instead of drained.`,
+        ? `Jouw vaste Sacrale motor kan ${them} ongemerkt langer doortrekken dan goed voelt. Samen vroeg schakelen naar rust houdt de sfeer speels en warm.`
+        : `Your steady Sacral energy can accidentally pull ${them} past their own battery. Offering an easy early stop keeps closeness warm instead of wrung out.`,
       tryLine: isNl(locale)
-        ? `Vraag aan het begin van de avond of ${them} energie heeft voor actie of juist rust.`
-        : `Check early in the evening whether ${them} wants movement or calm rest.`,
+        ? `Probeer te zeggen: "Heb je nog zin om door te gaan of wil je lekker op tijd stoppen vanavond?"`
+        : `Try saying: "Still energized for one more stop, or ready to wind down early tonight?"`,
     };
   }
   if (sp?.direction === "both_defined") {
     if (isEs(locale)) {
       return {
         center: sp.center,
-        title: `Dos olas emocionales agradecen un ritmo lento`,
-        body: `Ambas cartas sienten profundo en tiempos distintos. Dejar reposar las decisiones importantes una noche mantiene el equilibrio entre pasión y calma con ${them}.`,
-        tryLine: `Pausa las conversaciones pesadas en noches de poca energía y retómalas cuando ambas olas se calmen.`,
+        title: `Dos olas emocionales agradecen dormirlo`,
+        body: `Ambas cartas sienten profundo en tiempos distintos. Dar una noche a las charlas pesadas mantiene el equilibrio entre pasión y calma con ${them}.`,
+        tryLine: `Prueba decir: "Retomemos esto mañana descansados para hablar desde la calma."`,
       };
     }
     return {
       center: sp.center,
-      title: isNl(locale) ? "Twee emotionele golven vragen geduld" : "Two emotional waves reward slow timing",
+      title: isNl(locale)
+        ? "Twee emotionele golven vragen een nacht rust"
+        : "Two emotional waves reward overnight pause",
       body: isNl(locale)
-        ? `Jullie voelen allebei diep en op eigen momenten. Grote afspraken een nachtje laten bezinken maakt intimiteit met ${them} merkbaar lichter.`
-        : `You both feel deeply on separate schedules. Letting big choices sleep overnight keeps passion and calm in balance with ${them}.`,
+        ? `Jullie voelen allebei diep en op eigen momenten. Grote afspraken een nachtje laten rusten maakt nabijheid met ${them} merkbaar lichter.`
+        : `You both feel deeply on separate schedules. Letting big choices sleep overnight keeps passion and calm balanced with ${them}.`,
       tryLine: isNl(locale)
-        ? `Parkeer zware gesprekken bij vermoeidheid en kom terug als beide golven rustig zijn.`
-        : `Pause heavy talks on low-energy nights and revisit when both waves settle.`,
+        ? `Probeer te zeggen: "Laten we dit morgen uitgerust oppakken als het allebei weer rustig voelt."`
+        : `Try saying: "Let us pause this tonight and pick it back up tomorrow when we are both rested."`,
     };
   }
   if (sp && (sp.direction === "friend_to_self" || sp.direction === "self_to_friend")) {
     if (isEs(locale)) {
       return {
         center: sp.center,
-        title: `Las olas de ánimo son tiempo, no veredictos`,
-        body: `Una parte amplifica el clima emocional de la otra. Nombrar una ola con suavidad evita que la tensión pasajera con ${them} se sienta personal.`,
-        tryLine: `Usa una señal tranquila: "sigo transitando una ola, no es nada contigo".`,
+        title: `Un día pesado no es un veredicto`,
+        body: `Una parte siente el clima emocional de la otra a doble volumen. Nombrar rápido cuando solo es una ola evita que la tensión con ${them} parezca problema de pareja.`,
+        tryLine: `Prueba decir: "¿Es una ola pesada en la que quieres compañía, o hay algo entre nosotros?"`,
       };
     }
     return {
       center: sp.center,
-      title: isNl(locale) ? "Gevoel mag golven zonder schuld" : "Mood waves are timing, not verdicts",
+      title: isNl(locale)
+        ? "Een zware bui is geen oordeel over jullie"
+        : "Mood waves are weather, not verdicts",
       body: isNl(locale)
-        ? `Een van jullie versterkt het gevoel van de ander. Even benoemen dat een stemming voorbijgaat geeft meteen meer lucht met ${them}.`
-        : `One of you amplifies the other's emotional weather. Naming a wave lightly stops temporary tension with ${them} from feeling personal.`,
+        ? `Een van jullie vangt de stemming van de ander dubbel zo sterk op. Even benoemen wat er speelt voorkomt dat tijdelijke spanning met ${them} persoonlijk voelt.`
+        : `One of you feels the other's emotional weather at double volume. Checking in early stops a passing low wave with ${them} from feeling like a crisis.`,
       tryLine: isNl(locale)
-        ? `Zeg simpelweg "ik zit nog in een golf" wanneer stilte nodig is.`
-        : `Use one calm cue: "still riding a wave, not upset with you."`,
+        ? `Probeer te zeggen: "Is dit een pittige dag waarbij ik er mag zijn, of speelt er iets tussen ons?"`
+        : `Try saying: "Is this a rough wave you just want company in, or is there something between us?"`,
     };
   }
   if (gRow && bothOpenDefinedTogether(gRow.direction, gRow.center, definedCenters)) {
     if (isEs(locale)) {
       return {
         center: gRow.center,
-        title: `Los espacios compartidos moldean el vínculo`,
-        body: `En conjunto se enciende el Centro G y nace un sentido más claro de pertenencia. Elige lugares tranquilos donde tú y ${them} suelten el aire con facilidad.`,
-        tryLine: `Vuelve a visitar o explora un lugar tranquilo cada mes donde ambas partes se sientan a gusto.`,
+        title: `Caminar lejos del ruido aclara el rumbo`,
+        body: `Al coincidir se enciende el Centro G y nace un sentido claro de pertenencia. Elegir lugares tranquilos ayuda a que tú y ${them} suelten el aire fácilmente.`,
+        tryLine: `Cuiden una caminata semanal sin teléfonos para sentir hacia dónde quieren ir.`,
       };
     }
     return {
       center: gRow.center,
-      title: isNl(locale) ? "Plekken kleuren hoe jullie samen zijn" : "Shared spaces shape your bond",
+      title: isNl(locale)
+        ? "Samen vertragen brengt richting in beeld"
+        : "Shared spaces bring direction into focus",
       body: isNl(locale)
-        ? `Samen gaat het G-centrum aan en geven jullie elkaar een thuisgevoel. Kies plekken waar jullie allebei zichtbaar ontspannen.`
-        : `Together G / Identity switches on, bringing a clearer sense of belonging. Choose calm places where both you and ${them} exhale easily.`,
+        ? `Zodra jullie samen zijn gaat het G-centrum aan en voelt een plek snel als thuis. Kies rustige plekken waar jij en ${them} zichtbaar uitademen.`
+        : `Together the G Center wakes up and places start feeling clearly right or wrong. Choose calm spots where both you and ${them} exhale easily.`,
       tryLine: isNl(locale)
-        ? `Plan één keer per maand bewust een fijne plek die jullie nog nooit samen bezochten.`
-        : `Revisit or explore one calm place together each month where you both feel at ease.`,
+        ? `Bescherm elke week één wandeling zonder telefoon om te voelen wat nu echt klopt.`
+        : `Protect one phone-free walk a week just to feel what place or plan calls to both of you.`,
     };
   }
   if (isEs(locale)) {
     return {
-      title: `Las pequeñas pausas mantienen fresca la cercanía`,
-      body: `La cercanía real respira mejor con tiempo compartido y reinicios suaves a solas. Planear momentos tranquilos hace que todo fluya con naturalidad junto a ${them}.`,
-      tryLine: `Reserva un momento semanal sin prisa y sin planes para compartir en calma.`,
+      title: `Las pausas simples mantienen fresca la cercanía`,
+      body: `La cercanía respira mejor cuando alternan tiempo juntos y reinicios tranquilos a solas. Un pequeño hábito semanal mantiene el afecto con ${them} natural.`,
+      tryLine: `Aparten una tarde sin planes y sin prisa solo para estar lado a lado.`,
     };
   }
   return {
-    title: isNl(locale) ? "Kleine pauzes houden warmte fris" : "Small resets keep closeness fresh",
+    title: isNl(locale)
+      ? "Kleine pauzes houden warmte fris"
+      : "Small resets keep closeness fresh",
     body: isNl(locale)
-      ? `Geen enkele relatie loopt continu op topsnelheid. Bewuste rustmomenten naast samenzijn houden het met ${them} vanzelfsprekend.`
-      : `Real closeness breathes best with both shared time and gentle solo resets. Planned calm moments keep things effortless with ${them}.`,
+      ? `Nabijheid ademt het best met samenzijn én rustige momenten voor jezelf. Een simpel weekritueel houdt het met ${them} moeiteloos warm.`
+      : `Real closeness breathes best with shared time and gentle solo resets. One unhurried habit each week keeps things easy with ${them}.`,
     tryLine: isNl(locale)
-      ? `Houd een vast moment per week vrij zonder verplichtingen voor jullie twee.`
-      : `Keep one unhurried weekly window with zero plans for just the two of you.`,
+      ? `Houd één vast uurtje per week vrij zonder plannen, gewoon voor jullie twee.`
+      : `Keep one unhurried weekly window with zero agenda for just the two of you.`,
   };
 }
 
@@ -659,42 +689,42 @@ export function buildPartnerLoveChemistry(
       id: "attraction",
       labelKey: "soul.aligned.love.attractionLabel",
       title: isEs(locale)
-        ? `${cLabel} se enciende al coincidir`
+        ? `${cLabel} despierta cuando se encuentran`
         : isNl(locale)
-          ? `${cLabel} gaat samen voelbaar aan`
-          : `${cLabel} lights up when you meet`,
+          ? `${cLabel} wordt samen direct wakker`
+          : `${cLabel} wakes up when you meet`,
       body: isEs(locale)
-        ? `Lo que permanece abierto en ambas cartas individuales se enciende junto a ${them}. Disfruta esa chispa compartida sin dejar de honrar la calma a solas.`
+        ? `Algo que permanece abierto a solas cobra vida clara junto a ${them}. Disfruta esa chispa sin dejar de cuidar tu calma individual.`
         : isNl(locale)
-          ? `Wat in beide losse charts open blijft, wordt samen met ${them} een gedeelde focus. Geef die energie ruimte zonder er vaste druk van te maken.`
-          : `What stays open in both solo charts switches on with ${them}. Enjoy the shared spark while still honoring solo calm.`,
+          ? `Wat alleen wat stiller blijft, wordt samen met ${them} voelbaar levendig. Geniet van die energie zonder je eigen rust te verliezen.`
+          : `What stays quiet on your own wakes up clearly around ${them}. Enjoy the shared pull while still keeping solo quiet intact.`,
       jumpCenter: switchedOnRow.center,
     });
     tryLine = isEs(locale)
-      ? `Después de compartir tiempo, respira con calma y observa qué se siente únicamente tuyo.`
+      ? `Al volver a casa en silencio, nota qué parte de esa energía se siente solo tuya.`
       : isNl(locale)
-        ? `Check na tijd samen even rustig wat weer helemaal van jouzelf voelt.`
-        : `After time together, take a quiet breath and notice what feels uniquely yours.`;
+        ? `Voel na tijd samen even rustig wat weer helemaal van jouzelf is.`
+        : `After time together, take one quiet breath and notice what feels purely yours again.`;
   } else {
     insights.push({
       id: "attraction",
       labelKey: "soul.aligned.love.attractionLabel",
       title: isEs(locale)
-        ? `El espacio abierto mantiene viva la química`
+        ? `El espacio abierto mantiene viva la curiosidad`
         : isNl(locale)
-          ? "Ruimte houdt de klik levend"
-          : "Open room keeps chemistry curious",
+          ? "Open ruimte houdt het speels"
+          : "Open room keeps curiosity alive",
       body: isEs(locale)
-        ? `Nada impone un único guion aquí. La curiosidad sin prisa y la cercanía elegida mantienen fresca la atracción con ${them}.`
+        ? `Nada impone un único guion aquí. La cercanía elegida sin prisa mantiene fresca la atracción con ${them}.`
         : isNl(locale)
-          ? `Jullie band dwingt geen vast kanaal af. Vrijwillige nabijheid en nieuwsgierigheid geven samen met ${them} de sterkste aantrekkingskracht.`
+          ? `Niets dwingt hier een vast patroon af. Gekozen nabijheid en nieuwsgierigheid houden de band met ${them} fris.`
           : `Nothing forces one fixed script here. Unhurried curiosity and chosen closeness keep the pull with ${them} fresh.`,
     });
     tryLine = isEs(locale)
-      ? `Prueba una salida ligera y sin presión donde nadie tenga que dirigir el plan.`
+      ? `Prueba un plan sencillo donde ninguno tenga que dirigir todo.`
       : isNl(locale)
         ? `Plan af en toe iets kleins en nieuws zonder vaste verwachting.`
-        : `Try one light, low-pressure date together where neither leads the script.`;
+        : `Try one light, unplanned hour together where neither runs the agenda.`;
   }
 
   const ritual = buildRitualInsight(strip, definedCenters, them, locale);
@@ -722,15 +752,15 @@ export function buildPartnerLoveChemistry(
       id: "stretch",
       labelKey: "soul.aligned.love.stretchLabel",
       title: isEs(locale)
-        ? `${edgeName} (${edgeGates}) invita a cuidar el ritmo`
+        ? `${edgeName} (${edgeGates}) pide paciencia en el ritmo`
         : isNl(locale)
-          ? `${edgeName} (${edgeGates}) vraagt eerlijke afstemming`
-          : `${edgeName} (${edgeGates}) invites gentle pacing`,
+          ? `${edgeName} (${edgeGates}) vraagt rustig afstemmen`
+          : `${edgeName} (${edgeGates}) rewards gentle pacing`,
       body: isEs(locale)
-        ? `Una parte sostiene el canal completo mientras la otra lleva una sola puerta. Nombrar el ritmo temprano mantiene la tensión con ${them} cálida y clara.`
+        ? `Uno lleva el canal entero y el otro sostiene un lado. Nombrar el ritmo temprano mantiene la cercanía con ${them} cálida y sin malentendidos.`
         : isNl(locale)
-          ? `Hier draagt een van jullie het hele kanaal en de ander een poort. Het tempo benoemen helpt om wrijving met ${them} zacht te houden.`
-          : `One of you carries the whole channel while the other holds one gate. Naming the pace early keeps tension with ${them} warm and clear.`,
+          ? `De één draagt het hele kanaal en de ander houdt één kant vast. Het tempo vroeg benoemen houdt het contact met ${them} zacht en helder.`
+          : `One carries the full trait while the other holds one side of it. Naming the pace early keeps tension with ${them} warm and clear.`,
       jumpChannel: entryToJump(edges[0]),
     });
   }
@@ -749,6 +779,7 @@ export type SoulCenterViewRow = {
   center: string;
   key: string;
   displayName: string;
+  humanName: string;
   group: CenterGroupId;
   direction: string;
   youState: string;
@@ -784,522 +815,580 @@ type CenterCopyEntry = {
   flowFromYouCue: LPair;
   flowFromYouTip: LPair;
   sharedCue: LPair;
+  sharedTip: LPair;
   openCue: LPair;
   openTip: LPair;
+};
+
+const HUMAN_CENTER_NAMES: Record<string, LPair> = {
+  Head: { en: "Mind · Head", nl: "Hoofd", es: "Mente · Cabeza" },
+  Ajna: { en: "Thinking · Ajna", nl: "Denken · Ajna", es: "Pensamiento · Ajna" },
+  Throat: { en: "Voice · Throat", nl: "Stem · Keel", es: "Voz · Garganta" },
+  G: { en: "Direction · G Center", nl: "Richting · G-centrum", es: "Dirección · Centro G" },
+  Heart: { en: "Willpower · Heart", nl: "Wilskracht · Hart", es: "Voluntad · Corazón" },
+  Solar_Plexus: { en: "Emotions · Solar Plexus", nl: "Gevoel · Solar Plexus", es: "Emociones · Plexo Solar" },
+  Sacral: { en: "Energy · Sacral", nl: "Energie · Sacraal", es: "Energía · Sacral" },
+  Spleen: { en: "Instinct · Spleen", nl: "Intuïtie · Milt", es: "Instinto · Bazo" },
+  Root: { en: "Drive · Root", nl: "Drijfveer · Wortel", es: "Impulso · Raíz" },
 };
 
 const CENTER_COPY: Record<string, CenterCopyEntry> = {
   Head: {
     togetherCue: {
-      en: "Together you spark big curiosity and questions neither thinks of alone.",
-      nl: "Samen wekken jullie grote vragen en nieuwsgierigheid die alleen niet opkomen.",
-      es: "En conjunto despiertan grandes preguntas y una curiosidad que no surge por separado.",
+      en: "Questions wake up fast when you talk; brainstorming turns lively in minutes.",
+      nl: "Vragen springen snel aan zodra jullie praten; sparren krijgt direct vaart.",
+      es: "Las preguntas despiertan rápido al conversar; las ideas toman ritmo en minutos.",
     },
     togetherTip: {
-      en: "Enjoy wondering aloud, and park late-night loops until morning.",
-      nl: "Geniet van hardop denken en parkeer nachtvragen tot de ochtend.",
-      es: "Disfruta pensar en voz alta y deja las vueltas mentales nocturnas para la mañana.",
+      en: "Enjoy wondering out loud, then laugh off late-night loops until morning.",
+      nl: "Geniet van hardop denken en schuif late piekerrondjes vrolijk door naar morgen.",
+      es: "Disfruta pensar en voz alta y deja las vueltas nocturnas para la mañana.",
     },
     flowFromThemRole: {
-      en: "{name} amplifies your mind",
-      nl: "{name} versterkt jouw denken",
-      es: "{name} amplifica tu mente",
+      en: "{name} sparks questions",
+      nl: "{name} brengt vragen mee",
+      es: "{name} despierta preguntas",
     },
     flowFromThemCue: {
-      en: "{name}'s mental pressure can feel like your urgent question to solve.",
-      nl: "De mentale druk van {name} kan voelen als een dringende vraag van jouzelf.",
-      es: "La presión mental de {name} puede sentirse como una pregunta urgente que te toca resolver.",
+      en: "{poss} mental buzz can feel like an urgent puzzle you suddenly have to solve.",
+      nl: "De denkvragen van {name} kunnen voelen als een haastige puzzel die jij moet oplossen.",
+      es: "La inquietud mental de {name} puede sentirse como un dilema urgente que te toca resolver.",
     },
     flowFromThemTip: {
-      en: "Ask: is this question mine, or {poss}?",
-      nl: "Vraag: is deze vraag van mij, of van {name}?",
-      es: "Pregúntate: ¿esta pregunta es mía o de {name}?",
+      en: "Wait, is this question actually mine, or {poss}?",
+      nl: "Even checken: is deze vraag van mij, of van {name}?",
+      es: "¿Esta pregunta es realmente mía o de {name}?",
     },
     flowFromYouRole: {
-      en: "You spark {poss} thinking",
-      nl: "Jij zet {name} aan het denken",
-      es: "Despiertas el pensamiento de {name}",
+      en: "You spark questions",
+      nl: "Jij wekt vragen op",
+      es: "Despiertas preguntas",
     },
     flowFromYouCue: {
-      en: "Your open wondering can feel like pressure for {name} to find an answer.",
-      nl: "Jouw losse vragen kunnen voor {name} voelen als druk om het op te lossen.",
-      es: "Tus preguntas abiertas pueden sentirse para {name} como presión para encontrar una respuesta.",
+      en: "Your casual wondering can feel like pressure for {name} to hunt down an answer.",
+      nl: "Jouw losse vragen kunnen voor {name} voelen als druk om direct een antwoord te vinden.",
+      es: "Tus dudas sueltas pueden sentirse para {name} como presión para encontrar respuesta ya.",
     },
     flowFromYouTip: {
-      en: "Say plainly when you are just musing out loud.",
-      nl: "Zeg even dat je gewoon hardop mijmert en geen oplossing zoekt.",
-      es: "Avisa con sencillez cuando solo estás reflexionando en voz alta.",
+      en: "Say plainly when you are just musing out loud, not asking for a fix.",
+      nl: "Zeg even dat je gewoon hardop mijmert en geen oplossing verwacht.",
+      es: "Avisa con sencillez cuando solo piensas en voz alta y no pides solución.",
     },
     sharedCue: {
-      en: "Curiosity runs steadily in both of you; save deep debates for calm mornings.",
-      nl: "Nieuwsgierigheid stroomt bij allebei; bewaar diepe vragen voor rustige ochtenden.",
-      es: "La curiosidad fluye de manera constante en ambas cartas; deja los debates profundos para mañanas tranquilas.",
+      en: "You both stay curious and busy in the mind; late-night rabbit holes hook you fast.",
+      nl: "Jullie blijven allebei nieuwsgierig; een laat artikel sleept jullie samen zo mee.",
+      es: "Ambas mentes son curiosas; cualquier hilo nocturno puede engancharlas rápido.",
+    },
+    sharedTip: {
+      en: "Ask out loud whether you are still enjoying the debate or just looping.",
+      nl: "Check even hardop: vinden we dit nog leuk of blijven we gewoon ronddraaien?",
+      es: "Pregunta en voz alta si siguen disfrutando la charla o solo dando vueltas.",
     },
     openCue: {
-      en: "Outside ideas easily echo here for both of you. Keep evenings quiet when minds feel full.",
-      nl: "Prikkels van buiten blijven makkelijk hangen bij allebei. Houd drukke avonden simpel.",
-      es: "Las ideas del entorno resuenan con facilidad en ambas cartas. Mantén las noches en calma cuando la mente se sature.",
+      en: "Outside questions can sneak in and feel urgent fast, even when they are not yours.",
+      nl: "Vragen van anderen voelen snel dringend aan, zelfs als ze niet van jullie zijn.",
+      es: "Las dudas ajenas pueden sonar urgentes demasiado rápido, aunque no sean suyas.",
     },
     openTip: {
-      en: "Step back from screens before assuming every thought matters today.",
-      nl: "Leg schermen weg voor je denkt dat elke gedachte vandaag belangrijk is.",
-      es: "Aléjate de las pantallas antes de asumir que cada pensamiento de hoy es importante.",
+      en: "Wait, whose problem is this actually, and does it matter before morning?",
+      nl: "Van wie is deze zorg eigenlijk en hoeft hij vóór morgen opgelost?",
+      es: "A ver, ¿de quién es este problema realmente y urge antes de mañana?",
     },
   },
   Ajna: {
     togetherCue: {
-      en: "Together you lock ideas into clearer frameworks than either forms solo.",
-      nl: "Samen zetten jullie losse indrukken om in helderdere ideeën dan alleen.",
-      es: "En conjunto ordenan las ideas en estructuras más claras que por separado.",
+      en: "Loose ideas snap into crisp stories the second you bounce them back and forth.",
+      nl: "Losse gedachten vallen in één gesprek op hun plek zodra jullie sparren.",
+      es: "Las ideas sueltas encajan en una charla rápida en cuanto las rebotan.",
     },
     togetherTip: {
-      en: "Leave room to change your mind once you have quiet time apart.",
-      nl: "Houd ruimte om later bij te sturen na even rustige tijd alleen.",
-      es: "Deja espacio para cambiar de opinión tras un rato de calma a solas.",
+      en: "Are we exploring this idea, or trying to win the point?",
+      nl: "Zijn we samen aan het verkennen of proberen we gelijk te krijgen?",
+      es: "¿Estamos explorando la idea o queriendo ganar el punto?",
     },
     flowFromThemRole: {
-      en: "{name} brings certainty",
-      nl: "{name} brengt vaste overtuiging",
-      es: "{name} aporta certeza",
+      en: "{name} holds firm views",
+      nl: "{name} heeft heldere standpunten",
+      es: "{name} trae postura firme",
     },
     flowFromThemCue: {
-      en: "{poss} clear opinions can sound final even when you stay flexible.",
-      nl: "De heldere mening van {name} kan definitief klinken terwijl jij flexibel blijft.",
-      es: "Las opiniones claras de {name} pueden sonar definitivas aunque tú mantengas flexibilidad.",
+      en: "{poss} clear opinions can sound final even when you prefer keeping doors open.",
+      nl: "De vaste mening van {name} klinkt soms definitief terwijl jij graag soepel blijft.",
+      es: "Las opiniones claras de {name} pueden sonar definitivas aunque prefieras mantener apertura.",
     },
     flowFromThemTip: {
-      en: "Stay curious: you do not need to lock down one fixed view.",
-      nl: "Blijf nieuwsgierig: je hoeft niet meteen een vaste conclusie te kiezen.",
-      es: "Conserva la curiosidad: no hace falta fijar una sola conclusión.",
+      en: "Stay curious: you do not need to pick one fixed verdict tonight.",
+      nl: "Blijf nieuwsgierig: je hoeft vanavond niet één vast oordeel te kiezen.",
+      es: "Conserva curiosidad: no hace falta cerrar un veredicto fijo esta noche.",
     },
     flowFromYouRole: {
-      en: "You anchor the frame",
-      nl: "Jij brengt het vaste kader",
-      es: "Tú sostienes la estructura",
+      en: "You give ideas shape",
+      nl: "Jij ordent de ideeën",
+      es: "Tú ordenas las ideas",
     },
     flowFromYouCue: {
-      en: "Your steady perspective helps organize {poss} ideas when shared gently.",
-      nl: "Jouw vaste blik helpt {name} ideeën ordenen als je die luchtig deelt.",
-      es: "Tu perspectiva firme ayuda a ordenar las ideas de {name} si la compartes con suavidad.",
+      en: "Your clear take helps {name} sort messy thoughts when shared lightly.",
+      nl: "Jouw scherpe blik helpt {name} rommelige gedachten ordenen als je het licht brengt.",
+      es: "Tu mirada clara ayuda a {name} a ordenar ideas si la compartes sin rigidez.",
     },
     flowFromYouTip: {
-      en: "Frame views as options, not final verdicts.",
-      nl: "Deel je idee als optie, niet als het enige juiste antwoord.",
-      es: "Presenta tus ideas como opciones, no como veredictos finales.",
+      en: "Offer your view as one option, not the only right answer.",
+      nl: "Deel je idee als optie en niet als het enige juiste antwoord.",
+      es: "Comparte tu punto como una opción, no como la única respuesta.",
     },
     sharedCue: {
-      en: "You both trust clear thinking and steady patterns; skip needing to win small debates.",
-      nl: "Jullie vertrouwen allebei op helder denken en patronen; niemand hoeft een discussie te winnen.",
-      es: "Ambas cartas confían en el pensamiento claro y en patrones firmes; evita buscar ganar debates pequeños.",
+      en: "You both trust clear logic and sharp patterns; skip trying to out-argue small stuff.",
+      nl: "Jullie houden allebei van helder denken; laat kleine discussies gewoon gaan.",
+      es: "Ambos confían en pensar claro; evita pelear por detalles pequeños.",
+    },
+    sharedTip: {
+      en: "Try saying: what if we are both partly right here?",
+      nl: "Probeer eens te zeggen: wat als we hier allebei deels gelijk hebben?",
+      es: "Prueba decir: ¿y si ambas miradas tienen parte de razón aquí?",
     },
     openCue: {
-      en: "You both stay mentally flexible and open to fresh viewpoints.",
-      nl: "Jullie blijven allebei flexibel in het hoofd en open voor nieuwe invalshoeken.",
-      es: "Ambas mentes conservan flexibilidad y apertura ante nuevos puntos de vista.",
+      en: "You both stay mentally flexible and open to changing your minds.",
+      nl: "Jullie blijven allebei soepel in het hoofd en makkelijk van gedachten te veranderen.",
+      es: "Ambas mentes conservan soltura y facilidad para cambiar de mirada.",
     },
     openTip: {
-      en: "Jot down bright ideas simply instead of over-analyzing them.",
-      nl: "Noteer goede ideeën simpel in plaats van ze kapot te denken.",
-      es: "Anota las buenas ideas de forma simple en lugar de darles demasiadas vueltas.",
+      en: "Write a good idea down in one line instead of over-thinking it all night.",
+      nl: "Schrijf een goed idee in één zin op in plaats van het kapot te denken.",
+      es: "Anota una buena idea en una línea en vez de darle mil vueltas.",
     },
   },
   Throat: {
     togetherCue: {
-      en: "Together ideas find words faster and conversations flow more easily.",
-      nl: "Samen vinden gedachten sneller woorden en lopen gesprekken makkelijker.",
-      es: "En conjunto las ideas encuentran palabras más rápido y la conversación fluye con soltura.",
+      en: "Conversations pick up speed fast and ideas turn into words without effort.",
+      nl: "Gesprekken krijgen snel vaart en gedachten vinden vanzelf woorden.",
+      es: "La charla toma impulso rápido y las ideas encuentran palabras sin esfuerzo.",
     },
     togetherTip: {
-      en: "Pause a beat in lively talks so both views land cleanly.",
-      nl: "Pauzeer even in vlotte gesprekken zodat beide kanten echt landen.",
-      es: "Haz una pequeña pausa en charlas animadas para que ambas posturas lleguen con claridad.",
+      en: "Leave one calm beat between thoughts so both voices land warmly.",
+      nl: "Laat even een tel rust vallen zodat beide kanten echt binnenkomen.",
+      es: "Deja un segundo de aire entre ideas para que ambas voces lleguen bien.",
     },
     flowFromThemRole: {
-      en: "{name} steers the voice",
-      nl: "{name} geeft richting aan het gesprek",
-      es: "{name} guía la conversación",
+      en: "{name} drives the talk",
+      nl: "{name} trekt het gesprek",
+      es: "{name} lleva la charla",
     },
     flowFromThemCue: {
-      en: "{poss} steady voice can fill the room while your point waits for space.",
-      nl: "De vaste stem van {name} pakt makkelijk ruimte terwijl jouw punt wacht.",
-      es: "La voz firme de {name} puede llenar el espacio mientras tu punto espera turno.",
+      en: "{poss} steady voice easily pulls conversations forward, tempting you to rush pauses.",
+      nl: "De vlotte stem van {name} trekt gesprekken vooruit waardoor jij sneller stiltes opvult.",
+      es: "La voz fluida de {name} avanza la charla y puede tentarte a llenar pausas pronto.",
     },
     flowFromThemTip: {
-      en: "Take a calm breath and claim one clear sentence when you are ready.",
-      nl: "Adem even in en deel rustig een heldere zin wanneer jij er klaar voor bent.",
-      es: "Respira con calma y toma una frase clara cuando sientas el momento.",
+      en: "Give me ten seconds on that one; I want to say it cleanly.",
+      nl: "Geef me tien tellen voor deze; ik wil het even helder zeggen.",
+      es: "Dame diez segundos en esta; quiero decirlo claro.",
     },
     flowFromYouRole: {
-      en: "Your words carry weight",
-      nl: "Jouw woorden wegen stevig",
-      es: "Tus palabras tienen peso",
+      en: "Your words land hard",
+      nl: "Jouw woorden blijven hangen",
+      es: "Tus palabras pesan",
     },
     flowFromYouCue: {
-      en: "Your casual thoughts can sound settled and final to {name}.",
-      nl: "Jouw losse ideeën klinken voor {name} soms al vast en definitief.",
-      es: "Tus ideas casuales pueden sonar ya decididas y definitivas para {name}.",
+      en: "Your offhand thoughts can sound settled and final to {name}.",
+      nl: "Jouw losse opmerkingen klinken voor {name} al snel als een definitief besluit.",
+      es: "Tus comentarios casuales pueden sonar ya decididos para {name}.",
     },
     flowFromYouTip: {
-      en: "Flag half-baked drafts out loud and leave quiet space to reply.",
-      nl: "Zeg even als je nog hardop denkt en laat ruimte voor reactie.",
-      es: "Avisa cuando aún estás pensando en voz alta y deja silencio para responder.",
+      en: "Say out loud when you are still drafting, and leave air for a reply.",
+      nl: "Zeg even als je nog hardop denkt en geef ruimte voor reactie.",
+      es: "Avisa cuando aún estás pensando en voz alta y deja espacio para responder.",
     },
     sharedCue: {
-      en: "Direct speech comes naturally to both of you once timing feels right.",
-      nl: "Duidelijk praten voelt natuurlijk voor jullie allebei zodra het moment klopt.",
-      es: "Hablar con franqueza nace con naturalidad en ambas partes cuando el momento es adecuado.",
+      en: "Honest words come easily to both of you once the timing feels calm.",
+      nl: "Eerlijk praten gaat jullie allebei makkelijk af zodra het moment rustig voelt.",
+      es: "Hablar directo nace fácil en ambos cuando el momento está sereno.",
+    },
+    sharedTip: {
+      en: "Let each other finish one thought before jumping in with the next.",
+      nl: "Laat elkaar één gedachte afmaken voordat je erop inspringt.",
+      es: "Dejen terminar una idea antes de responder con la siguiente.",
     },
     openCue: {
-      en: "Voice shifts with the room for both of you. Calm timing or notes help big topics land.",
-      nl: "Hoe je praat wisselt per sfeer. Rustig moment of kort bericht helpt bij lastige thema's.",
-      es: "La expresión cambia según el ambiente en ambas cartas. Un momento tranquilo o una nota breve ayudan con temas delicados.",
+      en: "How you speak shifts with the room. Big talks land better in calm moments or short notes.",
+      nl: "Hoe je praat wisselt met de sfeer. Grote onderwerpen landen beter rustig of via een kort berichtje.",
+      es: "Cómo se expresan cambia según el lugar. Los temas grandes llegan mejor en calma o por nota.",
     },
     openTip: {
-      en: "Send a brief warm note first before a sensitive talk.",
-      nl: "Stuur eventueel eerst een kort berichtje voor een spannend gesprek.",
-      es: "Envía un mensaje breve y cálido antes de una conversación sensible.",
+      en: "Start sensitive talks with a short warm text so nobody feels cornered.",
+      nl: "Begin een spannend gesprek met een kort warm bericht zodat niemand overvallen wordt.",
+      es: "Abre un tema delicado con un mensaje breve y cálido para entrar sin tensión.",
     },
   },
   G: {
     togetherCue: {
-      en: "Together you give each other a clearer sense of direction, warmth, and belonging.",
-      nl: "Samen geven jullie elkaar een helderder gevoel van richting, warmte en thuis.",
-      es: "En conjunto se aportan un sentido más claro de dirección, calidez y pertenencia.",
+      en: "A shared sense of where life is headed switches on the moment you are nearby.",
+      nl: "Samen wordt het gevoel van koers en thuis zijn direct wakker.",
+      es: "Despierta un sentido compartido de rumbo y pertenencia al estar cerca.",
     },
     togetherTip: {
-      en: "Check whether a big life plan still feels true after solo quiet time.",
-      nl: "Check of een groot plan ook na een rustig weekend alleen nog klopt.",
-      es: "Revisa si un gran plan de vida sigue sintiéndose verdadero después de pasar tiempo a solas.",
+      en: "What place or plan feels genuinely like us this month?",
+      nl: "Welke plek of welk plan voelt deze maand echt als ons?",
+      es: "¿Qué lugar o plan se siente de verdad nuestro este mes?",
     },
     flowFromThemRole: {
       en: "{name} brings steady direction",
-      nl: "{name} geeft vaste richting",
-      es: "{name} aporta dirección constante",
+      nl: "{name} geeft vaste koers",
+      es: "{name} aporta rumbo firme",
     },
     flowFromThemCue: {
-      en: "{poss} clear inner compass feels grounding when you spend time together.",
-      nl: "Het heldere kompas van {name} voelt stabiel en veilig als jullie samen zijn.",
-      es: "La brújula interior de {name} se siente firme y tranquilizadora al compartir tiempo.",
+      en: "{poss} clear compass feels steadying when life feels up in the air.",
+      nl: "Het heldere kompas van {name} geeft rust zodra dingen nog open liggen.",
+      es: "La brújula clara de {name} da calma cuando todo se siente en el aire.",
     },
     flowFromThemTip: {
-      en: "Keep small solo anchors for the places and paths that feel like yours.",
-      nl: "Bewaar kleine eigen ankers voor plekken en keuzes die helemaal van jou zijn.",
-      es: "Conserva pequeños anclajes propios para los lugares y caminos que sientes tuyos.",
+      en: "Keep small solo rituals for places and paths that feel purely yours.",
+      nl: "Bewaar kleine eigen plekken en keuzes die helemaal van jou blijven.",
+      es: "Conserva pequeños lugares y hábitos que se sientan puramente tuyos.",
     },
     flowFromYouRole: {
       en: "You bring clear direction",
-      nl: "Jij geeft heldere richting",
-      es: "Tú aportas dirección clara",
+      nl: "Jij geeft heldere koers",
+      es: "Tú das rumbo claro",
     },
     flowFromYouCue: {
-      en: "Your steady path feels magnetic; leave {name} room to explore their own rhythm.",
-      nl: "Jouw pad voelt helder; geef {name} ruimte voor een eigen tempo en zoektocht.",
-      es: "Tu rumbo firme tiene fuerza; dale a {name} espacio para explorar su propio ritmo.",
+      en: "Your steady path feels magnetic; leave {name} room to test what fits them too.",
+      nl: "Jouw vaste pad trekt aan; geef {name} ruimte om zelf te voelen wat past.",
+      es: "Tu camino firme atrae; deja espacio para que {name} descubra qué encaja también.",
     },
     flowFromYouTip: {
-      en: "Ask what feels like home for {name} before assuming your pace fits.",
-      nl: "Vraag wat voor {name} als thuis voelt voor je jouw pad als standaard kiest.",
-      es: "Pregunta qué se siente como hogar para {name} antes de asumir que tu ritmo encaja.",
+      en: "Ask what feels like home to {name} before assuming your pace fits.",
+      nl: "Vraag wat voor {name} als thuis voelt voor je jouw route als standaard kiest.",
+      es: "Pregunta qué se siente como hogar para {name} antes de asumir tu ruta.",
     },
     sharedCue: {
-      en: "You both carry a strong inner compass; honoring both paths keeps trust steady.",
-      nl: "Jullie hebben allebei een sterk eigen kompas; beide paden eren geeft vertrouwen.",
-      es: "Ambas cartas tienen una brújula interior firme; respetar los dos caminos sostiene la confianza.",
+      en: "You both know who you are on your own; respecting both paths keeps trust deep.",
+      nl: "Jullie hebben allebei een sterk eigen kompas; beide paden eren verdiept het vertrouwen.",
+      es: "Ambos tienen brújula propia; respetar los dos caminos cuida la confianza.",
+    },
+    sharedTip: {
+      en: "Compare notes every season on where each of you wants to grow next.",
+      nl: "Spreek elk seizoen even uit waar ieder van jullie zin in heeft.",
+      es: "Conversen cada temporada sobre hacia dónde quiere crecer cada uno.",
     },
     openCue: {
-      en: "Spaces shape how you both feel. Notice which rooms bring out your calmest self.",
-      nl: "Omgeving kleurt jullie allebei sterk. Let op welke plekken jullie goed doen.",
-      es: "Los espacios influyen mucho en cómo se sienten ambas personas. Observa qué lugares sacan tu versión más serena.",
+      en: "Places shape your mood strongly. Notice which rooms bring out your calmest self.",
+      nl: "Plekken kleuren hoe jullie je voelen. Let op waar jullie vanzelf ontspannen.",
+      es: "Los lugares cambian mucho su ánimo. Observa qué espacios los ponen más serenos.",
     },
     openTip: {
-      en: "Change rooms or take a walk whenever things feel flat or unclear.",
-      nl: "Wissel van plek of maak een korte wandeling als iets stroef voelt.",
-      es: "Cambia de lugar o da un paseo corto cuando el ambiente se sienta plano o confuso.",
+      en: "Step outside or switch rooms the minute a talk starts feeling stuck.",
+      nl: "Loop even naar buiten of wissel van kamer zodra een gesprek vastloopt.",
+      es: "Sal a caminar o cambia de cuarto apenas una charla se sienta trabada.",
     },
   },
   Heart: {
     togetherCue: {
-      en: "Together willpower and follow-through switch on noticeably around shared goals.",
-      nl: "Samen gaan wilskracht en daadkracht voelbaar aan rond gezamenlijke doelen.",
-      es: "En conjunto se activan la voluntad y la constancia en torno a metas compartidas.",
+      en: "Shared drive to commit switches on fast around goals you care about.",
+      nl: "Daadkracht gaat samen snel aan rond plannen die jullie belangrijk vinden.",
+      es: "Las ganas de comprometerse despiertan rápido ante metas importantes.",
     },
     togetherTip: {
-      en: "Keep promises realistic so shared momentum never feels forced.",
-      nl: "Houd beloftes realistisch zodat de vaart nooit geforceerd raakt.",
-      es: "Mantén promesas realistas para que el impulso común nunca se sienta forzado.",
+      en: "Keep promises realistic so teamwork feels warm, never heavy.",
+      nl: "Houd beloftes haalbaar zodat samenwerken warm blijft en niet zwaar.",
+      es: "Mantengan promesas realistas para que el equipo se sienta cálido y ligero.",
     },
     flowFromThemRole: {
-      en: "{name} brings steady willpower",
+      en: "{name} brings steady will",
       nl: "{name} brengt vaste wilskracht",
       es: "{name} aporta voluntad firme",
     },
     flowFromThemCue: {
-      en: "{poss} drive can pull you into over-promising just to keep up.",
-      nl: "De drive van {name} kan je verleiden tot te veel beloven om bij te blijven.",
-      es: "El empuje de {name} puede llevarte a prometer de más solo para seguir el ritmo.",
+      en: "{poss} follow-through can tempt you into over-promising just to keep up.",
+      nl: "De drive van {name} verleidt je soms om te veel te beloven om mee te komen.",
+      es: "El empuje de {name} puede tentarte a prometer de más solo por seguir el paso.",
     },
     flowFromThemTip: {
-      en: "Say only what you truly want to carry without proving yourself.",
-      nl: "Beloof alleen wat je echt wilt dragen, zonder iets te hoeven bewijzen.",
-      es: "Acepta solo lo que de verdad quieres sostener, sin necesidad de demostrar nada.",
+      en: "Only promise what you genuinely want to carry, with nothing left to prove.",
+      nl: "Beloof alleen wat je echt wilt dragen; je hoeft niets te bewijzen.",
+      es: "Promete solo lo que de verdad quieres sostener, sin nada que demostrar.",
     },
     flowFromYouRole: {
-      en: "You set a strong bar",
+      en: "You set a high bar",
       nl: "Jij legt de lat hoog",
       es: "Tú pones el listón alto",
     },
     flowFromYouCue: {
-      en: "Your follow-through can feel like silent pressure on {name} to prove effort.",
-      nl: "Jouw daadkracht kan voor {name} voelen als stille druk om te presteren.",
-      es: "Tu constancia puede sentirse para {name} como una presión silenciosa por demostrar esfuerzo.",
+      en: "Your drive can feel like quiet pressure for {name} to prove how hard they try.",
+      nl: "Jouw daadkracht voelt voor {name} soms als stille druk om harder te werken.",
+      es: "Tu empuje puede sonar para {name} como presión silenciosa por demostrar esfuerzo.",
     },
     flowFromYouTip: {
-      en: "Keep deals light and celebrate rest just as much as finished tasks.",
-      nl: "Houd afspraken luchtig en waardeer rust net zo sterk als resultaat.",
-      es: "Mantén los acuerdos ligeros y celebra el descanso tanto como las tareas terminadas.",
+      en: "Keep agreements light and celebrate rest as much as finished tasks.",
+      nl: "Houd afspraken luchtig en waardeer rust net zo hard als resultaat.",
+      es: "Mantén acuerdos ligeros y celebra el descanso tanto como los logros.",
     },
     sharedCue: {
-      en: "Two strong wills achieve a lot together when pride stays out of agreements.",
-      nl: "Twee sterke willen krijgen veel voor elkaar als trots buiten de afspraak blijft.",
-      es: "Dos voluntades firmes logran mucho cuando el orgullo queda fuera de los acuerdos.",
+      en: "Two strong wills get a lot done once pride stays out of the room.",
+      nl: "Twee sterke willen krijgen veel voor elkaar zodra trots buiten de deur blijft.",
+      es: "Dos voluntades firmes logran mucho en cuanto el orgullo queda afuera.",
+    },
+    sharedTip: {
+      en: "Agree clearly who owns what before diving in, so nobody keeps score.",
+      nl: "Spreek vooraf helder af wie wat oppakt zodat niemand punten telt.",
+      es: "Acuerden quién lleva cada tarea antes de empezar para evitar llevar cuentas.",
     },
     openCue: {
-      en: "Neither you nor {name} carries constant willpower pressure here. Keep promises light.",
-      nl: "Geen van beiden draagt hier vaste wilskrachtdruk. Houd beloftes licht.",
-      es: "Ninguna de las dos cartas carga presión constante de voluntad aquí. Mantén las promesas ligeras.",
+      en: "Neither of you has to earn love through heroic effort. Keep promises generous and light.",
+      nl: "Je hoeft waardering niet te verdienen met grootse inzet. Houd beloftes licht en eerlijk.",
+      es: "No hace falta ganarse el cariño con esfuerzos épicos. Mantengan promesas ligeras.",
     },
     openTip: {
-      en: "Nothing to prove to each other. Rest beats over-promising.",
-      nl: "Niets te bewijzen aan elkaar. Rust wint het van te veel beloven.",
-      es: "No hay nada que demostrarse mutuamente. Descansar vale más que prometer de más.",
+      en: "Is this a promise I actually want to keep next week, not just right now?",
+      nl: "Is dit een belofte die ik volgende week nog steeds fijn vind?",
+      es: "¿Es una promesa que quiero cumplir la otra semana o solo hoy?",
     },
   },
   Solar_Plexus: {
     togetherCue: {
-      en: "Together emotional depth switches on noticeably; give big feelings room to settle.",
-      nl: "Samen gaat emotionele diepte duidelijk aan; geef grote gevoelens tijd om te zakken.",
-      es: "En conjunto la profundidad emocional se enciende de forma notable; dale tiempo a las emociones intensas para asentarse.",
+      en: "Feelings run deeper the minute you are close; give big waves room to land.",
+      nl: "Gevoelens gaan direct dieper zodra jullie samen zijn; geef grote golven tijd.",
+      es: "Las emociones se sienten más hondas al estar cerca; den aire a cada ola.",
     },
     togetherTip: {
-      en: "Sleep on big promises once feelings peak so clarity catches up.",
-      nl: "Slaap een nachtje over grote beloftes als het gevoel hoog oploopt.",
-      es: "Consulta con la almohada las grandes promesas cuando la emoción esté alta para que la claridad llegue.",
+      en: "Sleep on big promises after a peak mood so clarity catches up.",
+      nl: "Slaap een nachtje over grote beloftes na een hoge piek.",
+      es: "Duerman las grandes promesas después de un pico emocional.",
     },
     flowFromThemRole: {
-      en: "{name} sets the emotional weather",
-      nl: "{name} kleurt de sfeer",
-      es: "{name} marca el clima emocional",
+      en: "{name} sets the mood",
+      nl: "{name} kleurt de stemming",
+      es: "{name} marca el clima",
     },
     flowFromThemCue: {
-      en: "{poss} mood wave feels louder inside you than it looks from outside.",
-      nl: "De stemming van {name} voelt vanbinnen sterker aan dan je aan de buitenkant ziet.",
-      es: "La ola emocional de {name} se siente más fuerte por dentro de lo que parece por fuera.",
+      en: "You pick up {poss} highs and lows at double volume, often before words come out.",
+      nl: "Je vangt de hoge en lage buien van {name} dubbel zo sterk op, vaak vóór er iets gezegd wordt.",
+      es: "Recoges las altas y bajas de {name} a doble volumen, incluso antes de que hable.",
     },
     flowFromThemTip: {
-      en: "Wait before reading a wave as a verdict on you two.",
-      nl: "Wacht even voor je een stemming als oordeel over jullie leest.",
-      es: "Espera un momento antes de leer un cambio de ánimo como un veredicto sobre el vínculo.",
+      en: "Is that mood from your day, or something we should unpack together?",
+      nl: "Komt deze bui door jouw dag of is er iets tussen ons?",
+      es: "¿Este ánimo viene de tu día o hay algo entre nosotros?",
     },
     flowFromYouRole: {
       en: "Your wave fills the room",
-      nl: "Jouw golf vult de ruimte",
-      es: "Tu ola llena el espacio",
+      nl: "Jouw bui vult de kamer",
+      es: "Tu ola llena el cuarto",
     },
     flowFromYouCue: {
-      en: "{name} absorbs your emotional shifts even when you stay quiet.",
-      nl: "{name} pikt jouw stemmingsgolven op, zelfs als je niets zegt.",
-      es: "{name} absorbe tus cambios emocionales incluso cuando guardas silencio.",
+      en: "{name} feels your shifting mood deeply, even when you stay completely quiet.",
+      nl: "{name} voelt jouw stemming sterk mee, zelfs als je helemaal stil blijft.",
+      es: "{name} percibe hondo tu cambio de ánimo incluso cuando guardas silencio.",
     },
     flowFromYouTip: {
-      en: "Say lightly when you are still riding a wave so {name} can relax.",
-      nl: "Noem even dat je in een golf zit zodat {name} niets op zichzelf betrekt.",
-      es: "Comenta con sencillez cuando aún transitas una ola para que {name} descanse con calma.",
+      en: "Give a calm heads-up: rough wave today, nothing wrong with us.",
+      nl: "Geef een kort seintje: pittige dag vandaag, niets mis tussen ons.",
+      es: "Da un aviso breve: día pesado hoy, todo bien entre nosotros.",
     },
     sharedCue: {
-      en: "You both ride emotional waves; big calls benefit from patience.",
-      nl: "Jullie golven allebei emotioneel; grote keuzes vragen geduld.",
-      es: "Ambas partes transitan olas emocionales; las decisiones grandes agradecen paciencia.",
+      en: "You both ride emotional waves; big calls always look clearer the next morning.",
+      nl: "Jullie leven allebei in golven; grote keuzes zijn morgen altijd helderder.",
+      es: "Ambos transitan olas emocionales; las decisiones grandes se ven mejor mañana.",
+    },
+    sharedTip: {
+      en: "Wait until both waves feel steady before locking in costly plans.",
+      nl: "Wacht tot beide golven rustig zijn voor je grote plannen vastzet.",
+      es: "Esperen a que ambas olas estén en calma antes de cerrar planes caros.",
     },
     openCue: {
-      en: "Shared spaces color both of your moods. Check the room before blaming the bond.",
-      nl: "Omgeving kleurt jullie stemming allebei. Check de sfeer voor je aan jullie twijfelt.",
-      es: "Los espacios compartidos tiñen el ánimo de ambas personas. Revisa el ambiente antes de culpar al vínculo.",
+      en: "Other people's tension colors both of your moods fast. Check the room before blaming yourselves.",
+      nl: "Spanning van anderen kleurt jullie bui allebei snel. Check de sfeer voor je aan elkaar twijfelt.",
+      es: "La tensión ajena tiñe rápido el ánimo de los dos. Revisen el lugar antes de culparse.",
     },
     openTip: {
-      en: "Step into quiet air when tension spikes out of nowhere.",
-      nl: "Zoek even rustige lucht op als spanning plots lijkt op te lopen.",
-      es: "Sal un momento a respirar en calma cuando la tensión suba de repente.",
+      en: "Step into quiet air for five minutes whenever tension spikes out of nowhere.",
+      nl: "Pak vijf minuten rustige lucht zodra spanning ineens oploopt.",
+      es: "Salgan cinco minutos a respirar tranquilo apenas la tensión suba sin motivo.",
     },
   },
   Sacral: {
     togetherCue: {
-      en: "Together life-force energy switches on, making shared time feel vibrant and charged.",
-      nl: "Samen gaat levensenergie voelbaar aan, wat jullie tijd samen levendig maakt.",
-      es: "En conjunto se despierta la energía vital y el tiempo compartido se siente vibrante y vivo.",
+      en: "Energy wakes up fast side by side, making plans feel bright and lively.",
+      nl: "Energie gaat samen snel stromen waardoor plannen meteen levendig voelen.",
+      es: "La energía despierta rápido lado a lado y los planes se sienten vivos.",
     },
     togetherTip: {
-      en: "Enjoy the burst, then build in real rest before the tank drops.",
-      nl: "Geniet van die energie en plan op tijd echte rust in.",
-      es: "Disfruta el impulso y luego incluye descanso real antes de agotar las reservas.",
+      en: "Ride the fun burst, then wrap up while you still have a smile left.",
+      nl: "Geniet van de vaart en rond af terwijl je nog glimlacht.",
+      es: "Disfruten el impulso y cierren el día con energía todavía.",
     },
     flowFromThemRole: {
-      en: "{name} fuels your pace",
-      nl: "{name} geeft tempo mee",
-      es: "{name} impulsa tu ritmo",
+      en: "{name} boosts your pace",
+      nl: "{name} geeft extra vaart",
+      es: "{name} acelera tu paso",
     },
     flowFromThemCue: {
-      en: "You pick up {poss} steady buzz and can easily push past your own battery.",
-      nl: "Je pikt de constante energie van {name} op en gaat makkelijk voorbij je eigen grens.",
-      es: "Absorbes la energía constante de {name} y es fácil pasar por alto tu propio límite.",
+      en: "{poss} steady battery gives you a temporary boost, tempting you to stay out too late.",
+      nl: "De batterij van {name} geeft je tijdelijk vaart waardoor je snel te lang doorgaat.",
+      es: "La batería de {name} te presta empuje temporal y tienta a alargar demasiado el día.",
     },
     flowFromThemTip: {
-      en: "Ask: do I still have energy, or am I riding {poss}?",
-      nl: "Vraag: heb ik nog energie, of lift ik mee met {name}?",
-      es: "Pregúntate: ¿sigo teniendo energía propia o sigo el ritmo de {name}?",
+      en: "Where is my real battery right now if I step into the next room for a minute?",
+      nl: "Hoe vol is mijn eigen batterij nu als ik even naar de andere kamer loop?",
+      es: "¿Cómo está mi batería real si paso un minuto al otro cuarto?",
     },
     flowFromYouRole: {
-      en: "You fuel the tempo",
+      en: "You fuel the pace",
       nl: "Jij voedt het tempo",
-      es: "Tú marcas el ritmo",
+      es: "Tú llevas el motor",
     },
     flowFromYouCue: {
-      en: "Your steady drive can nudge {name} past their natural rest point.",
-      nl: "Jouw vaste motor kan {name} ongemerkt voorbij het eigen rustpunt trekken.",
-      es: "Tu motor constante puede empujar a {name} más allá de su punto natural de descanso.",
+      en: "Your steady drive can accidentally carry {name} past their real stopping point.",
+      nl: "Jouw vaste motor trekt {name} ongemerkt voorbij het echte rustpunt.",
+      es: "Tu motor firme puede arrastrar a {name} más allá de su punto de descanso.",
     },
     flowFromYouTip: {
-      en: "Leave easy exits so {name} can pause without guilt.",
-      nl: "Maak pauzeren makkelijk zodat {name} zonder schuldgevoel kan rusten.",
-      es: "Facilita pausas claras para que {name} descanse sin culpa.",
+      en: "Offer easy exits so stopping early feels warm, not like letting you down.",
+      nl: "Maak eerder stoppen makkelijk zodat rust warm voelt en niet als afhaken.",
+      es: "Facilita parar pronto para que descansar se sienta cálido y sin culpa.",
     },
     sharedCue: {
-      en: "Two steady engines share energy well when both answer with an honest yes or no.",
-      nl: "Twee vaste motoren passen goed samen als jullie allebei eerlijk ja of nee zeggen.",
-      es: "Dos motores constantes se entienden bien cuando cada persona responde con un sí o un no honesto.",
+      en: "Two steady engines hum nicely when both honor an honest yes or no.",
+      nl: "Twee vaste motoren lopen soepel samen zodra allebei eerlijk ja of nee zeggen.",
+      es: "Dos motores firmes se entienden bien cuando ambos dicen un sí o no honesto.",
+    },
+    sharedTip: {
+      en: "Stop cleanly the minute one of you loses the spark, instead of pushing through.",
+      nl: "Stop direct zodra één van jullie de zin verliest in plaats van doorduwen.",
+      es: "Paren apenas alguno pierda las ganas en vez de seguir por inercia.",
     },
     openCue: {
-      en: "Neither carries constant motor energy here. Rest days together matter.",
-      nl: "Geen van beiden draagt hier vaste motordruk. Samen rustdagen plannen helpt.",
-      es: "Ninguna de las dos cartas sostiene energía motora constante aquí. Planear días de descanso importa mucho.",
+      en: "Neither of you runs nonstop motor fuel. Calling it early keeps closeness warm.",
+      nl: "Geen van beiden loopt eindeloos door. Op tijd stoppen houdt het samen warm.",
+      es: "Ninguno tiene motor inagotable. Cerrar el día pronto cuida el cariño.",
     },
     openTip: {
-      en: "Stop while the day still feels good instead of running until empty.",
-      nl: "Stop op een fijn punt in plaats van door te gaan tot de tank leeg is.",
-      es: "Detente cuando el día aún se sienta bien, en lugar de seguir hasta quedar sin energía.",
+      en: "Leave 20 minutes before empty so tomorrow starts rested.",
+      nl: "Stop 20 minuten voordat de tank leeg is zodat morgen fris begint.",
+      es: "Retírense 20 minutos antes de vaciarse para despertar descansados.",
     },
   },
   Spleen: {
     togetherCue: {
-      en: "Together instant intuition sharpens, helping you sense what feels safe quickly.",
-      nl: "Samen wordt intuïtie scherper, waardoor jullie snel voelen wat goed en veilig voelt.",
-      es: "En conjunto la intuición inmediata se afina y ayuda a percibir rápido qué se siente seguro.",
+      en: "Shared gut radar sharpens fast, helping you catch what feels safe or off right away.",
+      nl: "Samen wordt het buikgevoel scherp; wat klopt of wringt voel je direct.",
+      es: "La intuición compartida se afina rápido para notar qué encaja o qué sobra.",
     },
     togetherTip: {
-      en: "Honor quiet instincts together, even before you can explain them.",
-      nl: "Respecteer een stil instinct samen, ook als je het nog niet kunt uitleggen.",
-      es: "Respeta los instintos silenciosos en común, incluso antes de poder explicarlos.",
+      en: "Trust that first quiet nudge together, even before you can explain it.",
+      nl: "Vertrouw samen op dat eerste stille seintje, ook zonder hele uitleg.",
+      es: "Confíen en ese primer aviso suave aunque todavía no sepan explicarlo.",
     },
     flowFromThemRole: {
-      en: "{name} brings steady instinct",
-      nl: "{name} geeft rustig instinct",
-      es: "{name} aporta instinto sereno",
+      en: "{name} steadies the timing",
+      nl: "{name} geeft kalm instinct",
+      es: "{name} aporta instinto calmo",
     },
     flowFromThemCue: {
-      en: "{poss} calm gut cues feel reassuring when life feels uncertain.",
-      nl: "Het rustige buikgevoel van {name} geeft houvast als iets onzeker voelt.",
-      es: "La corazonada tranquila de {name} brinda sostén cuando la vida se siente incierta.",
+      en: "{poss} quiet gut sense feels reassuring when plans shift out of nowhere.",
+      nl: "Het stille buikgevoel van {name} geeft rust als dingen ineens veranderen.",
+      es: "La corazonada serena de {name} tranquiliza cuando todo cambia de golpe.",
     },
     flowFromThemTip: {
-      en: "Still pause and notice when a subtle signal is only for you.",
-      nl: "Blijf wel zelf voelen wanneer een subtiel signaal alleen voor jou geldt.",
-      es: "Aun así, haz una pausa para notar cuándo una señal sutil es solo para ti.",
+      en: "Pause once to check what feels safe for your own body too.",
+      nl: "Check even zelf wat voor jouw eigen lijf klopt.",
+      es: "Haz una pausa para sentir qué te da calma a ti también.",
     },
     flowFromYouRole: {
-      en: "You spot timing fast",
-      nl: "Jij voelt timing snel aan",
+      en: "You read timing fast",
+      nl: "Jij vangt signalen snel op",
       es: "Percibes el momento rápido",
     },
     flowFromYouCue: {
-      en: "Your instant alerts are quiet and sharp; share them gently without alarm.",
-      nl: "Jouw snelle signalen zijn stil maar scherp; deel ze rustig zonder paniek.",
-      es: "Tus alertas inmediatas son discretas y certeras; compártelas con suavidad y sin alarma.",
+      en: "Your quick gut radar steadies {name}; one calm sentence lands better than repeating it.",
+      nl: "Jouw snelle intuïtie geeft {name} rust; één kalme zin werkt beter dan herhalen.",
+      es: "Tu radar tranquilo da seguridad a {name}; una frase simple basta sin repetirla.",
     },
     flowFromYouTip: {
-      en: "Say what you notice simply so {name} does not feel startled.",
-      nl: "Benoem rustig wat je opmerkt zodat {name} niet schrikt.",
-      es: "Di con sencillez lo que notas para que {name} no se sobresalte.",
+      en: "Do you want to hear my quick gut read on this before you jump in?",
+      nl: "Wil je mijn korte gevoel hierover horen voordat je de knoop doorhakt?",
+      es: "¿Quieres escuchar mi corazonada rápida antes de decidir?",
     },
     sharedCue: {
-      en: "Shared gut instinct helps spot what feels safe early.",
-      nl: "Gedeeld instinct ziet snel wat veilig en kloppend voelt.",
-      es: "El instinto compartido ayuda a detectar pronto qué se siente seguro.",
+      en: "You both trust quiet instincts and spot what feels off early.",
+      nl: "Jullie vertrouwen allebei op stil buikgevoel en zien snel wat niet klopt.",
+      es: "Ambos confían en su instinto y detectan temprano cuando algo no encaja.",
+    },
+    sharedTip: {
+      en: "Say quiet hunches out loud once before brushing them aside to stay polite.",
+      nl: "Spreek een stil voorgevoel één keer uit voor je het beleefd wegwuift.",
+      es: "Digan en voz alta la corazonada antes de ignorarla por cortesía.",
     },
     openCue: {
-      en: "Letting go of old habits takes gentle care for both of you.",
-      nl: "Oude gewoontes loslaten vraagt zachte aandacht bij jullie allebei.",
-      es: "Soltar viejos hábitos pide cuidado suave en ambas cartas.",
+      en: "Holding onto old routines longer than needed happens easily for both of you.",
+      nl: "Oude gewoontes te lang vasthouden sluipt er makkelijk in bij allebei.",
+      es: "Aferrarse a rutinas viejas más tiempo de la cuenta pasa fácil en ambos.",
     },
     openTip: {
-      en: "Check in monthly on which routines actually still feel nourishing.",
-      nl: "Check maandelijks even welke gewoontes nog echt goed voelen.",
-      es: "Revisa cada mes qué rutinas siguen nutriendo de verdad.",
+      en: "Ask once a month which habit still feels good and which one is ready to go.",
+      nl: "Vraag elke maand even welke gewoonte nog helpt en welke weg mag.",
+      es: "Pregunten cada mes qué hábito sigue sumando y cuál ya cumplió su ciclo.",
     },
   },
   Root: {
     togetherCue: {
-      en: "Together momentum switches on to get plans moving and off the list.",
-      nl: "Samen komt er vaart los om plannen vlot van de lijst te krijgen.",
-      es: "En conjunto se enciende el impulso para poner planes en marcha y avanzar en la lista.",
+      en: "Drive to get things moving kicks in fast when you tackle life side by side.",
+      nl: "De vaart om dingen op te pakken gaat snel aan zodra jullie samen beginnen.",
+      es: "El impulso por mover pendientes se enciende rápido al trabajar juntos.",
     },
     togetherTip: {
-      en: "Finish one realistic step, then exhale together.",
-      nl: "Rond één haalbare stap af en adem daarna samen uit.",
-      es: "Completa un paso realista y luego respira con calma.",
+      en: "Finish one realistic step, then actually sit down and exhale.",
+      nl: "Rond één haalbare stap af en ga daarna echt even rustig zitten.",
+      es: "Cierren un paso realista y siéntense un rato a soltar el aire.",
     },
     flowFromThemRole: {
-      en: "{name} sets the urgency",
-      nl: "{name} zet vaart en druk",
-      es: "{name} marca la urgencia",
+      en: "{name} brings the rush",
+      nl: "{name} brengt de vaart",
+      es: "{name} trae la prisa",
     },
     flowFromThemCue: {
-      en: "{poss} adrenaline pulse can feel like your own deadline today.",
-      nl: "De haast van {name} kan voelen als jouw eigen deadline voor vandaag.",
-      es: "El pulso de adrenalina de {name} puede sentirse como una fecha límite propia hoy.",
+      en: "{poss} adrenaline pulse can make ordinary errands feel like urgent deadlines.",
+      nl: "De vaart van {name} laat gewone klusjes soms voelen als haastige deadlines.",
+      es: "La adrenalina de {name} hace que pendientes simples suenen urgentes hoy.",
     },
     flowFromThemTip: {
-      en: "Ask: does this actually need to happen today?",
-      nl: "Check even: moet dit echt vandaag al gebeuren?",
-      es: "Pregúntate: ¿esto realmente tiene que ocurrir hoy?",
+      en: "Does this actually have to happen tonight, or can it wait till tomorrow?",
+      nl: "Moet dit echt vanavond nog, of schuiven we het lachend door naar morgen?",
+      es: "¿Esto urge de verdad hoy o puede esperar hasta mañana?",
     },
     flowFromYouRole: {
-      en: "You set the pace",
+      en: "You set the urgency",
       nl: "Jij zet het tempo",
-      es: "Tú marcas la prisa",
+      es: "Tú marcas la urgencia",
     },
     flowFromYouCue: {
-      en: "Your drive to get things moving can nudge {name} to hurry before they want to.",
-      nl: "Jouw drang om door te pakken kan {name} opjagen voordat {name} daar klaar voor is.",
-      es: "Tu impulso por avanzar puede apurar a {name} antes de que quiera moverse.",
+      en: "Your push to clear the list can hurry {name} before they are ready to move.",
+      nl: "Jouw drang om lijstjes weg te werken jaagt {name} soms op zonder dat het nodig is.",
+      es: "Tu empuje por terminar la lista puede apurar a {name} antes de tiempo.",
     },
     flowFromYouTip: {
-      en: "Check in: does this actually need to happen today?",
-      nl: "Check even: moet dit echt vandaag al gebeuren?",
-      es: "Comprueba antes: ¿esto realmente tiene que ocurrir hoy?",
+      en: "Ask once before diving in: ready to tackle this now, or tomorrow?",
+      nl: "Vraag eerst even: zullen we dit nu doen of liever morgen?",
+      es: "Pregunta una vez antes de arrancar: ¿lo hacemos hoy o mañana?",
     },
     sharedCue: {
-      en: "You both handle pressure well; unplug together so drive stays healthy.",
-      nl: "Jullie kunnen allebei tegen druk; schakel samen af voor gezonde rust.",
-      es: "Ambas partes manejan bien la presión; desconectar en común mantiene sano el impulso.",
+      en: "You both handle pressure in a dependable rhythm; watch out for stacking two urgent evenings.",
+      nl: "Jullie kunnen allebei tegen drukte; voorkom alleen dat twee volle planningen botsen.",
+      es: "Los dos sostienen bien la presión; eviten apilar dos agendas urgentes la misma noche.",
+    },
+    sharedTip: {
+      en: "What actually has to happen tonight, and what can wait till tomorrow?",
+      nl: "Wat moet echt vanavond en wat schuiven we lachend door naar morgen?",
+      es: "¿Qué urge de verdad hoy y qué puede esperar hasta mañana?",
     },
     openCue: {
-      en: "Outside stress sneaks in easily for both of you. Protect slow mornings.",
-      nl: "Druk van buiten sluipt snel binnen bij allebei. Bescherm rustige ochtenden.",
-      es: "El estrés externo se filtra con facilidad en ambas cartas. Protege las mañanas tranquilas.",
+      en: "Outside rush sneaks in fast for both of you. Guard slow mornings carefully.",
+      nl: "Haast van buiten sluipt snel binnen bij allebei. Bescherm rustige ochtenden.",
+      es: "La prisa externa se cuela rápido en ambos. Cuiden sus mañanas lentas.",
     },
     openTip: {
-      en: "Keep to-do lists short and leave buffer between errands.",
-      nl: "Houd lijstjes kort en laat ruimte tussen afspraken.",
-      es: "Mantén las listas cortas y deja margen entre un pendiente y otro.",
+      en: "Leave ten quiet minutes between plans so nobody runs on fumes.",
+      nl: "Laat tien rustige minuten tussen afspraken zodat niemand op reserve loopt.",
+      es: "Dejen diez minutos de aire entre planes para no correr en reserva.",
     },
   },
 };
@@ -1313,59 +1402,64 @@ function fillName(tpl: string, name: string, locale: LocaleStr): string {
 function defaultCenterCopy(displayName: string): CenterCopyEntry {
   return {
     togetherCue: {
-      en: `${displayName} switches on when you spend time together.`,
-      nl: `${displayName} gaat aan zodra jullie samen tijd doorbrengen.`,
-      es: `${displayName} se activa al compartir tiempo en común.`,
+      en: `${displayName} wakes up noticeably the moment you spend time together.`,
+      nl: `${displayName} wordt direct levendig zodra jullie samen zijn.`,
+      es: `${displayName} despierta con claridad cuando comparten tiempo.`,
     },
     togetherTip: {
-      en: "Notice what shifts back once you take solo space.",
-      nl: "Let op wat er verandert zodra je weer tijd alleen neemt.",
-      es: "Observa qué cambia cuando retomas tu espacio a solas.",
+      en: "Notice what calms back down once you step into solo quiet.",
+      nl: "Let op wat weer rustig wordt zodra je even tijd alleen neemt.",
+      es: "Observa qué vuelve a la calma cuando regresas a tu silencio.",
     },
     flowFromThemRole: {
-      en: "{name} amplifies this center",
-      nl: "{name} versterkt dit centrum",
-      es: "{name} amplifica este centro",
+      en: "{name} steadies this area",
+      nl: "{name} geeft hier houvast",
+      es: "{name} sostiene esta área",
     },
     flowFromThemCue: {
-      en: "You may amplify {poss} energy in this area.",
-      nl: "Je versterkt hier makkelijk de energie van {name}.",
-      es: "Aquí es fácil amplificar la energía de {name}.",
+      en: "You feel {poss} energy in this area much louder when you are close.",
+      nl: "Je voelt de energie van {name} hier extra helder zodra jullie dichtbij zijn.",
+      es: "Sientes la energía de {name} con más fuerza aquí cuando están cerca.",
     },
     flowFromThemTip: {
-      en: "Ask: is this feeling mine, or {poss}?",
-      nl: "Vraag: is dit van mij, of van {name}?",
-      es: "Pregúntate: ¿esto es mío o de {name}?",
+      en: "Check in gently: is this feeling mine, or {poss}?",
+      nl: "Even checken: is dit gevoel van mij, of van {name}?",
+      es: "¿Este sentir es mío o de {name}?",
     },
     flowFromYouRole: {
-      en: "You amplify this center",
-      nl: "Jij versterkt dit centrum",
-      es: "Tú amplificas este centro",
+      en: "You steady this area",
+      nl: "Jij geeft hier houvast",
+      es: "Tú sostienes esta área",
     },
     flowFromYouCue: {
-      en: "{name} may pick up your steady energy here.",
-      nl: "{name} pikt hier makkelijk jouw vaste energie op.",
-      es: "{name} puede captar tu energía constante en esta área.",
+      en: "{name} picks up your steady presence in this area without trying.",
+      nl: "{name} pikt jouw rustige kracht hier vanzelf op.",
+      es: "{name} capta tu presencia constante aquí sin proponérselo.",
     },
     flowFromYouTip: {
-      en: "Name clearly when this energy is yours.",
-      nl: "Benoem rustig wanneer dit gevoel alleen van jou is.",
-      es: "Nombra con calma cuando esta energía es solo tuya.",
+      en: "Name clearly when this energy is purely yours so {name} can relax.",
+      nl: "Zeg rustig wanneer dit alleen van jou is zodat {name} kan ontspannen.",
+      es: "Avisa con calma cuando esto es solo tuyo para que {name} se relaje.",
     },
     sharedCue: {
-      en: "You both hold steady energy here on your own.",
-      nl: "Jullie dragen hier allebei van nature constante energie.",
-      es: "Ambas cartas sostienen energía constante aquí por cuenta propia.",
+      en: "You both hold reliable footing here even on your own.",
+      nl: "Jullie hebben hier allebei van nature stevige grond.",
+      es: "Ambos sostienen suelo firme aquí incluso por separado.",
+    },
+    sharedTip: {
+      en: "Enjoy the shared ease, and keep checking small shifts out loud.",
+      nl: "Geniet van het gemak en blijf kleine verschuivingen benoemen.",
+      es: "Disfruten la calma y comenten en voz alta cualquier cambio pequeño.",
     },
     openCue: {
-      en: "Neither of you carries constant pressure here.",
-      nl: "Geen van beiden draagt hier constante druk.",
-      es: "Ninguna de las dos cartas carga presión constante en este centro.",
+      en: "Neither of you has to push this area every day. Keep it flexible.",
+      nl: "Niemand hoeft hier elke dag te duwen. Houd het licht en soepel.",
+      es: "Ninguno necesita forzarse aquí cada día. Manténganlo ligero.",
     },
     openTip: {
-      en: "Keep this area light and unhurried.",
-      nl: "Houd dit gebied licht en zonder haast.",
-      es: "Mantén esta área ligera y sin prisa.",
+      en: "Take a short breather before turning outside noise into your own task.",
+      nl: "Adem even uit voor je ruis van buiten als eigen taak overneemt.",
+      es: "Respiren un segundo antes de tomar ruido ajeno como tarea propia.",
     },
   };
 }
@@ -1388,6 +1482,7 @@ export function buildSoulCenterGroups(input: {
   for (const row of strip) {
     const key = normCenterKey(row.center);
     const dName = displayCenterLocalized(row.center, locale);
+    const hName = HUMAN_CENTER_NAMES[key] ? pick(locale, HUMAN_CENTER_NAMES[key]) : dName;
     const copy = CENTER_COPY[key] ?? defaultCenterCopy(dName);
     const defWord = isEs(locale) ? "definido" : isNl(locale) ? "stabiel" : "defined";
     const openWord = isEs(locale) ? "abierto" : "open";
@@ -1399,6 +1494,7 @@ export function buildSoulCenterGroups(input: {
         center: row.center,
         key,
         displayName: dName,
+        humanName: hName,
         group: "together",
         direction: row.direction,
         youState,
@@ -1417,6 +1513,7 @@ export function buildSoulCenterGroups(input: {
         center: row.center,
         key,
         displayName: dName,
+        humanName: hName,
         group: "flows",
         direction: row.direction,
         youState,
@@ -1435,6 +1532,7 @@ export function buildSoulCenterGroups(input: {
         center: row.center,
         key,
         displayName: dName,
+        humanName: hName,
         group: "flows",
         direction: row.direction,
         youState,
@@ -1453,6 +1551,7 @@ export function buildSoulCenterGroups(input: {
         center: row.center,
         key,
         displayName: dName,
+        humanName: hName,
         group: "shared",
         direction: row.direction,
         youState,
@@ -1462,7 +1561,7 @@ export function buildSoulCenterGroups(input: {
         toName: them,
         fromIsYou: true,
         cue: fillName(pick(locale, copy.sharedCue), them, locale),
-        tip: "",
+        tip: fillName(pick(locale, copy.sharedTip), them, locale),
         hintPart: row.hint_part,
         rawHint: row.hint,
       });
@@ -1471,6 +1570,7 @@ export function buildSoulCenterGroups(input: {
         center: row.center,
         key,
         displayName: dName,
+        humanName: hName,
         group: "open",
         direction: row.direction,
         youState,

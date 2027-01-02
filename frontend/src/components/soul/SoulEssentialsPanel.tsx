@@ -24,8 +24,8 @@ export type SoulEssentialsSectionTarget =
   | "essentials"
   | "love"
   | "playbook"
-  | "channels"
-  | "centers";
+  | "centers"
+  | "channels";
 
 type Props = {
   result: SoulSyncResult;
@@ -687,16 +687,16 @@ export default function SoulEssentialsPanel({
                   meta: null,
                 },
                 {
-                  id: "channels" as const,
-                  title: t("soul.nav.tabChannels"),
-                  desc: t("soul.ess.deeperChannelsDesc"),
-                  meta: model.channelsStatLabel,
-                },
-                {
                   id: "centers" as const,
                   title: t("soul.nav.tabCenters"),
                   desc: t("soul.ess.deeperCentersDesc"),
                   meta: model.centersStatLabel,
+                },
+                {
+                  id: "channels" as const,
+                  title: t("soul.nav.tabChannels"),
+                  desc: t("soul.ess.deeperChannelsDesc"),
+                  meta: model.channelsStatLabel,
                 },
               ]
             ).map((item) => (
