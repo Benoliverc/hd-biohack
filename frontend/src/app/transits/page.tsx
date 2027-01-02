@@ -34,6 +34,11 @@ import { useLiteracyHowToReadOptional } from "@/components/LiteracyHowToReadCont
 import { authorityFromChart, strategyFromChart, typeFromChart } from "@/lib/share/graphFromChart";
 import { formatPlanetLabel } from "@/lib/vsYesterdayDisplay";
 import { useBaselineDayClock } from "@/lib/useBaselineDayClock";
+import {
+  NAV_RESET_EVENT,
+  resetWindowScrollToTop,
+  scheduleTabAreaScrollToTop,
+} from "@/lib/primaryTabScroll";
 import "@/components/today-editorial.css";
 
 function isSelfRow(row: { slot_kind?: string }): boolean {
@@ -134,6 +139,32 @@ export default function TransitsPage() {
   const [spotlightBridgeId, setSpotlightBridgeId] = useState<string | null>(null);
   const [planetsOpen, setPlanetsOpen] = useState(false);
   const [openWhySignal, setOpenWhySignal] = useState(0);
+  const tabsAnchorRef = useRef<HTMLDivElement>(null);
+  const [todayResetSeq, setTodayResetSeq] = useState(0);
+
+  const handleSelectTab = useCallback((next: TodayTabId) => {
+    setActiveTab(next);
+    setPlanetsOpen(false);
+    setSpotlightBridgeId(null);
+    setTodayResetSeq((n) => n + 1);
+    scheduleTabAreaScrollToTop(tabsAnchorRef.current, ["--app-header-h"]);
+  }, []);
+
+  useEffect(() => {
+    const onNavReset = (ev: Event) => {
+      const path = (ev as CustomEvent<{ path?: string }>).detail?.path;
+      if (path !== "/transits") return;
+      setActiveTab("today");
+      setPlanetsOpen(false);
+      setSpotlightBridgeId(null);
+      setTodayResetSeq((n) => n + 1);
+      resetWindowScrollToTop();
+    };
+    window.addEventListener(NAV_RESET_EVENT, onNavReset);
+    return () => {
+      window.removeEventListener(NAV_RESET_EVENT, onNavReset);
+    };
+  }, []);
 
   const jumpToTodaySection = useCallback((targetId: string) => {
     if (WHY_THIS_JUMP_IDS.has(targetId)) {
@@ -412,45 +443,48 @@ export default function TransitsPage() {
   const bridgeCount = bridgedChannels.length;
 
   const tabsBar = (
-    <div
-      className="today-tabs"
-      role="group"
-      aria-label={t("today.tabs.aria")}
-      data-testid="today-section-tabs"
-    >
-      <button
-        type="button"
-        data-testid="today-tab-today"
-        aria-pressed={activeTab === "today"}
-        onClick={() => setActiveTab("today")}
-        className={`today-tab${activeTab === "today" ? " is-active" : ""}`}
+    <>
+      <div ref={tabsAnchorRef} className="h-0" aria-hidden />
+      <div
+        className="today-tabs"
+        role="group"
+        aria-label={t("today.tabs.aria")}
+        data-testid="today-section-tabs"
       >
-        <span>{t("today.tabs.today")}</span>
-      </button>
-      <button
-        type="button"
-        data-testid="today-tab-sky"
-        aria-pressed={activeTab === "sky"}
-        onClick={() => setActiveTab("sky")}
-        className={`today-tab${activeTab === "sky" ? " is-active" : ""}`}
-      >
-        <span>{t("today.tabs.sky")}</span>
-        {bridgeCount > 0 ? (
-          <span className="today-tab-count" data-testid="today-tab-sky-count">
-            {bridgeCount}
-          </span>
-        ) : null}
-      </button>
-      <button
-        type="button"
-        data-testid="today-tab-ahead"
-        aria-pressed={activeTab === "ahead"}
-        onClick={() => setActiveTab("ahead")}
-        className={`today-tab${activeTab === "ahead" ? " is-active" : ""}`}
-      >
-        <span>{t("today.tabs.ahead")}</span>
-      </button>
-    </div>
+        <button
+          type="button"
+          data-testid="today-tab-today"
+          aria-pressed={activeTab === "today"}
+          onClick={() => handleSelectTab("today")}
+          className={`today-tab${activeTab === "today" ? " is-active" : ""}`}
+        >
+          <span>{t("today.tabs.today")}</span>
+        </button>
+        <button
+          type="button"
+          data-testid="today-tab-sky"
+          aria-pressed={activeTab === "sky"}
+          onClick={() => handleSelectTab("sky")}
+          className={`today-tab${activeTab === "sky" ? " is-active" : ""}`}
+        >
+          <span>{t("today.tabs.sky")}</span>
+          {bridgeCount > 0 ? (
+            <span className="today-tab-count" data-testid="today-tab-sky-count">
+              {bridgeCount}
+            </span>
+          ) : null}
+        </button>
+        <button
+          type="button"
+          data-testid="today-tab-ahead"
+          aria-pressed={activeTab === "ahead"}
+          onClick={() => handleSelectTab("ahead")}
+          className={`today-tab${activeTab === "ahead" ? " is-active" : ""}`}
+        >
+          <span>{t("today.tabs.ahead")}</span>
+        </button>
+      </div>
+    </>
   );
 
   const skyFootSunMoon = [
@@ -634,6 +668,7 @@ export default function TransitsPage() {
         >
           {data?.indication ? (
             <TodaySkyAhead
+              key={`sky-a-${todayResetSeq}`}
               mode="sky"
               indication={data.indication}
               chartId={youChart?.id ?? null}
@@ -763,6 +798,7 @@ export default function TransitsPage() {
         <div className="rounded-[18px] border border-border bg-elevated p-4 sm:p-5 space-y-3">
           {data?.indication ? (
             <TodaySkyAhead
+              key={`sky-b-${todayResetSeq}`}
               mode="sky"
               indication={data.indication}
               chartId={youChart?.id ?? null}
@@ -887,6 +923,7 @@ export default function TransitsPage() {
     <div className="today-panel-enter" data-testid="today-panel-ahead">
       {data?.indication ? (
         <TodaySkyAhead
+          key={`ahead-${todayResetSeq}`}
           mode="ahead"
           indication={data.indication}
           chartId={youChart?.id ?? null}
@@ -986,6 +1023,7 @@ export default function TransitsPage() {
             moonGate={moonGate}
             onOpenSkyDetails={jumpToTodaySection}
             openWhySignal={openWhySignal}
+            resetSeq={todayResetSeq}
             literacyCoach={
               <LiteracyCoach variant="today" onJump={jumpToTodaySection} />
             }

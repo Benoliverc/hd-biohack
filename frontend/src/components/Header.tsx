@@ -12,6 +12,7 @@ import { useI18n } from "@/lib/i18n";
 import { useLiteracyHowToReadOptional } from "@/components/LiteracyHowToReadContext";
 import { normalizePathname } from "@/lib/pathname";
 import { triggerHaptic } from "@/lib/haptics";
+import { dispatchNavReset, resetWindowScrollToTop } from "@/lib/primaryTabScroll";
 import { SOUL_PENDING_COUNT_EVENT } from "@/lib/soulPendingEvents";
 import "@/components/soul/soul-pending.css";
 
@@ -241,6 +242,12 @@ export function Header() {
               aria-label={t("nav.home")}
               aria-current={pathname === "/" ? "page" : undefined}
               data-testid="nav-wordmark"
+              onClick={() => {
+                if (pathname === "/") {
+                  dispatchNavReset("/");
+                  resetWindowScrollToTop();
+                }
+              }}
               className="inline-flex min-h-11 min-w-0 shrink items-center truncate text-base font-semibold tracking-tight text-growth-ink sm:text-lg"
             >
               {t("brand.name")}
@@ -357,7 +364,18 @@ export function Header() {
                   data-testid={testId}
                   aria-current={active ? "page" : undefined}
                   onClick={() => {
-                    if (!active) void triggerHaptic("light");
+                    void triggerHaptic("light");
+                    if (active) {
+                      if (typeof window !== "undefined" && window.location.hash) {
+                        window.history.replaceState(
+                          null,
+                          "",
+                          `${window.location.pathname}${window.location.search}`,
+                        );
+                      }
+                      dispatchNavReset(href);
+                      resetWindowScrollToTop();
+                    }
                   }}
                   className={`inline-flex min-h-11 shrink-0 snap-start items-center justify-center gap-1 app-header-tab px-1 py-2 text-xs max-sm:grow sm:gap-1.5 sm:px-3 sm:text-sm ${
                     active

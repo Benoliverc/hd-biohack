@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { ChevronDown, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { scheduleTabAreaScrollToTop } from "@/lib/primaryTabScroll";
 import { useHdCopyLazy } from "@/lib/essays/useHdCopyLazy";
 import { DeepDiveEssayBody } from "@/components/DeepDiveEssayBody";
 import { MindStyleSection } from "@/components/MindStyleSection";
@@ -114,6 +115,7 @@ export type ChartProposalTabsProps = {
   onActivateSkyLens?: () => void;
   mindStyleEnabled: boolean;
   mindStyleChartId: number | null;
+  tabResetSeq?: number;
   welcomeStorySeen?: boolean;
   onOpenWelcomeStory?: (slide?: 0 | 1 | 2) => void;
   onDismissWelcomeBanner?: () => void;
@@ -199,6 +201,7 @@ export function ChartProposalTabs({
   onActivateSkyLens,
   mindStyleEnabled,
   mindStyleChartId,
+  tabResetSeq = 0,
   welcomeStorySeen = true,
   onOpenWelcomeStory,
   onDismissWelcomeBanner,
@@ -217,7 +220,10 @@ export function ChartProposalTabs({
 
   const name = personName.trim();
   const chartIdentity = `${currentChartId ?? "unsaved"}:${name}:${typeKey}:${profileStr}`;
+  const tabsAnchorRef = useRef<HTMLDivElement>(null);
   const [seenChartIdentity, setSeenChartIdentity] = useState(chartIdentity);
+  const [seenTab, setSeenTab] = useState<ChartTab>(tab);
+  const [seenResetSeq, setSeenResetSeq] = useState(tabResetSeq);
 
   const [internalCenterFilter, setInternalCenterFilter] = useState<"all" | "defined" | "open">("all");
   const centerFilter = controlledCenterFilter ?? internalCenterFilter;
@@ -240,6 +246,17 @@ export function ChartProposalTabs({
     setDeeperOpen(false);
     setExpandedEssays({});
     setPlanetsOpen(false);
+    setShowAllPlanets(false);
+  }
+
+  if (seenTab !== tab || seenResetSeq !== tabResetSeq) {
+    setSeenTab(tab);
+    setSeenResetSeq(tabResetSeq);
+    setAntennaOpen(false);
+    setDeeperOpen(false);
+    setExpandedEssays({});
+    setPlanetsOpen(false);
+    setShowAllPlanets(false);
   }
 
   if (seenDefExpandToken !== defEssayExpandToken) {
@@ -259,6 +276,14 @@ export function ChartProposalTabs({
     setDeeperOpen(true);
     setPlanetsOpen(true);
   }
+
+  const handleUserTabSelect = (next: ChartTab) => {
+    onTabChange(next);
+    scheduleTabAreaScrollToTop(tabsAnchorRef.current, [
+      "--app-header-h",
+      "--chart-section-nav-h",
+    ]);
+  };
 
   const toggleEssay = (key: string) =>
     setExpandedEssays((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -391,6 +416,7 @@ export function ChartProposalTabs({
         <div id="activations" />
       </div>
 
+      <div ref={tabsAnchorRef} className="h-0" aria-hidden="true" />
       {/* Flat sticky tab bar (3 tabs default, 4 tabs on own saved chart with Mind style) */}
       <div
         className={`chart-p1-tabs mb-3${mindStyleEnabled ? " has-mind-style" : ""}`}
@@ -405,7 +431,7 @@ export function ChartProposalTabs({
               type="button"
               id={`chart-p1-tab-${item.id}`}
               aria-pressed={active}
-              onClick={() => onTabChange(item.id)}
+              onClick={() => handleUserTabSelect(item.id)}
               className={`chart-p1-tab-btn${isMindStyle ? " is-mind-style" : ""}${active ? " is-active" : ""}`}
             >
               {isMindStyle ? <span className="chart-p1-ms-dot" aria-hidden="true" /> : null}
@@ -496,14 +522,14 @@ export function ChartProposalTabs({
                   <div className="flex flex-wrap gap-1.5">
                     <button
                       type="button"
-                      onClick={() => onTabChange("centers")}
+                      onClick={() => handleUserTabSelect("centers")}
                       className="inline-flex min-h-8 items-center rounded-full border border-border bg-elevated px-2.5 py-1 text-xs font-medium text-fg transition hover:border-growth"
                     >
                       {t("chart.p1.synthStatCenters", { def: defCount, open: openCount })}
                     </button>
                     <button
                       type="button"
-                      onClick={() => onTabChange("channels")}
+                      onClick={() => handleUserTabSelect("channels")}
                       className="inline-flex min-h-8 items-center rounded-full border border-border bg-elevated px-2.5 py-1 text-xs font-medium text-fg transition hover:border-growth"
                     >
                       {activeChannels.length === 1
@@ -610,7 +636,7 @@ export function ChartProposalTabs({
             ) : null}
 
             <ChartFourArrowsCard
-              key={chartIdentity}
+              key={`${chartIdentity}:${tabResetSeq}`}
               digestion={digestion}
               environment={environment}
               perspective={perspective}
@@ -1014,6 +1040,7 @@ export function ChartProposalTabs({
 
         {effectiveTab === "centers" ? (
           <ChartCentersSheet
+            key={`${chartIdentity}:${tabResetSeq}`}
             centerFilter={centerFilter}
             onCenterFilterChange={setCenterFilter}
             definedCenters={definedCenters}
@@ -1033,6 +1060,7 @@ export function ChartProposalTabs({
         {effectiveTab === "channels" ? (
           <div className="space-y-3">
             <ChartChannelsSheet
+              key={`${chartIdentity}:${tabResetSeq}`}
               activeChannels={activeChannels}
               selection={selection}
               onHighlightChannelOnMap={onHighlightChannelOnMap ?? onSelect}
@@ -1132,6 +1160,7 @@ export function ChartProposalTabs({
         {effectiveTab === "mind_style" && mindStyleEnabled ? (
           <div data-testid="chart-mindstyle-tab-panel" className="chart-mindstyle-shell space-y-3">
             <MindStyleSection
+              key={`${mindStyleChartId ?? "self"}:${tabResetSeq}`}
               enabled={mindStyleEnabled}
               chartId={mindStyleChartId}
               inDedicatedTab

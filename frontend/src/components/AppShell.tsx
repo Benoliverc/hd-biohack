@@ -6,6 +6,7 @@ import { AuthGate } from "@/components/AuthGate";
 import {
   resetWindowScrollToTop,
   shouldResetScrollOnPrimaryTabChange,
+  shouldResetScrollOnRouteChange,
 } from "@/lib/primaryTabScroll";
 import { normalizePathname } from "@/lib/pathname";
 
@@ -28,12 +29,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  // Primary-tab change: open at the top unless the URL has a hash to honor.
+  // Route change: open at the top unless the URL has a hash to honor.
   useLayoutEffect(() => {
     const previousPathname = previousPathnameRef.current;
     previousPathnameRef.current = pathname;
     if (
       !shouldResetScrollOnPrimaryTabChange(
+        pathname,
+        previousPathname,
+        window.location.hash
+      ) &&
+      !shouldResetScrollOnRouteChange(
         pathname,
         previousPathname,
         window.location.hash
