@@ -993,19 +993,20 @@ def build_prescription(
     Pro + kit → live rotated item; dose only from inventory notes.
     When a usual list exists, prefer owned weather-fit items that are not usual.
     """
+    from ..hd.chart import daily_overlay_weather
+
     natal = natal or {}
     overlay = overlay or {}
     hd_type = str(natal.get("type") or "")
     natal_defined = _as_set(natal.get("defined_centers"))
     newly = _as_set(overlay.get("newly_defined_centers"))
-    bridges_raw = overlay.get("bridged_channels") or []
-    bridges = [b for b in bridges_raw if isinstance(b, dict)]
+    daily_newly, daily_bridges, _has_seasonal = daily_overlay_weather(overlay)
 
     primary = pick_dominant_moment(
         hd_type=hd_type,
         natal_defined=natal_defined,
-        newly=newly,
-        bridges=bridges,
+        newly=daily_newly,
+        bridges=daily_bridges,
         energy_level=energy_level,
     )
     moment = select_moment_with_history(
@@ -1042,7 +1043,7 @@ def build_prescription(
     kit_item: dict[str, Any] | None = None
     kit_usual_applies = False
     show_live_kit = bool(biohacking_unlocked) and bool(owned)
-    focus = list(newly) or list(natal_defined)[:2]
+    focus = list(daily_newly) or list(newly) or list(natal_defined)[:2]
     if show_live_kit:
         # Prefer ad-hoc (not usual) when a usual list exists.
         pick_pool = adhoc_owned if has_usual else owned

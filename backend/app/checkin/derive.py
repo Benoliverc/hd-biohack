@@ -7,6 +7,7 @@ from typing import Any, Callable
 
 
 from ..hd.channels import MOTORS, active_channels, defined_centers
+from ..hd.chart import FAST_TRANSIT_PLANETS, daily_overlay_weather
 from .novelty import (
     CONDITIONING_CAPTION,
     compute_daily_signal,
@@ -78,6 +79,7 @@ def _energy_band(
     natal_defined: set[str],
     newly: set[str],
     bridges: list[dict[str, Any]],
+    has_seasonal: bool = False,
 ) -> tuple[int, list[dict[str, Any]]]:
     """First-match energy banding. Returns (level 1–5, driver parts)."""
     drivers: list[dict[str, Any]] = []
@@ -122,12 +124,14 @@ def _energy_band(
     if newly and newly <= {"Head", "Ajna"}:
         drivers.append(_drv("today.driver.mindOnlyNewly", "mind-only newly defined (Head/Ajna)"))
         return 2, drivers
-    if projector_like and _quiet_sky(newly, bridges):
+    if projector_like and _quiet_sky(newly, bridges) and not has_seasonal:
         drivers.append(_drv("today.driver.typeQuietSky", f"{hd_type} with quiet personal sky", type=hd_type))
         return 2, drivers
 
     # Steady (3)
-    if newly:
+    if has_seasonal and not newly and not bridges:
+        drivers.append(_drv("today.driver.seasonalBackdropOnly", "quiet daily weather; seasonal bridges in background"))
+    elif newly:
         drivers.append(_drv("today.driver.mildOverlay", "mild overlay, no extreme motor pattern"))
     else:
         drivers.append(_drv("today.driver.noSpike", "no strong personal conditioning spike"))
@@ -339,7 +343,17 @@ def _no_natal_indication(
 ) -> dict[str, Any]:
     """Transit-safe Steady/Charged only — never claim personal bridges."""
     transit = transit or {}
-    gates = set(transit.get("activated_gates") or [])
+    activations = transit.get("activations")
+    if isinstance(activations, list) and activations:
+        gates = {
+            int(a["gate"])
+            for a in activations
+            if isinstance(a, dict)
+            and a.get("gate") is not None
+            and str(a.get("planet") or "") in FAST_TRANSIT_PLANETS
+        }
+    else:
+        gates = set(transit.get("activated_gates") or [])
     transit_defined = defined_centers(active_channels(gates)) if gates else set()
     motor_hit = transit_defined & {"Sacral", "Heart"}
     if motor_hit:
@@ -464,21 +478,21 @@ def derive_today_indication(
         )
 
     natal_defined = _as_set(natal.get("defined_centers"))
-    newly = _as_set((overlay or {}).get("newly_defined_centers"))
-    bridges = _bridges(overlay)
+    daily_newly, daily_bridges, has_seasonal = daily_overlay_weather(overlay)
     hd_type = str(natal.get("type") or "")
 
     energy, energy_driver_parts = _energy_band(
         hd_type=hd_type,
         natal_defined=natal_defined,
-        newly=newly,
-        bridges=bridges,
+        newly=daily_newly,
+        bridges=daily_bridges,
+        has_seasonal=has_seasonal,
     )
     space, space_driver_parts = _preferred_space(
         hd_type=hd_type,
         natal_defined=natal_defined,
-        newly=newly,
-        bridges=bridges,
+        newly=daily_newly,
+        bridges=daily_bridges,
     )
 
     action = compute_main_action(
@@ -491,8 +505,8 @@ def derive_today_indication(
     text, why, micro = action.text, action.why, action.micro
     why_parts = list(action.why_parts)
 
-    # Reinforce temporary/borrowed language when Sacral is newly defined
-    if "Sacral" in newly:
+    # Reinforce temporary/borrowed language when Sacral is newly defined by daily weather
+    if "Sacral" in daily_newly:
         if "Generator today" in why or "you are a Generator" in why.lower():
             why = why.replace("you are a Generator today", "temporary Sacral energy")
         if "borrowed" not in why.lower() and "temporary" not in why.lower():

@@ -50,7 +50,7 @@ import {
 import {
   buildRecallLine,
 } from "@/lib/moveReflection";
-import { displayCenter, displayStrategy } from "@/lib/hdCore";
+import { displayCenter, displayChannelName, displayStrategy } from "@/lib/hdCore";
 import { localizeProtocolText } from "@/lib/protocolNl";
 import {
   useI18n,
@@ -67,8 +67,12 @@ import {
 } from "@/lib/todayCopy";
 import {
   bridgeChannelSlug,
-  skyCompletesPick,
 } from "@/lib/bridgedChannels";
+import {
+  partitionBridgedChannels,
+  pickFeaturedTodayBridge,
+  todayBackTitleMode,
+} from "@/lib/skyWeather";
 import {
   humanGateCue,
   shortBridgeDuration,
@@ -120,6 +124,8 @@ type Props = {
   baselineDayKey?: string | null;
   /** Overlay centers defined by today's sky, already on GET /transits/today. */
   newlyDefinedCenters?: string[] | null;
+  /** Overlay centers defined by fast daily transits only. */
+  dailyNewlyDefinedCenters?: string[] | null;
   /** Transit Sun and Moon gate numbers for reflection context snapshots. */
   sunGate?: number | null;
   moonGate?: number | null;
@@ -193,6 +199,7 @@ function TodayIndicationImpl({
   noveltyDay = null,
   baselineDayKey = null,
   newlyDefinedCenters = EMPTY_CENTERS,
+  dailyNewlyDefinedCenters,
   sunGate = null,
   moonGate = null,
   transitGates = null,
@@ -430,6 +437,15 @@ function TodayIndicationImpl({
     return Object.keys(ctx).length > 0 ? ctx : undefined;
   }, [indication, newlyDefinedCenters, bridgedChannels, sunGate, moonGate]);
 
+  const { daily: dailyBridges, seasonal: seasonalBridges } = useMemo(
+    () => partitionBridgedChannels(bridgedChannels, noveltyDay),
+    [bridgedChannels, noveltyDay],
+  );
+  const featuredBridge = useMemo(
+    () => pickFeaturedTodayBridge(bridgedChannels, noveltyDay, indication?.energy_level),
+    [bridgedChannels, noveltyDay, indication?.energy_level],
+  );
+
   const initialTodayReflectedRef = useRef<boolean | null>(null);
   useEffect(() => {
     initialTodayReflectedRef.current = null;
@@ -653,8 +669,6 @@ function TodayIndicationImpl({
   const firstShowUpWeek = Boolean(
     showUpStartDay && weekKeys[0] && showUpStartDay >= weekKeys[0]
   );
-  const skyPick = skyCompletesPick(bridgedChannels, noveltyDay);
-  const leadBridge = skyPick?.lead ?? bridgedChannels[0] ?? null;
   const hideSkySetup = !skySetupText;
   const savedMoveNote = (moveNote || "").trim();
   const showMoveNoteField = noteFieldOpen;
@@ -678,15 +692,26 @@ function TodayIndicationImpl({
   ]
     .filter(Boolean)
     .join(" / ");
-  const tempCenterNames = (newlyDefinedCenters || [])
+  const dailyCenters =
+    dailyNewlyDefinedCenters !== undefined
+      ? dailyNewlyDefinedCenters ?? EMPTY_CENTERS
+      : seasonalBridges.length > 0 && dailyBridges.length === 0
+        ? EMPTY_CENTERS
+        : newlyDefinedCenters ?? EMPTY_CENTERS;
+  const dailyTempCenterNames = dailyCenters
     .map((c) => displayCenter(c, locale))
     .join(", ");
+  const backTitleMode = todayBackTitleMode(indication.energy_level, featuredBridge);
   const backTitle =
-    leadBridge || (newlyDefinedCenters && newlyDefinedCenters.length > 0)
-      ? t("today.v2.backTitleBorrowed")
-      : t("today.v2.backTitleSteady");
+    backTitleMode === "extra"
+      ? t("today.weather.titleExtra")
+      : backTitleMode === "protect"
+        ? t("today.weather.titleProtect")
+        : backTitleMode === "theme"
+          ? t("today.weather.titleTheme")
+          : t("today.weather.titleSteady");
   const showBackTrigger = Boolean(
-    whyLead || driverLines.length || whyLayers.chartLines.length || leadBridge || recallCopy
+    whyLead || driverLines.length || whyLayers.chartLines.length || featuredBridge || recallCopy
   );
   const showFirstMoveCue =
     !moveDone && moveHistoryLoaded && !hasPriorMoveLogged && !recallCopy;
@@ -957,12 +982,27 @@ function TodayIndicationImpl({
                         <span className="font-semibold text-fg">{sunMoonVal}</span>
                       </div>
                     ) : null}
-                    {tempCenterNames ? (
-                      <div className="today-mech-row">
+                    <div className="today-mech-row" data-testid="today-mech-daily-row">
+                      <span className="text-xs font-semibold text-fg-muted">
+                        {t("today.weather.mechDailyLabel")}
+                      </span>
+                      <span className="text-right font-semibold text-fg">
+                        {dailyTempCenterNames ||
+                          (dailyBridges.length > 0
+                            ? `${displayChannelName(dailyBridges[0].gates, dailyBridges[0].name, locale)} (${bridgeChannelSlug(dailyBridges[0].gates)})`
+                            : t("today.weather.mechDailyQuiet"))}
+                      </span>
+                    </div>
+                    {seasonalBridges.length > 0 ? (
+                      <div className="today-mech-row" data-testid="today-mech-season-row">
                         <span className="text-xs font-semibold text-fg-muted">
-                          {t("today.v2.mechCenter")}
+                          {t("today.weather.mechSeasonLabel")}
                         </span>
-                        <span className="text-right font-semibold text-fg">{tempCenterNames}</span>
+                        <span className="text-right font-semibold text-fg">
+                          {seasonalBridges.length === 1
+                            ? t("today.weather.mechSeasonOne")
+                            : t("today.weather.mechSeasonMany", { n: seasonalBridges.length })}
+                        </span>
                       </div>
                     ) : null}
                     {driverLines[0] ? (
@@ -988,23 +1028,79 @@ function TodayIndicationImpl({
                       {whyLead}
                     </p>
                   ) : null}
-                  {leadBridge ? (
+                  {featuredBridge?.kind === "daily" ? (
                     <div
                       id="today-sky-completes"
-                      className="today-lead-bridge-tile"
+                      className={`today-lead-bridge-tile${
+                        indication.energy_level <= 1
+                          ? " is-recover"
+                          : indication.energy_level >= 4
+                            ? ""
+                            : " is-theme"
+                      }`}
                       data-testid="today-sky-completes"
-                      data-gates={bridgeChannelSlug(leadBridge.gates)}
+                      data-pace="daily"
+                      data-gates={bridgeChannelSlug(featuredBridge.channel.gates)}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-[13px] font-semibold text-fg">
-                          {leadBridge.name} ({bridgeChannelSlug(leadBridge.gates)})
+                          {displayChannelName(
+                            featuredBridge.channel.gates,
+                            featuredBridge.channel.name,
+                            locale,
+                          )}{" "}
+                          ({bridgeChannelSlug(featuredBridge.channel.gates)})
                         </span>
-                        <span className="today-amber-pill">
-                          {shortBridgeDuration(leadBridge, noveltyDay, locale, t)}
+                        <span
+                          className={
+                            indication.energy_level <= 1
+                              ? "today-recover-pill"
+                              : indication.energy_level >= 4
+                                ? "today-amber-pill"
+                                : "today-sage-pill"
+                          }
+                        >
+                          {shortBridgeDuration(featuredBridge.channel, noveltyDay, locale, t)}
                         </span>
                       </div>
                       <p className="today-bridge-summary text-[12px] leading-[1.4] text-fg-secondary">
-                        {shortBridgeSummary(leadBridge, t)}
+                        {shortBridgeSummary(featuredBridge.channel, t)}
+                      </p>
+                    </div>
+                  ) : featuredBridge?.kind === "season_only" ? (
+                    <div
+                      id="today-sky-completes"
+                      className="today-lead-bridge-tile is-season"
+                      data-testid="today-sky-completes"
+                      data-pace="season"
+                      data-gates={bridgeChannelSlug(featuredBridge.lead.gates)}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-[13px] font-semibold text-fg">
+                          {featuredBridge.channels.length === 1
+                            ? t("today.weather.seasonOne")
+                            : t("today.weather.seasonMany", {
+                                n: featuredBridge.channels.length,
+                              })}
+                        </span>
+                        <span className="today-neutral-pill">
+                          {t("today.weather.seasonBadge")}
+                        </span>
+                      </div>
+                      <p className="today-bridge-summary text-[12px] leading-[1.4] text-fg-secondary">
+                        {t("today.weather.seasonSummary", {
+                          channel: `${displayChannelName(
+                            featuredBridge.lead.gates,
+                            featuredBridge.lead.name,
+                            locale,
+                          )} (${bridgeChannelSlug(featuredBridge.lead.gates)})`,
+                          duration: shortBridgeDuration(
+                            featuredBridge.lead,
+                            noveltyDay,
+                            locale,
+                            t,
+                          ),
+                        })}
                       </p>
                     </div>
                   ) : recallCopy ? (
