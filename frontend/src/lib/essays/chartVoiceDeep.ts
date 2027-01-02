@@ -67,14 +67,16 @@ function loadEsChartVoiceDeep(): Promise<ChartVoiceDeepEs> {
   return esPromise;
 }
 
+function isChartVoiceDeepReady(loc: DisplayLocale): boolean {
+  return loc === "nl" ? cachedNl !== null : loc === "es" ? cachedEs !== null : true;
+}
+
 /** Triggers lazy load of Dutch/Spanish deep-dive voice essays and re-renders once ready. */
 export function useChartVoiceDeepLazy(locale: DisplayLocale): boolean {
-  const isReady = (loc: DisplayLocale) =>
-    loc === "nl" ? cachedNl !== null : loc === "es" ? cachedEs !== null : true;
-  const [ready, setReady] = useState<boolean>(isReady(locale));
+  const [ready, setReady] = useState<boolean>(isChartVoiceDeepReady(locale));
 
   useEffect(() => {
-    if (isReady(locale)) {
+    if (isChartVoiceDeepReady(locale)) {
       setReady(true);
       return;
     }

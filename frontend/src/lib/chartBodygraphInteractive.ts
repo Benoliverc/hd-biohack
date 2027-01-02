@@ -19,7 +19,6 @@ import {
   type CenterKey,
   type DisplayLocale,
 } from "@/lib/hdCore";
-import type { Locale } from "@/lib/i18n/types";
 
 export type ChartLens = "basics" | "openness" | "channels" | "sky" | "arrows";
 export type ChartMapLayer = "chart" | "sky" | "variables";

@@ -14,7 +14,6 @@ import {
 import { displayCenter, type CenterKey, type DisplayLocale } from "@/lib/hdCore";
 import { ES_SOUL_CHANNEL_NAMES } from "@/lib/i18n/soulChannelNames.es";
 import { NL_SOUL_CHANNEL_NAMES } from "@/lib/i18n/soulChannelNames.nl";
-import type { Locale } from "@/lib/i18n/types";
 import {
   computeCompassCoordinates,
   extractChartMechanics,

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ArrowUpRight, Check, ChevronDown } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { CHANNEL_NAMES } from "@/lib/bodygraphGeometryV2";
-import { displayCenter, type DisplayLocale } from "@/lib/hdCore";
+import { displayCenter } from "@/lib/hdCore";
 import { ES_SOUL_CHANNEL_NAMES } from "@/lib/i18n/soulChannelNames.es";
 import { NL_SOUL_CHANNEL_NAMES } from "@/lib/i18n/soulChannelNames.nl";
 import { channelEssayForPerson, useChartVoiceDeepLazy } from "@/lib/essays/chartVoiceDeep";
