@@ -12,6 +12,8 @@ import { useI18n } from "@/lib/i18n";
 import { useLiteracyHowToReadOptional } from "@/components/LiteracyHowToReadContext";
 import { normalizePathname } from "@/lib/pathname";
 import { triggerHaptic } from "@/lib/haptics";
+import { SOUL_PENDING_COUNT_EVENT } from "@/lib/soulPendingEvents";
+import "@/components/soul/soul-pending.css";
 
 const nav = [
   { href: "/transits", labelKey: "nav.today" as const, icon: NavTodayIcon, testId: "nav-today" },
@@ -85,9 +87,24 @@ export function Header() {
   const lastHeaderHeightRef = useRef<number>(-1);
   const [scrolled, setScrolled] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  const [soulPendingCount, setSoulPendingCount] = useState(0);
   useEffect(() => {
     setHydrated(true);
   }, []);
+  useEffect(() => {
+    if (!user) {
+      setSoulPendingCount(0);
+      return;
+    }
+    const onCount = (ev: Event) => {
+      const count = (ev as CustomEvent<{ count?: unknown }>).detail?.count;
+      setSoulPendingCount(typeof count === "number" && count > 0 ? Math.floor(count) : 0);
+    };
+    window.addEventListener(SOUL_PENDING_COUNT_EVENT, onCount);
+    return () => {
+      window.removeEventListener(SOUL_PENDING_COUNT_EVENT, onCount);
+    };
+  }, [user]);
   const howToRead = useLiteracyHowToReadOptional();
   const protocolsHowToUse = pathname === "/biohack";
   const literacyRoute =
@@ -348,7 +365,16 @@ export function Header() {
                       : "hover:bg-sunken hover:text-fg"
                   }`}
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
+                  <span className="relative inline-flex shrink-0">
+                    <Icon className="h-4 w-4 shrink-0" />
+                    {href === "/soul" && soulPendingCount > 0 ? (
+                      <span
+                        data-testid="nav-soul-pending-dot"
+                        aria-label={t("soulLink.pendingBadge", { count: soulPendingCount })}
+                        className="soul-pending-nav-dot"
+                      />
+                    ) : null}
+                  </span>
                   <span className="whitespace-nowrap">{t(labelKey)}</span>
                 </Link>
               );

@@ -42,6 +42,7 @@ import EnergyCompass from "@/components/soul/EnergyCompass";
 import SoulHeroCard from "@/components/soul/SoulHeroCard";
 import { SoulInviteSheet } from "@/components/soul/SoulInviteSheet";
 import { SoulPendingBanner } from "@/components/soul/SoulPendingBanner";
+import { SOUL_CONNECTIONS_CHANGED_EVENT } from "@/lib/soulPendingEvents";
 import SoulSpectrumsPanel from "@/components/soul/SoulSpectrumsPanel";
 import SoulChannelsExplorer from "@/components/soul/SoulChannelsExplorer";
 import SoulCentersPanel from "@/components/soul/SoulCentersPanel";
@@ -251,6 +252,18 @@ function SoulUnlockedContent({ canAddMore = true }: { canAddMore?: boolean }) {
       /* keep existing manual charts unaffected if connections endpoint lags */
     }
   }, [user?.id]);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    const onChanged = () => {
+      syncCacheRef.current.clear();
+      void refreshConnections();
+    };
+    window.addEventListener(SOUL_CONNECTIONS_CHANGED_EVENT, onChanged);
+    return () => {
+      window.removeEventListener(SOUL_CONNECTIONS_CHANGED_EVENT, onChanged);
+    };
+  }, [user?.id, refreshConnections]);
 
   const loadCharts = useCallback(async () => {
     const reqId = ++chartsReqRef.current;

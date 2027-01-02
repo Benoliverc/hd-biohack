@@ -9,6 +9,7 @@ import { AppShell } from "@/components/AppShell";
 import { PageViewTracker } from "@/components/PageViewTracker";
 import { MobileBridge } from "@/components/MobileBridge";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { SoulPendingPopup } from "@/components/soul/SoulPendingPopup";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 
 const inter = Inter({ subsets: ["latin"] });
@@ -77,6 +78,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Header />
               <PageViewTracker />
               <AppShell>{children}</AppShell>
+              <SoulPendingPopup />
             </LiteracyHowToReadProvider>
           </AppProvider>
         </ThemeProvider>
