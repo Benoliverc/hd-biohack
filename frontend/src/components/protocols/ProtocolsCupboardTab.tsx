@@ -3,6 +3,7 @@
 import { useState, type Ref } from "react";
 import type { InventoryItem, UsualWhenSlot } from "@/lib/api";
 import { useI18n, type MessageKey } from "@/lib/i18n";
+import type { DisplayLocale } from "@/lib/hdCore";
 import { localizeProtocolText } from "@/lib/protocolNl";
 import {
   CUPBOARD_STARTERS,
@@ -105,8 +106,9 @@ export function ProtocolsCupboardTab({
 
   const factName = kitFact?.supplement || inventory[0]?.name || null;
   const starterFact = factName ? starterFactForName(factName, locale) : null;
+  const loc: DisplayLocale = locale;
   const factText =
-    locale === "nl"
+    loc === "nl" || loc === "es"
       ? starterFact || (kitFact?.body ? localizeProtocolText(locale, kitFact.body) : null)
       : kitFact?.body || starterFact;
 

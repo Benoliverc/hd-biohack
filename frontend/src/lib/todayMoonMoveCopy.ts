@@ -1,5 +1,5 @@
 /**
- * Moon gate Move copy. One headline and one supporting line per gate, English and Dutch.
+ * Moon gate Move copy. One headline and one supporting line per gate, English, Dutch, and Spanish.
  * The supporting line adds the practical step. It does not restate the headline.
  * No energy stance, no preferred space, and no place.
  */
@@ -527,12 +527,275 @@ const NL: Record<number, MoonMovePair> = {
   },
 };
 
+const ES: Record<number, MoonMovePair> = {
+  1: {
+    headline: "Dale hoy una forma pequeña a un impulso creativo.",
+    support: "Elige una idea y prepara una versión inicial antes del mediodía. Detente en cuanto exista esa versión, aunque aún siga incompleta.",
+  },
+  2: {
+    headline: "Da el siguiente paso en la dirección que ya sientes tuya.",
+    support: "Elige una acción pequeña que puedas cerrar hoy, como enviar ese mensaje o agendar un momento. Si te dan ganas de comparar todas las opciones antes, detente tras esa única acción.",
+  },
+  3: {
+    headline: "Dale un orden sencillo a un comienzo enredado.",
+    support: "Anota las dos o tres partes que ya tienes enfrente y termina la más fácil antes de tocar las demás. Si aparece algo nuevo, agrégalo al final en lugar de empezar de cero.",
+  },
+  4: {
+    headline: "Escribe una respuesta que funcione y deja de lado la fórmula perfecta.",
+    support: "Resume la pregunta en una frase y luego redacta la mejor respuesta que tengas ahora mismo. Si después sigues reescribiendo la misma línea, detente y usa ese borrador.",
+  },
+  5: {
+    headline: "Mantén tu horario habitual y omite el plan extra.",
+    support: "Haz la siguiente tarea a la hora que ya tenías definida. Si aparece un horario nuevo, déjalo para mañana a menos que venza hoy.",
+  },
+  6: {
+    headline: "Nombra la fricción una vez y deja pasar el momento.",
+    support: "Si la cercanía se siente tensa, di en una sola frase qué necesitas. No vuelvas a abrir el mismo tema hoy a menos que la otra persona te lo pida.",
+  },
+  7: {
+    headline: "Responde la pregunta sobre tu rol y deja el resto.",
+    support: "Si alguien pregunta quién se encargará de algo, responde sí o no a ese único pedido. No te ofrezcas para el seguimiento a menos que también te lo pidan.",
+  },
+  8: {
+    headline: "Ofrece un aporte que sea realmente tuyo.",
+    support: "Comparte un avance o una sugerencia concreta y luego detente. Si nadie lo toma, déjalo ahí en vez de ofrecer hoy una segunda versión.",
+  },
+  9: {
+    headline: "Quédate con un detalle pequeño hasta dejarlo terminado.",
+    support: "Elige el detalle que desbloquea la tarea y termina únicamente ese punto. Si tu atención salta al proyecto entero, regresa al mismo detalle.",
+  },
+  10: {
+    headline: "Actúa de la manera que ya se siente como tú.",
+    support: "Haz la siguiente tarea a tu modo, sin montar una actuación. Si notas que empiezas a ajustarte para encajar con lo que se espera, detente y vuelve a la tarea.",
+  },
+  11: {
+    headline: "Atrapa las ideas y no las conviertas todavía en un plan.",
+    support: "Anota cada idea en una sola línea conforme vaya llegando. Cierra la nota cuando baje el ritmo y deja la planificación para otro día.",
+  },
+  12: {
+    headline: "Di menos y deja que la pausa haga parte del trabajo.",
+    support: "Si hablas, usa una sola frase clara. Si las palabras no llegan con claridad, guarda silencio y no llenes el hueco.",
+  },
+  13: {
+    headline: "Escucha una historia y no la lleves más allá.",
+    support: "Dale a ese relato toda tu atención y luego déjalo terminar. Hoy no se lo cuentes a nadie más.",
+  },
+  14: {
+    headline: "Usa una habilidad que ya tienes en una tarea real.",
+    support: "Elige la tarea que coincida con una habilidad en la que confías y termina una parte utilizable. Deja para otro día aprender una habilidad nueva.",
+  },
+  15: {
+    headline: "Elige un ritmo y mantenlo, aunque el día cambie.",
+    support: "Fija una velocidad normal por la mañana, con las pausas que ya planeaste. Si la tarde se vuelve urgente de golpe, mantén el mismo ritmo hasta terminar la tarea.",
+  },
+  16: {
+    headline: "Practica la habilidad una vez y detente antes de que el entusiasmo se adelante.",
+    support: "Haz una sola ronda enfocada de la habilidad que estás desarrollando. Si sientes ganas de mostrarla, espera hasta que esa ronda termine de verdad.",
+  },
+  17: {
+    headline: "Nombra el patrón que ves y no lo fijes como única respuesta.",
+    support: "Di tu opinión en una frase y luego pregunta qué la haría cambiar. Si notas que empiezas a defenderla, detente y deja la pregunta abierta.",
+  },
+  18: {
+    headline: "Corrige una cosa que de verdad falla y deja el resto.",
+    support: "Elige el único defecto que frena el trabajo y corrige únicamente ese punto. Si empiezas a buscar más fallas, detente tras el primer arreglo.",
+  },
+  19: {
+    headline: "Nombra una necesidad con claridad y no insistas más allá de la respuesta.",
+    support: "Di en una sola frase qué necesitas a la persona que puede responder. Si la respuesta es no o ahora no, déjalo ahí por hoy.",
+  },
+  20: {
+    headline: "Haz lo que pide este momento y no lo que dicta el plan alrededor.",
+    support: "Cuando alguien necesite una respuesta o algo se rompa, resuelve eso antes de abrir la tarea planeada. Vuelve al plan únicamente cuando quede solucionado.",
+  },
+  21: {
+    headline: "Decide una cuestión de control y deja el resto en paz.",
+    support: "Define quién se encarga del único tema pendiente y respeta ese reparto. Hoy no asumas un segundo asunto.",
+  },
+  22: {
+    headline: "Deja que el ánimo de hoy marque el tono y omite la charla extra.",
+    support: "Si sientes apertura, ten la única conversación que importa. Si tu ánimo se inclina a la reserva, pospón la charla en vez de forzarla.",
+  },
+  23: {
+    headline: "Di el punto esencial en pocas palabras.",
+    support: "Reduce tu explicación a la única frase que sostiene la idea. Si empiezas a agregar contexto, detente al terminar esa frase.",
+  },
+  24: {
+    headline: "Dale una línea clara a la pregunta que se repite y luego suéltala.",
+    support: "Escribe la pregunta y la mejor respuesta que tengas. Si tu mente regresa a ella, lee esa línea una vez y vuelve a la tarea.",
+  },
+  25: {
+    headline: "Haz un gesto amable común y corriente, sin intenciones extra.",
+    support: "Ayuda con una cosa pequeña que ya tienes enfrente. Detente ahí y no lo conviertas en una oferta más grande.",
+  },
+  26: {
+    headline: "Haz una petición justa y deja el resto del acuerdo.",
+    support: "Expresa en palabras simples la única condición que necesitas. Si la otra parte necesita tiempo, detente y no agregues concesiones hoy.",
+  },
+  27: {
+    headline: "Cuida una cosa que lo necesita y luego detente.",
+    support: "Alimenta, deja descansar o repara aquello que realmente está en un punto bajo. Hoy no agregues una segunda tarea de cuidado.",
+  },
+  28: {
+    headline: "Toma el riesgo como información y no aceptes la provocación.",
+    support: "Escribe en una sola frase qué está realmente en juego. Si el siguiente paso es únicamente una provocación, déjalo para otro día.",
+  },
+  29: {
+    headline: "Di sí únicamente a aquello que puedas sostener.",
+    support: "Elige un compromiso que puedas sostener durante hoy. Si se asoma un segundo sí, di que hoy no.",
+  },
+  30: {
+    headline: "Deja pasar la emoción fuerte antes de decidir.",
+    support: "Nombra lo que sientes en una línea y espera a que baje la intensidad. No tomes la decisión mientras siga tan fuerte.",
+  },
+  31: {
+    headline: "Habla únicamente si alguien te pidió tomar la iniciativa.",
+    support: "Si te lo pidieron, da la única dirección que te solicitaron. Si nadie te lo pidió, guarda la idea y espera.",
+  },
+  32: {
+    headline: "Conserva lo único que puede durar y suelta el resto.",
+    support: "Mira qué ya está funcionando y protege esa parte. No empieces un esfuerzo nuevo únicamente para sentir que avanzas.",
+  },
+  33: {
+    headline: "Toma distancia y anota qué te dejó el último tramo.",
+    support: "Escribe tres líneas sobre lo que funcionó y lo que no. Luego detente y no inicies el siguiente ciclo hoy.",
+  },
+  34: {
+    headline: "Usa un solo impulso de fuerza en una tarea y luego descansa.",
+    support: "Elige la tarea que necesita ese impulso y termina esa parte. Cuando baje tu energía, detente en vez de empezar otra.",
+  },
+  35: {
+    headline: "Prueba una experiencia nueva y detente antes de convertirla en una lista.",
+    support: "Elige una sola novedad, como una clase, una ruta o una comida, y quédate ahí. Si empiezan a surgir más ideas para después, anótalas y déjalas para otro día.",
+  },
+  36: {
+    headline: "Deja que la emoción pesada pase y no intentes resolverla todavía.",
+    support: "Dale una pausa breve a ese sentimiento y vuelve a una tarea sencilla. No tomes el momento bajo como una respuesta final.",
+  },
+  37: {
+    headline: "Mantén claro un solo acuerdo y deja en paz los demás vínculos.",
+    support: "Revisa la promesa que toca cumplir ahora y encárgate de ella. Hoy no reabras acuerdos anteriores.",
+  },
+  38: {
+    headline: "Defiende lo que valoras y evita la pelea innecesaria.",
+    support: "Nombra ese valor en una frase si alguien se opone de verdad. Si la discusión es solo calor del momento, retírate y no sigas hoy.",
+  },
+  39: {
+    headline: "Nota qué despertó la provocación y todavía no respondas.",
+    support: "Escribe en una línea la emoción que apareció. Espera a que el ánimo se asiente antes de contestar.",
+  },
+  40: {
+    headline: "Toma el tiempo a solas que necesitas y di tus condiciones una vez.",
+    support: "Reserva un tramo sin peticiones. Si alguien necesita apoyo, explica qué puedes ofrecer y detente ahí.",
+  },
+  41: {
+    headline: "Toma la sensación de poco como un comienzo, no como una falta.",
+    support: "Nombra el único inicio pequeño que tienes hoy. No intentes llenar cada vacío antes de que ese primer paso exista.",
+  },
+  42: {
+    headline: "Termina el ciclo que ya está abierto.",
+    support: "Vuelve a aquello que empezaste y cierra su siguiente tramo. No abras un ciclo nuevo hoy.",
+  },
+  43: {
+    headline: "Anota la idea repentina y todavía no fuerces las palabras.",
+    support: "Escríbela en una frase en borrador, aunque quede incompleta. Déjala ahí hasta poder expresarla con mayor claridad.",
+  },
+  44: {
+    headline: "Confía en el patrón que reconoces y verifícalo una vez.",
+    support: "Nombra en una línea el patrón anterior que detectas. Comprueba un dato antes de actuar y no pases por alto esa señal.",
+  },
+  45: {
+    headline: "Habla por el grupo solo sobre el punto que te corresponde.",
+    support: "Si te lo piden, expresa con claridad ese único punto en común. Hoy no sumes más voces.",
+  },
+  46: {
+    headline: "Sigue el ritmo de tu cuerpo y deja que el día fluya.",
+    support: "Haz la siguiente tarea a la velocidad que tu cuerpo sostenga. Si sientes presión para ir más rápido, detente y recupera tu ritmo antes de seguir.",
+  },
+  47: {
+    headline: "Espera la comprensión y no la fuerces a salir.",
+    support: "Anota la presión en una línea y haz una tarea sencilla. Regresa al tema solo si se aclara por sí mismo.",
+  },
+  48: {
+    headline: "Usa una parte de lo que sabes y deja el resto aparte.",
+    support: "Aplica ese único dato útil a la tarea que tienes delante. Hoy no vuelques en ella todo tu conocimiento.",
+  },
+  49: {
+    headline: "Nombra el principio que define quién forma parte.",
+    support: "Di en una frase la condición esencial. Si no se cumple, detente y no vuelvas a negociar hoy.",
+  },
+  50: {
+    headline: "Sostén la única responsabilidad que realmente te toca.",
+    support: "Haz la tarea de cuidado que está en tu lista y termínala. Hoy no asumas una segunda responsabilidad.",
+  },
+  51: {
+    headline: "Toma el sobresalto como una chispa y no como la decisión.",
+    support: "Escribe en una línea qué te reveló la sorpresa. Espera a que baje la intensidad antes de cambiar el plan.",
+  },
+  52: {
+    headline: "Dale esta hora a la quietud y deja esperar la actividad.",
+    support: "Permanece en esa pausa hasta que aparezca el siguiente paso claro. No la llenes con una tarea nueva.",
+  },
+  53: {
+    headline: "Da el primer paso sin tomarlo como todo el camino.",
+    support: "Haz solo la acción inicial, como la primera llamada o la primera página. Luego detente y anota qué aprendiste en vez de intentar terminarlo todo hoy.",
+  },
+  54: {
+    headline: "Sube el siguiente peldaño sin querer saltar toda la escalera.",
+    support: "Haz la única acción que hace avanzar el trabajo. Detente después de ese paso, aunque el objetivo mayor siga abierto.",
+  },
+  55: {
+    headline: "Deja pasar el vaivén del ánimo y no sigas ningún extremo.",
+    support: "Anota en una línea si tu ánimo está arriba o abajo. De cualquier modo, sigue con la misma tarea sencilla y mantén el plan intacto.",
+  },
+  56: {
+    headline: "Dilo una sola vez y no dejes que la historia maneje el día.",
+    support: "Explica el punto a la otra persona en una o dos frases y deja que responda. Si te dan ganas de repetirlo, déjalo así salvo que te lo pida.",
+  },
+  57: {
+    headline: "Sigue la alerta silenciosa y no te convenzas de ignorarla.",
+    support: "Si algo se siente fuera de lugar, haz una pausa y revisa esa señal. Si persiste esa sensación, detén la acción.",
+  },
+  58: {
+    headline: "Dale al día un poco más de ligereza para lo que se siente vivo.",
+    support: "Suma una sola cosa pequeña que alegre tu día y haz únicamente esa. Detente antes de que se vuelva una lista larga.",
+  },
+  59: {
+    headline: "Deja que una persona se acerque un poco más si te sienta bien.",
+    support: "Comparte un detalle real con alguien de confianza y observa cómo te sientes. Si resulta demasiado, puedes detenerte ahí.",
+  },
+  60: {
+    headline: "Usa el límite como un marco claro y trabaja dentro de él.",
+    support: "Nombra el límite en una frase y da el siguiente paso que quepa ahí. Hoy no fuerces nada fuera de ese marco.",
+  },
+  61: {
+    headline: "Sostén la pregunta interior sin exigir una respuesta rápida.",
+    support: "Escribe la pregunta en una línea y déjala abierta. Haz una tarea sencilla en vez de perseguir la respuesta hoy.",
+  },
+  62: {
+    headline: "Verifica los datos pequeños antes de hacer una gran afirmación.",
+    support: "Comprueba los dos detalles de los que depende esa idea. Si falta alguno, detente y todavía no la afirmes.",
+  },
+  63: {
+    headline: "Deja que la duda ponga a prueba el patrón sin verla como un fallo.",
+    support: "Escribe la duda como una sola pregunta. Compruébala una vez y deja el resto para más adelante.",
+  },
+  64: {
+    headline: "Deja en paz la niebla hasta que la imagen encaje.",
+    support: "Si una decisión sigue sin aclararse, déjala en pausa y haz una tarea sencilla. Decide más tarde hoy o mañana, cuando puedas expresar tu elección en una frase.",
+  },
+};
+
 export function moonMoveCopy(gate: number | null | undefined, locale: string): MoonMovePair | null {
   if (gate == null || !Number.isInteger(gate) || gate < 1 || gate > 64) return null;
-  const table = locale === "nl" ? NL : EN;
+  const table = locale === "nl" ? NL : locale === "es" ? ES : EN;
   return table[gate] ?? null;
 }
 
-export function moonMoveTables(): { en: Record<number, MoonMovePair>; nl: Record<number, MoonMovePair> } {
-  return { en: EN, nl: NL };
+export function moonMoveTables(): {
+  en: Record<number, MoonMovePair>;
+  nl: Record<number, MoonMovePair>;
+  es: Record<number, MoonMovePair>;
+} {
+  return { en: EN, nl: NL, es: ES };
 }

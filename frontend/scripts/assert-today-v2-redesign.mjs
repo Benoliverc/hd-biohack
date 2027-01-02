@@ -59,6 +59,10 @@ const stubbed = helperRaw
     `const NL_SOUL_CHANNEL_NAMES = { "9-52": "Concentratie", "29-46": "Ontdekking" };`,
   )
   .replace(
+    /import\s*\{[^}]*\}\s*from\s*"@\/lib\/i18n\/soulChannelNames\.es";/,
+    `const ES_SOUL_CHANNEL_NAMES = { "9-52": "Concentración", "29-46": "Descubrimiento" };`,
+  )
+  .replace(
     /import\s*\{[^}]*\}\s*from\s*"@\/lib\/bridgedChannels";/,
     `const bridgeMeaningText = (ch) => ch.gates?.join("-") === "9-52"
       ? "While this is on, you may find it easier to sit with pressure and stay focused until the work is done. Use that focus for now."

@@ -23,7 +23,7 @@ import {
   useApp,
   type NatalChartSummary,
 } from "@/lib/store";
-import { displayCenter, displayChannelName, formatGateLine } from "@/lib/hdCore";
+import { displayCenter, displayChannelName, formatGateLine, type DisplayLocale } from "@/lib/hdCore";
 import { joiningGates } from "@/lib/bodygraphGeometryV2";
 import { bridgeUsesJoiningGate, openCenterQuestionKey } from "@/lib/openCenterQuestions";
 import TodayIndication from "@/components/TodayIndication";
@@ -110,6 +110,7 @@ function isBridgedChannelRowTarget(targetId: string): boolean {
 
 export default function TransitsPage() {
   const { t, locale } = useI18n();
+  const loc: DisplayLocale = locale;
   const { user, natalChartId, natalBindingLoading, setNatalChart, previewAsFree, biohackingUnlocked } = useApp();
   const { dayKey: baselineDayKey } = useBaselineDayClock(user?.preferred_timezone);
   const baselineDayKeyRef = useRef(baselineDayKey);
@@ -731,7 +732,7 @@ export default function TransitsPage() {
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-semibold text-fg">
-                    {displayChannelName(c.gates, c.name, locale)} ({locale === "nl" ? "Brug" : "Bridge"}{" "}
+                    {displayChannelName(c.gates, c.name, locale)} ({loc === "nl" ? "Brug" : loc === "es" ? "Puente" : "Bridge"}{" "}
                     {bridgeChannelSlug(c.gates)})
                   </p>
                   <span className={seasonal ? "today-neutral-pill" : "today-amber-pill"}>
@@ -916,9 +917,11 @@ export default function TransitsPage() {
             role="alert"
           >
             <p className="text-base font-semibold text-fg">
-              {locale === "nl"
+              {loc === "nl"
                 ? "We konden je chart nu niet laden"
-                : "We could not load your chart right now"}
+                : loc === "es"
+                  ? "No pudimos cargar tu carta en este momento"
+                  : "We could not load your chart right now"}
             </p>
             <p className="mx-auto mt-2 max-w-md text-sm text-fg-secondary">{chartsLoadError}</p>
             <button

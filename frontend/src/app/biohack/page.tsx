@@ -861,6 +861,7 @@ export default function BiohackPage() {
       const bare = bareItemName(row.item);
       const enSlot = slot === "morning" ? "Morning" : slot === "midday" ? "Midday" : "Evening";
       const nlSlot = slot === "morning" ? "Ochtend" : slot === "midday" ? "Middag" : "Avond";
+      const esSlot = slot === "morning" ? "Mañana" : slot === "midday" ? "Mediodía" : "Noche";
       const inInv = Boolean(row.in_inventory);
       items.push({
         id: slot,
@@ -868,6 +869,7 @@ export default function BiohackPage() {
         altLabels: [
           `${enSlot}: ${localizeProtocolText("en", bare)}`,
           `${nlSlot}: ${localizeProtocolText("nl", bare)}`,
+          `${esSlot}: ${localizeProtocolText("es", bare)}`,
         ],
         sub: row.when ? localizeProtocolText(locale, row.when) : undefined,
         why: sanitizeWhy(localizeProtocolText(locale, row.why), inInv),

@@ -205,8 +205,13 @@ try {
   );
 
   // protocolNl.ts: localizeProtocolText
-  const protocolNlUrl = transpile("frontend/src/lib/protocolNl.ts", (s) =>
+  const protocolEsUrl = transpile("frontend/src/lib/protocolEs.ts", (s) =>
     s.replaceAll('"@/lib/hdCore"', JSON.stringify(hdCoreStub)),
+  );
+  const protocolNlUrl = transpile("frontend/src/lib/protocolNl.ts", (s) =>
+    s
+      .replaceAll('"@/lib/hdCore"', JSON.stringify(hdCoreStub))
+      .replaceAll('"@/lib/protocolEs"', JSON.stringify(protocolEsUrl)),
   );
   const { localizeProtocolText } = await import(protocolNlUrl);
 

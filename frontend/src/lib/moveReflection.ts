@@ -16,7 +16,8 @@ import {
   type MoveReflection,
 } from "@/lib/protocolCompletions";
 import type { MoveReflectionRecall } from "@/lib/api";
-import type { Locale, MessageKey } from "@/lib/i18n";
+import type { DisplayLocale } from "@/lib/hdCore";
+import type { MessageKey } from "@/lib/i18n";
 
 export const REFLECTION_PATTERN_THRESHOLD = 5;
 
@@ -89,17 +90,20 @@ export function reflectionMomentLabelKey(moment: string | null | undefined): Mes
   }
 }
 
-export function formatRecallDay(isoDay: string, locale: Locale): string {
+export function formatRecallDay(isoDay: string, locale: DisplayLocale): string {
   const [y, m, d] = isoDay.split("-").map(Number);
   if (!y || !m || !d) return isoDay;
   const utc = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
   try {
-    return new Intl.DateTimeFormat(locale === "nl" ? "nl-NL" : "en-GB", {
-      timeZone: "UTC",
-      weekday: "short",
-      day: "numeric",
-      month: "short",
-    }).format(utc);
+    return new Intl.DateTimeFormat(
+      locale === "nl" ? "nl-NL" : locale === "es" ? "es-ES" : "en-GB",
+      {
+        timeZone: "UTC",
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+      },
+    ).format(utc);
   } catch {
     return isoDay;
   }
@@ -155,7 +159,7 @@ export function formatReflectionCounts(
 
 export function buildRecallLine(args: {
   recall: MoveReflectionRecall | null | undefined;
-  locale: Locale;
+  locale: DisplayLocale;
   t: (key: MessageKey, vars?: Record<string, string | number>) => string;
   displayCenter: (center: string) => string;
 }): { headline: string; quote: string | null; noteLabel: string | null } | null {

@@ -227,7 +227,7 @@ export function historyWeekHeading(weekKeys: string[], locale?: string): string 
   if (weekKeys.length < 2) return weekKeys[0] || "";
   const start = weekKeys[0];
   const end = weekKeys[weekKeys.length - 1];
-  const tag = locale === "nl" ? "nl-NL" : "en-GB";
+  const tag = locale === "nl" ? "nl-NL" : locale === "es" ? "es-ES" : "en-GB";
   let formatter = _historyHeadingFormatters.get(tag);
   if (!formatter) {
     try {
@@ -251,7 +251,7 @@ export function historyWeekHeading(weekKeys: string[], locale?: string): string 
       return day;
     }
   };
-  return locale === "nl" ? `${fmt(start)} - ${fmt(end)}` : `${fmt(start)}-${fmt(end)}`;
+  return locale === "nl" || locale === "es" ? `${fmt(start)} - ${fmt(end)}` : `${fmt(start)}-${fmt(end)}`;
 }
 
 export type WeekReflectionSummary = {

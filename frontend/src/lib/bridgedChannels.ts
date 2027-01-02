@@ -1,8 +1,7 @@
 import type { BridgedChannel, TransitPlanet } from "@/lib/api";
 import { GATE_TO_CENTER } from "@/lib/bodygraphGeometryV2";
-import { displayCenter, displayChannelName, displayPlanet } from "@/lib/hdCore";
+import { displayCenter, displayChannelName, displayPlanet, type DisplayLocale } from "@/lib/hdCore";
 import type { MessageKey } from "@/lib/i18n/messages";
-import type { Locale } from "@/lib/i18n/types";
 
 export const BRIDGE_MEANING_FALLBACK_KEY = "page.today.bridgeMeaningFallback" as const;
 
@@ -69,9 +68,10 @@ export function bridgeMeaningKey(gates: number[] | undefined | null): MessageKey
   return BRIDGE_MEANING_KEYS[slug] ?? null;
 }
 
-const LOCALE_TAGS: Record<Locale, string> = {
+const LOCALE_TAGS: Record<DisplayLocale, string> = {
   en: "en-GB",
   nl: "nl",
+  es: "es-ES",
 };
 
 export function parseIsoDate(iso: string | null | undefined): Date | null {
@@ -106,7 +106,7 @@ export function bridgeDateYearFlags(
   };
 }
 
-export function formatBridgeDate(iso: string, locale: Locale, withYear: boolean): string {
+export function formatBridgeDate(iso: string, locale: DisplayLocale, withYear: boolean): string {
   const d = parseIsoDate(iso);
   if (!d) return iso;
   return new Intl.DateTimeFormat(LOCALE_TAGS[locale] || "en-GB", {
@@ -127,7 +127,7 @@ type TFn = (key: MessageKey, vars?: Record<string, string | number>) => string;
 export function bridgeMeaningText(
   channel: Pick<BridgedChannel, "gates" | "name">,
   t: TFn,
-  locale: Locale = "en",
+  locale: DisplayLocale = "en",
 ): string {
   const key = bridgeMeaningKey(channel.gates);
   if (key) return t(key);
@@ -138,7 +138,7 @@ export function bridgeMeaningText(
 
 export function formatTransitPlanets(
   planets: TransitPlanet[] | undefined,
-  locale: Locale = "en",
+  locale: DisplayLocale = "en",
 ): string {
   const names = (planets || []).map((p) => p.name).filter(Boolean);
   // Unique, preserve order
@@ -156,7 +156,7 @@ export function formatTransitPlanets(
 export function bridgeOwnershipText(
   channel: BridgedChannel,
   t: TFn,
-  locale: Locale = "en",
+  locale: DisplayLocale = "en",
 ): string {
   if (channel.kind === "transit_transit") {
     return t("page.today.bridgeSkyHoldsBoth");
@@ -176,7 +176,7 @@ export function bridgeOwnershipText(
 export function bridgeWindowText(
   channel: Pick<BridgedChannel, "window_start" | "window_end">,
   t: TFn,
-  locale: Locale,
+  locale: DisplayLocale,
   noveltyYear: number
 ): string {
   const start = channel.window_start ?? null;
@@ -240,8 +240,8 @@ export function skyCompletesPick(
 }
 
 /** Everyday center names for the sky-completes sentence only. */
-function everydayCenter(key: string, locale: Locale = "en"): string {
-  if (locale === "nl") return displayCenter(key, "nl");
+function everydayCenter(key: string, locale: DisplayLocale = "en"): string {
+  if (locale === "nl" || locale === "es") return displayCenter(key, locale);
   if (key === "G") return "Identity";
   if (key === "Heart") return "Heart";
   if (key === "Solar_Plexus") return "Solar Plexus";
@@ -265,15 +265,15 @@ export type BridgeEndsPanelModel = {
   right: BridgeEndsTile;
 };
 
-/** Tile label: Identity without the word center (or canonical Dutch center name). */
-export function bridgeTileCenterName(centerKey: string, locale: Locale = "en"): string {
+/** Tile label: Identity without the word center (or canonical Dutch/Spanish center name). */
+export function bridgeTileCenterName(centerKey: string, locale: DisplayLocale = "en"): string {
   return everydayCenter(centerKey, locale);
 }
 
-/** Joins sentence: Identity is written Identity center (Dutch uses G-centrum). */
-export function bridgeSentenceCenterName(centerKey: string, locale: Locale = "en"): string {
+/** Joins sentence: Identity is written Identity center (Dutch uses G-centrum, Spanish uses Centro G). */
+export function bridgeSentenceCenterName(centerKey: string, locale: DisplayLocale = "en"): string {
   const name = everydayCenter(centerKey, locale);
-  if (locale === "nl") return name;
+  if (locale === "nl" || locale === "es") return name;
   return name === "Identity" ? "Identity center" : name;
 }
 
@@ -291,7 +291,7 @@ function centerKeyForGate(gate: number | null): string | null {
 function planetsForGate(
   channel: BridgedChannel,
   gate: number,
-  locale: Locale = "en",
+  locale: DisplayLocale = "en",
 ): string | null {
   const names = (channel.transit_planets || [])
     .filter((row) => finiteGate(row.gate) === gate)
@@ -313,7 +313,7 @@ function tileForGate(
   channel: BridgedChannel,
   gate: number,
   side: BridgeEndsSide,
-  locale: Locale = "en",
+  locale: DisplayLocale = "en",
 ): BridgeEndsTile | null {
   const centerKey = centerKeyForGate(gate);
   if (!centerKey) return null;
@@ -335,7 +335,7 @@ function tileForGate(
  */
 export function bridgeEndsPanel(
   channel: BridgedChannel,
-  locale: Locale = "en",
+  locale: DisplayLocale = "en",
 ): BridgeEndsPanelModel | null {
   if (channel.kind === "transit_transit") {
     const skyGates = (channel.transit_gates || [])
@@ -391,14 +391,14 @@ export function bridgeStartedOnNoveltyDay(
   return start === noveltyDay;
 }
 
-function planetPhrase(channel: BridgedChannel, locale: Locale = "en"): string {
+function planetPhrase(channel: BridgedChannel, locale: DisplayLocale = "en"): string {
   const planet = formatTransitPlanets(channel.transit_planets, locale);
   return planet ? ` (${planet})` : "";
 }
 
 function skySentenceVars(
   channel: BridgedChannel,
-  locale: Locale = "en",
+  locale: DisplayLocale = "en",
 ): Record<string, string | number> {
   const [a, b] = sortedGatePair(channel.gates);
   const pairKey = a != null && b != null ? `${a}-${b}` : "";
@@ -438,7 +438,7 @@ export function skyCompletesParts(
   channel: BridgedChannel,
   t: TFn,
   noveltyDay: string | null | undefined,
-  locale: Locale,
+  locale: DisplayLocale,
   noveltyYear: number
 ): SkyCompletesParts {
   const startedToday = bridgeStartedOnNoveltyDay(channel, noveltyDay);
@@ -449,7 +449,7 @@ export function skyCompletesParts(
     startedToday ? "today.skyCompletes.startedToday" : "today.skyCompletes.ongoing",
     vars
   );
-  const bridgeWord = locale === "nl" ? "Brug" : "Bridge";
+  const bridgeWord = locale === "nl" ? "Brug" : locale === "es" ? "Puente" : "Bridge";
   const emphasisSpan = `(${bridgeWord} ${vars.a}-${vars.b}): ${vars.name}`;
   const altEmphasisSpan = `(Bridge ${vars.a}-${vars.b}): ${vars.name}`;
   const matchedSpan =
@@ -497,7 +497,7 @@ export function skyCompletesText(
   channel: BridgedChannel,
   t: TFn,
   noveltyDay: string | null | undefined,
-  locale: Locale,
+  locale: DisplayLocale,
   noveltyYear: number
 ): string {
   return skyCompletesParts(channel, t, noveltyDay, locale, noveltyYear).line;
@@ -535,7 +535,7 @@ export function skyBridgeHighlightLabel(
   channel: Pick<BridgedChannel, "gates" | "name" | "window_start" | "window_end">,
   noveltyDay: string | null | undefined,
   t: TFn,
-  locale: Locale = "en",
+  locale: DisplayLocale = "en",
 ): string {
   const [a, b] = sortedGatePair(channel.gates);
   const pairKey = a != null && b != null ? `${a}-${b}` : "";
@@ -561,7 +561,7 @@ export function skyBridgeHighlightGroupedChip(
   channel: Pick<BridgedChannel, "name" | "window_start" | "window_end"> & { gates?: number[] },
   noveltyDay: string | null | undefined,
   t: TFn,
-  locale: Locale = "en",
+  locale: DisplayLocale = "en",
 ): { name: string; suffix: string | null } {
   const [a, b] = sortedGatePair(channel.gates);
   const pairKey = a != null && b != null ? `${a}-${b}` : "";

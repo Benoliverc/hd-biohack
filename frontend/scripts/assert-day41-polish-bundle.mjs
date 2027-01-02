@@ -63,6 +63,10 @@ const stubbed = helperRaw
     `const NL_SOUL_CHANNEL_NAMES = {};`,
   )
   .replace(
+    /import\s*\{[^}]*\}\s*from\s*"@\/lib\/i18n\/soulChannelNames\.es";/,
+    `const ES_SOUL_CHANNEL_NAMES = {};`,
+  )
+  .replace(
     /import\s*\{[^}]*\}\s*from\s*"@\/lib\/bridgedChannels";/,
     `const bridgeMeaningText = (ch, t) => {
        const slug = (ch.gates || []).join("-");
