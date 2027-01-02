@@ -86,6 +86,7 @@ const AHEAD_TAB_JUMP_IDS = new Set([
 const WHY_THIS_JUMP_IDS = new Set([
   "today-sky-completes",
   "today-in-your-chart",
+  "today-why-card",
 ]);
 
 function scrollToTodaySection(targetId: string): void {
@@ -135,7 +136,15 @@ export default function TransitsPage() {
 
   const jumpToTodaySection = useCallback((targetId: string) => {
     if (WHY_THIS_JUMP_IDS.has(targetId)) {
+      setActiveTab("today");
       setOpenWhySignal((n) => n + 1);
+      waitTwoFrames(() => {
+        scrollToTodaySection("main-action");
+      });
+      return;
+    }
+    if (targetId === "main-action") {
+      setActiveTab("today");
       waitTwoFrames(() => {
         scrollToTodaySection("main-action");
       });
@@ -166,7 +175,9 @@ export default function TransitsPage() {
         }
         if (isBridgedChannelRowTarget(targetId)) {
           scrollToTodaySection("today-bridged-channels");
+          return;
         }
+        scrollToTodaySection("today-sky-overview");
       });
       return;
     }

@@ -1351,7 +1351,6 @@ function TodayIndicationImpl({
           {t("today.saveNatal")}
         </Link>
       ) : null}
-      {literacyCoach ? <div>{literacyCoach}</div> : null}
     </div>
   );
 
@@ -1717,10 +1716,14 @@ function TodayIndicationImpl({
           )}
         </div>
       )}
+    </div>
+  );
 
-      {/* Quiet disclaimer, centered under Block 4. */}
+  const footerBlock = (
+    <div className="mt-4 space-y-3 border-t border-border pt-4">
+      {literacyCoach ? <div>{literacyCoach}</div> : null}
       <p
-        className="mt-4 border-t border-border pt-4 text-center type-caption leading-relaxed text-fg-secondary"
+        className="text-center type-caption leading-relaxed text-fg-secondary"
         data-testid="indication-disclaimer"
       >
         {localizeDisclaimer(indication, t)}
@@ -1742,6 +1745,7 @@ function TodayIndicationImpl({
             : activeTab === "ahead"
               ? aheadTabContent
               : todayCards}
+          {footerBlock}
         </div>
       </div>
     );
@@ -1755,6 +1759,7 @@ function TodayIndicationImpl({
       {moveCard}
       {metaNotices}
       {todayCards}
+      {footerBlock}
     </div>
   );
 }

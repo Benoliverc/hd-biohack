@@ -1007,24 +1007,6 @@ export function ChartProposalTabs({
                 {allGuidesOpen ? t("chart.p1.collapseAllBtn") : t("chart.p1.expandAllBtn")}
               </button>
             </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <LiteracyCoach
-                variant="chart"
-                personName={name}
-                onJump={(targetId, meta) => onCoachJump(targetId, meta?.deepDiveTab)}
-              />
-              {!name && onOpenWelcomeStory ? (
-                <button
-                  type="button"
-                  data-testid="chart-reopen-welcome-story"
-                  onClick={() => onOpenWelcomeStory(0)}
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border bg-elevated px-3 py-2 text-xs font-medium text-fg transition hover:border-growth hover:text-growth-ink"
-                >
-                  {t("welcome.starter.reopenPill")}
-                </button>
-              ) : null}
-            </div>
           </>
         ) : null}
 
@@ -1153,6 +1135,25 @@ export function ChartProposalTabs({
               inDedicatedTab
             />
           </div>
+        ) : null}
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-2 border-t border-border pt-4">
+        <LiteracyCoach
+          variant="chart"
+          personName={name}
+          includeMindStyle={mindStyleEnabled}
+          onJump={(targetId, meta) => onCoachJump(targetId, meta?.deepDiveTab)}
+        />
+        {!name && onOpenWelcomeStory ? (
+          <button
+            type="button"
+            data-testid="chart-reopen-welcome-story"
+            onClick={() => onOpenWelcomeStory(0)}
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border bg-elevated px-3 py-2 text-xs font-medium text-fg transition hover:border-growth hover:text-growth-ink"
+          >
+            {t("welcome.starter.reopenPill")}
+          </button>
         ) : null}
       </div>
     </section>

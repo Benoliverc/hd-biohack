@@ -369,14 +369,39 @@ export type LiteracyJumpMeta = {
   deepDiveTab?: LiteracyDeepDiveTab;
 };
 
+export type LiteracyCueId =
+  | "proto-dial"
+  | "proto-moments"
+  | "proto-week"
+  | "proto-design"
+  | "proto-cupboard"
+  | "today-move"
+  | "today-why"
+  | "today-sky"
+  | "today-ahead"
+  | "chart-bg"
+  | "chart-essentials"
+  | "chart-centers"
+  | "chart-channels"
+  | "chart-deeper"
+  | "chart-mind"
+  | "soul-sig"
+  | "soul-spec"
+  | "soul-play"
+  | "soul-love"
+  | "soul-compass";
+
 export type LiteracyStep = {
   id: string;
+  railLabel: string;
   title: string;
-  body: string;
+  how: string;
+  why: string;
   /** Jump chip label shown to the user */
   jumpLabel: string;
-  /** Element id to smooth-scroll to (without #) */
+  /** Element id to scroll to (without #) */
   targetId: string;
+  cueId: LiteracyCueId;
   /** Optional Chart deep-dive tab switch when jumping */
   deepDiveTab?: LiteracyDeepDiveTab;
 };
@@ -391,146 +416,195 @@ export const LITERACY_STORAGE_KEYS = {
 
 export type LiteracyStepI18n = {
   id: string;
+  railKey: MessageKey;
   titleKey: MessageKey;
-  bodyKey: MessageKey;
+  howKey: MessageKey;
+  whyKey: MessageKey;
+  otherHowKey?: MessageKey;
+  otherWhyKey?: MessageKey;
   jumpKey: MessageKey;
   targetId: string;
+  cueId: LiteracyCueId;
   deepDiveTab?: LiteracyDeepDiveTab;
+  requireMindStyle?: boolean;
 };
 
 export const CHART_LITERACY_I18N: LiteracyStepI18n[] = [
   {
-    id: "defined-open",
-    titleKey: "chart.literacy.definedOpen.title",
-    bodyKey: "chart.literacy.definedOpen.body",
-    jumpKey: "chart.literacy.definedOpen.jump",
+    id: "chart-bodygraph",
+    railKey: "guide.chart.bg.rail",
+    titleKey: "guide.chart.bg.title",
+    howKey: "guide.chart.bg.how",
+    whyKey: "guide.chart.bg.why",
+    otherHowKey: "guide.chart.bg.how.other",
+    otherWhyKey: "guide.chart.bg.why.other",
+    jumpKey: "guide.chart.bg.jump",
     targetId: "bodygraph",
+    cueId: "chart-bg",
   },
   {
-    id: "channels-hanging",
-    titleKey: "chart.literacy.channelsHanging.title",
-    bodyKey: "chart.literacy.channelsHanging.body",
-    jumpKey: "chart.literacy.channelsHanging.jump",
-    targetId: "bodygraph",
+    id: "chart-essentials",
+    railKey: "guide.chart.essentials.rail",
+    titleKey: "guide.chart.essentials.title",
+    howKey: "guide.chart.essentials.how",
+    whyKey: "guide.chart.essentials.why",
+    otherHowKey: "guide.chart.essentials.how.other",
+    otherWhyKey: "guide.chart.essentials.why.other",
+    jumpKey: "guide.chart.essentials.jump",
+    targetId: "deep-dive-type",
+    cueId: "chart-essentials",
   },
   {
-    id: "definition",
-    titleKey: "chart.literacy.definition.title",
-    bodyKey: "chart.literacy.definition.body",
-    jumpKey: "chart.literacy.definition.jump",
-    targetId: "snapshot-definition",
+    id: "chart-centers",
+    railKey: "guide.chart.centers.rail",
+    titleKey: "guide.chart.centers.title",
+    howKey: "guide.chart.centers.how",
+    whyKey: "guide.chart.centers.why",
+    otherHowKey: "guide.chart.centers.how.other",
+    otherWhyKey: "guide.chart.centers.why.other",
+    jumpKey: "guide.chart.centers.jump",
+    targetId: "centers",
+    cueId: "chart-centers",
   },
   {
-    id: "conscious-somatic",
-    titleKey: "chart.literacy.legend.title",
-    bodyKey: "chart.literacy.legend.body",
-    jumpKey: "chart.literacy.legend.jump",
-    targetId: "bodygraph-legend",
+    id: "chart-channels",
+    railKey: "guide.chart.channels.rail",
+    titleKey: "guide.chart.channels.title",
+    howKey: "guide.chart.channels.how",
+    whyKey: "guide.chart.channels.why",
+    otherHowKey: "guide.chart.channels.how.other",
+    otherWhyKey: "guide.chart.channels.why.other",
+    jumpKey: "guide.chart.channels.jump",
+    targetId: "channels",
+    cueId: "chart-channels",
   },
   {
-    id: "type-strategy-authority",
-    titleKey: "chart.literacy.typeStrategy.title",
-    bodyKey: "chart.literacy.typeStrategy.body",
-    jumpKey: "chart.literacy.typeStrategy.jump",
-    targetId: "snapshot",
+    id: "chart-deeper",
+    railKey: "guide.chart.deeper.rail",
+    titleKey: "guide.chart.deeper.title",
+    howKey: "guide.chart.deeper.how",
+    whyKey: "guide.chart.deeper.why",
+    otherHowKey: "guide.chart.deeper.how.other",
+    otherWhyKey: "guide.chart.deeper.why.other",
+    jumpKey: "guide.chart.deeper.jump",
+    targetId: "deep-dive-definition",
+    cueId: "chart-deeper",
   },
   {
-    id: "centers-to-watch",
-    titleKey: "chart.literacy.centersWatch.title",
-    bodyKey: "chart.literacy.centersWatch.body",
-    jumpKey: "chart.literacy.centersWatch.jump",
-    targetId: "snapshot-centers",
-  },
-  {
-    id: "incarnation-cross",
-    titleKey: "chart.literacy.incarnationCross.title",
-    bodyKey: "chart.literacy.incarnationCross.body",
-    jumpKey: "chart.literacy.incarnationCross.jump",
-    targetId: "snapshot-incarnation-cross",
-  },
-  {
-    id: "variables",
-    titleKey: "chart.literacy.variables.title",
-    bodyKey: "chart.literacy.variables.body",
-    jumpKey: "chart.literacy.variables.jump",
-    targetId: "snapshot-digestion",
-  },
-  {
-    id: "deep-dive",
-    titleKey: "chart.literacy.deepDive.title",
-    bodyKey: "chart.literacy.deepDive.body",
-    jumpKey: "chart.literacy.deepDive.jump",
-    targetId: "deep-dive",
-    deepDiveTab: "core",
+    id: "chart-mind-style",
+    railKey: "guide.chart.mind.rail",
+    titleKey: "guide.chart.mind.title",
+    howKey: "guide.chart.mind.how",
+    whyKey: "guide.chart.mind.why",
+    jumpKey: "guide.chart.mind.jump",
+    targetId: "mind-style",
+    cueId: "chart-mind",
+    requireMindStyle: true,
   },
 ];
 
-/** Order: Signature first, then Partner-gated Love, then Spectrums → Somatic → Power → Spark. */
 export const SOUL_LITERACY_I18N: LiteracyStepI18n[] = [
   {
-    id: "signature-not-score",
-    titleKey: "soul.literacy.signature.title",
-    bodyKey: "soul.literacy.signature.body",
-    jumpKey: "soul.literacy.signature.jump",
+    id: "soul-signature",
+    railKey: "guide.soul.sig.rail",
+    titleKey: "guide.soul.sig.title",
+    howKey: "guide.soul.sig.how",
+    whyKey: "guide.soul.sig.why",
+    jumpKey: "guide.soul.sig.jump",
     targetId: "soul-hero",
+    cueId: "soul-sig",
   },
   {
-    id: "love-is-partner-only",
-    titleKey: "soul.literacy.love.title",
-    bodyKey: "soul.literacy.love.body",
-    jumpKey: "soul.literacy.love.jump",
-    targetId: "soul-pickers",
-  },
-  {
-    id: "spectrums-not-fit",
-    titleKey: "soul.literacy.spectrums.title",
-    bodyKey: "soul.literacy.spectrums.body",
-    jumpKey: "soul.literacy.spectrums.jump",
+    id: "soul-spectrums",
+    railKey: "guide.soul.spec.rail",
+    titleKey: "guide.soul.spec.title",
+    howKey: "guide.soul.spec.how",
+    whyKey: "guide.soul.spec.why",
+    jumpKey: "guide.soul.spec.jump",
     targetId: "soul-spectrums",
+    cueId: "soul-spec",
   },
   {
-    id: "wire-somatic",
-    titleKey: "soul.literacy.playbook.title",
-    bodyKey: "soul.literacy.playbook.body",
-    jumpKey: "soul.literacy.playbook.jump",
-    targetId: "soul-card-somatic_playbook",
+    id: "soul-playbook",
+    railKey: "guide.soul.play.rail",
+    titleKey: "guide.soul.play.title",
+    howKey: "guide.soul.play.how",
+    whyKey: "guide.soul.play.why",
+    jumpKey: "guide.soul.play.jump",
+    targetId: "soul-cards",
+    cueId: "soul-play",
   },
   {
-    id: "power-dynamics",
-    titleKey: "soul.literacy.power.title",
-    bodyKey: "soul.literacy.power.body",
-    jumpKey: "soul.literacy.power.jump",
-    targetId: "soul-card-power_dynamics",
+    id: "soul-love",
+    railKey: "guide.soul.love.rail",
+    titleKey: "guide.soul.love.title",
+    howKey: "guide.soul.love.how",
+    whyKey: "guide.soul.love.why",
+    jumpKey: "guide.soul.love.jump",
+    targetId: "soul-chapter-love",
+    cueId: "soul-love",
   },
   {
-    id: "spark-bedrock-dominance",
-    titleKey: "soul.literacy.spark.title",
-    bodyKey: "soul.literacy.spark.body",
-    jumpKey: "soul.literacy.spark.jump",
-    targetId: "soul-card-spark_glue",
+    id: "soul-compass",
+    railKey: "guide.soul.compass.rail",
+    titleKey: "guide.soul.compass.title",
+    howKey: "guide.soul.compass.how",
+    whyKey: "guide.soul.compass.why",
+    jumpKey: "guide.soul.compass.jump",
+    targetId: "soul-compass",
+    cueId: "soul-compass",
   },
 ];
 
 export const PROTOCOLS_LITERACY_I18N: LiteracyStepI18n[] = [
   {
-    id: "protocols-todays-move",
-    titleKey: "protocols.literacy.todaysMove.title",
-    bodyKey: "protocols.literacy.todaysMove.body",
-    jumpKey: "protocols.literacy.todaysMove.jump",
+    id: "protocols-dial",
+    railKey: "guide.protocols.dial.rail",
+    titleKey: "guide.protocols.dial.title",
+    howKey: "guide.protocols.dial.how",
+    whyKey: "guide.protocols.dial.why",
+    jumpKey: "guide.protocols.dial.jump",
+    targetId: "protocols-energy-dial",
+    cueId: "proto-dial",
+  },
+  {
+    id: "protocols-steps",
+    railKey: "guide.protocols.steps.rail",
+    titleKey: "guide.protocols.steps.title",
+    howKey: "guide.protocols.steps.how",
+    whyKey: "guide.protocols.steps.why",
+    jumpKey: "guide.protocols.steps.jump",
     targetId: "todays-move",
+    cueId: "proto-moments",
   },
   {
-    id: "protocols-shelf-intention",
-    titleKey: "protocols.literacy.shelfIntention.title",
-    bodyKey: "protocols.literacy.shelfIntention.body",
-    jumpKey: "protocols.literacy.shelfIntention.jump",
+    id: "protocols-week",
+    railKey: "guide.protocols.week.rail",
+    titleKey: "guide.protocols.week.title",
+    howKey: "guide.protocols.week.how",
+    whyKey: "guide.protocols.week.why",
+    jumpKey: "guide.protocols.week.jump",
+    targetId: "week-plan",
+    cueId: "proto-week",
+  },
+  {
+    id: "protocols-design",
+    railKey: "guide.protocols.design.rail",
+    titleKey: "guide.protocols.design.title",
+    howKey: "guide.protocols.design.how",
+    whyKey: "guide.protocols.design.why",
+    jumpKey: "guide.protocols.design.jump",
+    targetId: "protocols-blueprint-card",
+    cueId: "proto-design",
+  },
+  {
+    id: "protocols-cupboard",
+    railKey: "guide.protocols.cupboard.rail",
+    titleKey: "guide.protocols.cupboard.title",
+    howKey: "guide.protocols.cupboard.how",
+    whyKey: "guide.protocols.cupboard.why",
+    jumpKey: "guide.protocols.cupboard.jump",
     targetId: "shelf",
-  },
-  {
-    id: "protocols-natal-week",
-    titleKey: "protocols.literacy.natalWeek.title",
-    bodyKey: "protocols.literacy.natalWeek.body",
-    jumpKey: "protocols.literacy.natalWeek.jump",
-    targetId: "natal-baseline-card",
+    cueId: "proto-cupboard",
   },
 ];

@@ -11,12 +11,13 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
-import { X } from "lucide-react";
+import { ArrowRight, Check, Heart, RotateCw, X } from "lucide-react";
 import {
   CHART_LITERACY_I18N,
   LITERACY_STORAGE_KEYS,
   PROTOCOLS_LITERACY_I18N,
   SOUL_LITERACY_I18N,
+  type LiteracyCueId,
   type LiteracyJumpMeta,
   type LiteracyStep,
   type LiteracyStepI18n,
@@ -29,6 +30,7 @@ import {
   useLiteracyHowToReadOptional,
   type LiteracyHowToReadOpenOpts,
 } from "@/components/LiteracyHowToReadContext";
+import "./literacy-reader.css";
 
 export type LiteracyCoachVariant = "chart" | "soul" | "today" | "protocols";
 
@@ -37,33 +39,13 @@ type Props = {
   onJump?: (targetId: string, meta?: LiteracyJumpMeta) => void;
   /** Set on another person's Chart. Switches Chart How to read only. */
   personName?: string;
+  /** Include Mind style card on Chart when enabled for the viewer's own chart. */
+  includeMindStyle?: boolean;
+  /** Horizontal alignment for the quiet footer chip. */
+  align?: "center" | "start";
 };
 
-/** Chart literacy bodies that describe the chart person. Viewer-instruction lines stay in those strings. */
-function chartOtherBodyKey(bodyKey: MessageKey): MessageKey {
-  switch (bodyKey) {
-    case "chart.literacy.definedOpen.body":
-      return "chart.literacy.definedOpen.body.other";
-    case "chart.literacy.channelsHanging.body":
-      return "chart.literacy.channelsHanging.body.other";
-    case "chart.literacy.definition.body":
-      return "chart.literacy.definition.body.other";
-    case "chart.literacy.legend.body":
-      return "chart.literacy.legend.body.other";
-    case "chart.literacy.typeStrategy.body":
-      return "chart.literacy.typeStrategy.body.other";
-    case "chart.literacy.centersWatch.body":
-      return "chart.literacy.centersWatch.body.other";
-    case "chart.literacy.incarnationCross.body":
-      return "chart.literacy.incarnationCross.body.other";
-    case "chart.literacy.variables.body":
-      return "chart.literacy.variables.body.other";
-    case "chart.literacy.deepDive.body":
-      return "chart.literacy.deepDive.body.other";
-    default:
-      return bodyKey;
-  }
-}
+type TFn = (key: MessageKey, vars?: Record<string, string | number>) => string;
 
 const HISTORY_FLAG = "literacyReader";
 
@@ -112,10 +94,324 @@ function focusableElements(root: HTMLElement): HTMLElement[] {
   );
 }
 
+const WEEK_PREVIEW_DOTS = [true, true, false, true, true, false, true];
+
+function LiteracyStepCue({ cueId, t }: { cueId: LiteracyCueId; t: TFn }) {
+  switch (cueId) {
+    case "proto-dial":
+      return (
+        <div className="literacy-cue-box space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="literacy-pill is-neutral">{t("guide.cue.low")}</span>
+              <span className="literacy-pill is-growth">{t("guide.cue.steady")}</span>
+              <span className="literacy-pill is-energy">{t("guide.cue.wired")}</span>
+            </div>
+            <span className="literacy-pill is-growth">{t("guide.cue.topStepMatches")}</span>
+          </div>
+          <div className="literacy-meter-track">
+            <div className="literacy-meter-fill" style={{ width: "52%" }} />
+          </div>
+        </div>
+      );
+    case "proto-moments":
+      return (
+        <div className="literacy-cue-box flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <span className="literacy-check-badge" aria-hidden>
+              <Check className="h-3.5 w-3.5" strokeWidth={2.6} />
+            </span>
+            <span className="text-xs font-semibold text-fg">{t("guide.cue.tapToTick")}</span>
+          </div>
+          <span className="literacy-pill is-neutral">
+            <span>{t("guide.cue.flipForWhy")}</span>
+            <RotateCw className="h-3 w-3" aria-hidden />
+          </span>
+        </div>
+      );
+    case "proto-week":
+      return (
+        <div className="literacy-cue-box flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            <span className="mr-1 text-xs font-semibold text-fg-secondary">
+              {t("guide.cue.last7")}
+            </span>
+            {WEEK_PREVIEW_DOTS.map((active, i) => (
+              <span
+                key={i}
+                aria-hidden
+                className={`literacy-week-dot${active ? " is-on" : ""}`}
+              />
+            ))}
+          </div>
+          <span className="literacy-pill is-season">{t("guide.cue.noticeWhatHelps")}</span>
+        </div>
+      );
+    case "proto-design":
+      return (
+        <div className="literacy-cue-box flex flex-wrap items-center justify-between gap-2">
+          <span className="literacy-pill is-growth">
+            <span>{t("guide.cue.tapCenterFlip")}</span>
+            <RotateCw className="h-3 w-3" aria-hidden />
+          </span>
+          <span className="literacy-pill is-neutral">{t("guide.cue.saveCupboard")}</span>
+        </div>
+      );
+    case "proto-cupboard":
+      return (
+        <div className="literacy-cue-box flex flex-wrap items-center justify-between gap-2">
+          <span className="literacy-pill is-neutral">{t("guide.cue.sampleItem")}</span>
+          <span className="literacy-pill is-energy">
+            <ArrowRight className="h-3 w-3" aria-hidden />
+            <span>{t("guide.cue.usedDailyPick")}</span>
+          </span>
+        </div>
+      );
+    case "today-move":
+      return (
+        <div className="literacy-cue-box flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="literacy-dot is-growth" aria-hidden />
+            <span className="text-xs font-semibold text-fg">{t("guide.cue.tryOneCue")}</span>
+          </div>
+          <span className="literacy-pill is-growth">
+            <span>{t("guide.cue.done")}</span>
+            <Check className="h-3 w-3" strokeWidth={2.5} aria-hidden />
+          </span>
+        </div>
+      );
+    case "today-why":
+      return (
+        <div className="literacy-cue-box flex flex-wrap items-center gap-2">
+          <span className="literacy-pill is-growth">
+            <span className="literacy-dot is-growth" aria-hidden />
+            <span>{t("guide.cue.energySteady")}</span>
+          </span>
+          <span className="literacy-pill is-neutral">{t("guide.cue.placeAlone")}</span>
+          <span className="inline-flex items-center gap-1 text-xs font-semibold text-fg-secondary">
+            <span>{t("guide.cue.flipCard")}</span>
+            <RotateCw className="h-3 w-3" aria-hidden />
+          </span>
+        </div>
+      );
+    case "today-sky":
+      return (
+        <div className="literacy-cue-box flex flex-wrap items-center gap-2">
+          <span className="literacy-pill is-energy">
+            <span className="literacy-dot is-energy" aria-hidden />
+            <span>{t("guide.cue.passingToday")}</span>
+          </span>
+          <span className="literacy-pill is-season">
+            <span className="literacy-dot is-muted" aria-hidden />
+            <span>{t("guide.cue.longerSeason")}</span>
+          </span>
+        </div>
+      );
+    case "today-ahead":
+      return (
+        <div className="literacy-cue-box flex flex-wrap items-center justify-between gap-2">
+          <span className="literacy-pill is-neutral">{t("guide.cue.tomorrowShift")}</span>
+          <span className="literacy-pill is-energy">{t("guide.cue.dailyNote10s")}</span>
+        </div>
+      );
+    case "chart-bg":
+      return (
+        <div className="literacy-cue-box flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-3">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-fg">
+              <span className="literacy-shape-swatch is-defined" aria-hidden />
+              <span>{t("guide.cue.defined")}</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-fg-secondary">
+              <span className="literacy-shape-swatch is-open" aria-hidden />
+              <span>{t("guide.cue.open")}</span>
+            </span>
+          </div>
+          <span className="literacy-pill is-neutral">{t("guide.cue.tapAnyShape")}</span>
+        </div>
+      );
+    case "chart-essentials":
+      return (
+        <div className="literacy-cue-box flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="literacy-pill is-growth">{t("guide.cue.type")}</span>
+            <ArrowRight className="h-3 w-3 text-fg-muted" aria-hidden />
+            <span className="literacy-pill is-neutral">{t("guide.cue.strategy")}</span>
+            <ArrowRight className="h-3 w-3 text-fg-muted" aria-hidden />
+            <span className="literacy-pill is-neutral">{t("guide.cue.authority")}</span>
+          </div>
+          <span className="text-xs font-semibold text-fg-secondary">
+            {t("guide.cue.tapReadMore")}
+          </span>
+        </div>
+      );
+    case "chart-centers":
+      return (
+        <div className="literacy-cue-box flex flex-wrap items-center gap-2">
+          <span className="literacy-pill is-growth">{t("guide.cue.definedFuel")}</span>
+          <span className="literacy-pill is-neutral">{t("guide.cue.openAbsorb")}</span>
+        </div>
+      );
+    case "chart-channels":
+      return (
+        <div className="literacy-cue-box flex flex-wrap items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-2 text-xs font-semibold text-fg">
+            <svg width="48" height="16" viewBox="0 0 48 16" aria-hidden>
+              <line
+                x1="7"
+                y1="8"
+                x2="41"
+                y2="8"
+                stroke="var(--growth)"
+                strokeWidth="3"
+                strokeLinecap="round"
+              />
+              <circle cx="7" cy="8" r="4" fill="var(--growth)" />
+              <circle cx="41" cy="8" r="4" fill="var(--growth)" />
+            </svg>
+            <span>{t("guide.cue.fullWireGift")}</span>
+          </span>
+          <span className="inline-flex items-center gap-2 text-xs font-semibold text-fg-secondary">
+            <svg width="48" height="16" viewBox="0 0 48 16" aria-hidden>
+              <line
+                x1="7"
+                y1="8"
+                x2="24"
+                y2="8"
+                stroke="var(--energy)"
+                strokeWidth="3"
+                strokeLinecap="round"
+              />
+              <line
+                x1="24"
+                y1="8"
+                x2="41"
+                y2="8"
+                stroke="var(--border)"
+                strokeWidth="2"
+                strokeDasharray="3 3"
+              />
+              <circle cx="7" cy="8" r="4" fill="var(--energy)" />
+              <circle
+                cx="41"
+                cy="8"
+                r="4"
+                fill="var(--canvas)"
+                stroke="var(--fg-muted)"
+                strokeWidth="1.5"
+              />
+            </svg>
+            <span>{t("guide.cue.halfWireSpark")}</span>
+          </span>
+        </div>
+      );
+    case "chart-deeper":
+      return (
+        <div className="literacy-cue-box flex flex-wrap items-center gap-1.5">
+          <span className="literacy-pill is-neutral">{t("guide.cue.howConnect")}</span>
+          <span className="literacy-pill is-neutral">{t("guide.cue.lifeTheme")}</span>
+          <span className="literacy-pill is-energy">{t("guide.cue.fourArrows")}</span>
+        </div>
+      );
+    case "chart-mind":
+      return (
+        <div className="literacy-cue-box flex flex-wrap items-center justify-between gap-2">
+          <span className="literacy-pill is-indigo">
+            <span className="literacy-dot is-indigo" aria-hidden />
+            <span>{t("guide.cue.mindStyle")}</span>
+          </span>
+          <span className="text-xs font-semibold text-fg-secondary">
+            {t("guide.cue.compareHeadBody")}
+          </span>
+        </div>
+      );
+    case "soul-sig":
+      return (
+        <div className="literacy-cue-box flex flex-wrap items-center justify-between gap-2">
+          <span className="display-serif text-sm font-semibold text-fg">Magnetic Mirrors</span>
+          <span className="literacy-pill is-season">{t("guide.cue.understandDynamic")}</span>
+        </div>
+      );
+    case "soul-spec":
+      return (
+        <div className="literacy-cue-box space-y-2">
+          <div className="flex items-center gap-2 text-xs">
+            <span className="w-28 shrink-0 font-semibold text-fg-secondary">
+              {t("guide.cue.intensity")}
+            </span>
+            <div className="literacy-meter-track flex-1">
+              <div className="literacy-meter-fill is-energy" style={{ width: "72%" }} />
+            </div>
+          </div>
+          <div className="flex items-center gap-2 text-xs">
+            <span className="w-28 shrink-0 font-semibold text-fg-secondary">
+              {t("guide.cue.steadiness")}
+            </span>
+            <div className="literacy-meter-track flex-1">
+              <div className="literacy-meter-fill" style={{ width: "48%" }} />
+            </div>
+          </div>
+          <div className="flex items-center gap-2 text-xs">
+            <span className="w-28 shrink-0 font-semibold text-fg-secondary">
+              {t("guide.cue.pace")}
+            </span>
+            <div className="literacy-meter-track flex-1">
+              <div className="literacy-meter-fill" style={{ width: "61%" }} />
+            </div>
+          </div>
+        </div>
+      );
+    case "soul-play":
+      return (
+        <div className="literacy-cue-box flex flex-wrap items-center gap-1.5">
+          <span className="literacy-pill is-energy">{t("guide.cue.sparkIgnition")}</span>
+          <span className="literacy-pill is-growth">{t("guide.cue.bedrockEasy")}</span>
+          <span className="literacy-pill is-neutral">{t("guide.cue.soloAnchor")}</span>
+        </div>
+      );
+    case "soul-love":
+      return (
+        <div className="literacy-cue-box flex flex-wrap items-center gap-2">
+          <span className="literacy-pill is-danger">
+            <Heart className="h-3 w-3" aria-hidden />
+            <span>{t("guide.cue.partnerStarters")}</span>
+          </span>
+        </div>
+      );
+    case "soul-compass":
+      return (
+        <div className="literacy-cue-box flex items-center justify-between gap-3">
+          <svg width="78" height="54" viewBox="0 0 78 54" aria-hidden className="shrink-0">
+            <circle
+              cx="39"
+              cy="27"
+              r="22"
+              fill="none"
+              stroke="var(--border)"
+              strokeWidth="1.5"
+              strokeDasharray="3 3"
+            />
+            <circle cx="39" cy="27" r="12" fill="none" stroke="var(--border)" strokeWidth="1" />
+            <circle cx="39" cy="27" r="5" fill="var(--growth)" />
+            <circle cx="20" cy="18" r="4" fill="var(--energy)" />
+            <circle cx="58" cy="17" r="4" fill="var(--fg-secondary)" />
+            <circle cx="53" cy="42" r="4" fill="var(--literacy-indigo)" />
+          </svg>
+          <div className="min-w-0 flex-1 space-y-0.5">
+            <p className="text-xs font-semibold text-fg">{t("guide.cue.youCenter")}</p>
+            <p className="text-xs text-fg-secondary">{t("guide.cue.tapCompare")}</p>
+          </div>
+        </div>
+      );
+  }
+}
+
 type OverlayProps = {
   testId: string;
+  eyebrow: string;
   title: string;
   titleId: string;
+  startSteps: [string, string, string];
   steps: LiteracyStep[];
   initialStepId?: string;
   closeRef: RefObject<HTMLButtonElement>;
@@ -126,8 +422,10 @@ type OverlayProps = {
 
 function LiteracyReaderOverlay({
   testId,
+  eyebrow,
   title,
   titleId,
+  startSteps,
   steps,
   initialStepId,
   closeRef,
@@ -138,7 +436,11 @@ function LiteracyReaderOverlay({
   const overlayRef = useRef<HTMLDivElement>(null);
   const chromeRef = useRef<HTMLDivElement>(null);
   const articleRef = useRef<HTMLDivElement>(null);
-  const [chromeH, setChromeH] = useState(96);
+  const railRef = useRef<HTMLElement>(null);
+  const [chromeH, setChromeH] = useState(112);
+  const [activeStepId, setActiveStepId] = useState<string>(
+    () => initialStepId || steps[0]?.id || ""
+  );
   const portalTarget = useLiteracyPortal();
   const { t } = useI18n();
 
@@ -157,12 +459,32 @@ function LiteracyReaderOverlay({
     const scroller = articleRef.current;
     if (!scroller) return;
     if (initialStepId) {
+      setActiveStepId(initialStepId);
       const section = document.getElementById(`${testId}-section-${initialStepId}`);
       section?.scrollIntoView({ behavior: "auto", block: "start" });
     } else {
+      setActiveStepId(steps[0]?.id || "");
       scroller.scrollTop = 0;
     }
-  }, [closeRef, initialStepId, testId]);
+  }, [closeRef, initialStepId, steps, testId]);
+
+  useEffect(() => {
+    const scroller = articleRef.current;
+    if (!scroller) return;
+    const onScroll = () => {
+      const marker = scroller.scrollTop + 96;
+      let current = steps[0]?.id || "";
+      for (const step of steps) {
+        const el = document.getElementById(`${testId}-section-${step.id}`);
+        if (el && el.offsetTop <= marker) {
+          current = step.id;
+        }
+      }
+      setActiveStepId((prev) => (prev === current ? prev : current));
+    };
+    scroller.addEventListener("scroll", onScroll, { passive: true });
+    return () => scroller.removeEventListener("scroll", onScroll);
+  }, [steps, testId]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -190,9 +512,11 @@ function LiteracyReaderOverlay({
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [onClose]);
 
-  const jumpToSection = (stepId: string) => {
+  const jumpToSection = (stepId: string, pillEl: HTMLButtonElement | null) => {
+    setActiveStepId(stepId);
     const section = document.getElementById(`${testId}-section-${stepId}`);
-    section?.scrollIntoView({ behavior: "auto", block: "start" });
+    section?.scrollIntoView({ behavior: "smooth", block: "start" });
+    pillEl?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
   };
 
   if (!portalTarget) return null;
@@ -204,82 +528,122 @@ function LiteracyReaderOverlay({
       aria-modal="true"
       aria-labelledby={titleId}
       data-testid={`${testId}-reader`}
-      className="fixed inset-0 flex h-[100dvh] w-full flex-col bg-canvas"
+      className="literacy-reader-shell fixed inset-0 flex h-[100dvh] w-full flex-col bg-canvas"
     >
       <div
         ref={chromeRef}
         className="shrink-0 border-b border-border bg-canvas px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]"
       >
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h2 id={titleId} className="type-section text-fg">
-              {title}
-            </h2>
-            <p
-              className="mt-1 type-caption text-fg"
-              data-testid={`${testId}-sections-count`}
-            >
-              {t("literacy.chrome.sections", { n: steps.length })}
-            </p>
-          </div>
-          <button
-            ref={closeRef}
-            type="button"
-            onClick={onClose}
-            aria-label={t("literacy.chrome.close")}
-            data-testid={`${testId}-close`}
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border text-fg transition hover:bg-sunken"
-          >
-            <X className="h-4 w-4" aria-hidden />
-          </button>
-        </div>
-        <nav
-          className="mt-3 flex flex-wrap gap-1.5"
-          aria-label={t("literacy.chrome.sectionsAria")}
-          data-testid={`${testId}-rail`}
-        >
-          {steps.map((step) => (
+        <div className="mx-auto max-w-prose">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="literacy-eyebrow">{eyebrow}</p>
+              <h2 id={titleId} className="display-serif mt-0.5 text-[22px] leading-tight text-fg">
+                {title}
+              </h2>
+              <p
+                className="mt-0.5 text-xs text-fg-secondary"
+                data-testid={`${testId}-sections-count`}
+              >
+                {t("guide.chrome.meta", { n: steps.length })}
+              </p>
+            </div>
             <button
-              key={step.id}
+              ref={closeRef}
               type="button"
-              onClick={() => jumpToSection(step.id)}
-              data-testid={`${testId}-rail-${step.id}`}
-              className="inline-flex min-h-9 items-center rounded-full border border-border bg-elevated px-2.5 py-1 text-xs font-medium text-fg transition hover:border-growth hover:bg-sunken"
+              onClick={onClose}
+              aria-label={t("literacy.chrome.close")}
+              data-testid={`${testId}-close`}
+              className="literacy-close-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
-              {step.title}
+              <X className="h-4 w-4" aria-hidden />
             </button>
-          ))}
-        </nav>
+          </div>
+          <nav
+            ref={railRef}
+            className="literacy-rail mt-3"
+            aria-label={t("literacy.chrome.sectionsAria")}
+            data-testid={`${testId}-rail`}
+          >
+            {steps.map((step, idx) => {
+              const active = activeStepId === step.id;
+              return (
+                <button
+                  key={step.id}
+                  type="button"
+                  aria-current={active ? "true" : undefined}
+                  onClick={(e) => jumpToSection(step.id, e.currentTarget)}
+                  data-testid={`${testId}-rail-${step.id}`}
+                  className={`literacy-rail-pill focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus${
+                    active ? " is-active" : ""
+                  }`}
+                >
+                  {idx + 1}. {step.railLabel}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
       </div>
 
       <div
         ref={articleRef}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]"
+        className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]"
       >
-        <article className="mx-auto max-w-prose py-6">
-          {steps.map((step) => (
+        <article className="mx-auto max-w-prose space-y-3 py-5">
+          <div className="literacy-start-card space-y-2.5" data-testid={`${testId}-start-here`}>
+            <p className="literacy-start-title">{t("guide.chrome.startHere")}</p>
+            <ol className="space-y-2">
+              {startSteps.map((line, i) => (
+                <li key={i} className="flex items-start gap-2.5 text-sm leading-snug text-fg">
+                  <span className="literacy-start-badge">{i + 1}</span>
+                  <span className="pt-0.5 font-medium">{line}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          {steps.map((step, idx) => (
             <section
               key={step.id}
               id={`${testId}-section-${step.id}`}
               data-testid={`${testId}-step-${step.id}`}
               data-literacy-step={step.id}
-              className="border-b border-border py-6 first:pt-0 last:border-b-0"
-              style={{ scrollMarginTop: `${chromeH + 8}px` }}
+              className="literacy-topic-card space-y-3"
+              style={{ scrollMarginTop: `${chromeH + 10}px` }}
             >
-              <h3 className="type-section text-fg">{step.title}</h3>
-              <div className="mt-3 space-y-4 type-body text-fg">
-                {step.body.split(/\n\n+/).map((para, i) => (
-                  <p key={i}>{para}</p>
-                ))}
+              <div className="space-y-0.5">
+                <span className="literacy-step-index">
+                  {String(idx + 1).padStart(2, "0")}
+                </span>
+                <h3 className="display-serif text-[19px] leading-snug text-fg">{step.title}</h3>
               </div>
-              <button
-                type="button"
-                onClick={() => onJumpStep(step)}
-                data-testid={`${testId}-jump-${step.id}`}
-                className="mt-4 inline-flex min-h-10 items-center rounded-full border border-border bg-elevated px-3 py-2 text-xs font-medium text-fg transition hover:border-growth hover:text-growth-ink"
-              >
-                {t("literacy.chrome.jump", { label: step.jumpLabel })}
-              </button>
+
+              <div className="literacy-hw-block space-y-2.5">
+                <div className="space-y-0.5">
+                  <p className="literacy-hw-label">{t("guide.chrome.howLabel")}</p>
+                  <p className="text-[13.5px] font-medium leading-relaxed text-fg">{step.how}</p>
+                </div>
+                <div className="space-y-0.5 border-t border-border pt-2.5">
+                  <p className="literacy-hw-label is-why">{t("guide.chrome.whyLabel")}</p>
+                  <p className="text-[13.5px] leading-relaxed text-fg-secondary">{step.why}</p>
+                </div>
+              </div>
+
+              <LiteracyStepCue cueId={step.cueId} t={t} />
+
+              <div className="pt-0.5">
+                <button
+                  type="button"
+                  onClick={() => onJumpStep(step)}
+                  data-testid={`${testId}-jump-${step.id}`}
+                  className="literacy-show-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                >
+                  <span>{t("guide.chrome.showPrefix")}</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                  <span>{step.jumpLabel}</span>
+                </button>
+              </div>
             </section>
           ))}
 
@@ -288,9 +652,10 @@ function LiteracyReaderOverlay({
               type="button"
               onClick={onGotIt}
               data-testid={`${testId}-dismiss`}
-              className="inline-flex min-h-10 items-center rounded-lg bg-growth px-3 py-2 text-xs font-semibold text-fg-inverse transition hover:bg-growth-deep"
+              className="literacy-got-it-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
-              {t("literacy.chrome.gotIt")}
+              <span>{t("literacy.chrome.gotIt")}</span>
+              <Check className="h-4 w-4" aria-hidden />
             </button>
           </div>
         </article>
@@ -319,7 +684,59 @@ function useLiteracyPortal(): HTMLElement | null {
   return target;
 }
 
-export default function LiteracyCoach({ variant, onJump, personName }: Props) {
+const EYEBROW_KEYS: Record<LiteracyCoachVariant, MessageKey> = {
+  chart: "guide.chrome.eyebrow.chart",
+  soul: "guide.chrome.eyebrow.soul",
+  today: "guide.chrome.eyebrow.today",
+  protocols: "guide.chrome.eyebrow.protocols",
+};
+
+const TITLE_KEYS: Record<LiteracyCoachVariant, MessageKey> = {
+  chart: "chart.literacy.howToReadTitle",
+  soul: "soul.literacy.howToReadTitle",
+  today: "today.literacy.howToReadTitle",
+  protocols: "protocols.literacy.howToUseTitle",
+};
+
+const REOPEN_KEYS: Record<LiteracyCoachVariant, MessageKey> = {
+  chart: "nav.howToRead",
+  soul: "nav.howToRead",
+  today: "nav.howToRead",
+  protocols: "nav.howToUse",
+};
+
+function startStepsFor(
+  variant: LiteracyCoachVariant,
+  chartOther: boolean,
+  personName: string | undefined,
+  t: TFn
+): [string, string, string] {
+  if (variant === "protocols") {
+    return [t("guide.protocols.start.1"), t("guide.protocols.start.2"), t("guide.protocols.start.3")];
+  }
+  if (variant === "today") {
+    return [t("guide.today.start.1"), t("guide.today.start.2"), t("guide.today.start.3")];
+  }
+  if (variant === "soul") {
+    return [t("guide.soul.start.1"), t("guide.soul.start.2"), t("guide.soul.start.3")];
+  }
+  if (chartOther && personName) {
+    return [
+      t("guide.chart.start.1.other", { name: personName }),
+      t("guide.chart.start.2.other", { name: personName }),
+      t("guide.chart.start.3.other", { name: personName }),
+    ];
+  }
+  return [t("guide.chart.start.1"), t("guide.chart.start.2"), t("guide.chart.start.3")];
+}
+
+export default function LiteracyCoach({
+  variant,
+  onJump,
+  personName,
+  includeMindStyle = false,
+  align = "center",
+}: Props) {
   const { t } = useI18n();
   const chartOther = variant === "chart" && Boolean(personName);
   const storageKey = LITERACY_STORAGE_KEYS[variant];
@@ -329,15 +746,24 @@ export default function LiteracyCoach({ variant, onJump, personName }: Props) {
     today: TODAY_LITERACY_I18N,
     protocols: PROTOCOLS_LITERACY_I18N,
   };
-  const steps: LiteracyStep[] = banks[variant].map((step) => ({
+  const visibleBank = banks[variant].filter(
+    (step) => !step.requireMindStyle || (variant === "chart" && includeMindStyle && !chartOther)
+  );
+  const steps: LiteracyStep[] = visibleBank.map((step) => ({
     id: step.id,
+    railLabel: t(step.railKey),
     title: t(step.titleKey),
-    body:
-      chartOther && personName
-        ? t(chartOtherBodyKey(step.bodyKey), { name: personName })
-        : t(step.bodyKey),
+    how:
+      chartOther && personName && step.otherHowKey
+        ? t(step.otherHowKey, { name: personName })
+        : t(step.howKey),
+    why:
+      chartOther && personName && step.otherWhyKey
+        ? t(step.otherWhyKey, { name: personName })
+        : t(step.whyKey),
     jumpLabel: t(step.jumpKey),
     targetId: step.targetId,
+    cueId: step.cueId,
     deepDiveTab: step.deepDiveTab,
   }));
   const testId =
@@ -348,23 +774,13 @@ export default function LiteracyCoach({ variant, onJump, personName }: Props) {
         : variant === "protocols"
           ? "protocols-literacy-coach"
           : "today-literacy-coach";
-  const titleKeys: Record<LiteracyCoachVariant, MessageKey> = {
-    chart: "chart.literacy.howToReadTitle",
-    soul: "soul.literacy.howToReadTitle",
-    today: "today.literacy.howToReadTitle",
-    protocols: "protocols.literacy.howToUseTitle",
-  };
-  const reopenKeys: Record<LiteracyCoachVariant, MessageKey> = {
-    chart: "nav.howToRead",
-    soul: "nav.howToRead",
-    today: "nav.howToRead",
-    protocols: "nav.howToUse",
-  };
+  const eyebrow = t(EYEBROW_KEYS[variant]);
   const title =
     chartOther && personName
       ? t("chart.literacy.howToReadTitle.other", { name: personName })
-      : t(titleKeys[variant]);
-  const reopenLabel = t(reopenKeys[variant]);
+      : t(TITLE_KEYS[variant]);
+  const reopenLabel = t(REOPEN_KEYS[variant]);
+  const startSteps = startStepsFor(variant, chartOther, personName, t);
 
   const titleDomId = useId();
   const pathname = usePathname();
@@ -479,20 +895,23 @@ export default function LiteracyCoach({ variant, onJump, personName }: Props) {
     [variant]
   );
 
-  const openReader = useCallback((opts?: LiteracyHowToReadOpenOpts) => {
-    openerRef.current = opts?.returnFocus ?? openerRef.current;
-    setOpenStepId(opts?.stepId);
-    setOpen(true);
-    fireLiteracyEvent("open", opts?.stepId);
-    if (typeof window !== "undefined" && !pushedRef.current) {
-      const prev =
-        window.history.state && typeof window.history.state === "object"
-          ? (window.history.state as HistoryState)
-          : {};
-      window.history.pushState({ ...prev, [HISTORY_FLAG]: true }, "", window.location.href);
-      pushedRef.current = true;
-    }
-  }, [fireLiteracyEvent]);
+  const openReader = useCallback(
+    (opts?: LiteracyHowToReadOpenOpts) => {
+      openerRef.current = opts?.returnFocus ?? openerRef.current;
+      setOpenStepId(opts?.stepId);
+      setOpen(true);
+      fireLiteracyEvent("open", opts?.stepId);
+      if (typeof window !== "undefined" && !pushedRef.current) {
+        const prev =
+          window.history.state && typeof window.history.state === "object"
+            ? (window.history.state as HistoryState)
+            : {};
+        window.history.pushState({ ...prev, [HISTORY_FLAG]: true }, "", window.location.href);
+        pushedRef.current = true;
+      }
+    },
+    [fireLiteracyEvent]
+  );
 
   const closeWithoutWriting = useCallback(() => {
     finishClose({ focus: openerRef.current });
@@ -503,9 +922,9 @@ export default function LiteracyCoach({ variant, onJump, personName }: Props) {
     setDismissed(true);
     fireLiteracyEvent("got_it");
     finishClose({
-      focus: variant === "today" ? (chipRef.current ?? openerRef.current) : chipRef.current,
+      focus: chipRef.current ?? openerRef.current,
     });
-  }, [finishClose, fireLiteracyEvent, storageKey, variant]);
+  }, [finishClose, fireLiteracyEvent, storageKey]);
 
   const handleJump = useCallback(
     (step: LiteracyStep) => {
@@ -535,8 +954,6 @@ export default function LiteracyCoach({ variant, onJump, personName }: Props) {
         return;
       }
       if (openRef.current) {
-        // User Back / Android back / popstate: close without writing the key
-        // and without leaving the page (the popped entry is the reader only).
         pushedRef.current = false;
         pendingAfterCloseRef.current = () => {
           openerRef.current?.focus();
@@ -546,7 +963,6 @@ export default function LiteracyCoach({ variant, onJump, personName }: Props) {
         return;
       }
       if (isReaderHistoryState(window.history.state)) {
-        // Ghost reader entry after an earlier close or route change.
         window.history.back();
       }
     };
@@ -583,8 +999,10 @@ export default function LiteracyCoach({ variant, onJump, personName }: Props) {
   const reader = open ? (
     <LiteracyReaderOverlay
       testId={testId}
+      eyebrow={eyebrow}
       title={title}
       titleId={titleDomId}
+      startSteps={startSteps}
       steps={steps}
       initialStepId={openStepId}
       closeRef={closeRef}
@@ -594,42 +1012,41 @@ export default function LiteracyCoach({ variant, onJump, personName }: Props) {
     />
   ) : null;
 
-  // Today has no in-page chip or hydrating box. Header and the first-filled invite open the reader.
-  if (variant === "today") {
-    return reader;
-  }
+  const alignClass = align === "start" ? "justify-start" : "justify-center";
 
   if (!hydrated) {
     return (
       <div
         data-testid={testId}
         data-literacy-state="hydrating"
-        className="h-10"
+        className={`flex h-10 ${alignClass}`}
         aria-hidden
       />
     );
   }
 
   const chipLabel = dismissed ? reopenLabel : title;
-  const chipClass = dismissed
-    ? "inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border bg-elevated px-3 py-2 text-xs font-medium text-fg transition hover:border-growth hover:text-growth-ink"
-    : "inline-flex min-h-10 items-center gap-1.5 rounded-full border border-growth bg-elevated px-3 py-2 text-xs font-medium text-fg transition hover:border-growth hover:text-growth-ink";
 
   return (
     <div
       data-testid={testId}
       data-literacy-state="chip"
       data-literacy-dismissed={dismissed ? "true" : "false"}
-      className="flex justify-start"
+      className={`literacy-reader-shell flex ${alignClass}`}
     >
       <button
         ref={chipRef}
         type="button"
         onClick={handleChipOpen}
         data-testid={`${testId}-reopen`}
-        className={chipClass}
+        className={`literacy-footer-chip focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus${
+          dismissed ? " is-dismissed" : ""
+        }`}
       >
-        {chipLabel}
+        <span className="literacy-footer-q" aria-hidden>
+          ?
+        </span>
+        <span>{chipLabel}</span>
       </button>
       {reader}
     </div>

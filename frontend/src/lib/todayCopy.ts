@@ -1,6 +1,12 @@
 import type { BridgedChannel, CopyPart, DailySignal, TodayIndicationPayload } from "@/lib/api";
 import { sortedGatePair } from "@/lib/bridgedChannels";
-import { displayCenter, displayChannelName, displayPlanet, displayStrategy } from "@/lib/hdCore";
+import {
+  displayCenter,
+  displayChannelName,
+  displayPlanet,
+  displayStrategy,
+  type LiteracyStepI18n,
+} from "@/lib/hdCore";
 import { catalogs, type MessageKey } from "@/lib/i18n/messages";
 import type { Locale } from "@/lib/i18n/types";
 
@@ -657,32 +663,45 @@ export function localizeTomorrow(
   return g ? t("today.tomorrow.sunStaysIn", { gate: g }) : t("today.tomorrow.sunThemeHolds");
 }
 
-export const TODAY_LITERACY_I18N: {
-  id: string;
-  titleKey: MessageKey;
-  bodyKey: MessageKey;
-  jumpKey: MessageKey;
-  targetId: string;
-}[] = [
+export const TODAY_LITERACY_I18N: LiteracyStepI18n[] = [
   {
     id: "today-move",
-    titleKey: "today.literacy.move.title",
-    bodyKey: "today.literacy.move.body",
-    jumpKey: "today.literacy.move.jump",
+    railKey: "guide.today.move.rail",
+    titleKey: "guide.today.move.title",
+    howKey: "guide.today.move.how",
+    whyKey: "guide.today.move.why",
+    jumpKey: "guide.today.move.jump",
     targetId: "main-action",
+    cueId: "today-move",
   },
   {
-    id: "today-energy-space",
-    titleKey: "today.literacy.energySpace.title",
-    bodyKey: "today.literacy.energySpace.body",
-    jumpKey: "today.literacy.energySpace.jump",
-    targetId: "main-action-status",
+    id: "today-why",
+    railKey: "guide.today.why.rail",
+    titleKey: "guide.today.why.title",
+    howKey: "guide.today.why.how",
+    whyKey: "guide.today.why.why",
+    jumpKey: "guide.today.why.jump",
+    targetId: "today-why-card",
+    cueId: "today-why",
   },
   {
     id: "today-sky-details",
-    titleKey: "today.literacy.skyDetails.title",
-    bodyKey: "today.literacy.skyDetails.body",
-    jumpKey: "today.literacy.skyDetails.jump",
-    targetId: "today-sky-details",
+    railKey: "guide.today.sky.rail",
+    titleKey: "guide.today.sky.title",
+    howKey: "guide.today.sky.how",
+    whyKey: "guide.today.sky.why",
+    jumpKey: "guide.today.sky.jump",
+    targetId: "today-sky-overview",
+    cueId: "today-sky",
+  },
+  {
+    id: "today-ahead",
+    railKey: "guide.today.ahead.rail",
+    titleKey: "guide.today.ahead.title",
+    howKey: "guide.today.ahead.how",
+    whyKey: "guide.today.ahead.why",
+    jumpKey: "guide.today.ahead.jump",
+    targetId: "today-coming-up",
+    cueId: "today-ahead",
   },
 ];

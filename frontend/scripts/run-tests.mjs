@@ -22,6 +22,7 @@ const CURATED_SCRIPTS = [
   "assert-email-auth-hardening.mjs",
   "assert-four-tabs-alignment.mjs",
   "assert-home-redesign-v3.mjs",
+  "assert-how-to-read-upgrade.mjs",
   "assert-i18n-settings-5-locales.mjs",
   "assert-login-hd-guide.mjs",
   "assert-mind-style-proposal-1.mjs",
