@@ -101,6 +101,7 @@
     "assert:unified-reset-0400": "node scripts/assert-unified-reset-0400.mjs",
     "assert:today-weather-vs-season": "node scripts/assert-today-weather-vs-season.mjs",
     "assert:how-to-read-upgrade": "node scripts/assert-how-to-read-upgrade.mjs",
+    "assert:share-atelier-a1": "node scripts/assert-share-atelier-a1.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/run-tests.mjs"
   },

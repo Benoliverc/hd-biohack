@@ -3,11 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Share2 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
-import {
-  captureAndShareBaseline,
-} from "@/lib/share/captureShareCard";
+import { captureAndShareBaseline } from "@/lib/share/captureShareCard";
 import type { ShareAspect } from "@/lib/share/palette";
 import type { ShareGraphProps } from "@/components/share/ShareBaselineCard";
+import { SharePreviewSheet } from "@/components/share/SharePreviewSheet";
 
 /** Pill is the Today control. Eyebrow is the legacy chart header. Compact sits in the top Chart bar. */
 type ShareAppearance = "pill" | "eyebrow" | "compact";
@@ -17,6 +16,7 @@ type NatalBtn = {
   typeLabel: string;
   profileLabel: string;
   strategyLabel: string;
+  authorityLabel?: string;
   firstName?: string | null;
   graph: ShareGraphProps;
   disabled?: boolean;
@@ -37,13 +37,15 @@ type TodayBtn = {
 export type ShareBaselineButtonProps = NatalBtn | TodayBtn;
 
 /**
- * Top-right "Share my Baseline" control. Primary = Stories 9:16;
- * secondary menu offers Feed 4:5. All shares go through shareCardImage.
+ * Top-right "Share my Baseline" control. Natal opens the live 3-paper preview
+ * sheet (Stories 9:16 or Feed 4:5). All exports go through shareCardImage.
  */
 export function ShareBaselineButton(props: ShareBaselineButtonProps) {
   const { t } = useI18n();
   const [busy, setBusy] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewAspect, setPreviewAspect] = useState<ShareAspect>("story");
   const [error, setError] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -77,41 +79,31 @@ export function ShareBaselineButton(props: ShareBaselineButtonProps) {
       if (props.disabled || busy) return;
       if (props.variant === "natal") {
         if (!props.typeLabel.trim() || !props.profileLabel.trim() || !props.strategyLabel.trim()) return;
-      } else if (!props.moveText.trim() || !props.typeLabel.trim()) {
+        setError(null);
+        setMenuOpen(false);
+        setPreviewAspect(aspect);
+        setPreviewOpen(true);
+        return;
+      }
+      if (!props.moveText.trim() || !props.typeLabel.trim()) {
         return;
       }
       setBusy(true);
       setError(null);
       setMenuOpen(false);
       try {
-        if (props.variant === "natal") {
-          await captureAndShareBaseline(
-            {
-              variant: "natal",
-              aspect,
-              typeLabel: props.typeLabel,
-              profileLabel: props.profileLabel,
-              strategyLabel: props.strategyLabel,
-              firstName: props.firstName,
-              graph: props.graph,
-              kicker: t("share.natalKicker"),
-            },
-            { title: t("share.kickerNatal") }
-          );
-        } else {
-          await captureAndShareBaseline(
-            {
-              variant: "today",
-              aspect,
-              moveText: props.moveText,
-              typeLabel: props.typeLabel,
-              graph: props.graph,
-              kicker: t("share.baselineToday"),
-              moveLabel: t("today.move"),
-            },
-            { title: t("share.baselineToday") }
-          );
-        }
+        await captureAndShareBaseline(
+          {
+            variant: "today",
+            aspect,
+            moveText: props.moveText,
+            typeLabel: props.typeLabel,
+            graph: props.graph,
+            kicker: t("share.baselineToday"),
+            moveLabel: t("today.move"),
+          },
+          { title: t("share.baselineToday") }
+        );
       } catch (e) {
         if (e instanceof DOMException && e.name === "AbortError") {
           /* user cancelled share sheet */
@@ -211,6 +203,19 @@ export function ShareBaselineButton(props: ShareBaselineButtonProps) {
         <p className="mt-1 max-w-[14rem] text-right text-xs text-danger" role="alert">
           {error}
         </p>
+      ) : null}
+      {props.variant === "natal" ? (
+        <SharePreviewSheet
+          open={previewOpen}
+          onClose={() => setPreviewOpen(false)}
+          initialAspect={previewAspect}
+          typeLabel={props.typeLabel}
+          profileLabel={props.profileLabel}
+          strategyLabel={props.strategyLabel}
+          authorityLabel={props.authorityLabel}
+          firstName={props.firstName}
+          graph={props.graph}
+        />
       ) : null}
     </div>
   );

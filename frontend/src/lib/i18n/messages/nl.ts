@@ -651,6 +651,18 @@ export const messages = {
   "share.moreSizes": "Meer deelformaten",
   "share.failed": "Delen lukte nu niet",
   "share.downloadFallback": "Afbeelding downloaden",
+  "share.sheetTitle": "Deel je chart",
+  "share.sheetSubtitle": "Kies een stijl en formaat voordat je deelt.",
+  "share.paperLabel": "Stijl",
+  "share.paper.linen": "Linnen",
+  "share.paper.forest": "Bosgroen",
+  "share.paper.basalt": "Basalt",
+  "share.formatLabel": "Formaat",
+  "share.showFirstName": "Toon voornaam ({name})",
+  "share.shareImage": "Deel afbeelding",
+  "share.savedImage": "Afbeelding opgeslagen",
+  "share.privacyNote": "Alleen je chartpatroon is zichtbaar. Je geboortegegevens blijven privé.",
+  "share.close": "Sluiten",
 
 
   'chart.firstRun.title': 'Je Chart',

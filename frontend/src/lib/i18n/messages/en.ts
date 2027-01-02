@@ -651,6 +651,18 @@ export const messages = {
   "share.moreSizes": "More share sizes",
   "share.failed": "Could not share right now",
   "share.downloadFallback": "Download image",
+  "share.sheetTitle": "Share your chart",
+  "share.sheetSubtitle": "Pick a paper and format before sharing.",
+  "share.paperLabel": "Paper",
+  "share.paper.linen": "Linen",
+  "share.paper.forest": "Forest",
+  "share.paper.basalt": "Basalt",
+  "share.formatLabel": "Format",
+  "share.showFirstName": "Show first name ({name})",
+  "share.shareImage": "Share image",
+  "share.savedImage": "Image saved to your device",
+  "share.privacyNote": "Only your chart pattern is shown. Birth details stay private.",
+  "share.close": "Close",
 
 
   'chart.firstRun.title': 'Your chart',

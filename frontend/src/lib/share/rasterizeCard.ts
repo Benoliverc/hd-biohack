@@ -22,7 +22,7 @@ function waitFrames(n = 2): Promise<void> {
  * (sRGB). Never captures live app chrome / nav / Why drawer.
  *
  * Raster path:
- * 1. Flatten nested BodyGraph SVGs to PNG `<img>`s (pure SVG → canvas — no
+ * 1. Flatten nested BodyGraph SVGs to PNG `<img>`s (pure SVG -> canvas, no
  *    foreignObject, so Chromium does not taint on that step).
  * 2. Prefer `html-to-image` `toBlob` on the mounted card node.
  * 3. If Chromium still taints (foreignObject internals), fall back to
@@ -53,6 +53,16 @@ export async function rasterizeOffscreenCard(
     "opacity:1",
   ].join(";");
   document.body.appendChild(host);
+  const serifScope = document.querySelector(".display-serif-scope");
+  if (serifScope) {
+    const displayFont = window
+      .getComputedStyle(serifScope)
+      .getPropertyValue("--font-display")
+      .trim();
+    if (displayFont) {
+      host.style.setProperty("--font-display", displayFont);
+    }
+  }
 
   let root: Root | null = createRoot(host);
   try {
@@ -185,8 +195,9 @@ async function elementToPngBlob(
   width: number,
   height: number
 ): Promise<Blob> {
+  const bg = el.style.backgroundColor || "#F6F3EC";
   if (!el.style.backgroundColor) {
-    el.style.backgroundColor = "#F7F6F2";
+    el.style.backgroundColor = bg;
   }
   el.style.width = `${width}px`;
   el.style.height = `${height}px`;
@@ -200,7 +211,7 @@ async function elementToPngBlob(
       canvasWidth: width,
       canvasHeight: height,
       pixelRatio: 1,
-      backgroundColor: "#F7F6F2",
+      backgroundColor: bg,
       cacheBust: true,
       skipAutoScale: true,
     });
@@ -218,7 +229,7 @@ async function elementToPngBlob(
       width,
       height,
       scale: 1,
-      backgroundColor: "#F7F6F2",
+      backgroundColor: bg,
       useCORS: true,
       allowTaint: false,
       foreignObjectRendering: false,
@@ -234,7 +245,7 @@ async function elementToPngBlob(
         colorSpace: "srgb",
       } as CanvasRenderingContext2DSettings);
       if (!ctx) throw new Error("Canvas 2D unavailable");
-      ctx.fillStyle = "#F7F6F2";
+      ctx.fillStyle = bg;
       ctx.fillRect(0, 0, width, height);
       ctx.drawImage(canvas, 0, 0, width, height);
       return canvasToPngBlob(normalized);
