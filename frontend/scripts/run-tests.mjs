@@ -44,6 +44,7 @@ const CURATED_SCRIPTS = [
   "assert-today-empty-no-me-chart.mjs",
   "assert-today-lower-cards.mjs",
   "assert-today-moon-move-copy.mjs",
+  "assert-today-move-clarity.mjs",
   "assert-today-option1-checked.mjs",
   "assert-today-v2-redesign.mjs",
   "assert-today-weather-vs-season.mjs",
