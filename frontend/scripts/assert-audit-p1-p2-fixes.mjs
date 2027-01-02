@@ -163,8 +163,8 @@ assert.match(
 );
 assert.match(read("src/components/TodayIndication.tsx"), /displayType\(natalType,\s*locale\)/);
 assert.match(read("src/components/TodayIndication.tsx"), /\.inert\s*=\s*whyFlipped/);
-assert.match(read("src/app/transits/page.tsx"), /t\("today\.planet\.Sun"\)/);
-assert.match(read("src/app/transits/page.tsx"), /t\("today\.planet\.Earth"\)/);
+assert.match(read("src/app/transits/page.tsx"), /displayPlanet\("Sun",\s*locale\)/);
+assert.match(read("src/app/transits/page.tsx"), /displayPlanet\("Earth",\s*locale\)/);
 assert.match(read("src/components/soul/SoulPendingPopup.tsx"), /const unsnoozed = pending\.filter/);
 assert.match(read("src/components/soul/SoulPendingBanner.tsx"), /soulLink\.pendingTotal/);
 assert.match(read("src/components/soul/SoulInviteSheet.tsx"), /Share\.share\(\{[\s\S]*?shareShortText/);

@@ -2690,6 +2690,8 @@ def _redacted_chart_payload(chart_json: dict | None) -> dict:
         presented.pop(key, None)
     presented.pop("sun_personality", None)
     presented.pop("sun_design", None)
+    presented.pop("incarnation_cross", None)
+    presented.pop("variables", None)
     if "personality" in presented:
         presented["personality"] = _sanitize_gate_only_rows(presented.get("personality"))
     if "design" in presented:

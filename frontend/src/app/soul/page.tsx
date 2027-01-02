@@ -913,10 +913,12 @@ function SoulUnlockedContent({ canAddMore = true }: { canAddMore?: boolean }) {
     }));
     const firstEm = result.channel_roles?.electromagnetic?.[0];
     const firstComp = result.channel_roles?.companionship?.[0];
+    const emGates = Array.isArray(firstEm?.gates) ? (firstEm.gates as number[]) : [];
+    const compGates = Array.isArray(firstComp?.gates) ? (firstComp.gates as number[]) : [];
     const highlightTitle = firstEm
-      ? displayChannelName(firstEm.gates || [], String(firstEm.channel || ""), locale)
+      ? displayChannelName(emGates, String(firstEm.channel || ""), locale)
       : firstComp
-        ? displayChannelName(firstComp.gates || [], String(firstComp.channel || ""), locale)
+        ? displayChannelName(compGates, String(firstComp.channel || ""), locale)
         : closed.heading;
     const highlightBody = closed.paragraph1 || result.signature?.subtext || "";
     return {

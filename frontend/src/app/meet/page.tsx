@@ -368,7 +368,10 @@ function MeetInner() {
             birth_date: birth.birthDate,
             birth_time: birth.timeUnknown ? "12:00" : birth.birthTime,
             time_unknown: birth.timeUnknown,
-            timezone: saved.chart?.timezone ?? birth.timezone ?? null,
+            timezone:
+              typeof saved.chart?.timezone === "string"
+                ? saved.chart.timezone
+                : birth.timezone ?? null,
             slot_kind: "self",
             role: "self",
           });
