@@ -418,7 +418,7 @@ export function HomeLiveCards({
       </div>
 
       {/* 4. SOUL CARD (read-only destination to /soul) */}
-      {biohackingUnlocked && soul ? (
+      {soul ? (
         <Link
           href="/soul"
           data-testid="home-card-soul"

@@ -2966,6 +2966,8 @@ def accept_soul_invite(
                 already_connected=True,
                 sender_name=sender_name,
             )
+        if existing.status == "ignored" and existing.recipient_user_id == current.id:
+            raise HTTPException(403, "This connection request is not available.")
         _check_soul_add_allowed(db, current)
         if existing.requester_user_id == current.id:
             existing.status = "accepted"

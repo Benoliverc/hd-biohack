@@ -83,18 +83,20 @@ export default function TodaySoulHighlight({
   const personId = person?.id ?? null;
 
   useEffect(() => {
-    if (!biohackingUnlocked || userId == null || chartId == null || !hasNatal) {
+    if (userId == null || chartId == null || !hasNatal) {
       setPeople([]);
       setPeopleReady(true);
       return;
     }
     let cancelled = false;
     setPeopleReady(false);
-    api
-      .charts(userId)
-      .then((rows) => {
+    Promise.all([
+      api.charts(userId),
+      api.getSoulConnections().catch(() => ({ connected: [], pending: [] })),
+    ])
+      .then(([rows, conn]) => {
         if (cancelled) return;
-        setPeople(rows);
+        setPeople([...rows, ...(conn.connected || [])]);
         setPeopleReady(true);
       })
       .catch(() => {
@@ -105,11 +107,10 @@ export default function TodaySoulHighlight({
     return () => {
       cancelled = true;
     };
-  }, [biohackingUnlocked, userId, chartId, hasNatal]);
+  }, [userId, chartId, hasNatal]);
 
   useEffect(() => {
     if (
-      !biohackingUnlocked ||
       userId == null ||
       chartId == null ||
       !hasNatal ||
@@ -147,7 +148,7 @@ export default function TodaySoulHighlight({
     return () => {
       cancelled = true;
     };
-  }, [biohackingUnlocked, userId, chartId, hasNatal, personId]);
+  }, [userId, chartId, hasNatal, personId]);
 
   const view: SoulHighlightView | null = useMemo(() => {
     if (!person || !pair) return null;
@@ -161,7 +162,7 @@ export default function TodaySoulHighlight({
   }, [person, pair, locale, dayKey, transitGates]);
 
   const visible = shouldShowSoulHighlight({
-    proUnlocked: biohackingUnlocked,
+    proUnlocked: biohackingUnlocked || others.length > 0,
     hasNatal,
     otherPeopleCount: peopleReady ? others.length : 0,
     pairLoaded: pairReady && Boolean(view),

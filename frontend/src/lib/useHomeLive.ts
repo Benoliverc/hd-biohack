@@ -90,13 +90,20 @@ export function useHomeLive(args: {
 
     (async () => {
       let rows: SavedChartRow[] = [];
+      let linkedRows: SavedChartRow[] = [];
       try {
-        rows = await api.charts(userId);
+        const [chartRows, connRes] = await Promise.all([
+          api.charts(userId),
+          api.getSoulConnections().catch(() => ({ connected: [], pending: [] })),
+        ]);
+        rows = chartRows;
+        linkedRows = connRes.connected || [];
       } catch {
         if (!cancelled) setState(EMPTY);
         return;
       }
       if (cancelled) return;
+      const allSoulRows: SavedChartRow[] = [...rows, ...linkedRows];
       const you = pickYouChartRow(rows, chartId);
       const decideLine = howYouDecideLine(you, locale);
       const chart = chartDetailsFromRow(you, locale);
@@ -125,21 +132,22 @@ export function useHomeLive(args: {
         ? api.protocol(userId, chartId, { yesterdayLeadFingerprint: yFp, dayKey: day }).catch(() => null)
         : Promise.resolve(null);
 
-      const soulP: Promise<{ soul: HomeSoulSummary | null; soulEmpty: boolean }> = proUnlocked
+      const pickedPerson = pickHomeSoulPerson(allSoulRows, you?.id ?? chartId, userId);
+      const canLoadSoul = proUnlocked || Boolean(pickedPerson);
+      const soulP: Promise<{ soul: HomeSoulSummary | null; soulEmpty: boolean }> = canLoadSoul
         ? (async () => {
-            const person = pickHomeSoulPerson(rows, you?.id ?? chartId, userId);
-            if (!you || !person) {
-              return { soul: null, soulEmpty: true };
+            if (!you || !pickedPerson) {
+              return { soul: null, soulEmpty: proUnlocked };
             }
             try {
               const reading = await api.soulSync({
                 user_id: userId,
                 self_chart_id: you.id,
-                friend_chart_id: person.id,
+                friend_chart_id: pickedPerson.id,
                 context: "life",
               });
               if (!reading?.signature?.id) return { soul: null, soulEmpty: false };
-              const isPartner = person.role === "partner" || reading.friend?.role === "partner";
+              const isPartner = pickedPerson.role === "partner" || reading.friend?.role === "partner";
               const partnerCopy = isPartner ? partnerSignatureForId(reading.signature.id, t) : null;
               const friendCopy = isPartner ? null : friendSignatureForId(reading.signature.id, t);
               const copy = partnerCopy ?? friendCopy;
@@ -149,13 +157,13 @@ export function useHomeLive(args: {
                 ? partnerCopy.hook || partnerCopy.body || ""
                 : friendCopy?.body || "";
               const signatureCue = firstSentence(rawCue) || undefined;
-              const personName = person.label?.trim() || t("home.soul.person");
+              const personName = pickedPerson.label?.trim() || t("home.soul.person");
               return {
                 soul: {
                   personName,
                   isPartner,
                   youTypeProfile: quietPairLabel(you.type, you.profile),
-                  personTypeProfile: quietPairLabel(person.type, person.profile),
+                  personTypeProfile: quietPairLabel(pickedPerson.type, pickedPerson.profile),
                   signatureTitle,
                   signatureChip: copy?.chip || undefined,
                   signatureCue,

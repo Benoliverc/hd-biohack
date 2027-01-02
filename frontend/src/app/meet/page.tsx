@@ -183,6 +183,10 @@ function MeetInner() {
 
   const dateRef = useRef<HTMLInputElement>(null);
   const autoPreviewDoneRef = useRef<string | null>(null);
+  const tRef = useRef(t);
+  tRef.current = t;
+  const loadedKeyRef = useRef<string | null>(null);
+  const navigatingOutRef = useRef(false);
   const genRef = useRef(0);
 
   useEffect(() => {
@@ -194,6 +198,12 @@ function MeetInner() {
   useEffect(() => {
     if (!sessionReady) return;
     if (user && natalBindingLoading) return;
+    if (navigatingOutRef.current) return;
+
+    const loadKey = `${code}:${user?.id ?? "guest"}:${natalChart?.id ?? "none"}`;
+    if (loadedKeyRef.current === loadKey) return;
+    loadedKeyRef.current = loadKey;
+
     if (!isValidSoulInviteCode(code)) {
       setStage("missing");
       return;
@@ -241,12 +251,12 @@ function MeetInner() {
         if (isApiError(err) && err.status === 404) {
           setStage("missing");
         } else {
-          setError(err instanceof Error ? err.message : t("soulLink.loadError"));
+          setError(err instanceof Error ? err.message : tRef.current("soulLink.loadError"));
           setStage("missing");
         }
       }
     })();
-  }, [code, sessionReady, user, natalChart, natalBindingLoading, t]);
+  }, [code, sessionReady, user, natalChart, natalBindingLoading]);
 
   const patchBirth = (patch: Partial<FirstRunBirth>) => {
     setBirth((prev) => ({ ...prev, ...patch }));
@@ -344,8 +354,10 @@ function MeetInner() {
         });
       }
       const acc = await api.acceptSoulInvite(code);
+      navigatingOutRef.current = true;
       router.replace(`/soul?person=${encodeURIComponent(String(acc.virtual_chart_id))}`);
     } catch (err) {
+      navigatingOutRef.current = false;
       setError(err instanceof Error ? err.message : t("soulLink.acceptError"));
     } finally {
       setBusy(false);
@@ -416,9 +428,11 @@ function MeetInner() {
         }
       }
 
+      navigatingOutRef.current = true;
       setSessionUser(session.user);
       router.replace(dest);
     } catch (err) {
+      navigatingOutRef.current = false;
       const status = isApiError(err) ? err.status : 0;
       const msg = err instanceof Error ? err.message : "";
       if (status === 400) {

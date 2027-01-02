@@ -58,6 +58,284 @@ const svg = qrMod.qrMatrixToSvgPath(qr1.modules, 3, 2.2);
 assert.equal(svg.viewBox, qr1.size + 6, "viewBox includes quiet zone on both sides");
 assert.ok(svg.path.length > 500 && svg.path.startsWith("M"), "SVG path must be populated");
 
+// 1b. Independent ISO/IEC 18004 QR decoder (Level Q, V1..V6) + RS syndrome + erasure budget test
+const DEC_VERSIONS = [
+  { version: 1, size: 21, total: 26, data: 13, ecc: 13, blocks: [13], aligns: [] },
+  { version: 2, size: 25, total: 44, data: 22, ecc: 22, blocks: [22], aligns: [6, 18] },
+  { version: 3, size: 29, total: 70, data: 34, ecc: 18, blocks: [17, 17], aligns: [6, 22] },
+  { version: 4, size: 33, total: 100, data: 48, ecc: 26, blocks: [24, 24], aligns: [6, 26] },
+  { version: 5, size: 37, total: 134, data: 62, ecc: 18, blocks: [15, 15, 16, 16], aligns: [6, 30] },
+  { version: 6, size: 41, total: 172, data: 76, ecc: 24, blocks: [19, 19, 19, 19], aligns: [6, 34] },
+];
+
+const DEC_GF_EXP = new Uint8Array(512);
+const DEC_GF_LOG = new Uint8Array(256);
+{
+  let x = 1;
+  for (let i = 0; i < 255; i += 1) {
+    DEC_GF_EXP[i] = x;
+    DEC_GF_LOG[x] = i;
+    x <<= 1;
+    if (x & 0x100) x ^= 0x11d;
+  }
+  for (let i = 255; i < 512; i += 1) DEC_GF_EXP[i] = DEC_GF_EXP[i - 255];
+}
+const decGfMul = (a, b) => (a === 0 || b === 0 ? 0 : DEC_GF_EXP[DEC_GF_LOG[a] + DEC_GF_LOG[b]]);
+const decMaskBit = (maskId, r, c) => {
+  switch (maskId) {
+    case 0: return (r + c) % 2 === 0;
+    case 1: return r % 2 === 0;
+    case 2: return c % 3 === 0;
+    case 3: return (r + c) % 3 === 0;
+    case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+    case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+    case 6: return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+    case 7: return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+    default: throw new Error(`Invalid maskId ${maskId}`);
+  }
+};
+
+function buildReservedMask(spec) {
+  const { size, aligns } = spec;
+  const res = Array.from({ length: size }, () => Array(size).fill(false));
+  const markFinder = (top, left) => {
+    for (let dr = -1; dr <= 7; dr += 1) {
+      for (let dc = -1; dc <= 7; dc += 1) {
+        const r = top + dr;
+        const c = left + dc;
+        if (r >= 0 && r < size && c >= 0 && c < size) res[r][c] = true;
+      }
+    }
+  };
+  markFinder(0, 0);
+  markFinder(0, size - 7);
+  markFinder(size - 7, 0);
+  for (const ar of aligns) {
+    for (const ac of aligns) {
+      if (res[ar][ac]) continue;
+      for (let dr = -2; dr <= 2; dr += 1) {
+        for (let dc = -2; dc <= 2; dc += 1) res[ar + dr][ac + dc] = true;
+      }
+    }
+  }
+  for (let i = 8; i < size - 8; i += 1) {
+    res[6][i] = true;
+    res[i][6] = true;
+  }
+  for (let i = 0; i < 9; i += 1) {
+    if (i !== 6) {
+      res[8][i] = true;
+      res[i][8] = true;
+    }
+  }
+  for (let i = 0; i < 8; i += 1) res[8][size - 1 - i] = true;
+  for (let i = 0; i < 7; i += 1) res[size - 1 - i][8] = true;
+  res[size - 8][8] = true;
+  return res;
+}
+
+function readDataPositions(spec, reserved) {
+  const { size } = spec;
+  const positions = [];
+  let goingUp = true;
+  for (let right = size - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (let step = 0; step < size; step += 1) {
+      const r = goingUp ? size - 1 - step : step;
+      for (let lr = 0; lr < 2; lr += 1) {
+        const c = right - lr;
+        if (!reserved[r][c]) positions.push([r, c]);
+      }
+    }
+    goingUp = !goingUp;
+  }
+  return positions;
+}
+
+function buildInterleaveMap(spec) {
+  const map = [];
+  const maxData = Math.max(...spec.blocks);
+  for (let i = 0; i < maxData; i += 1) {
+    for (let b = 0; b < spec.blocks.length; b += 1) {
+      if (i < spec.blocks[b]) map.push({ blockIdx: b, byteIdx: i });
+    }
+  }
+  for (let i = 0; i < spec.ecc; i += 1) {
+    for (let b = 0; b < spec.blocks.length; b += 1) {
+      map.push({ blockIdx: b, byteIdx: spec.blocks[b] + i });
+    }
+  }
+  return map;
+}
+
+function bchRemainder(bits15) {
+  let rem = bits15;
+  for (let i = 14; i >= 10; i -= 1) {
+    if ((rem >>> i) & 1) rem ^= 0x537 << (i - 10);
+  }
+  return rem;
+}
+
+function decodeQrMatrix(modules) {
+  const size = modules.length;
+  const spec = DEC_VERSIONS.find((v) => v.size === size);
+  assert.ok(spec, `Unsupported QR size ${size}`);
+
+  // Read BOTH 15-bit format copies (MSB = bit 14, LSB = bit 0)
+  let copy1 = 0;
+  for (let i = 0; i <= 5; i += 1) copy1 = (copy1 << 1) | (modules[8][i] ? 1 : 0);
+  copy1 = (copy1 << 1) | (modules[8][7] ? 1 : 0);
+  copy1 = (copy1 << 1) | (modules[8][8] ? 1 : 0);
+  copy1 = (copy1 << 1) | (modules[7][8] ? 1 : 0);
+  for (let i = 9; i <= 14; i += 1) copy1 = (copy1 << 1) | (modules[14 - i][8] ? 1 : 0);
+
+  let copy2 = 0;
+  for (let i = 14; i >= 8; i -= 1) copy2 = (copy2 << 1) | (modules[size - 15 + i][8] ? 1 : 0);
+  for (let i = 7; i >= 0; i -= 1) copy2 = (copy2 << 1) | (modules[8][size - 1 - i] ? 1 : 0);
+
+  assert.equal(copy1, copy2, `QR V${spec.version} format copies differ`);
+  const unmaskedFmt = copy1 ^ 0x5412;
+  assert.equal(bchRemainder(unmaskedFmt), 0, `QR V${spec.version} BCH(15,5) format check failed`);
+  const eccBits = (unmaskedFmt >>> 13) & 0b11;
+  const maskId = (unmaskedFmt >>> 10) & 0b111;
+  assert.equal(eccBits, 0b11, `QR V${spec.version} ECC level must be Q (0b11), got ${eccBits}`);
+
+  const reserved = buildReservedMask(spec);
+  const positions = readDataPositions(spec, reserved);
+  const totalCodewordBits = spec.total * 8;
+  assert.ok(positions.length >= totalCodewordBits, `Not enough data modules in V${spec.version}`);
+
+  const codewords = new Array(spec.total).fill(0);
+  for (let bitIdx = 0; bitIdx < totalCodewordBits; bitIdx += 1) {
+    const [r, c] = positions[bitIdx];
+    const bit = modules[r][c] !== decMaskBit(maskId, r, c) ? 1 : 0;
+    codewords[bitIdx >>> 3] = (codewords[bitIdx >>> 3] << 1) | bit;
+  }
+
+  // De-interleave into RS blocks and verify all RS GF(256) syndromes === 0
+  const interleave = buildInterleaveMap(spec);
+  assert.equal(interleave.length, spec.total);
+  const fullBlocks = spec.blocks.map((dLen) => new Array(dLen + spec.ecc).fill(0));
+  for (let cwIdx = 0; cwIdx < spec.total; cwIdx += 1) {
+    const { blockIdx, byteIdx } = interleave[cwIdx];
+    fullBlocks[blockIdx][byteIdx] = codewords[cwIdx];
+  }
+  for (let b = 0; b < fullBlocks.length; b += 1) {
+    const blk = fullBlocks[b];
+    for (let s = 0; s < spec.ecc; s += 1) {
+      const root = DEC_GF_EXP[s];
+      let val = 0;
+      for (const coeff of blk) val = decGfMul(val, root) ^ coeff;
+      assert.equal(val, 0, `QR V${spec.version} block ${b} RS syndrome ${s} != 0`);
+    }
+  }
+
+  // Concatenate data bytes and decode Byte mode (0100) + 8-bit length + UTF-8
+  const dataBits = [];
+  for (let b = 0; b < fullBlocks.length; b += 1) {
+    for (let i = 0; i < spec.blocks[b]; i += 1) {
+      const byte = fullBlocks[b][i];
+      for (let k = 7; k >= 0; k -= 1) dataBits.push((byte >>> k) & 1);
+    }
+  }
+  const readBits = (offset, len) => {
+    let v = 0;
+    for (let i = 0; i < len; i += 1) v = (v << 1) | dataBits[offset + i];
+    return v;
+  };
+  assert.equal(readBits(0, 4), 0b0100, `QR V${spec.version} mode must be Byte (0100)`);
+  const byteLen = readBits(4, 8);
+  const outBytes = new Uint8Array(byteLen);
+  for (let i = 0; i < byteLen; i += 1) outBytes[i] = readBits(12 + i * 8, 8);
+  return { version: spec.version, text: new TextDecoder("utf-8", { fatal: true }).decode(outBytes) };
+}
+
+const qrVectors = [
+  { expectedVersion: 1, text: "https://a.b" },
+  { expectedVersion: 2, text: "https://hdbaseline.c" },
+  { expectedVersion: 3, text: "https://hdbaseline.com/meet?c=12" },
+  { expectedVersion: 4, text: sampleUrl },
+  { expectedVersion: 5, text: "https://hdbaseline.com/meet?c=Ab3xK9mPq2wZ7rT4&lang=nl&v=202" },
+  { expectedVersion: 6, text: "https://hdbaseline.com/meet?c=Ab3xK9mPq2wZ7rT4&utm_source=baseline_app_v23" },
+  { expectedVersion: 2, text: "privé·één" },
+];
+for (const vec of qrVectors) {
+  const enc = qrMod.encodeQrMatrix(vec.text);
+  const dec = decodeQrMatrix(enc.modules);
+  assert.equal(dec.version, vec.expectedVersion, `Expected V${vec.expectedVersion} for "${vec.text}"`);
+  assert.equal(dec.text, vec.text, `QR decode mismatch for V${vec.expectedVersion}`);
+}
+assert.throws(
+  () => qrMod.encodeQrMatrix("a".repeat(75)),
+  /too long/i,
+  "QR encoder must reject payloads > 74 bytes for Level Q V6",
+);
+
+// Center emblem erasure resilience check on V4-Q (clearCenterRadius = 2.2)
+{
+  const v4Spec = DEC_VERSIONS[3];
+  const reserved = buildReservedMask(v4Spec);
+  const positions = readDataPositions(v4Spec, reserved);
+  const interleave = buildInterleaveMap(v4Spec);
+  const center = (v4Spec.size - 1) / 2;
+  const damagedPerBlock = v4Spec.blocks.map(() => new Set());
+  let clearedModules = 0;
+  for (let bitIdx = 0; bitIdx < v4Spec.total * 8; bitIdx += 1) {
+    const [r, c] = positions[bitIdx];
+    if (Math.hypot(r - center, c - center) <= 2.2) {
+      clearedModules += 1;
+      const cwIdx = bitIdx >>> 3;
+      const { blockIdx, byteIdx } = interleave[cwIdx];
+      damagedPerBlock[blockIdx].add(byteIdx);
+    }
+  }
+  const blindErrorBudget = Math.floor(v4Spec.ecc / 2);
+  assert.ok(clearedModules > 0, "Expected center emblem to cover at least one data module");
+  for (let b = 0; b < damagedPerBlock.length; b += 1) {
+    assert.ok(
+      damagedPerBlock[b].size <= blindErrorBudget,
+      `Center emblem damages ${damagedPerBlock[b].size} bytes in block ${b}, exceeding blind budget ${blindErrorBudget}`,
+    );
+  }
+}
+
+// 1c. Negative virtual ID runtime unit test on soulLastSelected.ts
+{
+  const store = new Map();
+  const prevLs = globalThis.localStorage;
+  globalThis.localStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => { store.set(String(k), String(v)); },
+    removeItem: (k) => { store.delete(String(k)); },
+    clear: () => { store.clear(); },
+  };
+  try {
+    const lsJs = stripTypeScriptTypes(read("src/lib/soulLastSelected.ts"), { mode: "strip" });
+    const lsMod = await import(
+      `data:text/javascript;base64,${Buffer.from(lsJs, "utf8").toString("base64")}`
+    );
+    lsMod.writeSoulLastPersonId(99, -42);
+    assert.equal(lsMod.readSoulLastPersonId(99), -42, "Negative virtual ID must round-trip in localStorage");
+    const picked = lsMod.pickSoulOpenPerson({
+      options: [
+        { id: -1, role: "person", slot_kind: "friend" },
+        { id: -42, role: "person", slot_kind: "friend" },
+      ],
+      meId: 10,
+      previousId: null,
+      rememberedId: -42,
+    });
+    assert.equal(picked, -42, "pickSoulOpenPerson must honor remembered negative virtual ID");
+    const recent = lsMod.recordSoulRecentPersonId([-1, 5, -42], -42);
+    assert.deepEqual(recent, [-42, -1, 5], "recordSoulRecentPersonId must dedupe and promote negative virtual ID");
+    lsMod.writeSoulRecentPersonIds(99, recent);
+    assert.deepEqual(lsMod.readSoulRecentPersonIds(99), [-42, -1, 5]);
+  } finally {
+    if (prevLs === undefined) delete globalThis.localStorage;
+    else globalThis.localStorage = prevLs;
+  }
+}
+
 // 2. Static export safety for Capacitor mobile builds
 const meetEntries = readdirSync(resolve(root, "src/app/meet"));
 assert.ok(meetEntries.includes("page.tsx"), "src/app/meet/page.tsx must exist");
@@ -68,6 +346,32 @@ assert.ok(
 const meetPage = read("src/app/meet/page.tsx");
 assert.match(meetPage, /<Suspense[\s>]/, "/meet/page.tsx wraps useSearchParams in Suspense");
 assert.match(meetPage, /useSearchParams\(/, "/meet/page.tsx reads ?c= query param");
+
+// Regression guards for Bugs #1-#4 uncovered during deep integration audit
+assert.match(meetPage, /\btRef\b/, "meet/page.tsx stabilizes t via tRef");
+assert.match(meetPage, /\bloadedKeyRef\b/, "meet/page.tsx guards load effect via loadedKeyRef");
+assert.match(meetPage, /\bnavigatingOutRef\b/, "meet/page.tsx guards redirect via navigatingOutRef");
+assert.match(
+  meetPage,
+  /\}, \[code, sessionReady, user, natalChart, natalBindingLoading\]\);/,
+  "meet/page.tsx load effect must not depend on t",
+);
+const compassSheet = read("src/components/soul/EnergyCompassSheet.tsx");
+assert.match(
+  compassSheet,
+  /node\.row\.source !== "linked"[\s\S]{0,220}data-testid="compass-open-chart"/,
+  "EnergyCompassSheet hides dead /profile?person=-N link for linked rows",
+);
+const useHomeLiveSrc = read("src/lib/useHomeLive.ts");
+const homeLiveCardsSrc = read("src/components/home/HomeLiveCards.tsx");
+const todayHighlightSrc = read("src/components/TodaySoulHighlight.tsx");
+assert.match(useHomeLiveSrc, /getSoulConnections\(/, "useHomeLive merges linked Soul connections");
+assert.match(todayHighlightSrc, /getSoulConnections\(/, "TodaySoulHighlight merges linked Soul connections");
+assert.doesNotMatch(
+  homeLiveCardsSrc,
+  /\{biohackingUnlocked && soul \? \(/,
+  "HomeLiveCards renders live Soul card for grandfathered Free users",
+);
 
 const authGate = read("src/components/AuthGate.tsx");
 const header = read("src/components/Header.tsx");
@@ -103,6 +407,11 @@ assert.doesNotMatch(
   routesPy,
   /raise HTTPException\(403,\s*"Soul sync requires Pro"\)/,
   "Backend /soul/sync must not block grandfathered users",
+);
+assert.match(
+  routesPy,
+  /existing\.status == "ignored" and existing\.recipient_user_id == current\.id/,
+  "Backend blocks ignored recipient re-spam on accept",
 );
 assert.match(routesPy, /def _redacted_chart_payload/, "Backend redacts raw birth fields on linked connections");
 assert.match(routesPy, /SoulInvite/, "Backend uses SoulInvite model");
@@ -161,5 +470,5 @@ assert.equal(buf.readUInt32BE(16), 1200, "OG PNG width must be 1200");
 assert.equal(buf.readUInt32BE(20), 630, "OG PNG height must be 630");
 
 console.log(
-  `PASS assert-soul-link-sharing (QR=${qr1.size}x${qr1.size}, keys=${enMap.size}, OG=1200x630)`,
+  `PASS assert-soul-link-sharing (QR=V1..V6 decoded, erasure<=13B/blk, negIDs ok, keys=${enMap.size}, OG=1200x630)`,
 );
