@@ -416,6 +416,14 @@ assert.match(
 assert.match(routesPy, /def _redacted_chart_payload/, "Backend redacts raw birth fields on linked connections");
 assert.match(routesPy, /SoulInvite/, "Backend uses SoulInvite model");
 assert.match(routesPy, /SoulConnection/, "Backend uses SoulConnection model");
+const adminSubPanels = read("src/components/admin/AdminSubPanels.tsx");
+const adminPageSrc = read("src/app/admin/page.tsx");
+const usagePy = readRepo("backend/app/usage.py");
+assert.match(adminSubPanels, /data-testid="admin-soul-links-insights"/, "AdminSubPanels renders Soul invite links panel");
+assert.match(adminPageSrc, /\{\s*id:\s*"soul_link",\s*label:\s*"Soul links"\s*\}/, "Admin Logbook wires soul_link filter");
+assert.match(adminPageSrc, /data-testid="person-soul-link-status"/, "Admin Person Detail shows Soul link status");
+assert.match(adminPageSrc, /data-testid="person-linked-soul-count"/, "Admin Person Detail shows linked Soul count");
+assert.match(usagePy, /def compute_soul_link_stats\(/, "Backend defines compute_soul_link_stats");
 
 // 5. EN/NL soulLink.* exact parity, placeholders, zero dashes, zero formal u/uw, zero free/gratis, NL diacritics
 function extractSoulLinkMap(src) {

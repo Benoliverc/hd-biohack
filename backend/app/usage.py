@@ -16,7 +16,16 @@ from sqlalchemy.orm import Session
 
 from .config import get_settings
 from .database import SessionLocal
-from .models import NatalChart, ProtocolCompletion, SupplementInventory, UsageEvent, User, WeeklyProtocol
+from .models import (
+    NatalChart,
+    ProtocolCompletion,
+    SoulConnection,
+    SoulInvite,
+    SupplementInventory,
+    UsageEvent,
+    User,
+    WeeklyProtocol,
+)
 from .time_utils import utcnow_naive
 
 logger = logging.getLogger(__name__)
@@ -58,6 +67,12 @@ CLIENT_ERROR_SOURCES = (
     "unhandled_rejection",
 )
 ACTION_EVENT_TYPES = ("login", "signup", "chart_generated", "protocol_generated")
+SOUL_LINK_EVENT_TYPES = (
+    "soul_invite_created",
+    "soul_invite_previewed",
+    "soul_invite_accepted",
+    "soul_connection_approved",
+)
 LITERACY_ACTIONS = ("open", "got_it", "jump")
 LITERACY_VARIANTS = ("today", "chart", "soul", "protocols")
 FUNNEL_STEP_LABELS = (
@@ -269,9 +284,12 @@ def list_usage_events(
 ) -> tuple[int, list[dict[str, Any]]]:
     q = db.query(UsageEvent)
     if event_type:
-        if event_type not in EVENT_TYPES:
+        if event_type == "soul_link":
+            q = q.filter(UsageEvent.event_type.in_(SOUL_LINK_EVENT_TYPES))
+        elif event_type not in EVENT_TYPES:
             return 0, []
-        q = q.filter(UsageEvent.event_type == event_type)
+        else:
+            q = q.filter(UsageEvent.event_type == event_type)
     else:
         # Default logbook: action types only — do not flood with page_view.
         q = q.filter(UsageEvent.event_type.in_(ACTION_EVENT_TYPES))
@@ -1561,6 +1579,111 @@ def compute_literacy_stats(
     }
 
 
+def compute_soul_link_stats(
+    db: Session,
+    *,
+    start: datetime,
+    end: datetime,
+    seed_ids: set[int] | None = None,
+) -> dict[str, Any]:
+    """Soul invite link funnel in the HKT window plus live all-time totals, seed excluded."""
+    if seed_ids is None:
+        seed_ids = _seed_user_id_set(db)
+
+    event_rows = (
+        db.query(UsageEvent.event_type, UsageEvent.user_id, UsageEvent.metadata_json)
+        .filter(
+            UsageEvent.event_type.in_(SOUL_LINK_EVENT_TYPES),
+            UsageEvent.created_at >= start,
+            UsageEvent.created_at < end,
+        )
+        .all()
+    )
+    invites_created = 0
+    previews_total = 0
+    previews_guest = 0
+    previews_signed_in = 0
+    accepts = 0
+    approvals = 0
+
+    for ev_type, uid, meta in event_rows:
+        if uid is not None and uid in seed_ids:
+            continue
+        payload = meta if isinstance(meta, dict) else {}
+        if ev_type == "soul_invite_created":
+            invites_created += 1
+        elif ev_type == "soul_invite_previewed":
+            previews_total += 1
+            if bool(payload.get("authenticated")):
+                previews_signed_in += 1
+            else:
+                previews_guest += 1
+        elif ev_type == "soul_invite_accepted":
+            accepts += 1
+        elif ev_type == "soul_connection_approved":
+            approvals += 1
+
+    preview_to_accept_pct = (
+        round(100.0 * accepts / previews_total, 1) if previews_total else None
+    )
+
+    invite_rows = db.query(SoulInvite.user_id, SoulInvite.status).all()
+    active_invites = 0
+    paused_invites = 0
+    sharers: set[int] = set()
+    for uid, status in invite_rows:
+        if uid is None or int(uid) in seed_ids:
+            continue
+        sharers.add(int(uid))
+        if status == "paused":
+            paused_invites += 1
+        else:
+            active_invites += 1
+
+    conn_rows = db.query(
+        SoulConnection.requester_user_id,
+        SoulConnection.recipient_user_id,
+        SoulConnection.status,
+    ).all()
+    connected_pairs = 0
+    pending_pairs = 0
+    ignored_pairs = 0
+    connected_users: set[int] = set()
+    for req_uid, rec_uid, status in conn_rows:
+        if req_uid is None or rec_uid is None:
+            continue
+        req_i = int(req_uid)
+        rec_i = int(rec_uid)
+        if req_i in seed_ids or rec_i in seed_ids:
+            continue
+        if status == "accepted":
+            connected_pairs += 1
+            connected_users.add(req_i)
+            connected_users.add(rec_i)
+        elif status == "pending":
+            pending_pairs += 1
+            connected_users.add(rec_i)
+        elif status == "ignored":
+            ignored_pairs += 1
+
+    return {
+        "invites_created": invites_created,
+        "previews_total": previews_total,
+        "previews_guest": previews_guest,
+        "previews_signed_in": previews_signed_in,
+        "accepts": accepts,
+        "approvals": approvals,
+        "preview_to_accept_pct": preview_to_accept_pct,
+        "active_invites": active_invites,
+        "paused_invites": paused_invites,
+        "connected_pairs": connected_pairs,
+        "pending_pairs": pending_pairs,
+        "ignored_pairs": ignored_pairs,
+        "unique_sharers": len(sharers),
+        "unique_connected_users": len(connected_users),
+    }
+
+
 def compute_activation_funnel(db: Session, *, period_days: int = 7) -> dict[str, Any]:
     """Signup → Me natal → Today view → Move done for an HKT signup cohort, seed excluded."""
     start, end = hkt_period_bounds(period_days)
@@ -2139,6 +2262,7 @@ def compute_insights(db: Session, *, period_days: int = 30) -> dict[str, Any]:
         "return_d1_pct": round(return_d1, 1) if return_d1 is not None else None,
         "return_d7_pct": round(return_d7, 1) if return_d7 is not None else None,
         "literacy": compute_literacy_stats(db, start=start, end=end, seed_ids=seed_ids),
+        "soul_links": compute_soul_link_stats(db, start=start, end=end, seed_ids=seed_ids),
         "dau_wau_stickiness_pct": stickiness_pct,
         "median_days_since_last_seen": round(median_seen, 1) if median_seen is not None else None,
         "move_quality": {
@@ -2416,6 +2540,34 @@ def get_admin_user_detail(
     people_count = sum(1 for c in charts if (c.slot_kind or "self") == "friend")
     partner_tagged = any((getattr(c, "role", None) or "") == "partner" for c in charts)
 
+    soul_invite_row = (
+        db.query(SoulInvite.status)
+        .filter(SoulInvite.user_id == u.id)
+        .first()
+    )
+    soul_invite_status = str(soul_invite_row[0]) if soul_invite_row else None
+    user_conns = (
+        db.query(SoulConnection.requester_user_id, SoulConnection.recipient_user_id, SoulConnection.status)
+        .filter(
+            or_(
+                SoulConnection.requester_user_id == u.id,
+                SoulConnection.recipient_user_id == u.id,
+            )
+        )
+        .all()
+    )
+    linked_soul_count = sum(
+        1
+        for req_uid, rec_uid, status in user_conns
+        if (rec_uid == u.id and status in ("pending", "accepted"))
+        or (req_uid == u.id and status == "accepted")
+    )
+    pending_soul_requests = sum(
+        1
+        for req_uid, _rec_uid, status in user_conns
+        if req_uid == u.id and status == "pending"
+    )
+
     charts_gen = (
         db.query(UsageEvent)
         .filter(UsageEvent.user_id == u.id, UsageEvent.event_type == "chart_generated")
@@ -2495,6 +2647,9 @@ def get_admin_user_detail(
         "has_me_natal": me_natal,
         "people_count": people_count,
         "partner_tagged": partner_tagged,
+        "soul_invite_status": soul_invite_status,
+        "linked_soul_count": linked_soul_count,
+        "pending_soul_requests": pending_soul_requests,
         "charts_generated": charts_gen,
         "protocols_generated": protocols_gen,
         "page_views": page_views,

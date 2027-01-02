@@ -910,6 +910,23 @@ class AdminOverviewPulseOut(BaseModel):
     client_errors: AdminClientErrorHealthOut | None = None
 
 
+class AdminSoulLinkStatsOut(BaseModel):
+    invites_created: int = 0
+    previews_total: int = 0
+    previews_guest: int = 0
+    previews_signed_in: int = 0
+    accepts: int = 0
+    approvals: int = 0
+    preview_to_accept_pct: float | None = None
+    active_invites: int = 0
+    paused_invites: int = 0
+    connected_pairs: int = 0
+    pending_pairs: int = 0
+    ignored_pairs: int = 0
+    unique_sharers: int = 0
+    unique_connected_users: int = 0
+
+
 class AdminInsightsOut(BaseModel):
     period_days: int
     active_users: int
@@ -931,6 +948,7 @@ class AdminInsightsOut(BaseModel):
     tab_adoption: list[AdminTabAdoptionOut] = Field(default_factory=list)
     hd_type_mix: AdminHdTypeMixOut = Field(default_factory=AdminHdTypeMixOut)
     feature_adoption: AdminFeatureAdoptionOut = Field(default_factory=AdminFeatureAdoptionOut)
+    soul_links: AdminSoulLinkStatsOut = Field(default_factory=AdminSoulLinkStatsOut)
 
 
 class AdminUserListItem(BaseModel):
@@ -983,6 +1001,9 @@ class AdminUserDetailOut(BaseModel):
     has_me_natal: bool = False
     people_count: int = 0
     partner_tagged: bool = False
+    soul_invite_status: str | None = None
+    linked_soul_count: int = 0
+    pending_soul_requests: int = 0
     charts_generated: int = 0
     protocols_generated: int = 0
     page_views: dict[str, int] = Field(default_factory=dict)

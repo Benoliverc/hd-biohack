@@ -615,7 +615,11 @@ export type UsageEventType =
   | "chart_generated"
   | "protocol_generated"
   | "page_view"
-  | "literacy_event";
+  | "literacy_event"
+  | "soul_invite_created"
+  | "soul_invite_previewed"
+  | "soul_invite_accepted"
+  | "soul_connection_approved";
 
 export type PageVisitStat = {
   views: number;
@@ -854,6 +858,23 @@ export type AdminOverviewPulse = {
   client_errors?: AdminClientErrorHealth | null;
 };
 
+export type AdminSoulLinkStats = {
+  invites_created: number;
+  previews_total: number;
+  previews_guest: number;
+  previews_signed_in: number;
+  accepts: number;
+  approvals: number;
+  preview_to_accept_pct: number | null;
+  active_invites: number;
+  paused_invites: number;
+  connected_pairs: number;
+  pending_pairs: number;
+  ignored_pairs: number;
+  unique_sharers: number;
+  unique_connected_users: number;
+};
+
 export type AdminInsights = {
   period_days: number;
   active_users: number;
@@ -875,6 +896,7 @@ export type AdminInsights = {
   tab_adoption?: AdminTabAdoption[];
   hd_type_mix?: AdminHdTypeMix;
   feature_adoption?: AdminFeatureAdoption;
+  soul_links?: AdminSoulLinkStats;
 };
 
 export type AdminUserListItem = {
@@ -925,6 +947,9 @@ export type AdminUserDetail = {
   has_me_natal: boolean;
   people_count: number;
   partner_tagged: boolean;
+  soul_invite_status?: string | null;
+  linked_soul_count?: number;
+  pending_soul_requests?: number;
   charts_generated: number;
   protocols_generated: number;
   page_views: Record<string, number>;

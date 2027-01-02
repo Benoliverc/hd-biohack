@@ -898,3 +898,139 @@ def test_idempotent_init_db_disconnect_reconnect_and_missing_me_chart():
             ).status_code
             == 404
         )
+
+
+def test_admin_soul_link_telemetry_insights_logbook_and_user_detail():
+    with TestClient(app) as client:
+        admin_h, admin, _ = _register(client, "admin.sl", first_name="Admin")
+        db = SessionLocal()
+        try:
+            u = db.get(User, admin["id"])
+            assert u is not None
+            u.is_admin = True
+            db.commit()
+        finally:
+            db.close()
+
+        alice_h, alice, _ = _register(client, "alice.sl", first_name="Alice")
+        bob_h, bob, _ = _register(client, "bob.sl", first_name="Bob")
+        carol_h, carol, _ = _register(client, "carol.sl", first_name="Carol")
+        for uid in (alice["id"], bob["id"], carol["id"]):
+            _set_tier(uid, True)
+        _save_me(client, alice_h, BIRTH_ALICE)
+        _save_me(client, bob_h, BIRTH_BOB)
+        _save_me(client, carol_h, BIRTH_CAROL)
+
+        # Full funnel: Alice creates link -> anon guest preview -> Bob signed-in preview & accept
+        # -> Alice approves -> Carol accepts & Alice ignores -> Bob creates and pauses his link
+        alice_code = client.get("/soul/invite", headers=alice_h).json()["code"]
+        assert (
+            client.post(
+                f"/soul/invites/{alice_code}/preview",
+                json={**BIRTH_BOB, "time_unknown": False},
+            ).status_code
+            == 200
+        )
+        assert (
+            client.post(
+                f"/soul/invites/{alice_code}/preview",
+                json={"use_my_chart": True},
+                headers=bob_h,
+            ).status_code
+            == 200
+        )
+        bob_acc = client.post(f"/soul/invites/{alice_code}/accept", headers=bob_h)
+        assert bob_acc.status_code == 200
+        bob_conn_id = bob_acc.json()["connection_id"]
+        assert (
+            client.post(
+                f"/soul/connections/{bob_conn_id}/respond",
+                json={"action": "approve"},
+                headers=alice_h,
+            ).status_code
+            == 200
+        )
+        carol_acc = client.post(f"/soul/invites/{alice_code}/accept", headers=carol_h)
+        assert carol_acc.status_code == 200
+        carol_conn_id = carol_acc.json()["connection_id"]
+        assert (
+            client.post(
+                f"/soul/connections/{carol_conn_id}/respond",
+                json={"action": "ignore"},
+                headers=alice_h,
+            ).status_code
+            == 200
+        )
+        assert client.get("/soul/invite", headers=bob_h).status_code == 200
+        assert (
+            client.patch("/soul/invite", json={"status": "paused"}, headers=bob_h).status_code
+            == 200
+        )
+
+        # Admin Insights soul_links block
+        ins = client.get(
+            "/admin/insights",
+            params={"actor_user_id": admin["id"], "period": 30},
+            headers=admin_h,
+        )
+        assert ins.status_code == 200, ins.text
+        sl = ins.json()["soul_links"]
+        assert sl["invites_created"] >= 2
+        assert sl["previews_total"] >= 2
+        assert sl["previews_guest"] >= 1
+        assert sl["previews_signed_in"] >= 1
+        assert sl["accepts"] >= 2
+        assert sl["approvals"] >= 1
+        assert sl["preview_to_accept_pct"] is not None
+        assert sl["active_invites"] >= 1
+        assert sl["paused_invites"] >= 1
+        assert sl["connected_pairs"] >= 1
+        assert sl["ignored_pairs"] >= 1
+        assert sl["unique_sharers"] >= 2
+        assert sl["unique_connected_users"] >= 2
+
+        # Logbook group filter returns all 4 soul_* event types
+        ev_sl = client.get(
+            "/admin/usage/events",
+            params={"actor_user_id": admin["id"], "event_type": "soul_link", "limit": 200},
+            headers=admin_h,
+        )
+        assert ev_sl.status_code == 200, ev_sl.text
+        seen_types = {row["event_type"] for row in ev_sl.json()["items"]}
+        assert {
+            "soul_invite_created",
+            "soul_invite_previewed",
+            "soul_invite_accepted",
+            "soul_connection_approved",
+        }.issubset(seen_types), f"missing event types in {seen_types}"
+
+        # Default Logbook ("All") does NOT include soul_invite_previewed
+        ev_all = client.get(
+            "/admin/usage/events",
+            params={"actor_user_id": admin["id"], "limit": 200},
+            headers=admin_h,
+        )
+        assert ev_all.status_code == 200, ev_all.text
+        all_types = {row["event_type"] for row in ev_all.json()["items"]}
+        assert "soul_invite_previewed" not in all_types
+
+        # Admin User Detail surfaces soul_invite_status, linked_soul_count, pending_soul_requests
+        alice_det = client.get(
+            f"/admin/users/{alice['id']}",
+            params={"actor_user_id": admin["id"]},
+            headers=admin_h,
+        )
+        assert alice_det.status_code == 200, alice_det.text
+        assert alice_det.json()["soul_invite_status"] == "active"
+        assert alice_det.json()["linked_soul_count"] == 1
+        assert alice_det.json()["pending_soul_requests"] == 0
+
+        bob_det = client.get(
+            f"/admin/users/{bob['id']}",
+            params={"actor_user_id": admin["id"]},
+            headers=admin_h,
+        )
+        assert bob_det.status_code == 200, bob_det.text
+        assert bob_det.json()["soul_invite_status"] == "paused"
+        assert bob_det.json()["linked_soul_count"] == 1
+
