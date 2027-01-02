@@ -20,7 +20,7 @@ export function SoulPendingBanner({
   onApproved,
   onIgnored,
 }: SoulPendingBannerProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [busyId, setBusyId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -67,7 +67,7 @@ export function SoulPendingBanner({
 
       <div className="space-y-2">
         {pending.map((item) => {
-          const meta = quietTypeProfile(item.type ?? undefined, item.profile ?? undefined);
+          const meta = quietTypeProfile(item.type ?? undefined, item.profile ?? undefined, locale);
           const busy = busyId === item.connection_id;
           return (
             <div

@@ -53,7 +53,7 @@ import {
 } from "@/components/PageSkeleton";
 import { formatTimezoneLabel, toTimeInputValue } from "@/lib/timezone";
 import { useBaselineDayClock } from "@/lib/useBaselineDayClock";
-import { type CenterKey } from "@/lib/hdCore";
+import { displayType, type CenterKey, type DisplayLocale } from "@/lib/hdCore";
 import { youChipLabel } from "@/lib/youChipLabel";
 import { chartVoiceName } from "@/lib/chartVoice";
 import { writeChartTypeOpenIfNull } from "@/lib/chartTypeOpen";
@@ -1233,7 +1233,7 @@ function ProfilePage() {
               });
         setPendingConfirm({
           message,
-          confirmLabel: locale === "nl" ? "Overschrijven" : "Replace",
+          confirmLabel: (locale as DisplayLocale) === "es" ? "Reemplazar" : locale === "nl" ? "Overschrijven" : "Replace",
           onConfirm: () => {
             setPendingConfirm(null);
             void submit(saveIntent, kindOverride, true);
@@ -1534,7 +1534,7 @@ function ProfilePage() {
         });
     setPendingConfirm({
       message,
-      confirmLabel: locale === "nl" ? "Verwijderen" : "Remove",
+      confirmLabel: (locale as DisplayLocale) === "es" ? "Quitar" : locale === "nl" ? "Verwijderen" : "Remove",
       destructive: true,
       onConfirm: () => {
         setPendingConfirm(null);
@@ -1850,7 +1850,11 @@ function ProfilePage() {
             <span className="font-semibold">
               {t("chart.people.editingNamed", { name: friendChipLabel(selectedSavedRow, t("chart.people.personFallback")) })}
             </span>{" "}
-            {locale === "nl" ? "Je eigen chart blijft zoals die is." : "Your chart stays as-is."}
+            {(locale as DisplayLocale) === "es"
+              ? "Tu carta queda tal como está."
+              : locale === "nl"
+                ? "Je eigen chart blijft zoals die is."
+                : "Your chart stays as-is."}
           </>
         ),
       };
@@ -1918,7 +1922,7 @@ function ProfilePage() {
                           const name = youChipLabel(youRow, t("chart.people.youLabel"));
                           const meta =
                             youRow.type || youRow.profile
-                              ? ` · ${youRow.type || "n/a"} · ${youRow.profile || "n/a"}`
+                              ? ` · ${youRow.type ? displayType(youRow.type, locale) : "n/a"} · ${youRow.profile || "n/a"}`
                               : "";
                           // Badge already says YOU — if label is You, don't repeat it.
                           return name === t("chart.people.youLabel") ? meta : ` · ${name}${meta}`;
@@ -1973,7 +1977,7 @@ function ProfilePage() {
                             <span className="font-medium">{name}</span>
                             <span className="text-fg-muted">
                               {" "}
-                              · {row.type || "n/a"} · {row.profile || "n/a"}
+                              · {row.type ? displayType(row.type, locale) : "n/a"} · {row.profile || "n/a"}
                               {row.role === "partner" ? ` ${t("chart.people.partnerSuffix")}` : ""}
                             </span>
                             <span className="mt-0.5 block type-caption leading-snug text-fg-secondary">
@@ -2580,7 +2584,7 @@ function ProfilePage() {
                     <span className="font-medium">{name}</span>
                     <span className="text-fg-muted">
                       {" "}
-                      · {row.type || "n/a"} · {row.profile || "n/a"}
+                      · {row.type ? displayType(row.type, locale) : "n/a"} · {row.profile || "n/a"}
                       {row.role === "partner" ? ` ${t("chart.people.partnerSuffix")}` : ""}
                     </span>
                   </li>
@@ -2744,9 +2748,11 @@ function ProfilePage() {
           >
             <div className="min-w-0 space-y-0.5">
               <p className="font-semibold text-fg">
-                {locale === "nl"
-                  ? "We konden je opgeslagen charts niet laden"
-                  : "We could not load your saved charts"}
+                {(locale as DisplayLocale) === "es"
+                  ? "No pudimos cargar tus cartas guardadas"
+                  : locale === "nl"
+                    ? "We konden je opgeslagen charts niet laden"
+                    : "We could not load your saved charts"}
               </p>
               <p className="text-xs text-fg-secondary">{chartsLoadError}</p>
             </div>
@@ -3098,7 +3104,7 @@ function ProfilePage() {
           <div
             role="dialog"
             aria-modal="true"
-            aria-label={locale === "nl" ? "Bevestiging" : "Confirmation"}
+            aria-label={(locale as DisplayLocale) === "es" ? "Confirmación" : locale === "nl" ? "Bevestiging" : "Confirmation"}
             className="w-full max-w-sm rounded-2xl border border-border bg-elevated p-5 shadow-xl"
             onClick={(e) => e.stopPropagation()}
             data-testid="profile-confirm-dialog"
@@ -3122,7 +3128,7 @@ function ProfilePage() {
                 }`}
                 data-testid="profile-confirm-accept"
               >
-                {pendingConfirm.confirmLabel || (locale === "nl" ? "Bevestigen" : "Confirm")}
+                {pendingConfirm.confirmLabel || ((locale as DisplayLocale) === "es" ? "Confirmar" : locale === "nl" ? "Bevestigen" : "Confirm")}
               </button>
             </div>
           </div>

@@ -18,12 +18,28 @@ export function soulPersonDisplayName(
   return partnerFirstNameFromLabel(label) || fallback;
 }
 
+const ES_TYPE_LABELS: Record<string, string> = {
+  generator: "Generador",
+  "manifesting generator": "Generador Manifestante",
+  manifestor: "Manifestador",
+  projector: "Proyector",
+  reflector: "Reflector",
+};
+
 /** Quiet type and profile. Omits missing parts. Never shows n/a. */
 export function quietTypeProfile(
   type: string | null | undefined,
   profile: string | null | undefined,
+  locale = "en",
 ): string | null {
-  const parts = [type, profile]
+  const rawType = (type || "").trim();
+  const displayTypeLabel =
+    rawType && rawType.toLowerCase() !== "n/a"
+      ? locale === "es"
+        ? ES_TYPE_LABELS[rawType.toLowerCase()] || rawType
+        : rawType
+      : "";
+  const parts = [displayTypeLabel, profile]
     .map((part) => (part || "").trim())
     .filter((part) => part && part.toLowerCase() !== "n/a");
   return parts.length ? parts.join(" · ") : null;

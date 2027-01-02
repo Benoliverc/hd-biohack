@@ -11,7 +11,8 @@ import {
   joiningGates,
   type GraphChannel,
 } from "@/lib/bodygraphGeometryV2";
-import { displayCenter, type CenterKey } from "@/lib/hdCore";
+import { displayCenter, type CenterKey, type DisplayLocale } from "@/lib/hdCore";
+import { ES_SOUL_CHANNEL_NAMES } from "@/lib/i18n/soulChannelNames.es";
 import { NL_SOUL_CHANNEL_NAMES } from "@/lib/i18n/soulChannelNames.nl";
 import type { Locale } from "@/lib/i18n/types";
 import {
@@ -26,7 +27,7 @@ export type CenterContrast = {
   amplified: string;
 };
 
-export const OPEN_CENTER_CONTRAST: Record<CenterKey, { en: CenterContrast; nl: CenterContrast }> = {
+export const OPEN_CENTER_CONTRAST: Record<CenterKey, { en: CenterContrast; nl: CenterContrast; es: CenterContrast }> = {
   Head: {
     en: {
       grounded: "Curious without urgency",
@@ -35,6 +36,10 @@ export const OPEN_CENTER_CONTRAST: Record<CenterKey, { en: CenterContrast; nl: C
     nl: {
       grounded: "Nieuwsgierig zonder haast",
       amplified: "Malen om andermans vragen",
+    },
+    es: {
+      grounded: "Curiosidad sin urgencia",
+      amplified: "Dando vueltas a ideas prestadas",
     },
   },
   Ajna: {
@@ -46,6 +51,10 @@ export const OPEN_CENTER_CONTRAST: Record<CenterKey, { en: CenterContrast; nl: C
       grounded: "Perspectieven losjes zien",
       amplified: "Te snel zekerheid forceren",
     },
+    es: {
+      grounded: "Sostener perspectivas con ligereza",
+      amplified: "Forzar certezas antes de tiempo",
+    },
   },
   Throat: {
     en: {
@@ -55,6 +64,10 @@ export const OPEN_CENTER_CONTRAST: Record<CenterKey, { en: CenterContrast; nl: C
     nl: {
       grounded: "Stil tot het juiste moment",
       amplified: "Haasten om gehoord te worden",
+    },
+    es: {
+      grounded: "Silencio hasta que inviten a hablar",
+      amplified: "Apresurar palabras buscando atención",
     },
   },
   G: {
@@ -66,6 +79,10 @@ export const OPEN_CENTER_CONTRAST: Record<CenterKey, { en: CenterContrast; nl: C
       grounded: "Juiste plek, juiste mensen",
       amplified: "Eén vast pad najagen",
     },
+    es: {
+      grounded: "Lugar adecuado, personas adecuadas",
+      amplified: "Perseguir una identidad fija",
+    },
   },
   Heart: {
     en: {
@@ -75,6 +92,10 @@ export const OPEN_CENTER_CONTRAST: Record<CenterKey, { en: CenterContrast; nl: C
     nl: {
       grounded: "Niets te bewijzen, rustig tempo",
       amplified: "Te veel beloven voor erkenning",
+    },
+    es: {
+      grounded: "Nada que demostrar, ritmo sereno",
+      amplified: "Prometer de más por aprobación",
     },
   },
   Solar_Plexus: {
@@ -86,6 +107,10 @@ export const OPEN_CENTER_CONTRAST: Record<CenterKey, { en: CenterContrast; nl: C
       grounded: "Kalm observeren van stemming",
       amplified: "Waarheid mijden voor de vrede",
     },
+    es: {
+      grounded: "Observar estados de ánimo en calma",
+      amplified: "Evitar la verdad para mantener la paz",
+    },
   },
   Sacral: {
     en: {
@@ -95,6 +120,10 @@ export const OPEN_CENTER_CONTRAST: Record<CenterKey, { en: CenterContrast; nl: C
     nl: {
       grounded: "Weten wanneer het genoeg is",
       amplified: "Doorgaan voorbij gezonde grens",
+    },
+    es: {
+      grounded: "Saber cuándo es suficiente",
+      amplified: "Seguir más allá del cansancio natural",
     },
   },
   Spleen: {
@@ -106,6 +135,10 @@ export const OPEN_CENTER_CONTRAST: Record<CenterKey, { en: CenterContrast; nl: C
       grounded: "Helder loslaten wat klaar is",
       amplified: "Vasthouden aan oude zekerheid",
     },
+    es: {
+      grounded: "Soltar con claridad cuando algo termina",
+      amplified: "Aferrarse a una seguridad del pasado",
+    },
   },
   Root: {
     en: {
@@ -116,12 +149,16 @@ export const OPEN_CENTER_CONTRAST: Record<CenterKey, { en: CenterContrast; nl: C
       grounded: "Rustig tempo onder deadlines",
       amplified: "Haasten om alles weg te werken",
     },
+    es: {
+      grounded: "Ritmo firme ante los plazos",
+      amplified: "Correr para vaciar la lista",
+    },
   },
 };
 
-export function openCenterContrast(center: CenterKey, locale: Locale): CenterContrast {
+export function openCenterContrast(center: CenterKey, locale: DisplayLocale): CenterContrast {
   const row = OPEN_CENTER_CONTRAST[center];
-  return locale === "nl" ? row.nl : row.en;
+  return locale === "es" ? row.es : locale === "nl" ? row.nl : row.en;
 }
 
 export type CircleGateBridgeHit = {
@@ -146,7 +183,8 @@ function isSelfSlot(row: SavedChartRow): boolean {
   return row.slot_kind !== "friend";
 }
 
-function localizedChName(key: string, fallback: string, locale: Locale): string {
+function localizedChName(key: string, fallback: string, locale: DisplayLocale): string {
+  if (locale === "es" && ES_SOUL_CHANNEL_NAMES[key]) return ES_SOUL_CHANNEL_NAMES[key];
   if (locale === "nl" && NL_SOUL_CHANNEL_NAMES[key]) return NL_SOUL_CHANNEL_NAMES[key];
   return fallback || CHANNEL_NAMES[key] || key;
 }
@@ -260,11 +298,11 @@ export type RelationalBridgeSummary = {
   otherName: string;
 };
 
-const QUADRANT_LABELS: Record<CompassQuadrant, { en: string; nl: string }> = {
-  magnetic_allies: { en: "Magnetic Allies", nl: "Magnetische bondgenoten" },
-  safe_harbors: { en: "Safe Harbors", nl: "Veilige havens" },
-  wildcards: { en: "Wildcards", nl: "Wildcards" },
-  mirrors: { en: "Mirrors", nl: "Spiegels" },
+const QUADRANT_LABELS: Record<CompassQuadrant, { en: string; nl: string; es: string }> = {
+  magnetic_allies: { en: "Magnetic Allies", nl: "Magnetische bondgenoten", es: "Alianzas magnéticas" },
+  safe_harbors: { en: "Safe Harbors", nl: "Veilige havens", es: "Refugios seguros" },
+  wildcards: { en: "Wildcards", nl: "Wildcards", es: "Comodines" },
+  mirrors: { en: "Mirrors", nl: "Spiegels", es: "Espejos" },
 };
 
 function readGraphChannels(gates: ReadonlySet<number>): GraphChannel[] {
@@ -293,7 +331,7 @@ function safeNameReplace(template: string, name: string): string {
 export function buildRelationalBridgeSummary(args: {
   selfRow: SavedChartRow;
   otherRow: SavedChartRow;
-  locale: Locale;
+  locale: DisplayLocale;
   personFallback: string;
 }): RelationalBridgeSummary {
   const { selfRow, otherRow, locale, personFallback } = args;
@@ -321,20 +359,28 @@ export function buildRelationalBridgeSummary(args: {
   const statTailParts: string[] = [];
   if (emCount > 0) {
     statTailParts.push(
-      locale === "nl"
+      locale === "es"
         ? emCount === 1
-          ? "1 vonk"
-          : `${emCount} vonken`
-        : emCount === 1
-          ? "1 spark"
-          : `${emCount} sparks`,
+          ? "1 chispa"
+          : `${emCount} chispas`
+        : locale === "nl"
+          ? emCount === 1
+            ? "1 vonk"
+            : `${emCount} vonken`
+          : emCount === 1
+            ? "1 spark"
+            : `${emCount} sparks`,
     );
   }
   if (compCount > 0) {
     statTailParts.push(
-      locale === "nl"
-        ? `${compCount} gedeeld`
-        : `${compCount} shared`,
+      locale === "es"
+        ? compCount === 1
+          ? "1 compartido"
+          : `${compCount} compartidos`
+        : locale === "nl"
+          ? `${compCount} gedeeld`
+          : `${compCount} shared`,
     );
   }
   const statTail = statTailParts.length ? ` · ${statTailParts.join(", ")}` : "";
@@ -342,60 +388,82 @@ export function buildRelationalBridgeSummary(args: {
   let headline = "";
   if (analysis.bridgesSelfSplit && splitBridgeHit) {
     headline = safeNameReplace(
-      locale === "nl"
-        ? `{name} overbrugt jouw splitsing via Poort ${splitBridgeHit.gate}`
-        : `{name} bridges your Split via Gate ${splitBridgeHit.gate}`,
+      locale === "es"
+        ? `{name} une tu división a través de la Puerta ${splitBridgeHit.gate}`
+        : locale === "nl"
+          ? `{name} overbrugt jouw splitsing via Poort ${splitBridgeHit.gate}`
+          : `{name} bridges your Split via Gate ${splitBridgeHit.gate}`,
       otherName,
     ) + statTail;
   } else if (splitBridgeHit) {
     headline = safeNameReplace(
-      locale === "nl"
-        ? `{name} reikt Poort ${splitBridgeHit.gate} aan voor jouw splitsing`
-        : `{name} holds Gate ${splitBridgeHit.gate} toward your Split`,
+      locale === "es"
+        ? `{name} aporta la Puerta ${splitBridgeHit.gate} hacia tu división`
+        : locale === "nl"
+          ? `{name} reikt Poort ${splitBridgeHit.gate} aan voor jouw splitsing`
+          : `{name} holds Gate ${splitBridgeHit.gate} toward your Split`,
       otherName,
     ) + statTail;
   } else if (emCount > 0) {
     const firstSpark = localizedChName(emList[0].key, emList[0].name, locale);
     headline = safeNameReplace(
-      locale === "nl"
+      locale === "es"
         ? emCount === 1
-          ? `1 magnetische vonk met {name}: ${firstSpark}`
-          : `${emCount} magnetische vonken met {name}`
-        : emCount === 1
-          ? `1 magnetic spark with {name}: ${firstSpark}`
-          : `${emCount} magnetic sparks with {name}`,
+          ? `1 chispa magnética con {name}: ${firstSpark}`
+          : `${emCount} chispas magnéticas con {name}`
+        : locale === "nl"
+          ? emCount === 1
+            ? `1 magnetische vonk met {name}: ${firstSpark}`
+            : `${emCount} magnetische vonken met {name}`
+          : emCount === 1
+            ? `1 magnetic spark with {name}: ${firstSpark}`
+            : `${emCount} magnetic sparks with {name}`,
       otherName,
     );
     if (emCount > 1 && compCount > 0) {
-      headline += locale === "nl" ? ` · ${compCount} gedeeld` : ` · ${compCount} shared`;
+      headline +=
+        locale === "es"
+          ? ` · ${compCount} ${compCount === 1 ? "compartido" : "compartidos"}`
+          : locale === "nl"
+            ? ` · ${compCount} gedeeld`
+            : ` · ${compCount} shared`;
     }
   } else if (compCount > 0) {
     const firstShared = localizedChName(compList[0].key, compList[0].name, locale);
     headline = safeNameReplace(
-      locale === "nl"
-        ? `Gedeeld ritme met {name} in ${firstShared}`
-        : `Shared rhythm with {name} in ${firstShared}`,
+      locale === "es"
+        ? `Ritmo compartido con {name} en ${firstShared}`
+        : locale === "nl"
+          ? `Gedeeld ritme met {name} in ${firstShared}`
+          : `Shared rhythm with {name} in ${firstShared}`,
       otherName,
     );
   } else if (analysis.openMotorActivations.length > 0) {
-    const motor = displayCenter(analysis.openMotorActivations[0], locale);
+    const motorKey = analysis.openMotorActivations[0];
+    const motor = displayCenter(motorKey, locale);
     headline = safeNameReplace(
-      locale === "nl"
-        ? `{name} activeert jouw open ${motor}`
-        : `{name} activates your open ${motor}`,
+      locale === "es"
+        ? `{name} activa tu ${motor} ${motorKey === "Root" ? "abierta" : "abierto"}`
+        : locale === "nl"
+          ? `{name} activeert jouw open ${motor}`
+          : `{name} activates your open ${motor}`,
       otherName,
     );
   } else if (otherMech.definedCenters.size === 0) {
     const n = selfMech.definedCenters.size;
     headline =
-      locale === "nl"
-        ? `Reflector-spiegel · weerspiegelt jouw ${n} gedefinieerde centra`
-        : `Reflector mirror · samples all ${n} of your defined centers`;
+      locale === "es"
+        ? `Espejo Reflector · refleja tus ${n} centros definidos`
+        : locale === "nl"
+          ? `Reflector-spiegel · weerspiegelt jouw ${n} gedefinieerde centra`
+          : `Reflector mirror · samples all ${n} of your defined centers`;
   } else {
     headline = safeNameReplace(
-      locale === "nl"
-        ? `Rustig, open speelveld met {name}`
-        : `Calm open field with {name}`,
+      locale === "es"
+        ? `Espacio tranquilo y abierto con {name}`
+        : locale === "nl"
+          ? `Rustig, open speelveld met {name}`
+          : `Calm open field with {name}`,
       otherName,
     );
   }
@@ -414,9 +482,11 @@ export function buildRelationalBridgeSummary(args: {
       isSpark: false,
       isSplitBridge: true,
       label:
-        locale === "nl"
-          ? `✦ Poort ${splitBridgeHit.gate} · Brugpoort`
-          : `✦ Gate ${splitBridgeHit.gate} · Split bridge`,
+        locale === "es"
+          ? `✦ Puerta ${splitBridgeHit.gate} · Puerta puente`
+          : locale === "nl"
+            ? `✦ Poort ${splitBridgeHit.gate} · Brugpoort`
+            : `✦ Gate ${splitBridgeHit.gate} · Split bridge`,
     });
     highlightGates.add(splitBridgeHit.gate);
     highlightChannels.add(splitChKey);
@@ -432,9 +502,11 @@ export function buildRelationalBridgeSummary(args: {
       b: ch.gates[1],
       isSpark: true,
       label:
-        locale === "nl"
-          ? `⚡ ${ch.key} · Vonk`
-          : `⚡ ${ch.key} · Spark`,
+        locale === "es"
+          ? `⚡ ${ch.key} · Chispa`
+          : locale === "nl"
+            ? `⚡ ${ch.key} · Vonk`
+            : `⚡ ${ch.key} · Spark`,
     });
     highlightChannels.add(ch.key);
     if (otherMech.gates.has(ch.gates[0])) highlightGates.add(ch.gates[0]);
@@ -450,9 +522,13 @@ export function buildRelationalBridgeSummary(args: {
       center: motorKey,
       isSpark: true,
       label:
-        locale === "nl"
-          ? `◆ Vult open ${motorLabel}`
-          : `◆ Defines open ${motorLabel}`,
+        locale === "es"
+          ? motorKey === "Root"
+            ? "◆ Activa tu Raíz abierta"
+            : `◆ Activa tu ${motorLabel} abierto`
+          : locale === "nl"
+            ? `◆ Vult open ${motorLabel}`
+            : `◆ Defines open ${motorLabel}`,
     });
   }
 
@@ -466,9 +542,11 @@ export function buildRelationalBridgeSummary(args: {
       b: ch.gates[1],
       isSpark: false,
       label:
-        locale === "nl"
-          ? `◎ ${ch.key} · Gedeeld`
-          : `◎ ${ch.key} · Shared`,
+        locale === "es"
+          ? `◎ ${ch.key} · Compartido`
+          : locale === "nl"
+            ? `◎ ${ch.key} · Gedeeld`
+            : `◎ ${ch.key} · Shared`,
     });
     highlightChannels.add(ch.key);
     highlightGates.add(ch.gates[0]);
@@ -485,9 +563,11 @@ export function buildRelationalBridgeSummary(args: {
       b: ch.gates[1],
       isSpark: false,
       label:
-        locale === "nl"
-          ? `⇄ ${ch.key} · Groeirand`
-          : `⇄ ${ch.key} · Edge`,
+        locale === "es"
+          ? `⇄ ${ch.key} · Contraste`
+          : locale === "nl"
+            ? `⇄ ${ch.key} · Groeirand`
+            : `⇄ ${ch.key} · Edge`,
     });
     highlightChannels.add(ch.key);
     if (otherMech.gates.has(ch.gates[0])) highlightGates.add(ch.gates[0]);
@@ -500,7 +580,7 @@ export function buildRelationalBridgeSummary(args: {
       kind: "center",
       center: "G",
       isSpark: false,
-      label: locale === "nl" ? "◌ 9 open antennes" : "◌ 9 open antennae",
+      label: locale === "es" ? "◌ 9 antenas abiertas" : locale === "nl" ? "◌ 9 open antennes" : "◌ 9 open antennae",
     });
     const firstGate = Array.from(otherMech.gates).sort((x, y) => x - y)[0];
     if (firstGate != null && chips.length < 3) {
@@ -509,7 +589,7 @@ export function buildRelationalBridgeSummary(args: {
         kind: "gate",
         gate: firstGate,
         isSpark: false,
-        label: locale === "nl" ? `Poort ${firstGate}` : `Gate ${firstGate}`,
+        label: locale === "es" ? `Puerta ${firstGate}` : locale === "nl" ? `Poort ${firstGate}` : `Gate ${firstGate}`,
       });
       highlightGates.add(firstGate);
     }

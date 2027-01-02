@@ -1,8 +1,7 @@
 import { normCenter } from "@/lib/bodygraphGeometryV2";
-import { type CenterKey } from "@/lib/hdCore";
-import { type Locale } from "@/lib/i18n/types";
+import { type CenterKey, type DisplayLocale } from "@/lib/hdCore";
 
-type BundleLocale = "en" | "nl";
+type BundleLocale = "en" | "nl" | "es";
 type HdTypeId = "projector" | "manifesting_generator" | "generator" | "manifestor" | "reflector";
 type AuthorityId =
   | "emotional"
@@ -30,7 +29,7 @@ export type ChartSynthesisInput = {
   definitionStr: string;
   definedCenters: string[];
   joiningCount: number;
-  locale: Locale;
+  locale: DisplayLocale;
   personName?: string;
 };
 
@@ -54,8 +53,8 @@ const KEY_OPEN_CENTER_PRIORITY: CenterKey[] = [
   "Head",
 ];
 
-function bundleLocale(locale: Locale): BundleLocale {
-  return locale === "nl" ? "nl" : "en";
+function bundleLocale(locale: DisplayLocale): BundleLocale {
+  return locale === "es" ? "es" : locale === "nl" ? "nl" : "en";
 }
 
 function subName(text: string, name: string): string {
@@ -200,6 +199,48 @@ const COMPASS_SELF: Record<BundleLocale, Record<HdTypeId, CompassEntry>> = {
         "Verrassing en verwondering tonen dat je op de juiste plek bent. Teleurstelling wijst op een uitputtende omgeving.",
     },
   },
+  es: {
+    "projector": {
+      "inFlowLabel": "Éxito",
+      "inFlowDesc": "Sentir que te ven de verdad y aportar energía sin forzar.",
+      "offTrackLabel": "Amargura",
+      "offTrackDesc": "Señal de que ofreciste energía sin invitación o demasiado rápido.",
+      "full": "Éxito / Amargura",
+      "summary": "El éxito se siente como recibir reconocimiento profundo y generar impacto sin agotamiento. La amargura avisa que avanzaste sin invitación."
+    },
+    "manifesting_generator": {
+      "inFlowLabel": "Satisfacción y Paz",
+      "inFlowDesc": "Impulso creativo tras chispas viscerales reales y un aviso previo.",
+      "offTrackLabel": "Frustración y Rabia",
+      "offTrackDesc": "Señal de que pasaste por alto una pausa visceral o un aviso antes de cambiar de rumbo.",
+      "full": "Satisfacción y Paz",
+      "summary": "La satisfacción y la paz llegan tras responder a chispas reales e informar antes de cambiar de rumbo."
+    },
+    "generator": {
+      "inFlowLabel": "Satisfacción",
+      "inFlowDesc": "Energía constante dedicada a un trabajo que enciende tu respuesta visceral.",
+      "offTrackLabel": "Frustración",
+      "offTrackDesc": "Señal de que avanzaste sin un sí interno real.",
+      "full": "Satisfacción / Frustración",
+      "summary": "La satisfacción llega cuando tu energía se vuelca en un trabajo que enciende tu respuesta visceral. La frustración avisa que estás forzando."
+    },
+    "manifestor": {
+      "inFlowLabel": "Paz",
+      "inFlowDesc": "Espacio abierto para moverte con claridad ante un impulso interior.",
+      "offTrackLabel": "Rabia",
+      "offTrackDesc": "Señal de fricción porque faltó informar antes a las demás personas.",
+      "full": "Paz / Rabia",
+      "summary": "La paz señala una iniciativa creativa sin bloqueos. La rabia avisa que hubo fricción por avanzar sin informar."
+    },
+    "reflector": {
+      "inFlowLabel": "Sorpresa",
+      "inFlowDesc": "Asombro y alegría cuando el entorno acompaña tu ritmo.",
+      "offTrackLabel": "Decepción",
+      "offTrackDesc": "Señal de que el entorno o el ritmo te están agotando.",
+      "full": "Sorpresa / Decepción",
+      "summary": "La sorpresa y el asombro indican que estás en el lugar correcto. La decepción señala un entorno agotador."
+    }
+  },
 };
 
 const COMPASS_OTHER: Record<BundleLocale, Record<HdTypeId, CompassEntry>> = {
@@ -297,11 +338,53 @@ const COMPASS_OTHER: Record<BundleLocale, Record<HdTypeId, CompassEntry>> = {
         "Verrassing toont dat {name} op de juiste plek zit. Teleurstelling wijst op een omgeving die energie kost.",
     },
   },
+  es: {
+    "projector": {
+      "inFlowLabel": "Éxito",
+      "inFlowDesc": "Cuando {name} recibe reconocimiento real y una invitación sincera, sin forzar.",
+      "offTrackLabel": "Amargura",
+      "offTrackDesc": "Señal de que {name} dio guía sin invitación o avanzó demasiado rápido.",
+      "full": "Éxito / Amargura",
+      "summary": "El éxito para {name} es sentir reconocimiento profundo sin agotamiento. La amargura avisa que ofreció energía sin invitación."
+    },
+    "manifesting_generator": {
+      "inFlowLabel": "Satisfacción y Paz",
+      "inFlowDesc": "Cuando {name} sigue una chispa real e informa antes de cambiar de rumbo.",
+      "offTrackLabel": "Frustración y Rabia",
+      "offTrackDesc": "Señal de que {name} se adelantó sin escuchar su respuesta visceral o encontró resistencia por no avisar.",
+      "full": "Satisfacción y Paz",
+      "summary": "La satisfacción y la paz llegan cuando {name} responde a chispas reales e informa antes de cambiar de rumbo."
+    },
+    "generator": {
+      "inFlowLabel": "Satisfacción",
+      "inFlowDesc": "Cuando la energía de {name} se vuelca en un trabajo que despierta su respuesta visceral.",
+      "offTrackLabel": "Frustración",
+      "offTrackDesc": "Señal de que {name} avanzó sin un sí interno honesto.",
+      "full": "Satisfacción / Frustración",
+      "summary": "La satisfacción llega cuando {name} dedica su energía a un trabajo que realmente enciende su vitalidad. La frustración avisa que está forzando."
+    },
+    "manifestor": {
+      "inFlowLabel": "Paz",
+      "inFlowDesc": "Cuando {name} tiene espacio libre para moverse ante un impulso interior.",
+      "offTrackLabel": "Rabia",
+      "offTrackDesc": "Señal de que apareció resistencia porque no se informó primero a las demás personas.",
+      "full": "Paz / Rabia",
+      "summary": "La paz señala una iniciativa sin bloqueos para {name}. La rabia avisa que hubo fricción por avanzar sin informar."
+    },
+    "reflector": {
+      "inFlowLabel": "Sorpresa",
+      "inFlowDesc": "Cuando {name} siente asombro en un entorno sano y de buen ritmo.",
+      "offTrackLabel": "Decepción",
+      "offTrackDesc": "Señal de que las personas o el ritmo alrededor de {name} le están agotando.",
+      "full": "Sorpresa / Decepción",
+      "summary": "La sorpresa y el asombro muestran que {name} está en el lugar correcto. La decepción señala un entorno agotador."
+    }
+  },
 };
 
 export function typeCompassInfo(
   typeName: string,
-  locale: Locale,
+  locale: DisplayLocale,
   personName?: string,
 ): TypeCompassInfo {
   const bLoc = bundleLocale(locale);
@@ -422,6 +505,53 @@ const HEADLINES: Record<BundleLocale, Record<HdTypeId, Record<AuthorityId, strin
       mental: "Een open spiegel die de gezondheid van elke ruimte laat zien",
     },
   },
+  es: {
+    "projector": {
+      "emotional": "Guía con enfoque que espera reconocimiento claro y calma emocional",
+      "sacral": "Guía con enfoque, en sintonía con el momento justo y la invitación",
+      "splenic": "Guía de mirada atenta que sigue un instinto sereno e inmediato",
+      "ego": "Guía con enfoque que solo se compromete con lo que respaldan el corazón y la voluntad",
+      "self_projected": "Guía con claridad que escucha la verdad en conversaciones de confianza",
+      "lunar": "Guía con discernimiento que lee patrones a lo largo del tiempo",
+      "mental": "Guía con lucidez que encuentra claridad en entornos saludables"
+    },
+    "manifesting_generator": {
+      "emotional": "Quien construye con rapidez en varios frentes y decide cuando las emociones se asientan",
+      "sacral": "Quien construye con agilidad y múltiples pasiones, desde un sí visceral honesto",
+      "splenic": "Quien construye con agilidad, guiándose por chispas viscerales y sentido del momento",
+      "ego": "Quien construye en varios frentes, siguiendo chispas que merecen una promesa",
+      "self_projected": "Quien construye desde la respuesta y descubre en voz alta sus próximos pasos",
+      "lunar": "Quien construye con dinamismo y respeta una perspectiva sin prisas",
+      "mental": "Quien construye con versatilidad y afina sus planes junto a voces de confianza"
+    },
+    "generator": {
+      "emotional": "Quien construye con constancia y deja madurar su mejor sí en una ola emocional",
+      "sacral": "Quien construye con vitalidad y firmeza, desde un sí visceral inconfundible",
+      "splenic": "Quien construye con arraigo, desde una respuesta serena en el momento presente",
+      "ego": "Quien construye con entrega, sosteniendo sus promesas con voluntad sincera",
+      "self_projected": "Quien construye con paciencia y encuentra su rumbo al hablar con honestidad",
+      "lunar": "Quien construye con solidez y honra el ritmo de ciclos constantes",
+      "mental": "Quien construye con dedicación y afina su enfoque en compañía clara"
+    },
+    "manifestor": {
+      "emotional": "Quien inicia con independencia y espera la calma antes de poner todo en marcha",
+      "sacral": "Quien inicia con independencia, en oleadas creativas limpias",
+      "splenic": "Quien inicia con audacia, siguiendo un instinto sereno en el momento",
+      "ego": "Quien inicia con decisión, con la fuerza de una voluntad respaldada por el corazón",
+      "self_projected": "Quien inicia abriendo camino y descubre su impulso en voz alta",
+      "lunar": "Quien inicia como fuerza catalizadora y honra la reflexión sin prisas",
+      "mental": "Quien inicia con visión y afina sus ideas junto a personas de confianza"
+    },
+    "reflector": {
+      "emotional": "Un espejo abierto que explora la vida a lo largo de un ciclo lunar completo",
+      "sacral": "Un espejo abierto que percibe cada entorno con calma a través de cada mes lunar",
+      "splenic": "Un espejo abierto en sintonía con cambios sutiles a lo largo del ciclo lunar",
+      "ego": "Un espejo abierto que se guía por un mes completo de exploración honesta",
+      "self_projected": "Un espejo abierto que escucha crecer la claridad durante un mes lunar",
+      "lunar": "Un espejo abierto cuya sabiduría más clara llega tras un ciclo lunar completo",
+      "mental": "Un espejo abierto que refleja la salud de cada entorno con el paso del tiempo"
+    }
+  },
 };
 
 const TYPE_BODY_SELF: Record<BundleLocale, Record<HdTypeId, string>> = {
@@ -449,6 +579,13 @@ const TYPE_BODY_SELF: Record<BundleLocale, Record<HdTypeId, string>> = {
     reflector:
       "Met alle negen centra open proef je feilloos de echte sfeer van elke ruimte en gedij je in rustig, respectvol gezelschap.",
   },
+  es: {
+    "projector": "Tu diseño está hecho para leer el ambiente y afinar sistemas en ráfagas breves y enfocadas, más que en un ritmo constante.",
+    "manifesting_generator": "Avanzas rápido por varios carriles, aprendes en movimiento y floreces cuando honras una chispa real e informas brevemente antes de cambiar de rumbo.",
+    "generator": "Tienes una energía diaria sostenible cuando la dedicas a lo que despierta un sí visceral genuino, en lugar de actuar solo por obligación.",
+    "manifestor": "Tu diseño está hecho para abrir nuevos comienzos en oleadas limpias, descansar entre ciclos e informar a quienes te rodean antes de avanzar.",
+    "reflector": "Con los nueve centros abiertos, captas la temperatura real de cada entorno y floreces en una compañía serena y respetuosa."
+  },
 };
 
 const TYPE_BODY_OTHER: Record<BundleLocale, Record<HdTypeId, string>> = {
@@ -475,6 +612,13 @@ const TYPE_BODY_OTHER: Record<BundleLocale, Record<HdTypeId, string>> = {
       "{name} is gebouwd om nieuwe beweging te starten in krachtige golven, rust te nemen tussendoor en vooraf kort te informeren.",
     reflector:
       "Met alle negen centra open proeft {name} feilloos de echte sfeer van elke ruimte en gedijt {name} in rustig, respectvol gezelschap.",
+  },
+  es: {
+    "projector": "El diseño de {name} está hecho para leer el ambiente y afinar sistemas en ráfagas breves y enfocadas, más que en un ritmo constante.",
+    "manifesting_generator": "{name} avanza rápido por varios carriles, aprende en movimiento y florece cuando honra una chispa real e informa brevemente antes de cambiar de rumbo.",
+    "generator": "{name} tiene una energía diaria sostenible cuando la dedica a lo que despierta un sí visceral genuino, en lugar de actuar solo por obligación.",
+    "manifestor": "El diseño de {name} está hecho para abrir nuevos comienzos en oleadas limpias, descansar entre ciclos e informar a quienes le rodean antes de avanzar.",
+    "reflector": "Con los nueve centros abiertos, {name} capta la temperatura real de cada entorno y florece en una compañía serena y respetuosa."
   },
 };
 
@@ -511,6 +655,15 @@ const AUTH_BODY_SELF: Record<BundleLocale, Record<AuthorityId, string>> = {
     mental:
       "Helderheid groeit wanneer je grote vragen hardop verkent in fijne, gezonde ruimtes.",
   },
+  es: {
+    "emotional": "Como las emociones se mueven en oleadas, las grandes decisiones se aclaran en uno o dos días, no en la prisa del momento.",
+    "sacral": "Tu respuesta más clara llega al instante como una atracción física o una calma firme en el centro visceral, antes de que la mente discuta.",
+    "splenic": "Tu señal más clara es una sensación serena e instantánea de seguridad y oportunidad que no repite el aviso dos veces.",
+    "ego": "Tu sí genuino se alinea con lo que tu corazón desea de verdad y tiene la voluntad de sostener.",
+    "self_projected": "La claridad llega al escucharte hablar con franqueza junto a personas de confianza, no al forzar un debate en silencio.",
+    "lunar": "Las decisiones importantes maduran en unos 28 días, mientras pruebas distintas perspectivas en lugares y compañías diferentes.",
+    "mental": "La claridad exterior crece cuando conversas en voz alta sobre las grandes preguntas en entornos saludables y de apoyo."
+  },
 };
 
 const AUTH_BODY_OTHER: Record<BundleLocale, Record<AuthorityId, string>> = {
@@ -546,6 +699,15 @@ const AUTH_BODY_OTHER: Record<BundleLocale, Record<AuthorityId, string>> = {
     mental:
       "Helderheid groeit wanneer {name} grote vragen hardop verkent in fijne, gezonde ruimtes.",
   },
+  es: {
+    "emotional": "Como las emociones se mueven en oleadas, las grandes decisiones se aclaran para {name} en uno o dos días, no en el instante.",
+    "sacral": "La respuesta más clara para {name} llega al instante como una atracción física o una calma firme en el centro visceral, antes del debate mental.",
+    "splenic": "La señal más clara para {name} es una sensación serena e instantánea de seguridad y oportunidad que no repite el aviso dos veces.",
+    "ego": "El sí genuino de {name} se alinea con lo que desea de verdad y puede sostener en el tiempo.",
+    "self_projected": "La claridad llega cuando {name} escucha sus propias ideas en voz alta junto a personas de confianza, sin presión para decidir en silencio.",
+    "lunar": "Las decisiones importantes maduran para {name} en unos 28 días, al explorar distintas perspectivas en diferentes entornos.",
+    "mental": "La claridad crece cuando {name} conversa en voz alta sobre las grandes preguntas en espacios saludables y de apoyo."
+  },
 };
 
 function definitionSentence(
@@ -554,6 +716,43 @@ function definitionSentence(
   locale: BundleLocale,
   name: string,
 ): string {
+  if (locale === "es") {
+    if (!name) {
+      if (defId === "single") {
+        return "Tus centros definidos se conectan en un solo flujo continuo, manteniendo estable tu ritmo interno incluso a solas.";
+      }
+      if (defId === "none") {
+        return "Sin canales fijos que marquen un único estado, los lugares sanos y la paciencia en los tiempos hacen el trabajo principal.";
+      }
+      if (defId === "triple_split" || defId === "quadruple_split") {
+        return "Tu energía definida corre en varias islas separadas, así que cambiar de ambiente y moverte un poco ayuda a que todo se conecte.";
+      }
+      if (joiningCount === 1) {
+        return "Tu definición partida separa dos zonas de tu energía; 1 puerta puente explica por qué la persona o el día adecuados hacen que todo encaje.";
+      }
+      if (joiningCount > 1) {
+        return `Tu definición partida separa dos zonas de tu energía; ${joiningCount} puertas puente explican por qué las personas adecuadas hacen que todo encaje.`;
+      }
+      return "Tu definición partida separa dos zonas de tu energía, y por eso la compañía adecuada ayuda a que todo encaje en su lugar.";
+    }
+    if (defId === "single") {
+      return `Los centros definidos de ${name} se conectan en un solo flujo continuo, manteniendo estable su ritmo interno incluso a solas.`;
+    }
+    if (defId === "none") {
+      return `Sin canales fijos que marquen un único estado, los lugares sanos y la paciencia en los tiempos hacen el trabajo principal para ${name}.`;
+    }
+    if (defId === "triple_split" || defId === "quadruple_split") {
+      return `La energía definida de ${name} corre en varias islas separadas, así que cambiar de ambiente y moverse un poco ayuda a que todo se conecte.`;
+    }
+    if (joiningCount === 1) {
+      return `La definición partida de ${name} separa dos zonas de su energía; 1 puerta puente explica por qué la persona o el día adecuados hacen que todo encaje.`;
+    }
+    if (joiningCount > 1) {
+      return `La definición partida de ${name} separa dos zonas de su energía; ${joiningCount} puertas puente explican por qué las personas adecuadas hacen que todo encaje.`;
+    }
+    return `La definición partida de ${name} separa dos zonas de su energía, y por eso la compañía adecuada ayuda a que todo encaje en su lugar.`;
+  }
+
   if (locale === "nl") {
     if (!name) {
       if (defId === "single") {
@@ -636,12 +835,16 @@ export function buildChartSynthesis(input: ChartSynthesisInput): ChartSynthesis 
   const defId = normalizeDefinition(input.definitionStr);
 
   const kicker = name
-    ? bLoc === "nl"
-      ? `Hoe de chart van ${name} samenwerkt`
-      : `How ${name}'s chart works together`
-    : bLoc === "nl"
-      ? "Hoe je chart samenwerkt"
-      : "How your chart works together";
+    ? bLoc === "es"
+      ? `Cómo funciona en conjunto la carta de ${name}`
+      : bLoc === "nl"
+        ? `Hoe de chart van ${name} samenwerkt`
+        : `How ${name}'s chart works together`
+    : bLoc === "es"
+      ? "Cómo funciona en conjunto tu carta"
+      : bLoc === "nl"
+        ? "Hoe je chart samenwerkt"
+        : "How your chart works together";
 
   const headline = HEADLINES[bLoc][typeId][authId];
   const typeSentence = name

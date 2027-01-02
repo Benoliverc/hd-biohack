@@ -29,7 +29,7 @@ export default function SoulConnectSheet({
   onInvite,
   onDisconnect,
 }: SoulConnectSheetProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const titleId = useId();
   const sheetRef = useRef<HTMLDivElement>(null);
   const grabStartY = useRef<number | null>(null);
@@ -124,7 +124,7 @@ export default function SoulConnectSheet({
         >
           {personOptions.map((row) => {
             const name = soulPersonDisplayName(row.label, fallback);
-            const meta = quietTypeProfile(row.type, row.profile);
+            const meta = quietTypeProfile(row.type, row.profile, locale);
             const selected = row.id === selectedId;
             const initial = (name.trim()[0] || fallback[0] || "P").toUpperCase();
             const isLinked = row.source === "linked" && row.connection_id != null;

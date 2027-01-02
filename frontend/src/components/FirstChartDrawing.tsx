@@ -56,7 +56,7 @@ import {
   type ChartDrawingMode,
 } from "@/lib/chartDrawingTimeline";
 import { triggerHaptic, triggerNotificationHaptic } from "@/lib/haptics";
-import { displayAuthorityShort, displayStrategyShort, type CenterKey } from "@/lib/hdCore";
+import { displayAuthorityShort, displayStrategyShort, displayType, type CenterKey } from "@/lib/hdCore";
 import { useI18n } from "@/lib/i18n";
 import "@/app/profile/chart-field-notes.css";
 import "./FirstChartDrawing.css";
@@ -1447,7 +1447,7 @@ export function FirstChartDrawing({
           {model.type ? (
             <>
               <h1 className="first-chart-drawing-title">
-                {model.type}
+                {displayType(model.type, locale)}
                 {model.profile ? ` · ${model.profile}` : ""}
               </h1>
               {strategyShort || authorityShort ? (

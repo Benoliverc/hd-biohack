@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { InventoryItem } from "@/lib/api";
 import { triggerHaptic } from "@/lib/haptics";
-import { displayAuthority } from "@/lib/hdCore";
+import { displayAuthority, displayType } from "@/lib/hdCore";
 import { useI18n } from "@/lib/i18n";
 import {
   buildBlueprintSummary,
@@ -104,7 +104,7 @@ export function ProtocolsDesignTab({
   const busy = adding || (existingInv != null && removingId === existingInv.id);
 
   const kickerParts = [
-    hdType ? hdType : null,
+    hdType ? displayType(hdType, locale) : null,
     authority ? displayAuthority(authority, locale) : null,
     t("protocols.v2.centerSplit", { steady: definedCount, open: openCount }),
   ].filter(Boolean);

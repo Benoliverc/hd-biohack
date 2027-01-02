@@ -5,7 +5,7 @@
  * Uses type-only imports so pure Node 22 assertions can import this file directly.
  */
 import type { CenterKey } from "@/lib/hdCore";
-import type { Locale } from "@/lib/i18n/types";
+import type { DisplayLocale } from "@/lib/hdCore";
 
 export type CenterCardGuidance = {
   theme: string;
@@ -22,6 +22,7 @@ export type CenterCardGuidance = {
 type LocalizedCenterGuidance = {
   en: CenterCardGuidance;
   nl: CenterCardGuidance;
+  es: CenterCardGuidance;
 };
 
 export const CENTER_CARD_GUIDANCE: Record<CenterKey, LocalizedCenterGuidance> = {
@@ -48,6 +49,17 @@ export const CENTER_CARD_GUIDANCE: Record<CenterKey, LocalizedCenterGuidance> = 
         inPractice: "Bestempel dringende gedachten eerst als ruis uit de omgeving voor er uren in gaan zitten.",
       },
     },
+    es: {
+      theme: "Inspiración y preguntas",
+      defined: {
+        inBalance: "Curiosidad constante enfocada en temas duraderos que merece la pena explorar.",
+        watchFor: "Empujar a las mentes abiertas cercanas a sentir urgencia por los mismos enigmas.",
+        inPractice: "Anotar las preguntas recurrentes en un solo lugar y retomarlas solo en momentos de calma.",
+      },
+      open: {
+        inPractice: "Etiquetar los pensamientos urgentes como ruido pasajero del entorno antes de dedicarles horas.",
+      },
+    },
   },
   Ajna: {
     en: {
@@ -70,6 +82,17 @@ export const CENTER_CARD_GUIDANCE: Record<CenterKey, LocalizedCenterGuidance> = 
       },
       open: {
         inPractice: "Verdedig niet elke mening en laat nieuwe perspectieven rustig langsstromen.",
+      },
+    },
+    es: {
+      theme: "Conceptos y pensamiento",
+      defined: {
+        inBalance: "Marco mental confiable que ordena datos sueltos en una estructura clara.",
+        watchFor: "Insistir en que un solo punto de vista fijo debe ser la única respuesta correcta.",
+        inPractice: "Compartir las ideas como una perspectiva estructurada, dejando espacio a otras mentes.",
+      },
+      open: {
+        inPractice: "Soltar la necesidad de defender cada opinión y dejar ir y venir miradas nuevas con libertad.",
       },
     },
   },
@@ -96,6 +119,17 @@ export const CENTER_CARD_GUIDANCE: Record<CenterKey, LocalizedCenterGuidance> = 
         inPractice: "Wacht even in een stil gesprek en spreek pas zodra de opening er echt is.",
       },
     },
+    es: {
+      theme: "Voz y acción",
+      defined: {
+        inBalance: "Expresión constante y reconocible que nace de los centros conectados.",
+        watchFor: "Hablar solo para llenar el silencio en vez de esperar un impulso genuino.",
+        inPractice: "Observar qué temas tienen peso real y mantener breves los comentarios de relleno.",
+      },
+      open: {
+        inPractice: "Pausar antes de romper el silencio y hablar solo cuando la energía realmente invite a hacerlo.",
+      },
+    },
   },
   G: {
     en: {
@@ -118,6 +152,17 @@ export const CENTER_CARD_GUIDANCE: Record<CenterKey, LocalizedCenterGuidance> = 
       },
       open: {
         inPractice: "Voel eerst hoe een plek in het lichaam valt: goede plekken geven vanzelf richting.",
+      },
+    },
+    es: {
+      theme: "Identidad y dirección",
+      defined: {
+        inBalance: "Brújula serena y confiable que guía el rumbo, el afecto y los valores.",
+        watchFor: "Suponer que las personas cercanas deberían compartir exactamente el mismo camino o ritmo.",
+        inPractice: "Honrar la dirección interior ya clara sin forzar a otras personas a seguir ese mismo camino.",
+      },
+      open: {
+        inPractice: "Sentir primero cómo se percibe el lugar en el cuerpo: los espacios adecuados aclaran la dirección.",
       },
     },
   },
@@ -144,6 +189,17 @@ export const CENTER_CARD_GUIDANCE: Record<CenterKey, LocalizedCenterGuidance> = 
         inPractice: "Schrap deze week één onnodige belofte en koppel eigenwaarde los van prestaties.",
       },
     },
+    es: {
+      theme: "Voluntad y valía",
+      defined: {
+        inBalance: "Promesas claras respaldadas por voluntad real, seguidas de un descanso honesto.",
+        watchFor: "Hacer grandes promesas por orgullo o exigirse de más cuando toca descansar.",
+        inPractice: "Comprometerse solo donde hay voluntad genuina y luego respetar espacios claros de recuperación.",
+      },
+      open: {
+        inPractice: "Soltar esta semana una promesa innecesaria y separar la valía personal de la carga de trabajo.",
+      },
+    },
   },
   Solar_Plexus: {
     en: {
@@ -166,6 +222,17 @@ export const CENTER_CARD_GUIDANCE: Record<CenterKey, LocalizedCenterGuidance> = 
       },
       open: {
         inPractice: "Neem niet direct andermans spanning over en stap even weg voor een rustige ademhaling.",
+      },
+    },
+    es: {
+      theme: "Ola emocional",
+      defined: {
+        inBalance: "Respetar la ola natural y dejar que las decisiones importantes maduren con tiempo.",
+        watchFor: "Fijar compromisos permanentes en un pico emocional o en un momento muy bajo.",
+        inPractice: "Dejar reposar al menos una noche las decisiones grandes para que la calma supere al impulso.",
+      },
+      open: {
+        inPractice: "Pausar antes de absorber tensiones ajenas y salir un momento a respirar con serenidad.",
       },
     },
   },
@@ -192,6 +259,17 @@ export const CENTER_CARD_GUIDANCE: Record<CenterKey, LocalizedCenterGuidance> = 
         inPractice: "Rond inspanning af voor diepe uitputting en houd elke dag ruimte voor rust.",
       },
     },
+    es: {
+      theme: "Vitalidad y respuesta",
+      defined: {
+        inBalance: "Resistencia sostenible volcada en días y tareas que despiertan un sí claro en el cuerpo.",
+        watchFor: "Seguir más allá del cansancio en deberes que el cuerpo nunca aceptó de verdad.",
+        inPractice: "Volcar la energía en cada sí real y detenerse en cuanto baje la reserva.",
+      },
+      open: {
+        inPractice: "Cerrar el esfuerzo concentrado antes del agotamiento profundo y guardar margen diario de descanso.",
+      },
+    },
   },
   Spleen: {
     en: {
@@ -214,6 +292,17 @@ export const CENTER_CARD_GUIDANCE: Record<CenterKey, LocalizedCenterGuidance> = 
       },
       open: {
         inPractice: "Kijk nuchter naar oude gewoontes en laat los wat niet meer past of veilig voelt.",
+      },
+    },
+    es: {
+      theme: "Instinto y seguridad",
+      defined: {
+        inBalance: "Percepción corporal serena y oportuna sobre salud, seguridad y lo que encaja ahora.",
+        watchFor: "Ignorar las primeras señales sutiles porque la mente prefiere una historia ordenada.",
+        inPractice: "Respetar ese primer aviso tranquilo del momento antes de intentar explicarlo en exceso.",
+      },
+      open: {
+        inPractice: "Revisar con ligereza hábitos o planes pendientes y soltarlos cuando dejen de sentirse seguros.",
       },
     },
   },
@@ -240,9 +329,20 @@ export const CENTER_CARD_GUIDANCE: Record<CenterKey, LocalizedCenterGuidance> = 
         inPractice: "Houd bewust tempo als iedereen haast maakt; niet elke taak heeft echte spoed.",
       },
     },
+    es: {
+      theme: "Impulso y presión",
+      defined: {
+        inBalance: "Pulso firme de avance con pausas saludables entre esfuerzos intensos.",
+        watchFor: "Confundir la prisa interna constante con una razón para apurar a quienes están cerca.",
+        inPractice: "Canalizar las fechas límite en bloques breves y enfocados, seguidos de calma deliberada.",
+      },
+      open: {
+        inPractice: "Avanzar con calma cuando todo el entorno corre y recordar que no todo es urgente.",
+      },
+    },
   },
 };
 
-export function centerCardGuidance(center: CenterKey, locale: Locale): CenterCardGuidance {
+export function centerCardGuidance(center: CenterKey, locale: DisplayLocale): CenterCardGuidance {
   return CENTER_CARD_GUIDANCE[center][locale];
 }

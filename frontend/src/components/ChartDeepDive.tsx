@@ -37,7 +37,9 @@ import {
   displayChannelName,
   displayDefinition,
   displayStrategy,
+  displayType,
   type CenterKey,
+  type DisplayLocale,
 } from "@/lib/hdCore";
 import { useHdCopyLazy } from "@/lib/essays/useHdCopyLazy";
 import {
@@ -210,7 +212,7 @@ function joiningGateSpecs(
   definedCenters: string[],
   channels: GraphChannel[],
   activated: number[],
-  locale: "en" | "nl" = "en",
+  locale: DisplayLocale = "en",
 ): JoiningGateSpec[] {
   const areas = definitionAreas(definedCenters, channels);
   return joiningGates(definedCenters, channels, activated).flatMap((join) => {
@@ -628,7 +630,7 @@ export function ChartDeepDive({
             <p className="text-xs text-fg-muted">
               {t("chart.deepDive.tapToExpand")}
             </p>
-            <Accordion title={t("today.natalType")} subtitle={hdType} testId="deep-dive-type" id="deep-dive-type"
+            <Accordion title={t("today.natalType")} subtitle={displayType(hdType, locale)} testId="deep-dive-type" id="deep-dive-type"
               open={coreOpen === "deep-dive-type"}
               onOpenChange={(next) => setCoreOpen(next ? "deep-dive-type" : null)}
             >
@@ -703,7 +705,7 @@ export function ChartDeepDive({
             </Accordion>
             {incarnationCross ? (
               <Accordion
-                title={locale === "nl" ? "Incarnatiekruis" : "Incarnation Cross"}
+                title={(locale as DisplayLocale) === "es" ? "Cruz de Encarnación" : locale === "nl" ? "Incarnatiekruis" : "Incarnation Cross"}
                 subtitle={`${incarnationCross.name} · ${incarnationCross.shorthand}`}
                 testId="deep-dive-incarnation-cross"
                 id="deep-dive-incarnation-cross"
@@ -711,14 +713,14 @@ export function ChartDeepDive({
                 onOpenChange={(next) => setCoreOpen(next ? "deep-dive-incarnation-cross" : null)}
               >
                 <p data-testid="deep-dive-incarnation-cross-angle">
-                  {locale === "nl" ? "Hoek" : "Angle"}: {incarnationCross.angle}
+                  {(locale as DisplayLocale) === "es" ? "Ángulo" : locale === "nl" ? "Hoek" : "Angle"}: {incarnationCross.angle}
                 </p>
                 <div className="mt-1" data-testid="deep-dive-incarnation-cross-gates">{(
                   [
-                    [locale === "nl" ? "Personality Zon" : "Personality Sun", incarnationCross.personality_sun],
-                    [locale === "nl" ? "Personality Aarde" : "Personality Earth", incarnationCross.personality_earth],
-                    [locale === "nl" ? "Design Zon" : "Design Sun", incarnationCross.design_sun],
-                    [locale === "nl" ? "Design Aarde" : "Design Earth", incarnationCross.design_earth],
+                    [(locale as DisplayLocale) === "es" ? "Sol de Personalidad" : locale === "nl" ? "Personality Zon" : "Personality Sun", incarnationCross.personality_sun],
+                    [(locale as DisplayLocale) === "es" ? "Tierra de Personalidad" : locale === "nl" ? "Personality Aarde" : "Personality Earth", incarnationCross.personality_earth],
+                    [(locale as DisplayLocale) === "es" ? "Sol de Diseño" : locale === "nl" ? "Design Zon" : "Design Sun", incarnationCross.design_sun],
+                    [(locale as DisplayLocale) === "es" ? "Tierra de Diseño" : locale === "nl" ? "Design Aarde" : "Design Earth", incarnationCross.design_earth],
                   ] as const
                 ).map(([label, gate], index) => (
                   <p key={label} className={index === 0 ? undefined : "mt-1"}>{label} {crossGateLabel(gate)}</p>

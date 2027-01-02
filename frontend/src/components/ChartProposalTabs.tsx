@@ -17,7 +17,9 @@ import {
   displayCenter,
   displayDefinition,
   displayStrategy,
+  displayType,
   type CenterKey,
+  type DisplayLocale,
 } from "@/lib/hdCore";
 import { buildChartSynthesis } from "@/lib/chartSynthesisCopy";
 import {
@@ -631,10 +633,10 @@ export function ChartProposalTabs({
               <div id="deep-dive-type" className="px-4 py-3.5">
                 <p className="flex items-center justify-between gap-2 text-xs font-semibold text-growth">
                   <span>Type &amp; {t("chart.people.strategy")}</span>
-                  <span className="font-medium text-fg-muted">{typeKey}</span>
+                  <span className="font-medium text-fg-muted">{displayType(typeKey, locale)}</span>
                 </p>
                 <h3 className="mt-1 text-base font-semibold text-fg">
-                  {typeKey} · {displayStrategy(strategyStr, locale)}
+                  {displayType(typeKey, locale)} · {displayStrategy(strategyStr, locale)}
                 </h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-fg-secondary">
                   {(name
@@ -797,7 +799,7 @@ export function ChartProposalTabs({
                             onClick={() => onSelect({ kind: "gate", gate: j.gate })}
                             className="rounded-full border border-growth bg-growth-soft px-2.5 py-1 text-xs font-semibold text-growth-ink"
                           >
-                            {locale === "nl" ? "Poort" : "Gate"} {j.gate} ({Math.min(j.from, j.to)}-{Math.max(j.from, j.to)})
+                            {(locale as DisplayLocale) === "es" ? "Puerta" : locale === "nl" ? "Poort" : "Gate"} {j.gate} ({Math.min(j.from, j.to)}-{Math.max(j.from, j.to)})
                           </button>
                         ))}
                       </div>
@@ -839,7 +841,7 @@ export function ChartProposalTabs({
                   {cross ? (
                     <div id="deep-dive-incarnation-cross" className="rounded-xl border border-border bg-sunken p-3.5">
                       <p className="text-xs font-semibold text-growth">
-                        {locale === "nl" ? "Incarnatiekruis" : "Incarnation Cross"}
+                        {(locale as DisplayLocale) === "es" ? "Cruz de Encarnación" : locale === "nl" ? "Incarnatiekruis" : "Incarnation Cross"}
                       </p>
                       <h3 className="mt-1 text-base font-semibold text-fg">
                         {cross.name} · {cross.shorthand}

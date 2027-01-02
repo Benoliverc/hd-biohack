@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { ChevronDown, Pencil, Plus } from "lucide-react";
 import type { SavedChartRow } from "@/lib/api";
+import { displayType } from "@/lib/hdCore";
 import { useI18n } from "@/lib/i18n";
 import { triggerHaptic } from "@/lib/haptics";
 
@@ -56,7 +57,7 @@ export function ChartUtilityBar({
   getChipName,
   isSelfRow,
 }: ChartUtilityBarProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const rootRef = useRef<HTMLDivElement>(null);
   const moreBtnRef = useRef<HTMLButtonElement>(null);
 
@@ -256,7 +257,7 @@ export function ChartUtilityBar({
             {overflowRows.map((row) => {
               const isSelf = isSelfRow(row);
               const name = getChipName(row);
-              const meta = [row.type, row.profile]
+              const meta = [row.type ? displayType(row.type, locale) : "", row.profile]
                 .filter((v) => typeof v === "string" && v.trim() && v !== "n/a")
                 .join(" · ");
               return (

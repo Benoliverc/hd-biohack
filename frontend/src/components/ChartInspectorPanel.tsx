@@ -29,6 +29,7 @@ import {
   snapshotEnvironmentCopy,
 } from "@/lib/essays/snapshotEnvironmentCopy";
 import { crossGateMeaning } from "@/lib/incarnationCrossGateMeanings";
+import { ES_SOUL_CHANNEL_NAMES } from "@/lib/i18n/soulChannelNames.es";
 import { NL_SOUL_CHANNEL_NAMES } from "@/lib/i18n/soulChannelNames.nl";
 import {
   displayAuthority,
@@ -36,6 +37,7 @@ import {
   displayStrategy,
   displayVariableValue,
   type CenterKey,
+  type DisplayLocale,
 } from "@/lib/hdCore";
 import { openCenterQuestionKey, openCenterQuestionOtherKey } from "@/lib/openCenterQuestions";
 import { typeCompassInfo } from "@/lib/chartSynthesisCopy";
@@ -121,6 +123,12 @@ function readGateLine(row: Activation): { gate: number; line: number | null } | 
 }
 
 function variableTitle(key: VariableKey, locale: string): string {
+  if (locale === "es") {
+    if (key === "digestion") return "Digestión";
+    if (key === "environment") return "Entorno";
+    if (key === "perspective") return "Perspectiva";
+    return "Motivación";
+  }
   if (locale !== "nl") {
     if (key === "digestion") return "Digestion";
     if (key === "environment") return "Environment";
@@ -134,6 +142,7 @@ function variableTitle(key: VariableKey, locale: string): string {
 }
 
 function localizedChannelName(key: string, fallback: string, locale: string): string {
+  if (locale === "es" && ES_SOUL_CHANNEL_NAMES[key]) return ES_SOUL_CHANNEL_NAMES[key];
   if (locale === "nl" && NL_SOUL_CHANNEL_NAMES[key]) return NL_SOUL_CHANNEL_NAMES[key];
   return fallback || CHANNEL_NAMES[key] || key;
 }
@@ -543,14 +552,14 @@ export function ChartInspectorPanel({
               onClick={() => onSelect({ kind: "gate", gate: selection.a })}
               className="rounded-full border border-border bg-elevated px-2.5 py-1 text-xs font-medium text-fg hover:border-growth"
             >
-              {locale === "nl" ? "Poort" : "Gate"} {selection.a} · {crossGateMeaning(selection.a).shortName}
+              {(locale as DisplayLocale) === "es" ? "Puerta" : locale === "nl" ? "Poort" : "Gate"} {selection.a} · {crossGateMeaning(selection.a).shortName}
             </button>
             <button
               type="button"
               onClick={() => onSelect({ kind: "gate", gate: selection.b })}
               className="rounded-full border border-border bg-elevated px-2.5 py-1 text-xs font-medium text-fg hover:border-growth"
             >
-              {locale === "nl" ? "Poort" : "Gate"} {selection.b} · {crossGateMeaning(selection.b).shortName}
+              {(locale as DisplayLocale) === "es" ? "Puerta" : locale === "nl" ? "Poort" : "Gate"} {selection.b} · {crossGateMeaning(selection.b).shortName}
             </button>
             {isCompleteNatal ? (
               <button
@@ -624,11 +633,11 @@ export function ChartInspectorPanel({
                 ? t("chart.p1.joiningGateKicker")
                 : isSky
                   ? t("chart.p1.transitGateKicker")
-                  : `${locale === "nl" ? "Poort" : "Gate"} ${g}${homeCenter ? ` · ${displayCenter(homeCenter, locale)}` : ""}`}
+                  : `${(locale as DisplayLocale) === "es" ? "Puerta" : locale === "nl" ? "Poort" : "Gate"} ${g}${homeCenter ? ` · ${displayCenter(homeCenter, locale)}` : ""}`}
             </p>
             <div className="mt-0.5 flex flex-wrap items-center gap-2">
               <h3 id={titleId} className="text-lg font-semibold tracking-tight text-fg">
-                {locale === "nl" ? "Poort" : "Gate"} {g}: {gInfo.shortName}
+                {(locale as DisplayLocale) === "es" ? "Puerta" : locale === "nl" ? "Poort" : "Gate"} {g}: {gInfo.shortName}
               </h3>
               {isNatalAndSky ? (
                 <span
@@ -780,10 +789,15 @@ export function ChartInspectorPanel({
                     className="flex w-full items-center justify-between gap-2 rounded-lg px-1.5 py-1 text-left transition hover:bg-elevated"
                   >
                     <span className="font-semibold text-fg">
-                      {o.side === "design" ? "Design" : "Personality"} {PLANET_GLYPH[o.planet] || ""} {label}
+                      {o.side === "design"
+                        ? (locale as DisplayLocale) === "es" ? "Diseño" : "Design"
+                        : (locale as DisplayLocale) === "es" ? "Personalidad" : "Personality"}{" "}
+                      {PLANET_GLYPH[o.planet] || ""} {label}
                     </span>
                     <span className="tabular-nums text-fg-muted">
-                      {o.line ? `Lijn/Line ${o.line}`.replace("Lijn/Line", locale === "nl" ? "Lijn" : "Line") : ""}
+                      {o.line
+                        ? `${(locale as DisplayLocale) === "es" ? "Línea" : locale === "nl" ? "Lijn" : "Line"} ${o.line}`
+                        : ""}
                     </span>
                   </button>
                 );
@@ -877,7 +891,7 @@ export function ChartInspectorPanel({
           {parsed ? (
             <div className="rounded-xl border border-border bg-sunken p-2.5 text-xs leading-relaxed text-fg-secondary">
               <strong className="text-fg">
-                {locale === "nl" ? "Poort" : "Gate"} {parsed.gate}: {crossGateMeaning(parsed.gate).shortName}
+                {(locale as DisplayLocale) === "es" ? "Puerta" : locale === "nl" ? "Poort" : "Gate"} {parsed.gate}: {crossGateMeaning(parsed.gate).shortName}
               </strong>
               {homeCenter ? ` · ${displayCenter(homeCenter, locale)}` : ""}
               <p className="mt-1">{crossGateMeaning(parsed.gate)[locale]}</p>

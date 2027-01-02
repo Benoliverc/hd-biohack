@@ -509,12 +509,17 @@ const MONTHS_NL = [
   "jul", "aug", "sep", "okt", "nov", "dec",
 ] as const;
 
+const MONTHS_ES = [
+  "ene", "feb", "mar", "abr", "may", "jun",
+  "jul", "ago", "sep", "oct", "nov", "dic",
+] as const;
+
 export function formatBirthStamp(input: {
   birthCity?: string | null;
   birthDate?: string | null;
   birthTime?: string | null;
   timeUnknown?: boolean;
-  locale?: "en" | "nl";
+  locale?: "en" | "nl" | "es";
 }): string | null {
   const parts: string[] = [];
   const cityRaw = String(input.birthCity || "").trim();
@@ -528,7 +533,12 @@ export function formatBirthStamp(input: {
     const year = match[1];
     const monthIdx = Number(match[2]) - 1;
     const day = Number(match[3]);
-    const table = input.locale === "nl" ? MONTHS_NL : MONTHS_EN;
+    const table =
+      input.locale === "es"
+        ? MONTHS_ES
+        : input.locale === "nl"
+          ? MONTHS_NL
+          : MONTHS_EN;
     if (monthIdx >= 0 && monthIdx < 12 && day >= 1 && day <= 31) {
       parts.push(`${day} ${table[monthIdx]} ${year}`);
     }

@@ -22,6 +22,7 @@ import {
   readUsualConfirmDismissed,
   writeUsualConfirmDismissed,
 } from "@/lib/usualConfirmDismiss";
+import { displayType } from "@/lib/hdCore";
 import { useI18n, type MessageKey } from "@/lib/i18n";
 import { localizeProtocolText } from "@/lib/protocolNl";
 import { useApp, type NatalChartSummary } from "@/lib/store";
@@ -1336,7 +1337,7 @@ function ProtocolsHeader({
   completeFlash?: boolean;
 }) {
   const { t, locale } = useI18n();
-  const chipIdentity = [hdType, authority ? authorityShortLabel(authority, locale) : ""]
+  const chipIdentity = [hdType ? displayType(hdType, locale) : "", authority ? authorityShortLabel(authority, locale) : ""]
     .filter(Boolean)
     .join(" · ");
   return (

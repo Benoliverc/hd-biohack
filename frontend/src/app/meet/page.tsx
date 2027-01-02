@@ -476,10 +476,12 @@ function MeetInner() {
   const senderMeta = quietTypeProfile(
     preview?.sender.type ?? invite?.sender_type ?? undefined,
     preview?.sender.profile ?? invite?.sender_profile ?? undefined,
+    locale,
   );
   const guestMeta = quietTypeProfile(
     preview?.guest.type ?? undefined,
     preview?.guest.profile ?? undefined,
+    locale,
   );
 
   const closedCopy = useMemo(() => {

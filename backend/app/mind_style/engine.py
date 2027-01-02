@@ -7,19 +7,23 @@ Nothing is computed from the letters onto the chart, or the other way around.
 from __future__ import annotations
 
 from .content import (
+    AUTHORITY_DISPLAY_ES,
     AUTHORITY_DISPLAY_NL,
     CENTER_DISPLAY,
+    CENTER_DISPLAY_ES,
     CENTER_DISPLAY_NL,
     COMES_ACROSS,
     COUNTERPOINTS,
     DECIDING,
     DECIDING_ALONE,
+    DEFINITION_DISPLAY_ES,
     DEFINITION_DISPLAY_NL,
     ENGAGEMENT,
     LABELS,
     LETTER_FRAGMENTS,
     LETTER_ORDER,
     LINE_NAMES,
+    LINE_NAMES_ES,
     LINE_NAMES_NL,
     LOCKED_PREVIEW_PULL,
     LOCKED_PREVIEW_REINFORCE,
@@ -37,7 +41,10 @@ from .content import (
     PROFILE_LINE,
     PULL_THEMES,
     REINFORCE_THEMES,
+    STRATEGY_DISPLAY_ES,
     STRATEGY_DISPLAY_NL,
+    TYPE_DISPLAY_ES,
+    VARIABLE_VALUE_ES,
     VARIABLE_VALUE_NL,
     WATCH_ORDER,
     lang_of,
@@ -79,9 +86,35 @@ def normalize_authority(raw: str | None) -> str | None:
     return None
 
 
+def _display_type(raw: str | None, locale: str) -> str:
+    if not raw:
+        return ""
+    if locale == "es":
+        return TYPE_DISPLAY_ES.get(raw, raw)
+    return raw
+
+
+def _es_join(items: list[str]) -> str:
+    if not items:
+        return ""
+    if len(items) == 1:
+        return items[0]
+    head = items[:-1]
+    tail = items[-1]
+    low = tail.lstrip().lower()
+    use_e = (
+        low.startswith(("i", "í", "hi", "hí"))
+        and not low.startswith(("hia", "hie", "hía", "híe"))
+    )
+    conj = " e " if use_e else " y "
+    return ", ".join(head) + conj + tail
+
+
 def authority_label(key: str | None, locale: str = "en") -> str:
     if not key:
         return ""
+    if locale == "es":
+        return AUTHORITY_DISPLAY_ES.get(key, key)
     if locale == "nl":
         return AUTHORITY_DISPLAY_NL.get(key, key)
     if key == "Mental":
@@ -92,6 +125,8 @@ def authority_label(key: str | None, locale: str = "en") -> str:
 
 
 def display_center(key: str, locale: str = "en") -> str:
+    if locale == "es":
+        return CENTER_DISPLAY_ES.get(key, key)
     if locale == "nl":
         return CENTER_DISPLAY_NL.get(key, key)
     return CENTER_DISPLAY.get(key, key)
@@ -100,6 +135,8 @@ def display_center(key: str, locale: str = "en") -> str:
 def _display_strategy(raw: str | None, locale: str) -> str:
     if not raw:
         return ""
+    if locale == "es":
+        return STRATEGY_DISPLAY_ES.get(raw, raw)
     if locale == "nl":
         return STRATEGY_DISPLAY_NL.get(raw, raw)
     return raw
@@ -108,6 +145,8 @@ def _display_strategy(raw: str | None, locale: str) -> str:
 def _display_authority_raw(raw: str | None, locale: str) -> str:
     if not raw:
         return ""
+    if locale == "es":
+        return AUTHORITY_DISPLAY_ES.get(raw, raw)
     if locale == "nl":
         return AUTHORITY_DISPLAY_NL.get(raw, raw)
     return raw
@@ -116,6 +155,8 @@ def _display_authority_raw(raw: str | None, locale: str) -> str:
 def _display_definition(raw: str | None, locale: str) -> str:
     if not raw:
         return ""
+    if locale == "es":
+        return DEFINITION_DISPLAY_ES.get(raw, raw)
     if locale == "nl":
         return DEFINITION_DISPLAY_NL.get(raw, raw)
     return raw
@@ -124,6 +165,8 @@ def _display_definition(raw: str | None, locale: str) -> str:
 def _display_variable(raw: str | None, locale: str) -> str:
     if not raw:
         return ""
+    if locale == "es":
+        return VARIABLE_VALUE_ES.get(raw, raw)
     if locale == "nl":
         return VARIABLE_VALUE_NL.get(raw, raw)
     return raw
@@ -244,10 +287,10 @@ def _letter_rank(letter: str) -> int:
 
 def chart_brief(facts: dict, locale: str) -> list[dict]:
     labels = LABELS[locale]
-    line_map = LINE_NAMES_NL if locale == "nl" else LINE_NAMES
+    line_map = LINE_NAMES_ES if locale == "es" else (LINE_NAMES_NL if locale == "nl" else LINE_NAMES)
     rows = []
     if facts.get("type"):
-        rows.append({"label": labels["type"], "value": facts["type"]})
+        rows.append({"label": labels["type"], "value": _display_type(facts["type"], locale)})
     if facts.get("profile") and facts.get("conscious") and facts.get("unconscious"):
         c_name = line_map.get(facts["conscious"], "")
         u_name = line_map.get(facts["unconscious"], "")
@@ -292,12 +335,15 @@ def mind_style_brief(letters: str, locale: str) -> str:
         stripped = note
         if locale == "nl" and stripped.startswith("Je "):
             stripped = stripped[3:]
-        elif stripped.startswith("You "):
+        elif locale == "en" and stripped.startswith("You "):
             stripped = stripped[4:]
         pieces.append(stripped[0].lower() + stripped[1:] if stripped else stripped)
-    joiner = "en" if locale == "nl" else "and"
-    sep = f" {joiner} " if locale == "nl" else f", {joiner} "
-    body = ", ".join(pieces[:-1]) + sep + pieces[-1]
+    if locale == "es":
+        body = _es_join(pieces)
+    else:
+        joiner = "en" if locale == "nl" else "and"
+        sep = f" {joiner} " if locale == "nl" else f", {joiner} "
+        body = ", ".join(pieces[:-1]) + sep + pieces[-1]
     return LABELS[locale]["mind_brief_line"].format(letters=letters, notes=body)
 
 
@@ -335,9 +381,12 @@ def portrait_paragraph_1(facts: dict, locale: str) -> str:
 
 def portrait_paragraph_2(letters: str, locale: str) -> str:
     clauses = [PORTRAIT_CLAUSES[locale][letter] for letter in letters]
-    joiner = "en" if locale == "nl" else "and"
-    sep = f" {joiner} " if locale == "nl" else f", {joiner} "
-    body = ", ".join(clauses[:-1]) + sep + clauses[-1]
+    if locale == "es":
+        body = _es_join(clauses)
+    else:
+        joiner = "en" if locale == "nl" else "and"
+        sep = f" {joiner} " if locale == "nl" else f", {joiner} "
+        body = ", ".join(clauses[:-1]) + sep + clauses[-1]
     text = LABELS[locale]["portrait_mind"].format(letters=letters, clauses=body)
     comes = COMES_ACROSS[locale].get(letters)
     if comes:
@@ -347,12 +396,12 @@ def portrait_paragraph_2(letters: str, locale: str) -> str:
 
 def _part_label(mechanic: str, facts: dict, locale: str) -> str:
     labels = LABELS[locale]
-    line_map = LINE_NAMES_NL if locale == "nl" else LINE_NAMES
+    line_map = LINE_NAMES_ES if locale == "es" else (LINE_NAMES_NL if locale == "nl" else LINE_NAMES)
     if mechanic.startswith("line"):
         line = int(mechanic.replace("line", ""))
         return labels["line"].format(n=line, name=line_map.get(line, ""))
     if mechanic.startswith("type:"):
-        return mechanic.split(":", 1)[1]
+        return _display_type(mechanic.split(":", 1)[1], locale)
     if mechanic.startswith("authority:"):
         return authority_label(mechanic.split(":", 1)[1], locale)
     if mechanic.startswith("env:"):
@@ -365,7 +414,11 @@ def _part_label(mechanic: str, facts: dict, locale: str) -> str:
     if mechanic.startswith("definition:"):
         return f"{labels['definition']}: {_display_definition(mechanic.split(':', 1)[1], locale)}"
     if mechanic.startswith("open:"):
-        center = display_center(mechanic.split(":", 1)[1], locale)
+        raw_center = mechanic.split(":", 1)[1]
+        center = display_center(raw_center, locale)
+        if locale == "es":
+            adj = "abierta" if raw_center in {"Head", "Throat", "Root"} else "abierto"
+            return f"{center} {adj}"
         return f"Open {center}"
     if mechanic.startswith("strategy:"):
         return _display_strategy(mechanic.split(":", 1)[1], locale)
@@ -467,6 +520,8 @@ def _join_clauses(clauses: list[str], locale: str) -> str:
         return ""
     if len(clauses) == 1:
         return clauses[0]
+    if locale == "es":
+        return _es_join(clauses)
     joiner = "en" if locale == "nl" else "and"
     sep = f" {joiner} " if locale == "nl" else f", {joiner} "
     return ", ".join(clauses[:-1]) + sep + clauses[-1]
@@ -510,6 +565,10 @@ def reinforce_themes(facts: dict, letters: str, locale: str) -> list[dict]:
                 "nl": {
                     "looking_ahead": "Kijken naar wat iets kan worden houdt die richting in beeld.",
                     "quiet_time": "Opladen in je eentje past daarbij.",
+                },
+                "es": {
+                    "looking_ahead": "Mirar hacia lo que algo podría llegar a ser mantiene esa dirección a la vista.",
+                    "quiet_time": "Recargar energía a solas encaja con eso.",
                 },
             }[locale].get(theme["id"], "")
             full = _join_clauses(clauses, locale)
@@ -562,6 +621,8 @@ def _pull_short(theme_id: str, locale: str, hits: list[tuple]) -> str:
             clauses.append(clause)
     if not clauses:
         return f"{_lower_first(lead)}."
+    if locale == "es":
+        return f"{_lower_first(lead)}, mientras que {_join_clauses(clauses, locale)}."
     if locale == "nl":
         return f"{_lower_first(lead)}, maar {_join_clauses(clauses, locale)}."
     return f"{_lower_first(lead)}, while {_join_clauses(clauses, locale)}."
@@ -705,7 +766,7 @@ def build_combined_view(chart: dict, letters: str, locale: str) -> dict:
         "pull_label": labels["pull"],
         "pull_apart": [{"id": theme["id"], "lead": theme["lead"], "text": theme["text"]} for theme in pull]
         or [{"id": "none", "lead": "", "text": labels["no_pull"]}],
-        "preview_label": "How they fit together" if locale == "en" else "Hoe ze samenkomen",
+        "preview_label": labels.get("preview_label") or ("How they fit together" if locale == "en" else "Hoe ze samenkomen"),
         "preview": preview_text(reinforce, pull, locale),
         "note": labels["note"],
         "rule_ids": rule_ids,

@@ -17,6 +17,7 @@ import type {
   HomeStackRow,
   HomeTodaySummary,
 } from "@/lib/homeLive";
+import { displayType } from "@/lib/hdCore";
 import { useI18n } from "@/lib/i18n";
 import { formatResetsIn } from "@/lib/timezone";
 
@@ -43,7 +44,7 @@ export function HomeLiveCards({
   soulEmpty: boolean;
   clockNow?: Date;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [resetsText, setResetsText] = useState("");
 
   useEffect(() => {
@@ -334,7 +335,7 @@ export function HomeLiveCards({
                     {t("home.chart.typeLabel")}
                   </dt>
                   <dd className="m-0 text-[22px] font-medium leading-tight text-fg [font-family:var(--font-display,inherit)]">
-                    {chart.type}
+                    {displayType(chart.type, locale)}
                   </dd>
                 </div>
                 <div>

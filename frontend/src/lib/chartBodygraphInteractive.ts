@@ -17,6 +17,7 @@ import {
   displayDefinitionShort,
   displayStrategyShort,
   type CenterKey,
+  type DisplayLocale,
 } from "@/lib/hdCore";
 import type { Locale } from "@/lib/i18n/types";
 
@@ -67,8 +68,22 @@ const CENTER_LABEL_NL_OVERRIDES: Partial<Record<CenterKey, { short: string; sub?
   Root: { short: "WORTEL", size: 7.6 },
 };
 
-export function centerLabelForLocale(key: CenterKey, locale: Locale): CenterLabelSpec {
+const CENTER_LABEL_ES_OVERRIDES: Partial<Record<CenterKey, { short: string; sub?: string; size?: number }>> = {
+  Head: { short: "CABEZA", size: 6.2 },
+  Throat: { short: "GARGANTA", size: 6.0 },
+  G: { short: "G", sub: "SER" },
+  Heart: { short: "CORAZÓN", size: 4.4 },
+  Spleen: { short: "BAZO" },
+  Solar_Plexus: { short: "PLEXO", sub: "SOLAR", size: 5.8 },
+  Root: { short: "RAÍZ" },
+};
+
+export function centerLabelForLocale(key: CenterKey, locale: DisplayLocale): CenterLabelSpec {
   const base = CENTER_LABEL_LAYOUT[key];
+  if (locale === "es") {
+    const over = CENTER_LABEL_ES_OVERRIDES[key];
+    return over ? { ...base, ...over } : base;
+  }
   if (locale !== "nl") return base;
   const over = CENTER_LABEL_NL_OVERRIDES[key];
   if (!over) return base;
@@ -318,171 +333,220 @@ export const CHANNEL_CIRCUIT: Record<string, CircuitFamily> = {
   "47-64": "collective",
 };
 
-const CIRCUIT_LABEL: Record<CircuitFamily, { en: string; nl: string }> = {
-  individual: { en: "Individual", nl: "Individueel" },
-  collective: { en: "Collective", nl: "Collectief" },
-  tribal: { en: "Tribal", nl: "Tribaal" },
-  integration: { en: "Integration", nl: "Integratie" },
+const CIRCUIT_LABEL: Record<CircuitFamily, { en: string; nl: string; es: string }> = {
+  individual: { en: "Individual", nl: "Individueel", es: "Individual" },
+  collective: { en: "Collective", nl: "Collectief", es: "Colectivo" },
+  tribal: { en: "Tribal", nl: "Tribaal", es: "Tribal" },
+  integration: { en: "Integration", nl: "Integratie", es: "Integración" },
 };
 
-export function channelCircuitLabel(key: string, locale: Locale): string {
+export function channelCircuitLabel(key: string, locale: DisplayLocale): string {
   const family = CHANNEL_CIRCUIT[key] ?? "individual";
   return CIRCUIT_LABEL[family][locale];
 }
 
 export type PlanetMeta = {
-  name: { en: string; nl: string };
-  weight: { en: string; nl: string };
-  desc: { en: string; nl: string };
+  name: { en: string; nl: string; es: string };
+  weight: { en: string; nl: string; es: string };
+  desc: { en: string; nl: string; es: string };
 };
 
 export const PLANET_META: Record<string, PlanetMeta> = {
   Sun: {
-    name: { en: "Sun", nl: "Zon" },
-    weight: { en: "Primary expression (~35% of imprint)", nl: "Hoofduitdrukking (~35% van je profiel)" },
+    name: { en: "Sun", nl: "Zon", es: "Sol" },
+    weight: { en: "Primary expression (~35% of imprint)", nl: "Hoofduitdrukking (~35% van je profiel)", es: "Expresión principal (~35% de la huella)" },
     desc: {
       en: "Core life force and radiant theme. Sets the tone of your Incarnation Cross.",
       nl: "Je centrale levenskracht en uitstraling. Bepaalt de kern van je Incarnatiekruis.",
+      es: "Fuerza vital central y tema radiante. Marca el tono de tu Cruz de Encarnación.",
     },
   },
   Earth: {
-    name: { en: "Earth", nl: "Aarde" },
-    weight: { en: "Grounding balance (~35% of imprint)", nl: "Aardende balans (~35% van je profiel)" },
+    name: { en: "Earth", nl: "Aarde", es: "Tierra" },
+    weight: { en: "Grounding balance (~35% of imprint)", nl: "Aardende balans (~35% van je profiel)", es: "Equilibrio de arraigo (~35% de la huella)" },
     desc: {
       en: "Anchors and stabilizes your Sun. Keeps your gifts practical and embodied.",
       nl: "Verankert en stabiliseert je Zon. Houdt je talenten praktisch en belichaamd.",
+      es: "Ancla y estabiliza tu Sol. Mantiene tus dones prácticos y encarnados.",
     },
   },
   North_Node: {
-    name: { en: "North Node", nl: "Noordknoop" },
-    weight: { en: "Second-half trajectory", nl: "Richting tweede levenshelft" },
+    name: { en: "North Node", nl: "Noordknoop", es: "Nodo Norte" },
+    weight: { en: "Second-half trajectory", nl: "Richting tweede levenshelft", es: "Rumbo de la segunda mitad" },
     desc: {
       en: "The environments, themes, and allies that open up as you mature.",
       nl: "De omgevingen, thema's en bondgenoten die zich openen naarmate je rijpt.",
+      es: "Los entornos, temas y alianzas que se abren a medida que maduras.",
     },
   },
   South_Node: {
-    name: { en: "South Node", nl: "Zuidknoop" },
-    weight: { en: "First-half foundation", nl: "Basis eerste levenshelft" },
+    name: { en: "South Node", nl: "Zuidknoop", es: "Nodo Sur" },
+    weight: { en: "First-half foundation", nl: "Basis eerste levenshelft", es: "Base de la primera mitad" },
     desc: {
       en: "The familiar lens and life backdrop you naturally lean on early.",
       nl: "De vertrouwde blik en achtergrond waar je van nature vroeg op leunt.",
+      es: "La mirada familiar y el telón de fondo en los que te apoyas naturalmente desde el inicio.",
     },
   },
   Moon: {
-    name: { en: "Moon", nl: "Maan" },
-    weight: { en: "Driving force", nl: "Drijvende kracht" },
+    name: { en: "Moon", nl: "Maan", es: "Luna" },
+    weight: { en: "Driving force", nl: "Drijvende kracht", es: "Fuerza impulsora" },
     desc: {
       en: "What quietly pulls your focus forward from day to day.",
       nl: "Wat je aandacht van dag tot dag stil vooruit trekt.",
+      es: "Aquello que dirige tu atención en silencio, día tras día.",
     },
   },
   Mercury: {
-    name: { en: "Mercury", nl: "Mercurius" },
-    weight: { en: "Communication", nl: "Communicatie" },
+    name: { en: "Mercury", nl: "Mercurius", es: "Mercurio" },
+    weight: { en: "Communication", nl: "Communicatie", es: "Comunicación" },
     desc: {
       en: "What you are naturally wired to talk about, teach, and translate.",
       nl: "Waar je van nature over praat, onderwijst en verheldert.",
+      es: "Aquello de lo que naturalmente tiendes a hablar, enseñar y traducir.",
     },
   },
   Venus: {
-    name: { en: "Venus", nl: "Venus" },
-    weight: { en: "Values & morality", nl: "Waarden & integriteit" },
+    name: { en: "Venus", nl: "Venus", es: "Venus" },
+    weight: { en: "Values & morality", nl: "Waarden & integriteit", es: "Valores e integridad" },
     desc: {
       en: "How you judge alignment, fairness, and relational integrity.",
       nl: "Hoe je eerlijkheid, afstemming en relationele waarden aanvoelt.",
+      es: "Cómo reconoces la coherencia, la justicia y la integridad en tus vínculos.",
     },
   },
   Mars: {
-    name: { en: "Mars", nl: "Mars" },
-    weight: { en: "Immature edge & drive", nl: "Gedrevenheid & groeipunt" },
+    name: { en: "Mars", nl: "Mars", es: "Marte" },
+    weight: { en: "Immature edge & drive", nl: "Gedrevenheid & groeipunt", es: "Impulso y filo por madurar" },
     desc: {
       en: "Where youthful impatience shows up before wisdom tempers it.",
       nl: "Waar ongeduld opduikt voordat ervaring er rust in brengt.",
+      es: "Dónde aparece la impaciencia juvenil antes de que la sabiduría la temple.",
     },
   },
   Jupiter: {
-    name: { en: "Jupiter", nl: "Jupiter" },
-    weight: { en: "Inner law & expansion", nl: "Innerlijke wet & groei" },
+    name: { en: "Jupiter", nl: "Jupiter", es: "Júpiter" },
+    weight: { en: "Inner law & expansion", nl: "Innerlijke wet & groei", es: "Ley interior y expansión" },
     desc: {
       en: "Your personal code: staying aligned here invites steady momentum.",
       nl: "Je persoonlijke kompas: trouw blijven hieraan opent natuurlijke stroom.",
+      es: "Tu código personal: mantener la coherencia aquí abre un impulso constante.",
     },
   },
   Saturn: {
-    name: { en: "Saturn", nl: "Saturnus" },
-    weight: { en: "Mastery & discipline", nl: "Meesterschap & structuur" },
+    name: { en: "Saturn", nl: "Saturnus", es: "Saturno" },
+    weight: { en: "Mastery & discipline", nl: "Meesterschap & structuur", es: "Maestría y disciplina" },
     desc: {
       en: "Lessons that reward patience and penalize shortcuts.",
       nl: "Lessen die geduld belonen en kortere wegen afstraffen.",
+      es: "Lecciones que premian la paciencia y penalizan los atajos.",
     },
   },
   Uranus: {
-    name: { en: "Uranus", nl: "Uranus" },
-    weight: { en: "Originality & disruption", nl: "Originaliteit & vernieuwing" },
+    name: { en: "Uranus", nl: "Uranus", es: "Urano" },
+    weight: { en: "Originality & disruption", nl: "Originaliteit & vernieuwing", es: "Originalidad y disrupción" },
     desc: {
       en: "Where unexpected insight breaks stale patterns.",
       nl: "Waar onverwachte inzichten vaste patronen doorbreken.",
+      es: "Dónde una revelación inesperada rompe patrones estancados.",
     },
   },
   Neptune: {
-    name: { en: "Neptune", nl: "Neptunus" },
-    weight: { en: "Intuition & fog", nl: "Intuïtie & nevel" },
+    name: { en: "Neptune", nl: "Neptunus", es: "Neptuno" },
+    weight: { en: "Intuition & fog", nl: "Intuïtie & nevel", es: "Intuición y bruma" },
     desc: {
       en: "Subtle spiritual resonance that clears with honest discernment.",
       nl: "Subtiele resonantie die helder wordt met eerlijk onderscheid.",
+      es: "Una resonancia espiritual sutil que se despeja con discernimiento honesto.",
     },
   },
   Pluto: {
-    name: { en: "Pluto", nl: "Pluto" },
-    weight: { en: "Deep truth", nl: "Diepe waarheid" },
+    name: { en: "Pluto", nl: "Pluto", es: "Plutón" },
+    weight: { en: "Deep truth", nl: "Diepe waarheid", es: "Verdad profunda" },
     desc: {
       en: "A slow generational current reshaping inner integrity over decades.",
       nl: "Een trage stroming die innerlijke waarheid over decennia vormt.",
+      es: "Una corriente generacional lenta que transforma la integridad interior a lo largo de décadas.",
     },
   },
 };
 
-export const LINE_META: Record<number, { en: string; nl: string }> = {
+export const LINE_META: Record<number, { en: string; nl: string; es: string }> = {
   1: {
     en: "Line 1 (Investigator): Needs solid foundation and proof before trusting.",
     nl: "Lijn 1 (Onderzoeker): Heeft eerst een stevige basis en bewijs nodig.",
+    es: "Línea 1 (Investigador): Necesita una base sólida y pruebas antes de confiar.",
   },
   2: {
     en: "Line 2 (Hermit): Natural gift that shines brightest when called out by others.",
     nl: "Lijn 2 (Kluizenaar): Natuurlijk talent dat opbloeit wanneer anderen het herkennen.",
+    es: "Línea 2 (Ermitaño): Talento natural que brilla más cuando alguien lo reconoce desde afuera.",
   },
   3: {
     en: "Line 3 (Martyr): Learns by trial, error, and resilient experimentation.",
     nl: "Lijn 3 (Martelaar): Leert door proberen, bijsturen en veerkrachtig ervaren.",
+    es: "Línea 3 (Mártir): Aprende a prueba y error, mediante una experimentación resiliente.",
   },
   4: {
     en: "Line 4 (Opportunist): Opens doors through warmth, trust, and close networks.",
     nl: "Lijn 4 (Opportunist): Opent deuren via warmte, vertrouwen en je netwerk.",
+    es: "Línea 4 (Oportunista): Abre puertas mediante calidez, confianza y redes cercanas.",
   },
   5: {
     en: "Line 5 (Heretic): Projected on to deliver practical solutions under pressure.",
     nl: "Lijn 5 (Ketter): Anderen verwachten praktische oplossingen wanneer het spannend wordt.",
+    es: "Línea 5 (Hereje): Recibe proyecciones para ofrecer soluciones prácticas bajo presión.",
   },
   6: {
     en: "Line 6 (Role Model): Matures through three life chapters into lived wisdom.",
     nl: "Lijn 6 (Rolmodel): Groeit in drie levensfasen naar doorleefde wijsheid.",
+    es: "Línea 6 (Modelo de Rol): Madura a través de tres etapas de vida hacia una sabiduría vivida.",
   },
 };
 
-export function strategyShortLabel(strategy: string, locale: Locale): string {
+export function strategyShortLabel(strategy: string, locale: DisplayLocale): string {
   return displayStrategyShort(strategy, locale);
 }
 
-export function authorityShortLabel(authority: string, locale: Locale = "en"): string {
+export function authorityShortLabel(authority: string, locale: DisplayLocale = "en"): string {
   return displayAuthorityShort(authority, locale);
 }
 
-export function typeSignatureInfo(typeName: string, locale: Locale): {
+export function typeSignatureInfo(typeName: string, locale: DisplayLocale): {
   short: string;
   full: string;
   summary: string;
 } {
+  if (locale === "es") {
+    const esMap: Record<string, { short: string; full: string; summary: string }> = {
+        "Projector": {
+            "short": "Éxito",
+            "full": "Éxito / Amargura",
+            "summary": "El éxito se siente como recibir reconocimiento profundo y generar impacto sin agotamiento. La amargura avisa que avanzaste sin invitación."
+        },
+        "Manifesting Generator": {
+            "short": "Satisfacción",
+            "full": "Satisfacción y Paz",
+            "summary": "La satisfacción y la paz llegan tras responder a chispas reales e informar antes de cambiar de rumbo."
+        },
+        "Generator": {
+            "short": "Satisfacción",
+            "full": "Satisfacción / Frustración",
+            "summary": "La satisfacción llega cuando tu energía se vuelca en un trabajo que enciende tu respuesta visceral. La frustración avisa que estás forzando."
+        },
+        "Manifestor": {
+            "short": "Paz",
+            "full": "Paz / Rabia",
+            "summary": "La paz señala una iniciativa creativa sin bloqueos. La rabia avisa que hubo fricción por avanzar sin informar."
+        },
+        "Reflector": {
+            "short": "Sorpresa",
+            "full": "Sorpresa / Decepción",
+            "summary": "La sorpresa y el asombro indican que estás en el lugar correcto. La decepción señala un entorno agotador."
+        }
+    };
+    return esMap[typeName] ?? esMap.Reflector;
+  }
   if (typeName === "Projector") {
     return locale === "nl"
       ? {
@@ -548,6 +612,6 @@ export function typeSignatureInfo(typeName: string, locale: Locale): {
       };
 }
 
-export function definitionShortLabel(definition: string, locale: Locale): string {
+export function definitionShortLabel(definition: string, locale: DisplayLocale): string {
   return displayDefinitionShort(definition, locale);
 }

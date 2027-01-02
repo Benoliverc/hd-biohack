@@ -39,25 +39,36 @@ function isNetworkFailure(err: unknown): boolean {
   );
 }
 
-function isDutchLocaleHint(): boolean {
-  if (typeof window === "undefined") return false;
+function localeHint(): "en" | "nl" | "es" {
+  if (typeof window === "undefined") return "en";
   try {
     const saved = (window.localStorage.getItem("hd-biohack:preferred-locale") || "").trim().toLowerCase();
     const lang = (document.documentElement.lang || "").trim().toLowerCase();
-    return saved.startsWith("nl") || (!saved && lang.startsWith("nl"));
+    const active = saved || lang;
+    if (active.startsWith("es")) return "es";
+    if (active.startsWith("nl")) return "nl";
+    return "en";
   } catch {
-    return false;
+    return "en";
   }
 }
 
 function networkHint(): string {
-  return isDutchLocaleHint()
+  const loc = localeHint();
+  if (loc === "es") {
+    return "No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.";
+  }
+  return loc === "nl"
     ? "We konden de server niet bereiken. Controleer je verbinding en probeer het opnieuw."
     : "We could not reach the server. Check your connection and try again.";
 }
 
 function timeoutHint(): string {
-  return isDutchLocaleHint()
+  const loc = localeHint();
+  if (loc === "es") {
+    return "La solicitud tardó demasiado. Revisa tu conexión e inténtalo de nuevo.";
+  }
+  return loc === "nl"
     ? "De aanvraag duurde te lang. Controleer je verbinding en probeer het opnieuw."
     : "Request timed out. Check your connection and try again.";
 }
