@@ -46,6 +46,7 @@ import { SOUL_CONNECTIONS_CHANGED_EVENT } from "@/lib/soulPendingEvents";
 import SoulSpectrumsPanel from "@/components/soul/SoulSpectrumsPanel";
 import SoulChannelsExplorer from "@/components/soul/SoulChannelsExplorer";
 import SoulCentersPanel from "@/components/soul/SoulCentersPanel";
+import SoulEssentialsPanel from "@/components/soul/SoulEssentialsPanel";
 import { type SoulChannelJump } from "@/lib/soulMechanicsUpgrade";
 import "@/components/soul/soul-nav.css";
 
@@ -105,7 +106,7 @@ async function jumpSoulSection(id: string) {
   }
 }
 
-type SoulSectionId = "love" | "playbook" | "channels" | "centers";
+type SoulSectionId = "essentials" | "love" | "playbook" | "channels" | "centers";
 
 type SoulJumpPlan = {
   section: SoulSectionId | null;
@@ -117,6 +118,9 @@ type SoulJumpPlan = {
 function planSoulJump(targetId: string): SoulJumpPlan {
   if (targetId === "soul-compass") {
     return { section: null, playbookCard: null, viewMode: "compass" };
+  }
+  if (targetId === "soul-chapter-essentials") {
+    return { section: "essentials", playbookCard: null, viewMode: "connections" };
   }
   if (targetId === "soul-chapter-love") {
     return { section: "love", playbookCard: null, viewMode: "connections" };
@@ -175,7 +179,7 @@ function SoulUnlockedContent({ canAddMore = true }: { canAddMore?: boolean }) {
   const [syncError, setSyncError] = useState<string | null>(null);
   const [apiMissing, setApiMissing] = useState(false);
   const [schemaLag, setSchemaLag] = useState(false);
-  const [activeSection, setActiveSection] = useState<SoulSectionId>("playbook");
+  const [activeSection, setActiveSection] = useState<SoulSectionId>("essentials");
   const [channelJump, setChannelJump] = useState<SoulChannelJump | null>(null);
   const [highlightedCenter, setHighlightedCenter] = useState<string | null>(null);
   const [openPlaybookCard, setOpenPlaybookCard] = useState<string | null>(null);
@@ -482,7 +486,7 @@ function SoulUnlockedContent({ canAddMore = true }: { canAddMore?: boolean }) {
       setReading(null);
       setSyncLoading(true);
       setSyncEpoch((n) => n + 1);
-      setActiveSection((prev) => (prev === "love" ? "playbook" : prev));
+      setActiveSection((prev) => (prev === "love" ? "essentials" : prev));
     } catch (e) {
       if (lastUserIdRef.current === targetUserId) {
         setRemovePartnerError(e instanceof Error ? e.message : String(e));
@@ -653,7 +657,7 @@ function SoulUnlockedContent({ canAddMore = true }: { canAddMore?: boolean }) {
     const loveAvailable =
       result.friend?.role === "partner" && Boolean(result.partner_overview);
     if (!loveAvailable && activeSection === "love") {
-      setActiveSection("playbook");
+      setActiveSection("essentials");
     }
   }, [result, syncLoading, activeSection]);
 
@@ -728,9 +732,11 @@ function SoulUnlockedContent({ canAddMore = true }: { canAddMore?: boolean }) {
     result && result.friend?.role === "partner" && Boolean(result.partner_overview),
   );
   const currentSection: SoulSectionId =
-    activeSection === "love" && !isPartner ? "playbook" : activeSection;
+    activeSection === "love" && !isPartner ? "essentials" : activeSection;
 
-  const sectionTabs: Array<{ id: SoulSectionId; label: string; isLove?: boolean }> = [];
+  const sectionTabs: Array<{ id: SoulSectionId; label: string; isLove?: boolean }> = [
+    { id: "essentials", label: t("soul.ess.tabEssentials") },
+  ];
   if (isPartner) {
     sectionTabs.push({ id: "love", label: t("soul.nav.tabLove"), isLove: true });
   }
@@ -1093,6 +1099,20 @@ function SoulUnlockedContent({ canAddMore = true }: { canAddMore?: boolean }) {
 
                   {/* Flat active section panel */}
                   <div className="soul-p1-enter" key={currentSection}>
+                    {currentSection === "essentials" ? (
+                      <SoulEssentialsPanel
+                        key={`essentials-${friendId ?? "none"}`}
+                        result={result}
+                        friendLabel={result.friend?.label || selectedFriend?.label}
+                        isPartner={isPartner}
+                        expandAllSignal={expandAllSignal}
+                        onSelectSection={handleSelectSection}
+                        onJumpToCenter={handleJumpToCenter}
+                        onJumpToChannel={handleJumpToChannel}
+                        onJumpToPlaybookCard={handleJumpToPlaybookCard}
+                      />
+                    ) : null}
+
                     {currentSection === "love" && isPartner && result.partner_overview ? (
                       <div
                         id="soul-chapter-love"

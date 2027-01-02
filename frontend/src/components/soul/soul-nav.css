@@ -2351,3 +2351,597 @@ html.dark .soul-person-dot.is-flows,
   color: var(--fg-secondary);
   white-space: nowrap;
 }
+
+/* ============================================================
+   Soul Essentials (beginner-first default tab)
+   ============================================================ */
+.soul-ess-compass-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.625rem;
+}
+
+@media (min-width: 560px) {
+  .soul-ess-compass-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.soul-ess-compass-box {
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  padding: 0.75rem 0.875rem;
+}
+
+.soul-ess-compass-box.is-flows {
+  border-color: color-mix(in srgb, var(--growth) 32%, var(--border));
+  background: color-mix(in srgb, var(--growth-soft) 52%, var(--elevated));
+}
+
+.soul-ess-compass-box.is-rubs {
+  border-color: color-mix(in srgb, var(--energy) 36%, var(--border));
+  background: color-mix(in srgb, var(--energy-soft) 52%, var(--elevated));
+}
+
+html.dark .soul-ess-compass-box.is-flows,
+.dark .soul-ess-compass-box.is-flows {
+  background: color-mix(in srgb, var(--growth-soft) 46%, var(--elevated));
+}
+
+html.dark .soul-ess-compass-box.is-rubs,
+.dark .soul-ess-compass-box.is-rubs {
+  background: color-mix(in srgb, var(--energy-soft) 42%, var(--elevated));
+}
+
+.soul-ess-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 999px;
+}
+
+.soul-ess-dot.is-flows {
+  background: var(--growth);
+}
+
+.soul-ess-dot.is-rubs {
+  background: var(--energy);
+}
+
+/* Interactive 9-bead strip */
+.soul-ess-beads-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.875rem;
+}
+
+.soul-ess-bead-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.2rem;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--sunken) 52%, var(--canvas));
+  padding: 0.25rem 0.35rem;
+}
+
+.soul-ess-bead-btn {
+  display: inline-flex;
+  min-width: 30px;
+  min-height: 30px;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+
+.soul-ess-bead-btn:hover {
+  background: color-mix(in srgb, var(--elevated) 80%, transparent);
+}
+
+.soul-ess-bead-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--focus);
+}
+
+.soul-ess-bead-btn.is-selected {
+  border-color: var(--focus);
+  background: var(--elevated);
+}
+
+.soul-ess-bead {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+}
+
+.soul-ess-bead.is-steady,
+.soul-ess-legend-dot.is-steady {
+  background: var(--growth);
+}
+
+.soul-ess-bead.is-sparked,
+.soul-ess-legend-dot.is-sparked {
+  background: linear-gradient(135deg, var(--growth) 0%, var(--growth) 48%, var(--energy) 52%, var(--energy) 100%);
+}
+
+.soul-ess-bead.is-open,
+.soul-ess-legend-dot.is-open {
+  background: var(--canvas);
+  border: 1.5px dashed var(--energy);
+}
+
+.soul-ess-legend-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 999px;
+}
+
+.soul-ess-bead-detail {
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--sunken) 44%, var(--elevated));
+  padding: 0.65rem 0.8rem;
+}
+
+.soul-ess-state-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  padding: 0.1rem 0.5rem;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.soul-ess-state-pill.is-steady {
+  border-color: color-mix(in srgb, var(--growth) 42%, var(--border));
+  background: var(--growth-soft);
+  color: var(--growth-ink);
+}
+
+.soul-ess-state-pill.is-sparked {
+  border-color: color-mix(in srgb, var(--energy) 44%, var(--border));
+  background: var(--energy-soft);
+  color: var(--energy-ink);
+}
+
+.soul-ess-state-pill.is-open {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--energy) 52%, var(--border));
+  background: var(--canvas);
+  color: var(--fg-secondary);
+}
+
+/* Flush amber Watch / Check-in footer */
+.soul-ess-antenna-footer {
+  border-top: 1px solid color-mix(in srgb, var(--energy) 32%, var(--border));
+  background: color-mix(in srgb, var(--energy-soft) 58%, var(--elevated));
+}
+
+html.dark .soul-ess-antenna-footer,
+.dark .soul-ess-antenna-footer {
+  background: color-mix(in srgb, var(--energy-soft) 44%, var(--elevated));
+}
+
+.soul-ess-watch-toggle {
+  display: flex;
+  width: 100%;
+  min-height: 56px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border: 0;
+  background: transparent;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+@media (min-width: 640px) {
+  .soul-ess-watch-toggle {
+    padding: 0.8rem 1.25rem;
+  }
+}
+
+.soul-ess-watch-toggle:hover {
+  background: color-mix(in srgb, var(--energy-soft) 72%, transparent);
+}
+
+.soul-ess-watch-toggle:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--focus);
+}
+
+.soul-ess-watch-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+  min-height: 30px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--energy) 46%, var(--border));
+  background: var(--elevated);
+  padding: 0.2rem 0.65rem;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--energy-ink);
+  white-space: nowrap;
+}
+
+.soul-ess-watch-body {
+  border-top: 1px solid color-mix(in srgb, var(--energy) 26%, var(--border));
+  padding: 0.75rem 1rem 0.9rem;
+}
+
+@media (min-width: 640px) {
+  .soul-ess-watch-body {
+    padding: 0.8rem 1.25rem 1rem;
+  }
+}
+
+.soul-ess-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 32px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--energy) 46%, var(--border));
+  background: var(--elevated);
+  padding: 0.25rem 0.75rem;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--energy-ink);
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.soul-ess-copy-btn:hover {
+  border-color: var(--energy);
+}
+
+.soul-ess-copy-btn.is-copied {
+  border-color: color-mix(in srgb, var(--growth) 52%, var(--border));
+  background: var(--growth-soft);
+  color: var(--growth-ink);
+}
+
+.soul-ess-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  min-height: 28px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--growth-ink);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.soul-ess-link-btn:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Quick Compare Table */
+.soul-ess-qc-head {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .soul-ess-qc-head {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr) minmax(0, 1fr) 108px;
+    gap: 0.625rem;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    background: color-mix(in srgb, var(--sunken) 48%, var(--elevated));
+    padding: 0.45rem 1.25rem;
+  }
+}
+
+.soul-ess-qc-row.is-love {
+  background: color-mix(in srgb, var(--energy-soft) 44%, var(--elevated));
+}
+
+html.dark .soul-ess-qc-row.is-love,
+.dark .soul-ess-qc-row.is-love {
+  background: color-mix(in srgb, var(--energy-soft) 34%, var(--elevated));
+}
+
+.soul-ess-qc-btn {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 0.45rem;
+  border: 0;
+  background: transparent;
+  padding: 0.75rem 1rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.soul-ess-qc-btn:hover {
+  background: color-mix(in srgb, var(--sunken) 42%, transparent);
+}
+
+.soul-ess-qc-btn:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--focus);
+}
+
+.soul-ess-qc-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.soul-ess-qc-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.625rem;
+}
+
+.soul-ess-qc-status {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .soul-ess-qc-btn {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr) minmax(0, 1fr) 108px;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.75rem 1.25rem;
+  }
+
+  .soul-ess-qc-pair {
+    display: contents;
+  }
+
+  .soul-ess-qc-status {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.35rem;
+  }
+}
+
+.soul-ess-qc-bridge {
+  border-top: 1px dashed var(--border);
+  background: color-mix(in srgb, var(--sunken) 36%, var(--canvas));
+  padding: 0.625rem 1rem 0.75rem;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (min-width: 640px) {
+  .soul-ess-qc-bridge {
+    padding: 0.625rem 1.25rem 0.75rem;
+  }
+}
+
+.soul-ess-align-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  padding: 0.1rem 0.5rem;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.soul-ess-align-pill.is-same,
+.soul-ess-align-pill.is-teamwork {
+  border-color: color-mix(in srgb, var(--growth) 42%, var(--border));
+  background: var(--growth-soft);
+  color: var(--growth-ink);
+}
+
+.soul-ess-align-pill.is-different {
+  border-color: color-mix(in srgb, var(--energy) 44%, var(--border));
+  background: var(--energy-soft);
+  color: var(--energy-ink);
+}
+
+.soul-ess-align-pill.is-love {
+  border-color: color-mix(in srgb, var(--energy) 50%, var(--border));
+  background: var(--energy-soft);
+  color: var(--energy-ink);
+}
+
+/* 3 Real-Life Moments */
+.soul-ess-words-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--sunken);
+  padding: 0.25rem 0.7rem;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg);
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.soul-ess-words-btn:hover {
+  border-color: var(--growth);
+}
+
+.soul-ess-words-btn.is-open {
+  border-color: color-mix(in srgb, var(--growth) 46%, var(--border));
+  background: var(--growth-soft);
+  color: var(--growth-ink);
+}
+
+.soul-ess-script-box {
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--energy) 34%, var(--border));
+  background: color-mix(in srgb, var(--energy-soft) 46%, var(--elevated));
+  padding: 0.7rem 0.85rem;
+}
+
+html.dark .soul-ess-script-box,
+.dark .soul-ess-script-box {
+  background: color-mix(in srgb, var(--energy-soft) 36%, var(--elevated));
+}
+
+.soul-ess-say-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--energy) 42%, var(--border));
+  background: var(--elevated);
+  padding: 0.1rem 0.5rem;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--energy-ink);
+}
+
+/* One small move + attached Partner Love teaser */
+.soul-ess-move-shell {
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--growth) 38%, var(--border));
+  background: color-mix(in srgb, var(--growth-soft) 58%, var(--elevated));
+}
+
+html.dark .soul-ess-move-shell,
+.dark .soul-ess-move-shell {
+  background: color-mix(in srgb, var(--growth-soft) 46%, var(--elevated));
+}
+
+.soul-ess-move-body {
+  padding: 1rem;
+}
+
+@media (min-width: 640px) {
+  .soul-ess-move-body {
+    padding: 1.15rem 1.25rem;
+  }
+}
+
+.soul-ess-love-teaser {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-top: 1px solid color-mix(in srgb, var(--energy) 32%, var(--border));
+  background: color-mix(in srgb, var(--energy-soft) 66%, var(--elevated));
+  padding: 0.85rem 1rem;
+}
+
+@media (min-width: 640px) {
+  .soul-ess-love-teaser {
+    padding: 0.9rem 1.25rem;
+  }
+}
+
+html.dark .soul-ess-love-teaser,
+.dark .soul-ess-love-teaser {
+  background: color-mix(in srgb, var(--energy-soft) 48%, var(--elevated));
+}
+
+.soul-ess-love-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 34px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--energy) 52%, var(--border));
+  background: var(--elevated);
+  padding: 0.3rem 0.8rem;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--energy-ink);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.soul-ess-love-cta:hover {
+  border-color: var(--energy);
+}
+
+/* Deeper mechanics drawer rows */
+.soul-ess-deeper-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border: 0;
+  background: transparent;
+  padding: 0.8rem 1rem;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+@media (min-width: 640px) {
+  .soul-ess-deeper-row {
+    padding: 0.85rem 1.25rem;
+  }
+}
+
+.soul-ess-deeper-row:hover {
+  background: color-mix(in srgb, var(--sunken) 46%, transparent);
+}
+
+.soul-ess-deeper-row:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--focus);
+}
+
+.soul-ess-open-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--canvas);
+  padding: 0.25rem 0.65rem;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .soul-ess-bead-btn,
+  .soul-ess-watch-toggle,
+  .soul-ess-copy-btn,
+  .soul-ess-qc-btn,
+  .soul-ess-words-btn,
+  .soul-ess-love-cta,
+  .soul-ess-deeper-row {
+    transition: none !important;
+  }
+}
+

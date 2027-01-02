@@ -41,6 +41,7 @@ const CURATED_SCRIPTS = [
   "assert-signup-and-add-person.mjs",
   "assert-soul-bottom-tabs-alignment.mjs",
   "assert-soul-calm-default.mjs",
+  "assert-soul-essentials.mjs",
   "assert-soul-last-selected.mjs",
   "assert-soul-link-sharing.mjs",
   "assert-today-empty-no-me-chart.mjs",
