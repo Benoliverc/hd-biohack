@@ -2470,6 +2470,8 @@ def telemetry_ingest(
     return {"status": "accepted", "id": row.id, "note": "V2 stub, not yet merged into protocols"}
 
 _RAW_BIRTH_KEYS = (
+    "birth_utc",
+    "design_utc",
     "birth_date",
     "birth_time",
     "birth_city",
@@ -2478,6 +2480,10 @@ _RAW_BIRTH_KEYS = (
     "timezone",
     "utc_datetime",
     "julian_day",
+    "personality_jd",
+    "design_jd",
+    "ambiguous_local_time",
+    "design_solar_arc_check",
 )
 
 _CENTER_DISPLAY_NAMES = {

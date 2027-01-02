@@ -158,8 +158,8 @@ function buildCodewords(bytes: Uint8Array, spec: VersionSpec): number[] {
   pushBits(0b0100, 4);
   // Character count indicator (8 bits for versions 1..9)
   pushBits(bytes.length, 8);
-  for (const b of bytes) {
-    pushBits(b, 8);
+  for (let i = 0; i < bytes.length; i += 1) {
+    pushBits(bytes[i], 8);
   }
 
   const maxBits = spec.dataCodewords * 8;

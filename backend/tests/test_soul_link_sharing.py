@@ -17,11 +17,25 @@ from app.config import get_settings
 
 get_settings.cache_clear()
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.database import SessionLocal, init_db
 from app.main import app
 from app.models import SoulConnection, SoulInvite, UsageEvent, User
+
+
+@pytest.fixture(autouse=True)
+def _isolate_beta_off():
+    prev = os.environ.get("BETA_FULL_ACCESS")
+    os.environ["BETA_FULL_ACCESS"] = "false"
+    get_settings.cache_clear()
+    yield
+    if prev is None:
+        os.environ.pop("BETA_FULL_ACCESS", None)
+    else:
+        os.environ["BETA_FULL_ACCESS"] = prev
+    get_settings.cache_clear()
 
 
 BIRTH_ALICE = {
@@ -217,7 +231,18 @@ def test_soul_link_end_to_end_privacy_roles_and_cascade():
         assert bob_list["connected"][0]["birth_date"] is None
         assert bob_list["connected"][0]["birth_time"] is None
         assert bob_list["connected"][0]["birth_city"] is None
-        for forbidden in ("1990-05-14", "09:30", "amsterdam", "52.3676", "alice.soul.link"):
+        for forbidden in (
+            "1990-05-14",
+            "09:30",
+            "amsterdam",
+            "52.3676",
+            "alice.soul.link",
+            "birth_utc",
+            "design_utc",
+            "personality_jd",
+            "design_jd",
+            "europe/amsterdam",
+        ):
             assert forbidden not in str(bob_list["connected"][0]).lower(), forbidden
 
         alice_list = client.get("/soul/connections", headers=alice_h).json()

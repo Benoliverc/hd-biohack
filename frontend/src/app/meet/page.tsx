@@ -770,30 +770,27 @@ function MeetInner() {
                   </span>
                   <CityPicker
                     value={birth.birthCity}
-                    pinned={birth.lat != null && birth.lon != null}
+                    lat={birth.lat}
+                    lon={birth.lon}
+                    timezone={birth.timezone}
+                    birthDate={birth.birthDate}
+                    birthTime={birth.birthTime}
                     dropdownMode="inline"
+                    variant="first-run"
                     disabled={busy}
-                    onChange={(nextCity) => {
-                      patchBirth({ birthCity: nextCity, lat: null, lon: null, timezone: null });
-                      if (fieldErrors.city) {
-                        setFieldErrors((prev) => ({ ...prev, city: undefined }));
-                      }
-                    }}
-                    onPick={(place) => {
+                    fieldError={fieldErrors.city ?? null}
+                    onChange={(nextCity, nextLat, nextLon, nextTz) => {
                       patchBirth({
-                        birthCity: place.display_name,
-                        lat: place.lat,
-                        lon: place.lon,
-                        timezone: place.timezone ?? null,
+                        birthCity: nextCity,
+                        lat: nextLat,
+                        lon: nextLon,
+                        timezone: nextTz ?? null,
                       });
                       if (fieldErrors.city) {
                         setFieldErrors((prev) => ({ ...prev, city: undefined }));
                       }
                     }}
                   />
-                  {fieldErrors.city ? (
-                    <p className="type-caption text-danger">{fieldErrors.city}</p>
-                  ) : null}
                 </div>
 
                 {error ? (
