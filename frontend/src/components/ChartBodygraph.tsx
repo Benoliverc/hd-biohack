@@ -776,7 +776,14 @@ function ChartBodygraphImpl({
     const isLeft = side === "design";
     const xBase = isLeft ? -58 : 394;
     const colW = 84;
-    const headText = isLeft ? "DESIGN" : "PERSONALITY";
+    const headText =
+      locale === "es"
+        ? isLeft
+          ? "DISEÑO"
+          : "PERSONALIDAD"
+        : isLeft
+          ? "DESIGN"
+          : "PERSONALITY";
     const accent = isLeft ? "var(--v9-clay)" : "var(--v9-fg)";
     const nodes: ReactNode[] = [
       <text

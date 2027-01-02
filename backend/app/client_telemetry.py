@@ -63,7 +63,11 @@ def extract_client_info(request: Any) -> dict[str, str]:
             "client_source": "header",
         }
         if raw_app_ver:
-            out["app_version"] = raw_app_ver
+            if raw_platform in ("ios_app", "android_app"):
+                if _is_valid_app_version(raw_app_ver):
+                    out["app_version"] = raw_app_ver
+            else:
+                out["app_version"] = raw_app_ver
         elif raw_platform in ("web_mobile", "web_desktop"):
             out["app_version"] = "Browser"
         if raw_web_ver:
@@ -128,12 +132,50 @@ def client_meta_fields(info: dict[str, str] | None) -> dict[str, str]:
     return out
 
 
+_APP_VERSION_RE = re.compile(r"^\d{1,2}\.\d{1,3}(?:\.\d{1,3})?(?:\s*\(\d{1,6}\))?$")
+_MAX_APP_MAJOR = 50
+
+
+def _is_valid_app_version(ver: str | None) -> bool:
+    if not ver:
+        return False
+    s = str(ver).strip()
+    if not _APP_VERSION_RE.match(s):
+        return False
+    nums = semver_tuple(s)
+    return bool(nums) and nums[0] <= _MAX_APP_MAJOR
+
+
 def semver_tuple(ver: str | None) -> tuple[int, ...]:
     """Parse numeric segments e.g. '1.3.2 (6)' -> (1, 3, 2, 6)."""
     if not ver:
         return ()
     nums = re.findall(r"\d+", str(ver))
     return tuple(int(n) for n in nums)
+
+
+def _pick_platform_benchmark(users: list[Any], platform: str) -> str | None:
+    counts: dict[str, int] = {}
+    keys: dict[str, tuple[int, ...]] = {}
+    for u in users:
+        if getattr(u, "last_platform", None) != platform:
+            continue
+        cand = (getattr(u, "last_app_version", None) or "").strip()
+        if not cand or cand == LEGACY_APP_VERSION or not _is_valid_app_version(cand):
+            continue
+        key = semver_tuple(cand)
+        counts[cand] = counts.get(cand, 0) + 1
+        keys[cand] = key
+    if not keys:
+        return None
+    best_cand = max(keys, key=lambda c: keys[c])
+    corroborated = [c for c, cnt in counts.items() if cnt >= 2]
+    if corroborated:
+        corr_best = max(corroborated, key=lambda c: keys[c])
+        # Reject a lone outlier jumping to a strictly higher major version.
+        if keys[best_cand][0] > keys[corr_best][0]:
+            return corr_best
+    return best_cand
 
 
 def resolve_latest_benchmarks(
@@ -150,30 +192,10 @@ def resolve_latest_benchmarks(
     web_ver = (cfg_web or "").strip() or None
 
     if not ios_ver:
-        best_key: tuple[int, ...] = ()
-        for u in users:
-            if getattr(u, "last_platform", None) != "ios_app":
-                continue
-            cand = (getattr(u, "last_app_version", None) or "").strip()
-            if not cand or cand == LEGACY_APP_VERSION:
-                continue
-            key = semver_tuple(cand)
-            if key > best_key:
-                best_key = key
-                ios_ver = cand
+        ios_ver = _pick_platform_benchmark(users, "ios_app")
 
     if not android_ver:
-        best_key = ()
-        for u in users:
-            if getattr(u, "last_platform", None) != "android_app":
-                continue
-            cand = (getattr(u, "last_app_version", None) or "").strip()
-            if not cand or cand == LEGACY_APP_VERSION:
-                continue
-            key = semver_tuple(cand)
-            if key > best_key:
-                best_key = key
-                android_ver = cand
+        android_ver = _pick_platform_benchmark(users, "android_app")
 
     if not web_ver:
         live = (live_web_build or "").strip()

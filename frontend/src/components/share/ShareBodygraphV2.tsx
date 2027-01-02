@@ -202,6 +202,7 @@ export type ShareBodygraphV2Props = {
   personality?: Activation[];
   design?: Activation[];
   paper?: SharePaper;
+  locale?: "en" | "nl" | "es";
 };
 
 function nums(values: number[] | undefined): number[] {
@@ -234,8 +235,10 @@ export function ShareBodygraphV2({
   personality = [],
   design = [],
   paper = "linen",
+  locale,
 }: ShareBodygraphV2Props) {
-  const { t } = useI18n();
+  const { t, locale: ctxLocale } = useI18n();
+  const effectiveLocale = locale ?? ctxLocale;
   const uid = useId().replace(/:/g, "");
   const V2 = PAPER_V2[paper] || PAPER_V2.linen;
   const familyFill = {
@@ -290,7 +293,14 @@ export function ShareBodygraphV2({
     if (byPlanet.size === 0) return null;
     const left = side === "design";
     const x = left ? 14 : VBW - 14;
-    const head = left ? "DESIGN" : "PERSONALITY";
+    const head =
+      effectiveLocale === "es"
+        ? left
+          ? "DISEÑO"
+          : "PERSONALIDAD"
+        : left
+          ? "DESIGN"
+          : "PERSONALITY";
     const headFill = left ? V2.clayChip : V2.fg;
     const out: ReactNode[] = [
       <text

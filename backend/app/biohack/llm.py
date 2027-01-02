@@ -46,7 +46,7 @@ def maybe_synthesize(protocol: dict[str, Any], *, user_id: int | None = None) ->
         from ..session_auth import rate_limit
 
         try:
-            rate_limit(f"llm-synth:{user_id}", limit=10, window_sec=86400)
+            rate_limit(f"llm-synth:{user_id}", limit=10, window_sec=86400, protected=True)
         except HTTPException:
             return {**protocol, "coaching_copy_error": "daily_quota_exceeded"}
 

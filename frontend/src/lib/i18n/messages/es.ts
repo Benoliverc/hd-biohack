@@ -2323,6 +2323,7 @@ export const messages = {
   "soulLink.pendingError": "No pudimos actualizar esa solicitud en este momento.",
   "soulLink.pendingLater": "Ocultar por ahora",
   "soulLink.pendingCount": "{current} de {total}",
+  "soulLink.pendingTotal": "{count} pendientes",
   "soulLink.pendingAdded": "{name} ya está en tu Soul",
   "soulLink.pendingOpenSoul": "Abrir en Soul",
   "soulLink.pendingBadge": "{count} pendientes en Soul",

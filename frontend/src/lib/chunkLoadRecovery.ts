@@ -13,9 +13,10 @@ const STALE_CHUNK_PATTERNS: RegExp[] = [
   /failed to fetch dynamically imported module/i,
   /importing a module script failed/i,
   /error loading dynamically imported module/i,
-  /undefined is not an object \(evaluating ['"][a-zA-Z0-9_$]+\[[a-zA-Z0-9_$]+\]\.call['"]\)/i,
+  /undefined is not an object \(evaluating ['"](?:[a-zA-Z0-9_$]+\.)*[a-zA-Z0-9_$]+\[[a-zA-Z0-9_$]+\]\.call['"]\)/i,
   /cannot read propert(?:y 'call' of undefined|ies of undefined \(reading 'call'\))/i,
-  /can't access property ["']call["'],\s*[a-zA-Z0-9_$]+\[[a-zA-Z0-9_$]+\] is undefined/i,
+  /can't access property ["']call["'],\s*(?:[a-zA-Z0-9_$]+\.)*[a-zA-Z0-9_$]+\[[a-zA-Z0-9_$]+\] is undefined/i,
+  /\/_next\/static\/.*\.(?:js|css)/i,
 ];
 
 type MinimalStorage = Pick<Storage, "getItem" | "setItem">;
@@ -91,7 +92,7 @@ export function attemptStaleChunkRecovery(
   try {
     const rawPrev = storage.getItem(CHUNK_RECOVERY_STORAGE_KEY);
     const prev = rawPrev != null && rawPrev !== "" ? Number(rawPrev) : NaN;
-    if (Number.isFinite(prev) && now - prev >= 0 && now - prev < CHUNK_RECOVERY_COOLDOWN_MS) {
+    if (Number.isFinite(prev) && Math.abs(now - prev) < CHUNK_RECOVERY_COOLDOWN_MS) {
       return false;
     }
   } catch {

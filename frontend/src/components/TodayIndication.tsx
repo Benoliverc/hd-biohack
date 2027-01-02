@@ -50,7 +50,7 @@ import {
 import {
   buildRecallLine,
 } from "@/lib/moveReflection";
-import { displayCenter, displayChannelName, displayStrategy } from "@/lib/hdCore";
+import { displayCenter, displayChannelName, displayStrategy, displayType } from "@/lib/hdCore";
 import { localizeProtocolText } from "@/lib/protocolNl";
 import {
   localizeEnergyLabel,
@@ -246,6 +246,14 @@ function TodayIndicationImpl({
     });
   }, []);
   const [whyFlipped, setWhyFlipped] = useState(false);
+  const frontFaceRef = useRef<HTMLElement>(null);
+  const backFaceRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const front = frontFaceRef.current as (HTMLElement & { inert?: boolean }) | null;
+    const back = backFaceRef.current as (HTMLElement & { inert?: boolean }) | null;
+    if (front) front.inert = whyFlipped;
+    if (back) back.inert = !whyFlipped;
+  }, [whyFlipped]);
   const [factFlipped, setFactFlipped] = useState(false);
   const [backChartTerms, setBackChartTerms] = useState(false);
   const [moveCheckPulse, setMoveCheckPulse] = useState(false);
@@ -688,7 +696,10 @@ function TodayIndicationImpl({
   const savedMoveNote = (moveNote || "").trim();
   const showMoveNoteField = noteFieldOpen;
   const canTap = Boolean(userId && chartId);
-  const typeMetaLine = [natalType, natalStrategy ? displayStrategy(natalStrategy, locale) : ""]
+  const typeMetaLine = [
+    natalType ? displayType(natalType, locale) : "",
+    natalStrategy ? displayStrategy(natalStrategy, locale) : "",
+  ]
     .filter(Boolean)
     .join(" · ");
   const bridgeCount = bridgedChannels.length;
@@ -757,6 +768,7 @@ function TodayIndicationImpl({
         <div className={`today-flip-inner${whyFlipped ? " is-flipped" : ""}`}>
           {/* Front face: Type Move + Sky Setup + top-right 54px check + locked-height Option A footer */}
           <section
+            ref={frontFaceRef}
             className={`today-flip-face is-front today-move-card${moveDone ? " today-move-achieved" : ""}`}
             aria-label={t("today.moveForToday")}
             aria-hidden={whyFlipped}
@@ -967,6 +979,7 @@ function TodayIndicationImpl({
 
           {/* Back face: Why this today (exact same CSS Grid height as front face) */}
           <section
+            ref={backFaceRef}
             className="today-flip-face is-back"
             data-testid="main-action-why-details"
             aria-label={t("today.v2.backKicker")}

@@ -60,7 +60,7 @@ export function SoulPendingBanner({
         <span>{t("soulLink.pendingHeading")}</span>
         {pending.length > 1 ? (
           <span className="soul-pending-pill rounded-full px-2 py-0.5 text-[11px] font-semibold tracking-normal">
-            {t("soulLink.pendingCount", { current: pending.length, total: pending.length })}
+            {t("soulLink.pendingTotal", { count: pending.length })}
           </span>
         ) : null}
       </div>

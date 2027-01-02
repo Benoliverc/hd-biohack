@@ -34,7 +34,7 @@ import {
   writeSoulRecentPersonIds,
 } from "@/lib/soulLastSelected";
 import { composeSoulClosedCard } from "@/lib/soulPairCardCopy";
-import { displayType } from "@/lib/hdCore";
+import { displayChannelName, displayType } from "@/lib/hdCore";
 import { partnerFirstNameFromLabel, quietTypeProfile } from "@/lib/soulPairNames";
 import { computeCompassCoordinates, extractChartMechanics } from "@/lib/soulEnergyCompass";
 import SoulPairCard from "@/components/soul/SoulPairCard";
@@ -913,10 +913,12 @@ function SoulUnlockedContent({ canAddMore = true }: { canAddMore?: boolean }) {
     }));
     const firstEm = result.channel_roles?.electromagnetic?.[0];
     const firstComp = result.channel_roles?.companionship?.[0];
+    const emGates = Array.isArray(firstEm?.gates) ? (firstEm.gates as number[]) : [];
+    const compGates = Array.isArray(firstComp?.gates) ? (firstComp.gates as number[]) : [];
     const highlightTitle = firstEm
-      ? String(firstEm.channel || "")
+      ? displayChannelName(emGates, String(firstEm.channel || ""), locale)
       : firstComp
-        ? String(firstComp.channel || "")
+        ? displayChannelName(compGates, String(firstComp.channel || ""), locale)
         : closed.heading;
     const highlightBody = closed.paragraph1 || result.signature?.subtext || "";
     return {

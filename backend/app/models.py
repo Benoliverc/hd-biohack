@@ -118,6 +118,7 @@ class SupplementInventory(Base):
 class WeeklyProtocol(Base):
     __tablename__ = "weekly_protocols"
     __table_args__ = (
+        UniqueConstraint("user_id", "week_start", name="uq_weekly_protocol_user_week"),
         Index("ix_weekly_protocols_user_week", "user_id", "week_start"),
     )
 
@@ -306,6 +307,7 @@ class SoulConnection(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     requester_user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     recipient_user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    pair_key: Mapped[str | None] = mapped_column(String(64), unique=True, nullable=True, index=True)
     status: Mapped[str] = mapped_column(String(16), default="pending")  # pending | accepted | ignored
     requester_role: Mapped[str] = mapped_column(String(16), default="person")  # person | partner
     recipient_role: Mapped[str] = mapped_column(String(16), default="person")  # person | partner

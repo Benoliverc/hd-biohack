@@ -1072,12 +1072,12 @@ export default function BiohackPage() {
     setActiveTab(next);
     setDesignFlipped(false);
     setDesignSelected(null);
-    setCupView("schedule");
+    setCupView(inventory.length > 0 ? "schedule" : "manage");
     setFocusInvId(null);
     setHighlightTodayKitPick(false);
     setTabResetSeq((n) => n + 1);
     resetWindowScrollToTop();
-  }, []);
+  }, [inventory.length]);
 
   useEffect(() => {
     const onNavReset = (ev: Event) => {

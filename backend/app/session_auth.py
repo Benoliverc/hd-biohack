@@ -262,6 +262,7 @@ def consume_password_reset_token(db: Session, raw: str, *, commit: bool = True) 
 
 # --- simple in-process rate limits (best-effort; not multi-worker durable) ---
 _rate: dict[str, list[float]] = {}
+_rate_protected: set[str] = set()
 _rate_lock = threading.Lock()
 _rate_last_prune = 0.0
 _RATE_PRUNE_INTERVAL = 300.0
@@ -308,7 +309,14 @@ def _client_ip(request: Request | None) -> str:
 _rate_windows: dict[str, float] = {}
 
 
-def rate_limit(key: str, *, limit: int, window_sec: float, request: Request | None = None) -> None:
+def rate_limit(
+    key: str,
+    *,
+    limit: int,
+    window_sec: float,
+    request: Request | None = None,
+    protected: bool = False,
+) -> None:
     global _rate_last_prune
 
     ip = _client_ip(request)
@@ -324,12 +332,22 @@ def rate_limit(key: str, *, limit: int, window_sec: float, request: Request | No
             for k in stale:
                 _rate.pop(k, None)
                 _rate_windows.pop(k, None)
+                _rate_protected.discard(k)
             if len(_rate) > _RATE_MAX_KEYS:
-                ordered = sorted(_rate.items(), key=lambda item: item[1][-1] if item[1] else 0.0)
-                drop_count = max(1, len(ordered) // 4)
-                for k, _ in ordered[:drop_count]:
-                    _rate.pop(k, None)
-                    _rate_windows.pop(k, None)
+                ordered = sorted(
+                    (
+                        item
+                        for item in _rate.items()
+                        if item[0] not in _rate_protected
+                        and _rate_windows.get(item[0], 0.0) <= 3600.0
+                    ),
+                    key=lambda item: item[1][-1] if item[1] else 0.0,
+                )
+                if ordered:
+                    drop_count = max(1, len(ordered) // 4)
+                    for k, _ in ordered[:drop_count]:
+                        _rate.pop(k, None)
+                        _rate_windows.pop(k, None)
             _rate_last_prune = now
         hits = [t for t in _rate.get(bucket, []) if now - t < window_sec]
         if len(hits) >= limit:
@@ -337,3 +355,5 @@ def rate_limit(key: str, *, limit: int, window_sec: float, request: Request | No
         hits.append(now)
         _rate[bucket] = hits
         _rate_windows[bucket] = max(_rate_windows.get(bucket, 0.0), float(window_sec))
+        if protected:
+            _rate_protected.add(bucket)

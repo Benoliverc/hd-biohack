@@ -162,8 +162,8 @@ export function useHomeLive(args: {
                 soul: {
                   personName,
                   isPartner,
-                  youTypeProfile: quietPairLabel(you.type, you.profile),
-                  personTypeProfile: quietPairLabel(pickedPerson.type, pickedPerson.profile),
+                  youTypeProfile: quietPairLabel(you.type, you.profile, locale),
+                  personTypeProfile: quietPairLabel(pickedPerson.type, pickedPerson.profile, locale),
                   signatureTitle,
                   signatureChip: copy?.chip || undefined,
                   signatureCue,

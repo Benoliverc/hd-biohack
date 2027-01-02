@@ -319,13 +319,14 @@ export function SharePreviewSheet({
         {/* Optional first-name toggle */}
         {trimmedFirstName ? (
           <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-canvas px-3 py-2.5">
-            <span className="truncate text-xs font-medium text-fg">
+            <span id="share-toggle-name-label" className="truncate text-xs font-medium text-fg">
               {t("share.showFirstName", { name: trimmedFirstName })}
             </span>
             <button
               type="button"
               role="switch"
               aria-checked={includeName}
+              aria-labelledby="share-toggle-name-label"
               data-testid="share-toggle-name"
               onClick={() => {
                 setIncludeName((prev) => !prev);

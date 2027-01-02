@@ -63,7 +63,7 @@ function EnergyCompassImpl({
   onOpenReading,
   onAddPerson,
 }: Props) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [selectedId, setSelectedId] = useState<number | null>(initialSelectedId);
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [activeQuadrant, setActiveQuadrant] = useState<CompassQuadrant | "all">("all");
@@ -98,8 +98,9 @@ function EnergyCompassImpl({
         meRow,
         personOptions,
         personFallback: t("chart.people.personFallback"),
+        locale,
       }),
-    [meRow, personOptions, t],
+    [meRow, personOptions, t, locale],
   );
 
   const quadrantCounts = useMemo(() => {

@@ -66,15 +66,26 @@ function normalizeKind(kind: unknown, id: string): CompletionKind {
   return "move";
 }
 
-/** Three Mon-Sun weeks before the week containing `now`. Oldest week first. */
+/** Three Mon-Sun weeks before the unified 04:00 Baseline week containing `now`. Oldest week first. */
 export function priorWeekKeysInZone(
   timeZone?: string | null,
   now = new Date()
 ): string[][] {
   const zone = resolveProtocolsTz(timeZone);
+  const currentWeek = weekDayKeysInZone(zone, now);
+  if (currentWeek.length < 7) return [];
+  const [y, m, d] = currentWeek[0].split("-").map(Number);
+  const curMonUtc = Date.UTC(y, m - 1, d, 12);
+  const pad2 = (n: number) => String(n).padStart(2, "0");
   const weeks: string[][] = [];
   for (let w = 3; w >= 1; w -= 1) {
-    weeks.push(weekDayKeysInZone(zone, new Date(now.getTime() - w * 7 * 86_400_000)));
+    const startUtc = curMonUtc - w * 7 * 86_400_000;
+    const week: string[] = [];
+    for (let i = 0; i < 7; i += 1) {
+      const dt = new Date(startUtc + i * 86_400_000);
+      week.push(`${dt.getUTCFullYear()}-${pad2(dt.getUTCMonth() + 1)}-${pad2(dt.getUTCDate())}`);
+    }
+    weeks.push(week);
   }
   return weeks;
 }

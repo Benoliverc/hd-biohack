@@ -12,11 +12,29 @@ import {
   resolvePlaybookCardTitle,
   resolvePlaybookLede,
 } from "@/lib/soulEditorialCopy";
+import { CHANNEL_NAMES } from "@/lib/bodygraphGeometryV2";
+import { displayChannelName } from "@/lib/hdCore";
 import {
   resolveDriverChannelJump,
   type ChannelRolesInput,
   type SoulChannelJump,
 } from "@/lib/soulMechanicsUpgrade";
+
+function localizeBridgeChannelName(
+  gate: number,
+  channelName: string,
+  locale: "en" | "nl" | "es",
+): string {
+  const clean = (channelName || "").trim();
+  if (!clean) return "";
+  const lower = clean.toLowerCase();
+  const byGateAndName = Object.entries(CHANNEL_NAMES).find(([key, name]) => {
+    const parts = key.split("-").map(Number);
+    return parts.includes(gate) && name.toLowerCase() === lower;
+  });
+  const byName = byGateAndName ?? Object.entries(CHANNEL_NAMES).find(([, name]) => name.toLowerCase() === lower);
+  return byName ? displayChannelName(byName[0], clean, locale) : clean;
+}
 
 type Props = {
   cards: SoulCard[];
@@ -276,7 +294,7 @@ export default function SoulPlaybookPanel({
                                   {
                                     n: b.gate,
                                     channel:
-                                      b.channel ||
+                                      localizeBridgeChannelName(b.gate, b.channel, locale) ||
                                       t("soul.chrome.channelFallbackLower"),
                                   },
                                 )}

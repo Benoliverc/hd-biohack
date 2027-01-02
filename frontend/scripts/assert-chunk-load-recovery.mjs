@@ -182,8 +182,10 @@ const globalError = read("src/app/global-error.tsx");
 const helperSrc = read("src/lib/chunkLoadRecovery.ts");
 
 assert.match(mobileBridge, /from "@\/lib\/chunkLoadRecovery"/);
-assert.match(mobileBridge, /attemptStaleChunkRecovery\(event\.error \|\| event\.message/);
-assert.match(mobileBridge, /attemptStaleChunkRecovery\(reason,/);
+assert.match(mobileBridge, /attemptStaleChunkRecovery\(err,\s*\{\s*isNative:/);
+assert.match(mobileBridge, /tryRecover\(errEvent\.error\)\s*\|\|\s*tryRecover\(errEvent\.message\)/);
+assert.match(mobileBridge, /tryRecover\(reason\)/);
+assert.match(mobileBridge, /window\.addEventListener\("error",\s*onError,\s*\{\s*capture:\s*true\s*\}\)/);
 
 for (const [label, src] of [
   ["error.tsx", errorBoundary],

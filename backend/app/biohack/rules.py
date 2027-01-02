@@ -5,6 +5,7 @@ import re
 from typing import Any
 
 from app.checkin.rules import _authority_why_class
+from app.hd.chart import daily_overlay_weather
 
 
 # Center → transit-weighted stack suggestions (generic informational mapping)
@@ -750,14 +751,15 @@ def _pick_timed_supports(
     they live in baseline_kit instead. Kit leads rotate by HKT day + moment fit.
     """
     defined = set(natal.get("defined_centers", []))
-    newly = set(overlay.get("newly_defined_centers", []))
+    daily_newly, daily_bridges, _ = daily_overlay_weather(overlay)
+    newly = set(daily_newly)
     focus = set(focus_centers) | newly
     authority_raw = str(natal.get("authority") or "")
     auth_l = authority_raw.lower()
     emotional_auth = "emotional" in auth_l or "solar plexus" in auth_l
     sacral_def = "Sacral" in defined
     hd_type = natal.get("type") or ""
-    bridges = overlay.get("bridged_channels") or []
+    bridges = daily_bridges
     bridge = bridges[0] if bridges else None
     bridge_name = str(bridge.get("name") or "") if isinstance(bridge, dict) else ""
     bridge_centers = set(bridge.get("centers") or []) if isinstance(bridge, dict) else set()
@@ -768,7 +770,7 @@ def _pick_timed_supports(
             "slot": slot,
             "energy_label": energy_label,
             "preferred_space": preferred_space,
-            "focus_centers": list(focus_centers) + list(focus),
+            "focus_centers": list(focus_centers) + sorted(focus),
             "signal_source": signal_source,
             "day_key": day_key,
         }
@@ -1290,7 +1292,8 @@ def _build_actionable_plans(
     else:
         theme = f"{hd_type} operating system + open-center hygiene"
 
-    bridges = overlay.get("bridged_channels") or []
+    daily_newly, daily_bridges, _ = daily_overlay_weather(overlay)
+    bridges = daily_bridges
     sky_note = "Steady sky: follow Strategy and Authority."
     if bridges:
         b = bridges[0]
@@ -1300,7 +1303,7 @@ def _build_actionable_plans(
             f"{', '.join(b.get('centers') or [])}: temporary conditioning; "
             f"don't over-identify."
         )
-    newly = overlay.get("newly_defined_centers") or []
+    newly = sorted(daily_newly)
     if newly and not bridges:
         sky_note = (
             "Temporary definition in "
@@ -1372,12 +1375,13 @@ def build_protocol(
     # and evening leads. Shelf ownership for baseline kit and kit facts stays.
     lead_owned = {n for n in owned if n.strip() not in skip_timed}
     undefined = set(natal.get("undefined_centers", []))
-    newly = set(overlay.get("newly_defined_centers", []))
+    daily_newly, daily_bridges, _ = daily_overlay_weather(overlay)
+    newly = set(daily_newly)
 
-    # Weight open centers + newly defined more heavily (transit adjustments)
-    priority = list(newly) + [c for c in undefined if c not in newly]
+    # Weight open centers + newly defined more heavily (daily transit adjustments)
+    priority = sorted(newly) + sorted(c for c in undefined if c not in newly)
     if not priority:
-        priority = list(natal.get("defined_centers", []))[:3]
+        priority = sorted(natal.get("defined_centers", []))[:3]
 
     morning: list[dict] = []
     midday: list[dict] = []
@@ -1394,7 +1398,7 @@ def build_protocol(
         if stack.get("adjust"):
             adjusts.append(f"{center}: {stack['adjust']}")
 
-    bridges = overlay.get("bridged_channels", [])
+    bridges = daily_bridges
     daily_directive = "Steady day: follow Strategy and Authority."
     if bridges:
         b = bridges[0]

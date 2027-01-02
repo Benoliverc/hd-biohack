@@ -1,6 +1,6 @@
 import type { BridgedChannel } from "@/lib/api";
 import { skyCompletesPick, sortedGatePair } from "@/lib/bridgedChannels";
-import { CENTER_ORDER } from "@/lib/hdCore";
+import { CENTER_ORDER, displayCenter, displayType, type DisplayLocale } from "@/lib/hdCore";
 import {
   localizeEnergyLabel,
   localizeSpaceLabel,
@@ -32,6 +32,7 @@ export type EnergySpaceAsideResult = {
 
 export type EnergySpaceAsideInput = {
   t: TFn;
+  locale?: DisplayLocale;
   energy?: number | null;
   space?: string | null;
   energyLabel?: string | null;
@@ -129,12 +130,9 @@ function firstInCenterOrder(candidates: readonly string[]): string | null {
   return null;
 }
 
-/** Everyday center names. G is Identity. Heart stays Heart. Solar_Plexus is Solar Plexus. */
-function everydayCenter(key: string): string {
-  if (key === "G") return "Identity";
-  if (key === "Heart") return "Heart";
-  if (key === "Solar_Plexus") return "Solar Plexus";
-  return key.replace(/_/g, " ");
+/** Everyday center names localized by active display locale. */
+function everydayCenter(key: string, locale: DisplayLocale = "en"): string {
+  return displayCenter(key, locale);
 }
 
 /** Personal hanging bridge: not transit-transit, both gates present, two centers. Missing kind counts as hanging. */
@@ -182,6 +180,7 @@ function overlayAlreadyWon(keys: Set<string>): boolean {
 export function energySpaceAsideLine(input: EnergySpaceAsideInput): EnergySpaceAsideResult {
   const {
     t,
+    locale = "en",
     energy,
     space,
     energyLabel,
@@ -258,7 +257,7 @@ export function energySpaceAsideLine(input: EnergySpaceAsideInput): EnergySpaceA
   if (temporary) {
     const hit = accept(
       "today.weatherContrast.tempCenter",
-      { center: everydayCenter(temporary) },
+      { center: everydayCenter(temporary, locale) },
       "tempCenter",
       false
     );
@@ -276,7 +275,7 @@ export function energySpaceAsideLine(input: EnergySpaceAsideInput): EnergySpaceA
   if (lit) {
     const hit = accept(
       "today.weatherContrast.centerLit",
-      { center: everydayCenter(lit) },
+      { center: everydayCenter(lit, locale) },
       "centerLit",
       false
     );
@@ -301,19 +300,20 @@ export function energySpaceAsideLine(input: EnergySpaceAsideInput): EnergySpaceA
 
   const drivers = driverKeySet(driverParts);
   const typeName = (natalType || "").trim();
-  if (typeName && hasAny(drivers, QUIET_SKY_DRIVERS)) {
+  const localizedType = typeName ? displayType(typeName, locale) : "";
+  if (localizedType && hasAny(drivers, QUIET_SKY_DRIVERS)) {
     const hit = accept(
       "today.weatherContrast.typeQuietSky",
-      { type: typeName, energy: energyText },
+      { type: localizedType, energy: energyText },
       "typeQuietSky",
       false
     );
     if (hit) return hit;
   }
-  if (typeName && hasAny(drivers, TYPE_DEFAULT_DRIVERS) && !overlayAlreadyWon(drivers)) {
+  if (localizedType && hasAny(drivers, TYPE_DEFAULT_DRIVERS) && !overlayAlreadyWon(drivers)) {
     const hit = accept(
       "today.weatherContrast.typeDefaultSpace",
-      { type: typeName, space: spaceText },
+      { type: localizedType, space: spaceText },
       "typeDefaultSpace",
       false
     );

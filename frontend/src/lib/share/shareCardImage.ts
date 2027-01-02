@@ -48,7 +48,7 @@ export async function shareCardImage(
         msg.includes("canceled") ||
         msg.includes("cancelled")
       ) {
-        return "shared";
+        throw new DOMException("Share canceled", "AbortError");
       }
       throw err;
     }

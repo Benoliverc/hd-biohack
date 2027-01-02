@@ -23,7 +23,7 @@ import {
   useApp,
   type NatalChartSummary,
 } from "@/lib/store";
-import { displayCenter, displayChannelName, formatGateLine, type DisplayLocale } from "@/lib/hdCore";
+import { displayCenter, displayChannelName, displayPlanet, formatGateLine, type DisplayLocale } from "@/lib/hdCore";
 import { joiningGates } from "@/lib/bodygraphGeometryV2";
 import { bridgeUsesJoiningGate, openCenterQuestionKey } from "@/lib/openCenterQuestions";
 import TodayIndication from "@/components/TodayIndication";
@@ -825,13 +825,13 @@ export default function TransitsPage() {
         </h2>
         {sunEarth ? (
           <p className="text-base font-medium text-fg">
-            Sun{" "}
+            {displayPlanet("Sun", locale)}{" "}
             {formatGateLine(
               (sunEarth.sun.gate as number | undefined) ?? String(sunEarth.sun.label ?? ""),
               sunEarth.sun.line as number | undefined,
               t
             )}{" "}
-            · Earth{" "}
+            · {displayPlanet("Earth", locale)}{" "}
             {formatGateLine(
               (sunEarth.earth.gate as number | undefined) ?? String(sunEarth.earth.label ?? ""),
               sunEarth.earth.line as number | undefined,

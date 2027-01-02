@@ -7,6 +7,7 @@ import { api, isApiError } from "@/lib/api";
 import { useApp } from "@/lib/store";
 import { useLoginLocale } from "./loginLocale";
 import { writeSessionToken } from "@/lib/session";
+import { clearPendingSoulInvite, readPendingSoulInvite } from "@/lib/soulInvitePending";
 import { postSignInPath } from "@/lib/youChart";
 import Link from "next/link";
 import Image from "next/image";
@@ -73,6 +74,12 @@ export default function LoginPage() {
   ) {
     writeSessionToken(accessToken);
     setSessionUser(user);
+    const pendingInvite = readPendingSoulInvite();
+    if (pendingInvite) {
+      clearPendingSoulInvite();
+      router.replace(`/meet?c=${encodeURIComponent(pendingInvite)}`);
+      return;
+    }
     // Create-account always lands on Chart. Sign-in checks /charts for a You natal;
     // if that check is unknown, land on /profile (returners with a You chart go to Today).
     if (intent === "create") {

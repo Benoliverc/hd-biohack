@@ -191,6 +191,7 @@ export default function TodaySkyAhead({
   const hasEnergySpaceValues = energy != null && Boolean(space);
   const asideMeaning = energySpaceAsideLine({
     t,
+    locale,
     energy,
     space,
     energyLabel: indication.energy_label,

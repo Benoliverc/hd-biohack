@@ -2331,7 +2331,15 @@ def list_admin_users(
             | (User.first_name.ilike(like))
         )
     if not include_seed:
-        query = query.filter(not_(User.email.ilike("%.local")))
+        query = query.filter(
+            not_(
+                or_(
+                    User.email.ilike("%.local"),
+                    User.email.in_(tuple(_DEV_SEED_EMAILS)),
+                    User.auth_provider == "dev",
+                )
+            )
+        )
 
     plat_filter = (platform or "").strip().lower()
     if plat_filter == "web":

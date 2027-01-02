@@ -173,6 +173,7 @@ export function ShareBaselineCard(props: ShareBaselineCardProps) {
           contentW={contentW}
           aspect={props.aspect}
           paper={paper}
+          locale={activeLocale}
           moveText={props.moveText}
           typeLabel={props.typeLabel}
           graph={props.graph}
@@ -533,6 +534,7 @@ function NatalAtelierCard({
             >
               <ShareBodygraphV2
                 paper={paper}
+                locale={locale}
                 definedCenters={graph.definedCenters}
                 channels={graph.channels}
                 activatedGates={graph.activatedGates}
@@ -757,6 +759,7 @@ function TodayBody({
   contentW,
   aspect,
   paper,
+  locale,
   moveText,
   typeLabel,
   graph,
@@ -768,6 +771,7 @@ function TodayBody({
   contentW: number;
   aspect: ShareAspect;
   paper: SharePaper;
+  locale: ShareLocale;
   moveText: string;
   typeLabel: string;
   graph: ShareGraphProps;
@@ -875,6 +879,7 @@ function TodayBody({
         <div style={{ position: "relative", zIndex: 1, width: "100%", height: "100%" }}>
           <ShareBodygraphV2
             paper={paper}
+            locale={locale}
             definedCenters={graph.definedCenters}
             channels={graph.channels}
             activatedGates={graph.activatedGates}
