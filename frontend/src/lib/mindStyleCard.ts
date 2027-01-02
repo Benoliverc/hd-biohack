@@ -47,7 +47,7 @@ const SAMPLE_COPY: Record<
   es: {
     meet: "Dónde coinciden: mirar hacia adelante. Tu línea 6 crece por etapas y tiendes a ver en qué puede convertirse algo. Sueles notar hacia dónde va una persona o un plan antes de llegar allí.",
     differ:
-      "Dónde chocan: gente y descanso. Sueles recargar energía con otras personas, mientras que tu línea 2 y tu energía de Proyector necesitan calma y descanso. El tiempo acompañado te activa, y el tiempo a solas te devuelve esa energía.",
+      "Dónde chocan: gente y descanso. Sueles recargar energía con otras personas, mientras que tu línea 2 y tu energía de Proyector necesitan calma y descanso. El tiempo en compañía te activa, y el tiempo a solas te devuelve esa energía.",
     letters: {
       E: "Con Definición partida, otras personas pueden ayudar a unir lo que en ti se siente separado. Conversar algo en voz alta ayuda a que esas partes encuentren conexión.",
       N: "Poder, tu Perspectiva, le da un enfoque práctico al futuro que imaginas. Tu Cabeza abierta puede absorber las preguntas de los demás, así que observa cuál futuro es realmente tuyo.",

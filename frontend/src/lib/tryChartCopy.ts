@@ -890,7 +890,7 @@ export const TRY_SOUL_PARTNERS: Record<
       badge: "Espejo profundo · 1 puente",
       headline: "Conversaciones sin prisa donde sientes que te ven de verdad.",
       insight:
-        "Dos horas tranquilas juntos suelen traer más claridad que un fin de semana lleno de planes.",
+        "Dos horas tranquilas en buena compañía suelen traer más claridad que un fin de semana lleno de planes.",
       orbsLabel: "Claridad compartida",
     },
   },
