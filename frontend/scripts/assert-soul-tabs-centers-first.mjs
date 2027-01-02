@@ -166,7 +166,23 @@ for (const locale of ["en", "nl", "es"]) {
   for (const row of grp.shared) {
     assert.ok(row.tip && row.tip.trim().length > 10, `Missing sharedTip for ${row.center} (${locale})`);
     assert.notEqual(row.tip, row.cue, `sharedTip must add insight beyond cue for ${row.center} (${locale})`);
+    assert.ok(row.humanName && row.humanName.trim().length > 0, `Missing humanName for ${row.center} (${locale})`);
     assertCleanLocalized(locale, `sharedTip.${row.center}`, row.tip);
+    assertCleanLocalized(locale, `humanName.${row.center}`, row.humanName);
+  }
+  const byKey = new Map(grp.shared.map((r) => [r.key, r.humanName]));
+  if (locale === "en") {
+    assert.equal(byKey.get("G"), "Direction · G Center");
+    assert.equal(byKey.get("Solar_Plexus"), "Emotions · Solar Plexus");
+    assert.equal(byKey.get("Sacral"), "Energy · Sacral");
+  } else if (locale === "nl") {
+    assert.equal(byKey.get("G"), "Richting · G-centrum");
+    assert.equal(byKey.get("Solar_Plexus"), "Gevoel · Solar Plexus");
+    assert.equal(byKey.get("Sacral"), "Energie · Sacraal");
+  } else {
+    assert.equal(byKey.get("G"), "Dirección · Centro G");
+    assert.equal(byKey.get("Solar_Plexus"), "Emociones · Plexo Solar");
+    assert.equal(byKey.get("Sacral"), "Energía · Sacral");
   }
 }
 
@@ -225,11 +241,39 @@ assert.ok(centers.includes('data-testid="soul-centers-next-channels"'), "Centers
 assert.ok(centers.includes('grp === "shared" ?'), "Centers shows two-person chips for shared centers");
 assert.ok(centers.includes('grp === "open" ?'), "Centers shows two-person chips for open centers");
 assert.ok(centers.includes('t("soul.tab.centersStatPill"'), "Centers Glance card shows right-side stat pill");
+assert.ok(centers.includes("{item.humanName}"), "Centers renders plain-first humanName");
 assert.doesNotMatch(centers, /\b(Person|Persoon)\b/, "Centers stays free of Person/Persoon");
 
 assert.ok(channels.includes('data-testid="soul-channels-back-centers"'), "Channels includes back-to-Centers bridge");
 assert.ok(channels.includes('t("soul.tab.channelsStatPill"'), "Channels intro card shows right-side stat pill");
 assert.ok(channels.includes("text-[15px] font-semibold leading-snug text-fg"), "Channels aligns accordion headings to 15px");
+
+// Guard against regressions of eliminated mechanical/harsh copy across Soul copy files
+const bannedCopyPatterns = [
+  /Open \+ Open/i,
+  /Abierto \+ Abierto/i,
+  /complete the wire/i,
+  /where it scrapes/i,
+  /experienced cleanly/i,
+  /experiences it cleanly/i,
+  /the channel closes/i,
+  /lock ideas into clearer frameworks/i,
+  /unmistakably yours/i,
+];
+for (const [label, src] of [
+  ["en.ts", enSrc],
+  ["nl.ts", nlSrc],
+  ["es.ts", esSrc],
+  ["todaySoul.en.ts", read("src/lib/i18n/messages/todaySoul.en.ts")],
+  ["todaySoul.nl.ts", read("src/lib/i18n/messages/todaySoul.nl.ts")],
+  ["todaySoul.es.ts", read("src/lib/i18n/messages/todaySoul.es.ts")],
+  ["soulBottomTabs.ts", helperRaw],
+  ["soulEditorialCopy.ts", editorial],
+]) {
+  for (const re of bannedCopyPatterns) {
+    assert.doesNotMatch(src, re, `Eliminated phrase ${re} reappeared in ${label}`);
+  }
+}
 
 // Bead color harmony + .soul-aligned-action-box in CSS
 const sparkedRule = css.slice(css.indexOf(".soul-ess-bead.is-sparked"), css.indexOf(".soul-ess-bead.is-open"));

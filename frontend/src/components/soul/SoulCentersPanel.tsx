@@ -202,7 +202,7 @@ export default function SoulCentersPanel({
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="text-[15px] font-semibold leading-snug text-fg">
-                  {item.displayName}
+                  {item.humanName}
                 </span>
                 <span className={`soul-aligned-badge ${badgeTone}`}>{flowPill}</span>
                 {renderHighlightPill(item)}
