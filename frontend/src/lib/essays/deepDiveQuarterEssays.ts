@@ -5,7 +5,7 @@
  * Do not move this copy into en.ts or nl.ts.
  */
 import type { CrossAngle } from "@/lib/incarnationCross";
-import type { Locale } from "@/lib/i18n/types";
+import type { DisplayLocale } from "@/lib/hdCore";
 import civilization from "./deepDiveQuarterEssays/civilization.json";
 import duality from "./deepDiveQuarterEssays/duality.json";
 import initiation from "./deepDiveQuarterEssays/initiation.json";
@@ -71,7 +71,7 @@ if (QUARTER_BY_SUN.size !== 64) {
 }
 
 type AngleKey = "right" | "juxtaposition" | "left";
-type VoiceKey = "en_you" | "en_other" | "nl_you" | "nl_other";
+type VoiceKey = "en_you" | "en_other" | "nl_you" | "nl_other" | "es_you" | "es_other";
 
 type QuarterVoice = {
   title: string;
@@ -85,7 +85,7 @@ type QuarterEssayFile = {
   voices: Record<VoiceKey, QuarterVoice>;
 };
 
-const VOICE_KEYS: VoiceKey[] = ["en_you", "en_other", "nl_you", "nl_other"];
+const VOICE_KEYS: VoiceKey[] = ["en_you", "en_other", "nl_you", "nl_other", "es_you", "es_other"];
 const ANGLE_KEYS: AngleKey[] = ["right", "juxtaposition", "left"];
 const ANGLE_KEY: Record<CrossAngle, AngleKey> = {
   "Right Angle": "right",
@@ -153,7 +153,7 @@ export function deepDiveQuarterEssay(
   personalitySun: number,
   angle: CrossAngle,
   crossName: string,
-  locale: Locale,
+  locale: DisplayLocale,
   personName?: string,
 ): DeepDiveQuarterEssay {
   const quarter = quarterIdForPersonalitySun(personalitySun);

@@ -3,12 +3,10 @@
 /**
  * Other-person Chart voice for deep dive. No name: today's self copy.
  * A name fills {name} with a function replacer.
- * Anything other than Dutch resolves to English, same as Type.
- * Dutch voice tables load lazily via useChartVoiceDeepLazy() so EN never downloads them.
+ * Dutch and Spanish voice tables load lazily via useChartVoiceDeepLazy() so EN never downloads them.
  */
 import { useEffect, useState } from "react";
-import { PROFILE_LINE_NAMES_NL } from "@/lib/hdCore";
-import type { Locale } from "@/lib/i18n/types";
+import { PROFILE_LINE_NAMES_ES, PROFILE_LINE_NAMES_NL, type DisplayLocale } from "@/lib/hdCore";
 import {
   DEEP_DIVE_DEFINED_CENTER_COPY as DEEP_DIVE_DEFINED_CENTER_COPY_EN,
   DEFINITION_COPY as DEFINITION_COPY_EN,
@@ -28,11 +26,14 @@ import {
 } from "./chartVoiceProfile.en";
 import { chartVoiceLanguage, fillChartVoiceName, spokenChartVoiceName } from "./chartVoiceFormat";
 import type { ChartVoiceDeepNl } from "./chartVoiceDeep.nl";
+import type { ChartVoiceDeepEs } from "./chartVoiceDeep.es";
 
 const LINE_NAME = ["", "Investigator", "Hermit", "Martyr", "Opportunist", "Heretic", "Role Model"];
 
 let cachedNl: ChartVoiceDeepNl | null = null;
 let nlPromise: Promise<ChartVoiceDeepNl> | null = null;
+let cachedEs: ChartVoiceDeepEs | null = null;
+let esPromise: Promise<ChartVoiceDeepEs> | null = null;
 
 function loadNlChartVoiceDeep(): Promise<ChartVoiceDeepNl> {
   if (cachedNl) return Promise.resolve(cachedNl);
@@ -50,26 +51,41 @@ function loadNlChartVoiceDeep(): Promise<ChartVoiceDeepNl> {
   return nlPromise;
 }
 
-/** Triggers lazy load of Dutch deep-dive voice essays when locale === "nl" and re-renders once ready. */
-export function useChartVoiceDeepLazy(locale: Locale): boolean {
-  const [ready, setReady] = useState<boolean>(locale !== "nl" || cachedNl !== null);
+function loadEsChartVoiceDeep(): Promise<ChartVoiceDeepEs> {
+  if (cachedEs) return Promise.resolve(cachedEs);
+  if (!esPromise) {
+    esPromise = import("./chartVoiceDeep.es")
+      .then((mod) => {
+        cachedEs = mod.CHART_VOICE_DEEP_ES;
+        return cachedEs;
+      })
+      .catch((err) => {
+        esPromise = null;
+        throw err;
+      });
+  }
+  return esPromise;
+}
+
+/** Triggers lazy load of Dutch/Spanish deep-dive voice essays and re-renders once ready. */
+export function useChartVoiceDeepLazy(locale: DisplayLocale): boolean {
+  const isReady = (loc: DisplayLocale) =>
+    loc === "nl" ? cachedNl !== null : loc === "es" ? cachedEs !== null : true;
+  const [ready, setReady] = useState<boolean>(isReady(locale));
 
   useEffect(() => {
-    if (locale !== "nl") {
-      setReady(true);
-      return;
-    }
-    if (cachedNl) {
+    if (isReady(locale)) {
       setReady(true);
       return;
     }
     let cancelled = false;
-    void loadNlChartVoiceDeep()
+    const loader = locale === "es" ? loadEsChartVoiceDeep() : loadNlChartVoiceDeep();
+    void loader
       .then(() => {
         if (!cancelled) setReady(true);
       })
       .catch(() => {
-        /* keep EN fallback; next retry clears nlPromise */
+        /* keep EN fallback; next retry clears promise */
       });
     return () => {
       cancelled = true;
@@ -79,23 +95,31 @@ export function useChartVoiceDeepLazy(locale: Locale): boolean {
   return ready;
 }
 
-export function deepDiveProfileLearnMore(profile: string, locale: Locale, personName?: string): string {
+export function deepDiveProfileLearnMore(profile: string, locale: DisplayLocale, personName?: string): string {
   const name = spokenChartVoiceName(personName);
-  const nl = chartVoiceLanguage(locale) === "nl" ? cachedNl : null;
-  if (!name) return nl ? nl.profileLearnMore(profile) : profileLearnMoreEn(profile);
+  const lang = chartVoiceLanguage(locale);
+  const nl = lang === "nl" ? cachedNl : null;
+  const es = lang === "es" ? cachedEs : null;
+  if (!name) return es ? es.profileLearnMore(profile) : nl ? nl.profileLearnMore(profile) : profileLearnMoreEn(profile);
   const raw = profile.trim();
   const match = /^(\d)\s*\/\s*(\d)$/.exec(raw);
   if (!match) {
-    return fillChartVoiceName(nl ? nl.PROFILE_INVALID_VOICE_NL : PROFILE_INVALID_VOICE_EN, name);
+    const inv = es ? es.PROFILE_INVALID_VOICE_ES : nl ? nl.PROFILE_INVALID_VOICE_NL : PROFILE_INVALID_VOICE_EN;
+    return fillChartVoiceName(inv, name);
   }
   const key = `${match[1]}/${match[2]}`;
-  const combos = nl ? nl.PROFILE_VOICE_NL : PROFILE_VOICE_EN;
+  const combos = es ? es.PROFILE_VOICE_ES : nl ? nl.PROFILE_VOICE_NL : PROFILE_VOICE_EN;
   if (combos[key]) return fillChartVoiceName(combos[key], name);
-  const lines = nl ? nl.PROFILE_LINE_VOICE_NL : PROFILE_LINE_VOICE_EN;
-  const stitch = nl ? nl.PROFILE_STITCH_VOICE_NL : PROFILE_STITCH_VOICE_EN;
+  const lines = es ? es.PROFILE_LINE_VOICE_ES : nl ? nl.PROFILE_LINE_VOICE_NL : PROFILE_LINE_VOICE_EN;
+  const stitch = es ? es.PROFILE_STITCH_VOICE_ES : nl ? nl.PROFILE_STITCH_VOICE_NL : PROFILE_STITCH_VOICE_EN;
   const a = Number(match[1]);
   const b = Number(match[2]);
-  const lineLabel = (n: number) => (nl ? PROFILE_LINE_NAMES_NL[n] || LINE_NAME[n] || "" : LINE_NAME[n] || "");
+  const lineLabel = (n: number) =>
+    es
+      ? PROFILE_LINE_NAMES_ES[n] || LINE_NAME[n] || ""
+      : nl
+        ? PROFILE_LINE_NAMES_NL[n] || LINE_NAME[n] || ""
+        : LINE_NAME[n] || "";
   return stitch
     .replaceAll("{a}", () => String(a))
     .replaceAll("{b}", () => String(b))
@@ -106,12 +130,14 @@ export function deepDiveProfileLearnMore(profile: string, locale: Locale, person
     .replaceAll("{name}", () => name);
 }
 
-export function deepDiveDefinitionCopy(definition: string, locale: Locale, personName?: string) {
+export function deepDiveDefinitionCopy(definition: string, locale: DisplayLocale, personName?: string) {
   const name = spokenChartVoiceName(personName);
-  const nl = chartVoiceLanguage(locale) === "nl" ? cachedNl : null;
-  const self = (nl ? nl.DEFINITION_COPY : DEFINITION_COPY_EN)[definition];
+  const lang = chartVoiceLanguage(locale);
+  const nl = lang === "nl" ? cachedNl : null;
+  const es = lang === "es" ? cachedEs : null;
+  const self = (es ? es.DEFINITION_COPY : nl ? nl.DEFINITION_COPY : DEFINITION_COPY_EN)[definition];
   if (!name) return self;
-  const other = (nl ? nl.DEFINITION_VOICE_NL : DEFINITION_VOICE_EN)[definition];
+  const other = (es ? es.DEFINITION_VOICE_ES : nl ? nl.DEFINITION_VOICE_NL : DEFINITION_VOICE_EN)[definition];
   if (!other) return self;
   return {
     summary: fillChartVoiceName(other.summary, name),
@@ -119,11 +145,15 @@ export function deepDiveDefinitionCopy(definition: string, locale: Locale, perso
   };
 }
 
-export function deepDiveDefinedCenterCopy(center: CenterKey, locale: Locale, personName?: string): string {
+export function deepDiveDefinedCenterCopy(center: CenterKey, locale: DisplayLocale, personName?: string): string {
   const name = spokenChartVoiceName(personName);
-  const nl = chartVoiceLanguage(locale) === "nl" ? cachedNl : null;
-  if (!name) return (nl ? nl.DEEP_DIVE_DEFINED_CENTER_COPY : DEEP_DIVE_DEFINED_CENTER_COPY_EN)[center];
-  const other = (nl ? nl.DEFINED_CENTER_VOICE_NL : DEFINED_CENTER_VOICE_EN)[center];
+  const lang = chartVoiceLanguage(locale);
+  const nl = lang === "nl" ? cachedNl : null;
+  const es = lang === "es" ? cachedEs : null;
+  if (!name) {
+    return (es ? es.DEEP_DIVE_DEFINED_CENTER_COPY : nl ? nl.DEEP_DIVE_DEFINED_CENTER_COPY : DEEP_DIVE_DEFINED_CENTER_COPY_EN)[center];
+  }
+  const other = (es ? es.DEFINED_CENTER_VOICE_ES : nl ? nl.DEFINED_CENTER_VOICE_NL : DEFINED_CENTER_VOICE_EN)[center];
   return fillChartVoiceName(other, name);
 }
 
@@ -147,15 +177,23 @@ function channelKey(
 export function channelEssayForPerson(
   gates: number[],
   channelName: string | undefined,
-  locale: Locale,
+  locale: DisplayLocale,
   personName?: string,
 ): string {
   const name = spokenChartVoiceName(personName);
-  const nl = chartVoiceLanguage(locale) === "nl" ? cachedNl : null;
-  if (!name) return nl ? nl.channelMeaning(gates, channelName) : channelMeaningEn(gates, channelName);
-  const self = nl ? nl.CHANNEL_COPY_NL : CHANNEL_COPY_EN;
-  const other = nl ? nl.CHANNEL_VOICE_NL : CHANNEL_VOICE_EN;
-  const fallback = nl ? nl.CHANNEL_FALLBACK_VOICE_NL : CHANNEL_FALLBACK_VOICE_EN;
+  const lang = chartVoiceLanguage(locale);
+  const nl = lang === "nl" ? cachedNl : null;
+  const es = lang === "es" ? cachedEs : null;
+  if (!name) {
+    return es
+      ? es.channelMeaning(gates, channelName)
+      : nl
+        ? nl.channelMeaning(gates, channelName)
+        : channelMeaningEn(gates, channelName);
+  }
+  const self = es ? es.CHANNEL_COPY_ES : nl ? nl.CHANNEL_COPY_NL : CHANNEL_COPY_EN;
+  const other = es ? es.CHANNEL_VOICE_ES : nl ? nl.CHANNEL_VOICE_NL : CHANNEL_VOICE_EN;
+  const fallback = es ? es.CHANNEL_FALLBACK_VOICE_ES : nl ? nl.CHANNEL_FALLBACK_VOICE_NL : CHANNEL_FALLBACK_VOICE_EN;
   const key = channelKey(gates, channelName, self);
   if (key && other[key]) return fillChartVoiceName(other[key], name);
   return fillChartVoiceName(fallback, name);

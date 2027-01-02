@@ -3,7 +3,7 @@
  * Official #207 composed paragraphs stay in chartLiteracyCopy for every other catalog Cross.
  * Do not move this copy into en.ts or nl.ts.
  */
-import type { Locale } from "@/lib/i18n/types";
+import type { DisplayLocale } from "@/lib/hdCore";
 import spirit559 from "./deepDiveCrossEssays/left-55-59_9-16.json";
 import spirit5955 from "./deepDiveCrossEssays/left-59-55_16-9.json";
 
@@ -14,10 +14,10 @@ type EssayVoice = {
 
 type EssayFile = {
   key: string;
-  voices: Record<"en_you" | "en_other" | "nl_you" | "nl_other", EssayVoice>;
+  voices: Record<"en_you" | "en_other" | "nl_you" | "nl_other" | "es_you" | "es_other", EssayVoice>;
 };
 
-const VOICE_KEYS = ["en_you", "en_other", "nl_you", "nl_other"] as const;
+const VOICE_KEYS = ["en_you", "en_other", "nl_you", "nl_other", "es_you", "es_other"] as const;
 
 export const DEEP_DIVE_INCARNATION_CROSS_ESSAY_KEYS = [
   "left:55/59|9/16",
@@ -50,7 +50,7 @@ export type DeepDiveIncarnationCrossEssay = {
 /** Slice keys return the unique four-voice essay. Any other catalog key returns null. */
 export function deepDiveIncarnationCrossEssay(
   key: string,
-  locale: Locale,
+  locale: DisplayLocale,
   personName?: string,
 ): DeepDiveIncarnationCrossEssay | null {
   const row = BY_KEY.get(key);

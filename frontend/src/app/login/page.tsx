@@ -136,7 +136,7 @@ export default function LoginPage() {
       const session = await api.register({
         email: em,
         password,
-        preferred_locale: locale === "nl" ? "nl" : "en",
+        preferred_locale: locale === "nl" ? "nl" : (locale as string) === "es" ? "es" : "en",
       });
       await applySession(session.access_token, session.user, "create");
     } catch (err) {

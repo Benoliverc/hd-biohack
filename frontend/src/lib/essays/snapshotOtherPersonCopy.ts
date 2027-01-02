@@ -7,15 +7,16 @@
  * `{name}` is the person's display name (friendChipLabel, same as the Type box).
  * Retired 27 Nov 2026: de/fr/es are not selectable and resolve to English.
  */
-import { PROFILE_LINE_NAMES_NL } from "@/lib/hdCore";
-import type { Locale, LocaleCopy } from "@/lib/i18n/types";
+import { PROFILE_LINE_NAMES_ES, PROFILE_LINE_NAMES_NL, type DisplayLocale } from "@/lib/hdCore";
+import type { LocaleCopy } from "@/lib/i18n/types";
 import { withPersonName } from "./snapshotShortCopy";
 
 type BundleLocale = "en" | "es" | "nl";
 
 /** Which hdCopy bundle a UI locale reads (mirrors resolveHdCopy: only nl is translated). */
-export function snapshotBundleLocale(locale: Locale): BundleLocale {
-  return locale === "nl" ? locale : "en";
+export function snapshotBundleLocale(locale: DisplayLocale): BundleLocale {
+  if (locale === "es") return "es";
+  return locale === "nl" ? "nl" : "en";
 }
 
 export const SNAPSHOT_AUTHORITY_PLAIN_OTHER: Record<BundleLocale, Record<string, string>> = {
@@ -29,13 +30,13 @@ export const SNAPSHOT_AUTHORITY_PLAIN_OTHER: Record<BundleLocale, Record<string,
     "Mental / Environmental (Outer Authority)": "{name} decides with trusted sounding boards and healthy rooms: the mind reflects, it doesn't boss alone.",
   },
   es: {
-    "Emotional (Solar Plexus)": "Las respuestas claras de {name} llegan después de que los sentimientos se mueven: las decisiones grandes necesitan una noche de sueño.",
-    Sacral: "El sí de {name} es un sonido del vientre o un tirón visceral en el ahora. ¿No es un sí claro? Es un no (o todavía no).",
-    Splenic: "El sí de {name} es un instinto silencioso sobre la seguridad y el momento: a {name} le resulta fácil convencerse de lo contrario.",
-    "Ego / Heart": "El sí de {name} es lo que puede querer de verdad y sostener: promesas que puede cumplir.",
-    "Self-Projected": "El sí de {name} aparece cuando se oye hablarlo en la compañía correcta.",
-    Lunar: "El sí de {name} necesita tiempo: probar a lo largo de un ciclo lunar antes de cerrar las decisiones grandes.",
-    "Mental / Environmental (Outer Authority)": "{name} decide con cajas de resonancia de confianza y salas sanas: la mente refleja, no manda sola.",
+    "Emotional (Solar Plexus)": "Las respuestas claras de {name} llegan cuando las emociones ya se asentaron: las decisiones importantes necesitan una noche de descanso.",
+    "Sacral": "El sí de {name} es un sonido espontáneo o un impulso visceral en el presente. ¿No es un sí claro? Entonces es un no (o todavía no).",
+    "Splenic": "El sí de {name} es un instinto sereno sobre seguridad y momento oportuno: muy fácil de descartar con la mente.",
+    "Ego / Heart": "El sí de {name} nace de lo que quiere y sostiene con honestidad: promesas que de verdad puede cumplir.",
+    "Self-Projected": "El sí de {name} aparece al escucharse hablar en voz alta junto a la compañía adecuada.",
+    "Lunar": "El sí de {name} necesita tiempo: explorar durante un ciclo lunar antes de cerrar decisiones importantes.",
+    "Mental / Environmental (Outer Authority)": "{name} decide junto a personas de confianza con quienes pensar en voz alta y en espacios sanos: la mente refleja, no manda por su cuenta."
   },
   nl: {
     "Emotional (Solar Plexus)": "De heldere antwoorden van {name} komen nadat gevoelens zijn bewogen: grote keuzes hebben een nacht slaap nodig.",
@@ -61,15 +62,15 @@ export const SNAPSHOT_OPEN_CENTER_WATCH_OTHER: Record<BundleLocale, Record<strin
     Root: "{name} amplifies hurry: other people's deadlines are not automatically theirs.",
   },
   es: {
-    Head: "{name} puede absorber las preguntas de otras personas, no cada enigma le toca resolverlo a {name}.",
-    Ajna: "{name} puede probar todas las opiniones: vigila el pensar de más y la adicción a la certeza.",
-    Throat: "{name} puede sentir presión de hablar o de actuar: el momento correcto importa antes de empujar.",
-    G: "La dirección puede cambiar con la sala: un cambio de lugar ayuda a {name} antes de forzar un propósito.",
-    Heart: "La voluntad puede sentirse inconsistente: la valía no tiene que demostrarse sobrecargándose de compromisos.",
-    Solar_Plexus: "{name} amplifica las emociones de alrededor: conviene comprobar qué es de {name} antes de decidir.",
-    Sacral: "{name} no tiene un motor de trabajo constante: el descanso es Strategy, no un fracaso.",
-    Spleen: "{name} puede recoger vibraciones de miedo: una pausa ayuda antes de los agujeros de conejo de la alarma de salud.",
-    Root: "{name} amplifica la prisa: los plazos de otras personas no son automáticamente de {name}.",
+    "Head": "{name} puede absorber las preguntas ajenas; no le toca resolver cada enigma.",
+    "Ajna": "{name} puede explorar todas las opiniones: conviene vigilar el exceso de análisis y la dependencia de las certezas.",
+    "Throat": "{name} puede sentir presión por hablar o destacar: importa elegir el momento justo antes de forzar resultados.",
+    "G": "El rumbo puede variar según el lugar: cambiar de espacio ayuda a {name} antes de forzar un propósito.",
+    "Heart": "La fuerza de voluntad puede sentirse irregular: no hace falta demostrar valía acumulando compromisos.",
+    "Solar_Plexus": "{name} amplifica las emociones del entorno: conviene distinguir cuáles son propias antes de decidir.",
+    "Sacral": "{name} no tiene un motor de trabajo constante: descansar es estrategia, no un fracaso.",
+    "Spleen": "{name} puede captar miedos del entorno: una pausa ayuda antes de caer en espirales de preocupación por la salud.",
+    "Root": "{name} amplifica la prisa: los plazos de otras personas no son automáticamente los suyos."
   },
   nl: {
     Head: "{name} kan de vragen van andere mensen opzuigen, niet elke puzzel is aan {name} om op te lossen.",
@@ -95,12 +96,12 @@ export const SNAPSHOT_PROFILE_LINES_OTHER: Record<BundleLocale, Record<number, s
     6: "{name} grows in chapters: try, step back, then live what has been learned, and becomes an example over time.",
   },
   es: {
-    1: "{name} necesita una base sólida: investigar, estudiar y sentir seguridad antes de confiar en el suelo. La línea 1 cava en busca de la base: hechos, marcos y prueba vivida de que algo es lo bastante seguro como para sostenerse. Cuando la base se siente delgada, aparecen la ansiedad y la sobrepreparación; cuando se siente sólida, {name} enseña y comparte con una autoridad callada. {name} está aquí para saber lo bastante para que otros puedan apoyarse en lo que ha investigado.",
-    2: "Dones naturales que otros señalan; necesita tiempo a solas y que le llamen (no que le fuercen) a compartir. La línea 2 lleva un talento que a menudo se siente fácil desde fuera y misterioso para {name}: la gente nota lo que hace sin intentarlo. La soledad recarga el don; actuar bajo demanda lo vacía. El patrón sano es tiempo de ermitaño más llamadas sinceras que invitan a {name} a salir, no una presión que empuja a {name} a todas las salas.",
-    3: "Aprende por prueba y error: vínculos que se hacen y se rompen; descubrimiento a través de la experiencia vivida. La línea 3 está hecha para encontrarse con la vida, probar qué funciona y revisar el mapa después del contacto con la realidad. Los errores son datos, no la prueba de un fracaso; la resiliencia viene de rebotar y decir la verdad de lo que de verdad pasó. {name} madura al reunir experimentos hasta que esa sabiduría vivida les sirve a otros que cruzan el mismo terreno.",
-    4: "La red y las amistades abren puertas; la influencia viaja a través de personas ya conocidas. La línea 4 crece en círculos familiares: las oportunidades llegan a través de personas que ya conocen a {name} y confían en {name}, no a través del acercamiento en frío. La calidad de la red importa más que el tamaño: los amigos, colegas y comunidades correctos se vuelven el puente. Cuando {name} fuerza un lanzamiento de desconocido a desconocido, las puertas se traban; cuando cuida los vínculos, la vida se abre de lado.",
-    5: "Resolvedor de problemas proyectado: otros ven en {name} soluciones prácticas; las proyecciones necesitan gestionarse con conciencia. La línea 5 queda colocada en el rol de quien arregla: la gente proyecta que {name} tiene la respuesta para la crisis del momento. Eso puede ser poderoso cuando de verdad tiene una solución universal y práctica, y agotador cuando absorbe cada esperanza y cada culpa. La claridad sobre qué problemas le toca resolver a {name} (y cuáles son proyecciones) mantiene honesto y eficaz al Heretic.",
-    6: "Proceso de vida en tres partes (prueba → retirada → encarnación); se vuelve un ejemplo vivo con el tiempo. Más o menos el primer tercio de la vida a menudo se siente como un experimento de línea 3: probar, fallar y reunir cicatrices. Luego llega una fase de tejado / observador en la que {name} da un paso atrás, mira e integra antes de saltar a cada pelea. Más tarde {name} baja como role model: no predicando teoría, sino encarnando lo que ha vivido para que otros puedan ver un camino creíble.",
+    "1": "{name} prefiere una base firme: investigar, estudiar y sentir seguridad antes de confiar en el terreno.",
+    "2": "{name} tiene dones naturales que se notan enseguida; necesita tiempo en soledad y fluye mejor con invitación que bajo presión.",
+    "3": "{name} aprende probando, incluso cuando algo falla; luego ajusta el plan según lo que ocurrió de verdad.",
+    "4": "Las puertas se abren para {name} mediante personas que ya conoce. Su influencia viaja a través de amistades y colegas, no por contactos en frío.",
+    "5": "La gente suele acudir a {name} buscando una solución práctica. Ayuda tener claridad sobre qué problemas le toca asumir de verdad.",
+    "6": "{name} crece por etapas: primero prueba, luego toma distancia y después vive lo aprendido hasta convertirse en un ejemplo con el tiempo."
   },
     nl: {
     1: "{name} houdt van een stevige basis: onderzoeken, studeren en zich zeker voelen voordat de grond wordt vertrouwd.",
@@ -114,7 +115,7 @@ export const SNAPSHOT_PROFILE_LINES_OTHER: Record<BundleLocale, Record<number, s
 
 export const SNAPSHOT_PROFILE_FALLBACK_OTHER: Record<BundleLocale, string> = {
   en: "{name}'s profile is how they meet the world and how they digest experience.",
-  es: "El Profile de {name} es cómo sale al mundo y cómo digiere la experiencia.",
+  es: "El Perfil de {name} muestra cómo se relaciona con el mundo y cómo digiere cada experiencia.",
   nl: "Het Profiel van {name} is hoe {name} de wereld ontmoet en ervaring verteert.",
 };
 
@@ -129,18 +130,18 @@ const PROFILE_LINE_NAMES: Record<number, string> = {
 };
 const PROFILE_LABELS: Record<BundleLocale, { outward: string; underneath: string }> = {
   en: { outward: "Outward (line {n})", underneath: "Underneath (line {n})" },
-  es: { outward: "Hacia fuera (línea {n})", underneath: "Por debajo (línea {n})" },
+  es: { outward: "Hacia afuera (línea {n})", underneath: "Por debajo (línea {n})" },
   nl: { outward: "Naar buiten (lijn {n})", underneath: "Daaronder (lijn {n})" },
 };
 
 /** Other-person twin of profilePlainLine: same `{profile} — {nameA} / {nameB}.` + Outward / Underneath shape. */
-export function snapshotProfileOtherLine(profile: string, locale: Locale, name: string): string {
+export function snapshotProfileOtherLine(profile: string, locale: DisplayLocale, name: string): string {
   const bundle = snapshotBundleLocale(locale);
   const m = /^(\d)\s*\/\s*(\d)$/.exec(profile.trim());
   if (!m) return withPersonName(SNAPSHOT_PROFILE_FALLBACK_OTHER[bundle], name);
   const a = Number(m[1]);
   const b = Number(m[2]);
-  const lineNames = bundle === "nl" ? PROFILE_LINE_NAMES_NL : PROFILE_LINE_NAMES;
+  const lineNames = bundle === "es" ? PROFILE_LINE_NAMES_ES : bundle === "nl" ? PROFILE_LINE_NAMES_NL : PROFILE_LINE_NAMES;
   const lines = SNAPSHOT_PROFILE_LINES_OTHER[bundle];
   const labels = PROFILE_LABELS[bundle];
   return withPersonName(
@@ -151,12 +152,12 @@ export function snapshotProfileOtherLine(profile: string, locale: Locale, name: 
   );
 }
 
-export function snapshotAuthorityOtherPlain(authority: string, locale: Locale, name: string): string | undefined {
+export function snapshotAuthorityOtherPlain(authority: string, locale: DisplayLocale, name: string): string | undefined {
   const template = SNAPSHOT_AUTHORITY_PLAIN_OTHER[snapshotBundleLocale(locale)][authority];
   return template === undefined ? undefined : withPersonName(template, name);
 }
 
-export function snapshotCenterOtherTip(center: string, locale: Locale, name: string): string | undefined {
+export function snapshotCenterOtherTip(center: string, locale: DisplayLocale, name: string): string | undefined {
   const template = SNAPSHOT_OPEN_CENTER_WATCH_OTHER[snapshotBundleLocale(locale)][center];
   return template === undefined ? undefined : withPersonName(template, name);
 }
@@ -165,11 +166,11 @@ export function snapshotCenterOtherTip(center: string, locale: Locale, name: str
 export const SNAPSHOT_CENTERS_HELP_OTHER: LocaleCopy = {
   en: "Open centers: where {name} can pick up other people’s energy (energy leaks to notice).",
   de: "Offene Zentren: wo {name} die Energie anderer aufnehmen kann (Energielecks, die es zu bemerken gilt).",
-  es: "Centros abiertos: donde {name} puede recoger la energía de otras personas (fugas de energía a notar).",
+  es: "Centros abiertos: donde {name} puede absorber la energía ajena (fugas de energía que conviene notar).",
   fr: "Centres ouverts: là où {name} peut prendre l’énergie des autres (fuites d’énergie à remarquer).",
   nl: "Open centra: waar {name} de energie van anderen kan oppikken (energielekken om op te merken).",
 };
 
-export function snapshotCentersOtherHelp(locale: Locale, name: string): string {
-  return withPersonName(SNAPSHOT_CENTERS_HELP_OTHER[locale], name);
+export function snapshotCentersOtherHelp(locale: DisplayLocale, name: string): string {
+  return withPersonName(SNAPSHOT_CENTERS_HELP_OTHER[locale] ?? SNAPSHOT_CENTERS_HELP_OTHER.en, name);
 }

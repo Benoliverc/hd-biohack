@@ -55,7 +55,11 @@ try {
 const login = read("src/app/login/page.tsx");
 assert.doesNotMatch(login, /create-first-name/, "Create account drops optional First name input");
 assert.doesNotMatch(login, /firstName/, "Unused firstName state removed from login page");
-assert.match(login, /preferred_locale:\s*locale === "nl" \? "nl" : "en"/, "register sends preferred_locale");
+assert.match(
+  login,
+  /preferred_locale:\s*locale === "nl" \? "nl" : \(locale as string\) === "es" \? "es" : "en"/,
+  "register sends preferred_locale",
+);
 assert.match(login, /status === 400/, "onCreate handles 400 validation separately");
 assert.match(login, /setShowSignInHint\(true\)/, "401/403 on create offers sign-in hint");
 assert.match(login, /create-password-ready/, "Create account shows password readiness hint");

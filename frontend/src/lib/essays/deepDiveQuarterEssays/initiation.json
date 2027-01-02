@@ -81,6 +81,36 @@
         "juxtaposition": "Omdat dit een Juxtaposition Cross is, blijft dit thema stabiel. De mind blijft de plek waar het leven van {name} zijn volgende start vindt.",
         "left": "Omdat dit een Left Angle Cross is, komt dit thema tot leven met andere mensen."
       }
+    },
+    "es_you": {
+      "title": "Una vida que comienza en la mente",
+      "paragraphs": [
+        "Esta es tu Cruz de Encarnación: {crossName}. Esta Cruz se sitúa en el Cuarto de Iniciación, donde el propósito se cumple a través de la Mente.",
+        "Tu vida suele ponerse en marcha con un pensamiento que no terminas de soltar: una pregunta, un recuerdo, una historia que busca un comienzo. El sentido llega primero. Percibes lo que algo podría significar y ese percibir ya es una forma de inicio. Otras personas pueden acudir a ti cuando hace falta abrir un tema, ponerle nombre a una duda o sostener vivo un hilo de pensamiento el tiempo suficiente para compartirlo.",
+        "Esto suele funcionar cuando le das a la mente una tarea real y luego dejas que el resto de la vida la siga. Inicias al comprender, al recordar, al preguntar o al contar lo que viste. No se trata de ganar una discusión ni de vivir solo en la explicación. El pensamiento es la chispa que pone esta vida en movimiento.",
+        "Esta no es una vida cuya primera tarea sea construir una estructura duradera ni encontrar su propósito únicamente en una pareja. La Forma y el Vínculo seguirán importando, pero no son la puerta que utiliza este cuarto. La puerta es la mente. Eso puede ser un alivio y también puede volverse un escondite si pensar nunca se convierte en un comienzo vivido.",
+        "Lo difícil puede ser dar vueltas sobre la misma idea, esperar certeza antes de empezar o tratar cada día como algo que interpretar en lugar de algo que vivir. Esos tramos son la forma en que la mente aprende qué vale la pena iniciar, no una señal de que este camino esté vacío."
+      ],
+      "angle_closes": {
+        "right": "Como esta es una Cruz de Ángulo Derecho, este tema se despliega principalmente en tu propio camino.",
+        "juxtaposition": "Como esta es una Cruz de Yuxtaposición, el tema se mantiene constante. La mente sigue siendo el lugar donde esta vida encuentra su próximo comienzo.",
+        "left": "Como esta es una Cruz de Ángulo Izquierdo, este tema cobra vida junto a otras personas."
+      }
+    },
+    "es_other": {
+      "title": "Una vida que comienza en la mente",
+      "paragraphs": [
+        "Esta es la Cruz de Encarnación de {name}: {crossName}. Esta Cruz se sitúa en el Cuarto de Iniciación, donde el propósito se cumple a través de la Mente.",
+        "La vida de {name} suele ponerse en marcha con un pensamiento que no termina de soltar: una pregunta, un recuerdo, una historia que busca un comienzo. El sentido llega primero. {name} percibe lo que algo podría significar y ese percibir ya es una forma de inicio. Otras personas pueden acudir a {name} cuando hace falta abrir un tema, ponerle nombre a una duda o sostener vivo un hilo de pensamiento el tiempo suficiente para compartirlo.",
+        "Esto suele funcionar cuando {name} le da a la mente una tarea real y luego deja que el resto de la vida la siga. {name} inicia al comprender, al recordar, al preguntar o al contar lo que vio. No se trata de ganar una discusión ni de vivir solo en la explicación. El pensamiento es la chispa que pone esta vida en movimiento.",
+        "Esta no es una vida cuya primera tarea sea construir una estructura duradera ni encontrar su propósito únicamente en una pareja. La Forma y el Vínculo seguirán importando, pero no son la puerta que utiliza este cuarto. La puerta es la mente. Eso puede ser un alivio para {name} y también puede volverse un escondite si pensar nunca se convierte en un comienzo vivido.",
+        "Lo difícil puede ser dar vueltas sobre la misma idea, esperar certeza antes de empezar o tratar cada día como algo que interpretar en lugar de algo que vivir. Esos tramos son la forma en que la mente aprende qué vale la pena iniciar, no una señal de que {name} recorra un camino vacío."
+      ],
+      "angle_closes": {
+        "right": "Como esta es una Cruz de Ángulo Derecho, este tema se despliega principalmente en el camino de {name}.",
+        "juxtaposition": "Como esta es una Cruz de Yuxtaposición, el tema se mantiene constante. La mente sigue siendo el lugar donde la vida de {name} encuentra su próximo comienzo.",
+        "left": "Como esta es una Cruz de Ángulo Izquierdo, este tema cobra vida junto a otras personas."
+      }
     }
   }
 }

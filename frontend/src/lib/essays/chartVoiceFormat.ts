@@ -1,7 +1,9 @@
-import type { Locale } from "@/lib/i18n/types";
+import type { DisplayLocale } from "@/lib/hdCore";
 
-export function chartVoiceLanguage(locale: Locale): "en" | "nl" {
-  return locale === "nl" ? "nl" : "en";
+export function chartVoiceLanguage(locale: DisplayLocale): "en" | "nl" | "es" {
+  if (locale === "nl") return "nl";
+  if (locale === "es") return "es";
+  return "en";
 }
 
 export function fillChartVoiceName(template: string, name: string): string {

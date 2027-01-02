@@ -837,7 +837,7 @@ function SettingsList() {
                 platform: supportMeta.platform,
                 appVersion: supportMeta.appVersion,
                 webBuild: supportMeta.webBuild,
-                locale: locale === "nl" ? "nl" : "en",
+                locale: locale === "nl" ? "nl" : (locale as string) === "es" ? "es" : "en",
               })}
               data-testid="settings-support-link"
               className="-mx-2 flex min-h-11 w-[calc(100%+1rem)] items-center justify-between gap-3 rounded-xl px-2 py-1 text-left hover:bg-sunken motion-safe:transition-colors"

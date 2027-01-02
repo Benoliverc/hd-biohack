@@ -59,6 +59,32 @@
         "{name} is hier om de emotionele waarheid te vertellen en om verbindingen te bouwen die diep gaan. Wat lastig kan zijn, is om bij de eigen gevoelens te blijven tot {name} ze begrijpt en ze dan te delen zonder weg te trekken. Die passages horen bij hoe de gave helder wordt, niet bij een verkeerd pad.",
         "Omdat dit een Left Angle Cross is, komt dit thema tot leven met andere mensen. {name} ontmoet die levenslust in contact en het leven wordt rijker wanneer {name} die nabijheid toelaat."
       ]
+    },
+    "es_you": {
+      "title": "Un espíritu hecho para compartirse",
+      "paragraphs": [
+        "Esta es tu Cruz de Encarnación, la Cruz de Ángulo Izquierdo del Espíritu. El hilo conductor de tu vida es una corriente emocional profunda y los lazos cercanos que esa corriente busca. Estás aquí para sentir lo que es verdad y para dejar que otra persona te encuentre allí.",
+        "Llevas mucho sentir dentro y tienes un don para la cercanía real. El enfoque y las habilidades son la forma en que ese espíritu sale del estado de ánimo privado y entra en una vida que compartes.",
+        "El Sol de Personalidad, Puerta 55 (Espíritu), en el Plexo Solar, es la parte que normalmente puedes nombrar. Esta puerta trata sobre el espíritu: el ánimo cambiante que te indica cuándo la vida se siente plena y cuándo no. Ese vaivén no es un defecto. Es la manera en que sabes qué está vivo para ti.",
+        "La Tierra de Personalidad, Puerta 59 (Sexualidad), en el Sacral, es lo que te sostiene firme cuando ese ánimo se vuelve intenso. Esta puerta trata sobre la cercanía: la fuerza vital que busca encontrarse con otra persona y derribar el muro de por medio. Para ti, el espíritu no es solo un clima privado. Es algo que busca un vínculo.",
+        "El Sol de Diseño, Puerta 9 (Enfoque), en el Sacral, es la misma historia en tu cuerpo, a menudo antes de que tengas palabras para ella. Esta puerta trata sobre el enfoque: permanecer con algo pequeño el tiempo suficiente para que importe. Esa concentración le da al sentir un lugar donde aterrizar, para que no se limite a atravesarte.",
+        "La Tierra de Diseño, Puerta 16 (Habilidades), en la Garganta, es el sostén silencioso que hay debajo. Esta puerta trata sobre las habilidades: el entusiasmo por practicar y llevar al mundo lo que sabes. Tu talento es una de las formas en que tu espíritu se vuelve útil para quienes te rodean.",
+        "Estás aquí para decir la verdad emocional y construir conexiones profundas. Lo difícil puede ser permanecer con tus propios sentimientos el tiempo suficiente para comprenderlos y luego compartirlos sin alejarte. Esos tramos son parte de cómo se aclara el don, no una señal de que estés en el camino equivocado.",
+        "Como esta es una Cruz de Ángulo Izquierdo, este tema cobra vida junto a otras personas. Encuentras tu espíritu en el vínculo y la vida se vuelve más rica cuando permites que esa cercanía suceda."
+      ]
+    },
+    "es_other": {
+      "title": "Un espíritu hecho para compartirse",
+      "paragraphs": [
+        "Esta es la Cruz de Encarnación de {name}, la Cruz de Ángulo Izquierdo del Espíritu. El hilo conductor de la vida de {name} es una corriente emocional profunda y los lazos cercanos que esa corriente busca. {name} está aquí para sentir lo que es verdad y para dejar que otra persona se encuentre con {name} allí.",
+        "{name} lleva mucho sentir dentro y tiene un don para la cercanía real. El enfoque y las habilidades son la forma en que ese espíritu sale del estado de ánimo privado y entra en una vida que {name} comparte.",
+        "El Sol de Personalidad, Puerta 55 (Espíritu), en el Plexo Solar, es la parte que {name} normalmente puede nombrar. Esta puerta trata sobre el espíritu: el ánimo cambiante que le indica a {name} cuándo la vida se siente plena y cuándo no. Ese vaivén no es un defecto. Es la manera en que {name} sabe qué está vivo.",
+        "La Tierra de Personalidad, Puerta 59 (Sexualidad), en el Sacral, es lo que mantiene firme a {name} cuando ese ánimo se vuelve intenso. Esta puerta trata sobre la cercanía: la fuerza vital que busca encontrarse con otra persona y derribar el muro entre {name} y esa persona. Para {name}, el espíritu no es solo un clima privado. Es algo que busca un vínculo.",
+        "El Sol de Diseño, Puerta 9 (Enfoque), en el Sacral, es la misma historia en el cuerpo de {name}, a menudo antes de que {name} tenga palabras para ella. Esta puerta trata sobre el enfoque: permanecer con algo pequeño el tiempo suficiente para que importe. Esa concentración le da al sentir un lugar donde aterrizar, para que no se limite a atravesar a {name}.",
+        "La Tierra de Diseño, Puerta 16 (Habilidades), en la Garganta, es el sostén silencioso que hay debajo. Esta puerta trata sobre las habilidades: el entusiasmo por practicar y llevar al mundo lo que {name} sabe. El talento de {name} es una de las formas en que ese espíritu se vuelve útil para quienes rodean a {name}.",
+        "{name} está aquí para decir la verdad emocional y construir conexiones profundas. Lo difícil puede ser permanecer con sus propios sentimientos el tiempo suficiente para comprenderlos y luego compartirlos sin alejarse. Esos tramos son parte de cómo se aclara el don, no una señal de que {name} esté en el camino equivocado.",
+        "Como esta es una Cruz de Ángulo Izquierdo, este tema cobra vida junto a otras personas. {name} encuentra ese espíritu en el vínculo y la vida se vuelve más rica cuando {name} permite que esa cercanía suceda."
+      ]
     }
   }
 }
