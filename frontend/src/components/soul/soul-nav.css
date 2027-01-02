@@ -2470,15 +2470,22 @@ html.dark .soul-ess-compass-box.is-rubs,
   background: var(--growth);
 }
 
+html.dark .soul-ess-bead.is-steady,
+.dark .soul-ess-bead.is-steady,
+html.dark .soul-ess-legend-dot.is-steady,
+.dark .soul-ess-legend-dot.is-steady {
+  background: var(--growth-text);
+}
+
 .soul-ess-bead.is-sparked,
 .soul-ess-legend-dot.is-sparked {
-  background: linear-gradient(135deg, var(--growth) 0%, var(--growth) 48%, var(--energy) 52%, var(--energy) 100%);
+  background: var(--energy);
 }
 
 .soul-ess-bead.is-open,
 .soul-ess-legend-dot.is-open {
   background: var(--canvas);
-  border: 1.5px dashed var(--energy);
+  border: 1.5px dashed var(--fg-muted);
 }
 
 .soul-ess-legend-dot {
@@ -2522,9 +2529,38 @@ html.dark .soul-ess-compass-box.is-rubs,
 
 .soul-ess-state-pill.is-open {
   border-style: dashed;
-  border-color: color-mix(in srgb, var(--energy) 52%, var(--border));
+  border-color: var(--fg-muted);
   background: var(--canvas);
   color: var(--fg-secondary);
+}
+
+/* Tinted action callout box used by expanded Playbook notes */
+.soul-aligned-action-box {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--growth) 32%, var(--border));
+  background: color-mix(in srgb, var(--growth-soft) 44%, var(--elevated));
+  padding: 0.625rem 0.8rem;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--fg);
+}
+
+.soul-aligned-action-box.is-warm {
+  border-color: color-mix(in srgb, var(--energy) 36%, var(--border));
+  background: color-mix(in srgb, var(--energy-soft) 46%, var(--elevated));
+}
+
+html.dark .soul-aligned-action-box,
+.dark .soul-aligned-action-box {
+  background: color-mix(in srgb, var(--growth-soft) 46%, var(--elevated));
+}
+
+html.dark .soul-aligned-action-box.is-warm,
+.dark .soul-aligned-action-box.is-warm {
+  background: color-mix(in srgb, var(--energy-soft) 36%, var(--elevated));
 }
 
 /* Flush amber Watch / Check-in footer */

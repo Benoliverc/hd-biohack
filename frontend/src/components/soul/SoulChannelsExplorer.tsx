@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, ChevronDown, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, ChevronDown, X } from "lucide-react";
 import type { SoulCard, SoulPartnerNuance } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { resolveSoulChannelNickname, useSoulCopy } from "@/lib/soulCopy";
@@ -242,7 +242,7 @@ export default function SoulChannelsExplorer({
         data-testid="soul-completed-channels"
       >
         <p className="soul-aligned-kicker">{kicker}</p>
-        <h2 className="display-serif text-xl font-medium text-fg">
+        <h2 className="display-serif mt-1 text-[22px] leading-snug tracking-tight text-fg sm:text-[25px]">
           {soulUpgradeText(
             locale,
             reflector
@@ -491,11 +491,17 @@ export default function SoulChannelsExplorer({
     if (!entries.length) return null;
     return (
       <section className="space-y-2" data-testid={`soul-channel-group-${role}`}>
-        <div className="px-0.5 pt-1">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-fg-secondary">
-            {soulUpgradeText(locale, roleLabelKey(role))}
-          </h3>
-          <p className="mt-0.5 text-xs text-fg-muted">
+        <div className="px-1 pt-1">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <span className="inline-flex items-center gap-2">
+              <span className={roleDotClass(role)} aria-hidden />
+              <h3 className="text-sm font-semibold text-fg">
+                {soulUpgradeText(locale, roleLabelKey(role))}
+              </h3>
+            </span>
+            <span className="soul-playbook-count tabular-nums">{entries.length}</span>
+          </div>
+          <p className="mt-0.5 text-xs leading-relaxed text-fg-secondary">
             {soulUpgradeText(locale, `soul.upgrade.channels.roleHelp.${role}`)}
           </p>
         </div>
@@ -511,8 +517,13 @@ export default function SoulChannelsExplorer({
       <article className="soul-aligned-card">
         <div className="space-y-3 p-4 sm:p-5">
           <div>
-            <p className="soul-aligned-kicker">{kicker}</p>
-            <h2 className="display-serif mt-1 text-[22px] leading-snug text-fg">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="soul-aligned-kicker">{kicker}</p>
+              <span className="text-xs tabular-nums text-fg-muted">
+                {t("soul.tab.channelsStatPill", { count: total })}
+              </span>
+            </div>
+            <h2 className="display-serif mt-1.5 text-[22px] leading-snug tracking-tight text-fg sm:text-[25px]">
               {total === 1
                 ? t("soul.aligned.channels.titleOne", { name: displayFriendName })
                 : t("soul.aligned.channels.titleMany", {
@@ -606,10 +617,10 @@ export default function SoulChannelsExplorer({
               className="soul-aligned-acc-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
               <span className="min-w-0 space-y-1">
-                <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-fg">
+                <span className="flex flex-wrap items-center gap-2 text-[15px] font-semibold leading-snug text-fg">
                   <span className="soul-person-dot is-edge" aria-hidden />
                   <span>{soulUpgradeText(locale, "soul.upgrade.channels.role.compromise")}</span>
-                  <span className="soul-playbook-count">{byRole.compromise.length}</span>
+                  <span className="soul-playbook-count tabular-nums">{byRole.compromise.length}</span>
                 </span>
                 <span className="block max-w-prose text-[13px] font-normal leading-snug text-fg-secondary">
                   {soulUpgradeText(locale, "soul.upgrade.channels.growthExplainer")}
@@ -657,10 +668,10 @@ export default function SoulChannelsExplorer({
               className="soul-aligned-acc-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
               <span className="min-w-0 space-y-1">
-                <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-fg">
+                <span className="flex flex-wrap items-center gap-2 text-[15px] font-semibold leading-snug text-fg">
                   <span className="soul-person-dot is-solo" aria-hidden />
                   <span>{soulUpgradeText(locale, "soul.upgrade.channels.soloTitle")}</span>
-                  <span className="soul-playbook-count">
+                  <span className="soul-playbook-count tabular-nums">
                     {soulUpgradeText(locale, "soul.upgrade.channels.soloCount", {
                       count: byRole.dominance.length,
                     })}
@@ -697,6 +708,32 @@ export default function SoulChannelsExplorer({
             ) : null}
           </section>
         )
+      ) : null}
+
+      {onOpenCenters ? (
+        <section className="soul-aligned-card" data-testid="soul-channels-back-centers">
+          <button
+            type="button"
+            onClick={() => {
+              void triggerHaptic("light");
+              onOpenCenters();
+            }}
+            className="soul-ess-deeper-row"
+          >
+            <div className="min-w-0 flex-1 space-y-0.5 text-left">
+              <span className="block text-sm font-semibold text-fg">
+                {t("soul.tab.backToCentersTitle")}
+              </span>
+              <span className="block text-xs leading-relaxed text-fg-secondary">
+                {t("soul.tab.backToCentersDesc")}
+              </span>
+            </div>
+            <span className="soul-ess-open-pill">
+              <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden />
+              <span>{t("soul.nav.tabCenters")}</span>
+            </span>
+          </button>
+        </section>
       ) : null}
     </div>
   );

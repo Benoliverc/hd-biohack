@@ -1262,6 +1262,13 @@ export function buildSoulWhyModel(args: {
           target: { kind: "love", elementId: "soul-chapter-love" },
         },
         {
+          id: "bridge-centers",
+          label: es ? "Centros" : nl ? "Centra" : "Centers",
+          meta: compositeDefined != null ? `${compositeDefined}/9` : "",
+          warm: false,
+          target: { kind: "center", center: defaultCenterKey },
+        },
+        {
           id: "bridge-channels",
           label: es ? "Canales" : nl ? "Kanalen" : "Channels",
           meta: totalChannels > 0 ? `${totalChannels}` : "",
@@ -1272,13 +1279,6 @@ export function buildSoulWhyModel(args: {
             channelId: null,
             elementId: "soul-completed-channels",
           },
-        },
-        {
-          id: "bridge-centers",
-          label: es ? "Centros" : nl ? "Centra" : "Centers",
-          meta: compositeDefined != null ? `${compositeDefined}/9` : "",
-          warm: false,
-          target: { kind: "center", center: defaultCenterKey },
         },
       ]
     : [
@@ -1290,23 +1290,23 @@ export function buildSoulWhyModel(args: {
           target: { kind: "playbook", cardId: null },
         },
         {
+          id: "bridge-centers",
+          label: es ? "Centros" : nl ? "Centra" : "Centers",
+          meta: compositeDefined != null ? `${compositeDefined}/9` : "",
+          warm: true,
+          target: { kind: "center", center: defaultCenterKey },
+        },
+        {
           id: "bridge-channels",
           label: es ? "Canales" : nl ? "Kanalen" : "Channels",
           meta: totalChannels > 0 ? `${totalChannels}` : "",
-          warm: true,
+          warm: false,
           target: {
             kind: "channels",
             role: null,
             channelId: null,
             elementId: "soul-completed-channels",
           },
-        },
-        {
-          id: "bridge-centers",
-          label: es ? "Centros" : nl ? "Centra" : "Centers",
-          meta: compositeDefined != null ? `${compositeDefined}/9` : "",
-          warm: false,
-          target: { kind: "center", center: defaultCenterKey },
         },
       ];
 

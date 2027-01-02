@@ -181,7 +181,7 @@ for (let i = 0; i < SIGNATURES.length; i += 1) {
 
     assert.deepEqual(
       model.bridgePills.map((p) => p.id),
-      ["bridge-love", "bridge-channels", "bridge-centers"],
+      ["bridge-love", "bridge-centers", "bridge-channels"],
     );
   }
 }
@@ -198,7 +198,7 @@ const friendModel = buildSoulWhyModel({
 });
 assert.deepEqual(
   friendModel.bridgePills.map((p) => p.id),
-  ["bridge-playbook", "bridge-channels", "bridge-centers"],
+  ["bridge-playbook", "bridge-centers", "bridge-channels"],
 );
 assert.equal(friendModel.summaryPill, "1 shared · 8 of 9 active");
 

@@ -34,6 +34,7 @@ import {
   writeSoulRecentPersonIds,
 } from "@/lib/soulLastSelected";
 import { composeSoulClosedCard } from "@/lib/soulPairCardCopy";
+import { displayType } from "@/lib/hdCore";
 import { partnerFirstNameFromLabel, quietTypeProfile } from "@/lib/soulPairNames";
 import { computeCompassCoordinates, extractChartMechanics } from "@/lib/soulEnergyCompass";
 import SoulPairCard from "@/components/soul/SoulPairCard";
@@ -111,7 +112,7 @@ async function jumpSoulSection(id: string) {
   }
 }
 
-type SoulSectionId = "essentials" | "love" | "playbook" | "channels" | "centers";
+type SoulSectionId = "essentials" | "love" | "playbook" | "centers" | "channels";
 
 type SoulJumpPlan = {
   section: SoulSectionId | null;
@@ -711,17 +712,26 @@ function SoulUnlockedContent({ canAddMore = true }: { canAddMore?: boolean }) {
     setChannelJump(null);
   }, []);
 
-  const handleOpenCentersFromChannels = useCallback(() => {
+  const handleSelectSection = useCallback((sectionId: SoulSectionId) => {
     void triggerHaptic("light");
     setAllExpanded(false);
     setExpandAllSignal(null);
+    setOpenPlaybookCard(null);
+    setLoveFocusElementId(null);
+    setChannelJump(null);
+    setHighlightedCenter(null);
     setChromeResetSeq((n) => n + 1);
-    setActiveSection("centers");
+    setTabResetSeq((n) => n + 1);
+    setActiveSection(sectionId);
     scheduleTabAreaScrollToTop(tabsAnchorRef.current, [
       "--app-header-h",
       "--soul-utility-bar-h",
     ]);
   }, []);
+
+  const handleOpenCentersFromChannels = useCallback(() => {
+    handleSelectSection("centers");
+  }, [handleSelectSection]);
 
   // Keep activeSection valid when Partner Love overview is absent.
   useEffect(() => {
@@ -785,23 +795,6 @@ function SoulUnlockedContent({ canAddMore = true }: { canAddMore?: boolean }) {
     }));
   }, [allExpanded]);
 
-  const handleSelectSection = useCallback((sectionId: SoulSectionId) => {
-    void triggerHaptic("light");
-    setAllExpanded(false);
-    setExpandAllSignal(null);
-    setOpenPlaybookCard(null);
-    setLoveFocusElementId(null);
-    setChannelJump(null);
-    setHighlightedCenter(null);
-    setChromeResetSeq((n) => n + 1);
-    setTabResetSeq((n) => n + 1);
-    setActiveSection(sectionId);
-    scheduleTabAreaScrollToTop(tabsAnchorRef.current, [
-      "--app-header-h",
-      "--soul-utility-bar-h",
-    ]);
-  }, []);
-
   const handleJumpToCompass = useCallback(() => {
     void triggerHaptic("light");
     setViewMode("compass");
@@ -816,6 +809,18 @@ function SoulUnlockedContent({ canAddMore = true }: { canAddMore?: boolean }) {
   const currentSection: SoulSectionId =
     activeSection === "love" && !isPartner ? "essentials" : activeSection;
 
+  const playbookPairMeta = useMemo(() => {
+    if (!result) return null;
+    const selfMeta =
+      quietTypeProfile(result.self?.type, result.self?.profile, locale) ||
+      (result.self?.type ? displayType(result.self.type, locale) : "");
+    const friendMeta =
+      quietTypeProfile(result.friend?.type, result.friend?.profile, locale) ||
+      (result.friend?.type ? displayType(result.friend.type, locale) : "");
+    const joined = [selfMeta, friendMeta].filter(Boolean).join(" + ");
+    return joined || null;
+  }, [result, locale]);
+
   const sectionTabs: Array<{ id: SoulSectionId; label: string; isLove?: boolean }> = [
     { id: "essentials", label: t("soul.ess.tabEssentials") },
   ];
@@ -824,8 +829,8 @@ function SoulUnlockedContent({ canAddMore = true }: { canAddMore?: boolean }) {
   }
   sectionTabs.push(
     { id: "playbook", label: t("soul.nav.tabPlaybook") },
-    { id: "channels", label: t("soul.nav.tabChannels") },
     { id: "centers", label: t("soul.nav.tabCenters") },
+    { id: "channels", label: t("soul.nav.tabChannels") },
   );
 
 
@@ -1222,6 +1227,7 @@ function SoulUnlockedContent({ canAddMore = true }: { canAddMore?: boolean }) {
                           focusElementId={loveFocusElementId}
                           onJumpToChannel={handleJumpToChannel}
                           onJumpToCenter={handleJumpToCenter}
+                          onOpenPlaybook={() => handleSelectSection("playbook")}
                         />
                       </div>
                     ) : null}
@@ -1235,12 +1241,32 @@ function SoulUnlockedContent({ canAddMore = true }: { canAddMore?: boolean }) {
                         focusHintPart={result.playbook?.focus_hint_part}
                         channelRoles={result.channel_roles || {}}
                         friendName={friendFirstName}
+                        pairMeta={playbookPairMeta}
                         isPartner={isPartner}
                         openCardId={openPlaybookCard}
                         expandAllSignal={expandAllSignal}
                         onToggleCard={handleTogglePlaybookCard}
                         onJumpToChannel={handleJumpToChannel}
+                        onOpenCenters={() => handleSelectSection("centers")}
                       />
+                    ) : null}
+
+                    {currentSection === "centers" ? (
+                      <div
+                        id="soul-chapter-centers"
+                        data-testid="soul-chapter-centers"
+                      >
+                        <SoulCentersPanel
+                          key={`centers-${friendId ?? "none"}`}
+                          strip={result.conditioning_strip}
+                          composite={result.composite}
+                          friendName={friendFirstName}
+                          highlightedCenter={highlightedCenter}
+                          expandAllSignal={expandAllSignal}
+                          onClearHighlight={() => setHighlightedCenter(null)}
+                          onOpenChannels={() => handleSelectSection("channels")}
+                        />
+                      </div>
                     ) : null}
 
                     {currentSection === "channels" ? (
@@ -1262,23 +1288,6 @@ function SoulUnlockedContent({ canAddMore = true }: { canAddMore?: boolean }) {
                           expandAllSignal={expandAllSignal}
                           onClearHighlight={handleClearChannelJump}
                           onOpenCenters={handleOpenCentersFromChannels}
-                        />
-                      </div>
-                    ) : null}
-
-                    {currentSection === "centers" ? (
-                      <div
-                        id="soul-chapter-centers"
-                        data-testid="soul-chapter-centers"
-                      >
-                        <SoulCentersPanel
-                          key={`centers-${friendId ?? "none"}`}
-                          strip={result.conditioning_strip}
-                          composite={result.composite}
-                          friendName={friendFirstName}
-                          highlightedCenter={highlightedCenter}
-                          expandAllSignal={expandAllSignal}
-                          onClearHighlight={() => setHighlightedCenter(null)}
                         />
                       </div>
                     ) : null}

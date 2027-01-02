@@ -784,6 +784,7 @@ type CenterCopyEntry = {
   flowFromYouCue: LPair;
   flowFromYouTip: LPair;
   sharedCue: LPair;
+  sharedTip: LPair;
   openCue: LPair;
   openTip: LPair;
 };
@@ -834,6 +835,11 @@ const CENTER_COPY: Record<string, CenterCopyEntry> = {
       en: "Curiosity runs steadily in both of you; save deep debates for calm mornings.",
       nl: "Nieuwsgierigheid stroomt bij allebei; bewaar diepe vragen voor rustige ochtenden.",
       es: "La curiosidad fluye de manera constante en ambas cartas; deja los debates profundos para mañanas tranquilas.",
+    },
+    sharedTip: {
+      en: "Check whether you are both still curious, or just looping on the same question.",
+      nl: "Check even of jullie allebei nog nieuwsgierig zijn, of in dezelfde vraag blijven hangen.",
+      es: "Revisa si ambas partes siguen con curiosidad o si solo dan vueltas a la misma pregunta.",
     },
     openCue: {
       en: "Outside ideas easily echo here for both of you. Keep evenings quiet when minds feel full.",
@@ -892,6 +898,11 @@ const CENTER_COPY: Record<string, CenterCopyEntry> = {
       nl: "Jullie vertrouwen allebei op helder denken en patronen; niemand hoeft een discussie te winnen.",
       es: "Ambas cartas confían en el pensamiento claro y en patrones firmes; evita buscar ganar debates pequeños.",
     },
+    sharedTip: {
+      en: "Say \"what if we are both partly right?\" whenever a view starts to feel fixed.",
+      nl: "Zeg \"wat als we allebei deels gelijk hebben?\" zodra een mening vastloopt.",
+      es: "Prueba decir \"¿y si ambas miradas tienen parte de razón?\" cuando una postura se ponga rígida.",
+    },
     openCue: {
       en: "You both stay mentally flexible and open to fresh viewpoints.",
       nl: "Jullie blijven allebei flexibel in het hoofd en open voor nieuwe invalshoeken.",
@@ -948,6 +959,11 @@ const CENTER_COPY: Record<string, CenterCopyEntry> = {
       en: "Direct speech comes naturally to both of you once timing feels right.",
       nl: "Duidelijk praten voelt natuurlijk voor jullie allebei zodra het moment klopt.",
       es: "Hablar con franqueza nace con naturalidad en ambas partes cuando el momento es adecuado.",
+    },
+    sharedTip: {
+      en: "Take turns finishing a thought so neither talks over the other.",
+      nl: "Laat elkaar een gedachte rustig afmaken zodat niemand over de ander heen praat.",
+      es: "Tomen turnos para terminar una idea sin interrumpirse.",
     },
     openCue: {
       en: "Voice shifts with the room for both of you. Calm timing or notes help big topics land.",
@@ -1006,6 +1022,11 @@ const CENTER_COPY: Record<string, CenterCopyEntry> = {
       nl: "Jullie hebben allebei een sterk eigen kompas; beide paden eren geeft vertrouwen.",
       es: "Ambas cartas tienen una brújula interior firme; respetar los dos caminos sostiene la confianza.",
     },
+    sharedTip: {
+      en: "Check in quarterly on where you each want to head next.",
+      nl: "Check elk kwartaal even waar jullie ieder naartoe willen bewegen.",
+      es: "Conversen cada pocos meses sobre hacia dónde quiere avanzar cada persona.",
+    },
     openCue: {
       en: "Spaces shape how you both feel. Notice which rooms bring out your calmest self.",
       nl: "Omgeving kleurt jullie allebei sterk. Let op welke plekken jullie goed doen.",
@@ -1062,6 +1083,11 @@ const CENTER_COPY: Record<string, CenterCopyEntry> = {
       en: "Two strong wills achieve a lot together when pride stays out of agreements.",
       nl: "Twee sterke willen krijgen veel voor elkaar als trots buiten de afspraak blijft.",
       es: "Dos voluntades firmes logran mucho cuando el orgullo queda fuera de los acuerdos.",
+    },
+    sharedTip: {
+      en: "Agree who owns what before starting, and leave ego out of follow-through.",
+      nl: "Spreek vooraf af wie wat draagt en houd trots buiten de uitvoering.",
+      es: "Acuerden quién sostiene cada tarea antes de empezar y dejen el orgullo fuera.",
     },
     openCue: {
       en: "Neither you nor {name} carries constant willpower pressure here. Keep promises light.",
@@ -1120,6 +1146,11 @@ const CENTER_COPY: Record<string, CenterCopyEntry> = {
       nl: "Jullie golven allebei emotioneel; grote keuzes vragen geduld.",
       es: "Ambas partes transitan olas emocionales; las decisiones grandes agradecen paciencia.",
     },
+    sharedTip: {
+      en: "Check if both waves are calm before locking in big plans.",
+      nl: "Check of beide golven rustig zijn voor je grote plannen vastlegt.",
+      es: "Verifica que ambas olas estén en calma antes de cerrar planes importantes.",
+    },
     openCue: {
       en: "Shared spaces color both of your moods. Check the room before blaming the bond.",
       nl: "Omgeving kleurt jullie stemming allebei. Check de sfeer voor je aan jullie twijfelt.",
@@ -1176,6 +1207,11 @@ const CENTER_COPY: Record<string, CenterCopyEntry> = {
       en: "Two steady engines share energy well when both answer with an honest yes or no.",
       nl: "Twee vaste motoren passen goed samen als jullie allebei eerlijk ja of nee zeggen.",
       es: "Dos motores constantes se entienden bien cuando cada persona responde con un sí o un no honesto.",
+    },
+    sharedTip: {
+      en: "Share energy on what excites both of you, and stop cleanly when one tires.",
+      nl: "Deel energie in wat jullie allebei blij maakt en stop op tijd zodra een van beiden moe wordt.",
+      es: "Compartan energía en lo que entusiasma a ambas partes y paren a tiempo cuando una se canse.",
     },
     openCue: {
       en: "Neither carries constant motor energy here. Rest days together matter.",
@@ -1234,6 +1270,11 @@ const CENTER_COPY: Record<string, CenterCopyEntry> = {
       nl: "Gedeeld instinct ziet snel wat veilig en kloppend voelt.",
       es: "El instinto compartido ayuda a detectar pronto qué se siente seguro.",
     },
+    sharedTip: {
+      en: "Pause and share quiet hunches out loud before either ignores a warning sign.",
+      nl: "Deel een stil voorgevoel hardop voordat een van beiden een signaal negeert.",
+      es: "Compartan en voz alta las corazonadas discretas antes de ignorar una señal.",
+    },
     openCue: {
       en: "Letting go of old habits takes gentle care for both of you.",
       nl: "Oude gewoontes loslaten vraagt zachte aandacht bij jullie allebei.",
@@ -1290,6 +1331,11 @@ const CENTER_COPY: Record<string, CenterCopyEntry> = {
       en: "You both handle pressure well; unplug together so drive stays healthy.",
       nl: "Jullie kunnen allebei tegen druk; schakel samen af voor gezonde rust.",
       es: "Ambas partes manejan bien la presión; desconectar en común mantiene sano el impulso.",
+    },
+    sharedTip: {
+      en: "Notice when shared adrenaline is helpful momentum versus unnecessary rush.",
+      nl: "Merk op wanneer gedeelde haast helpt en wanneer het onnodige druk wordt.",
+      es: "Observa cuándo la presión compartida impulsa y cuándo se vuelve prisa innecesaria.",
     },
     openCue: {
       en: "Outside stress sneaks in easily for both of you. Protect slow mornings.",
@@ -1356,6 +1402,11 @@ function defaultCenterCopy(displayName: string): CenterCopyEntry {
       en: "You both hold steady energy here on your own.",
       nl: "Jullie dragen hier allebei van nature constante energie.",
       es: "Ambas cartas sostienen energía constante aquí por cuenta propia.",
+    },
+    sharedTip: {
+      en: "Appreciate the shared steadiness, and stay curious about small shifts.",
+      nl: "Waardeer de gedeelde rust en blijf nieuwsgierig naar kleine verschuivingen.",
+      es: "Valoren la constancia compartida y mantengan curiosidad ante los pequeños cambios.",
     },
     openCue: {
       en: "Neither of you carries constant pressure here.",
@@ -1462,7 +1513,7 @@ export function buildSoulCenterGroups(input: {
         toName: them,
         fromIsYou: true,
         cue: fillName(pick(locale, copy.sharedCue), them, locale),
-        tip: "",
+        tip: fillName(pick(locale, copy.sharedTip), them, locale),
         hintPart: row.hint_part,
         rawHint: row.hint,
       });

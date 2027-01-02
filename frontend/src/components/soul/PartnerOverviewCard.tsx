@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { ArrowUpRight, ChevronDown } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown, Heart } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
-import { displayCenter } from "@/lib/hdCore";
+import { displayCenter, displayType } from "@/lib/hdCore";
 import { triggerHaptic } from "@/lib/haptics";
 import { useSoulCopy } from "@/lib/soulCopy";
+import { quietTypeProfile } from "@/lib/soulPairNames";
 import { buildPartnerLoveChemistry } from "@/lib/soulBottomTabs";
 import {
   resolveLoveEditorialText,
@@ -52,6 +53,7 @@ type Props = {
   focusElementId?: string | null;
   onJumpToChannel?: (jump: SoulChannelJump) => void;
   onJumpToCenter?: (center: string) => void;
+  onOpenPlaybook?: () => void;
 };
 
 type ClickScrapeTab = "harmonies" | "frictions";
@@ -156,7 +158,7 @@ function GuidanceBlock({
                 <span className="flex min-w-0 flex-1 items-start gap-2.5">
                   <span className={`${dotClass} mt-1.5`} aria-hidden />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold leading-snug text-fg">
+                    <span className="block text-[15px] font-semibold leading-snug text-fg">
                       {titleText}
                     </span>
                   </span>
@@ -169,14 +171,17 @@ function GuidanceBlock({
                 />
               </button>
               {isOpen ? (
-                <div className="soul-calm-row-body soul-p1-enter space-y-2 pb-3.5 pl-9 pr-4 sm:pr-5">
-                  <p className="max-w-prose text-[13.5px] leading-relaxed text-fg-secondary">
-                    {bodyText}
-                  </p>
-                  {centerKey ? (
-                    <p className="max-w-prose text-xs leading-relaxed text-fg-secondary">
-                      {t("soul.partner.definedTogether.try")}
+                <div className="soul-calm-row-body soul-p1-enter">
+                  <div className="px-4 pb-3.5 pt-1 sm:px-5">
+                    <p className="max-w-prose text-[13.5px] leading-relaxed text-fg-secondary">
+                      {bodyText}
                     </p>
+                  </div>
+                  {centerKey ? (
+                    <TryFooter
+                      text={t("soul.partner.definedTogether.try")}
+                      warm={tone === "frictions"}
+                    />
                   ) : null}
                 </div>
               ) : null}
@@ -209,6 +214,7 @@ export default function PartnerOverviewCard({
   focusElementId = null,
   onJumpToChannel,
   onJumpToCenter,
+  onOpenPlaybook,
 }: Props) {
   const { t, locale } = useI18n();
   const sc = useSoulCopy();
@@ -325,10 +331,14 @@ export default function PartnerOverviewCard({
   const theyHeading = cleanPartnerName
     ? t("soul.partner.howNameLoves", { name: cleanPartnerName })
     : t("soul.partner.howTheyLove");
-  const typeLine =
-    yourType && theirType
-      ? t("soul.partner.typesAnd", { yourType, theirType })
-      : null;
+  const pairMeta = [
+    quietTypeProfile(yourType, yourProfile, locale) ||
+      (yourType ? displayType(yourType, locale) : ""),
+    quietTypeProfile(theirType, theirProfile, locale) ||
+      (theirType ? displayType(theirType, locale) : ""),
+  ]
+    .filter(Boolean)
+    .join(" + ");
   const definedCenters = compositeDefinedCenters ?? null;
 
   const chemistry = useMemo(
@@ -412,18 +422,18 @@ export default function PartnerOverviewCard({
       {/* Card 1: Warm Partner Love Intro Card (always open) */}
       <article className="soul-aligned-card soul-love-intro-card">
         <div className="p-4 sm:p-5">
-          <p className="soul-aligned-kicker is-warm">{t("soul.aligned.loveKicker")}</p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="soul-aligned-kicker is-warm">{t("soul.aligned.loveKicker")}</span>
+            {pairMeta ? (
+              <span className="text-xs text-fg-muted">{pairMeta}</span>
+            ) : null}
+          </div>
           <h2
-            className="display-serif mt-1 text-2xl font-medium text-fg sm:text-[26px]"
+            className="display-serif mt-1.5 text-[22px] leading-snug tracking-tight text-fg sm:text-[25px]"
             data-testid="soul-partner-pair-title"
           >
             {title}
           </h2>
-          {typeLine ? (
-            <p className="mt-2 inline-block rounded-full border border-border bg-canvas px-2.5 py-0.5 text-xs font-medium text-fg-secondary">
-              {typeLine}
-            </p>
-          ) : null}
           {reasonLine ? <div className="mt-2">{reasonLine}</div> : null}
           <p
             className="mt-3 max-w-prose text-[15px] leading-relaxed text-fg"
@@ -508,9 +518,10 @@ export default function PartnerOverviewCard({
           className="soul-aligned-card divide-y divide-border"
           data-testid="soul-love-guide-sheet"
         >
-          <div className="flex items-center justify-between gap-2 px-4 py-3 sm:px-5">
-            <h3 className="soul-aligned-kicker is-warm">
-              {t("soul.calm.loveGuideTitle")}
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3.5 sm:px-5">
+            <h3 className="inline-flex items-center gap-1.5 text-sm font-semibold text-fg">
+              <Heart className="h-3.5 w-3.5 shrink-0 text-energy-ink" aria-hidden />
+              <span>{t("soul.calm.loveGuideTitle")}</span>
             </h3>
             <span className="soul-playbook-count tabular-nums">
               {t("soul.calm.loveGuideTopics", { n: guideCount })}
@@ -682,7 +693,7 @@ export default function PartnerOverviewCard({
                     <p className="max-w-prose text-sm leading-relaxed text-fg">{talkBody}</p>
                     {hasText(talkVoice) ? (
                       <p
-                        className="soul-love-voice mt-2.5 max-w-prose text-[13px] leading-relaxed text-fg-secondary"
+                        className="mt-2.5 max-w-prose rounded-xl border border-border bg-canvas px-3.5 py-2.5 text-[13px] leading-relaxed text-fg-secondary"
                         data-testid="soul-love-communicate-voice"
                       >
                         <span className="font-semibold text-fg">
@@ -730,35 +741,37 @@ export default function PartnerOverviewCard({
                 />
               </button>
               {openRows.both ? (
-                <div className="soul-calm-row-body soul-p1-enter grid gap-3 px-4 pb-4 pt-1 sm:grid-cols-2 sm:px-5">
-                  {hasText(howYouLove) ? (
-                    <div className="rounded-xl border border-border bg-canvas p-3.5">
-                      <h4 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-fg-secondary">
-                        <span className="soul-person-dot is-you" aria-hidden />
-                        <span>{t("soul.partner.howYouLove")}</span>
-                      </h4>
-                      <p
-                        className="mt-1.5 max-w-prose text-[13.5px] leading-relaxed text-fg"
-                        data-testid="soul-partner-how-you-love"
-                      >
-                        {howYouLove}
-                      </p>
-                    </div>
-                  ) : null}
-                  {hasText(howTheyLove) ? (
-                    <div className="rounded-xl border border-border bg-canvas p-3.5">
-                      <h4 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-fg-secondary">
-                        <span className="soul-person-dot is-them" aria-hidden />
-                        <span>{theyHeading}</span>
-                      </h4>
-                      <p
-                        className="mt-1.5 max-w-prose text-[13.5px] leading-relaxed text-fg"
-                        data-testid="soul-partner-how-they-love"
-                      >
-                        {howTheyLove}
-                      </p>
-                    </div>
-                  ) : null}
+                <div className="soul-calm-row-body soul-p1-enter px-4 pb-4 pt-1 sm:px-5">
+                  <div className="soul-ess-compass-grid">
+                    {hasText(howYouLove) ? (
+                      <div className="soul-ess-compass-box is-flows">
+                        <h4 className="flex items-center gap-2 text-xs font-semibold text-growth-ink">
+                          <span className="soul-person-dot is-you" aria-hidden />
+                          <span>{t("soul.partner.howYouLove")}</span>
+                        </h4>
+                        <p
+                          className="mt-1.5 max-w-prose text-[13.5px] leading-relaxed text-fg"
+                          data-testid="soul-partner-how-you-love"
+                        >
+                          {howYouLove}
+                        </p>
+                      </div>
+                    ) : null}
+                    {hasText(howTheyLove) ? (
+                      <div className="soul-ess-compass-box is-rubs">
+                        <h4 className="flex items-center gap-2 text-xs font-semibold text-energy-ink">
+                          <span className="soul-person-dot is-them" aria-hidden />
+                          <span>{theyHeading}</span>
+                        </h4>
+                        <p
+                          className="mt-1.5 max-w-prose text-[13.5px] leading-relaxed text-fg"
+                          data-testid="soul-partner-how-they-love"
+                        >
+                          {howTheyLove}
+                        </p>
+                      </div>
+                    ) : null}
+                  </div>
                 </div>
               ) : null}
             </div>
@@ -819,6 +832,12 @@ export default function PartnerOverviewCard({
       {/* Card 3: Collapsible Where You Click / Where It Scrapes */}
       {hasHarmonyFriction ? (
         <div className="soul-aligned-card" data-testid="soul-love-click-scrape">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-border px-4 py-3.5 sm:px-5">
+            <h3 className="text-sm font-semibold text-fg">
+              {t("soul.tab.loveClickTitle")}
+            </h3>
+            <span className="text-xs text-fg-muted">{t("soul.tab.tapToOpen")}</span>
+          </div>
           <div
             className="soul-love-segment"
             role="group"
@@ -892,6 +911,32 @@ export default function PartnerOverviewCard({
             )}
           </div>
         </div>
+      ) : null}
+
+      {onOpenPlaybook ? (
+        <section className="soul-aligned-card" data-testid="soul-love-next-playbook">
+          <button
+            type="button"
+            onClick={() => {
+              void triggerHaptic("light");
+              onOpenPlaybook();
+            }}
+            className="soul-ess-deeper-row"
+          >
+            <div className="min-w-0 flex-1 space-y-0.5 text-left">
+              <span className="block text-sm font-semibold text-fg">
+                {t("soul.tab.nextFromLoveTitle")}
+              </span>
+              <span className="block text-xs leading-relaxed text-fg-secondary">
+                {t("soul.tab.nextFromLoveDesc")}
+              </span>
+            </div>
+            <span className="soul-ess-open-pill">
+              <span>{t("soul.nav.tabPlaybook")}</span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            </span>
+          </button>
+        </section>
       ) : null}
     </div>
   );

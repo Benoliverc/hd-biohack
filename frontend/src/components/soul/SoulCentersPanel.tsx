@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, X } from "lucide-react";
+import { ArrowRight, ChevronDown, X } from "lucide-react";
 import type { CopyPart } from "@/lib/api";
 import { triggerHaptic } from "@/lib/haptics";
 import { useI18n } from "@/lib/i18n";
@@ -33,6 +33,7 @@ type Props = {
   highlightedCenter?: string | null;
   expandAllSignal?: { expanded: boolean; seq: number } | null;
   onClearHighlight?: () => void;
+  onOpenChannels?: () => void;
 };
 
 const FILTERS: ReadonlyArray<{
@@ -59,6 +60,7 @@ export default function SoulCentersPanel({
   highlightedCenter = null,
   expandAllSignal = null,
   onClearHighlight,
+  onOpenChannels,
 }: Props) {
   const { t, locale } = useI18n();
   const [filter, setFilter] = useState<CenterFilterId>("all");
@@ -199,7 +201,9 @@ export default function SoulCentersPanel({
             <span className={`${dotClass} mt-1.5`} aria-hidden />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[14px] font-semibold text-fg">{item.displayName}</span>
+                <span className="text-[15px] font-semibold leading-snug text-fg">
+                  {item.displayName}
+                </span>
                 <span className={`soul-aligned-badge ${badgeTone}`}>{flowPill}</span>
                 {renderHighlightPill(item)}
               </div>
@@ -257,6 +261,34 @@ export default function SoulCentersPanel({
                 </div>
               ) : null}
 
+              {grp === "shared" ? (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="soul-person-chip is-you">
+                    <span className="soul-person-dot is-you" aria-hidden />
+                    <span>{item.youState}</span>
+                  </span>
+                  <span className="text-xs font-semibold text-fg-muted" aria-hidden>+</span>
+                  <span className="soul-person-chip is-them">
+                    <span className="soul-person-dot is-them" aria-hidden />
+                    <span>{item.friendState}</span>
+                  </span>
+                </div>
+              ) : null}
+
+              {grp === "open" ? (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="soul-person-chip is-open">
+                    <span className="soul-person-dot is-open" aria-hidden />
+                    <span>{item.youState}</span>
+                  </span>
+                  <span className="text-xs font-semibold text-fg-muted" aria-hidden>+</span>
+                  <span className="soul-person-chip is-open">
+                    <span className="soul-person-dot is-open" aria-hidden />
+                    <span>{item.friendState}</span>
+                  </span>
+                </div>
+              ) : null}
+
               <p className="max-w-prose text-[13.5px] leading-relaxed text-fg">{item.cue}</p>
             </div>
 
@@ -311,8 +343,13 @@ export default function SoulCentersPanel({
           />
           <div className="min-w-0 flex-1 space-y-2.5 text-center sm:text-left">
             <div>
-              <p className="soul-aligned-kicker">{kicker}</p>
-              <h2 className="display-serif mt-0.5 text-[22px] leading-snug text-fg">
+              <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-between">
+                <p className="soul-aligned-kicker">{kicker}</p>
+                <span className="text-xs tabular-nums text-fg-muted">
+                  {t("soul.tab.centersStatPill", { defined: groups.definedCount })}
+                </span>
+              </div>
+              <h2 className="display-serif mt-1 text-[22px] leading-snug tracking-tight text-fg sm:text-[25px]">
                 {t("soul.aligned.centers.title", { defined: groups.definedCount })}
               </h2>
               <p
@@ -374,12 +411,20 @@ export default function SoulCentersPanel({
       ) : null}
 
       {showTogether ? (
-        <section className="space-y-1.5" data-testid="soul-centers-group-together">
-          <div className="px-0.5 pt-1">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-fg-secondary">
-              {t("soul.aligned.centers.groupTogether")}
-            </h3>
-            <p className="mt-0.5 text-xs text-fg-muted">
+        <section className="space-y-2" data-testid="soul-centers-group-together">
+          <div className="px-1 pt-1">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <span className="inline-flex items-center gap-2">
+                <span className="soul-person-dot is-together" aria-hidden />
+                <h3 className="text-sm font-semibold text-fg">
+                  {t("soul.aligned.centers.groupTogether")}
+                </h3>
+              </span>
+              <span className="soul-playbook-count tabular-nums">
+                {groups.together.length}
+              </span>
+            </div>
+            <p className="mt-0.5 text-xs leading-relaxed text-fg-secondary">
               {t("soul.aligned.centers.groupTogetherDesc")}
             </p>
           </div>
@@ -390,12 +435,20 @@ export default function SoulCentersPanel({
       ) : null}
 
       {showFlows ? (
-        <section className="space-y-1.5" data-testid="soul-centers-group-flows">
-          <div className="px-0.5 pt-1">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-fg-secondary">
-              {t("soul.aligned.centers.groupFlows")}
-            </h3>
-            <p className="mt-0.5 text-xs text-fg-muted">
+        <section className="space-y-2" data-testid="soul-centers-group-flows">
+          <div className="px-1 pt-1">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <span className="inline-flex items-center gap-2">
+                <span className="soul-person-dot is-flows" aria-hidden />
+                <h3 className="text-sm font-semibold text-fg">
+                  {t("soul.aligned.centers.groupFlows")}
+                </h3>
+              </span>
+              <span className="soul-playbook-count tabular-nums">
+                {groups.flows.length}
+              </span>
+            </div>
+            <p className="mt-0.5 text-xs leading-relaxed text-fg-secondary">
               {t("soul.aligned.centers.groupFlowsDesc")}
             </p>
           </div>
@@ -406,12 +459,20 @@ export default function SoulCentersPanel({
       ) : null}
 
       {showShared ? (
-        <section className="space-y-1.5" data-testid="soul-centers-group-shared">
-          <div className="px-0.5 pt-1">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-fg-secondary">
-              {t("soul.aligned.centers.groupShared")}
-            </h3>
-            <p className="mt-0.5 text-xs text-fg-muted">
+        <section className="space-y-2" data-testid="soul-centers-group-shared">
+          <div className="px-1 pt-1">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <span className="inline-flex items-center gap-2">
+                <span className="soul-person-dot is-shared" aria-hidden />
+                <h3 className="text-sm font-semibold text-fg">
+                  {t("soul.aligned.centers.groupShared")}
+                </h3>
+              </span>
+              <span className="soul-playbook-count tabular-nums">
+                {groups.shared.length}
+              </span>
+            </div>
+            <p className="mt-0.5 text-xs leading-relaxed text-fg-secondary">
               {t("soul.aligned.centers.groupSharedDesc")}
             </p>
           </div>
@@ -422,18 +483,52 @@ export default function SoulCentersPanel({
       ) : null}
 
       {showOpen ? (
-        <section className="space-y-1.5" data-testid="soul-centers-group-open">
-          <div className="px-0.5 pt-1">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-fg-secondary">
-              {t("soul.aligned.centers.groupOpen")}
-            </h3>
-            <p className="mt-0.5 text-xs text-fg-muted">
+        <section className="space-y-2" data-testid="soul-centers-group-open">
+          <div className="px-1 pt-1">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <span className="inline-flex items-center gap-2">
+                <span className="soul-person-dot is-open" aria-hidden />
+                <h3 className="text-sm font-semibold text-fg">
+                  {t("soul.aligned.centers.groupOpen")}
+                </h3>
+              </span>
+              <span className="soul-playbook-count tabular-nums">
+                {groups.open.length}
+              </span>
+            </div>
+            <p className="mt-0.5 text-xs leading-relaxed text-fg-secondary">
               {t("soul.aligned.centers.groupOpenDesc")}
             </p>
           </div>
           <div className="soul-aligned-card divide-y divide-border">
             {groups.open.map((item) => renderCenterRow(item, "open"))}
           </div>
+        </section>
+      ) : null}
+
+      {onOpenChannels ? (
+        <section className="soul-aligned-card" data-testid="soul-centers-next-channels">
+          <button
+            type="button"
+            onClick={() => {
+              void triggerHaptic("light");
+              onOpenChannels();
+            }}
+            className="soul-ess-deeper-row"
+          >
+            <div className="min-w-0 flex-1 space-y-0.5 text-left">
+              <span className="block text-sm font-semibold text-fg">
+                {t("soul.tab.nextFromCentersTitle")}
+              </span>
+              <span className="block text-xs leading-relaxed text-fg-secondary">
+                {t("soul.tab.nextFromCentersDesc")}
+              </span>
+            </div>
+            <span className="soul-ess-open-pill">
+              <span>{t("soul.nav.tabChannels")}</span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            </span>
+          </button>
         </section>
       ) : null}
     </div>

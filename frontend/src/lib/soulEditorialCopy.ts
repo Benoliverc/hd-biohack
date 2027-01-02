@@ -311,7 +311,7 @@ export function stripDuplicateLead(title: string, body: string): string {
 const PLAYBOOK_CARD_TITLES: Record<string, LocalizedPair> = {
   somatic_playbook: { en: "Daily rhythm", nl: "Dagelijks ritme" , es: "Ritmo diario"},
   power_dynamics: { en: "Where pace pulls", nl: "Waar tempo wringt" , es: "Dónde se tensa el ritmo"},
-  circuit_bridge: { en: "How you wire together", nl: "Hoe jullie schakelen" , es: "Cómo se conectan"},
+  circuit_bridge: { en: "How you connect", nl: "Hoe jullie schakelen" , es: "Cómo se conectan"},
   spark_glue: { en: "Spark & steady ground", nl: "Vonk en vaste grond" , es: "Chispa y base firme"},
 };
 
