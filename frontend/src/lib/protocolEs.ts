@@ -62,7 +62,7 @@ const EXACT: Record<string, string> = {
   "Protein + short alone walk: don't open Slack first": "Proteína + caminata corta a solas: no abras Slack todavía",
   "Protein before messages": "Proteína antes de los mensajes",
   "Fewer tabs before noon: one open question only": "Menos pestañas antes del mediodía: solo una pregunta abierta",
-  "Journal or park the rest": "Anota o aparca el resto",
+  "Journal or park the rest": "Anota o deja el resto para después",
   "Midday work block": "Bloque de trabajo de mediodía",
   "One focus, phone face-down": "Un solo enfoque, teléfono boca abajo",
   "10-20 min": "10-20 min",

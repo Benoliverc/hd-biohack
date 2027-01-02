@@ -161,7 +161,7 @@ export function togetherCountMessage(
   const emVerbNl = oneEm ? "wordt" : "worden";
   const openVerb =
     locale === "es"
-      ? counts.compositeOpen === 1
+      ? counts.compositeOpen <= 1
         ? "permanece abierto"
         : "permanecen abiertos"
       : counts.compositeOpen === 1
@@ -190,7 +190,8 @@ export function togetherCountMessage(
       emVerb,
       emVerbNl,
       compositeDefined: counts.compositeDefined,
-      compositeOpen: counts.compositeOpen,
+      compositeOpen:
+        locale === "es" && counts.compositeOpen === 0 ? "ninguno" : counts.compositeOpen,
       openVerb,
       openVerbNl,
     },

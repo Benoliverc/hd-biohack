@@ -804,7 +804,7 @@ function focusReason(
     return nl
       ? "Vragen van anderen parkeren"
       : es
-        ? "Aparcar el ruido mental externo"
+        ? "Dejar a un lado el ruido mental externo"
         : "Parking outside mental noise";
   }
   if (key === "Ajna" && !isDefined) {

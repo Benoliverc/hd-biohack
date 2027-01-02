@@ -164,7 +164,7 @@ export const esSoulReadings: Record<string, string> = {
   "soul.read.center.g.you_open_they_defined.try": "Esta semana nombra una vez un lugar o plan que sea solamente tuyo (aunque sea pequeño) antes de unir las agendas.",
   "soul.read.center.head.both_defined.body": "La inspiración y la duda pueden ir y venir sin parar hasta que ninguna parte descansa. La armonía está en respetar mutuamente las preguntas sin respuesta.",
   "soul.read.center.head.both_defined.title": "Dos mentes bajo presión",
-  "soul.read.center.head.both_defined.try": "Aparca una pregunta compartida en papel con fecha de regreso. Acuerda con la otra persona una noche libre de buscar soluciones.",
+  "soul.read.center.head.both_defined.try": "Deja una pregunta compartida en papel con fecha de regreso. Acuerda con la otra persona una noche libre de buscar soluciones.",
   "soul.read.center.head.both_open.body": "Las preguntas ajenas y la presión mediática pueden colonizar ambas mentes. La trampa es tomar cada pregunta prestada como un problema de la pareja.",
   "soul.read.center.head.both_open.title": "Una Cabeza abierta compartida",
   "soul.read.center.head.both_open.try": "Una vez por semana haz un repaso breve de \"no es nuestra pregunta\": nombra qué presión vino de afuera y suéltala con la otra persona.",

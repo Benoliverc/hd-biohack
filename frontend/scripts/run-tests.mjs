@@ -20,6 +20,8 @@ const CURATED_SCRIPTS = [
   "assert-dark-theme-contrast.mjs",
   "assert-day41-polish-bundle.mjs",
   "assert-email-auth-hardening.mjs",
+  "assert-es-authentic-copy.mjs",
+  "assert-es-hd-consistency.mjs",
   "assert-four-tabs-alignment.mjs",
   "assert-home-redesign-v3.mjs",
   "assert-how-to-read-upgrade.mjs",

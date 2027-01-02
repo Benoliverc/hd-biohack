@@ -45,12 +45,12 @@ const SAMPLE_COPY: Record<
     },
   },
   es: {
-    meet: "Dónde coinciden: mirar hacia adelante. Tu línea 6 crece por etapas y tiendes a ver en qué puede convertirse algo. Sueles notar hacia dónde va una persona o un plan antes de llegar allí.",
+    meet: "Dónde coinciden: mirar hacia adelante. Tu línea 6 crece en capítulos y tiendes a ver en qué puede convertirse algo. Sueles notar hacia dónde va una persona o un plan antes de llegar allí.",
     differ:
       "Dónde chocan: gente y descanso. Sueles recargar energía con otras personas, mientras que tu línea 2 y tu energía de Proyector necesitan calma y descanso. El tiempo en compañía te activa, y el tiempo a solas te devuelve esa energía.",
     letters: {
       E: "Con Definición partida, otras personas pueden ayudar a unir lo que en ti se siente separado. Conversar algo en voz alta ayuda a que esas partes encuentren conexión.",
-      N: "Poder, tu Perspectiva, le da un enfoque práctico al futuro que imaginas. Tu Cabeza abierta puede absorber las preguntas de los demás, así que observa cuál futuro es realmente tuyo.",
+      N: "Poder, tu Perspectiva, le da un enfoque práctico al futuro que imaginas. Tu Cabeza abierta puede absorber las preguntas de otras personas, así que observa qué futuro es realmente tuyo.",
       F: "Con Autoridad Emocional, lo que sientes por las personas cercanas se aclara con el tiempo. Quienes permanecen a tu lado dicen mucho sobre lo que valoras.",
       P: "Con Autoridad Emocional, mantener las opciones abiertas da tiempo para que tus emociones se asienten. La opción abierta que llega como una invitación real merece tu atención.",
     },
@@ -85,14 +85,14 @@ const LETTER_NOTES: Record<Locale, Record<string, string>> = {
     P: "Je houdt graag opties open.",
   },
   es: {
-    E: "Sueles recargar energía con gente.",
+    E: "Sueles recargar energía con personas.",
     I: "Sueles recargar energía a solas.",
-    S: "Empiezas por lo concreto del momento.",
-    N: "Miras en qué puede convertirse algo.",
-    T: "Evalúas decisiones por lógica y justicia.",
-    F: "Evalúas decisiones por personas y valores.",
-    J: "Prefieres un plan claro.",
-    P: "Prefieres mantener opciones abiertas.",
+    S: "Partes de lo que es real ahora.",
+    N: "Miras hacia lo que algo podría llegar a ser.",
+    T: "Sopesas las decisiones según la lógica y la equidad.",
+    F: "Sopesas las decisiones según las personas y los valores.",
+    J: "Te gusta tener un plan claro.",
+    P: "Te gusta mantener las opciones abiertas.",
   },
 };
 
@@ -118,7 +118,7 @@ function mentionsSixLineChapters(text: string): boolean {
   return (
     /6 line grows in chapters/i.test(text) ||
     /6e lijn groeit in hoofdstukken/i.test(text) ||
-    /línea 6 crece por etapas/i.test(text)
+    /línea 6 crece (?:por etapas|en capítulos)/i.test(text)
   );
 }
 
@@ -185,7 +185,7 @@ function shortenENote(text: string, differText: string, locale: Locale): string 
   next = next
     .replace(/, which can sit beside recharging with people\.?$/i, ".")
     .replace(/, en dat kan naast opladen met mensen staan\.?$/i, ".")
-    .replace(/, lo cual puede convivir con recargar energía con gente\.?$/i, ".")
+    .replace(/, lo (?:que|cual) puede convivir con recargar energía con (?:personas|gente)\.?$/i, ".")
     .trim();
   return next || text;
 }
@@ -243,6 +243,9 @@ export function mindStyleCardHasSixLineOnce(card: MindStyleCardModel): boolean {
   const blob = [card.meetLine, card.differLine, ...card.letters.map((letter) => letter.text)]
     .filter(Boolean)
     .join(" ");
-  const matches = blob.match(/6 line grows in chapters|6e lijn groeit in hoofdstukken/gi) || [];
+  const matches =
+    blob.match(
+      /6 line grows in chapters|6e lijn groeit in hoofdstukken|línea 6 crece (?:por etapas|en capítulos)/gi,
+    ) || [];
   return matches.length === 1;
 }

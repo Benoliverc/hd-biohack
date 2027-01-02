@@ -1,7 +1,5 @@
 /**
- * App locales stay English and Nederlands. de and fr stay retired and resolve to English.
- * es still resolves to English for Settings, Today, Chart, Protocols, and Soul.
- * The login page adds Español on its own and may load messages/es.
+ * App locales are English, Nederlands, and Español. de and fr stay retired and resolve to English.
  * Run: npx tsx scripts/assert-locales-en-nl-only.mjs
  */
 import assert from "node:assert/strict";
@@ -19,47 +17,45 @@ const sha256 = (buf) => createHash("sha256").update(buf).digest("hex");
 const LOCKED_EN = "Choose the language for the app.";
 const LOCKED_NL = "Kies de taal van de app.";
 
-// de/fr/es re-pinned after removing beta strings and "during beta" from privacy.intro.
+// de/fr stay retired and SHA-pinned.
 const RETIRED_FILES = {
   "src/lib/i18n/messages/de.ts": "bea02becb767738eb89c8ca93570ae4cfb0bc764f8f2f7567d08a658e1108923",
   "src/lib/i18n/messages/fr.ts": "005a47a174d89f6adad19f47a268ba175de17438b8da6a629de3121e226a83e2",
-  "src/lib/i18n/messages/es.ts": "fa0e19085807e8826a55eadbbf263e16156eb359adbe4fd5b674f96b32d3358e",
   "src/lib/i18n/messages/todaySoul.de.ts": "c2f8322e3b41edf717ffeef82f7f313dd02fc0736a8db73391ce078bc0b6f0e1",
   "src/lib/i18n/messages/todaySoul.fr.ts": "ac343f7cdda05e63b3b93db079640d4ab93d8a54178854c51d360f57cd38cfdc",
-  "src/lib/i18n/messages/todaySoul.es.ts": "901e42b9a8325c6243c565c476e78c093d5770fdc7037bf30f3c100dfdcd6dff",
-  "src/lib/essays/hdCopy.es.ts": "6a3ef4a98a66e5a12349814c5a217675bd864281eb4ac7d63d09379d5fee1e9b",
-  "src/lib/essays/hdChannelCopy.es.ts": "fff1552a62bb74ba2c746a38b80a8fc7f8906530c7132a833a5aa27c85e83e8a",
-  "src/lib/essays/hdProfileCombos.es.ts": "ce6620e9b919611bfa4490f491defb5df907f11ad5faf9a620f83be57daddf01",
-  "src/lib/i18n/soulReadings/es.ts": "9ac2ff99099c35545f550efc18cf5f29c4e6dc076df49639dcf5539033580597",
   "src/lib/essays/strategySummaryOverlay.ts": "9e00df4d78a5c5db6ea972e8a312ada9da5a70c35cdd936c9a802317180ab7ca",
 };
 
 const types = read("src/lib/i18n/types.ts");
-assert.match(types, /export const LOCALES = \["en", "nl"\] as const;/);
-assert.match(types, /export const RETIRED_LOCALES = \["de", "fr", "es"\] as const;/);
+assert.match(types, /export const LOCALES = \["en", "nl", "es"\] as const;/);
+assert.match(types, /export const RETIRED_LOCALES = \["de", "fr"\] as const;/);
 assert.match(types, /export type RetiredLocale/);
 assert.match(types, /export type LocaleCopy/);
 
 const { LOCALES, LOCALE_NATIVE_LABELS, RETIRED_LOCALES, resolveLocale } = await import(
   "../src/lib/i18n/types.ts"
 );
-assert.deepEqual([...LOCALES], ["en", "nl"]);
-assert.deepEqual(Object.keys(LOCALE_NATIVE_LABELS), ["en", "nl"]);
+assert.deepEqual([...LOCALES], ["en", "nl", "es"]);
+assert.deepEqual(Object.keys(LOCALE_NATIVE_LABELS), ["en", "nl", "es"]);
 assert.equal(LOCALE_NATIVE_LABELS.en, "English");
 assert.equal(LOCALE_NATIVE_LABELS.nl, "Nederlands");
-assert.deepEqual([...RETIRED_LOCALES], ["de", "fr", "es"]);
+assert.equal(LOCALE_NATIVE_LABELS.es, "Español");
+assert.deepEqual([...RETIRED_LOCALES], ["de", "fr"]);
 
-for (const value of ["fr", "de", "es", "de-DE", "es_419", "FR", "pt", null]) {
+for (const value of ["fr", "de", "de-DE", "FR", "pt", null]) {
   assert.equal(resolveLocale(value), "en", `${String(value)} resolves to en`);
 }
+assert.equal(resolveLocale("es"), "es");
+assert.equal(resolveLocale("es_419"), "es");
 assert.equal(resolveLocale("nl"), "nl");
 assert.equal(resolveLocale("nl-BE"), "nl");
 assert.equal(resolveLocale("en-GB"), "en");
 
 const { catalogs } = await import("../src/lib/i18n/messages/index.ts");
 const { translate } = await import("../src/lib/i18n/I18nProvider.tsx");
-assert.deepEqual(Object.keys(catalogs).sort(), ["en", "nl"]);
+assert.deepEqual(Object.keys(catalogs).sort(), ["en", "es", "nl"]);
 assert.ok(translate("en", "nav.today"), "translate(en, nav.today) is non-empty");
+assert.ok(translate("es", "nav.today"), "translate(es, nav.today) is non-empty");
 
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
@@ -82,38 +78,23 @@ function importSpecifiers(src) {
 
 function isRetiredImport(spec) {
   return (
-    /(?:^|\/)messages\/(?:de|fr|es)(?:\.ts)?$/.test(spec) ||
-    /(?:^|\/)(?:de|fr|es)(?:\.ts)?$/.test(spec) ||
-    /todaySoul\.(?:de|fr|es)(?:\.ts)?$/.test(spec) ||
-    /deepDiveType\.(?:de|es|fr)\.json$/.test(spec) ||
-    /hdCopy\.es(?:\.ts)?$/.test(spec) ||
-    /hdChannelCopy\.es(?:\.ts)?$/.test(spec) ||
-    /hdProfileCombos\.es(?:\.ts)?$/.test(spec) ||
-    /soulReadings\/es(?:\.ts)?$/.test(spec) ||
+    /(?:^|\/)messages\/(?:de|fr)(?:\.ts)?$/.test(spec) ||
+    /(?:^|\/)(?:de|fr)(?:\.ts)?$/.test(spec) ||
+    /todaySoul\.(?:de|fr)(?:\.ts)?$/.test(spec) ||
+    /deepDiveType\.(?:de|fr)\.json$/.test(spec) ||
     /strategySummaryOverlay(?:\.ts)?$/.test(spec)
   );
 }
 
-const LOGIN_ES_LOADER = "src/app/login/loginLocale.tsx";
 const retiredSrc = new Set(Object.keys(RETIRED_FILES).filter((rel) => rel.endsWith(".ts")));
 for (const abs of walk(join(root, "src"))) {
   const rel = relative(root, abs).split("\\").join("/");
   if (retiredSrc.has(rel)) continue;
   const src = readFileSync(abs, "utf8");
-  if (rel === LOGIN_ES_LOADER) {
-    for (const spec of importSpecifiers(src)) {
-      assert.ok(
-        !/(?:^|\/)messages\/(?:de|fr)(?:\.ts)?$/.test(spec) && !/todaySoul\.(?:de|fr)/.test(spec),
-        `${rel} imports retired de/fr content: ${spec}`,
-      );
-    }
-    assert.doesNotMatch(src, /locale\s*===\s*["'](?:de|fr)["']/, `${rel} compares de or fr`);
-    continue;
-  }
   for (const spec of importSpecifiers(src)) {
     assert.ok(!isRetiredImport(spec), `${rel} imports retired content: ${spec}`);
   }
-  assert.doesNotMatch(src, /locale\s*===\s*["'](?:de|fr|es)["']/, `${rel} compares a retired locale`);
+  assert.doesNotMatch(src, /locale\s*===\s*["'](?:de|fr)["']/, `${rel} compares a retired locale`);
 }
 
 const login = read("src/app/login/page.tsx");
@@ -125,10 +106,9 @@ assert.match(settings, /locales\.map/);
 assert.match(settings, /useI18n\(\)/);
 assert.match(loginLocale, /export const LOGIN_LOCALES = \["en", "nl", "es"\] as const;/);
 assert.match(loginLocale, /es: "Español"/);
-assert.match(loginLocale, /messages\/es/);
 assert.doesNotMatch(login, /Deutsch|Français/);
 assert.doesNotMatch(loginLocale, /Deutsch|Français/);
-assert.doesNotMatch(settings, /Deutsch|Français|Español/, "settings has no retired language names");
+assert.doesNotMatch(settings, /Deutsch|Français/, "settings has no retired language names");
 assert.doesNotMatch(settings, /useLoginLocale/, "settings does not use the login locale list");
 
 const provider = read("src/lib/i18n/I18nProvider.tsx");
@@ -194,7 +174,9 @@ const allowedBackend = new Set([
   "backend/app/hd/partner_love_dynamics.py",
   "backend/app/hd/partner_names.py",
   "backend/app/hd/soul_sync.py",
+  "backend/app/mail.py",
   "backend/app/main.py",
+  "backend/tests/test_mail_and_auth_hardening.py",
   "backend/tests/test_new_users_pro_admin_switch.py",
   "backend/tests/test_partner_names.py",
   "backend/tests/test_sky_rotation.py",

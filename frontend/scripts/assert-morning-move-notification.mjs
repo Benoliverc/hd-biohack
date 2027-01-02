@@ -150,9 +150,16 @@ assert.match(COPY.nl["settings.morningReminderNotificationBody"], /Move/);
 assert.doesNotMatch(COPY.nl["settings.morningReminderNotificationTitle"], /Zet|beweging|Vandaag/i);
 assert.doesNotMatch(COPY.nl["settings.morningReminderNotificationBody"], /\bVandaag\b/);
 
-for (const rel of ["de.ts", "es.ts", "fr.ts"]) {
+for (const rel of ["de.ts", "fr.ts"]) {
   const src = read(`src/lib/i18n/messages/${rel}`);
   assert.equal(src.includes("morningReminder"), false, `${rel} stays free of morning reminder copy`);
+}
+const esMsg = read("src/lib/i18n/messages/es.ts");
+for (const key of ["settings.morningReminderTitle", "settings.morningReminderNotificationBody"]) {
+  const esVal = valueFor(esMsg, key);
+  assert.ok(esVal && esVal.length > 0, `es ${key} must be present`);
+  assert.equal(esVal.includes(EM), false, `es ${key} em dash`);
+  assert.equal(esVal.includes(EN_DASH), false, `es ${key} en dash`);
 }
 
 for (const [name, src] of [

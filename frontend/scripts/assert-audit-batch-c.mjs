@@ -334,11 +334,17 @@ function extractPlaceholders(str) {
 
 const enMap = loadLocaleCatalog("src/lib/i18n/messages/en.ts", "src/lib/i18n/messages/todaySoul.en.ts");
 const nlMap = loadLocaleCatalog("src/lib/i18n/messages/nl.ts", "src/lib/i18n/messages/todaySoul.nl.ts");
+const esMap = loadLocaleCatalog("src/lib/i18n/messages/es.ts", "src/lib/i18n/messages/todaySoul.es.ts");
 
 const onlyEn = [...enMap.keys()].filter((k) => !nlMap.has(k));
 const onlyNl = [...nlMap.keys()].filter((k) => !enMap.has(k));
 assert.equal(onlyEn.length, 0, `Keys only in EN: ${onlyEn.join(", ")}`);
 assert.equal(onlyNl.length, 0, `Keys only in NL: ${onlyNl.join(", ")}`);
+
+const onlyEnVsEs = [...enMap.keys()].filter((k) => !esMap.has(k));
+const onlyEs = [...esMap.keys()].filter((k) => !enMap.has(k));
+assert.equal(onlyEnVsEs.length, 0, `Keys in EN missing from ES: ${onlyEnVsEs.join(", ")}`);
+assert.equal(onlyEs.length, 0, `Keys only in ES: ${onlyEs.join(", ")}`);
 
 // soulCenterCounts.ts intentionally passes distinct English/Dutch verb-agreement tokens.
 const LOCALE_SPECIFIC_PLACEHOLDER_KEYS = new Set(["soul.partner.togetherCount.split"]);
@@ -347,22 +353,28 @@ const placeholderMismatches = [];
 for (const [key, enVal] of enMap) {
   if (LOCALE_SPECIFIC_PLACEHOLDER_KEYS.has(key)) continue;
   const nlVal = nlMap.get(key);
+  const esVal = esMap.get(key);
   const enPh = extractPlaceholders(enVal);
   const nlPh = extractPlaceholders(nlVal);
+  const esPh = extractPlaceholders(esVal);
   if (enPh !== nlPh) {
     placeholderMismatches.push(`${key}: EN={${enPh}} vs NL={${nlPh}}`);
+  }
+  if (enPh !== esPh) {
+    placeholderMismatches.push(`${key}: EN={${enPh}} vs ES={${esPh}}`);
   }
 }
 assert.equal(
   placeholderMismatches.length,
   0,
-  `i18n {placeholder} mismatches between EN and NL:\n  ${placeholderMismatches.join("\n  ")}`
+  `i18n {placeholder} mismatches between EN, NL, and ES:\n  ${placeholderMismatches.join("\n  ")}`
 );
 
 // 9. Dynamic copyright {year} guard.
 for (const [label, map] of [
   ["EN", enMap],
   ["NL", nlMap],
+  ["ES", esMap],
 ]) {
   assert.ok(
     map.get("privacy.copyright")?.includes("© {year} Baseline"),
@@ -383,5 +395,5 @@ assert.match(
 
 console.log(
   `OK: audit batch C guards passed (0 slash-opacity bugs, 0 undefined CSS vars, ` +
-    `${tablistFiles.length} tablists, ${dialogCount.value} dialogs, ${enMap.size} EN/NL keys with placeholder parity).`
+    `${tablistFiles.length} tablists, ${dialogCount.value} dialogs, ${enMap.size} EN/NL/ES keys with placeholder parity).`
 );
