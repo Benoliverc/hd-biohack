@@ -12,6 +12,7 @@ import { DEFAULT_PROTOCOLS_TZ } from "@/lib/protocolCompletions";
 import { formatHomeDate } from "@/lib/homeLive";
 import { useBaselineDayClock } from "@/lib/useBaselineDayClock";
 import { useHomeLive } from "@/lib/useHomeLive";
+import { NAV_RESET_EVENT } from "@/lib/primaryTabScroll";
 import "./home-pro.css";
 
 type Daypart = "morning" | "afternoon" | "evening";
@@ -48,6 +49,19 @@ export default function HomePage() {
   const zone = user?.preferred_timezone?.trim() || DEFAULT_PROTOCOLS_TZ;
   const { dayKey: baselineDayKey, now: clockNow } = useBaselineDayClock(zone);
   const [mapOpen, setMapOpen] = useState(false);
+
+  useEffect(() => {
+    const onNavReset = (ev: Event) => {
+      const path = (ev as CustomEvent<{ path?: string }>).detail?.path;
+      if (path === "/") {
+        setMapOpen(false);
+      }
+    };
+    window.addEventListener(NAV_RESET_EVENT, onNavReset);
+    return () => {
+      window.removeEventListener(NAV_RESET_EVENT, onNavReset);
+    };
+  }, []);
 
   const firstName = user?.first_name?.trim() || "";
   const greeting = useMemo(() => {

@@ -27,6 +27,7 @@ import { useI18n, type MessageKey } from "@/lib/i18n";
 import { localizeProtocolText } from "@/lib/protocolNl";
 import { useApp, type NatalChartSummary } from "@/lib/store";
 import { triggerHaptic } from "@/lib/haptics";
+import { NAV_RESET_EVENT, resetWindowScrollToTop } from "@/lib/primaryTabScroll";
 import { formatResetsIn } from "@/lib/timezone";
 import { useBaselineDayClock } from "@/lib/useBaselineDayClock";
 import {
@@ -275,6 +276,7 @@ export default function BiohackPage() {
   const [kitStatus, setKitStatus] = useState<string | null>(null);
   const [focusInvId, setFocusInvId] = useState<number | null>(null);
   const [activeTab, setActiveTab] = useState<ProtocolsTab>("rhythm");
+  const [tabResetSeq, setTabResetSeq] = useState(0);
   const [cupView, setCupView] = useState<"schedule" | "manage">("schedule");
   const cupDefaultApplied = useRef(false);
   const [dialLevel, setDialLevel] = useState<EnergyDialLevel>(1);
@@ -1065,6 +1067,30 @@ export default function BiohackPage() {
     [activeUserId, activeChartId, dayKey],
   );
 
+  const handleSelectTab = useCallback((next: ProtocolsTab) => {
+    void triggerHaptic("light");
+    setActiveTab(next);
+    setDesignFlipped(false);
+    setDesignSelected(null);
+    setCupView("schedule");
+    setFocusInvId(null);
+    setHighlightTodayKitPick(false);
+    setTabResetSeq((n) => n + 1);
+    resetWindowScrollToTop();
+  }, []);
+
+  useEffect(() => {
+    const onNavReset = (ev: Event) => {
+      const path = (ev as CustomEvent<{ path?: string }>).detail?.path;
+      if (path !== "/biohack") return;
+      handleSelectTab("rhythm");
+    };
+    window.addEventListener(NAV_RESET_EVENT, onNavReset);
+    return () => {
+      window.removeEventListener(NAV_RESET_EVENT, onNavReset);
+    };
+  }, [handleSelectTab]);
+
   const handleJumpToCenter = useCallback((center: BlueprintCenterKey) => {
     setDesignSelected(center);
     setDesignFlipped(true);
@@ -1185,10 +1211,7 @@ export default function BiohackPage() {
                   aria-pressed={active}
                   data-testid={`protocols-tab-${tab.id}`}
                   className={`proto-tab${active ? " is-active" : ""}`}
-                  onClick={() => {
-                    void triggerHaptic("light");
-                    setActiveTab(tab.id);
-                  }}
+                  onClick={() => handleSelectTab(tab.id)}
                 >
                   {tab.label}
                 </button>
@@ -1198,6 +1221,7 @@ export default function BiohackPage() {
 
           {activeTab === "rhythm" && protocol && daily ? (
             <ProtocolsRhythmTab
+              key={`rhythm-${tabResetSeq}`}
               checkItems={checkItems}
               todayKitPick={todayKitPick}
               highlightTodayKitPick={highlightTodayKitPick}
@@ -1232,6 +1256,7 @@ export default function BiohackPage() {
 
           {activeTab === "design" ? (
             <ProtocolsDesignTab
+              key={`design-${tabResetSeq}`}
               hdType={hdType}
               authority={authority}
               definedCenters={definedCenters}
@@ -1256,6 +1281,7 @@ export default function BiohackPage() {
 
           {activeTab === "cupboard" ? (
             <ProtocolsCupboardTab
+              key={`cupboard-${tabResetSeq}`}
               inventory={inventory}
               inventoryLoading={inventoryLoading}
               resolvingYou={resolvingYou}

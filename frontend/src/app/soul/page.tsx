@@ -48,6 +48,11 @@ import SoulChannelsExplorer from "@/components/soul/SoulChannelsExplorer";
 import SoulCentersPanel from "@/components/soul/SoulCentersPanel";
 import SoulEssentialsPanel from "@/components/soul/SoulEssentialsPanel";
 import { type SoulChannelJump } from "@/lib/soulMechanicsUpgrade";
+import {
+  NAV_RESET_EVENT,
+  resetWindowScrollToTop,
+  scheduleTabAreaScrollToTop,
+} from "@/lib/primaryTabScroll";
 import "@/components/soul/soul-nav.css";
 
 /** Default playbook context (tabs removed, single Playbook view). */
@@ -195,6 +200,11 @@ function SoulUnlockedContent({ canAddMore = true }: { canAddMore?: boolean }) {
   const [removePartnerError, setRemovePartnerError] = useState<string | null>(null);
   const [syncEpoch, setSyncEpoch] = useState(0);
   const [viewMode, setViewMode] = useState<"connections" | "compass">("connections");
+  const viewModeRef = useRef(viewMode);
+  viewModeRef.current = viewMode;
+  const tabsAnchorRef = useRef<HTMLDivElement>(null);
+  const [chromeResetSeq, setChromeResetSeq] = useState(0);
+  const [tabResetSeq, setTabResetSeq] = useState(0);
   const hashJumpDoneRef = useRef(false);
   const syncCacheRef = useRef<Map<string, SoulSyncResult>>(new Map());
 
@@ -375,7 +385,7 @@ function SoulUnlockedContent({ canAddMore = true }: { canAddMore?: boolean }) {
   );
   const isPartnerSelected = selectedFriend?.role === "partner";
 
-  // Changing person resets nested states and selects Love (for Partner) or Playbook.
+  // Changing person resets nested states and always opens on Essentials.
   useEffect(() => {
     setOpenPlaybookCard(null);
     setLoveFocusElementId(null);
@@ -385,9 +395,50 @@ function SoulUnlockedContent({ canAddMore = true }: { canAddMore?: boolean }) {
     setExpandAllSignal(null);
     setMarkPartnerError(null);
     setRemovePartnerError(null);
+    setChromeResetSeq((n) => n + 1);
+    setTabResetSeq((n) => n + 1);
     hashJumpDoneRef.current = false;
-    setActiveSection(selectedFriend?.role === "partner" ? "love" : "playbook");
-  }, [friendId, selectedFriend?.role]);
+    setActiveSection("essentials");
+  }, [friendId]);
+
+  const handleChangeViewMode = useCallback((next: "connections" | "compass") => {
+    setViewMode(next);
+    setOpenPlaybookCard(null);
+    setLoveFocusElementId(null);
+    setChannelJump(null);
+    setHighlightedCenter(null);
+    setAllExpanded(false);
+    setExpandAllSignal(null);
+    setChromeResetSeq((n) => n + 1);
+    setTabResetSeq((n) => n + 1);
+    if (next === "connections") {
+      setActiveSection("essentials");
+    }
+    resetWindowScrollToTop();
+  }, []);
+
+  useEffect(() => {
+    const onNavReset = (ev: Event) => {
+      const path = (ev as CustomEvent<{ path?: string }>).detail?.path;
+      if (path !== "/soul") return;
+      setViewMode("connections");
+      setActiveSection("essentials");
+      setOpenPlaybookCard(null);
+      setLoveFocusElementId(null);
+      setChannelJump(null);
+      setHighlightedCenter(null);
+      setAllExpanded(false);
+      setExpandAllSignal(null);
+      setChromeResetSeq((n) => n + 1);
+      setTabResetSeq((n) => n + 1);
+      hashJumpDoneRef.current = false;
+      resetWindowScrollToTop();
+    };
+    window.addEventListener(NAV_RESET_EVENT, onNavReset);
+    return () => {
+      window.removeEventListener(NAV_RESET_EVENT, onNavReset);
+    };
+  }, []);
 
   const handleSelectPerson = useCallback(
     (next: number) => {
@@ -402,6 +453,9 @@ function SoulUnlockedContent({ canAddMore = true }: { canAddMore?: boolean }) {
         }
       }
       setFriendId(next);
+      if (viewModeRef.current === "connections") {
+        resetWindowScrollToTop();
+      }
       if (user?.id != null) {
         writeSoulLastPersonId(user.id, next);
         const updated = recordSoulRecentPersonId(recentPersonIdsRef.current, next);
@@ -445,7 +499,6 @@ function SoulUnlockedContent({ canAddMore = true }: { canAddMore?: boolean }) {
       setReading(null);
       setSyncLoading(true);
       setSyncEpoch((n) => n + 1);
-      setActiveSection("love");
     } catch (e) {
       if (lastUserIdRef.current === targetUserId) {
         setMarkPartnerError(e instanceof Error ? e.message : String(e));
@@ -600,12 +653,18 @@ function SoulUnlockedContent({ canAddMore = true }: { canAddMore?: boolean }) {
   }, [user?.id, meId, friendId, context, syncEpoch, viewMode]);
 
   const handleJumpToChannel = useCallback((jump: SoulChannelJump) => {
+    setAllExpanded(false);
+    setExpandAllSignal(null);
+    setChromeResetSeq((n) => n + 1);
     setHighlightedCenter(null);
     setChannelJump(jump);
     setActiveSection("channels");
   }, []);
 
   const handleJumpToCenter = useCallback((center: string) => {
+    setAllExpanded(false);
+    setExpandAllSignal(null);
+    setChromeResetSeq((n) => n + 1);
     setChannelJump(null);
     setHighlightedCenter(center);
     setActiveSection("centers");
@@ -620,6 +679,9 @@ function SoulUnlockedContent({ canAddMore = true }: { canAddMore?: boolean }) {
 
   const handleJumpToPlaybookCard = useCallback(
     (cardId: string) => {
+      setAllExpanded(false);
+      setExpandAllSignal(null);
+      setChromeResetSeq((n) => n + 1);
       setChannelJump(null);
       setHighlightedCenter(null);
       void handleSoulJump(`soul-card-${cardId}`);
@@ -628,6 +690,9 @@ function SoulUnlockedContent({ canAddMore = true }: { canAddMore?: boolean }) {
   );
 
   const handleJumpToLove = useCallback((elementId: string) => {
+    setAllExpanded(false);
+    setExpandAllSignal(null);
+    setChromeResetSeq((n) => n + 1);
     setChannelJump(null);
     setHighlightedCenter(null);
     setLoveFocusElementId(elementId);
@@ -648,7 +713,14 @@ function SoulUnlockedContent({ canAddMore = true }: { canAddMore?: boolean }) {
 
   const handleOpenCentersFromChannels = useCallback(() => {
     void triggerHaptic("light");
+    setAllExpanded(false);
+    setExpandAllSignal(null);
+    setChromeResetSeq((n) => n + 1);
     setActiveSection("centers");
+    scheduleTabAreaScrollToTop(tabsAnchorRef.current, [
+      "--app-header-h",
+      "--soul-utility-bar-h",
+    ]);
   }, []);
 
   // Keep activeSection valid when Partner Love overview is absent.
@@ -717,7 +789,17 @@ function SoulUnlockedContent({ canAddMore = true }: { canAddMore?: boolean }) {
     void triggerHaptic("light");
     setAllExpanded(false);
     setExpandAllSignal(null);
+    setOpenPlaybookCard(null);
+    setLoveFocusElementId(null);
+    setChannelJump(null);
+    setHighlightedCenter(null);
+    setChromeResetSeq((n) => n + 1);
+    setTabResetSeq((n) => n + 1);
     setActiveSection(sectionId);
+    scheduleTabAreaScrollToTop(tabsAnchorRef.current, [
+      "--app-header-h",
+      "--soul-utility-bar-h",
+    ]);
   }, []);
 
   const handleJumpToCompass = useCallback(() => {
@@ -878,7 +960,7 @@ function SoulUnlockedContent({ canAddMore = true }: { canAddMore?: boolean }) {
             recentIds={recentPersonIds}
             viewMode={viewMode}
             onSelectPerson={handleSelectPerson}
-            onChangeViewMode={setViewMode}
+            onChangeViewMode={handleChangeViewMode}
             onAddPerson={handleOpenAddPerson}
             onInvite={handleOpenInvite}
           />
@@ -899,7 +981,7 @@ function SoulUnlockedContent({ canAddMore = true }: { canAddMore?: boolean }) {
               syncCacheRef.current.clear();
               void refreshConnections().then(() => {
                 handleSelectPerson(virtualChartId);
-                setViewMode("connections");
+                handleChangeViewMode("connections");
               });
             }}
             onIgnored={(connId) => {
@@ -916,7 +998,7 @@ function SoulUnlockedContent({ canAddMore = true }: { canAddMore?: boolean }) {
                 onSelectNode={handleSelectPerson}
                 onOpenReading={(nextId) => {
                   handleSelectPerson(nextId);
-                  setViewMode("connections");
+                  handleChangeViewMode("connections");
                 }}
                 onAddPerson={handleOpenAddPerson}
               />
@@ -1023,6 +1105,7 @@ function SoulUnlockedContent({ canAddMore = true }: { canAddMore?: boolean }) {
 
                       <div id="soul-hero">
                         <SoulHeroCard
+                          key={`hero-${friendId ?? "none"}-${chromeResetSeq}`}
                           result={result}
                           isPartner={result.friend?.role === "partner"}
                           friendLabel={selectedFriend?.label}
@@ -1052,7 +1135,7 @@ function SoulUnlockedContent({ canAddMore = true }: { canAddMore?: boolean }) {
                     data-testid="soul-spectrums"
                   >
                     <SoulSpectrumsPanel
-                      key={`spectrums-${friendId ?? "none"}`}
+                      key={`spectrums-${friendId ?? "none"}-${chromeResetSeq}`}
                       spectrums={result.spectrums}
                       channelRoles={result.channel_roles || {}}
                       bridges={allBridges}
@@ -1064,6 +1147,7 @@ function SoulUnlockedContent({ canAddMore = true }: { canAddMore?: boolean }) {
                     />
                   </div>
 
+                  <div ref={tabsAnchorRef} className="h-0" aria-hidden />
                   {/* Sticky flat section tabs (uses role="group" + aria-pressed) */}
                   <div
                     className="soul-section-tabs"
@@ -1098,7 +1182,7 @@ function SoulUnlockedContent({ canAddMore = true }: { canAddMore?: boolean }) {
                   </div>
 
                   {/* Flat active section panel */}
-                  <div className="soul-p1-enter" key={currentSection}>
+                  <div className="soul-p1-enter" key={`${currentSection}-${tabResetSeq}`}>
                     {currentSection === "essentials" ? (
                       <SoulEssentialsPanel
                         key={`essentials-${friendId ?? "none"}`}

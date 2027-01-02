@@ -29,6 +29,7 @@ const CURATED_SCRIPTS = [
   "assert-login-hd-guide.mjs",
   "assert-mind-style-proposal-1.mjs",
   "assert-nav-icons-option1.mjs",
+  "assert-nav-reset-and-scroll.mjs",
   "assert-nl-authentic-copy.mjs",
   "assert-nl-hd-consistency.mjs",
   "assert-prelaunch-polish.mjs",

@@ -137,6 +137,8 @@ type Props = {
   onOpenSkyDetails?: (targetId: string) => void;
   /** Increment to flip the Move card to its Why this back face. */
   openWhySignal?: number;
+  /** Increment to reset transient flip/expand states without touching saved data. */
+  resetSeq?: number;
   /** Flat underlined section tabs (Today | Sky | Ahead) rendered in the right column on desktop. */
   tabsBar?: ReactNode;
   activeTab?: TodayTabId;
@@ -207,6 +209,7 @@ function TodayIndicationImpl({
   transitGates = null,
   onOpenSkyDetails,
   openWhySignal = 0,
+  resetSeq = 0,
   tabsBar,
   activeTab = "today",
   skyTabContent,
@@ -259,6 +262,16 @@ function TodayIndicationImpl({
   );
   const movePulseTimerRef = useRef<number | null>(null);
   const lastWhySignalRef = useRef(openWhySignal);
+  const lastResetSeqRef = useRef(resetSeq);
+
+  useEffect(() => {
+    if (resetSeq === lastResetSeqRef.current) return;
+    lastResetSeqRef.current = resetSeq;
+    setWhyFlipped(false);
+    setFactFlipped(false);
+    setBackChartTerms(false);
+    setNoteFieldOpen(false);
+  }, [resetSeq]);
 
   useEffect(() => {
     if (userId == null) {

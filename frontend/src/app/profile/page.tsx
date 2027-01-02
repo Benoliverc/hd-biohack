@@ -59,6 +59,10 @@ import { chartVoiceName } from "@/lib/chartVoice";
 import { writeChartTypeOpenIfNull } from "@/lib/chartTypeOpen";
 import { writeSoulLastPersonId } from "@/lib/soulLastSelected";
 import {
+  NAV_RESET_EVENT,
+  resetWindowScrollToTop,
+} from "@/lib/primaryTabScroll";
+import {
   chartUrlAfterPersonSwitch,
   personIdForChartSwitch,
 } from "@/lib/chartPersonQuery";
@@ -418,6 +422,7 @@ function ProfilePage() {
   /** True while DEMO_BIRTH is loaded into the form (never implied as "your" chart). */
   const [demoBirthActive, setDemoBirthActive] = useState(false);
   const [p1Tab, setP1Tab] = useState<ChartTab>("essentials");
+  const [chartTabResetSeq, setChartTabResetSeq] = useState(0);
   const [defEssayExpandToken, setDefEssayExpandToken] = useState(0);
   const [crossExpandToken, setCrossExpandToken] = useState(0);
   const [planetsExpandToken, setPlanetsExpandToken] = useState(0);
@@ -946,7 +951,9 @@ function ProfilePage() {
     setSkyLayerOn(false);
     setMapLayer("chart");
     setP1CenterFilter("all");
-    setP1Tab((prev) => (prev === "mind_style" ? "essentials" : prev));
+    setP1Tab("essentials");
+    setCenterExpandRequest(null);
+    setChannelExpandRequest(null);
     setActiveBridgeChipId(null);
     setShowAllBridges(false);
     setP1Selection(null);
@@ -1484,6 +1491,7 @@ function ProfilePage() {
     setError(null);
     setMorePeopleOpen(false);
     setPersonEditorOpen(false);
+    resetWindowScrollToTop();
   };
 
   const executeDeletePerson = async (row: SavedChartRow) => {
@@ -1548,6 +1556,35 @@ function ProfilePage() {
     setMapLayer("chart");
     setSkyLayerOn(false);
   };
+
+  const handleUserTabChange = (next: ChartTab) => {
+    handleTabChange(next);
+    setP1Selection(null);
+    setCenterExpandRequest(null);
+    setChannelExpandRequest(null);
+    setChartTabResetSeq((n) => n + 1);
+  };
+
+  useEffect(() => {
+    const onNavReset = (ev: Event) => {
+      const path = (ev as CustomEvent<{ path?: string }>).detail?.path;
+      if (path !== "/profile") return;
+      setP1Tab("essentials");
+      setP1CenterFilter("all");
+      setP1Selection(null);
+      setCenterExpandRequest(null);
+      setChannelExpandRequest(null);
+      setMapLayer("chart");
+      setSkyLayerOn(false);
+      setMorePeopleOpen(false);
+      setChartTabResetSeq((n) => n + 1);
+      resetWindowScrollToTop();
+    };
+    window.addEventListener(NAV_RESET_EVENT, onNavReset);
+    return () => {
+      window.removeEventListener(NAV_RESET_EVENT, onNavReset);
+    };
+  }, []);
 
   const handleCenterFilterChange = (next: "all" | "defined" | "open") => {
     setP1CenterFilter(next);
@@ -2980,7 +3017,8 @@ function ProfilePage() {
                 ) : null}
                 <ChartProposalTabs
                   tab={p1Tab}
-                  onTabChange={handleTabChange}
+                  onTabChange={handleUserTabChange}
+                  tabResetSeq={chartTabResetSeq}
                   centerFilter={p1CenterFilter}
                   onCenterFilterChange={handleCenterFilterChange}
                   savedPeople={savedPeople}
