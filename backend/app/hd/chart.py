@@ -75,6 +75,39 @@ PLANET_ORDER = [
     "Uranus", "Neptune", "Pluto",
 ]
 
+FAST_TRANSIT_PLANETS: frozenset[str] = frozenset({
+    "Sun", "Earth", "Moon", "Mercury", "Venus", "Mars",
+})
+SLOW_TRANSIT_PLANETS: frozenset[str] = frozenset({
+    "Jupiter", "Saturn", "North_Node", "South_Node", "Uranus", "Neptune", "Pluto",
+})
+
+
+def daily_overlay_weather(
+    overlay: dict[str, Any] | None,
+) -> tuple[set[str], list[dict[str, Any]], bool]:
+    """Return (daily_newly_defined_centers, daily_bridges, has_seasonal_bridges).
+
+    Legacy synthetic overlays with neither ``daily_newly_defined_centers`` nor
+    any ``pace`` tag on bridged rows fall back to all bridges/centers so unit
+    tests without pace metadata keep their existing contract.
+    """
+    ov = overlay or {}
+    all_bridges = [b for b in (ov.get("bridged_channels") or []) if isinstance(b, dict)]
+    has_pace_meta = ("daily_newly_defined_centers" in ov) or any("pace" in b for b in all_bridges)
+    if not has_pace_meta:
+        newly = {str(c) for c in (ov.get("newly_defined_centers") or [])}
+        return newly, all_bridges, False
+    daily_bridges = [b for b in all_bridges if b.get("pace") != "season"]
+    has_seasonal = any(b.get("pace") == "season" for b in all_bridges)
+    if "daily_newly_defined_centers" in ov:
+        daily_newly = {str(c) for c in (ov.get("daily_newly_defined_centers") or [])}
+    elif daily_bridges:
+        daily_newly = {str(c) for c in (ov.get("newly_defined_centers") or [])}
+    else:
+        daily_newly = set()
+    return daily_newly, daily_bridges, has_seasonal
+
 
 class NonExistentLocalTimeError(ValueError):
     """Raised when a local civil time never occurred because clocks jumped forward."""
@@ -409,6 +442,27 @@ def overlay_transits(natal: dict[str, Any], transit: dict[str, Any]) -> dict[str
     chosen = personal_bridges or bridged
     annotated = [_annotate_bridged_channel(c, natal_gates, transit) for c in chosen]
 
+    activations = transit.get("activations") or []
+    slow_transit_gates = {
+        int(a["gate"])
+        for a in activations
+        if isinstance(a, dict)
+        and a.get("gate") is not None
+        and str(a.get("planet") or "") not in FAST_TRANSIT_PLANETS
+    }
+    slow_channel_keys = {
+        frozenset(c["gates"])
+        for c in active_channels(natal_gates | slow_transit_gates)
+    }
+    for row in annotated:
+        row["pace"] = (
+            "season" if frozenset(row["gates"]) in slow_channel_keys else "daily"
+        )
+
+    daily_bridged = [r for r in annotated if r.get("pace") != "season"]
+    daily_defined = defined_centers(list(natal_channels) + daily_bridged)
+    daily_newly_defined = sorted(daily_defined - natal_defined)
+
     newly_defined = sorted(composite_defined - natal_defined)
 
     sun = transit["sun_earth"]["sun"]
@@ -422,6 +476,7 @@ def overlay_transits(natal: dict[str, Any], transit: dict[str, Any]) -> dict[str
     return {
         "bridged_channels": annotated,
         "newly_defined_centers": newly_defined,
+        "daily_newly_defined_centers": daily_newly_defined,
         "composite_defined_centers": sorted(composite_defined),
         "weekly_macro_theme": weekly_theme,
         "transit_gates": sorted(transit_gates),

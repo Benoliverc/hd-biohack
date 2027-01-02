@@ -474,6 +474,7 @@ export type UpcomingSkyPayload = {
 };
 
 export type BridgedChannelKind = "hanging" | "transit_transit";
+export type BridgedChannelPace = "daily" | "season";
 
 export type TransitPlanet = {
   name: string;
@@ -489,6 +490,7 @@ export type BridgedChannel = {
   transit_gates?: number[];
   transit_planets?: TransitPlanet[];
   kind?: BridgedChannelKind;
+  pace?: BridgedChannelPace;
   window_start?: string | null;
   window_end?: string | null;
 };
@@ -496,6 +498,7 @@ export type BridgedChannel = {
 export type TransitOverlay = {
   bridged_channels?: BridgedChannel[];
   newly_defined_centers?: string[];
+  daily_newly_defined_centers?: string[];
   composite_defined_centers?: string[];
   weekly_macro_theme?: Record<string, unknown>;
   transit_gates?: number[];

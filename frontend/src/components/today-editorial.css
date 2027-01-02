@@ -887,6 +887,19 @@ html.dark .today-flip-pill-btn.is-active,
   padding: 8px 11px;
 }
 
+.today-lead-bridge-tile.is-season {
+  border-color: var(--border);
+  background: color-mix(in srgb, var(--sunken) 48%, var(--canvas));
+}
+
+.today-lead-bridge-tile.is-theme {
+  border-color: color-mix(in srgb, var(--growth) 38%, var(--border));
+}
+
+.today-lead-bridge-tile.is-recover {
+  border-color: color-mix(in srgb, var(--danger) 38%, var(--border));
+}
+
 .today-mech-list {
   display: flex;
   flex-direction: column;
@@ -927,6 +940,21 @@ html.dark .today-flip-pill-btn.is-active,
   border-color: var(--energy);
 }
 
+.today-sky-row.is-season {
+  background: color-mix(in srgb, var(--sunken) 42%, var(--canvas));
+}
+
+.today-sky-row.is-season:hover {
+  border-color: var(--fg-muted);
+}
+
+.today-sky-quiet-box {
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--growth) 34%, var(--border));
+  background: var(--canvas);
+  padding: 10px 12px;
+}
+
 .today-amber-pill {
   display: inline-flex;
   align-items: center;
@@ -938,6 +966,32 @@ html.dark .today-flip-pill-btn.is-active,
   font-size: 12px;
   font-weight: 600;
   color: var(--energy-ink);
+}
+
+.today-sage-pill {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--growth) 42%, var(--border));
+  background: var(--growth-soft);
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--growth-ink);
+}
+
+.today-recover-pill {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--danger) 42%, var(--border));
+  background: var(--danger-soft);
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--danger);
 }
 
 .today-neutral-pill {

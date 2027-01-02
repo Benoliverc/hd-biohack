@@ -18,6 +18,7 @@ import {
   shortBridgeDuration,
   shortBridgeSummary,
 } from "@/lib/todayV2Helpers";
+import { isSeasonalBridge, partitionBridgedChannels } from "@/lib/skyWeather";
 import {
   useApp,
   type NatalChartSummary,
@@ -368,7 +369,19 @@ export default function TransitsPage() {
   const moonGate =
     typeof moonActivation?.gate === "number" ? moonActivation.gate : null;
   const overlay = data?.overlay;
-  const bridgedChannels: BridgedChannel[] = overlay?.bridged_channels ?? [];
+  const bridgedChannels: BridgedChannel[] = useMemo(
+    () => overlay?.bridged_channels ?? [],
+    [overlay?.bridged_channels],
+  );
+  const noveltyDay = overlay?.novelty_day ?? null;
+  const { daily: dailyBridges, seasonal: seasonalBridges } = useMemo(
+    () => partitionBridgedChannels(bridgedChannels, noveltyDay),
+    [bridgedChannels, noveltyDay],
+  );
+  const orderedBridgedChannels = useMemo(
+    () => [...dailyBridges, ...seasonalBridges],
+    [dailyBridges, seasonalBridges],
+  );
   const joiningGateNumbers = useMemo(() => {
     const definedCenters = (youChartPayload?.defined_centers as string[]) || [];
     const channels =
@@ -380,7 +393,6 @@ export default function TransitsPage() {
     () => (overlay?.newly_defined_centers as string[] | undefined) ?? [],
     [overlay?.newly_defined_centers]
   );
-  const noveltyDay = overlay?.novelty_day ?? null;
   const noveltyYear = noveltyDay && /^\d{4}-/.test(noveltyDay)
     ? Number(noveltyDay.slice(0, 4))
     : new Date().getFullYear();
@@ -468,9 +480,14 @@ export default function TransitsPage() {
           <div className="space-y-3 p-4 sm:p-5">
             <div className="space-y-1">
               <p className="text-xs font-semibold uppercase tracking-wide text-energy-ink">
-                {bridgedChannels.length === 1
-                  ? t("today.v2.skyCountOne")
-                  : t("today.v2.skyCountMany", { n: bridgedChannels.length })}
+                {seasonalBridges.length > 0
+                  ? t("today.weather.skySplitKicker", {
+                      daily: dailyBridges.length,
+                      seasonal: seasonalBridges.length,
+                    })
+                  : bridgedChannels.length === 1
+                    ? t("today.v2.skyCountOne")
+                    : t("today.v2.skyCountMany", { n: bridgedChannels.length })}
               </p>
               <h2 className="display-serif text-[20px] leading-snug text-fg">
                 {t("today.v2.skyOverviewTitle")}
@@ -482,42 +499,108 @@ export default function TransitsPage() {
               </p>
             </div>
             <div className="space-y-2">
-              {bridgedChannels.map((c) => {
-                const slug = bridgeChannelSlug(c.gates);
-                const targetId = bridgeChannelTestId(c.gates);
-                return (
-                  <button
-                    key={targetId}
-                    type="button"
-                    data-testid={`today-sky-highlight-${slug}`}
-                    onClick={() => jumpToTodaySection(targetId)}
-                    className="today-sky-row focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-                  >
-                    <span className="flex min-w-0 flex-1 items-start gap-2.5">
-                      <span
-                        className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-energy"
-                        aria-hidden
-                      />
-                      <span className="min-w-0">
-                        <span className="flex flex-wrap items-baseline gap-1.5 text-sm font-semibold text-fg">
-                          <span>{c.name}</span>
-                          <span className="text-xs font-medium text-fg-muted">({slug})</span>
-                        </span>
-                        <span className="mt-0.5 block text-xs leading-snug text-fg-secondary">
-                          {shortBridgeSummary(c, t)}
+              <div className="space-y-0.5">
+                <p className="text-xs font-semibold uppercase tracking-wide text-energy-ink">
+                  {t("today.weather.groupDailyTitle")}
+                </p>
+                <p className="text-xs text-fg-muted">
+                  {t("today.weather.groupDailySub")}
+                </p>
+              </div>
+              {dailyBridges.length > 0 ? (
+                dailyBridges.map((c) => {
+                  const slug = bridgeChannelSlug(c.gates);
+                  const targetId = bridgeChannelTestId(c.gates);
+                  return (
+                    <button
+                      key={targetId}
+                      type="button"
+                      data-testid={`today-sky-highlight-${slug}`}
+                      onClick={() => jumpToTodaySection(targetId)}
+                      className="today-sky-row focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                    >
+                      <span className="flex min-w-0 flex-1 items-start gap-2.5">
+                        <span
+                          className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-energy"
+                          aria-hidden
+                        />
+                        <span className="min-w-0">
+                          <span className="flex flex-wrap items-baseline gap-1.5 text-sm font-semibold text-fg">
+                            <span>{displayChannelName(c.gates, c.name, locale)}</span>
+                            <span className="text-xs font-medium text-fg-muted">({slug})</span>
+                          </span>
+                          <span className="mt-0.5 block text-xs leading-snug text-fg-secondary">
+                            {shortBridgeSummary(c, t)}
+                          </span>
                         </span>
                       </span>
-                    </span>
-                    <span className="flex shrink-0 items-center gap-1.5">
-                      <span className="whitespace-nowrap text-xs font-semibold text-energy-ink">
-                        {shortBridgeDuration(c, noveltyDay, locale, t)}
+                      <span className="flex shrink-0 items-center gap-1.5">
+                        <span className="today-amber-pill">
+                          {shortBridgeDuration(c, noveltyDay, locale, t)}
+                        </span>
+                        <span className="text-[13px] text-fg-muted" aria-hidden>↓</span>
                       </span>
-                      <span className="text-[13px] text-fg-muted" aria-hidden>↓</span>
-                    </span>
-                  </button>
-                );
-              })}
+                    </button>
+                  );
+                })
+              ) : (
+                <div className="today-sky-quiet-box" data-testid="today-sky-daily-quiet">
+                  <p className="text-[13px] font-semibold text-fg">
+                    {t("today.weather.dailyQuietTitle")}
+                  </p>
+                  <p className="mt-0.5 text-xs leading-snug text-fg-secondary">
+                    {t("today.weather.dailyQuietBody")}
+                  </p>
+                </div>
+              )}
             </div>
+            {seasonalBridges.length > 0 ? (
+              <div className="space-y-2 border-t border-border pt-3" data-testid="today-sky-season-group">
+                <div className="space-y-0.5">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-fg-secondary">
+                    {t("today.weather.groupSeasonTitle")}
+                  </p>
+                  <p className="text-xs text-fg-muted">
+                    {t("today.weather.groupSeasonSub")}
+                  </p>
+                </div>
+                {seasonalBridges.map((c) => {
+                  const slug = bridgeChannelSlug(c.gates);
+                  const targetId = bridgeChannelTestId(c.gates);
+                  return (
+                    <button
+                      key={targetId}
+                      type="button"
+                      data-testid={`today-sky-highlight-${slug}`}
+                      onClick={() => jumpToTodaySection(targetId)}
+                      className="today-sky-row is-season focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                    >
+                      <span className="flex min-w-0 flex-1 items-start gap-2.5">
+                        <span
+                          className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-fg-muted"
+                          aria-hidden
+                        />
+                        <span className="min-w-0">
+                          <span className="flex flex-wrap items-baseline gap-1.5 text-sm font-semibold text-fg">
+                            <span>{displayChannelName(c.gates, c.name, locale)}</span>
+                            <span className="text-xs font-medium text-fg-muted">({slug})</span>
+                          </span>
+                          <span className="mt-0.5 block text-xs leading-snug text-fg-secondary">
+                            {shortBridgeSummary(c, t)}
+                          </span>
+                        </span>
+                      </span>
+                      <span className="flex shrink-0 items-center gap-1.5">
+                        <span className="today-neutral-pill">
+                          {shortBridgeDuration(c, noveltyDay, locale, t)}
+                        </span>
+                        <span className="text-[13px] text-fg-muted" aria-hidden>↓</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : null}
           </div>
           <div className="today-card-foot-bar">
             <span>{skyFootSunMoon || t("page.today.sunEarth")}</span>
@@ -620,10 +703,11 @@ export default function TransitsPage() {
           {bridgedChannels.length === 0 && (
             <li className="text-sm text-fg-secondary">{t("page.today.bridgesNone")}</li>
           )}
-          {bridgedChannels.map((c) => {
+          {orderedBridgedChannels.map((c) => {
             const caption = bridgeWindowCaption(c, noveltyDay, t);
             const rowId = bridgeChannelTestId(c.gates);
             const isHighlighted = spotlightBridgeId === rowId;
+            const seasonal = isSeasonalBridge(c);
             return (
               <li
                 key={rowId}
@@ -634,10 +718,15 @@ export default function TransitsPage() {
                   isHighlighted ? " is-highlighted" : ""
                 }`}
               >
-                <p className="font-semibold text-fg">
-                  {displayChannelName(c.gates, c.name, locale)} ({locale === "nl" ? "Brug" : "Bridge"}{" "}
-                  {bridgeChannelSlug(c.gates)})
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-semibold text-fg">
+                    {displayChannelName(c.gates, c.name, locale)} ({locale === "nl" ? "Brug" : "Bridge"}{" "}
+                    {bridgeChannelSlug(c.gates)})
+                  </p>
+                  <span className={seasonal ? "today-neutral-pill" : "today-amber-pill"}>
+                    {seasonal ? t("today.weather.pillSeason") : t("today.weather.pillDaily")}
+                  </span>
+                </div>
                 <p className="text-sm text-fg">{bridgeMeaningText(c, t)}</p>
                 <p className="text-sm text-fg-secondary">{bridgeOwnershipText(c, t, locale)}</p>
                 <p className="text-sm text-fg-secondary">
@@ -877,6 +966,7 @@ export default function TransitsPage() {
             noveltyDay={noveltyDay}
             baselineDayKey={baselineDayKey}
             newlyDefinedCenters={newlyDefinedCenters.length ? newlyDefinedCenters : undefined}
+            dailyNewlyDefinedCenters={overlay?.daily_newly_defined_centers}
             transitGates={overlay?.transit_gates ?? null}
             sunGate={sunGate}
             moonGate={moonGate}

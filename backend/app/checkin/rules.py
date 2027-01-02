@@ -236,7 +236,10 @@ def sky_bullet_one_part(
             f"Notice the Sun theme ({label}): let it colour your day without forcing it.",
             _part("today.why.sunTheme", label=label, gate=gate, line=line),
         )
-    newly = overlay.get("newly_defined_centers") or []
+    from ..hd.chart import daily_overlay_weather
+
+    daily_newly, daily_bridges, _ = daily_overlay_weather(overlay)
+    newly = sorted(daily_newly)
     if newly:
         centers = ", ".join(str(c).replace("_", " ") for c in newly[:3])
         return (
@@ -244,9 +247,8 @@ def sky_bullet_one_part(
             "don't over-identify.",
             _part("today.why.tempEnergy", centers=centers),
         )
-    bridged = overlay.get("bridged_channels") or []
-    if bridged and isinstance(bridged[0], dict):
-        name = bridged[0].get("name") or "a bridge"
+    if daily_bridges and isinstance(daily_bridges[0], dict):
+        name = daily_bridges[0].get("name") or "a bridge"
         return (
             f"A bridge may be active ({name}): watch who/what feels magnetic today.",
             _part("today.why.bridgeActive", name=name),
