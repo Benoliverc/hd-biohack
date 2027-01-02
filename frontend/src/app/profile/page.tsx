@@ -2632,6 +2632,7 @@ function ProfilePage() {
         typeLabel={typeKey}
         profileLabel={profileStr}
         strategyLabel={strategyStr}
+        authorityLabel={authorityStr}
         firstName={shareFirstName}
         graph={shareGraph}
       />

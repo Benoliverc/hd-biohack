@@ -60,7 +60,9 @@ export async function captureAndShareBaseline(
   const stem =
     opts?.filenameStem ||
     (props.variant === "natal" ? "baseline-natal" : "baseline-today");
-  const filename = `${stem}-${aspect}-${size.w}x${size.h}-${exportStamp()}.png`;
+  const paperPart =
+    props.paper && props.paper !== "linen" ? `-${props.paper}` : "";
+  const filename = `${stem}${paperPart}-${aspect}-${size.w}x${size.h}-${exportStamp()}.png`;
   const title =
     opts?.title ||
     props.kicker ||

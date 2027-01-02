@@ -1,4 +1,4 @@
-/** Grounded Vitality tokens — match BodyGraph.tsx (not Co-Star monochrome). */
+/** Grounded Vitality tokens: match BodyGraph.tsx (not Co-Star monochrome). */
 export const SHARE_PALETTE = {
   linen: "#F7F6F2",
   sage: "#3F624D",
@@ -23,7 +23,7 @@ export const SHARE_SIZES: Record<ShareAspect, { w: number; h: number; label: str
  * Layout padding for the share card content column.
  *
  * Story: ~4% sides; soft top/bottom so critical text can start ~10% from top
- * and finish above ~22% from bottom. Feed: ~5–6% pad — never inherits Story
+ * and finish above ~22% from bottom. Feed: ~5-6% pad, never inherits Story
  * 14/35/6 chrome as an empty content box.
  *
  * BodyGraph size is computed from FULL canvas %, not from this pad box.
@@ -68,5 +68,102 @@ export function shareGraphTypeGapPx(aspect: ShareAspect): number {
   return aspect === "feed" ? 18 : 20;
 }
 
-/** BodyGraph aspect: width:height = 240:360 → H = W × 1.5. */
+/** BodyGraph aspect: width:height = 240:360 -> H = W * 1.5. */
 export const SHARE_GRAPH_ASPECT = 360 / 240;
+
+export type SharePaper = "linen" | "forest" | "basalt";
+
+export const SHARE_PAPERS: readonly SharePaper[] = [
+  "linen",
+  "forest",
+  "basalt",
+] as const;
+
+export type SharePaperToken = {
+  bg: string;
+  fg: string;
+  fgMuted: string;
+  accent: string;
+  brandInk: string;
+  rule: string;
+  ruleInner: string;
+  ringColor: string;
+  frameFill: string;
+  glow: string;
+  washTop: string;
+  washBottom: string;
+  pillBg: string;
+  pillFg: string;
+  markBg: string;
+  markFg: string;
+  grainDotA: string;
+  grainDotB: string;
+  swatch: string;
+};
+
+export const SHARE_PAPER_TOKENS: Record<SharePaper, SharePaperToken> = {
+  linen: {
+    bg: "#F6F3EC",
+    fg: "#1C201D",
+    fgMuted: "#6B6560",
+    accent: "#C45B38",
+    brandInk: "#354C3C",
+    rule: "rgba(55, 79, 62, 0.22)",
+    ruleInner: "rgba(55, 79, 62, 0.12)",
+    ringColor: "rgba(55, 79, 62, 0.15)",
+    frameFill: "rgba(255, 253, 248, 0.48)",
+    glow: "radial-gradient(circle, rgba(255, 255, 255, 0.78) 0%, transparent 66%)",
+    washTop: "radial-gradient(circle, rgba(196, 91, 56, 0.12) 0%, transparent 70%)",
+    washBottom: "radial-gradient(circle, rgba(63, 98, 77, 0.14) 0%, transparent 70%)",
+    pillBg: "#2D4535",
+    pillFg: "#F7F6F2",
+    markBg: "#374F3E",
+    markFg: "#F7F6F2",
+    grainDotA: "rgba(55, 79, 62, 0.045)",
+    grainDotB: "rgba(196, 91, 56, 0.028)",
+    swatch: "#F6F3EC",
+  },
+  forest: {
+    bg: "#1B2E22",
+    fg: "#F2EFE7",
+    fgMuted: "#A8B9AD",
+    accent: "#E1845D",
+    brandInk: "#F2EFE7",
+    rule: "rgba(242, 239, 231, 0.22)",
+    ruleInner: "rgba(242, 239, 231, 0.11)",
+    ringColor: "rgba(242, 239, 231, 0.15)",
+    frameFill: "rgba(242, 239, 231, 0.035)",
+    glow: "radial-gradient(circle, rgba(143, 177, 152, 0.15) 0%, transparent 66%)",
+    washTop: "radial-gradient(circle, rgba(225, 132, 93, 0.15) 0%, transparent 70%)",
+    washBottom: "radial-gradient(circle, rgba(109, 145, 119, 0.22) 0%, transparent 70%)",
+    pillBg: "#F2EFE7",
+    pillFg: "#1B2E22",
+    markBg: "#F2EFE7",
+    markFg: "#1B2E22",
+    grainDotA: "rgba(242, 239, 231, 0.036)",
+    grainDotB: "rgba(143, 177, 152, 0.034)",
+    swatch: "#1B2E22",
+  },
+  basalt: {
+    bg: "#141715",
+    fg: "#F1EEE6",
+    fgMuted: "#9EA6A0",
+    accent: "#E28660",
+    brandInk: "#F1EEE6",
+    rule: "rgba(241, 238, 230, 0.20)",
+    ruleInner: "rgba(241, 238, 230, 0.10)",
+    ringColor: "rgba(241, 238, 230, 0.14)",
+    frameFill: "rgba(241, 238, 230, 0.03)",
+    glow: "radial-gradient(circle, rgba(133, 166, 142, 0.13) 0%, transparent 66%)",
+    washTop: "radial-gradient(circle, rgba(226, 134, 96, 0.12) 0%, transparent 70%)",
+    washBottom: "radial-gradient(circle, rgba(103, 135, 112, 0.16) 0%, transparent 70%)",
+    pillBg: "#F1EEE6",
+    pillFg: "#141715",
+    markBg: "#F1EEE6",
+    markFg: "#141715",
+    grainDotA: "rgba(241, 238, 230, 0.03)",
+    grainDotB: "rgba(133, 166, 142, 0.025)",
+    swatch: "#141715",
+  },
+};
+
