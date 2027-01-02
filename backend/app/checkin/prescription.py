@@ -345,6 +345,9 @@ def pick_dominant_moment(
     sacral_natal = "Sacral" in natal_defined
     projector_like = hd_type in ("Projector", "Reflector")
     quiet = (not newly) and (not bridges)
+    motor_bridges = [
+        b for b in bridges if _as_set(b.get("centers")) & MOTORS
+    ]
 
     # 1. Hyper / Root-without-Sacral
     if len(motor_new) >= 2 and "Root" in motor_new:
@@ -353,15 +356,16 @@ def pick_dominant_moment(
         return "surplus"
     if sp_borrowed and root_borrowed:
         return "surplus"
+    if sacral_borrowed and heart_borrowed:
+        return "surplus"
+    if len(motor_bridges) >= 3:
+        return "surplus"
     if root_borrowed and not sacral_borrowed and (not sacral_natal or projector_like):
         return "recover"
 
     # 2. Borrowed motor
     if sacral_borrowed or heart_borrowed:
         return "borrowed_fuel"
-    motor_bridges = [
-        b for b in bridges if _as_set(b.get("centers")) & MOTORS
-    ]
     if len(motor_bridges) >= 2:
         return "borrowed_fuel"
     if hd_type in ("Generator", "Manifesting Generator") and sacral_natal:

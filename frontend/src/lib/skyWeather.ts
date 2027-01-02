@@ -34,8 +34,25 @@ function compareByEndThenSlug(a: BridgedChannel, b: BridgedChannel): number {
   return (a.gates || []).join("-").localeCompare((b.gates || []).join("-"));
 }
 
+export const DAILY_BRIDGE_MAX_DAYS = 21;
+
+function parseIsoUtcMs(iso: string | null | undefined): number | null {
+  if (typeof iso !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+  const [y, m, d] = iso.split("-").map(Number);
+  return Date.UTC(y, m - 1, d);
+}
+
+export function windowSpanDays(channel: BridgedChannel): number | null {
+  const start = parseIsoUtcMs(channel.window_start);
+  const end = parseIsoUtcMs(channel.window_end);
+  if (start === null || end === null || end < start) return null;
+  return Math.round((end - start) / 86_400_000) + 1;
+}
+
 export function isSeasonalBridge(channel: BridgedChannel): boolean {
   if (channel.pace === "season") return true;
+  const span = windowSpanDays(channel);
+  if (span !== null && span > DAILY_BRIDGE_MAX_DAYS) return true;
   if (channel.pace === "daily") return false;
   const planets = channel.transit_planets || [];
   if (planets.length === 0) return false;
@@ -102,7 +119,7 @@ export function todayBackTitleMode(
   featured: FeaturedTodayBridge | null,
 ): TodayBackTitleMode {
   if (energyLevel != null && energyLevel >= 4) return "extra";
-  if (energyLevel != null && energyLevel <= 1) return "protect";
+  if (energyLevel != null && energyLevel <= 2) return "protect";
   if (featured?.kind === "daily") return "theme";
   return "steady";
 }

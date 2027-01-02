@@ -92,6 +92,7 @@ def _energy_band(
     projector_like = hd_type in ("Projector", "Reflector")
 
     # Hyper (5)
+    motor_bridge_list = _motor_bridges(bridges)
     if len(motor_new) >= 2 and "Root" in motor_new:
         drivers.append(_drv("today.driver.multipleMotorsRoot", "multiple motors newly defined including Root"))
         return 5, drivers
@@ -100,6 +101,12 @@ def _energy_band(
         return 5, drivers
     if sp_borrowed and root_borrowed:
         drivers.append(_drv("today.driver.tempSpRoot", "temporary Solar Plexus + Root via overlay"))
+        return 5, drivers
+    if sacral_borrowed and heart_borrowed:
+        drivers.append(_drv("today.driver.tempSacralHeart", "temporary Sacral + Heart via fast overlay"))
+        return 5, drivers
+    if len(motor_bridge_list) >= 3:
+        drivers.append(_drv("today.driver.threeMotorBridges", f"{len(motor_bridge_list)} fast personal motor bridges active", n=len(motor_bridge_list)))
         return 5, drivers
 
     # Charged (4) — after Hyper pairs ruled out
@@ -110,7 +117,6 @@ def _energy_band(
         drivers.append(_drv("today.driver.tempHeartBorrowed", "temporary Heart (Ego) via overlay: borrowed willpower"))
         return 4, drivers
 
-    motor_bridge_list = _motor_bridges(bridges)
     if len(motor_bridge_list) >= 2:
         drivers.append(_drv("today.driver.motorBridges", f"{len(motor_bridge_list)} personal motor bridges active", n=len(motor_bridge_list)))
         return 4, drivers
@@ -124,8 +130,11 @@ def _energy_band(
     if newly and newly <= {"Head", "Ajna"}:
         drivers.append(_drv("today.driver.mindOnlyNewly", "mind-only newly defined (Head/Ajna)"))
         return 2, drivers
-    if projector_like and _quiet_sky(newly, bridges) and not has_seasonal:
-        drivers.append(_drv("today.driver.typeQuietSky", f"{hd_type} with quiet personal sky", type=hd_type))
+    if projector_like and _quiet_sky(newly, bridges):
+        if has_seasonal:
+            drivers.append(_drv("today.driver.seasonalBackdropOnly", "quiet daily weather; seasonal bridges in background"))
+        else:
+            drivers.append(_drv("today.driver.typeQuietSky", f"{hd_type} with quiet personal sky", type=hd_type))
         return 2, drivers
 
     # Steady (3)

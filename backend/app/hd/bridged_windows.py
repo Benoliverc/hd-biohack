@@ -5,6 +5,7 @@ from datetime import date, timedelta
 from typing import Any, Callable
 
 BRIDGE_WINDOW_CAP = 900
+DAILY_BRIDGE_MAX_DAYS = 21
 
 CalcTransit = Callable[[Any], dict[str, Any]]
 CalcOverlay = Callable[[dict[str, Any], dict[str, Any]], dict[str, Any]]
@@ -144,4 +145,21 @@ def annotate_bridged_channel_windows(
         end = ends.get(key)
         row["window_start"] = start.isoformat() if start is not None else None
         row["window_end"] = end.isoformat() if end is not None else None
+        if start is not None and end is not None:
+            long_window = (end - start).days + 1 > DAILY_BRIDGE_MAX_DAYS
+        elif cap_n >= DAILY_BRIDGE_MAX_DAYS:
+            long_window = True
+        else:
+            long_window = False
+        if long_window:
+            row["pace"] = "season"
+
+    if "daily_newly_defined_centers" in overlay:
+        from .channels import defined_centers
+
+        natal_channels = list(natal.get("channels") or [])
+        natal_defined = {str(c) for c in (natal.get("defined_centers") or [])}
+        daily_bridged = [r for r in rows if isinstance(r, dict) and r.get("pace") != "season"]
+        daily_defined = defined_centers(natal_channels + daily_bridged)
+        overlay["daily_newly_defined_centers"] = sorted(daily_defined - natal_defined)
     return overlay

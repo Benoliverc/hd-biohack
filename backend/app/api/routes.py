@@ -1426,11 +1426,19 @@ def transits_today(
     prev_overlay = None
     if natal is not None:
         overlay = copy.deepcopy(memo_o(natal, transit))
-        prev_overlay = memo_o(natal, prev_transit)
+        prev_overlay = copy.deepcopy(memo_o(natal, prev_transit))
         annotate_bridged_channel_windows(
             natal,
             overlay,
             day,
+            tz_name,
+            calc_transit=memo_t,
+            calc_overlay=memo_o,
+        )
+        annotate_bridged_channel_windows(
+            natal,
+            prev_overlay,
+            day - timedelta(days=1),
             tz_name,
             calc_transit=memo_t,
             calc_overlay=memo_o,
@@ -1913,7 +1921,15 @@ def protocol(
         calc_transit=memo_t,
         calc_overlay=memo_o,
     )
-    prev_overlay = memo_o(natal, prev_transit)
+    prev_overlay = copy.deepcopy(memo_o(natal, prev_transit))
+    annotate_bridged_channel_windows(
+        natal,
+        prev_overlay,
+        day - timedelta(days=1),
+        tz_name,
+        calc_transit=memo_t,
+        calc_overlay=memo_o,
+    )
     inv_rows = (
         db.query(SupplementInventory)
         .filter(
