@@ -1,6 +1,8 @@
 import type { SoulBadge } from "@/lib/api";
-import { translate, type Locale, type MessageKey } from "@/lib/i18n";
+import type { DisplayLocale } from "@/lib/hdCore";
+import { translate, type MessageKey } from "@/lib/i18n";
 import { enSoulBadgeCopy } from "@/lib/i18n/soulReadings/enBadgeDescriptions";
+import { esSoulBadgeCopy } from "@/lib/i18n/soulReadings/esBadgeDescriptions";
 import { nlSoulBadgeCopy } from "@/lib/i18n/soulReadings/nlBadgeDescriptions";
 import { partnerFirstNameFromLabel } from "@/lib/soulPairNames";
 
@@ -46,7 +48,7 @@ export function soulSignatureDarkArtworkSrc(id: string | null | undefined): stri
 }
 
 export function soulPairDisplayName(
-  locale: Locale,
+  locale: DisplayLocale,
   mode: SoulPairMode,
   label: string | null | undefined,
 ): string {
@@ -58,7 +60,7 @@ export function soulPairDisplayName(
   );
 }
 
-function t(locale: Locale, key: MessageKey, vars?: Record<string, string | number>): string {
+function t(locale: DisplayLocale, key: MessageKey, vars?: Record<string, string | number>): string {
   return translate(locale, key, vars);
 }
 
@@ -90,7 +92,7 @@ export type SoulClosedCardCopy = {
 };
 
 export function composeSoulClosedCard(args: {
-  locale: Locale;
+  locale: DisplayLocale;
   mode: SoulPairMode;
   signatureId: string | null | undefined;
   fallbackHeading: string;
@@ -148,13 +150,15 @@ export type SoulWhySection = {
 };
 
 export function soulBadgeDrawerCopy(
-  locale: Locale,
+  locale: DisplayLocale,
   badge: SoulBadge,
 ): { label: string; description: string; detail: string } {
   const override =
-    locale === "nl"
-      ? nlSoulBadgeCopy(badge.id, badge.detail)
-      : enSoulBadgeCopy(badge.id, badge.detail);
+    locale === "es"
+      ? esSoulBadgeCopy(badge.id, badge.detail)
+      : locale === "nl"
+        ? nlSoulBadgeCopy(badge.id, badge.detail)
+        : enSoulBadgeCopy(badge.id, badge.detail);
   if (override) return override;
   return {
     label: badge.label,
@@ -164,7 +168,7 @@ export function soulBadgeDrawerCopy(
 }
 
 export function composeSoulWhySections(args: {
-  locale: Locale;
+  locale: DisplayLocale;
   signatureId: string | null | undefined;
   secondaryId: string | null | undefined;
   secondaryFallbackLabel: string;

@@ -7,6 +7,7 @@ import type {
 import { GATE_TO_CENTER } from "@/lib/bodygraphGeometryV2";
 import { todaySoulMessages as todaySoulEn } from "@/lib/i18n/messages/todaySoul.en";
 import { todaySoulMessages as todaySoulNl } from "@/lib/i18n/messages/todaySoul.nl";
+import { todaySoulMessages as todaySoulEs } from "@/lib/i18n/messages/todaySoul.es";
 
 /** The 14 spectrum driver kinds emitted by backend/app/hd/soul_sync.py build_spectrums. */
 export const SPECTRUM_DRIVER_KINDS = [
@@ -94,9 +95,14 @@ export type CompromiseTuning = {
 
 const EN_TABLE = todaySoulEn as unknown as Record<string, string>;
 const NL_TABLE = todaySoulNl as unknown as Record<string, string>;
+const ES_TABLE = todaySoulEs as unknown as Record<string, string>;
 
 export function isDutchLocale(locale: string | null | undefined): boolean {
   return (locale ?? "").trim().toLowerCase().startsWith("nl");
+}
+
+export function isSpanishLocale(locale: string | null | undefined): boolean {
+  return (locale ?? "").trim().toLowerCase().startsWith("es");
 }
 
 export function soulUpgradeText(
@@ -104,7 +110,11 @@ export function soulUpgradeText(
   key: SoulUpgradeKey,
   vars?: SoulUpgradeVars,
 ): string {
-  const table = isDutchLocale(locale) ? NL_TABLE : EN_TABLE;
+  const table = isDutchLocale(locale)
+    ? NL_TABLE
+    : isSpanishLocale(locale)
+      ? ES_TABLE
+      : EN_TABLE;
   const raw = table[key] ?? EN_TABLE[key] ?? key;
   if (!vars) return raw;
   return raw.replace(/\{(\w+)\}/g, (match, name: string) =>
@@ -187,7 +197,11 @@ export function formatCenterName(center: string | undefined, locale: string): st
   const key = (center ?? "").trim();
   if (!key) return "";
   const upgradeKey = `soul.upgrade.center.${key}`;
-  const table = isDutchLocale(locale) ? NL_TABLE : EN_TABLE;
+  const table = isDutchLocale(locale)
+    ? NL_TABLE
+    : isSpanishLocale(locale)
+      ? ES_TABLE
+      : EN_TABLE;
   if (upgradeKey in table || upgradeKey in EN_TABLE) {
     return soulUpgradeText(locale, upgradeKey as SoulUpgradeKey);
   }
@@ -270,7 +284,7 @@ export function computeChannelOwnershipLabel(
   return label;
 }
 
-const TRY_LEAD = /(?:^|\n)\s*(?:What to do|Wat te doen)\s*:\s*/i;
+const TRY_LEAD = /(?:^|\n)\s*(?:What to do|Wat te doen|Qué hacer)\s*:\s*/i;
 
 export function extractDynamicIntro(body: string): string {
   const match = TRY_LEAD.exec(body);

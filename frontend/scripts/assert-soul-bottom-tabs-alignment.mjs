@@ -67,6 +67,10 @@ const stubbed = helperRaw
     `const NL_SOUL_CHANNEL_NAMES = { "6-59": "Intimiteit", "17-62": "Acceptatie", "23-43": "Structuur", "19-49": "Gevoeligheid" };`,
   )
   .replace(
+    /import\s*\{[^}]*\}\s*from\s*"@\/lib\/i18n\/soulChannelNames\.es";/,
+    `const ES_SOUL_CHANNEL_NAMES = { "6-59": "Intimidad", "17-62": "Aceptación", "23-43": "Estructuración", "19-49": "Síntesis" };`,
+  )
+  .replace(
     /import\s*\{[^}]*\}\s*from\s*"@\/lib\/soulCenterCounts";/,
     `const bothOpenDefinedTogether = (dir, center, defined) => Boolean(defined && dir === "both_open" && defined.includes(center));`,
   )
