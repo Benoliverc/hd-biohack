@@ -43,11 +43,11 @@ def annotate_bridged_channel_windows(
     calc_overlay: CalcOverlay | None = None,
     cap: int = BRIDGE_WINDOW_CAP,
 ) -> dict[str, Any]:
-    """Walk 07:00 account-TZ buckets backward and forward for each current bridge.
+    """Walk 04:00 account-TZ buckets backward and forward for each current bridge.
 
     ``window_start`` / ``window_end`` are ISO calendar dates in that timezone, or
     ``None`` when the walk hits ``cap`` without the channel disappearing.
-    A retrograde dip that never actually clears at a 07:00 bucket stays one window.
+    A retrograde dip that never actually clears at a 04:00 bucket stays one window.
     Mutates and returns ``overlay``. Also sets ``overlay["novelty_day"]``.
     """
     from ..checkin.novelty import hkt_bucket_instant

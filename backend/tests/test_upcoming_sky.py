@@ -193,19 +193,18 @@ def test_upcoming_stable_inside_one_bucket(monkeypatch):
     a = client.get("/transits/upcoming").json()
     b = client.get("/transits/upcoming").json()
     assert a == b
-    # The instant behind each day is the 07:00 novelty bucket, not midnight.
+    # The instant behind each day is the 04:00 novelty bucket, not midnight.
     for row in a["days"]:
         instant = hkt_bucket_instant(date.fromisoformat(row["day"]))
-        assert instant.hour == 7
+        assert instant.hour == BUCKET_HOUR
         assert instant.tzinfo == HKT
 
 
 def test_upcoming_changes_across_0700_boundary(monkeypatch):
     """When the /transits/today novelty day advances, the horizon shifts with it.
 
-    On current main the day helper is calendar-HKT (item 12 will roll it at
-    07:00 in the Settings timezone). This test drives the same helper the
-    today endpoint uses, so a later rebase keeps the contract.
+    On current main the day helper rolls at 04:00 in the Settings timezone.
+    This test drives the same helper the today endpoint uses.
     """
     from app.api import routes as routes_mod
 
@@ -227,11 +226,11 @@ def test_upcoming_changes_across_0700_boundary(monkeypatch):
         assert before_by[shared]["sun_gate"] == after_by[shared]["sun_gate"]
         assert before_by[shared]["moon_gate"] == after_by[shared]["moon_gate"]
 
-    # Crossing the 07:00 instant on D vs D+1 uses a different bucket.
+    # Crossing the 04:00 instant on D vs D+1 uses a different bucket.
     inst_d0 = hkt_bucket_instant(d0)
     inst_d1 = hkt_bucket_instant(d1)
-    assert inst_d0 == datetime(2026, 11, 11, 7, 0, 0, tzinfo=HKT)
-    assert inst_d1 == datetime(2026, 11, 12, 7, 0, 0, tzinfo=HKT)
+    assert inst_d0 == datetime(2026, 11, 11, BUCKET_HOUR, 0, 0, tzinfo=HKT)
+    assert inst_d1 == datetime(2026, 11, 12, BUCKET_HOUR, 0, 0, tzinfo=HKT)
     assert inst_d0 != inst_d1
 
 
@@ -263,7 +262,7 @@ def test_upcoming_missing_chart_404(monkeypatch):
 
 
 def test_hkt_today_helper_alignment():
-    """Sanity: unit helper and live clock agree on the 07:00 HKT novelty rollover."""
+    """Sanity: unit helper and live clock agree on the 04:00 HKT novelty rollover."""
     now = datetime.now(HKT)
     expected = now.date() - timedelta(days=1) if now.hour < BUCKET_HOUR else now.date()
     assert hkt_today() == expected

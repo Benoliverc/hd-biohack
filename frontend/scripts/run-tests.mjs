@@ -44,6 +44,7 @@ const CURATED_SCRIPTS = [
   "assert-today-option1-checked.mjs",
   "assert-today-v2-redesign.mjs",
   "assert-try-chart-first.mjs",
+  "assert-unified-reset-0400.mjs",
   "assert-welcome-story.mjs",
 ];
 

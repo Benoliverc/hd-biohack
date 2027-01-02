@@ -1,4 +1,4 @@
-"""Seven novelty days: fact key, Pro kit, and the midnight–07:00 gap."""
+"""Seven novelty days: fact key, Pro kit, and the midnight–04:00 gap."""
 from __future__ import annotations
 
 import re
@@ -580,16 +580,19 @@ def test_midnight_gap_is_not_a_new_novelty_day(monkeypatch):
     hk = __import__("zoneinfo").ZoneInfo("Asia/Hong_Kong")
     at_23 = datetime(2026, 11, 24, 23, 0, tzinfo=hk)
     at_0130 = datetime(2026, 11, 25, 1, 30, tzinfo=hk)
+    at_0430 = datetime(2026, 11, 25, 4, 30, tzinfo=hk)
     at_0800 = datetime(2026, 11, 25, 8, 0, tzinfo=hk)
     freeze(at_23)
     assert novelty.novelty_today("Asia/Hong_Kong").isoformat() == "2026-11-24"
     freeze(at_0130)
     assert novelty.novelty_today("Asia/Hong_Kong").isoformat() == "2026-11-24"
+    freeze(at_0430)
+    assert novelty.novelty_today("Asia/Hong_Kong").isoformat() == "2026-11-25"
     freeze(at_0800)
     assert novelty_today("Asia/Hong_Kong").isoformat() == "2026-11-25"
 
     # A tap written at 01:30 and stamped on the new calendar date must not lock
-    # the novelty day that begins at 07:00.
+    # the novelty day that begins at 04:00.
     gap_stamp = at_0130.astimezone(timezone.utc).replace(tzinfo=None)
     assert completion_counts_for_novelty(
         date(2026, 11, 25), gap_stamp, date(2026, 11, 25), "Asia/Hong_Kong"
@@ -677,3 +680,58 @@ def test_midnight_gap_is_not_a_new_novelty_day(monkeypatch):
     assert nxt[1] != evening_surfaces[1]
     assert nxt[2] != evening_surfaces[2]
     assert nxt[2] != legal[0]["item_id"]
+
+
+def test_select_moment_ignores_today_row():
+    from app.checkin.prescription import _history_rates, select_moment_with_history
+
+    # 13 prior rows of borrowed_fuel (done=False) must NOT flip on Day 14 even after
+    # today's offered or ticked row is persisted.
+    prior_days = [(date(2026, 11, 25) - timedelta(days=i)).isoformat() for i in range(1, 14)]
+    history = [
+        {"item_id": "today-move:borrowed_fuel", "day": d, "done": False, "kind": "move"}
+        for d in prior_days
+    ]
+    today_seeded = {
+        "item_id": "today-move:borrowed_fuel",
+        "day": "2026-11-25",
+        "done": False,
+        "kind": "move",
+    }
+    rates = _history_rates(history + [today_seeded], day_key="2026-11-25")
+    assert rates["borrowed_fuel"] == (0, 13)
+    picked_before = select_moment_with_history(
+        "borrowed_fuel", history=history, pro=True, day_key="2026-11-25"
+    )
+    picked_after = select_moment_with_history(
+        "borrowed_fuel", history=history + [today_seeded], pro=True, day_key="2026-11-25"
+    )
+    assert picked_before == "borrowed_fuel"
+    assert picked_after == "borrowed_fuel"
+
+    # Older than HISTORY_WINDOW_DAYS (14d) rows are excluded from _history_rates.
+    stale_row = {
+        "item_id": "today-move:borrowed_fuel",
+        "day": (date(2026, 11, 25) - timedelta(days=20)).isoformat(),
+        "done": True,
+        "kind": "move",
+    }
+    assert _history_rates(history + [stale_row], day_key="2026-11-25")["borrowed_fuel"] == (0, 13)
+
+
+def test_completion_counts_keeps_eastern_travel_row():
+    from zoneinfo import ZoneInfo
+
+    hk = ZoneInfo("Asia/Hong_Kong")
+    # Served at 09:00 HKT on 2026-11-25 (= 01:00 UTC), which is 20:00 Nov 24 in NY
+    # (before NY midnight on Nov 25). Westward travel to NY must keep this row.
+    hk_morning_utc = datetime(2026, 11, 25, 9, 0, tzinfo=hk).astimezone(timezone.utc).replace(tzinfo=None)
+    assert completion_counts_for_novelty(
+        date(2026, 11, 25), hk_morning_utc, date(2026, 11, 25), "America/New_York"
+    ) is True
+    # Local 01:30 gap in NY on 2026-11-25 (= 06:30 UTC) is still rejected.
+    ny = ZoneInfo("America/New_York")
+    ny_gap_utc = datetime(2026, 11, 25, 1, 30, tzinfo=ny).astimezone(timezone.utc).replace(tzinfo=None)
+    assert completion_counts_for_novelty(
+        date(2026, 11, 25), ny_gap_utc, date(2026, 11, 25), "America/New_York"
+    ) is False

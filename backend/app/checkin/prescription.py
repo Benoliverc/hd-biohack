@@ -403,10 +403,24 @@ def _cap_words(text: str) -> str:
 
 def _history_rates(
     history: list[dict[str, Any]] | None,
+    *,
+    day_key: str | None = None,
 ) -> dict[str, tuple[int, int]]:
-    """moment → (done_count, seen_count) from today-move:* completions."""
+    """moment → (done_count, seen_count) from prior today-move:* completions."""
+    cutoff: str | None = None
+    if day_key:
+        try:
+            anchor = date.fromisoformat(day_key)
+            cutoff = (anchor - timedelta(days=HISTORY_WINDOW_DAYS)).isoformat()
+        except ValueError:
+            cutoff = None
     rates: dict[str, list[int]] = {}
     for row in history or []:
+        row_day = str(row.get("day") or "")
+        if day_key and row_day and row_day >= day_key:
+            continue
+        if cutoff and row_day and row_day < cutoff:
+            continue
         item_id = str(row.get("item_id") or "")
         if not item_id.startswith("today-move:"):
             continue
@@ -439,7 +453,7 @@ def select_moment_with_history(
     """Pro adaptive ranking after ~14 days; Free always keeps primary."""
     if not pro:
         return primary
-    rates = _history_rates(history)
+    rates = _history_rates(history, day_key=day_key)
     total_seen = sum(seen for _, seen in rates.values())
     if total_seen < HISTORY_WINDOW_DAYS:
         return primary

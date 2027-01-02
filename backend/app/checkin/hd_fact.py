@@ -503,7 +503,7 @@ def select_hd_fact(
             return _pack(stage2_pick, sky_keyed=False)
 
     stage3_order = _ordered_stage(STAGE_3_FACT_KEYS, natal)
-    if prior_fact_days >= STAGE_2_MIN_LOGINS and prior_fact_days % 4 == 0:
+    if engagement >= STAGE_2_MIN_LOGINS and engagement % 4 == 0:
         sky_weave = _first_unused_sky(all_served, truthful)
         if sky_weave:
             return _pack(sky_weave, sky_keyed=True)

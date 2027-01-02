@@ -180,6 +180,7 @@ _NO_STORE_PREFIXES = (
     "/mind-style",
     "/soul/",
     "/biohack/",
+    "/transits/",
     "/v2/telemetry",
     "/api/v2/telemetry",
 )

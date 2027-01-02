@@ -123,7 +123,7 @@ export function AdminActivityChart({
         key: d.day,
         label: d.day,
         short: d.day.slice(-2),
-        active: d.unique_users_logged_in,
+        active: d.active_users ?? d.unique_users_logged_in,
         moves: d.moves_completed ?? 0,
         logins: d.logins,
         charts: d.charts_generated,
@@ -140,7 +140,7 @@ export function AdminActivityChart({
         key: w.week,
         label: w.week,
         short: w.week.replace(/^\d{4}-/, ""),
-        active: w.unique_users_logged_in,
+        active: w.active_users ?? w.unique_users_logged_in,
         moves: w.moves_completed ?? 0,
         logins: w.logins,
         charts: w.charts_generated,
@@ -156,7 +156,7 @@ export function AdminActivityChart({
       key: m.month,
       label: m.month,
       short: m.month.slice(2),
-      active: m.unique_users_logged_in,
+      active: m.active_users ?? m.unique_users_logged_in,
       moves: m.moves_completed ?? 0,
       logins: m.logins,
       charts: m.charts_generated,
@@ -791,7 +791,7 @@ export function AdminInsightsExtras({
           <div>
             <h3 className="admin-section-title">Human Design type mix</h3>
             <p className="mt-1 text-sm text-fg-secondary">
-              Aggregate chart percentages only, zero individual birth data exposed.
+              All-time across real accounts. Aggregate chart percentages only, zero individual birth data exposed.
             </p>
           </div>
           <div className="space-y-2.5">
@@ -827,7 +827,7 @@ export function AdminInsightsExtras({
             {feat?.saved_people_pct != null ? `${feat.saved_people_pct}%` : "n/a"}
           </p>
           <p className="mt-1 text-xs text-fg-secondary">
-            Avg {feat?.avg_saved_people ?? 0} charts per activated user
+            All-time · avg {feat?.avg_saved_people ?? 0} charts per activated user
           </p>
         </div>
         <div className="admin-card">
@@ -836,7 +836,7 @@ export function AdminInsightsExtras({
             {feat?.partner_tagged_pct != null ? `${feat.partner_tagged_pct}%` : "n/a"}
           </p>
           <p className="mt-1 text-xs text-fg-secondary">
-            {feat?.partner_tagged_count ?? 0} accounts tagged a partner
+            All-time · {feat?.partner_tagged_count ?? 0} accounts tagged a partner
           </p>
         </div>
         <div className="admin-card">
@@ -845,7 +845,7 @@ export function AdminInsightsExtras({
             {feat?.active_kit_pct != null ? `${feat.active_kit_pct}%` : "n/a"}
           </p>
           <p className="mt-1 text-xs text-fg-secondary">
-            Avg {feat?.avg_kit_items ?? 0} active items per kit user
+            All-time · avg {feat?.avg_kit_items ?? 0} active items per kit user
           </p>
         </div>
       </div>

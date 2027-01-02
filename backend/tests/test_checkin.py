@@ -446,7 +446,7 @@ def test_main_action_plain_english_max_words():
 
 
 def test_consecutive_hkt_days_different_daily_signal_keys():
-    """Empiric: 14 consecutive HKT 07:00 buckets → distinct daily_signal.key."""
+    """Empiric: 14 consecutive HKT 04:00 buckets → distinct daily_signal.key."""
     from datetime import date, timedelta
     from app.hd.chart import calculate_transits, overlay_transits
     from app.checkin.novelty import hkt_bucket_instant
@@ -1450,6 +1450,38 @@ def test_earth_pill_reads_sun_earth_without_activation():
     print("PASS: Earth pill reads transit.sun_earth.earth")
 
 
+def test_sky_story_multi_bridge_clear_not_flipped_on():
+    from datetime import date
+    from app.checkin.novelty import compute_sky_story
+
+    natal = _natal()
+    snap = _transit(sun_g=50, sun_l=4, moon_g=17, moon_l=1)
+    yest_overlay = {
+        "bridged_channels": [
+            {"gates": [10, 20], "name": "Awakening", "centers": ["G", "Throat"]},
+            {"gates": [1, 8], "name": "Inspiration", "centers": ["G", "Throat"]},
+        ],
+        "newly_defined_centers": [],
+    }
+    today_overlay = {
+        "bridged_channels": [
+            {"gates": [10, 20], "name": "Awakening", "centers": ["G", "Throat"]},
+        ],
+        "newly_defined_centers": [],
+    }
+    story = compute_sky_story(
+        natal=natal,
+        transit=snap,
+        overlay=today_overlay,
+        prev_transit=snap,
+        prev_overlay=yest_overlay,
+        day=date(2026, 10, 24),
+    )
+    assert all("flipped on" not in ln.lower() for ln in story["lines"])
+    assert any("bridge" in ln.lower() for ln in story["lines"])
+    print("PASS: multi-bridge clear does not claim bridge flipped on")
+
+
 if __name__ == "__main__":
     test_ac2_sacral_bridge_charged_temporary_language()
     test_ac3_root_without_sacral_drained()
@@ -1506,4 +1538,5 @@ if __name__ == "__main__":
     test_earth_pill_omitted_when_earth_unchanged()
     test_earth_only_change_is_a_pill_without_sun_turned()
     test_earth_pill_reads_sun_earth_without_activation()
+    test_sky_story_multi_bridge_clear_not_flipped_on()
     print("ALL indication unit tests passed")

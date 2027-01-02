@@ -98,6 +98,7 @@
     "assert:audit-batch-b": "node scripts/assert-audit-batch-b.mjs",
     "assert:audit-batch-c": "node scripts/assert-audit-batch-c.mjs",
     "assert:chunk-load-recovery": "node scripts/assert-chunk-load-recovery.mjs",
+    "assert:unified-reset-0400": "node scripts/assert-unified-reset-0400.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/run-tests.mjs"
   },

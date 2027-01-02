@@ -664,10 +664,55 @@ def test_literacy_event_write_auth_and_rejection():
     print("PASS: literacy writes accepted; unknown rejected; unauth/fail are 204")
 
 
+def test_unified_active_users_seed_exclusion_and_mature_retention():
+    init_db()
+    db = _db()
+    try:
+        stamp = int(datetime.utcnow().timestamp())
+        today_hkt = hkt_today_date()
+        start, _end = hkt_day_bounds_utc(today_hkt)
+        mid = start + timedelta(hours=3)
+
+        before = stats_daily(db, from_day=today_hkt, to_day=today_hkt)[0]
+        real_pv = _make_user(db, f"pv_only_{stamp}@example.com", created_at=mid)
+        seed_dev = _make_user(db, f"seed_all_{stamp}@test.hd-biohack.local", created_at=mid)
+        _add_event(
+            db,
+            user=real_pv,
+            event_type="page_view",
+            created_at=mid,
+            metadata={"page": "today", "path": "/transits"},
+        )
+        _add_event(db, user=seed_dev, event_type="login", created_at=mid)
+        _add_event(
+            db,
+            user=seed_dev,
+            event_type="page_view",
+            created_at=mid,
+            metadata={"page": "today", "path": "/transits"},
+        )
+        # Seed user should not inflate logins or page_visits.views; page_view-only real user counts as active.
+        after = stats_daily(db, from_day=today_hkt, to_day=today_hkt)[0]
+        assert after["logins"] == before["logins"]
+        assert after["page_visits"]["today"]["views"] == before["page_visits"]["today"]["views"] + 1
+        assert after["active_users"] >= before["active_users"] + 1
+
+        # 7d Insights: D7 cohort is never mature inside a 7d window -> None (n/a).
+        ins7 = compute_insights(db, period_days=7)
+        assert ins7["return_d7_pct"] is None
+        assert ins7["active_users"] >= 1
+        if ins7["feature_adoption"]["active_kit_pct"] is not None:
+            assert ins7["feature_adoption"]["active_kit_pct"] <= 100.0
+    finally:
+        db.close()
+    print("PASS: unified active_users, seed exclusion, mature D7, and active_kit_pct <= 100")
+
+
 if __name__ == "__main__":
     test_early_hkt_timestamp_buckets_into_hkt_day()
     test_weekly_buckets_follow_hkt_monday()
     test_seed_excluded_from_decision_numbers_but_counted_in_including_seed()
     test_funnel_counts_match_fixtures()
     test_literacy_event_write_auth_and_rejection()
+    test_unified_active_users_seed_exclusion_and_mature_retention()
     print("ALL PASS")

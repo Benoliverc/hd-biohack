@@ -316,7 +316,7 @@ function SettingsList() {
   }, [showMorningReminder, reminderPending, reminderOn, locale, t]);
 
   const displayTz =
-    deviceTz || user?.preferred_timezone?.trim() || DEFAULT_PROTOCOLS_TZ;
+    user?.preferred_timezone?.trim() || deviceTz || DEFAULT_PROTOCOLS_TZ;
   const displayTzLabel = readableTimezoneLabel(displayTz);
 
   const mindLetters = mindStyle?.letters?.trim() || "";

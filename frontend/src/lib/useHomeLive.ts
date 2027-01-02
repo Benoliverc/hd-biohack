@@ -18,12 +18,17 @@ import {
 } from "@/lib/homeLive";
 import { useI18n } from "@/lib/i18n";
 import {
-  dayKeyInZone,
+  baselineDayKeyInZone,
   loadDayCompletions,
   mergeServerCompletions,
   pendingItemIdsForDay,
   resolveProtocolsTz,
 } from "@/lib/protocolCompletions";
+import {
+  leadFpKey,
+  loadLeadFingerprint,
+  prevDayKeyFromYmd,
+} from "@/lib/protocolLeadFingerprint";
 import { useApp } from "@/lib/store";
 import { friendSignatureForId } from "@/components/soul/friendSignatureCopy";
 import { partnerSignatureForId } from "@/components/soul/partnerSignatureCopy";
@@ -58,6 +63,7 @@ export function useHomeLive(args: {
   chartId: number | null;
   timeZone: string;
   biohackingUnlocked?: boolean;
+  dayKey?: string;
 }): HomeLiveState {
   const { t, locale } = useI18n();
   const { previewAsFree } = useApp();
@@ -96,14 +102,14 @@ export function useHomeLive(args: {
       const chart = chartDetailsFromRow(you, locale);
       setState((prev) => ({ ...prev, decideLine, chart }));
 
-      const day = dayKeyInZone(zone);
+      const day = args.dayKey || baselineDayKeyInZone(zone);
       const localCompletions = loadDayCompletions(userId, chartId, day);
 
       const dayResP = api
         .listProtocolCompletions(userId, chartId, { day })
         .catch(() => ({ items: [] }));
 
-      const todayResP = api.transitsToday(chartId, { userId, previewAsFree }).catch(() => null);
+      const todayResP = api.transitsToday(chartId, { userId, previewAsFree, dayKey: day }).catch(() => null);
 
       const mindStyleP = api
         .getMindStyle()
@@ -114,8 +120,9 @@ export function useHomeLive(args: {
         })
         .catch(() => null);
 
+      const yFp = loadLeadFingerprint(leadFpKey(userId, chartId, prevDayKeyFromYmd(day)));
       const protoResP = proUnlocked
-        ? api.protocol(userId, chartId).catch(() => null)
+        ? api.protocol(userId, chartId, { yesterdayLeadFingerprint: yFp, dayKey: day }).catch(() => null)
         : Promise.resolve(null);
 
       const soulP: Promise<{ soul: HomeSoulSummary | null; soulEmpty: boolean }> = proUnlocked
@@ -208,7 +215,7 @@ export function useHomeLive(args: {
     return () => {
       cancelled = true;
     };
-  }, [args.enabled, args.userId, args.chartId, args.timeZone, args.biohackingUnlocked, previewAsFree, locale, t]);
+  }, [args.enabled, args.userId, args.chartId, args.timeZone, args.biohackingUnlocked, args.dayKey, previewAsFree, locale, t]);
 
   return state;
 }

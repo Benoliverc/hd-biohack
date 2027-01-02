@@ -128,3 +128,24 @@ def test_rate_limit_evicts_oldest_instead_of_clearing_all():
     finally:
         with _rate_lock:
             _rate.clear()
+
+
+def test_rate_limit_preserves_24h_window_past_3600s():
+    import time
+    from app import session_auth
+
+    now = time.monotonic()
+    with _rate_lock:
+        _rate.clear()
+        session_auth._rate_windows.clear()
+        _rate["llm-synth:99:"] = [now - 7200.0]
+        session_auth._rate_windows["llm-synth:99:"] = 86400.0
+        session_auth._rate_last_prune = now - 1000.0
+    try:
+        rate_limit("other-probe", limit=5, window_sec=60, request=None)
+        with _rate_lock:
+            assert "llm-synth:99:" in _rate
+    finally:
+        with _rate_lock:
+            _rate.clear()
+            session_auth._rate_windows.clear()

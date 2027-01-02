@@ -236,35 +236,53 @@ export function ProtocolsCupboardTab({
                   {t("protocols.v2.cupManage")}
                 </button>
               </div>
-            ) : (
-              (["morning", "midday", "evening"] as const).map((slot) => {
-                const rows = inventory.filter((it) => slotForSchedule(it) === slot);
-                return (
-                  <div key={slot}>
-                    <p className="proto-kicker">{t(slotLabelKey(slot))}</p>
-                    <div className="mt-1.5 flex flex-wrap gap-2">
-                      {rows.length === 0 ? (
-                        <span className="text-[13px] text-fg-muted">
-                          {t("protocols.v2.nothingSet")}
-                        </span>
-                      ) : (
-                        rows.map((it) => {
-                          const custom = customUsualDays(it);
-                          const daysText = custom
-                            ? custom.map((d) => t(SHORT_DAY_KEY[d])).join(", ")
-                            : t("usual.days.every");
-                          return (
-                            <span key={it.id} className="proto-cupboard-pill">
-                              {it.name} · {daysText}
+            ) : (() => {
+              const usualItems = inventory.filter((it) => it.is_usual === true);
+              const occasionalItems = inventory.filter((it) => it.is_usual !== true);
+              return (
+                <>
+                  {(["morning", "midday", "evening"] as const).map((slot) => {
+                    const rows = usualItems.filter((it) => slotForSchedule(it) === slot);
+                    return (
+                      <div key={slot}>
+                        <p className="proto-kicker">{t(slotLabelKey(slot))}</p>
+                        <div className="mt-1.5 flex flex-wrap gap-2">
+                          {rows.length === 0 ? (
+                            <span className="text-[13px] text-fg-muted">
+                              {t("protocols.v2.nothingSet")}
                             </span>
-                          );
-                        })
-                      )}
+                          ) : (
+                            rows.map((it) => {
+                              const custom = customUsualDays(it);
+                              const daysText = custom
+                                ? custom.map((d) => t(SHORT_DAY_KEY[d])).join(", ")
+                                : t("usual.days.every");
+                              return (
+                                <span key={it.id} className="proto-cupboard-pill">
+                                  {it.name} · {daysText}
+                                </span>
+                              );
+                            })
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                  {occasionalItems.length > 0 ? (
+                    <div className="border-t border-border pt-3">
+                      <p className="proto-kicker">{t("usual.notUsual")}</p>
+                      <div className="mt-1.5 flex flex-wrap gap-2">
+                        {occasionalItems.map((it) => (
+                          <span key={it.id} className="proto-cupboard-pill text-fg-secondary">
+                            {it.name}
+                          </span>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                );
-              })
-            )}
+                  ) : null}
+                </>
+              );
+            })()}
           </div>
         </section>
       ) : (

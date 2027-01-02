@@ -10,6 +10,7 @@ import { useApp } from "@/lib/store";
 import { useI18n } from "@/lib/i18n";
 import { DEFAULT_PROTOCOLS_TZ } from "@/lib/protocolCompletions";
 import { formatHomeDate } from "@/lib/homeLive";
+import { useBaselineDayClock } from "@/lib/useBaselineDayClock";
 import { useHomeLive } from "@/lib/useHomeLive";
 import "./home-pro.css";
 
@@ -30,9 +31,10 @@ function hourInZone(timeZone: string, now = new Date()): number | null {
   }
 }
 
-function daypartInZone(timeZone: string): Daypart {
-  const hour = hourInZone(timeZone);
+function daypartInZone(timeZone: string, now = new Date()): Daypart {
+  const hour = hourInZone(timeZone, now);
   if (hour == null) return "morning";
+  if (hour < 4) return "evening";
   if (hour < 12) return "morning";
   if (hour < 17) return "afternoon";
   return "evening";
@@ -44,12 +46,13 @@ export default function HomePage() {
   const ready = !natalBindingLoading;
   const hasChart = ready && Boolean(natalChart) && natalChart?.slot_kind !== "friend";
   const zone = user?.preferred_timezone?.trim() || DEFAULT_PROTOCOLS_TZ;
+  const { dayKey: baselineDayKey, now: clockNow } = useBaselineDayClock(zone);
   const [mapOpen, setMapOpen] = useState(false);
 
   const firstName = user?.first_name?.trim() || "";
   const greeting = useMemo(() => {
     if (!firstName) return null;
-    const part = daypartInZone(zone);
+    const part = daypartInZone(zone, clockNow);
     const key =
       part === "morning"
         ? "home.greeting.morning"
@@ -57,7 +60,7 @@ export default function HomePage() {
           ? "home.greeting.afternoon"
           : "home.greeting.evening";
     return t(key, { name: firstName });
-  }, [firstName, zone, t]);
+  }, [firstName, zone, clockNow, t]);
 
   const chartLabel = natalChart?.label?.trim() || t("common.me");
 
@@ -67,8 +70,8 @@ export default function HomePage() {
       setHomeDate("");
       return;
     }
-    setHomeDate(formatHomeDate(locale, zone));
-  }, [hasChart, locale, zone]);
+    setHomeDate(formatHomeDate(locale, zone, new Date(), baselineDayKey));
+  }, [hasChart, locale, zone, baselineDayKey]);
 
   const live = useHomeLive({
     enabled: Boolean(hasChart && user?.id && natalChart?.id),
@@ -76,6 +79,7 @@ export default function HomePage() {
     chartId: natalChart?.id ?? null,
     timeZone: zone,
     biohackingUnlocked,
+    dayKey: baselineDayKey,
   });
 
   const chipSummary = live.chart?.shortTypeProfile
@@ -234,6 +238,7 @@ export default function HomePage() {
             mindStyleLetters={live.mindStyleLetters}
             soul={live.soul}
             soulEmpty={live.soulEmpty}
+            clockNow={clockNow}
           />
         </>
       ) : (

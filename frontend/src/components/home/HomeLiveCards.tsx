@@ -30,6 +30,7 @@ export function HomeLiveCards({
   mindStyleLetters,
   soul,
   soulEmpty,
+  clockNow,
 }: {
   chartLabel: string;
   biohackingUnlocked: boolean;
@@ -40,13 +41,14 @@ export function HomeLiveCards({
   mindStyleLetters: string | null;
   soul: HomeSoulSummary | null;
   soulEmpty: boolean;
+  clockNow?: Date;
 }) {
   const { t } = useI18n();
   const [resetsText, setResetsText] = useState("");
 
   useEffect(() => {
-    setResetsText(formatResetsIn(new Date(), timeZone, t));
-  }, [timeZone, t]);
+    setResetsText(formatResetsIn(clockNow ?? new Date(), timeZone, t));
+  }, [clockNow, timeZone, t]);
 
   const stackDone = stackRows ? stackRows.filter((row) => row.done).length : 0;
   const stackTotal = stackRows?.length ?? 0;

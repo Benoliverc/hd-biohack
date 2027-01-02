@@ -331,8 +331,24 @@ export function joinSlotNames(names: string[], locale: string): string {
   return `${names[0]}, ${names[1]} & ${names[2]}`;
 }
 
-export function formatHomeDate(locale: Locale, timeZone: string, now = new Date()): string {
+export function formatHomeDate(
+  locale: Locale,
+  timeZone: string,
+  now = new Date(),
+  baselineDayKey?: string,
+): string {
   const tag = locale === "nl" ? "nl-NL" : "en-GB";
+  if (baselineDayKey && /^\d{4}-\d{2}-\d{2}$/.test(baselineDayKey)) {
+    const [y, m, d] = baselineDayKey.split("-").map(Number);
+    if (y && m && d) {
+      return new Intl.DateTimeFormat(tag, {
+        timeZone: "UTC",
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+      }).format(new Date(Date.UTC(y, m - 1, d, 12, 0, 0)));
+    }
+  }
   try {
     return new Intl.DateTimeFormat(tag, {
       timeZone,

@@ -78,7 +78,7 @@ export function formatAsOfInZone(
 }
 
 /** Novelty day bucket hour in the account timezone (matches backend BUCKET_HOUR). */
-export const NOVELTY_BUCKET_HOUR = 7;
+export const NOVELTY_BUCKET_HOUR = 4;
 /** @deprecated Use NOVELTY_BUCKET_HOUR — kept so older tests can migrate in this pass. */
 export const NOVELTY_BUCKET_HOUR_HKT = NOVELTY_BUCKET_HOUR;
 
@@ -162,8 +162,8 @@ function formatYmd(year: number, month: number, day: number): string {
 }
 
 /**
- * Novelty calendar day (YYYY-MM-DD) in the account timezone, flipping at 07:00.
- * Before 07:00, this is the previous calendar date in that zone.
+ * Unified Baseline day (YYYY-MM-DD) in the account timezone, flipping at 04:00.
+ * Before 04:00, this is the previous calendar date in that zone.
  */
 export function noveltyDayKey(timeZone?: string | null, now: Date = new Date()): string {
   const zone = resolveAccountTz(timeZone);
@@ -182,7 +182,7 @@ export function noveltyDayKeyHkt(now: Date = new Date()): string {
   return noveltyDayKey(DEFAULT_NOVELTY_TZ, now);
 }
 
-/** Previous novelty day key (the 07:00 bucket before the current one). */
+/** Previous novelty day key (the 04:00 bucket before the current one). */
 export function prevNoveltyDayKey(timeZone?: string | null, now: Date = new Date()): string {
   const zone = resolveAccountTz(timeZone);
   const key = noveltyDayKey(zone, now);
@@ -194,8 +194,8 @@ export function prevNoveltyDayKey(timeZone?: string | null, now: Date = new Date
 }
 
 /**
- * Next Daily Novelty reset instant: next 07:00 in the account timezone.
- * If `now` is at or after today's 07:00, returns tomorrow's 07:00 in that zone.
+ * Next unified Baseline reset instant: next 04:00 in the account timezone.
+ * If `now` is at or after today's 04:00, returns tomorrow's 04:00 in that zone.
  */
 export function nextNoveltyReset(timeZone?: string | null, now: Date = new Date()): Date {
   const zone = resolveAccountTz(timeZone);
@@ -208,6 +208,11 @@ export function nextNoveltyReset(timeZone?: string | null, now: Date = new Date(
     reset = zonedWallTime(zone, q.year, q.month, q.day, NOVELTY_BUCKET_HOUR);
   }
   return reset;
+}
+
+/** Milliseconds until just past the next 04:00 reset in `timeZone` (with 1.5s buffer). */
+export function msUntilNextRollover(timeZone?: string | null, now: Date = new Date()): number {
+  return Math.max(1_000, nextNoveltyReset(timeZone, now).getTime() - now.getTime() + 1_500);
 }
 
 /** @deprecated Use nextNoveltyReset. */
@@ -229,7 +234,7 @@ export function resetsInParts(
   if (ms < 60_000) return { kind: "soon" };
   const minutes = Math.round(ms / 60_000);
   if (minutes < 60) return { kind: "minutes", n: minutes };
-  if (minutes < 120) return { kind: "aboutAnHour" };
+  if (minutes < 90) return { kind: "aboutAnHour" };
   const hours = Math.round(ms / 3_600_000);
   return { kind: "hours", n: hours };
 }
@@ -255,7 +260,7 @@ function resetsInEnglish(parts: ResetsInParts): string {
 }
 
 /**
- * Warm relative countdown to the next Daily Novelty reset (07:00 in the account timezone).
+ * Warm relative countdown to the next unified Baseline reset (04:00 in the account timezone).
  * Approximate on purpose. When `t` is provided, uses keyed copy; otherwise English.
  */
 export function formatResetsIn(

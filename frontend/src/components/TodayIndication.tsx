@@ -30,19 +30,19 @@ import {
 } from "@/lib/morningReminderNudge";
 import { triggerHaptic } from "@/lib/haptics";
 import {
+  baselineDayKeyInZone,
   clearPendingCompletion,
-  dayKeyInZone,
   DEFAULT_PROTOCOLS_TZ,
   enqueuePendingCompletion,
   loadDayCompletions,
   mergeServerCompletions,
   pendingItemIdsForDay,
+  rollingDayKeysEndingAt,
   saveDayCompletions,
   setCompletionNote,
   setCompletionReflection,
   showUpStartDayFromCreatedAt,
   toggleCompletion,
-  weekDayKeysInZone,
   type DayCompletions,
   type MoveContextSnapshot,
   type MoveReflection,
@@ -114,8 +114,10 @@ type Props = {
   literacyCoach?: ReactNode;
   /** Personal + sky channels already on GET /transits/today. */
   bridgedChannels?: BridgedChannel[];
-  /** Account 07:00 novelty day. Used to prefer a channel that completes today. */
+  /** Unified 04:00 Baseline day. Used to prefer a channel that completes today. */
   noveltyDay?: string | null;
+  /** Live unified 04:00 Baseline day key from useBaselineDayClock. */
+  baselineDayKey?: string | null;
   /** Overlay centers defined by today's sky, already on GET /transits/today. */
   newlyDefinedCenters?: string[] | null;
   /** Transit Sun and Moon gate numbers for reflection context snapshots. */
@@ -189,6 +191,7 @@ function TodayIndicationImpl({
   literacyCoach,
   bridgedChannels = EMPTY_BRIDGED_CHANNELS,
   noveltyDay = null,
+  baselineDayKey = null,
   newlyDefinedCenters = EMPTY_CENTERS,
   sunGate = null,
   moonGate = null,
@@ -201,15 +204,15 @@ function TodayIndicationImpl({
   aheadTabContent,
 }: Props) {
   const { t, locale } = useI18n();
-  const dayKey = dayKeyInZone(preferredTimezone || DEFAULT_PROTOCOLS_TZ);
+  const protocolsTz = preferredTimezone || DEFAULT_PROTOCOLS_TZ;
+  const dayKey = baselineDayKey || baselineDayKeyInZone(protocolsTz);
   const [completions, setCompletions] = useState<DayCompletions>({});
   const completionsRef = useRef<DayCompletions>({});
   completionsRef.current = completions;
   const dirtyItemsRef = useRef<Set<string>>(new Set());
   const [reflectionSyncOffline, setReflectionSyncOffline] = useState(false);
 
-  const protocolsTz = preferredTimezone || DEFAULT_PROTOCOLS_TZ;
-  const weekKeys = weekDayKeysInZone(protocolsTz);
+  const weekKeys = rollingDayKeysEndingAt(dayKey, 7);
   const weekKeysSig = weekKeys.join("|");
   const [kitSetupDismissed, setKitSetupDismissed] = useState(false);
   const [kitName, setKitName] = useState("");
